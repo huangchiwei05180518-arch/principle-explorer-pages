@@ -2,43 +2,37 @@ name: Publish principle explorer
 on:
   push:
     branches: [main]
+    paths: ['site/**', '.github/workflows/publish-pages.yml']
   workflow_dispatch:
 permissions:
-  contents: write
-  pages: write
-  id-token: write
+  contents: read
 concurrency:
   group: principle-explorer-pages
   cancel-in-progress: false
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/configure-pages@v5
-      - name: Initialize editable public files once
-        shell: bash
+      - name: Verify editable public site
         run: |
-          set -euo pipefail
-          if [[ ! -f site/index.html ]]; then
-            echo 'b3c050ec468839ad24a6950dbbf66b0fa0bfceee3fc26d1d778dbd6414530af6  pages-v1137.tar.gz' | sha256sum -c -
-            mkdir -p site
-            tar --extract --gzip --file pages-v1137.tar.gz --directory site --no-same-owner --no-same-permissions
-            test -s site/courses/labs/circuit/index.html
-            git config user.name 'github-actions[bot]'
-            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-            git add site
-            git commit -m 'Materialize editable v1137 public website'
-            git push origin HEAD:main
-          fi
           test -s site/index.html
           test -s site/courses/index.html
+          test -s site/courses/labs/circuit/index.html
           test -s site/courses/labs/workspace/index.html
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
-      - uses: actions/deploy-pages@v4
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        uses: actions/deploy-pages@v4
         id: deploy
