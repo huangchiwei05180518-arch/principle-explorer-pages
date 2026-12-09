@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>同一顆加法器：閘陣列與 FPGA</title>
+<style>
+body{font:16px/1.55 system-ui,sans-serif;margin:1rem auto;padding:0 .75rem;max-width:52rem;color:#142e39}
+#views,#layoutViews{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr));gap:1rem}
+#views article,#layoutViews article{min-width:0;border:1px solid #aebec5;padding:.4rem}
+svg{display:block;width:100%;height:auto}
+button,select{font:inherit;margin:.15rem;padding:.4rem}
+</style></head><body>
+<main>
+<p><a href="/principle-explorer-pages/vlsi-design/representations/#implementation-styles">回課文：四種實作方式</a></p>
+<h1>同一顆加法器，改哪一種連線？</h1>
+<p>同一筆輸入 14 + 3（外部進位為 0）。這是 C2 接線的抽象模型，不是晶片版圖、FPGA 位元串流或時序量測。閘陣列切換代表比較兩個製造版本，不是現場改線。</p>
+<label>進位接法 <select id="mode"><option value="ripple">逐級進位</option><option value="expanded">展開進位</option></select></label>
+<div id="views" aria-live="polite"></div>
+<h2>再看：訊號如何換層或跨列</h2>
+<p>下面兩張只沿著同一個四位元設計的一條 A0 訊號。全客製例先交代接合墊到輸入暫存器 D，再追鎖存後的 Q；標準元件例直接從 Q 出發。標準元件圖的灰色電源軌與訊號線在圖上交叉不代表相接，只有方框通孔才換層。</p>
+<div id="layoutViews"></div>
+</main>
+<script type="module">
+import {render} from './comparison-renderer.mjs';
+import {layout,layoutSvg} from './layout-compare.mjs';
+const mode=document.querySelector('#mode'), views=document.querySelector('#views');
+function download(name,content,type) {
+ const url=URL.createObjectURL(new Blob([content],{type}));
+ const a=document.createElement('a');a.href=url;a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+function refresh(){
+ const cards=['gate-array','fpga'].map(kind=>{
+  const state=mode.value, item=render(kind,state), card=document.createElement('article');
+  card.setAttribute('aria-label',kind==='fpga'?'FPGA':'閘陣列');
+  card.innerHTML=item.svg;
+  const button=(label,ext,content,type)=>{
+   const b=document.createElement('button');b.type='button';b.textContent=label;
+   b.addEventListener('click',()=>download(`${kind}-${state}.${ext}`,content,type));
+   return b;
+  };
+  card.append(button('下載圖解 SVG','svg',item.svg,'image/svg+xml'),
+   button('下載模型與測試 JSON','json',JSON.stringify(item.data,null,2),'application/json'));
+  return card;
+ });
+ views.replaceChildren(...cards);
+}
+mode.addEventListener('change',refresh);refresh();
+function renderLayout(kind,title){
+ const model=layout(kind), svg=layoutSvg(model), card=document.createElement('article');
+ card.setAttribute('aria-label',title);
+ card.innerHTML=svg;
+ for(const [label,ext,data,type] of [
+  ['下載圖解 SVG','svg',svg,'image/svg+xml'],
+  ['下載路徑 JSON','json',JSON.stringify(model,null,2),'application/json']
+ ]){
+  const b=document.createElement('button');b.type='button';b.textContent=label;
+  b.addEventListener('click',()=>download(`${kind}.${ext}`,data,type));card.append(b);
+ }
+ return card;
+}
+document.querySelector('#layoutViews').append(renderLayout('full-custom','全客製'),renderLayout('standard-cell','標準元件'));
+
+</script></body>
+</html>

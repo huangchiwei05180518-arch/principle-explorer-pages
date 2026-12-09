@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>鄰線換一個方向，延遲為什麼變了｜原理探索所</title>
+<meta name="description" content="同一組金屬線比較三種鄰線切換方向。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>鄰線換一個方向，延遲為什麼變了</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/interconnect-coupling-cover.svg" width="520" height="152" alt="兩條平行金屬線之間有耦合電容。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">兩條金屬線靠得近，除了各自對地的電容，中間也有耦合電容。要估前一級得搬多少電荷，先比較兩條線各自變了多少電壓。</p>
+<section id="算兩端的電壓差" class="level2">
+<h2>算兩端的電壓差</h2>
+<p>受影響線 Y 與鄰線 N 之間有 Cc。由 Y 端看，耦合電容的電荷變化為 Cc(ΔVY−ΔVN)。假設 Y 上升，同時把鄰線的電壓變化用跟 Y 對齊的等幅變化近似。同向、靜止、反向分別讓這一項約等於 0、CcΔVY、2CcΔVY。這便是常用的 0、1、2 倍耦合負載估算。當兩條線實際斜率或到達時間不同，應回到電容的兩端波形。</p>
+</section>
+<section id="同一電路比較三種方向" class="level2">
+<h2>同一電路比較三種方向</h2>
+<p>用 2 kΩ 驅動 Y，Y 對地為 20 fF，Y 和鄰線間為 10 fF。輸入與切換的鄰線都用 2 ps 邊緣。輸入上升跨過 0.9 V 到 Y 上升跨過 0.9 V 的時間如下。</p>
+<div class="table-scroll"><table data-reading-table="standard" aria-label="不同鄰線切換情況的耦合模型與 ngspice 結果">
+<thead>
+<tr>
+<th>鄰線</th>
+<th style="text-align: right;">0/1/2 倍模型</th>
+<th style="text-align: right;">ngspice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>同向上升</td>
+<td style="text-align: right;">27.73 ps</td>
+<td style="text-align: right;">17.26 ps</td>
+</tr>
+<tr>
+<td>固定 0 V</td>
+<td style="text-align: right;">41.59 ps</td>
+<td style="text-align: right;">41.59 ps</td>
+</tr>
+<tr>
+<td>反向下降</td>
+<td style="text-align: right;">55.45 ps</td>
+<td style="text-align: right;">58.85 ps</td>
+</tr>
+</tbody>
+</table></div>
+<figure>
+<img src="/principle-explorer-pages/digital-integrated-circuits/previews/coupling-waveforms.svg" alt="三條輸出曲線在 0.9 V 交越時間不同，反向鄰線使受影響線先下探。" />
+<figcaption aria-hidden="true">三條輸出曲線在 0.9 V 交越時間不同，反向鄰線使受影響線先下探。</figcaption>
+</figure>
+<p>鄰線由理想電壓源推動，比經電阻充電的 Y 更快。因此同向時會先把 Y 抬高，反向時會先把 Y 壓低。用近似理想階躍看這個瞬間，驅動電阻來不及提供脈衝電荷，Y 的跳幅近似 ΔVN×Cc/(20＋10)，約為 ±0.60 V。鄰線到達終值後，Y 再以 2 kΩ×30 fF＝60 ps 的時間常數充電。忽略 2 ps 的邊緣，可估同向為 60 ln(1.20/0.90)＝17.26 ps，反向為 60 ln(2.40/0.90)＝58.85 ps。</p>
+<p><strong>自查</strong>　把鄰線改成更慢的邊緣，還能拿 ±0.60 V 當起始跳幅嗎？要重看邊緣與 60 ps 時間常數的比例。邊緣若不再短，驅動電阻會在鄰線變動期間便提供顯著電流。</p>
+<p>可在 CMOS 電路實驗平台切換條件，直接用 ngspice 重跑。<a href="/principle-explorer-pages/courses/labs/cmos/?experiment=coupling">開啟實驗</a></p>
+<p>教材對照為交大周世傑 A4.1 PDF 第 18–19 頁。</p>
+</section>
+<p><a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-U3-a4-spice.zip" download>下載五組網表、暫態 CSV 與量測結果</a>。</p>
+
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/performance-estimation/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/logical-effort/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

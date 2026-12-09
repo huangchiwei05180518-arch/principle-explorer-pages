@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一條訊號接到三個腳位時，用超圖保留它｜原理探索所</title>
+<meta name="description" content="超圖（hypergraph）的一條超邊可以包含兩個以上的頂點。做電路分割時，可讓頂點代表元件、一條超邊代表一條完整的網路。網路兩端各有元件時，在 cut-net 指標下只記一次。做訊號依賴分析時則可另外保存 driver 與 sink 的方向。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="超圖|Hypergraph|跨區網路">一條訊號接到三個腳位時，用超圖保留它</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-design/previews/hypergraph.svg" width="520" height="140" alt="一條網路連三個腳位，跨兩區時計一次割線。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">超圖（hypergraph）的一條超邊可以包含兩個以上的頂點。做電路分割時，可讓頂點代表元件、一條超邊代表一條完整的網路。網路兩端各有元件時，在 cut-net 指標下只記一次。做訊號依賴分析時則可另外保存 driver 與 sink 的方向。</p>
+<figure data-reader-visual><svg width="400" height="172" data-lesson-diagram="" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 172" role="img" aria-label="Net p: P to H and S; one hyperedge"><title>Net p: P to H and S; one hyperedge</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="10" y="22" font-size="16" font-weight="bold">Netlist fragment</text><rect x="10" y="63" width="62" height="33" rx="2" fill="#fdf9f0" stroke="#065e54"/><text x="41" y="78" text-anchor="middle" font-size="16">P</text><text x="41" y="91" text-anchor="middle" font-size="11">XOR</text><path d="M72 79H87" fill="none" stroke="#065e54" stroke-width="1.65" /><path d="M87 79V53H111" fill="none" stroke="#065e54" stroke-width="1.65" /><rect x="111" y="37" width="62" height="33" rx="2" fill="#fdf9f0" stroke="#065e54"/><text x="142" y="52" text-anchor="middle" font-size="16">H</text><text x="142" y="65" text-anchor="middle" font-size="11">AND</text><path d="M87 79V107H111" fill="none" stroke="#065e54" stroke-width="1.65" /><rect x="111" y="91" width="62" height="33" rx="2" fill="#fdf9f0" stroke="#065e54"/><text x="142" y="106" text-anchor="middle" font-size="16">S</text><text x="142" y="119" text-anchor="middle" font-size="11">XOR</text><circle cx="87" cy="79" r="3" fill="#065e54"/><text x="76" y="71" font-size="15" font-weight="bold">p</text><path d="M191 32V139" fill="none" stroke="#bdcec5" stroke-width="1.65" /><text x="211" y="22" font-size="16" font-weight="bold">One hyperedge</text><path d="M205 58L367 25V134L205 101Z" fill="none" stroke="#065e54" stroke-width="1.65" stroke-dasharray="5 4"/><text x="381" y="82" text-anchor="middle" font-size="16">p</text><circle cx="224" cy="79" r="13" fill="#fdf9f0" stroke="#065e54"/><text x="224" y="85" text-anchor="middle" font-size="16">P</text><circle cx="345" cy="50" r="13" fill="#fdf9f0" stroke="#065e54"/><text x="345" y="56" text-anchor="middle" font-size="16">H</text><circle cx="345" cy="110" r="13" fill="#fdf9f0" stroke="#065e54"/><text x="345" y="116" text-anchor="middle" font-size="16">S</text><text x="10" y="160" font-size="17" font-weight="bold">p = {P, H, S}</text></g></svg><figcaption>左圖的 p 是同一條分岔訊號，右圖以一條超邊圈出 P、H、S。</figcaption></figure>
+<section id="hypergraph"><h2>先決定哪些接線算進來</h2>
+<p>回看<a href="/principle-explorer-pages/vlsi-design/representations/#gate-carry">前篇的四級全加器進位鏈</a>。取其中第 i 級，不是取整顆四位元加法器；以下省略 pᵢ、gᵢ 的下標，並把進位式裡的乘積 pᵢcᵢ 命名為 h。這一級拆成五個單位權重元件：P 計算 aᵢ⊕bᵢ，G 計算 aᵢbᵢ，H 計算 pcᵢ，S 計算 p⊕cᵢ，C 計算 g∨h。這裡只比較三條內部網路 p、g、h。外部 a、b、cᵢ 以及 s、cᵢ₊₁ 接到較大的設計，本小題暫不列入割線代價。實際納入固定 I/O 或其他位元後，最小割可能改變。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="課文對照表"><table data-reading-table="standard" aria-label="先決定哪些接線算進來">
+<thead>
+<tr>
+<th scope="col">網路</th>
+<th scope="col">驅動端</th>
+<th scope="col">接收端</th>
+<th scope="col">超邊</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>p</td>
+<td>P</td>
+<td>H、S</td>
+<td>{P,H,S}</td>
+</tr>
+<tr>
+<td>g</td>
+<td>G</td>
+<td>C</td>
+<td>{G,C}</td>
+</tr>
+<tr>
+<td>h</td>
+<td>H</td>
+<td>C</td>
+<td>{H,C}</td>
+</tr>
+</tbody>
+</table></div>
+<p>如果要沿訊號做拓撲排序，畫 P→H 和 P→S，就能說明 H、S 都依賴 P。若把它們直接拿去算割線，P 單獨在一側時會記成 2，S 單獨在一側時記成 1，雖然兩種情況都只有一條 p 網路跨區。把網路另外畫成一個小圓並與它的所有元件相連，是關聯圖的畫法。判斷跨區時仍查網路整組的端點，別逐條數小圓的連線。</p>
+</section>
+<section id="shared-gate-project">
+<h2>在同一份全加器試改一條線</h2>
+<p>開啟上一節的 P、G、H、S、C 接線，先找 P 驅動的接收腳，再把 H 的第一個輸入從 P 改接 A。在同一頁切換「網表與超邊」、「ATPG」與「擺放與繞線」，可用同一份改過的接線重做三種分析，不必重畫。ATPG 是單一固定故障的閘級模型，擺放繞線用教學格點，不是晶片實體報告。<a href="/principle-explorer-pages/courses/labs/circuit/?lesson=u1-full-adder&amp;tool=net">打開可編輯的一級全加器</a>。</p>
+<p>這個可編輯版本包含外部 I/O，不用它的全網表代替課文只比較 p、g、h 的割線成本。文末的固定教材實驗仍可照原連結開啟。</p>
+</section>
+<section id="lecture-structure-views">
+<h2>同一組接線：關聯矩陣、超圖與二分圖</h2>
+<p><a href="/principle-explorer-pages/vlsi-design/representations/#synthesis-levels-and-tasks">上一篇</a>區分了各層要做的綜合工作。講義接著改問「同一設計要用哪種模型來讀」：結構模型記元件與接線；組合或循序邏輯網路用來看訊號依賴；狀態圖看狀態轉移；資料流與順序圖看運算怎麼依賴與排列。這不是四個固定的製作步驟。本節只做結構模型。</p>
+<p><strong>模組有腳位，網路把若干腳位接在一起。</strong>如果只要知道每條網路碰到哪些模組，就把同一模組上接到同一網路的腳位合在一起，只記「有接」或「沒接」。第 24 頁的例子中，N1 接 M1、M2；N2 接 M1、M2、M3；N3 接 M1、M3。以下保留同一份連接資料，用三種模型來讀：</p>
+<figure data-reader-visual style="margin-inline:0">
+<img src="l02-N2-matrix.svg" width="396" height="204" loading="lazy" style="display:block;width:100%;max-width:396px;height:auto;margin-inline:auto" alt="矩陣列是 M1、M2、M3，欄是 N1、N2、N3。第一列 111，第二列 110，第三列 011；N2 欄三格都是 1。">
+<figcaption><strong>關聯矩陣：</strong>第 M 列、第 N 欄寫 1 表示模組 M 接到網路 N，否則寫 0。沿 N2 欄往下讀，三格都是 1。</figcaption>
+</figure>
+<figure data-reader-visual style="margin-inline:0">
+<img src="l02-N2-edge.svg" width="396" height="204" loading="lazy" style="display:block;width:100%;max-width:396px;height:auto;margin-inline:auto" alt="超圖只有 M1、M2、M3 三個模組頂點。N2 的同一條邊界圈住三個頂點；N1 只包含 M1、M2，N3 只包含 M1、M3。">
+<figcaption><strong>超圖：</strong>模組是頂點，每一欄的所有 1 合成一條超邊。N2 是一條同時包含三個頂點的超邊，不拆成兩兩相連。</figcaption>
+</figure>
+<figure data-reader-visual style="margin-inline:0">
+<img src="l02-N2-bipartite.svg" width="396" height="204" loading="lazy" style="display:block;width:100%;max-width:396px;height:auto;margin-inline:auto" alt="二分圖左側為三個模組 M1、M2、M3，右側為三個網路 N1、N2、N3。N2 分別連到三個模組；沒有同側的線。">
+<figcaption><strong>二分關聯圖：</strong>左側是模組，右側是網路，每一格 1 畫成一條跨兩側的線。N2 有三條關聯線，仍只是一條實體網路。</figcaption>
+</figure>
+<p>三種表示都能還原<strong>哪些模組接到哪條網路</strong>，卻不能還原腳位名稱、同一模組接了幾個腳、驅動方向或幾何位置。後面算跨區成本時，仍按整條網路計數。</p>
+<div id="check-lecture-structure-views" data-reader-check><h3>自查｜只移除一個模組與網路的關聯</h3>
+<p>以上圖為原始資料。現在只讓 M2 不再接到 N2；M2 仍接 N1，其他所有關聯不變。矩陣要改哪一格、改成多少？N2 的超邊還包含哪些模組？二分關聯圖要刪哪一條線，還有沒有 N2 這個右側頂點？</p>
+<details><summary>核對三種改法</summary><p>把 M2 列、N2 欄由 1 改成 0。N2 超邊保留 M1、M3。二分圖只刪除 M2 與 N2 之間的線；N2 還接到其他模組，仍是右側的一個頂點。此例 N2 與 N3 恰好接到同一組模組，但它們是不同網路，欄名與網路節點不能合併。</p></details>
+</div>
+<p>教材對照：台科 CS5140 L02《Modeling》投影片 23–24。三圖由本站同一講義案例匯出，保留模組、網路及其關聯，並非閘級接線或實際版圖。</p>
+</section>
+
+<section id="lecture-logic-networks">
+<h2>沿箭頭讀：組合邏輯與循序邏輯</h2>
+<p><a href="#lecture-structure-views">前一節的結構模型</a>只記誰接到同一條網路。現在換一種圖：箭頭指出訊號由哪裡送到哪裡。對照這兩張講義圖時，先找箭頭有沒有繞回。<strong>是不是循序邏輯，要看輸出是否也依賴先前留下的狀態。</strong></p>
+<div class="paired-figures" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr));gap:.85rem">
+<figure data-reader-visual style="margin-inline:0"><img src="l02-p25-combinational.svg" width="420" height="205" style="display:block;width:100%;height:auto" alt="組合網路。輸入到模組再到輸出；Ma 可以送到 Mb，沒有箭頭可繞回原點。"><figcaption><strong>組合邏輯：</strong>從講義範例的 M<sub>a</sub> 出發，可以直接到 v<sub>4</sub>，也可以經 M<sub>b</sub> 到 v<sub>5</sub>，但走不回 M<sub>a</sub>。</figcaption></figure>
+<figure data-reader-visual style="margin-inline:0"><img src="l02-p25-sequential.svg" width="420" height="205" style="display:block;width:100%;height:auto" alt="循序網路。Md 與 Me 各有一條由自身返回的箭頭，Mc 可直接把訊號送至 v2。"><figcaption><strong>循序邏輯：</strong>這個例子在 M<sub>d</sub>、M<sub>e</sub> 各畫了一條回到自己的箭頭，橘色虛線標出這兩條回授。</figcaption></figure>
+</div>
+<p>在組合邏輯，輸出只由當下的輸入決定；在循序邏輯，先前保留的狀態也會影響輸出。循序圖讓你找到回授的位置，<strong>單看箭頭不能知道狀態儲存在哪個元件，或何時更新</strong>。要回答那兩題，還需要元件和時序資料。</p>
+<div id="check-lecture-logic-networks" data-reader-check><h3>自查｜拿掉一條回授，圖裡還有迴圈嗎？</h3>
+<p>只擦掉循序圖 M<sub>d</sub> 回到自身的那條箭頭，其餘都不動。還能沿哪條箭頭回到原點？原圖看得出那個模組在何時更新狀態嗎？</p>
+<details><summary>核對迴圈與圖的限制</summary><p>M<sub>e</sub> 回到自身的箭頭還在。圖指的是訊號依賴，沒有提供狀態更新時機。</p></details></div>
+<p>教材對照：台科 CS5140 L02《Modeling》投影片第 25 頁。兩張為依原圖箭頭重畫的教學圖，不是閘級網表，也不是電路模擬。</p>
+</section>
+
+<section id="lecture-traffic-state"><h2>狀態圖：沿箭頭讀紅綠燈怎麼換</h2>
+<p><a href="#lecture-logic-networks">上一節的箭頭</a>指訊號送到哪個模組。狀態圖的箭頭不一樣：<strong>圓圈表示系統目前在哪個狀態，箭頭指條件達成後要換到哪個狀態</strong>。用紅綠燈來看，狀態就是哪一盞燈正在亮。</p>
+<figure data-reader-visual style="margin-inline:0"><img src="l02-p26-traffic-state.svg" width="520" height="306" style="display:block;width:min(100%,520px);height:auto" alt="綠燈經 50 秒轉黃燈，黃燈經 10 秒轉紅燈，紅燈經 30 秒回到綠燈。原圖未指定起始狀態。"><figcaption>從進入那一盞燈開始計時；到箭頭旁標的秒數才換燈。</figcaption></figure>
+<p>假設第 0 秒剛亮綠燈，第 49 秒還是綠燈，第 50 秒轉黃。黃燈再亮 10 秒，第 60 秒才轉紅；不是從第 0 秒只數 10 秒。再過 30 秒，第 90 秒回到綠燈。<strong>綠燈起算是這個例子的假設，不是原圖的規定。</strong></p>
+<p>這張圖告訴你何時換到哪一盞燈，不告訴你電路怎麼接、用什麼時脈，或重設後先亮哪一盞。<a href="/principle-explorer-pages/courses/labs/vlsi-traffic-state/">在平台試走紅綠燈狀態</a>，可改從另一盞燈起算。</p>
+<div id="check-lecture-traffic-state" data-reader-check><h3>自查｜如果這輪是從紅燈起算？</h3>
+<p>只用圖上的走法。假設第 0 秒剛進入紅燈，而且每次秒數一到就切到下一個狀態。第 29、30、79、80 秒各是什麼燈？為什麼第 80 秒不是紅燈？「起初是紅燈」是原圖規定，還是這一題加的條件？</p>
+<details><summary>核對四個時間點</summary><p>第 29 秒紅、第 30 秒綠、第 79 秒綠、第 80 秒黃。綠燈到第 30 秒才開始計 50 秒，所以滿 50 秒時是第 80 秒，先轉黃燈，再過 10 秒才轉紅。從紅燈起算是題目給的條件，原圖沒有初始箭頭。</p></details></div>
+<p class="figure-note">教材對照：台科 CS5140 L02《Modeling》第 26 頁，Figure 1。狀態名稱、方向與停留秒數依原圖；例題的起點為自訂，圖為平台模型匯出，不是電路時序量測。</p>
+</section>
+
+<section id="lecture-operation-dependencies">
+<h2>哪個運算必須先做？資料流圖與排序相依圖</h2>
+<p>假設你要做 5 號減法。它不是號碼到了就能做：4 號先算完還不夠，7 號的結果也必須拿到。這裡的箭頭就是在說：<strong>前一個運算產生的資料，後一個運算會用到。</strong></p>
+<figure data-reader-visual style="margin-inline:0"><img src="data-flow.svg" width="722" height="502" style="display:block;width:100%;height:auto" alt="十一個運算及其輸入輸出。到五號減法的兩條箭頭分別從四號與七號出發。二號和八號各做一次 u 乘 dx。"><figcaption><strong>資料流圖：</strong>除了運算的相依，也寫出外來資料和送出的結果。例如 10 號算出 <var>x1</var>，這個結果同時供 11 號比較；2 號與 8 號都寫 <var>u</var> × <var>dx</var>，但這張原圖把它們列為兩個節點。</figcaption></figure>
+<p>如果只想看先後，把外部的資料名稱和輸出拿掉，留下同樣的八條運算相依，再補一個虛擬起點 <code>NOP 0</code>、一個虛擬終點 <code>NOP n</code>。起點用虛線指向不需要等其他運算的節點；終點收進沒有後續運算的節點。<strong>NOP 不做運算，0 和 n 也不是週期數。</strong></p>
+<figure data-reader-visual style="margin-inline:0"><img src="sequencing.svg" width="722" height="502" style="display:block;width:100%;height:auto" alt="保留八條運算相依實線。虛線把起點連到一、二、六、八、十號，並把五、九、十一號連到終點。"><figcaption><strong>排序相依圖：</strong>實線保留結果的先後關係；虛線只是把起點和終點集中表示。<a href="/principle-explorer-pages/courses/labs/vlsi-operation-dependencies/">切換兩張圖，試排一個可行順序</a>。</figcaption></figure>
+<p>圖上沒有從 8 號通往 10 號的相依路徑，兩者誰先都不違反這張圖。但先後限制不等於分配完硬體：能不能同時做、要花幾拍，還得知道運算單元數量和每種運算要多久。和前兩節對照：<a href="#lecture-logic-networks">網路圖</a>的箭頭看訊號在哪裡被使用；<a href="#lecture-traffic-state">狀態圖</a>的箭頭看系統會轉去哪個狀態；這一節看的是運算等待哪個結果。</p>
+<div id="check-lecture-operation-dependencies" data-reader-check><h3>自查｜哪一個結果還沒到？</h3>
+<p>所有外部輸入都已就緒。1、2、3、4、6、10 號已完成，其他運算尚未做完。5 號和 11 號是否都能做？若不能，還要等哪個運算？能從這張圖判定 5 號在哪一拍完成嗎？</p>
+<details><summary>核對直接相依與時間限制</summary><p>11 號能做，因為 10 號已完成，外部輸入 <var>a</var> 也已就緒。5 號還不能：4 號已完成，但必須再等 7 號。這張圖沒寫運算時間、時脈或運算單元配置，不能判定 5 號在哪一拍完成。</p></details></div>
+<p>主教材：台科 CS5140《L02 Modeling》p.27，Data-flow and Sequencing Graph。圖是保留節點與箭頭的教學重畫，不是 RTL 時序或實體量測。</p>
+</section>
+<section id="balanced-cut"><h2>把合法分區與成本分開</h2>
+<p>左右兩區各能放兩到三顆元件。安排 L={P,H,S}、R={G,C} 時，p 全留在 L，g 全留在 R，只有 h 跨區，所以成本為 1。把 P、G 放左邊，H、S、C 放右邊時，p 與 g 都跨區，h 留在右邊，所以成本為 2。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 301" role="img" aria-label="分區中的元件用不同顏色標記，虛線標出被割開的 h 網路" width="560" height="301" data-lesson-diagram=""><title>Partition and cut nets</title><g font-family="Arial,sans-serif" fill="#1d343a"><text x="31" y="31" font-size="17">One signal, one net</text><path d="M155 83L221 85V119" stroke="#31545b" stroke-width="2" fill="none"/><path d="M155 154L221 119V119" stroke="#31545b" stroke-width="2" fill="none"/><path d="M155 226L221 153V119" stroke="#31545b" stroke-width="2" fill="none"/><circle cx="221" cy="119" r="13" fill="#fff" stroke="#31545b"/><text x="217" y="124" font-size="17">p</text><path d="M405 82L357 85V102" stroke="#31545b" stroke-width="2" fill="none"/><path d="M405 226L357 119V102" stroke="#31545b" stroke-width="2" fill="none"/><circle cx="357" cy="102" r="13" fill="#fff" stroke="#31545b"/><text x="353" y="107" font-size="17">g</text><path d="M155 154L285 187V187" stroke="#31545b" stroke-width="2" fill="none" stroke-dasharray="5 4"/><path d="M405 226L285 187V187" stroke="#31545b" stroke-width="2" fill="none" stroke-dasharray="5 4"/><circle cx="285" cy="187" r="13" fill="#f8e4bd" stroke="#31545b"/><text x="281" y="192" font-size="17">h</text><rect x="35" y="68" width="120" height="30" rx="3" fill="#d7eee6" stroke="#49716d"/><text x="88" y="89" font-size="17">P</text><rect x="35" y="139" width="120" height="30" rx="3" fill="#d7eee6" stroke="#49716d"/><text x="88" y="160" font-size="17">H</text><rect x="35" y="211" width="120" height="30" rx="3" fill="#d7eee6" stroke="#49716d"/><text x="88" y="232" font-size="17">S</text><rect x="405" y="67" width="120" height="30" rx="3" fill="#f8e4bd" stroke="#49716d"/><text x="458" y="88" font-size="17">G</text><rect x="405" y="211" width="120" height="30" rx="3" fill="#f8e4bd" stroke="#49716d"/><text x="458" y="232" font-size="17">C</text><text x="30" y="268" font-size="17">L: P H S     R: G C     Cut: h</text></g></svg><figcaption>分區中的元件用不同顏色標記，虛線標出被割開的 h 網路</figcaption></figure>
+<p>把所有元件塞在左區會得到零割，容量卻不合格。能否有合法零割？p 不斷就要求 P、H、S 同區；g 不斷要求 G、C 同區；h 不斷要求 H、C 同區。三個條件合起來迫使五顆元件同區，與限制矛盾。因此找到一個成本 1 的合法分區，就已證明最優。</p>
+<p>割線數只計跨區網路，沒有元件座標時也能先算。實際線長還要看各腳位位置。即使兩個候選都只割一條網路，跨區距離和端點分布仍可能相差很大。後面擺放單元會另用半周長線長 HPWL 當估計。</p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2>
+<p><strong>題目</strong>　L={P,G,H}，R={S,C} 會割幾條？若 h 的權重改成 3，其餘為 1，這個分區的成本多少？</p>
+<details><summary>看解答</summary><p><strong>核對</strong>　p 連到右區的 S，g 連到右區的 C，h 從 H 接到右區的 C。三條都跨區。加權成本為 1+1+3=5。上一個 L={P,H,S} 的成本此時是 3。那只能證明成本至多 3，不能直接沿用原問題的最優結論。</p></details>
+</section>
+<section id="references"><h2>教材對照</h2><p>台科 CS5140，L02《Modeling》PDF 第 10–18 頁、L10《Partitioning》PDF 第 2–7、30 頁。全加器網路、分區及數字為自製。</p></section>
+<p><a href="/principle-explorer-pages/courses/labs/circuit/?lesson=u1-full-adder&amp;tool=net&amp;net=p">切換 p、g、h 並匯出網表與超邊</a> · <a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=hypergraph&amp;preset=lecture">看講義的關聯矩陣、超邊與二分圖</a></p>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-design/representations/">上一篇</a> <a href="/principle-explorer-pages/vlsi-design/design-flow/">返回單元</a> <a href="/principle-explorer-pages/vlsi-design/optimization/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script><script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body></html>

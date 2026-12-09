@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>每兩個旗標都獨立，三個也會獨立嗎？｜原理探索所</title><meta name="description" content="四種旗標組合證明兩兩獨立與相互獨立的差別。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/probability/">機率</a> / <a href="/principle-explorer-pages/mathematics/probability/model-and-conditioning/">樣本空間、條件與獨立</a></p>
+<h1>每兩個旗標都獨立，三個也會獨立嗎？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/probability/previews/joint-and-pairwise-independence.svg" width="650" height="166" alt="四種旗標組合證明兩兩獨立與相互獨立的差別。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">一個兩位元訊息有四種等可能的值。讀取第一位 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>、第二位 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>，再算同位旗標 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mi>A</mi><mo>⊕</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">C=A\oplus B</annotation></semantics></math>。只看任兩個旗標，都無法從其中一個猜出另一個。可是只要看見前兩位，第三位就確定了。</p></header>
+<section id="xor-flags">
+<h2 data-topic-terms="兩兩獨立與相互獨立|pairwise versus mutual independence">四筆紀錄，哪些資訊還不知道？</h2>
+<div class="table-scroll"><table aria-label="四種旗標組合證明兩兩獨立與相互獨立的差別。" data-reading-table="standard">
+<thead>
+<tr>
+<th scope="col">A</th>
+<th scope="col">B</th>
+<th scope="col">C</th>
+<th scope="col">機率</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">0</th>
+<td>0</td>
+<td>0</td>
+<td>1/4</td>
+</tr>
+<tr>
+<th scope="row">0</th>
+<td>1</td>
+<td>1</td>
+<td>1/4</td>
+</tr>
+<tr>
+<th scope="row">1</th>
+<td>0</td>
+<td>1</td>
+<td>1/4</td>
+</tr>
+<tr>
+<th scope="row">1</th>
+<td>1</td>
+<td>0</td>
+<td>1/4</td>
+</tr>
+</tbody>
+</table></div>
+<p>先看 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> 與 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>。把中間的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math> 欄遮住，剩下的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mi>A</mi><mo>,</mo><mi>C</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(A,C)</annotation></semantics></math> 恰好跑過 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>00</mn><mo>,</mo><mn>01</mn><mo>,</mo><mn>10</mn><mo>,</mo><mn>11</mn></mrow><annotation encoding="application/x-tex">00,01,10,11</annotation></semantics></math>，每組都是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math>，等於兩個邊際機率各 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math> 的乘積。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(A,B)</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mi>B</mi><mo>,</mo><mi>C</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(B,C)</annotation></semantics></math> 的四格也都同樣各是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math>。所以這三對皆獨立。</p>
+<p>現在保留三欄。若三個旗標相互獨立，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>A</mi><mo>=</mo><mi>B</mi><mo>=</mo><mi>C</mi><mo>=</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(A=B=C=0)</annotation></semantics></math> 應等於 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">1/8</annotation></semantics></math>，表中卻是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math>。知道 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mi>B</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">A=B=0</annotation></semantics></math> 時，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">C=0</annotation></semantics></math> 的條件機率也從 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math> 變成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 153" role="img" aria-label="Three flags" data-lesson-diagram>
+<text x="74" y="28" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">A</text>
+<text x="114" y="28" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">B</text>
+<text x="154" y="28" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">C</text>
+<text x="74" y="53" fill="#a34b30" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">0</text>
+<text x="114" y="53" fill="#a34b30" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">0</text>
+<text x="154" y="53" fill="#a34b30" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">0</text>
+<text x="243" y="53" fill="#a34b30" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">1/4</text>
+<text x="74" y="75" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">0</text>
+<text x="114" y="75" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">1</text>
+<text x="154" y="75" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">1</text>
+<text x="243" y="75" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">1/4</text>
+<text x="74" y="97" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">1</text>
+<text x="114" y="97" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">0</text>
+<text x="154" y="97" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">1</text>
+<text x="243" y="97" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">1/4</text>
+<text x="74" y="119" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">1</text>
+<text x="114" y="119" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">1</text>
+<text x="154" y="119" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">0</text>
+<text x="243" y="119" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">1/4</text>
+<text x="243" y="28" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Probability</text>
+</svg><figcaption>前兩位為 00 時，第三位一定是 0。三欄同為 0 的機率是 1/4。</figcaption></figure>
+</section>
+<section id="factoring-events">
+<h2 data-topic-terms="三事件獨立">一般的判準要查哪些交集？</h2>
+<p>若討論的是三個事件 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mn>1</mn></msub><mo>,</mo><msub><mi>E</mi><mn>2</mn></msub><mo>,</mo><msub><mi>E</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">E_1,E_2,E_3</annotation></semantics></math>，<strong>相互獨立</strong>要求三個兩事件交集都能相乘，三事件的交集也能相乘。更多事件時要查每個至少有兩個成員的子集合。只有兩兩條件成立稱為<strong>兩兩獨立</strong>。</p>
+<p>離散隨機變數的版本要對各種可能取值一起成立。例如三個二值旗標，相互獨立要求</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>A</mi><mo>=</mo><mi>a</mi><mo>,</mo><mi>B</mi><mo>=</mo><mi>b</mi><mo>,</mo><mi>C</mi><mo>=</mo><mi>c</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>A</mi><mo>=</mo><mi>a</mi><mo form="postfix" stretchy="false">)</mo><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>B</mi><mo>=</mo><mi>b</mi><mo form="postfix" stretchy="false">)</mo><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>C</mi><mo>=</mo><mi>c</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(A=a,B=b,C=c)=P(A=a)P(B=b)P(C=c)</annotation></semantics></math></p>
+<p>對每一組 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">a,b,c</annotation></semantics></math> 都成立。上面的反例只要找到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>000</mn><annotation encoding="application/x-tex">000</annotation></semantics></math> 一格不符就足夠。一般隨機變數可改查所有門檻事件 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">{</mo><mi>A</mi><mo>≤</mo><mi>a</mi><mo form="postfix" stretchy="false">}</mo><mo>,</mo><mo form="prefix" stretchy="false">{</mo><mi>B</mi><mo>≤</mo><mi>b</mi><mo form="postfix" stretchy="false">}</mo><mo>,</mo><mo form="prefix" stretchy="false">{</mo><mi>C</mi><mo>≤</mo><mi>c</mi><mo form="postfix" stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\{A\le a\},\{B\le b\},\{C\le c\}</annotation></semantics></math>，看聯合 CDF 是否分解成邊際 CDF 的乘積。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜三事件的交集剛好相乘</h2>
+<p>從八個等可能點取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mn>1</mn></msub><mo>=</mo><mo form="prefix" stretchy="false">{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo form="postfix" stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">E_1=\{1,2,3,4\}</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mn>2</mn></msub><mo>=</mo><mo form="prefix" stretchy="false">{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>5</mn><mo form="postfix" stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">E_2=\{1,2,3,5\}</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mn>3</mn></msub><mo>=</mo><mo form="prefix" stretchy="false">{</mo><mn>1</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>6</mn><mo>,</mo><mn>7</mn><mo form="postfix" stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">E_3=\{1,4,6,7\}</annotation></semantics></math>。算三事件交集及三個邊際的乘積，再檢查 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mn>1</mn></msub><annotation encoding="application/x-tex">E_1</annotation></semantics></math> 與 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mn>2</mn></msub><annotation encoding="application/x-tex">E_2</annotation></semantics></math> 是否獨立。</p>
+<details class="note"><summary>核對答案</summary><p>三事件交集只有點 1，機率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">1/8</annotation></semantics></math>，和三個邊際的乘積相同。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>E</mi><mn>1</mn></msub><mo>,</mo><msub><mi>E</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">E_1,E_2</annotation></semantics></math> 的交集有三點，機率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>/</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">3/8</annotation></semantics></math>，兩個邊際的乘積是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math>。只查三事件交集，會漏掉這一對不獨立。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Bertsekas 與 Tsitsiklis，Introduction to Probability 第 2 版 §1.5，本地 PDF 第 44 頁起。<a href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/pages/unit-i/lecture-3/">MIT 6.041SC Lecture 3: Independence</a>。</p><p><a href="/principle-explorer-pages/mathematics/probability/model-and-conditioning/#article-directory">回單元文章目錄</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>多個同餘條件的逐步合併｜原理探索所</title><meta name="description" content="不用從頭重算：把前兩張餘數紀錄合成一整類候選，再分辨第三張會篩掉部分、全部保留，或形成矛盾。"><link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="../lesson-signposts.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head><body class="reading-width-pilot"><main data-article-body id="main"><header><p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/number-theory/">數論</a> / <a href="/principle-explorer-pages/mathematics/units/simultaneous/">同時滿足幾個餘數條件</a> / 第二篇</p><h1 data-search-alias="前兩張紀錄都對，第三張還接得上嗎？">多個同餘條件的逐步合併</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/number-theory-crt-fold-cover.svg" width="640" height="262" alt="先把模 3 餘 2 與模 5 餘 3 合成模 15 餘 8，再加入模 7 餘 1，得到模 105 餘 8。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">聯立條件很多時，不必每次把前面的條件重算。把已處理的全部解記成一個餘數類，再加入新條件。</p></header>
+<section id="carry" data-lesson-kind="definition"><span class="lesson-signpost">Definition｜定義</span><h2>保留全部舊解，不只是一個代表</h2>
+<p>已處理的條件若有解，將全部解記成 x ≡ r（mod L）。r 是一個代表，L 是最小正間距；這個寫法包含 r + Lk 的所有整數 k，不只保留 r。新條件篩的是整列舊解，單試 r 不合格並不等於衝突。</p>
+</section>
+<section id="rule"><h2>逐條合併要維持的保證</h2>
+<p>若前面的條件尚有解，以 x ≡ r（mod L）記下全部解。加入 x ≡ a（mod m），等價於求 Lk ≡ a − r（mod m）。令 d = gcd(L,m)，有三種結果：</p><ul><li><strong>衝突：</strong>d 不整除 a − r；沒有舊解能通過，後續條件也無法救回。</li><li><strong>冗餘：</strong>d 整除 a − r，且 m 整除 L；每個舊解都通過，r、L 不變。</li><li><strong>縮小：</strong>d 整除 a − r，且 m 不整除 L；將同餘兩邊和模數同除以 d，得到 (L/d)k ≡ (a − r)/d（mod m/d）。此時 m/d &gt; 1，且 L/d 與 m/d 互質，乘上 L/d 的模逆元便得到 k 的唯一餘數類，再代回得到新代表與間距 L(m/d) = lcm(L,m)。冗餘情況 m/d = 1，無需求逆元。</li></ul><p>代入和反推是等價的，因此新餘數類仍恰好代表所有已處理條件的解。換合併順序可以改變中間餘數類，但最後的交集相同。</p>
+<h3>有係數的聯立同餘：先把每一條化成餘數條件</h3>
+<p>若第 <i>i</i> 條是 <i>A</i><sub>i</sub><i>x</i> ≡ <i>B</i><sub>i</sub>（mod <i>m</i><sub>i</sub>），其中兩側係數是整數、<i>m</i><sub>i</sub> 是正整數。先按<a href="/principle-explorer-pages/mathematics/number-theory/linear/#reduce">單條線性同餘的解法</a>處理。記 <i>d</i><sub>i</sub> = gcd(<i>A</i><sub>i</sub>, <i>m</i><sub>i</sub>)。若有任何 <i>d</i><sub>i</sub> 不整除 <i>B</i><sub>i</sub>，那一條已無解，整組就無解，不必繼續合併。</p>
+<p>其餘各條把兩邊和模數同除以 <i>d</i><sub>i</sub>。若化簡成模 1，每個整數都符合，直接略過，不必找逆元。若新模數大於 1，新係數和新模數互質；乘上逆元後，該條的<strong>全部整數解</strong>恰好是一類 <i>x</i> ≡ <i>r</i><sub>i</sub>（mod <i>m</i><sub>i</sub>/<i>d</i><sub>i</sub>）。</p>
+<p>最後用<strong>化簡後的模數</strong>逐條合併；若它們兩兩互質，也可用<a href="/principle-explorer-pages/mathematics/number-theory/crt-weights/#proof">中國剩餘定理的權重構造</a>。每次化簡都保留原條件的全部解，所以合出來的就是原聯立式的完整解集。若每一條都化成模 1，則所有整數都是解。題目若指定原模數的代表範圍，最後再把落在該範圍內的解列齊。</p>
+<details class="note">
+<summary>選讀｜每兩條都相容，整組就有解嗎？</summary>
+<p>對任意有限組 <i>x</i> ≡ <i>a</i><sub>i</sub>（mod <i>m</i><sub>i</sub>），模數都是正整數，模 1 的條件可略過。<strong>整組有解，若且唯若每一對的 gcd(<i>m</i><sub>i</sub>, <i>m</i><sub>j</sub>) 都整除 <i>a</i><sub>i</sub> − <i>a</i><sub>j</sub>。</strong></p>
+<p><strong>必要。</strong>若有共同解 <i>x</i>，這個最大公因數同時整除 <i>x</i> − <i>a</i><sub>i</sub> 和 <i>x</i> − <i>a</i><sub>j</sub>，所以也整除餘數之差。</p>
+<p><strong>充分。</strong>對每個出現在模數裡的質數 <i>p</i>，選一條模數含 <i>p</i> 次數最高的條件，記這個最高冪為 <i>p</i><sup><i>e</i></sup>，保留這一條在模 <i>p</i><sup><i>e</i></sup> 下的餘數。若另一條模數含的最高 <i>p</i> 冪是 <i>p</i><sup><i>f</i></sup>（1 ≤ <i>f</i> ≤ <i>e</i>），則 <i>p</i><sup><i>f</i></sup> 整除兩條模數的最大公因數；成對相容便保證兩個餘數在模 <i>p</i><sup><i>f</i></sup> 相同。因此保留的最高冪條件已涵蓋這個質數的所有要求。</p>
+<p>不同質數留下的冪彼此互質；原模數不必彼此互質。用<a href="/principle-explorer-pages/mathematics/number-theory/crt-weights/#proof">既有的中國剩餘定理</a>合成唯一一類，模數是這些最高冪的乘積，也就是所有原模數的最小公倍數。合成的解滿足每條原條件的各個質數冪，因它們互質，也就滿足整個原條件；反過來，原解也必滿足所有保留的條件。所以解集完全相同。若沒有留下任何條件，所有整數都是解。</p>
+</details>
+</section>
+<section id="derive" data-lesson-kind="example"><span class="lesson-signpost">Example｜例題</span><h2>例題：加入模 8 餘 2</h2>
+<p>舊解從 14 起每隔 18 出現一次，例如 14、32、50。這三個數除以 8 分別餘 6、0、2，所以即使 14 沒通過新條件，舊解裡還有 50 能通過。</p><p>要一次找齊，將 x = 14 + 18k 代入 x ≡ 2（mod 8），得 18k ≡ −12（mod 8）。兩端及模數同除 2，得到 9k ≡ −6（mod 4），即 k ≡ 2（mod 4）。每跨 4 個舊解就有一個新解，間距是 4 × 18 = 72，恰好是 lcm(18,8)。代回得 <strong>x = 50 + 72j</strong>，j 可取任意整數。</p>
+</section>
+<section id="sort" data-lesson-kind="demo"><span class="lesson-signpost">Demo｜互動示範</span><h2>只改丙的紀錄，前兩張的答案會怎麼變？</h2>
+<details class="note"><summary>選讀：試三種新條件</summary><p>四個連續候選是 14、32、50、68；下一個是 86。先猜哪些還能留下，再核對每個數的餘數。這張短表讓你核對規律。要說明結果何時適用整列，請<a href="#rule">回讀三分規則的證明</a>。</p>
+<div class="lab" id="bench" hidden><h3>核對樣品紀錄</h3><label for="third">丙記下的條件</label><select id="third"><option value="sift">除以 8 餘 2</option><option value="clash">除以 8 餘 1</option><option value="same">除以 3 餘 2</option></select><form id="check-slip"><fieldset><legend>四個候選中，勾出所有符合丙的編號</legend><div class="chips"><label><input type="checkbox" value="14">14</label><label><input type="checkbox" value="32">32</label><label><input type="checkbox" value="50">50</label><label><input type="checkbox" value="68">68</label><label><input type="checkbox" value="none">都沒有</label></div></fieldset><div class="actions"><button type="submit">核對這四個編號</button><button type="button" class="secondary" id="again">重試</button></div></form><p id="feedback" role="status" aria-live="polite"></p><div id="evidence" hidden><div id="tiles" class="tiles" aria-label="逐一驗算"></div><p id="why"></p></div></div>
+<div id="paper" class="lab"><h3>用紙筆核對樣品</h3><p>把 14、32、50、68 分別除以指定的數，先圈出符合的編號，再展開一張紀錄對照。</p>
+<details><summary>丙：除以 8 餘 2</summary><p>餘數依次是 6、0、2、4，這四個只有 50 留下。每增加 18，模 8 就前進 2，四次一輪，因此之後每隔 72 再留一個。</p></details>
+<details><summary>丙：除以 8 餘 1</summary><p>餘數為 6、0、2、4，都不符。決定性的理由不在這四格：14 + 18k 永遠是偶數，而模 8 餘 1 的數必為奇數。</p></details>
+<details><summary>丙：除以 3 餘 2</summary><p>四個餘數全是 2。因為 3 整除 18，而 14 除以 3 餘 2，所有 14 + 18k 原本都符合，首解和間距均不變。</p></details></div></details>
+</section>
+<section id="practice"><h2>自查：再加入一條條件</h2>
+<p>在 x ≡ 50（mod 72）上加入 x ≡ 5（mod 7）。判斷是哪一種結果，再寫出完整解。</p><details class="note"><summary>核對新代表與間距</summary><p>代入 x = 50 + 72k，得 1 + 2k ≡ 5（mod 7），所以 k ≡ 2（mod 7）。新解為 <strong>x ≡ 194（mod 504）</strong>；舊解每隔 72，新解每隔 504，因此是縮小。</p></details>
+</section>
+<section id="sources" data-lesson-kind="links"><span class="lesson-signpost">Links｜回讀與來源</span><h2>資料與回讀</h2>
+<p>教材主線：<a href="https://math.gordon.edu/ntic/ntic/ntic.html">Crisman《Number Theory》</a>（2024） §§5.3.1、5.5.1，分別對應互質定理與非互質相容條件；§5.6 第 24 題對應最小間距問題。本站將其整理成逐條合併的演算法與完整證明。</p><p>Kenneth H. Rosen，《Discrete Mathematics and Its Applications》§4.4，印刷頁 294–295 的定理 2 與例 5：多個模數<strong>兩兩互質</strong>時，可在模數乘積下唯一重建。<a href="https://kconrad.math.uconn.edu/blurbs/ugradnumthy/crt.pdf">Keith Conrad，§3 定理 3.1</a> 特別區分兩兩互質和全體最大公因數為 1。不要求兩兩互質的一般相容條件及模最小公倍數的唯一性，見 <a href="https://archive.nptel.ac.in/content/storage2/courses/111103020/module2_lec4.pdf">NPTEL《Number Theory》，模組 2 講 4、定理 2.14</a>。本文用逐次代入推導；樣品情境、數值和習題為自編。</p><p>如果模數一直相同，只是換了一批餘數，還得重新合併嗎？<a href="/principle-explorer-pages/mathematics/number-theory/crt-weights/">下一篇：用固定步長直接重建</a>。</p><p><a href="/principle-explorer-pages/mathematics/number-theory/crt/">回讀兩個條件的合併</a> · <a href="/principle-explorer-pages/mathematics/units/simultaneous/">回本單元篇目</a></p>
+<p>含係數的聯立對照 <a href="https://math.gordon.edu/ntic/ntic.pdf#page=90">Crisman §5.5.2</a>（印刷頁 67–68，PDF 第 90–91 頁；§5.5 全節自印刷頁 66 起）。</p>
+<p>全對相容判準見 <a href="https://math.gordon.edu/ntic/ntic.pdf#page=89">Crisman §5.5.1</a>（印刷頁 66–67，PDF 第 89–90 頁）；本站以逐質數保留最高冪說明充分性。</p>
+</section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script><script type="module" src="app.mjs"></script><script type="module" src="/principle-explorer-pages/mathematics/number-theory/review-return.mjs"></script></body></html>

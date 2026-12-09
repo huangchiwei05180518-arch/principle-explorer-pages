@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UVM Scoreboard 與重設｜逐筆核對資料｜原理探索所</title>
+<meta name="description" content="用握手事件建立獨立預期，處理同拍進出、停等持穩與重設取消。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+<link rel="stylesheet" href="/principle-explorer-pages/uvm/assets/diagrams.css">
+</head><body class="bond" data-atlas-domain="domain-cs"><main class="bond-page sv-uvm sv-merged" data-article-body>
+<header><p class="eyebrow ui-eyebrow"><a href="/principle-explorer-pages/uvm/verification/#article-directory">資料比對、覆蓋回歸與暫存器模型</a></p>
+<h1 data-search-alias="uvm scoreboard predictor reset flush analysis port queue dropped accepted delivered cancelled transaction reference model">UVM Scoreboard 與重設｜逐筆核對資料</h1><p class="lede">用握手事件建立獨立預期，處理同拍進出、停等持穩與重設取消。</p></header>
+<p class="sv-lesson-goal"><strong>這課要會</strong> 能從 monitor 取樣重建待交佇列，說明同拍進出先取哪一筆，以及重設要取消哪些交易。</p><section id="model"><h2 data-topic-terms="Scoreboard|比對器|計分板">先押一注：會從佇列取出 2 還是 9？</h2>
+<p>monitor 在上升緣收集兩端的 <code>valid</code>、<code>ready</code> 與資料，送出一份不可被後續修改的快照。本例用 <code>struct packed</code> 傳值。比對器（scoreboard，也稱計分板）根據介面規格維護自己的待交佇列，只在入口確實握手後才入帳。</p>
+<figure id="queue-replace" class="uvm-figure" aria-labelledby="queue-replace-title">
+  <div class="uvm-figure-body">
+    <strong class="uvm-figure-title" id="queue-replace-title">同一個上升緣內，待交佇列怎麼更新</strong>
+<ol class="uvm-steps" role="list">
+      <li class="uvm-node"><span class="uvm-overline">拍前</span><strong><code class="uvm-value">[2]</code></strong><span>先前收進的 2 還欠交。</span></li>
+      <li class="uvm-node uvm-node--observe"><span class="uvm-overline">先處理出口</span><strong><code class="uvm-value">[]</code></strong><span>取出舊的 2，核對出口實際交出的 2。</span></li>
+      <li class="uvm-node uvm-node--focus"><span class="uvm-overline">再處理入口</span><strong><code class="uvm-value">[9]</code></strong><span>入口也握手，收下的 9 記入待交佇列。</span></li>
+    </ol>
+  </div>
+  <figcaption>後兩格是 Scoreboard 處理同一份上升緣快照的順序，中間的空佇列只是記帳過程中的狀態。</figcaption>
+</figure>
+<p>若進出都有，但待交佇列原本是空的，本課的單格緩衝器規格會報錯，因為資料至少要先被入口存下。可直通的設計必須依自己的規格處理空格同拍進出。</p></section>
+<section id="reset"><h2>重設那拍先依規格把舊帳分類</h2>
+<p>CANCEL 先收進 2，讓它至少等一個上升緣，再送同步重設。重設那一個上升緣優先於進出。在這一拍把舊的 2 記成取消並清掉，不算交付，也清除持穩的歷史狀態。解除重設才開始比對新的一筆 9。</p>
+<figure id="queue-reset" class="uvm-figure" aria-labelledby="queue-reset-title">
+  <div class="uvm-figure-body">
+    <strong class="uvm-figure-title" id="queue-reset-title">同步重設把待交的 2 記為取消</strong>
+<ol class="uvm-steps" role="list">
+      <li class="uvm-node"><span class="uvm-overline">重設前</span><strong><code class="uvm-value">[2]</code></strong><span>2 正在等待下游接收。</span></li>
+      <li class="uvm-node uvm-node--focus"><span class="uvm-overline">重設上升緣</span><strong><code class="uvm-value">[]</code></strong><span>取消加 1。這一緣沒有交付，也清除持穩紀錄。</span></li>
+      <li class="uvm-node uvm-node--observe"><span class="uvm-overline">解除重設後</span><strong><code class="uvm-value">[9]</code></strong><span>下一筆 9 握手後，從空佇列重新記帳。</span></li>
+    </ol>
+  </div>
+  <figcaption>看第二格。重設取消了 2，因此這筆資料計入取消筆數。</figcaption>
+</figure>
+<pre tabindex="0" aria-label="重設分支的清帳順序" data-language="systemverilog"><code>if (t.reset) begin
+  cancelled += expected.size();
+  expected.delete();
+  waiting = 0;
+  return;
+end</code></pre>
+<p>驗收三欄要對得上：入口實收 2 筆、出口交付 1 筆、因重設取消 1 筆，最後欠交 0 筆。對另一種介面若規格要求重設後仍要重送，就不能照搬本例的清帳策略。</p></section>
+<section id="debug"><h2>出錯時怎麼定位第一個違規時刻？</h2>
+<p>案例中的 monitor 在入口握手時仍實收 2。故障 DUT 把這筆 2 在內部存成別值，之後出口也照常握手。Scoreboard 把出口實收的值對照入口實收的 2，因而報 <code>DATA_MISMATCH</code>。若要判斷 driver 是否一開始就送錯，還要把入口實收跟原刺激計畫比。若入口沒有握手卻入帳，後面的錯就可能整列偏移。除錯時先檢查第一筆偏差在哪個觀測點，以及那筆在當時是否有效。</p></section><section id="worked-check"><h2>手算與自我檢查</h2><p>重設先取消一筆 2，結尾看到入口收過 2 筆、出口只有 1 筆。是不是少送？</p><details><summary>核對自己的判斷</summary><p>依本課同步重設規格，取消 1 筆正好抵帳，待交佇列還須為空。如果被取消的 2 後來仍出現在出口，才是實際違規。</p></details></section><section id="apply"><h2>動手驗證</h2><p>到<a href="/principle-explorer-pages/uvm/validation-lab/">Lab 03｜收斂三情境回歸與驗證 RAL 鏡像</a>觀察實際紀錄。</p></section><section id="resources"><h2>教材與參考</h2><ul><li><a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf">Accellera《UVM 1.2 User’s Guide》</a>，§2.3.3、§4.8–4.9。</li><li><a href="https://verificationacademy.com/cookbook/">Verification Academy《UVM Cookbook》</a>。附檔版對應 MonitorComponent、Predictors、Scoreboards，頁 158–163 起。</li><li>本課例程以 <a href="https://github.com/accellera-official/uvm-core/tree/2020.3.1">Accellera UVM 2020.3.1 參考實作</a>驗證。</li></ul></section><noscript><p><a href="/principle-explorer-pages/uvm/verification/#article-directory">返回 UVM 文章目錄</a></p></noscript>
+</main><script defer src="/principle-explorer-pages/course-ui.js"></script><script defer src="/principle-explorer-pages/course-tools.js"></script><script defer src="/principle-explorer-pages/courses/code-blocks.js"></script></body></html>

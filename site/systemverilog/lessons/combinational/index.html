@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>組合邏輯與分支｜原理探索所</title>
+<meta name="description" content="兩路請求都來時，A 優先。兩路都不來時，就不授權。先寫清楚這四種輸入，再看每行程式是否真的表達這份規格。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+<link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="bond"><main class="bond-page sv-foundation sv-merged" data-article-body>
+<header data-sv-next="把已算出的下一狀態接到暫存器，追蹤啟動後每拍的 busy 和 done。"><p class="eyebrow ui-eyebrow"><a href="/principle-explorer-pages/systemverilog/units/rtl/">用 SystemVerilog 寫 RTL</a></p>
+<h1 data-search-alias="SystemVerilog always_comb if else case default priority latch 組合邏輯 優先判斷 鎖存器|SystemVerilog unique unique0 priority case case overlap CASEINCOMPLETE 選擇 優先 互斥 完整 分支">組合邏輯與分支</h1>
+<p class="lede">兩路請求都來時，A 優先。兩路都不來時，就不授權。先寫清楚這四種輸入，再看每行程式是否真的表達這份規格。</p></header>
+<p class="sv-lesson-goal"><strong>這課要會</strong> 能從真值表寫出完整組合邏輯，並找出預設值、優先順序和分支重疊的問題。</p>
+<section id="topic-1"><h2>列完輸入，再寫完整的輸出</h2>
+<p>先從表判斷哪條路要有輸出。檢查每一條執行路徑是否都給了值。</p>
+<div class="sv-foundation">
+<section id="combinational-decisions-rules" data-toc-omit=""><h3 data-topic-terms="組合邏輯|優先順序|priority">先列出兩路請求的四種組合</h3>
+<p>本例規格是有 A 就選 A，否則才看 B，都沒有時不授權。<code>grant</code> 是兩位元輸出，其中 <code>01</code> 代表 A，<code>10</code> 代表 B，<code>00</code> 代表無人獲准。</p>
+<table class="sv-lesson-table" data-reading-table="standard"><caption>所有已知為 0 或 1 的輸入組合</caption><thead><tr><th scope="col">req_a</th><th scope="col">req_b</th><th scope="col">grant</th><th scope="col">原因</th></tr></thead><tbody>
+<tr><td>0</td><td>0</td><td><code>00</code></td><td>都沒有請求</td></tr>
+<tr><td>0</td><td>1</td><td><code>10</code></td><td>只有 B</td></tr>
+<tr><td>1</td><td>0</td><td><code>01</code></td><td>只有 A</td></tr>
+<tr><td>1</td><td>1</td><td><code>01</code></td><td>兩路都要，A 優先</td></tr>
+</tbody></table>
+</section>
+<section id="combinational-decisions-implementation" data-toc-omit=""><h3 data-topic-terms="always_comb|case|default">用預設值涵蓋都不成立的路徑</h3>
+<p><code>always_comb</code> 表示這段程序用來描述組合邏輯。下例在模擬開始時執行一次，兩路請求任一改變時也會重新計算。區塊內用阻塞賦值 <code>=</code>，先寫預設值，再依條件覆寫。這裡由同一個區塊負責寫入 <code>grant</code>。</p>
+<p class="sv-code-kind micro" data-kind="rtl">可綜合 RTL：組合分支</p>
+<pre tabindex="0" aria-label="預設無人獲准，再依序處理請求" data-language="systemverilog"><code>always_comb begin
+  grant = NONE;
+  if (req_a)      grant = A;
+  else if (req_b) grant = B;
+end</code></pre>
+<p>先用 <code>00</code> 核對。區塊進來就把 <code>grant</code> 寫成 <code>NONE</code>，兩個條件都不成立，因此保留的是這次剛寫入的 <code>00</code>。接著看兩路同時請求時，哪一行會最後寫入。</p>
+<div class="table-scroll"><table class="sv-lesson-table" data-reading-table="standard">
+<caption><code>req_a=1</code>、<code>req_b=1</code>，只換分支寫法</caption>
+<thead><tr><th scope="col">寫法</th><th scope="col">實際執行的分支</th><th scope="col">最後授權</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>if</code> 接 <code>else if</code></th><td>A 成立，略過 B</td><td>A（<code>01</code>）</td></tr>
+<tr><th scope="row">兩個 <code>if</code></th><td>先寫 A，再由 B 覆寫</td><td>B（<code>10</code>）</td></tr>
+</tbody></table></div>
+<p>也可以把四種輸入組合寫成普通 <code>case</code>。把 <code>10</code> 和 <code>11</code> 都列為 A，就把 A 優先寫進規格表。</p>
+<p class="sv-code-kind micro" data-kind="rtl">可綜合 RTL：組合分支</p>
+<pre tabindex="0" aria-label="用 case 寫出同一份二態功能表" data-language="systemverilog"><code>always_comb begin
+  case ({req_a, req_b})
+    2'b10, 2'b11: grant = A;
+    2'b01:        grant = B;
+    default:      grant = NONE;
+  endcase
+end</code></pre>
+<p>兩種寫法在四種二態輸入的結果相同。遇到 X 時要分開看。例如 <code>req_a=X, req_b=1</code> 時，上方 <code>if</code> 不走 A 分支，接著選 B。普通 <code>case</code> 沒有值相符，走 <code>default</code>。驗證台可用<a href="/principle-explorer-pages/systemverilog/lessons/numbers-and-operators/#width-four-state-unknown">第 02 篇的 <code>$isunknown</code></a> 檢查這種輸入。</p>
+</section>
+<section id="combinational-decisions-latch" data-toc-omit=""><h3 data-topic-terms="鎖存器|latch|不完整賦值">用相同輸入、不同前情檢查會不會保留</h3>
+<p>若拿掉 <code>grant = NONE;</code>，<code>req_a=req_b=0</code> 時完全沒寫輸出。從只請求 A 回到 <code>00</code>，輸出就留在 <code>01</code>。若先前選的是 B，同樣的 <code>00</code> 卻會留在 <code>10</code>。這就是輸出受到前情影響的證據。</p>
+<p>合成工具可能把這種保留行為推成鎖存器，也可能依設定提出診斷。在規格要的是組合邏輯時，應檢查每條路徑有沒有明確賦值。只有規格本來就要求電位控制的保留，才另外寫成鎖存器的設計。</p>
+</section>
+</div>
+</section>
+<details data-reading-details><summary>選讀｜unique 與 priority 如何表達分支假設</summary>
+<section id="topic-2"><h2>用修飾語表達規格的假設</h2>
+<p>前一個例子要求 A 優先。若換成兩路互斥的規格，需要檢查的條件也跟著改變。</p>
+<div class="sv-foundation">
+<section id="decision-qualifiers-contract" data-toc-omit=""><h3 data-topic-terms="unique case|unique0|unique0 case|priority case">先數命中的條件，再決定是否違規</h3>
+<p>下表指的是 <code>case (1'b1)</code>，分支分別寫 <code>req_a:</code> 和 <code>req_b:</code>；要找的是值等於 1 的分支。沒有請求就命中零條，兩邊都請求則命中兩條。表中的「報告」指啟用相應檢查時，模擬器應指出違反宣告的假設。表先假設沒有 <code>default</code>。</p>
+<table class="sv-lesson-table" data-reading-table="standard"><caption>三種修飾語在沒有 default 時的檢查</caption><thead><tr><th scope="col">寫法</th><th scope="col">沒有命中</th><th scope="col">同時命中兩條</th></tr></thead><tbody>
+<tr><th scope="row"><code>unique case</code></th><td>報告</td><td>報告</td></tr>
+<tr><th scope="row"><code>unique0 case</code></th><td>允許</td><td>報告</td></tr>
+<tr><th scope="row"><code>priority case</code></th><td>報告</td><td>依順序取第一個</td></tr>
+</tbody></table>
+<p>例如規格明定兩路至少一個要提出請求，而且 A 優先，就可用 <code>priority case</code>。若規格允許零路或一路，但禁止兩路同時出現，則可用 <code>unique0 case</code>。</p>
+</section>
+<section id="decision-qualifiers-code" data-toc-omit=""><h3>把規格的順序寫進分支</h3>
+<p>本節沿用開頭的編碼。<code>00</code> 表示無人獲准、<code>01</code> 表示 A、<code>10</code> 表示 B。下面只改分支宣告對輸入的假設。</p><pre tabindex="0" aria-label="用 priority case 表達 A 優先" data-language="systemverilog"><code>grant = 0;
+priority case (1'b1)
+  req_a: grant = 2'b01;
+  req_b: grant = 2'b10;
+endcase</code></pre>
+<p><code>case (1'b1)</code> 是逐個看哪個條件為 1。A、B 都是 1 時，先寫的 A 取得授權。若兩個條件都不成立，<code>grant</code> 在模擬中有先設的 0，但仍違反「至少有一個條件成立」的假設。要讓「兩路都沒有請求」合法，可依規格加入 <code>default</code>；這也會取消無命中的報告。<code>unique</code> 和 <code>unique0</code> 對多重命中的檢查仍在。</p>
+</section>
+<section id="decision-qualifiers-review" data-toc-omit=""><h3>挑三組輸入，驗證輸出和分支假設</h3>
+<div class="table-scroll"><table class="sv-lesson-table" data-reading-table="standard"><caption>對照兩個容易看出差異的輸入（沒有 default）</caption><thead><tr><th scope="col">輸入</th><th scope="col">按 A 優先算出的授權</th><th scope="col">應留意的分支條件</th></tr></thead><tbody><tr><th scope="row"><code>00</code></th><td><code>00</code></td><td>沒有命中。<code>unique0</code> 允許，其餘兩種會報告。</td></tr><tr><th scope="row"><code>11</code></th><td><code>01</code></td><td>同時命中。<code>priority</code> 依順序取第一個，兩種互斥寫法會報告。</td></tr></tbody></table></div><p>先送單一請求驗證授權，再送 <code>00</code> 驗證空閒，最後送 <code>11</code> 驗證重疊。修飾語也可能讓綜合工具利用這些假設。若某組輸入在硬體真的會出現，需把行為寫入規格與分支，不能只依賴模擬報告來兜底。</p>
+
+<p class="sv-inline-exercise-run"><a href="#decision-qualifiers-files">用三組輸入比對分支修飾語</a></p>
+</section>
+</div>
+</section>
+</details>
+<section id="worked-check"><h2>手算與自我檢查</h2>
+<p><code>unique case</code> 檢查的是<strong>有幾個分支符合</strong>，不是有幾個位元為 1。沒有 <code>default</code> 時，零個或多於一個分支符合都違反這項宣告。先看下面兩種寫法，規格仍是「A 優先、兩路皆無請求時不授權」。</p>
+<p>甲用 <code>unique case (1'b1)</code> 找值為 1 的分支，兩項分別是 <code>req_a:</code>、<code>req_b:</code>。乙用 <code>unique case ({req_a, req_b})</code> 比對整個二位元數，兩項分別是 <code>2'b10, 2'b11:</code>（授權 A）和 <code>2'b01:</code>（授權 B）。兩種寫法都先設 <code>grant = NONE;</code>，也都沒有 <code>default</code>。</p>
+<p>若兩路都請求（<code>11</code>），甲、乙各命中幾個分支？若都不請求（<code>00</code>），先設的預設輸出能不能免除 <code>unique</code> 違規？</p>
+<details class="reading-check"><summary>核對推理</summary><p><strong>11：</strong>甲的 A、B 分支都等於 1，命中兩項，違反互斥；乙只命中含 <code>2'b11</code> 的 A 分支，沒有違規。兩個位元都為 1，不表示兩個分支都符合。<strong>00：</strong>兩種寫法都沒有符合的分支，因此都違規。先寫 <code>grant = NONE;</code> 能決定當次輸出，不能讓任何分支命中。乙可加回 <code>default: grant = NONE;</code> 表達合法空閒；甲即使補了 <code>default</code>，仍未解決 11 同時命中兩項的問題。</p></details>
+</section>
+<section id="controller-next-state" data-sv-worked="看控制器轉移例題"><h2>只算控制器的下一個狀態</h2>
+<p>做一個按下 <code>start</code> 才啟動的控制器。等待是 <code>IDLE</code>，接到開始後工作一拍 <code>WORK</code>，再回報一拍 <code>REPORT</code>。這一節先算 <code>next_state</code>，下一篇才用時脈把它存成 <code>state</code>。</p>
+<p>三種狀態需要兩位元。沿用<a href="/principle-explorer-pages/systemverilog/lessons/arrays-and-types/#named-types-enum">具名值的 enum</a>與<a href="/principle-explorer-pages/systemverilog/lessons/routines-and-scope/#packages-declare">package</a>，定義 <code>typedef enum logic [1:0]</code> 以及對應 <code>IDLE=00</code>、<code>WORK=01</code> 和 <code>REPORT=10</code>。<code>start</code>、<code>busy</code>、<code>done</code> 每個只需一位，後兩者在時序課接上。</p>
+<table class="sv-lesson-table" data-reading-table="standard"><caption>控制器的轉移規格。每列只決定下一個狀態。</caption>
+<thead><tr><th scope="col">目前狀態</th><th scope="col"><code>start</code></th><th scope="col">下一個狀態</th></tr></thead>
+<tbody><tr><th scope="row"><code>IDLE</code></th><td>0</td><td><code>IDLE</code></td></tr>
+<tr><th scope="row"><code>IDLE</code></th><td>1</td><td><code>WORK</code></td></tr>
+<tr><th scope="row"><code>WORK</code></th><td>任意</td><td><code>REPORT</code></td></tr>
+<tr><th scope="row"><code>REPORT</code></th><td>任意</td><td><code>IDLE</code></td></tr></tbody></table>
+<p>沿用<a href="#combinational-decisions-implementation">兩路授權的完整賦值做法</a>。每次先令 <code>next_state = state</code>，再讓符合條件的分支改寫。這個區塊算出下一狀態，實際的狀態更新由下一篇接上的暫存器負責。</p>
+<p class="sv-code-kind micro" data-kind="rtl">可綜合 RTL：組合轉移邏輯</p>
+<pre tabindex="0" aria-label="控制器的組合轉移" data-language="systemverilog"><code>always_comb begin
+  next_state = state;
+  case (state)
+    IDLE:   if (start) next_state = WORK;
+    WORK:   next_state = REPORT;
+    REPORT: next_state = IDLE;
+    default: next_state = IDLE;
+  endcase
+end</code></pre>
+<p><code>IDLE</code> 且 <code>start=0</code> 時，保留一開始的 <code>next_state = state</code>。<code>default</code> 為表外的狀態編碼給出回到 <code>IDLE</code> 的規則。</p>
+<p><a href="#controller-logic-run">下載並執行組合邏輯範例</a>，用三種狀態和兩種 <code>start</code> 驗六筆。下一篇再<a href="/principle-explorer-pages/systemverilog/lessons/sequential-fsm/#state-machine-implementation">把算出的狀態接到暫存器</a>。</p>
+</section>
+<section id="practice"><h2 data-topic-terms="ALU|8-bit ALU|算術邏輯單元">實作八位元 ALU</h2>
+<p>這裡使用同一個實作包內的指令型別與測試台。以 <code>instruction.opcode</code> 選擇運算，讓各路徑都產生完整的旗標與結果。先做 AVG，確認 200 加 100 的中間結果保留九位元，再完成其餘七種運算。</p>
+<p><a href="#alu-practice">展開八位元 ALU 實作</a>，用既有測試台核對 16 筆輸入和輸出更新時點。</p>
+</section>
+<details data-reading-details>
+<summary>選做實作｜完成八種 ALU 運算</summary>
+<section id="alu-practice" data-sv-unit-practice data-toc-omit>
+<h3>完成八種 ALU 運算</h3>
+<p>下載<a href="/principle-explorer-pages/systemverilog/labs/fsm/alu/sv-lab02-alu.zip" download>同一份 ALU 實作包</a>，在解壓縮的目錄用 Icarus Verilog 12.0 執行。已經開始的話，沿用自己手上的 <code>alu8_exercise.sv</code>。</p><details data-reading-details=""><summary>先讀指令與輸出規格</summary><section id="alu-spec" data-toc-omit=""><h4>先讀指令與輸出規格</h4>
+<p><code>instruction</code> 有三個欄位。<code>opcode</code> 決定運算，<code>a</code>、<code>b</code> 都是 0 到 255 的 8 位元無號值。除了第二筆量測，<code>b</code> 也可按指令表示門檻或遮罩。<code>response</code> 的低 8 位是 <code>result</code>，最高位是狀態旗標 <code>clipped</code>。</p>
+<div class="table-scroll"><table data-reading-table="standard">
+<caption>依 opcode 計算要存入的值</caption>
+<colgroup><col style="width:4.5rem"><col></colgroup>
+<thead><tr><th scope="col">opcode</th><th scope="col">計算規格</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>AVG</code></th><td>算兩筆平均值，小數部分捨去。</td></tr>
+<tr><th scope="row"><code>DELTA</code></th><td>用較大的量測值減去較小的，得到兩通道相差多少。</td></tr>
+<tr><th scope="row"><code>MIN</code></th><td>取較小的量測值。</td></tr>
+<tr><th scope="row"><code>MAX</code></th><td>取較大的量測值。</td></tr>
+<tr><th scope="row"><code>AT_LEAST</code></th><td><code>b</code> 是門檻。<code>a</code> 達到或超過門檻時輸出 1，其餘輸出 0。</td></tr>
+<tr><th scope="row"><code>MASK</code></th><td><code>b</code> 是遮罩。逐位做 AND，保留 <code>b</code> 為 1 的位置。</td></tr>
+<tr><th scope="row"><code>SAT_ADD</code></th><td>合計兩筆量測，超過 255 就輸出 255 並標記 <code>clipped=1</code>。</td></tr>
+<tr><th scope="row"><code>GAIN2</code></th><td>將 <code>a</code> 放大兩倍，超過 255 就輸出 255 並標記 <code>clipped=1</code>。</td></tr>
+</tbody>
+</table></div>
+<p>飽和運算在數值超過可表示範圍時停在上限。例如 <code>250 + 10</code> 的輸出為 <code>result=255</code>、<code>clipped=1</code>。<code>250 + 5</code> 恰好等於上限，輸出也是 255，但 <code>clipped=0</code>。只有 <code>SAT_ADD</code> 和 <code>GAIN2</code> 在超過上限時設旗標，其餘情況皆為 0。</p>
+<p>一般運作時，<code>response</code> 等到時脈上升緣才存入這次運算的結果。在任意時刻將 <code>rst_n</code> 拉低，輸出便清為 0，這就是低有效非同步重設。解除重設後，等下一個上升緣再存結果。</p>
+</section>
+
+</details>
+<h4 id="alu-commands">執行完整的 16 筆測試</h4>
+<p>保留 <code>AVG</code> 和已接好的輸出暫存器，填完其餘七個分支。讓每個分支給 <code>next_bits</code> 完整的旗標與數值。<code>SAT_ADD</code> 可用已有的 9 位 <code>sum</code> 判斷超過 255 的情況。</p>
+<pre tabindex="0" aria-label="編譯並核對完整 ALU" data-language="bash"><code>iverilog -g2012 -s alu8_tb -o alu.vvp alu8_pkg.sv alu8_exercise.sv alu8_tb.sv
+vvp alu.vvp</code></pre>
+<p id="alu-check">正常完成時印出 <code>PASS: 8 opcodes, 16 vectors, clocked output and asynchronous reset</code>。10 ns 輸入變動後暫存器仍保存舊結果，15 ns 上升緣後才存入 150。</p>
+<details data-reading-details><summary>解答與故障對照｜平均前截位</summary>
+<p>解壓後可用 <code>alu8.sv</code> 重跑完整解答。以下用同一解答檔啟用故障，讓加法的進位在算平均前就消失。</p>
+<pre tabindex="0" aria-label="用完整 ALU 重現進位遺失" data-language="bash"><code>iverilog -g2012 -DALU_NARROW_AVERAGE -s alu8_tb -o alu-narrow.vvp alu8_pkg.sv alu8.sv alu8_tb.sv
+vvp alu-narrow.vvp</code></pre>
+<p>16 ns 第一次比對就應失敗。<code>096</code> 是預期的十進位 150，<code>016</code> 是截位後的 22。</p>
+</details>
+
+</section>
+</details>
+<details data-reading-details>
+<summary>選做實作｜先跑三態控制器的六筆轉移</summary>
+<section id="controller-logic-run" data-sv-unit-practice data-toc-omit>
+<h3>先跑三態控制器的六筆轉移</h3>
+
+<p>使用 Icarus Verilog 12.0。下載<a href="/principle-explorer-pages/systemverilog/labs/fsm/sv-lab02-fsm.zip" download>三態控制器實作包</a>，在 <code>controller_next_state</code> 的 TODO，把本篇的轉移表寫成 <code>always_comb</code> 與 <code>case</code>。</p>
+<pre tabindex="0" aria-label="核對控制器的六筆轉移" data-language="bash"><code>iverilog -g2012 -s controller_logic_tb -o logic.vvp controller_rtl_exercise.sv controller_logic_tb.sv
+vvp logic.vvp</code></pre>
+<p>看到 <code>PASS: six controller transitions</code> 後，保留你的 RTL。下一篇用它看上升緣之後才存入的狀態。</p>
+<details><summary>核對下一狀態邏輯</summary>
+<pre tabindex="0" aria-label="控制器轉移邏輯" data-language="systemverilog"><code>always_comb begin
+  next_state = state;
+  case (state)
+    IDLE:   if (start) next_state = WORK;
+    WORK:   next_state = REPORT;
+    REPORT: next_state = IDLE;
+    default: next_state = IDLE;
+  endcase
+end</code></pre>
+</details>
+<details data-reading-details><summary>延伸練習與其他程式</summary>
+<details id="combinational-decisions-files" data-reading-details="">
+<summary>組合邏輯：從規格表寫出完整的優先判斷</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/combinational-decisions/priority_grant.sv" download>下載 priority_grant.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>iverilog -g2012 -s tb -o normal.vvp priority_grant.sv
+vvp normal.vvp
+
+iverilog -g2012 -s tb -DMISSING_DEFAULT -o fault.vvp priority_grant.sv
+vvp fault.vvp</code></pre>
+</details>
+<details id="decision-qualifiers-files" data-reading-details="">
+<summary>分支判斷｜unique、unique0 與 priority</summary>
+<p>模擬工具 <strong>Verilator 5.048</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/decision-qualifiers/decision_contract.sv" download>下載 decision_contract.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>verilator --binary --timing --assert --top-module tb -Wno-CASEINCOMPLETE -Wno-CASEOVERLAP decision_contract.sv
+./obj_dir/Vtb
+./obj_dir/Vtb +UNIQUE_NONE
+./obj_dir/Vtb +UNIQUE_BOTH
+./obj_dir/Vtb +PRIORITY_NONE
+./obj_dir/Vtb +OPTIONAL_BOTH</code></pre>
+</details>
+</details>
+</section>
+</details>
+<section id="resources"><h2>教材與參考</h2>
+<ul><li><a href="https://standards.ieee.org/ieee/1800/7743/">IEEE 1800-2023</a></li><li><a href="https://fpga.mit.edu/6205/_static/F25/documentation/1800-2017.pdf">IEEE 1800-2017，§12.5.3</a>：<code>unique</code>、<code>unique0</code> 與 <code>priority case</code> 的分支命中檢查；兩路請求為本站自製案例。</li></ul>
+</section>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body></html>

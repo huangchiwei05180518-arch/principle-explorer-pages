@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>最小 UVM 與測試收尾｜原理探索所</title>
+<meta name="description" content="把同一個單格緩衝器的測試搬進 UVM，分清序列返回、出口核對、空槽觀察，並用一次重複輸出驗證結束條件。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<style>
+.sv-uvm figure{margin:1rem 0;display:flex;flex-direction:column}.sv-uvm figure>.figure-actions{order:2;align-self:flex-end;margin:.43rem 0 0}.sv-uvm :is(figcaption,caption){font-size:.96rem;line-height:1.62;color:#3d584d;text-align:left}.sv-uvm figcaption{margin-top:.5rem}.sv-uvm caption{padding-bottom:.45rem}.sv-uvm table{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums}.sv-uvm table th:first-child{width:33%}.sv-uvm :is(td,th){padding:.42rem .42rem;border-bottom:1px solid #cad8cf;vertical-align:top;text-align:left}.sv-uvm .key-note{background:#edf5ee;border-left:3px solid #286652;padding:.64rem .8rem}.sv-uvm code{overflow-wrap:anywhere}.sv-uvm pre{padding:.68rem .8rem;border:1px solid #c4d4cc;border-radius:.4rem;background:#f1f5f2;white-space:pre;overflow:auto;font-size:.9rem;line-height:1.5}.sv-uvm pre code{overflow-wrap:normal}.sv-uvm details{margin:.7rem 0}.sv-uvm summary{font-weight:650;cursor:pointer}.sv-uvm :is(pre,summary):focus-visible{outline:3px solid #92541e;outline-offset:2px}@media(max-width:34rem){.sv-uvm :is(td,th){padding:.36rem .28rem;font-size:.9rem;line-height:1.45}}
+</style><link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css"><link rel="stylesheet" href="/principle-explorer-pages/uvm/assets/diagrams.css">
+</head>
+<body class="bond"><main class="bond-page sv-uvm" data-article-body>
+<header><p class="eyebrow ui-eyebrow"><a href="/principle-explorer-pages/uvm/">UVM 驗證實務</a> / 最小 UVM 與測試收尾</p>
+<h1 data-search-alias="SystemVerilog UVM Universal Verification Methodology sequence sequencer driver item_done objection check_phase scoreboard 結束 測試收尾|最小 UVM：最後一筆送了，測試就能結束嗎？">最小 UVM 與測試收尾</h1>
+<p class="lede">驅動器剛把最後一筆 9 送進緩衝器。就在這一拍，下游收到的仍是上一筆 2。最後一筆 9 何時才算交完？</p>
+<p class="lede">把測試搬進 UVM 時，要分開檢查入口收件、出口交付，以及交完後有沒有多送。</p></header>
+<p class="sv-lesson-goal"><strong>這課要會</strong> 從一次交接說明 sequence、driver、monitor 和 scoreboard 的工作。</p>
+<p><strong>先備快查</strong>　想像緩衝器的出口已放好 2。在上升緣，<code>valid=1</code> 表示有資料，<code>ready=0</code> 表示下游還不能收。這一拍能把 2 算成交付嗎？先在心裡作答，再核對。</p>
+<details><summary>核對握手條件與先備課文</summary><p>2 仍在出口等候。只有同一個上升緣的 <code>valid</code> 和 <code>ready</code> 都為 1，才記一筆交付。可回讀<a href="/principle-explorer-pages/systemverilog/lessons/ready-valid-buffer/#topic-1">上升緣如何判讀握手</a>。若對誰送訊號、誰負責比對還不熟，先讀<a href="/principle-explorer-pages/systemverilog/lessons/interface-testbench/#topic-1">測試台分工</a>。</p></details>
+
+<section id="trace"><h2>先在三個上升緣找出終點</h2>
+<figure id="completion-trace" class="uvm-figure" data-step-figure data-reader-visual aria-labelledby="completion-trace-title">
+  <div class="uvm-figure-body">
+    <strong class="uvm-figure-title" id="completion-trace-title">最後一筆 9 的三個核對點</strong>
+<ol class="uvm-steps" role="list">
+      <li class="uvm-node" data-step-label="65 ns 入口收件"><span class="uvm-overline">65 ns</span><strong>Driver · 入口收下 9</strong><span data-step-summary>同拍出口交出舊值 2。Driver 呼叫 <code>item_done()</code>，此時 9 仍待交。</span><span class="uvm-tally">累計收 2／交 1</span></li>
+      <li class="uvm-node" data-step-label="75 ns 出口交付"><span class="uvm-overline">75 ns</span><strong>Monitor ＋ Scoreboard · 核對 9</strong><span data-step-summary>Monitor 記錄出口交付 9，scoreboard 比對相符，待交表清空。還要觀察下一拍。</span><span class="uvm-tally">累計收 2／交 2</span></li>
+      <li class="uvm-node" data-step-label="85 ns 收尾檢查"><span class="uvm-overline">85 ns</span><strong>Scoreboard · 確認排空</strong><span data-step-summary><code>in_valid=0</code>、<code>out_ready=1</code>、<code>out_valid=0</code>。符合本例收尾條件，測試可撤下 objection。</span><span class="uvm-tally">累計收 2／交 2</span></li>
+    </ol>
+  </div>
+  <figcaption>每個時點都是一個上升緣。累計包含 35 ns 收下的第一筆 2。依序核對 65 ns 與 75 ns，找出 9 何時進入緩衝器、何時真正交給下游。</figcaption>
+</figure>
+<p>緩衝器若在只出不進時忘了清除有效位元，75 ns 仍會交出正確的 9。到了下一個上升緣，下游仍可收，就會再收到一次 9。</p>
+</section>
+<section id="roles"><h2 data-topic-terms="analysis port|分析埠|item_done">用 UVM 接上原本的兩條路</h2>
+<p>UVM 是 SystemVerilog 的驗證框架。SystemVerilog 課程用信箱把交易送到驅動器、把時脈紀錄送到比對器；這次用 UVM 的連接埠分開這兩條路。DUT、取樣邊緣和「先比對舊輸出，再記新輸入」的順序不變。</p>
+<figure class="sv-bridge" aria-labelledby="sv-bridge-caption">
+<figcaption id="sv-bridge-caption">同一筆 9 從產生端送進 DUT，握手的證據另由監看端送去核對。</figcaption>
+<div class="course-compare-grid" data-compare-group>
+  <div data-compare-tone="systemverilog"><h3>SystemVerilog · 有信箱的測試台</h3><ol>
+    <li>產生端把交易 9 放進交易信箱。</li>
+    <li>driver 取出 9，從介面提出資料。等到 65 ns 的入口握手才確定已收。</li>
+    <li>monitor 把每個上升緣的快照放進觀測信箱。比對器取出快照，核對 65 ns 收 9、75 ns 交 9。</li>
+  </ol></div>
+  <div data-compare-tone="uvm"><h3>UVM · 用連接埠接線</h3><ol>
+    <li><strong>送刺激</strong>　sequence 描述要送的 9，sequencer 安排取件，driver 從取件埠（<code>seq_item_port</code>）領出，再驅動待測電路（DUT）的輸入。</li>
+    <li>driver 透過同一份介面提出 9。65 ns 握手後呼叫 <code>item_done()</code>。</li>
+    <li><strong>查結果</strong>　monitor 讀取實際訊號，透過分析埠（analysis port）把上升緣的快照送到比對器（scoreboard）。它的 <code>write()</code> 用快照核對出口的值。</li>
+  </ol></div>
+</div></figure>
+
+<p>驅動器每個可送資料的下降緣用 <code>try_next_item()</code> 向排程器取件；若這次沒有交易，它把入口設成空閒。已送出但尚未握手的資料則保持不變。監看快照仍是 <code>struct packed</code>（整包傳值，不傳物件把手）；比對器不從驅動器的回覆推算輸出，而是以監看到的入口握手記帳，並另與預定的 2、9 核對。</p>
+<p>本例把四個元件直接放在測試裡。UVM 先呼叫 <code>build_phase</code> 建立元件並綁到同一份 DUT 介面，再呼叫 <code>connect_phase</code> 接好兩條路。下面第一行是取與還交易的連線；第二行讓監看器送出的每份快照進入比對器的 <code>write()</code>，它在送出當下處理，這裡沒有另一份待排空的信箱。</p>
+<pre tabindex="0" aria-label="連接交易與觀測兩條路" data-language="systemverilog"><code>drv.seq_item_port.connect(sqr.seq_item_export);
+mon.samples.connect(sb.samples);</code></pre>
+</section>
+<section id="first-failure"><h2>從第一個缺少的證據找故障</h2>
+<p>沿用 Lab 04 的單格緩衝器。65 ns 時，入口收下 9，出口交出 2。先找哪一步開始偏離，才知道接下來要看哪個元件。</p>
+<div class="table-scroll"><table data-reading-table="standard" data-reading-rows="最後一筆的排錯順序">
+<caption>以 65、75、85 ns 三個上升緣為例</caption>
+<thead><tr><th scope="col">第一個異常</th><th scope="col">回查的證據</th></tr></thead>
+<tbody>
+<tr><th scope="row">65 ns 沒收下 9</th><td>查 driver 有沒有領到 9、介面上是否保持有效，以及該緣是否就緒。</td></tr>
+<tr><th scope="row">介面收下 9，scoreboard 沒記到</th><td>先看 monitor 是否取到該緣的快照，再查分析埠是否連到 scoreboard。</td></tr>
+<tr><th scope="row">75 ns 交出 9，85 ns 又交一次</th><td>查 75 ns 只出不進之後，DUT 是否清除有效位元。若測試在 75 ns 就結束，先補上收尾觀察。</td></tr>
+</tbody></table></div>
+<p>若 65 ns 已收到 <code>item_done()</code>，但 75 ns 的出口資料為 8，哪份紀錄可以讓你確認錯誤發生在入口之後？</p>
+<details><summary>核對排錯順序</summary><p>先找 monitor 在 65 ns 記下的入口握手與資料 9，確認 scoreboard 也收到了同一份快照。再查 75 ns 的出口握手與資料。若介面波形本身為 8，就查 DUT 的資料保存與輸出；若波形為 9，回查 monitor 的取樣及欄位。</p></details>
+</section>
+<section id="objection"><h2>用觀察到的條件收尾，不用猜延遲</h2>
+<p>在 <code>run_phase</code>，驅動器送資料，監看器在上升緣記錄實際交易。測試先提出 <code>objection</code>，請 UVM 等到收尾確認後再結束這個階段。本例只有測試提出這項要求。</p>
+<div id="completion-check"><p><strong>停在 75 ns 做判斷</strong>　入口已收兩筆，出口也交了兩筆，第二筆的值正確。此時能撤下 <code>objection</code> 嗎？先寫下理由，再預測若 85 ns 的 <code>out_valid</code>、<code>out_ready</code> 都是 1，下游會看到什麼。可在紙上作答。</p>
+<details><summary>核對收尾時點與理由</summary><p>75 ns 還要保留 objection。計數相等只能確認已交的兩筆；本例還要求排空後下一拍的出口沒有有效資料。若 85 ns 兩個訊號都是 1，便發生第三次交付；即使值仍為 9，也應報多送。觀察完這一拍，就能撤下 objection，並結算成功或故障。</p></details></div>
+<p>兩筆入口資料都收到驅動器回覆時，<code>seq.start(sqr)</code> 就會返回。當時最後一筆 9 才剛進緩衝器，還得繼續等出口交付。</p>
+<p>等到比對器看完收尾的上升緣，才會把 <code>sb.guard_seen</code> 設成 1。無論那拍是正常空槽還是多送一筆，旗標都表示收尾已觀察完，測試可以往下結算。程式裡的 <code>#27</code> 只安排啟動刺激的時刻，第一筆在 30 ns 放上線。</p>
+<pre tabindex="0" aria-label="從開始到觀察收尾才撤下 objection" data-language="systemverilog"><code>phase.raise_objection(this);
+#27;
+seq.start(sqr);
+wait (sb.guard_seen);
+phase.drop_objection(this);</code></pre>
+<p>比對器看到第二筆已交出、帳上沒有待配對資料後，才開始等下一個上升緣。那一緣要求入口沒送資料（<code>in_valid=0</code>）、下游仍就緒（<code>out_ready=1</code>）、出口無有效資料（<code>out_valid=0</code>）。<strong>本例是等到「看見」這件事，不是直接等到 85 ns。</strong></p>
+<p>撤下最後一個 objection 後，UVM 可以結束 <code>run_phase</code>，不會只因監看器還在等下一個時脈就自動延長。之後的 <code>check_phase</code> 只結算已收集的資料：進 2、出 2、沒有待配對資料，且已看見符合條件的空槽。若到 120 ns 仍無法收尾，獨立的超時檢查報錯；它是失敗上限，不是通過條件。</p>
+</section>
+
+<p>想核對這三個時點，可用<a href="/principle-explorer-pages/uvm/capstone/#setup">Lab 01 的下載與編譯步驟</a>執行入門範例 <code>buffer_uvm_completion.sv</code>。也可以<a href="/principle-explorer-pages/uvm/capstone/#duplicate-output">用故障版核對第一次多送的上升緣</a>。</p>
+<section id="sources"><h2>教材與適用範圍</h2>
+<p>本例只含兩筆已知資料、一次啟動重設，以及規格為「交出後下一拍就應空」的單格緩衝器。多級或另有延遲規格的 DUT，要用自己的收尾條件和超時上限；一拍空槽不是無限期不重複的證明。這裡也不引入多序列協作、元件覆寫或通用代理層。</p>
+<ul><li><a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf">Accellera《UVM 1.2 User’s Guide》</a>，§2.3.3、§§3.5–3.6：交易連線、監看與分析通道；§3.11：測試收尾與 objection。</li>
+<li><a href="https://www.accellera.org/images/downloads/standards/uvm/UVM_Class_Reference_Manual_1.2.pdf">Accellera《UVM 1.2 Class Reference》</a>：<code>try_next_item</code>、<code>item_done</code> 與 <code>uvm_component</code> 的 <code>run_phase</code>、<code>check_phase</code>。</li>
+<li>Chris Spear、Greg Tumbush，<i>SystemVerilog for Verification</i> 第 3 版，<a href="https://link.springer.com/chapter/10.1007/978-1-4614-0715-7_1">§§1.10.2–1.10.5、§1.12</a>（頁 17–19、23–24）：角色分工、比對與測試收尾。</li></ul>
+<noscript><p><a href="/principle-explorer-pages/uvm/#unit-directory">回 UVM 單元目錄</a></p></noscript>
+</section>
+<div hidden><a id="lab" href="/principle-explorer-pages/uvm/capstone/#uvm-completion-work" data-practice-destination></a><a id="run-example" href="/principle-explorer-pages/uvm/capstone/#uvm-completion-run-example" data-practice-destination></a><a id="program" href="/principle-explorer-pages/uvm/capstone/#uvm-completion-program" data-practice-destination></a><a id="practice" href="/principle-explorer-pages/uvm/capstone/#uvm-completion-practice" data-practice-destination></a></div></main><script defer src="/principle-explorer-pages/course-ui.js"></script><script defer src="/principle-explorer-pages/course-tools.js"></script><script src="/principle-explorer-pages/courses/code-blocks.js" defer></script><script src="/principle-explorer-pages/systemverilog/legacy-reading.js" defer></script></body></html>

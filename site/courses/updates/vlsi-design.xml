@@ -1,0 +1,202 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+  <channel>
+    <title>原理探索所 · VLSI 設計自動化</title>
+    <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/courses/updates/</link>
+    <description>原理探索所新上架的文章與 Lab</description>
+    <language>zh-TW</language>
+    <atom:link href="https://gpt-course-crystal-lab.nchuee.chatgpt.site/courses/updates/vlsi-design.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>從報告找實體瓶頸：一次只改一項，再重新驗證</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/physical-report-debugging/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/physical-report-debugging/</guid>
+      <category>VLSI 設計自動化</category>
+      <description>VLSI 設計自動化 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 08:14:51 +0000</pubDate>
+    </item>
+    <item>
+      <title>同規格比較：從功能契約到可交付的實體結果</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/compare-equivalent-flows/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/compare-equivalent-flows/</guid>
+      <category>VLSI 設計自動化</category>
+      <description>VLSI 設計自動化 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 08:14:51 +0000</pubDate>
+    </item>
+    <item>
+      <title>多端點繞線：以 Steiner 接點共享幹線</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/multi-terminal-steiner/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/multi-terminal-steiner/</guid>
+      <category>VLSI 設計自動化</category>
+      <description>VLSI 設計自動化 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 08:00:24 +0000</pubDate>
+    </item>
+    <item>
+      <title>全域繞線：用資源圖找路，量出邊容量溢出</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/global-routing-maze/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/global-routing-maze/</guid>
+      <category>VLSI 設計自動化</category>
+      <description>VLSI 設計自動化 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 08:00:24 +0000</pubDate>
+    </item>
+    <item>
+      <title>細部繞線：從通道密度算出軌道數</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/detailed-routing-tracks/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/detailed-routing-tracks/</guid>
+      <category>VLSI 設計自動化</category>
+      <description>VLSI 設計自動化 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 08:00:24 +0000</pubDate>
+    </item>
+    <item>
+      <title>時脈與供電繞線：分別檢查 skew 與 IR drop</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/clock-power-routing/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/clock-power-routing/</guid>
+      <category>VLSI 設計自動化</category>
+      <description>VLSI 設計自動化 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 08:00:24 +0000</pubDate>
+    </item>
+    <item>
+      <title>擺放的目標函數與擁塞：線長相同，為什麼仍可能塞車？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/placement-objectives-congestion/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/placement-objectives-congestion/</guid>
+      <category>VLSI 設計自動化</category>
+      <description>VLSI 設計自動化 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 07:42:52 +0000</pubDate>
+    </item>
+    <item>
+      <title>合法化與細部擺放：先解重疊，再評估小幅移動</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/placement-legalization/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/placement-legalization/</guid>
+      <category>VLSI 設計自動化</category>
+      <description>VLSI 設計自動化 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 07:42:52 +0000</pubDate>
+    </item>
+    <item>
+      <title>全域擺放與 HPWL：從腳位外框估算線長</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/global-placement-hpwl/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/global-placement-hpwl/</guid>
+      <category>VLSI 設計自動化</category>
+      <description>VLSI 設計自動化 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 07:42:52 +0000</pubDate>
+    </item>
+    <item>
+      <title>切割樹與形狀曲線：沿子樹算出最小外框</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/slicing-shape-curves/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/slicing-shape-curves/</guid>
+      <category>VLSI 設計自動化</category>
+      <description>VLSI 設計自動化 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 07:07:47 +0000</pubDate>
+    </item>
+    <item>
+      <title>Sequence pair：把兩列順序算成座標，再走一步退火</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/sequence-pair-annealing/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/sequence-pair-annealing/</guid>
+      <category>VLSI 設計自動化</category>
+      <description>VLSI 設計自動化 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 07:07:47 +0000</pubDate>
+    </item>
+    <item>
+      <title>平衡分割：如何用 FM 增益移動一個元件？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/balanced-partition/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/balanced-partition/</guid>
+      <category>VLSI 設計自動化</category>
+      <description>VLSI 設計自動化 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 07:07:47 +0000</pubDate>
+    </item>
+    <item>
+      <title>樹覆蓋：元件匹配之後，怎麼算出最小成本？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/tree-covering/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/tree-covering/</guid>
+      <category>VLSI 設計自動化</category>
+      <description>VLSI 設計自動化 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 06:22:19 +0000</pubDate>
+    </item>
+    <item>
+      <title>技術映射：用元件庫匹配同一個多工器</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/cell-matching/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/cell-matching/</guid>
+      <category>VLSI 設計自動化</category>
+      <description>VLSI 設計自動化 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 06:22:19 +0000</pubDate>
+    </item>
+    <item>
+      <title>ROBDD：同一個函數，為什麼圖的大小會變？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/robdd/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/robdd/</guid>
+      <category>VLSI 設計自動化</category>
+      <description>VLSI 設計自動化 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 05:44:07 +0000</pubDate>
+    </item>
+    <item>
+      <title>資源受限排程如何決定 C 在第幾拍執行</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/resource-constrained-scheduling/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/resource-constrained-scheduling/</guid>
+      <category>VLSI 設計自動化</category>
+      <description>VLSI 設計自動化 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 05:44:07 +0000</pubDate>
+    </item>
+    <item>
+      <title>從資源綁定畫出多工器、暫存器和控制訊號</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/resource-binding-datapath/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/resource-binding-datapath/</guid>
+      <category>VLSI 設計自動化</category>
+      <description>VLSI 設計自動化 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 05:44:07 +0000</pubDate>
+    </item>
+    <item>
+      <title>同一顆加法器如何在設計流程中換表示</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/representations/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/representations/</guid>
+      <category>VLSI 設計自動化</category>
+      <description>VLSI 設計自動化 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 05:44:07 +0000</pubDate>
+    </item>
+    <item>
+      <title>把同一個分割問題寫成 LP、ILP 和 SAT</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/optimization/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/optimization/</guid>
+      <category>VLSI 設計自動化</category>
+      <description>VLSI 設計自動化 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 05:44:07 +0000</pubDate>
+    </item>
+    <item>
+      <title>多層邏輯最佳化：兩個輸出怎麼共用一段邏輯？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/multilevel-sharing/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/multilevel-sharing/</guid>
+      <category>VLSI 設計自動化</category>
+      <description>VLSI 設計自動化 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 05:44:07 +0000</pubDate>
+    </item>
+    <item>
+      <title>一條訊號接到三個腳位時，用超圖保留它</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/hypergraph/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/hypergraph/</guid>
+      <category>VLSI 設計自動化</category>
+      <description>VLSI 設計自動化 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 05:44:07 +0000</pubDate>
+    </item>
+    <item>
+      <title>二層精確化簡：從質涵項表找到最小覆蓋</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/exact-two-level-cover/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/exact-two-level-cover/</guid>
+      <category>VLSI 設計自動化</category>
+      <description>VLSI 設計自動化 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 05:44:07 +0000</pubDate>
+    </item>
+    <item>
+      <title>Espresso：先縮小積項，為什麼有時能化得更小？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/espresso/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/espresso/</guid>
+      <category>VLSI 設計自動化</category>
+      <description>VLSI 設計自動化 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 05:44:07 +0000</pubDate>
+    </item>
+    <item>
+      <title>從資料相依圖算出 ASAP、ALAP 與排程餘裕</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/dfg-asap-alap/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-design/dfg-asap-alap/</guid>
+      <category>VLSI 設計自動化</category>
+      <description>VLSI 設計自動化 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 05:44:07 +0000</pubDate>
+    </item>
+  </channel>
+</rss>

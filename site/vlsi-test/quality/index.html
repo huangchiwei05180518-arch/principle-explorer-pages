@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>良率、漏測與出貨 DPM 為什麼各用不同分母｜原理探索所</title>
+<meta name="description" content="真實良率是整個製造批次中良品的比例。出貨缺陷水準（defect level，DL）則是通過測試的產品裡，不良品占多少。以每百萬顆表示時稱 DPM。用錯分母，會把製造品質、測試的判定能力和出貨結果混在一起。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="DPM|測試品質|良率|漏測">良率、漏測與出貨 DPM 為什麼各用不同分母</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-test/previews/quality.svg" width="520" height="140" alt="良率、漏測與出貨 DPM 為什麼各用不同分母" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">真實良率是整個製造批次中良品的比例。出貨缺陷水準（defect level，DL）則是通過測試的產品裡，不良品占多少。以每百萬顆表示時稱 DPM。用錯分母，會把製造品質、測試的判定能力和出貨結果混在一起。</p>
+<section id="defect-level"><h2>從同一批的四格表算起</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="從同一批的四格表算起"><table data-reading-table="standard" aria-label="從同一批的四格表算起">
+<thead>
+<tr>
+<th scope="col">判定</th>
+<th style="text-align:right" scope="col">基準良品</th>
+<th style="text-align:right" scope="col">基準不良</th>
+<th style="text-align:right" scope="col">追加後良品</th>
+<th style="text-align:right" scope="col">追加後不良</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>通過</td>
+<td style="text-align:right">9,780</td>
+<td style="text-align:right">80</td>
+<td style="text-align:right">9,755</td>
+<td style="text-align:right">20</td>
+</tr>
+<tr>
+<td>失敗</td>
+<td style="text-align:right">20</td>
+<td style="text-align:right">120</td>
+<td style="text-align:right">45</td>
+<td style="text-align:right">180</td>
+</tr>
+</tbody>
+</table></div>
+<p>兩次策略比較使用相同的 10,000 顆、相同的參考判定。追加版只有基準與追加兩關皆過才會放行。真實良率 Y=9,800/10,000=98%。基準測試的通過率是 9,860/10,000=98.60%，出貨 DPM 是 10⁶×80/9,860≈8,114。追加版通過率是 97.75%，DPM 是 10⁶×20/9,775≈2,046。同一批的良率沒有改變；改變的是放行的組成。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 259" role="img" aria-label="追加測試後的判定矩陣及放行分母" width="560" height="259" data-lesson-diagram=""><title>Decision matrix with added test</title><g font-family="Arial,sans-serif" fill="#1d343a"><text x="22" y="28" font-size="17">Base + added test · Lot 10,000</text><text x="244" y="64" font-size="17" text-anchor="middle">True good: 9,800</text><text x="431" y="64" font-size="17" text-anchor="middle">True bad: 200</text><text x="24" y="114" font-size="17">PASS</text><rect x="155" y="78" width="178" height="62" rx="3" fill="#d7eee6" stroke="#799793"/><text x="244" y="102" font-size="17" text-anchor="middle">True pass</text><text x="244" y="127" font-size="17" text-anchor="middle">9,755</text><rect x="341" y="78" width="178" height="62" rx="3" fill="#f5ddd6" stroke="#799793"/><text x="430" y="102" font-size="17" text-anchor="middle">Escape</text><text x="430" y="127" font-size="17" text-anchor="middle">20</text><text x="24" y="182" font-size="17">FAIL</text><rect x="155" y="146" width="178" height="62" rx="3" fill="#f8e4bd" stroke="#799793"/><text x="244" y="170" font-size="17" text-anchor="middle">False reject</text><text x="244" y="195" font-size="17" text-anchor="middle">45</text><rect x="341" y="146" width="178" height="62" rx="3" fill="#d7eee6" stroke="#799793"/><text x="430" y="170" font-size="17" text-anchor="middle">True reject</text><text x="430" y="195" font-size="17" text-anchor="middle">180</text><text x="22" y="245" font-size="17">Pass: 9,775     Outgoing DPM: 2,046.04</text></g></svg><figcaption>追加測試後的判定矩陣及放行分母</figcaption></figure>
+<p>若要問「已知不良品有多少被放走」，分母才是 200，兩次分別為 40%、10%。若問「有多少良品被拒收」，以真實良品 9,800 顆為分母，兩次分別是約 0.204% 和 0.459%。若沒有晶片通過，出貨 DPM 在這筆資料上無定義。</p>
+</section>
+<section id="coverage-and-quality"><h2>如何從故障覆蓋率推估出貨品質</h2>
+<p>故障覆蓋率 FC 使用故障模型的清單做分母。Brown–Williams 的簡化模型假設有 t 個獨立、同發生率 q 的故障位置，測試能偵測其中固定的 d 個，無故障晶片均通過，而且設為可偵測的故障一旦出現便會讓該顆晶片被攔下。設 A 為無故障，B 為通過測試，則 A⊆B、P(A)=(1−q)ᵗ=Y、P(B)=(1−q)ᵈ=Y^(d/t)。因此：</p>
+<pre data-code-exempt="formula" aria-label="Brown–Williams 出貨缺陷比例"><code>DL = P(不良 | 通過)
+   = 1 - P(A) / P(B)
+   = 1 - Y^(1 - FC)
+</code></pre>
+<p>若 Y=0.98、FC=0.90，公式給約 2,018 DPM。它與合成批次的 2,046 DPM 恰巧接近，兩者來源不同。前者為假設下的機率估計，後者直接從含誤判的四格表得出。實際缺陷可能群聚、各位置出現率不同，或根本不在清單內。即使 FC=100%，仍可能看到出貨不良。</p>
+<p>講義接著用 Agrawal 模型把「不良裸晶平均含多少缺陷」納入。做一個簡化推導，令不良裸晶的缺陷數 K=1+X，X 服從平均 n−1 的 Poisson 分布。給定 K，假設各缺陷以機率 f 獨立被檢出，整顆漏過的機率才是 (1−f)^K。令 λ=n−1。將 Poisson 機率乘上 (1−f)^X 後逐項相加，得 e^(−λ)Σ[λ(1−f)]^k/k! = e^(−λf)。所以不良裸晶的平均漏測率 qₘ=(1−f)e^(−(n−1)f)。</p>
+<p>若良品都能通過，出貨缺陷比例就是 (1−Y)qₘ/[Y+(1−Y)qₘ]。當 n=1，qₘ=1−f。若每個缺陷有固定的正檢出率，n 越大，每顆不良品越可能露出至少一個缺陷。用模擬得到的 FC 代入 f，等於把故障清單的覆蓋率當作單個實際缺陷檢出率的近似，這一步仍需實驗支持。</p>
+</section>
+<section id="critical-area"><h2>良率模型還有一層實體假設</h2>
+<p>若每顆裸晶上的致命缺陷數可建模為 Poisson(λ)，零缺陷機率是 e^(−λ)。在均勻缺陷密度 D 且所有落點都會造成失效的簡化情況，λ=AD，A 是面積。若缺陷半徑 r 改變容易短路或開路的範圍，可改用臨界面積 CA(r)，以 λ=∫CA(r)D(r)dr 計算。這裡 D(r) 是每單位面積、每單位半徑的缺陷密度。密度模型估的是製造中的缺陷風險；要得到出貨 DPM，仍需測試能攔下多少的資訊。</p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2>
+<p><strong>題目</strong>　如果追加測試再誤判拒收 100 顆良品，且漏測仍為 20 顆，出貨 DPM 會往哪裡變？</p>
+<details><summary>看解答</summary><p><strong>核對</strong>　分子仍是 20，放行顆數變成 9,675，DPM 約 2,067，反而上升。製造良率仍為 98%。只增加對良品的拒收，無法降低出貨中的不良比例。</p></details>
+</section>
+<section id="references"><h2>教材對照</h2><p>李建模《VLSI Test》1.3 PDF 第 2、6–9、12–13、15、17–19 頁。批次為合成資料。模型源自講義所引用的 Brown–Williams 與 Agrawal。</p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-test/production-test/">上一篇</a> <a href="/principle-explorer-pages/vlsi-test/test-quality-cost/">返回單元</a> <a href="/principle-explorer-pages/vlsi-test/economics/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

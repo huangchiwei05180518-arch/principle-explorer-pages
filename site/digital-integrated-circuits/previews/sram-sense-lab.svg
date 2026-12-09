@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 440 319" role="img" aria-label="PMOS isolation, cross-coupled inverters and one NMOS evaluation switch">
+   <style>.sense-links,.sense-circuit .channel,.sense-circuit .gate-plate,.sense-circuit .gate-bubble{fill:none;stroke:#37564e;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.sense-circuit text{font:15px system-ui,sans-serif;fill:#193a35}</style>
+   <g class="sense-circuit"><path class="sense-links" d="M70 27v19m0 32v99h40 M370 27v19m0 32v99h-40 M18 62H8V12h424v50h-10 M8 62v205h174 M110 119v-16h220v16 M110 151v53 M330 151v53 M110 236v10h220v-10 M220 246v5 M220 283v14m-10 0h20m-16 5h12m-9 4h6 M162 135h14v33m0 9v43h-28 M278 135h-14v33m0 9v43h28 M110 177h60q6-10 12 0h8v-26h74 M330 177h-60q-6-10-12 0h-12v26H176 M70 177v22 M370 177v22"></path><g class="mos-device" data-device="MIL" data-type="p" data-state="off" transform="translate(70 62)">
+  <path class="channel" d="M0 -16h-20v32h20"></path>
+  <path class="gate-plate" d="M-38 -11v22"></path>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"></circle>
+ </g><g class="mos-device" data-device="MIR" data-type="p" data-state="off" transform="translate(370 62) scale(-1 1)">
+  <path class="channel" d="M0 -16h-20v32h20"></path>
+  <path class="gate-plate" d="M-38 -11v22"></path>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"></circle>
+ </g><g class="mos-device" data-device="MSPL" data-type="p" data-state="off" transform="translate(110 135) scale(-1 1)">
+  <path class="channel" d="M0 -16h-20v32h20"></path>
+  <path class="gate-plate" d="M-38 -11v22"></path>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"></circle>
+ </g><g class="mos-device" data-device="MSPR" data-type="p" data-state="off" transform="translate(330 135)">
+  <path class="channel" d="M0 -16h-20v32h20"></path>
+  <path class="gate-plate" d="M-38 -11v22"></path>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"></circle>
+ </g><g class="mos-device" data-device="MSNL" data-type="n" data-state="off" transform="translate(110 220) scale(-1 1)">
+  <path class="channel" d="M0 -16h-20v32h20"></path>
+  <path class="gate-plate" d="M-38 -11v22"></path>
+  
+ </g><g class="mos-device" data-device="MSNR" data-type="n" data-state="off" transform="translate(330 220)">
+  <path class="channel" d="M0 -16h-20v32h20"></path>
+  <path class="gate-plate" d="M-38 -11v22"></path>
+  
+ </g><g class="mos-device" data-device="MT" data-type="n" data-state="on" transform="translate(220 267)">
+  <path class="channel" d="M0 -16h-20v32h20"></path>
+  <path class="gate-plate" d="M-38 -11v22"></path>
+  
+ </g>
+   <g fill="#37564e"><circle cx="70" cy="177" r="3.5"></circle><circle cx="370" cy="177" r="3.5"></circle><circle cx="110" cy="177" r="3.5"></circle><circle cx="330" cy="177" r="3.5"></circle><circle cx="176" cy="203" r="3.5"></circle><circle cx="264" cy="151" r="3.5"></circle><circle cx="220" cy="246" r="3.5"></circle><circle cx="8" cy="62" r="3.5"></circle></g>
+   <g text-anchor="middle"><text x="70" y="24" style="fill:#087869">BL</text><text x="370" y="24" style="fill:#a8462b">BLB</text>
+   <text x="220" y="94">VDD</text><text x="70" y="215" style="fill:#087869">S</text><text x="370" y="215" style="fill:#a8462b">SB</text>
+   <text x="220" y="28">SAE</text><text x="273" y="275">Evaluation</text></g></g></svg>

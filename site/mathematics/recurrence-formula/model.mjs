@@ -1,0 +1,5 @@
+function validate(a,b,x0,n){if(![a,b,x0,n].every(Number.isInteger)||a<0||a>5||b<0||b>10||x0<0||x0>10||n<0||n>100)throw new RangeError('integer parameters a0..5,b/x0 0..10,n0..100 required');}
+export function sequence(a,b,x0,n){validate(a,b,x0,n);const out=[BigInt(x0)];for(let i=1;i<=n;i++)out.push(BigInt(a)*out.at(-1)+BigInt(b));return out;}
+export function direct(a,b,x0,n){validate(a,b,x0,n);if(n===0)return BigInt(x0);if(a===1)return BigInt(x0)+BigInt(n)*BigInt(b);const power=BigInt(a)**BigInt(n);return power*BigInt(x0)+BigInt(b)*(power-1n)/BigInt(a-1);}
+export function contributions(a,b,x0,n){validate(a,b,x0,n);if(n===0)return [{label:'起始批（尚未操作）',value:BigInt(x0),multiplications:0}];return [{label:'起始批',value:BigInt(x0)*BigInt(a)**BigInt(n),multiplications:n},...Array.from({length:n},(_,i)=>({label:`第${i+1}輪新增批`,value:BigInt(b)*BigInt(a)**BigInt(n-i-1),multiplications:n-i-1}))];}
+export function check(a,b,x0,n,raw){const text=String(raw).trim();if(!/^\d+$/.test(text))return {valid:false,correct:false};return {valid:true,correct:BigInt(text)===direct(a,b,x0,n)};}

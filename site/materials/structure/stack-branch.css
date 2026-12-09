@@ -1,0 +1,19 @@
+#stack [hidden]{display:none!important}
+#stack-workbench{scroll-margin-top:5rem}
+#stack-workbench .branch-grid{display:grid;grid-template-columns:minmax(0,1.26fr) minmax(15rem,.9fr);gap:clamp(.8rem,2vw,1.6rem);align-items:start}
+#stack-workbench .branch-figure{margin:0;min-width:0;background:#f8faf6;border:1px solid #c5d6c6;border-radius:12px;padding:clamp(.5rem,1.8vw,1rem)}
+#stack-workbench #branchSvg{display:block;width:100%;height:auto;min-width:0;max-height:none;background:transparent}
+#stack-workbench .branch-figure figcaption{margin:.4rem 0 0;font-size:.88rem}
+#stack-workbench .branch-output{line-height:1.65;font-size:1rem;min-height:0;font-weight:normal;margin:.75rem 0}
+#stack-workbench .branch-status{color:#1b5144;font-weight:700;margin:0 0 .15rem}
+#stack-workbench .branch-controls{display:none;flex-wrap:wrap;gap:.5rem;margin:.75rem 0 0}
+#stack-workbench.branch-ready .branch-controls{display:flex}
+#stack-workbench .branch-controls button{min-height:44px;padding:.55rem .75rem;background:#fcfdf9;border:1px solid #719382;color:#214938;text-align:start}
+#stack-workbench .branch-controls button[aria-pressed=true]{background:#195b4c;border-color:#195b4c;color:white}
+#stack-workbench .branch-controls button[aria-disabled=true]{color:#5d6c63;background:#e6ece5;border-color:#abbdae}
+#stack-workbench .branch-controls button:focus-visible{outline:3px solid #b25319;outline-offset:3px}
+#stack-workbench .branch-rule{padding:.6rem .85rem;background:#f8faf6;border-left:3px solid #82a68c;font-size:.94rem}
+#stackAdvanced{margin:1rem 0;border:1px solid #c0d2c0;border-radius:.65rem;padding:.55rem 1rem}
+#stackAdvanced #stackSvg{max-width:38rem}
+#stack-workbench noscript details{border-top:1px solid #afc4b3}
+@media(max-width:720px){#stack-workbench .branch-grid{grid-template-columns:minmax(0,1fr)}#stack-workbench{padding:clamp(.7rem,3.2vw,1.1rem)}#stack-workbench .branch-output{margin:.45rem 0}}

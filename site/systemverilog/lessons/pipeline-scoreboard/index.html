@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>多拍輸出與 Scoreboard｜原理探索所</title>
+<meta name="description" content="同時有幾筆資料正在傳送，光比輸出數值可能抓不到輸出提早有效。先寫清楚每筆從哪拍來、何時應該到。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+<link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<style>
+
+.sv-score figure{margin:1rem 0;display:flex;flex-direction:column}.sv-score figure>.figure-actions{order:2;align-self:flex-end;margin:.45rem 0 0}.sv-score .flow{display:block;width:100%;height:auto;max-width:29rem;margin-inline:auto;border-radius:.4rem;background:#f3f7f3}.sv-score .flow text{font:15px system-ui,sans-serif;fill:#18382e}.sv-score figcaption,.sv-score caption{font-size:.96rem;line-height:1.65;color:#3d584d;text-align:left}.sv-score figcaption{margin-top:.45rem}.sv-score caption{padding-bottom:.55rem}.sv-score .key-note{background:#edf5ee;border-left:3px solid #286652;padding:.63rem .8rem}.sv-score .score-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.sv-score .score-table :is(td,th){padding:.4rem .43rem;border-bottom:1px solid #cad8cf;vertical-align:top;text-align:left}.sv-score .score-table :is(td,th):nth-child(2){text-align:center}.sv-score .score-table th[scope=row] span{display:block;font-size:.9em;font-weight:400;white-space:nowrap}.sv-score code{overflow-wrap:anywhere}.sv-score pre{padding:.68rem .8rem;border:1px solid #c4d4cc;border-radius:.4rem;background:#f1f5f2;white-space:pre;overflow:auto;font-size:.9rem;line-height:1.5}.sv-score pre code{overflow-wrap:normal}.sv-score .output{white-space:pre-wrap;overflow-wrap:anywhere}.sv-score .output code{overflow-wrap:anywhere}.sv-score details{margin:.7rem 0}.sv-score summary{font-weight:650;cursor:pointer}.sv-score :is(pre,summary):focus-visible{outline:3px solid #92541e;outline-offset:2px}.sv-score .scope{border-left:2px solid #a9bbac;padding-left:.8rem}@media(max-width:34rem){.sv-score .score-table :is(td,th){padding:.3rem .24rem;font-size:.875rem;line-height:1.45}}
+
+.sv-score .flow .register-box {
+  fill: #e3f0e7;
+  stroke: #2d6151;
+  stroke-width: 1.5;
+}
+.sv-score .flow .stored {
+  font-size: 24px;
+  font-weight: 700;
+}
+.sv-score .flow .clock-label {
+  fill: #365978;
+  font-weight: 600;
+}
+.sv-score pre[data-pipe-rtl] {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  tab-size: 2;
+}
+
+</style>
+<style>
+
+.sv-due figure{margin:1rem 0;display:flex;flex-direction:column}.sv-due figure>.figure-actions{order:2;align-self:flex-end;margin:.45rem 0 0}.sv-due .queue-view{display:block;width:100%;height:auto;max-width:29rem;margin-inline:auto;background:#f4f8f4;border-radius:.4rem}.sv-due .queue-view text{font:15px system-ui,sans-serif;fill:#18382e}.sv-due .queue-view .strong{font-weight:700}.sv-due .queue-view .card{stroke-width:1.5}.sv-due .queue-view .first{fill:#e4f0e7;stroke:#2d6151}.sv-due .queue-view .second{fill:#e5edf4;stroke:#365978}.sv-due .queue-view .rule{fill:none;stroke:#7d9385;stroke-width:1.5}.sv-due figcaption,.sv-due caption{font-size:.96rem;line-height:1.62;color:#3b584b;text-align:left}.sv-due figcaption{margin-top:.45rem}.sv-due caption{padding-bottom:.5rem}.sv-due .key-note{background:#edf5ee;border-left:3px solid #286652;padding:.64rem .8rem}.sv-due .due-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.sv-due .due-table :is(td,th){padding:.43rem .44rem;border-bottom:1px solid #cad8cf;vertical-align:top;text-align:left}.sv-due .due-table th[scope=row],.sv-due :is(#arrivals,#reset-drain) .due-table th[scope=col]{white-space:nowrap}.sv-due code{overflow-wrap:anywhere}.sv-due pre{padding:.68rem .8rem;border:1px solid #c4d4cc;border-radius:.4rem;background:#f1f5f2;white-space:pre;overflow:auto;font-size:.9rem;line-height:1.5}.sv-due pre code{overflow-wrap:normal}.sv-due .output{white-space:pre-wrap;overflow-wrap:anywhere}.sv-due .output code{overflow-wrap:anywhere}.sv-due details{margin:.7rem 0}.sv-due summary{font-weight:650;cursor:pointer}.sv-due :is(pre,summary):focus-visible{outline:3px solid #92541e;outline-offset:2px}.sv-due .scope{border-left:2px solid #a9bbac;padding-left:.8rem}@media(max-width:34rem){.sv-due .due-table :is(td,th){padding:.32rem .26rem;font-size:.875rem;line-height:1.42}}
+
+</style></head>
+<body class="bond"><main class="bond-page sv-foundation sv-merged" data-article-body>
+<header data-sv-next="讓下游可以暫停。改用實際握手辨認哪一筆資料真的交給下游。"><p class="eyebrow ui-eyebrow"><a href="/principle-explorer-pages/systemverilog/units/data-flow/">驗證跨拍的資料流</a></p>
+<h1 data-search-alias="scoreboard 計分板 兩級暫存器 固定延遲 來源拍次 延遲一拍 valid 氣泡 清空 pipeline|SystemVerilog dynamic array queue associative array 佇列 動態陣列 關聯陣列 push_back pop_front exists|固定延遲 scoreboard 到期佇列 三級管線 等待交易 先進先出 queue push_back pop_front 重設 清空">多拍輸出與 Scoreboard</h1>
+<p class="lede">同時有幾筆資料正在傳送，光比輸出數值可能抓不到輸出提早有效。先寫清楚每筆從哪拍來、何時應該到。</p></header>
+<p class="sv-lesson-goal"><strong>這課要會</strong> 把固定延遲的規格換成「哪一拍該出現哪筆資料」，再用 Scoreboard 查出早到、漏送或資料錯。</p>
+<p>讀這篇前，你需要會看時脈上升緣前後的訊號變化，並知道非阻塞賦值 <code>&lt;=</code> 何時更新暫存器。</p>
+<section id="topic-1"><h2>從一筆預期值推到固定延遲</h2>
+<p>先看一筆資料在幾拍之後出現，並用拍次作為配對依據。</p>
+<div class="sv-score">
+<section id="pipeline-scoreboard-flow" data-sv-worked="看跨拍比對例題" data-toc-omit=""><h3>第 3 拍送進 9，出口會讀到什麼？</h3>
+<p>第 2 拍把 2 存進第一級。等第 3 拍時，入口已換成 9。先沿著資料線找找看，<strong>第二級的輸入接在哪裡？</strong>再猜這一拍更新後，兩級各會存下什麼。</p>
+<figure>
+<svg class="flow" viewBox="0 0 360 157" role="img" aria-labelledby="pipeline-scoreboard-flow-title" aria-describedby="pipeline-scoreboard-flow-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="pipeline-scoreboard-flow-title">兩級暫存器的接線</title>
+<desc id="pipeline-scoreboard-flow-desc">入口接第一級，第一級的輸出接第二級，兩級接同一條時脈。第 3 拍上升緣前，入口是 9，第一級存 2，第二級是空的。</desc>
+<defs>
+  <marker id="pipeline-scoreboard-circuit-data-arrow" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#2d6151"/></marker>
+</defs>
+<text x="180" y="22" text-anchor="middle" data-pipe-phase>第 3 拍上升緣前</text>
+<rect class="register-box" x="79" y="36" width="87" height="70" rx="5"/>
+<rect class="register-box" x="194" y="36" width="87" height="70" rx="5"/>
+<g fill="none" stroke="#2d6151" stroke-width="2" marker-end="url(#pipeline-scoreboard-circuit-data-arrow)">
+  <path d="M12 70H77"/>
+  <path d="M166 70H192"/>
+  <path d="M281 70H347"/>
+</g>
+<g text-anchor="middle">
+  <text x="42" y="56">入口</text>
+  <text class="stored" x="42" y="98">9</text>
+  <text x="122.5" y="57">第一級</text>
+  <text x="237.5" y="57">第二級</text>
+  <text x="318" y="56">出口</text>
+  <text class="stored" x="122.5" y="92" data-pipe-first>2</text>
+  <text class="stored" x="237.5" y="92" data-pipe-second>空</text>
+</g>
+<g fill="none" stroke="#365978" stroke-width="1.7">
+  <path d="M97 133H237.5V106 M122.5 133V106"/>
+  <path d="M117 106L122.5 99L128 106 M232 106L237.5 99L243 106"/>
+  <circle cx="122.5" cy="133" r="2.4" fill="#365978"/>
+</g>
+<text class="clock-label" x="19" y="138">共用時脈</text>
+</svg>
+<figcaption>上方接資料，下方接共用時脈。出口直接讀第二級存住的值。</figcaption>
+</figure>
+<details id="pipeline-scoreboard-prediction">
+<summary>核對第 3 拍</summary>
+<p>第二級的輸入來自第一級，所以它在上升緣看到的是原本的 <strong>2</strong>。同一個上升緣，第一級看到入口的 <strong>9</strong>。兩級各讀到當時的輸入，再更新存住的值。更新後第一級是 9，出口是 2。</p>
+</details>
+</section>
+<section id="pipeline-scoreboard-contract" data-toc-omit=""><h3>哪一拍收進輸入，哪一拍更新出口？</h3>
+<p>「第 <em>k</em> 拍」指測試計入的第 <em>k</em> 個上升緣。輸入在上升緣取樣，等同一拍更新完成才核對出口。本例的到期拍指測試台應能從出口讀到有效結果的拍次。</p>
+<ol>
+<li><strong>接受：</strong>上升緣若 <code>rst=0</code> 且 <code>in_valid=1</code>，接收當時的四位元 <code>in_data</code>。這個例子沒有等待對方同意的訊號；只要有效就接收。</li>
+<li><strong>輸出到期：</strong>第 <em>k</em> 拍接受的值，應在<strong>下一個上升緣更新後</strong>（第 <em>k</em>+1 拍）從出口讀到，此時 <code>out_valid=1</code>。上一拍未接受資料，本拍的 <code>out_valid</code> 應為 0，代表空拍。</li>
+<li><strong>重設優先：</strong>某拍 <code>rst=1</code> 時，清除等待中的資料，略過這一拍的輸入，並使 <code>out_valid=0</code>。</li>
+</ol>
+<p>未重設時，空拍也沿著兩級傳遞。這個上升緣後，第一級的 <code>stage_valid</code> 會更新成入口的 <code>in_valid</code>，而 <code>out_valid</code> 會更新成第一級原本的 <code>stage_valid</code>。</p>
+<p><strong>DUT RTL｜資料路徑片段（省略 valid 與 reset）</strong>。這兩行在 <code>always_ff @(posedge clk)</code> 內。第 3 拍，<code>stage_data</code> 讀到入口的 9，<code>out_data</code> 讀到第一級原本的 2。</p>
+<pre tabindex="0" aria-label="DUT RTL，兩級暫存器的資料路徑片段" data-pipe-rtl data-language="systemverilog"><code>stage_data &lt;= in_data;
+out_data   &lt;= stage_data;</code></pre>
+<p class="key-note"><strong>不能只在輸出有值時才檢查：</strong>每一拍都先核對 <code>out_valid</code>，才能抓到本來應該有卻沒出現，或本來應該空卻提早出現。只有預期有效且有效位元相符時，才需要比 <code>out_data</code>；無效時即使資料線還留著舊值，也不是錯。</p>
+</section>
+<section id="pipeline-scoreboard-scoreboard" data-toc-omit=""><h3>Scoreboard 只記一筆：先比，再存</h3>
+<p>圖上算出出口會出現 2。測試程式怎麼知道<strong>應該</strong>是 2？看第 3 拍更新後，Scoreboard（比對器）取得的兩筆值各從哪裡來。</p>
+<div class="table-scroll"><table class="scoreboard-inputs" data-reading-table="standard">
+<caption>第 3 拍在 35 ns 更新。測試程式用 <code>#1</code>，在同一拍的 36 ns 核對。</caption>
+<thead><tr><th scope="col">要比的值</th><th scope="col">從哪裡取得</th></tr></thead>
+<tbody>
+<tr><th scope="row">實際值 <strong>2</strong></th><td>讀電路更新後的出口 <code>out_data</code>。</td></tr>
+<tr><th scope="row">預期值 <strong>2</strong></th><td>依下一拍須有有效輸出的規格，查測試程式在第 2 拍記下的輸入 <code>pending_data</code>。</td></tr>
+</tbody></table></div>
+<p>先核對 <code>out_valid</code> 是否等於預期的 1，再比這兩個 2。核對完成後，才把第 3 拍收進的 9 記下來，給第 4 拍用。</p>
+<p><strong>Testbench｜Scoreboard</strong></p>
+<pre tabindex="0" aria-label="Scoreboard 先核對出口，再記錄本拍輸入" data-language="systemverilog"><code>expected_valid = !r &amp;&amp; pending_valid;
+if (out_valid !== expected_valid)
+  $fatal(1, "valid mismatch");
+if (expected_valid &amp;&amp; out_data !== pending_data)
+  $fatal(1, "data mismatch");
+
+pending_valid = !r &amp;&amp; valid;
+if (pending_valid) pending_data = data;</code></pre>
+<p>上面省略錯誤訊息中的拍號。<code>r</code>、<code>valid</code>、<code>data</code> 是測試程式送給 <code>rst</code>、<code>in_valid</code>、<code>in_data</code> 的值。每筆結果都在下一拍更新後可讀，所以只需記一筆。可用<a href="#pipeline-scoreboard-two-stage-example">兩級範例</a>核對輸出。</p>
+</section>
+<details data-reading-details><summary>補充：兩級管線的完整九拍紀錄</summary><section id="pipeline-scoreboard-beats" data-toc-omit=""><h3>用九拍看出早到、晚到與重設清空</h3>
+<div class="table-scroll"><table class="score-table" data-reading-table="standard" data-reading-rows="九拍的資料與預期輸出">
+<caption>四位元資料，數值為十進位。第 1 拍起算於 15 ns（5 ns 的初始化上升緣不計）。每拍在上升緣接收，在同一拍更新後比輸出；「空」表示該側有效位元為 0。<code>rst=1</code> 時取消待核對的值，緣後輸出無效。</caption>
+<thead><tr><th scope="col">拍／上升緣</th><th scope="col"><code>rst</code></th><th scope="col">送到入口</th><th scope="col">預期出口</th><th scope="col">來源或原因</th></tr></thead>
+<tbody>
+<tr><th scope="row">1<span>15 ns</span></th><td>1</td><td>空</td><td>空</td><td>重設</td></tr>
+<tr><th scope="row">2<span>25 ns</span></th><td>0</td><td>2</td><td>空</td><td>第 1 拍沒收</td></tr>
+<tr><th scope="row">3<span>35 ns</span></th><td>0</td><td>9</td><td>2</td><td>第 2 拍</td></tr>
+<tr><th scope="row">4<span>45 ns</span></th><td>0</td><td>空</td><td>9</td><td>第 3 拍</td></tr>
+<tr><th scope="row">5<span>55 ns</span></th><td>0</td><td>15</td><td>空</td><td>第 4 拍沒收</td></tr>
+<tr><th scope="row">6<span>65 ns</span></th><td>1</td><td>4，不收</td><td>空</td><td>取消待出的 15</td></tr>
+<tr><th scope="row">7<span>75 ns</span></th><td>0</td><td>5</td><td>空</td><td>第 6 拍沒收</td></tr>
+<tr><th scope="row">8<span>85 ns</span></th><td>0</td><td>空</td><td>5</td><td>第 7 拍</td></tr>
+<tr><th scope="row">9<span>95 ns</span></th><td>0</td><td>空</td><td>空</td><td>第 8 拍沒收</td></tr>
+</tbody></table></div>
+<p><strong>第 2、3 拍就會抓到兩種錯：</strong>少一級會在第 2 拍已送出 2，卻應是空；多一級會在第 3 拍仍是空，卻應已有 2。兩者都不用等到最後才知道。第 6、7 拍另檢查重設沒有漏出 15、也沒把重設時送到入口的 4 誤收下來。</p>
+</section>
+</details></div>
+</section>
+<section id="topic-2"><h2>多一級暫存器，就可能同時欠兩筆</h2>
+<div class="sv-score">
+<p>換成<strong>三級管線</strong>。第 2 拍，第一級存進 2。第 3 拍，入口改送 9。三個暫存器共用時脈，都在上升緣取當時的輸入。沿著資料線看，第二級這一拍會從第一級讀到什麼？</p>
+<figure>
+<svg class="flow" viewBox="0 0 360 167" role="img" aria-labelledby="three-stage-path-title" aria-describedby="three-stage-path-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="three-stage-path-title">三級管線在第 3 拍更新後的狀態</title>
+<desc id="three-stage-path-desc">入口接第一級 d1，第一級接第二級 d2，第二級接第三級 out_data。三個暫存器接同一條時脈。第 3 拍更新後，第一級存著 9，第二級存著 2，第三級沒有有效資料。</desc>
+<defs><marker id="three-stage-path-arrow" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#2d6151"/></marker></defs>
+<rect class="register-box" x="32" y="40" width="90" height="75" rx="5"/>
+<rect class="register-box" x="147" y="40" width="90" height="75" rx="5"/>
+<rect class="register-box" x="262" y="40" width="90" height="75" rx="5"/>
+<g fill="none" stroke="#2d6151" stroke-width="2" marker-end="url(#three-stage-path-arrow)">
+  <path d="M8 77H30"/><path d="M122 77H145"/><path d="M237 77H260"/>
+</g>
+<g fill="none" stroke="#365978" stroke-width="1.5">
+  <path stroke-dasharray="4 3" d="M77 115V135H307V115M192 135V115"/>
+  <path d="M72 115L77 108L82 115M187 115L192 108L197 115M302 115L307 108L312 115"/>
+</g>
+<text x="8" y="25">入口 in_data</text>
+<g text-anchor="middle">
+  <text x="77" y="63">第一級</text><text x="192" y="63">第二級</text><text x="307" y="63">第三級</text>
+  <text x="77" y="83">d1</text><text x="192" y="83">d2</text><text x="307" y="83">out_data</text>
+  <text class="stored" x="77" y="106">9</text><text class="stored" x="192" y="106">2</text><text x="307" y="103">無有效資料</text>
+  <text class="clock-label" x="192" y="155">共用時脈 clk</text>
+</g>
+</svg>
+<figcaption>第 3 拍上升緣更新後的狀態。實線是資料線，藍色虛線是共用時脈。第三級的「無有效資料」表示 <code>out_valid=0</code>。</figcaption>
+</figure>
+<section id="testbench-containers-predict" data-toc-omit=""><h3>第 3 拍結束，Scoreboard 要記哪兩筆？</h3>
+<p>2 已經在第二級，下一拍就會到出口。9 還在第一級，要再等兩拍。第 4 拍又收到 15。看表裡這一拍的兩件事，Scoreboard 要核對到期的 2，也要記下剛收到的 15。</p>
+<div class="table-scroll"><table data-reading-table="standard">
+<caption>第 2 到第 5 拍未重設。每列假設該拍核對通過，待核對紀錄由隊首排到隊尾。</caption>
+<thead><tr><th scope="col">本拍輸入</th><th scope="col">本拍預期輸出</th><th scope="col">拍末待核對</th></tr></thead>
+<tbody>
+<tr><th scope="row">第 3 拍收 9</th><td>空拍</td><td>2（第 4 拍）、9（第 5 拍）</td></tr>
+<tr><th scope="row">第 4 拍收 15</th><td><strong>2 到期</strong></td><td>9（第 5 拍）、15（第 6 拍）</td></tr>
+<tr><th scope="row">第 5 拍無有效輸入</th><td><strong>9 到期</strong></td><td>15（第 6 拍）</td></tr>
+</tbody></table></div>
+<p>每筆資料的延遲相同，先收的先到期。用<strong>佇列</strong>把新紀錄放在尾端，下一筆要核對的資料就會在隊首。</p>
+</section>
+<details data-reading-details>
+<summary>比較補充：佇列、動態陣列與關聯陣列</summary>
+<section id="testbench-containers-containers" data-toc-omit=""><h3 data-topic-terms="動態陣列|佇列|關聯陣列">先問以什麼方式找資料</h3>
+<table data-reading-table="standard"><caption>同樣放入 2 和 9，取用方法不同</caption><thead><tr><th scope="col">你知道什麼</th><th scope="col">宣告與取用</th><th scope="col">用途</th></tr></thead><tbody>
+<tr><th scope="row">樣本位置和這次需要的總筆數</th><td><code>int samples[]</code><br><code>samples = new[2]</code></td><td>配置兩個位置，按 0、1 的索引取用。</td></tr>
+<tr><th scope="row">處理先後順序</th><td><code>int pending[$]</code><br><code>push_back()</code>、<code>pop_front()</code></td><td>尾端加新交易，頭端取出最早等候的交易。</td></tr>
+<tr><th scope="row">交易的 ID</th><td><code>int by_id[int]</code><br><code>by_id[42]</code></td><td>只為有資料的鍵建立項目，先用 <code>exists()</code> 查鍵是否存在。</td></tr>
+</tbody></table>
+</section>
+</details>
+</div>
+</section>
+<section id="topic-3"><h2>比對器用到期拍決定現在該查哪筆</h2>
+<div class="sv-due">
+<p class="key-note"><strong>每拍的核對順序。</strong>遇到重設，先確認出口無效，再清空佇列，本拍略過登記。其餘各拍先檢查出口，有到期資料就比對，成功才移除。最後才登記本拍收到的新資料。</p>
+<section id="due-queue-queue-code" data-toc-omit=""><h3>每筆預期記下來源拍、到期拍和資料值</h3>
+<p>用 <code>typedef struct packed</code> 宣告紀錄型別 <code>ticket_t</code>。<code>packed</code> 讓欄位排在連續位元中。<code>waiting[$]</code> 是一個起初為空的佇列，每收到一筆資料，就記下它兩拍後到期。</p>
+<p><strong>Testbench｜Scoreboard</strong>。以下三段對照<a href="#pipeline-scoreboard-three-stage-example">三級範例</a>。</p>
+<pre tabindex="0" aria-label="Scoreboard 的交易型別、等待佇列和固定延遲" data-language="systemverilog"><code>typedef struct packed {
+  int unsigned from_beat;
+  int unsigned due_beat;
+  logic [3:0]  expected;
+} ticket_t;
+
+ticket_t waiting[$];
+localparam int LATENCY = 2;</code></pre>
+</section>
+<section id="due-queue-verdicts" data-toc-omit=""><h3>第 4 拍先核對出口的 2</h3>
+<p>上升緣更新後，若這拍未重設，就先查隊首。第 3 拍，隊首的 2 還沒到期，出口應是空拍。到了第 4 拍，這筆的 <code>due_beat</code> 等於目前拍次，出口就必須讀到有效的 2。</p>
+<pre tabindex="0" aria-label="Scoreboard 檢查到期拍和輸出，成功才移除隊首" data-language="systemverilog"><code>if (waiting.size() == 0) begin
+  if (out_valid !== 1'b0) $fatal(1, "unexpected output");
+end else begin
+  head = waiting[0];
+  if (head.due_beat &lt; beat) $fatal(1, "missed due beat");
+  if (head.due_beat &gt; beat) begin
+    if (out_valid !== 1'b0) $fatal(1, "early output");
+  end else begin
+    if (out_valid !== 1'b1) $fatal(1, "missing output");
+    if (out_data !== head.expected) $fatal(1, "data mismatch");
+    head = waiting.pop_front();
+  end
+end</code></pre>
+<p>每拍都會查 <code>out_valid</code>，所以第 4 拍漏送也能當場抓到。<code>!==</code> 會把未知值 <code>X</code> 判為與預期不同。有效位元和資料都符合，才取走 2。</p>
+</section>
+<h3>出口核對完成，才登記入口的 15</h3>
+<p><code>offered</code> 和 <code>data</code> 是這拍送給 DUT 的 <code>in_valid</code> 和 <code>in_data</code>。第 4 拍收到 15，就把到期拍算成 <code>4 + 2 = 6</code>。加到佇列尾端後，隊首仍是第 5 拍要查的 9。</p>
+<pre tabindex="0" aria-label="Scoreboard 把第 4 拍收到的資料登記在隊尾" data-language="systemverilog"><code>if (offered) begin
+  ticket.from_beat = beat;           // 4
+  ticket.due_beat  = beat + LATENCY;  // 6
+  ticket.expected  = data;           // 15
+  waiting.push_back(ticket);
+end</code></pre>
+</div>
+</section>
+<section id="worked-check"><h2>自己試一次逐拍對帳</h2>
+<p>三級管線第 2 拍收 4、第 3 拍收 7，這兩拍出口都是空的。第 4 拍沒有重設，卻仍看到 <code>out_valid=0</code>。</p>
+<ol>
+<li>寫出第 3 拍結束時的待核對清單，標出隊首及兩筆的到期拍。</li>
+<li>到了第 4 拍，應回報哪筆出了什麼問題？可以移除隊首嗎？</li>
+</ol>
+<details><summary>看對帳結果</summary>
+<p>第 3 拍結束，隊首是「4 到第 4 拍」，接著才是「7 到第 5 拍」。第 4 拍緣後本應讀到有效的 4，但出口沒有有效資料，所以比對器當拍報缺件。這筆沒有比對成功，保留隊首並停止測試。</p>
+</details>
+</section>
+<details data-reading-details>
+<summary>補充：重設取消與測試收尾</summary>
+<section id="due-queue-reset-drain" data-toc-omit=""><h3>重設清空，測試結束前要排空</h3>
+<p><strong>重設。</strong>第 8 拍重設時，佇列裡還有「7 到第 8 拍」和「3 到第 9 拍」。確認出口無效，再用 <code>waiting.delete()</code> 清空佇列。這兩筆記為取消，本拍入口的資料也不收。</p>
+<p><strong>排空。</strong>第 9 拍收進最後一筆 5 後，繼續跑到第 11 拍核對它，再留第 12 拍查有沒有多送。停止送新資料並等到既有交易核對完，叫作 <strong>drain（排空）</strong>。測試到此仍有待核對紀錄時，要報出來源拍和到期拍。</p>
+</section>
+</details>
+<details data-reading-details><summary>選做實作｜核對兩級與三級管線</summary>
+<section id="pipeline-scoreboard-examples" data-sv-unit-practice data-toc-omit><h3>下載程式與執行指令</h3>
+<section id="pipeline-scoreboard-two-stage-example" data-toc-omit=""><h3>兩級管線，下一拍讀到結果</h3>
+<p>用 Icarus Verilog 12.0 執行。<a href="/principle-explorer-pages/systemverilog/pipeline-scoreboard/pipeline_scoreboard.sv" download>下載兩級範例</a></p>
+<pre tabindex="0" aria-label="執行兩級管線範例的指令" data-language="bash"><code>iverilog -g2012 -s tb -o two-stage.vvp pipeline_scoreboard.sv
+vvp two-stage.vvp</code></pre>
+<p>應看到第 3 拍輸出 2，最後印出 <code>PASS: 9 beats, 3 matched outputs</code>。</p>
+</section>
+<section id="pipeline-scoreboard-three-stage-example" data-toc-omit=""><h3>三級管線，隔兩拍讀到結果</h3>
+<p>用 Verilator 5.054 執行，這個版本已核對過 <code>struct</code> 佇列。<a href="/principle-explorer-pages/systemverilog/due-queue/pipeline_due_queue.sv" download>下載三級範例</a></p>
+<pre tabindex="0" aria-label="執行三級管線範例的指令" data-language="bash"><code>verilator --binary --timing --top-module tb --Mdir obj_due pipeline_due_queue.sv
+./obj_due/Vtb</code></pre>
+<p>應看到第 4 拍輸出 2、第 8 拍取消兩筆，最後印出 <code>PASS: 12 beats, 4 matched, 2 cancelled, peak queue=2</code>。</p>
+</section>
+</section>
+</details>
+<p class="sv-lesson-goal">本篇檢查<strong>固定拍次更新後可讀的出口值</strong>。下一篇<a href="/principle-explorer-pages/systemverilog/lessons/ready-valid-buffer/">Ready/Valid 與緩衝器</a>允許下游暫停。上升緣取樣時，出口的 <code>out_valid</code> 和 <code>out_ready</code> 都為 1，才算<strong>實際交付</strong>。</p>
+<section id="resources"><h2>教材與參考</h2>
+<ul><li><a href="https://link.springer.com/book/10.1007/978-1-4614-0715-7">SystemVerilog for Verification 第 3 版</a></li><li><a href="https://standards.ieee.org/ieee/1800/7743/">IEEE 1800-2023</a></li></ul>
+</section>
+</main>
+<script>
+(() => {
+  const example = document.getElementById('pipeline-scoreboard-flow');
+  const answer = example.querySelector('details');
+  const figure = example.querySelector('svg');
+  const phase = figure.querySelector('[data-pipe-phase]');
+  const first = figure.querySelector('[data-pipe-first]');
+  const second = figure.querySelector('[data-pipe-second]');
+  const description = figure.querySelector('desc');
+  const before = description.textContent;
+  const connections = '入口接第一級，第一級的輸出接第二級，兩級接同一條時脈。';
+
+  function showSelectedPhase() {
+    const updated = answer.open;
+    phase.textContent = updated ? '第 3 拍更新後' : '第 3 拍上升緣前';
+    first.textContent = updated ? '9' : '2';
+    second.textContent = updated ? '2' : '空';
+    description.textContent = updated
+      ? connections + '第 3 拍更新後，第一級存 9，第二級存 2，所以出口是 2。'
+      : before;
+  }
+
+  answer.addEventListener('toggle', showSelectedPhase);
+  showSelectedPhase();
+})();
+</script>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body></html>

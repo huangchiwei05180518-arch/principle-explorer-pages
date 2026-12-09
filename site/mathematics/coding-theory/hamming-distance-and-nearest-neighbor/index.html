@@ -1,0 +1,67 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hamming 距離與最近鄰｜原理探索所</title><meta name="description" content="分清碼字、接收向量和最近鄰解碼。"><link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="/principle-explorer-pages/mathematics/number-theory/lesson-signposts.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"><style>main[data-article-body] math[display=block]{display:block;max-width:100%;overflow:auto;padding-block:.2rem}main[data-article-body] .scroll-table{max-width:100%;overflow-x:auto}main[data-article-body] .scroll-table table{width:100%;border-collapse:collapse}main[data-article-body] .scroll-table th,main[data-article-body] .scroll-table td{padding:.45em;border-bottom:1px solid #c9d6de}</style></head><body class="reading-width-pilot"><main data-article-body id="main"><header><p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/coding-theory/">編碼理論</a> / <a href="/principle-explorer-pages/mathematics/units/hamming-distance-and-error-control/">Hamming 距離與偵錯更正</a> / 第 1 篇</p><h1>Hamming 距離與最近鄰</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/hamming-distance-and-nearest-neighbor.svg" width="640" height="262" alt="收到 001 時，候選碼字 000、011 和 101 各只差一個位元，最近鄰有三個。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead"><strong>漢明距離（Hamming distance）數的是：兩條等長的字串，有幾個位置不一樣。</strong> 收到一串位元後，逐一數它和各個碼字差幾位，找出差最少的。最近的碼字仍有可能猜錯。若好幾個碼字同樣近，距離也無法告訴你該選哪一個。</p>
+</header>
+<section id="code-and-distance" data-lesson-kind="definition"><span class="lesson-signpost">Definition｜定義</span><h2>先分清碼本、碼字與接收向量</h2>
+<p>本篇使用固定長度的二元碼。<strong>碼本</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math> 是預先約定可以送出的長度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 位元串集合；其中每一條字串叫作<strong>碼字</strong>。接收端得到的長度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 字串記為<strong>接收向量</strong> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐫</mi><annotation encoding="application/x-tex">\mathbf r</annotation></semantics></math>，它不一定在碼本裡。解碼時，比較的是這條接收向量和各個合法碼字。</p>
+<p>對兩條長度同為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 的字串 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mo>,</mo><mi>𝐲</mi></mrow><annotation encoding="application/x-tex">\mathbf x,\mathbf y</annotation></semantics></math>，定義 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>H</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo>,</mo><mi>𝐲</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>#</mi><mo stretchy="false" form="prefix">{</mo><mi>i</mi><mo>:</mo><msub><mi>x</mi><mi>i</mi></msub><mo>≠</mo><msub><mi>y</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">}</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+d_H(\mathbf x,\mathbf y)=\#\{i:x_i\ne y_i\}.
+</annotation></semantics></math> 符號 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>#</mi><annotation encoding="application/x-tex">\#</annotation></semantics></math> 表示計數。比較時只看同一位置是否相同，不移動、不插入位元。距離是非負整數，交換兩條字串不改變結果；距離為零恰好當兩條字串完全相同。</p>
+</section>
+<section id="triangle-inequality"><h2>為什麼滿足三角不等式？</h2>
+<p>比較同長度的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐱</mi><mo>,</mo><mi>𝐲</mi><mo>,</mo><mi>𝐳</mi></mrow><annotation encoding="application/x-tex">\mathbf x,\mathbf y,\mathbf z</annotation></semantics></math>。只要第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 個位置有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>≠</mo><msub><mi>z</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">x_i\ne z_i</annotation></semantics></math>，就不可能同時有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>i</mi></msub><mo>=</mo><msub><mi>y</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">x_i=y_i</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mi>i</mi></msub><mo>=</mo><msub><mi>z</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">y_i=z_i</annotation></semantics></math>。因此，在「<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐱</mi><annotation encoding="application/x-tex">\mathbf x</annotation></semantics></math> 對 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐲</mi><annotation encoding="application/x-tex">\mathbf y</annotation></semantics></math>」和「<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐲</mi><annotation encoding="application/x-tex">\mathbf y</annotation></semantics></math> 對 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐳</mi><annotation encoding="application/x-tex">\mathbf z</annotation></semantics></math>」的兩次比較中，這一格至少會被數一次。把這個道理套到每個位置，就得到 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>H</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo>,</mo><mi>𝐳</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><msub><mi>d</mi><mi>H</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐱</mi><mo>,</mo><mi>𝐲</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><msub><mi>d</mi><mi>H</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐲</mi><mo>,</mo><mi>𝐳</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+d_H(\mathbf x,\mathbf z)\le d_H(\mathbf x,\mathbf y)+d_H(\mathbf y,\mathbf z).
+</annotation></semantics></math> 也就是說，經過另一條字串比較，兩段距離的合計不會比直接比較還小。</p>
+</section>
+<section id="nearest-neighbor"><h2>最近鄰解碼怎麼判？</h2>
+<p>收到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐫</mi><annotation encoding="application/x-tex">\mathbf r</annotation></semantics></math> 後，逐一算 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>H</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>𝐫</mi><mo>,</mo><mi>𝐜</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">d_H(\mathbf r,\mathbf c)</annotation></semantics></math>，其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>𝐜</mi><annotation encoding="application/x-tex">\mathbf c</annotation></semantics></math> 跑遍碼本。達到最小距離的碼字稱為<strong>最近鄰</strong>。若最小值只出現在一個碼字，就有唯一的最近鄰；若多個碼字同時取得最小值，就遇到<strong>平手</strong>。實際解碼器可以預先規定平手時回報無法判定，或按固定規則選一個，但選了並不表示知道真正送出的是哪一個。</p>
+<p>例如，取碼本 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mn>2</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mn>000</mn><mo>,</mo><mn>011</mn><mo>,</mo><mn>101</mn><mo>,</mo><mn>110</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">C_2=\{000,011,101,110\}</annotation></semantics></math>，收到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>001</mn><annotation encoding="application/x-tex">001</annotation></semantics></math> 時：</p>
+<div class="scroll-table" role="region" aria-label="碼字與接收向量的距離" tabindex="0"><table data-reading-table="custom"><caption>碼字與接收向量的距離</caption>
+<thead>
+<tr class="header">
+<th scope="col">候選碼字</th>
+<th scope="col">與 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>001</mn><annotation encoding="application/x-tex">001</annotation></semantics></math> 不同的位置</th>
+<th scope="col" style="text-align: right;">距離</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>000</mn><annotation encoding="application/x-tex">000</annotation></semantics></math></td>
+<td>第 3 位</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>011</mn><annotation encoding="application/x-tex">011</annotation></semantics></math></td>
+<td>第 2 位</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>101</mn><annotation encoding="application/x-tex">101</annotation></semantics></math></td>
+<td>第 1 位</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>110</mn><annotation encoding="application/x-tex">110</annotation></semantics></math></td>
+<td>第 1、2、3 位</td>
+<td style="text-align: right;">3</td>
+</tr>
+</tbody>
+</table></div>
+<p>因此有三個最近鄰。若只規定「選距離最小」，這裡並沒有唯一答案。</p>
+</section>
+<!-- math-labs:article-link --><aside class="related-math-lab" aria-label="單元 Lab"><ul><li><a href="/principle-explorer-pages/mathematics/labs/coding-theory/nearest-neighbor-recovery/">做 Lab · 最近的碼字一定是原本送出的嗎？</a></li></ul></aside><!-- /math-labs:article-link -->
+<section id="practice"><h2>自查｜只改接收向量，還會平手嗎？</h2>
+<p>沿用同一碼本，將接收向量換成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>011</mn><annotation encoding="application/x-tex">011</annotation></semantics></math>。是否還有多個最近鄰？這能不能證明原本送出的必定是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>011</mn><annotation encoding="application/x-tex">011</annotation></semantics></math>？</p>
+<details class="note">
+<summary>
+核對理由
+</summary>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>011</mn><annotation encoding="application/x-tex">011</annotation></semantics></math> 與自己距離為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>，其餘碼字都不等於它，所以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>011</mn><annotation encoding="application/x-tex">011</annotation></semantics></math> 是唯一的最近鄰。但這只說明最近鄰規則會選它；若沒有另外限制傳輸途中可能出現的變化，不能據此證明原本送出的必定是它。</p>
+</details>
+</section>
+<section id="sources" data-lesson-kind="links"><span class="lesson-signpost">Links｜回讀與來源</span><h2>教材與銜接</h2>
+<p>Raymond Hill，《A First Course in Coding Theory》，Oxford University Press，1986 年初版修正重印本，第 1 章印刷頁 2–5（PDF 第 13–16 頁）。碼本 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mn>2</mn></msub><annotation encoding="application/x-tex">C_2</annotation></semantics></math> 取自 Example 1.5；接收 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>001</mn><annotation encoding="application/x-tex">001</annotation></semantics></math> 的平手表和自查為本站自編。三角不等式採逐位置說明。</p>
+<p>需要回顧：<a href="/principle-explorer-pages/mathematics/units/channel-coding-theorem/">資訊理論先備：整塊傳送的意義</a></p></section></main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

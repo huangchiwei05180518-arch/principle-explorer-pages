@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>定向測試與取樣｜原理探索所</title>
+<meta name="description" content="重設和寫入同時有效時，電路剛把 10 清成 0。測試看到 10 究竟是讀得太早，還是電路真的寫錯？">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+<link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<style>
+
+.sv-intro figure{display:flex;flex-direction:column;margin:1.15rem 0}.sv-intro figure>.figure-actions{order:2;align-self:flex-end;margin:.45rem 0 0}.sv-intro svg{display:block;width:100%;height:auto;max-width:30rem;margin-inline:auto}.sv-intro svg text{font-family:system-ui,sans-serif;fill:#18382e}.sv-intro .schematic{max-width:31rem}.sv-intro .schematic text{font-size:16px}.sv-intro caption{text-align:left;color:#415d53;margin-bottom:.4rem}.sv-intro .run-first{white-space:pre-wrap;overflow-wrap:anywhere}.sv-intro .run-first code{overflow-wrap:anywhere}.sv-intro figcaption{font-size:1rem;line-height:1.65;margin-top:.4rem}.sv-intro .wave-label{display:flex;gap:.35rem .85rem;flex-wrap:wrap;font-size:.92rem}.sv-intro svg.wave{background:#f8fbf7;border-radius:.35rem}.sv-intro .wave text{font-size:15px}.sv-intro .wave .val-bg{fill:#f8fbf7}.sv-intro .wave .sig,.sv-intro .wave .val{font-weight:700}.sv-intro .wave .trace,.sv-intro .wave .bus{fill:none;stroke:#23584c;stroke-width:2.2}.sv-intro .wave .sig-q{stroke:#1c486b;stroke-width:2.6}.sv-intro .wave .unknown{stroke-dasharray:3 3}.sv-intro .wave .guide-base{stroke:#c2ccc5}.sv-intro .wave .mark path{fill:none;stroke-width:1.1}.sv-intro .wave .drive path{stroke:#8a542d;stroke-dasharray:7 4}.sv-intro .wave .drive text{fill:#793f17}.sv-intro .wave .edge path{stroke:#627972;stroke-dasharray:2 4}.sv-intro .wave .sample path{stroke:#365c85;stroke-dasharray:4 2}.sv-intro .wave .sample text{fill:#1e4f79}.sv-intro .wave .sample circle{fill:#1e4f79}.sv-intro .wave .ns{font-size:11px}.sv-intro .wave-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.75rem}.sv-intro .wave-grid>div{min-width:0;background:#f4f8f4;border:1px solid #c4d4cc;border-radius:.45rem;padding:.45rem}.sv-intro .wave-grid h3{margin:.25rem .25rem .4rem}.sv-intro pre{padding:.75rem;background:#f1f5f2;border:1px solid #c4d4cc;border-radius:.45rem;white-space:pre;font-size:.9rem;line-height:1.5}.sv-intro :is(pre,summary,.table-scroll):focus-visible{outline:3px solid #92541e;outline-offset:2px}.sv-intro .read-answer{padding:.65rem .8rem;border-left:3px solid #286652;background:#eef5ee}.sv-intro code{overflow-wrap:anywhere}.sv-intro pre code{overflow-wrap:normal}.sv-intro details{margin:.7rem 0}.sv-intro summary{font-weight:650;cursor:pointer}.sv-intro .mini{margin:.6rem 0 1.05rem}.sv-intro .mini h3{margin-block:.6rem .2rem}.sv-intro .table-scroll table{border-collapse:collapse;width:100%;min-width:25rem}.sv-intro th,.sv-intro td{text-align:left;padding:.3rem .5rem;border-bottom:1px solid #c5d4cd}@media(max-width:43rem){.sv-intro .wave-grid{grid-template-columns:1fr}} .sv-intro .number-key{font-size:.96rem;color:#415d53;margin:.4rem 0 0}.sv-intro .timing-rule{padding:.6rem .8rem;background:#eef5ee;border-radius:.35rem}.sv-intro .spec-table,.sv-intro .case-table table{width:100%;min-width:0}.sv-intro .spec-table{border-collapse:collapse}.sv-intro .case-table :is(td,th):is(:nth-child(1),:nth-child(3),:nth-child(5)){white-space:nowrap;font-variant-numeric:tabular-nums}.sv-intro .case-table td:nth-child(4),.sv-intro .case-table td:nth-child(6){font-family:ui-monospace,monospace;font-weight:650}.sv-intro .case-table th code,.sv-intro .spec-table code{overflow-wrap:normal}.sv-intro .test-scope{border-left:2px solid #a9bbac;padding-left:.8rem}.sv-intro .reset-check pre{white-space:pre-wrap}.sv-intro .reset-check pre code{overflow-wrap:anywhere}@media(max-width:43rem){.sv-intro .case-table :is(td,th){padding:.3rem .2rem;font-size:.82rem;line-height:1.45}.sv-intro .spec-table :is(td,th){padding:.32rem .28rem;font-size:.88rem}}@media print{.sv-intro pre{white-space:pre-wrap}}
+
+</style>
+<style>
+
+.sv-sampling figure{margin:1rem 0;display:flex;flex-direction:column}.sv-sampling figure>.figure-actions{order:2;align-self:flex-end;margin:.45rem 0 0}.sv-sampling .wave{display:block;width:100%;height:auto;max-width:29rem;margin-inline:auto;background:#f4f8f4;border-radius:.4rem;color:#18382e}.sv-sampling .wave text{font:15px system-ui,sans-serif;fill:#18382e}.sv-sampling .wave .sig,.sv-sampling .wave .val{font-weight:700}.sv-sampling .wave .trace,.sv-sampling .wave .bus{fill:none;stroke:#23584c;stroke-width:2.2}.sv-sampling .wave .out{stroke:#1c486b;stroke-width:2.7}.sv-sampling .wave .guide{stroke:#81948a;stroke-width:1.3;stroke-dasharray:3 4}.sv-sampling .wave .mark{fill:#1c486b}.sv-sampling figcaption,.sv-sampling caption{font-size:.96rem;line-height:1.65;color:#3d584d;text-align:left}.sv-sampling figcaption{margin-top:.45rem}.sv-sampling caption{padding-bottom:.5rem}.sv-sampling .key-note{background:#edf5ee;border-left:3px solid #286652;padding:.65rem .8rem}.sv-sampling .sampling-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.sv-sampling .sampling-table :is(td,th){padding:.36rem .45rem;text-align:left;border-bottom:1px solid #cad8cf;vertical-align:top}.sv-sampling .sampling-table :is(th,td):last-child{text-align:center;white-space:nowrap}.sv-sampling .sampling-table :is(th,td):first-child{white-space:nowrap}.sv-sampling code{overflow-wrap:anywhere}.sv-sampling pre{padding:.68rem .8rem;border:1px solid #c4d4cc;border-radius:.4rem;background:#f1f5f2;white-space:pre;overflow:auto;font-size:.9rem;line-height:1.5}.sv-sampling pre code{overflow-wrap:normal}.sv-sampling .output{white-space:pre-wrap;overflow-wrap:anywhere}.sv-sampling .output code{overflow-wrap:anywhere}.sv-sampling details{margin:.7rem 0}.sv-sampling summary{font-weight:650;cursor:pointer}.sv-sampling :is(pre,summary):focus-visible{outline:3px solid #92541e;outline-offset:2px}.sv-sampling .scope{border-left:2px solid #a9bbac;padding-left:.8rem}@media(max-width:32rem){.sv-sampling .sampling-table :is(th,td){padding:.32rem .26rem;font-size:.85rem;line-height:1.5}}
+
+</style></head>
+<body class="bond"><main class="bond-page sv-foundation sv-merged" data-article-body>
+<header data-sv-next="跑正常版和故障版，找出 busy 第一次提早升高的位置。"><p class="eyebrow ui-eyebrow"><a href="/principle-explorer-pages/systemverilog/units/rtl/">用 SystemVerilog 寫 RTL</a></p>
+<h1 data-search-alias="時序 DUT 定向測試 testbench 上升緣 同步重設|上升緣取樣 非阻塞賦值 NBA 舊值 新值 時脈區塊 clocking block input skew Observed race condition|SystemVerilog DUT testbench test top.sv design.sv module program 端口 接線 測試平台 驗證 Reactive">定向測試與取樣</h1>
+<p class="lede">送出啟動訊號後，控制器應在下一個上升緣才拉高 <code>busy</code>。要在哪兩個時點檢查，才能抓到提前變動？</p></header>
+<p class="sv-lesson-goal"><strong>這課要會</strong> 能替同一個控制器列出預期、在下降緣送刺激，並在上升緣完成後檢查輸出。</p>
+<section id="controller-directed" data-sv-worked="看五筆定向測試"><h2>替同一個控制器列五筆預期</h2>
+<p>接續<a href="/principle-explorer-pages/systemverilog/lessons/sequential-fsm/#controller-by-edge">上一篇的狀態暫存器與輸出解碼</a>。規格要求 <code>busy</code> 在 <code>state=WORK</code> 時才變成 1，因此送出 <code>start</code> 後，要分別看上升緣前和完成更新後的輸出。</p>
+<div class="table-scroll"><table class="sv-lesson-table" data-reading-table="standard">
+<caption>控制器定向測試的預期值。時脈週期 10 ns，<code>{busy, done}</code> 依序寫成兩位元。</caption>
+<thead><tr><th scope="col">案例</th><th scope="col">檢查時點</th><th scope="col">預期</th></tr></thead>
+<tbody>
+<tr><th scope="row">重設</th><td>6 ns，5 ns 上升緣後</td><td><code>00</code></td></tr>
+<tr><th scope="row">送出 <code>start=1</code></th><td>11 ns，15 ns 上升緣前</td><td><code>00</code></td></tr>
+<tr><th scope="row">進入 <code>WORK</code></th><td>16 ns，15 ns 上升緣後</td><td><code>10</code></td></tr>
+<tr><th scope="row">進入 <code>REPORT</code></th><td>26 ns</td><td><code>01</code></td></tr>
+<tr><th scope="row">回到 <code>IDLE</code></th><td>36 ns</td><td><code>00</code></td></tr>
+</tbody></table></div>
+<p>先在 10 ns 的下降緣解除重設並送出 <code>start=1</code>，等輸出穩定後在 11 ns 檢查仍是 <code>00</code>。接著等 15 ns 的上升緣，再等本例的 1 ns，於 16 ns 檢查已進入 <code>WORK</code> 的 <code>10</code>。每筆先有規格預期，再和量到的輸出比較。</p>
+<p class="sv-code-kind micro" data-kind="tb">testbench 專用：送刺激與比對</p>
+<pre tabindex="0" aria-label="測試啟動的上升緣前後" data-language="systemverilog"><code>@(negedge clk);
+rst = 0;
+start = 1;
+#1;
+require_outputs("before start edge", 2'b00);
+check_after_edge("after start edge", 2'b10);</code></pre>
+<p><code>check_after_edge</code> 內先等 <code>@(posedge clk)</code>，再以本檔的 <code>#1</code> 等 1 ns。這是本例從 15 ns 到 16 ns 的觀察間隔。換成不同時脈或介面時，先按規格決定何時讀值，再選擇等待方式。完整程式與正常、故障版指令見<a href="#controller-fault-run">執行定向測試</a>。</p>
+</section>
+<section id="worked-check"><h2>手算與自我檢查</h2>
+<p>故障版用 <code>next_state==WORK</code> 決定 <code>busy</code>。10 ns 送出 <code>start=1</code>，若要指出 <code>busy</code> 提早變成 1，該檢查哪一筆？</p>
+<details class="reading-check"><summary>核對取樣時點</summary><p>檢查 11 ns。這時組合邏輯已算出 <code>next_state=WORK</code>，<code>state</code> 仍是 <code>IDLE</code>，所以規格預期 <code>busy=0</code>。故障版會讀到 1。第 15 ns 才是允許切換目前狀態的上升緣。</p></details>
+</section>
+<section id="topic-1"><h2>先定規格與案例，再決定哪時讀值</h2>
+<p>可在<a href="#controller-fault-run">本篇的選做實作</a>重跑控制器的正常與故障版本。</p>
+<details data-reading-details><summary>另一份暫存器｜同步重設、寫入與保持</summary>
+<p>這份四位元暫存器有自己的五筆測試。這裡的 40、45、46 ns 與控制器的 11、16 ns 屬於不同測試台。先用重設、寫入與保持三條規格推算預期。</p>
+<div class="sv-intro">
+<section id="directed-test-spec" data-toc-omit=""><h3>先看電路：這一拍要存哪個數字？</h3>
+<details data-reading-details><summary>看重設優先的選擇器接線</summary><figure><svg class="schematic" viewbox="0 0 365 189" role="img" aria-labelledby="directed-test-reg-title directed-test-reg-alt" xmlns="http://www.w3.org/2000/svg">
+<title id="directed-test-reg-title">四位元暫存器的資料路徑與回授</title><desc id="directed-test-reg-alt">左邊第一個選擇器由 en 控制。en 為一選 d，為零選 q 回授。第二個選擇器由 rst 控制。rst 為一選 0000，為零選第一個選擇器的結果。時脈 clk 從 0 跳到 1 的那一刻叫上升緣；四位元暫存器只在這時存入選到的值，再從右邊輸出 q。重設走資料路徑，不另接暫存器。</desc>
+<defs><marker id="directed-test-signal-arrow" markerwidth="6" markerheight="6" refx="5" refy="3" orient="auto" markerunits="userSpaceOnUse"><path d="M0 0 6 3 0 6z" fill="#23584c"></path></marker></defs>
+<g fill="#eaf4ee" stroke="#23584c" stroke-width="1.6"><path d="M79 61V118l49-13V74Z"></path><path d="M173 61V118l49-13V74Z"></path><rect x="252" y="60" width="68" height="66" rx="5"></rect></g>
+<g class="wire" fill="none" stroke="#23584c" stroke-width="2" marker-end="url(#directed-test-signal-arrow)"><path d="M31 77H77"></path><path d="M128 90H149V104H170"></path><path d="M163 49V77H170"></path><path d="M222 90H250"></path><path d="M320 90H354"></path><path d="M338 90V175H51V104H77"></path><path d="M102 33V65"></path><path d="M197 33V65"></path><path d="M223 126H241V113H250"></path></g>
+<circle cx="338" cy="90" r="3" fill="#23584c"></circle><path d="M252 108l7 5-7 5" fill="none" stroke="#23584c" stroke-width="1.5"></path>
+<g font-size="15"><text x="16" y="81">d</text><text x="348" y="80">q</text><text x="102" y="25" text-anchor="middle">en</text><text x="197" y="25" text-anchor="middle">rst</text><text x="163" y="42" text-anchor="middle">0000</text><text x="90" y="82">1</text><text x="90" y="106">0</text><text x="184" y="82">1</text><text x="184" y="106">0</text><text x="285" y="83" text-anchor="middle">4-bit</text><text x="285" y="110" text-anchor="middle">暫存器</text><text x="217" y="135" text-anchor="end">clk</text><text x="189" y="167" text-anchor="middle">q 回授</text></g></svg><figcaption>先看寫入開關 <code>en</code>：1 選輸入 <code>d</code>，0 留住原值 <code>q</code>。再看重設開關 <code>rst</code>：1 改選 0000，0 沿用前面的選擇。右邊的暫存器只在 <code>clk</code> 上升緣存入選到的值。</figcaption></figure>
+</details><p><strong>每次上升緣，先看重設，再看要不要寫入。</strong>把電路這一拍要存下的新值寫成 <code>q_next</code>，而這張表的 <code>q</code> 代表上升緣前的舊值。</p>
+<table class="spec-table" data-reading-table="standard" aria-label="先看電路：這一拍要存哪個數字？"><thead><tr><th scope="col">情況</th><th scope="col">上升緣的輸入</th><th scope="col">這拍存什麼？</th></tr></thead><tbody>
+<tr><th scope="row">重設</th><td><code>rst</code> 是 1，不管 <code>en</code></td><td><code>q_next = 0</code></td></tr>
+<tr><th scope="row">寫入</th><td><code>rst</code> 是 0，<code>en</code> 是 1</td><td><code>q_next = d</code></td></tr>
+<tr><th scope="row">保留</th><td><code>rst</code> 是 0，<code>en</code> 是 0</td><td><code>q_next = q</code></td></tr>
+</tbody></table>
+<p>這個被測試的電路叫 <strong>DUT</strong>。負責送輸入、看輸出、判斷對錯的測試程式，則叫 <strong>testbench</strong>。</p></section>
+<section id="directed-test-timing" data-toc-omit=""><h3>先判斷暫存器會存什麼</h3>
+<p>暫存器原本存著 <strong>10</strong>。上升緣到來前，測試台已把重設和寫入都打開，輸入是 15。規格說重設優先。</p>
+<p>上升緣前，<code>q</code> 仍是 10。到了上升緣，電路判定要重設，所以把 <code>q</code> 更新成 <strong>0</strong>。</p>
+<figure id="sampling-wave-walkthrough" class="sample-focus" aria-label="同步重設與取樣的四個時點" data-step-figure data-reader-visual>
+<svg viewbox="0 0 352 132" role="img" aria-labelledby="directed-test-focus-wave-heading directed-test-focus-wave-alt" xmlns="http://www.w3.org/2000/svg">
+<title id="directed-test-focus-wave-heading">只看時脈和暫存器的值</title>
+<desc id="directed-test-focus-wave-alt">時脈在 45 奈秒上升。暫存器先前存 10，該緣完成更新後是 0。</desc>
+<g aria-hidden="true">
+<rect data-step-mark="1" x="62" y="64" width="91" height="34"/>
+<rect data-step-mark="2" x="151" y="17" width="34" height="88"/>
+<rect data-step-mark="3" x="178" y="64" width="92" height="34"/>
+<rect data-step-mark="4" x="221" y="64" width="97" height="34"/>
+</g>
+<path d="M168 13v97" fill="none" stroke="currentColor" opacity=".34" stroke-dasharray="4 4"></path>
+<path d="M62 50h106V27h150" fill="none" stroke="currentColor" stroke-width="2"></path>
+<path d="M62 68h95l21 25h140M62 93h95l21-25h140" fill="none" stroke="currentColor" stroke-width="1.5"></path>
+<g fill="currentColor" font-size="15" font-family="system-ui,sans-serif"><text x="14" y="43">clk</text><text x="14" y="85">q</text><text x="109" y="85" text-anchor="middle">10</text><text x="240" y="85" text-anchor="middle">0</text><text x="168" y="125" text-anchor="middle">45 ns</text></g>
+</svg>
+<ol class="step-figure-panels" aria-label="四個取樣時點">
+<li data-step-label="40 ns 送輸入"><strong>40 ns · 先放好輸入</strong><p data-step-summary><code>rst=1</code>、<code>en=1</code>、<code>d=15</code>。上升緣還沒到，<code>q</code> 仍是 10。</p></li>
+<li data-step-label="45 ns 上升緣"><strong>45 ns · 上升緣決定寫什麼</strong><p data-step-summary>重設優先，暫存器排定寫入 0。此時 NBA 尚未更新，測試台剛醒來讀 <code>q</code> 仍會看到 10。</p></li>
+<li data-step-label="45 ns NBA 更新"><strong>45 ns · 同一模擬時刻稍後</strong><p data-step-summary>非阻塞賦值區（NBA）把排定的 0 寫入 <code>q</code>。時鐘沒有再跳一次。</p></li>
+<li data-step-label="46 ns 核對"><strong>46 ns · 核對新值</strong><p data-step-summary>本例多等 1 ns，讀得 <code>q=0</code>，和重設優先的預期相符。</p></li>
+</ol>
+<figcaption>虛線標出 45 ns 的上升緣。圖上的交叉只標出值從 10 變成 0 的位置，時間軸未按比例繪製。</figcaption>
+</figure>
+<p>在這份測試，40 ns 先放好輸入，45 ns 讓電路更新，46 ns 才核對。接下來要問的是：如果測試台在 <em>同一個</em> 45 ns 一醒來就讀，為什麼會讀到舊的 10？</p></section>
+<section id="directed-test-worked" data-toc-omit=""><h3>把問題換成五筆可檢查的預期</h3>
+<p>五筆測試是連著跑的，<strong>上一筆留下的值就是下一筆的舊值</strong>。這樣選定要驗的情境，再指定輸入的做法叫<strong>定向測試</strong>。</p>
+<div class="table-scroll case-table" role="region" aria-label="五筆測試的輸入、舊值與預期輸出"><table aria-describedby="directed-test-case-initial" data-reading-table="standard" data-reading-rows="五筆定向測試的案例與預期值"><caption>五筆連跑：<code>rst</code> 優先清零，否則 <code>en</code> 為 1 時存 <code>d</code>，其餘保留。<code>q</code> 是暫存器的值，<code>X</code> 代表此時尚未知；時間用 ns，數值用十進位。</caption><thead><tr><th scope="col">送輸入</th><th scope="col">情境</th><th scope="col"><code>rst/en/d</code></th><th scope="col">上升緣前 <code>q</code></th><th scope="col">檢查</th><th scope="col">預期 <code>q</code></th></tr></thead><tbody>
+<tr><th scope="row">10 ns</th><td>重設</td><td>1 / 0 / 0</td><td>X</td><td>16 ns</td><td>0</td></tr>
+<tr><th scope="row">20 ns</th><td>寫入 10</td><td>0 / 1 / 10</td><td>0</td><td>26 ns</td><td>10</td></tr>
+<tr><th scope="row">30 ns</th><td>保留</td><td>0 / 0 / 3</td><td>10</td><td>36 ns</td><td>10</td></tr>
+<tr><th scope="row">40 ns</th><td>重設優先</td><td>1 / 1 / 15</td><td>10</td><td>46 ns</td><td>0</td></tr>
+<tr><th scope="row">50 ns</th><td>重設後寫入</td><td>0 / 1 / 5</td><td>0</td><td>56 ns</td><td>5</td></tr>
+</tbody></table></div>
+<p id="directed-test-case-initial"><strong>第一筆為什麼是 X？</strong>模擬起初沒替 <code>q</code> 指定值。5 ns 已有一次上升緣，但重設和寫入都還沒開啟，所以它仍保留未知值 X。10 ns 才送出重設，15 ns 才存入 0。X 是這份模擬裡的初值，不是實體電路的上電保證。</p>
+<p>第三筆特地把輸入改成 3。若電路忘了看寫入開關 <code>en</code>、沒重設就每拍都載入，36 ns 會讀到 3，而不是規格要求的 10。</p>
+<details class="quick-check"><summary>快問：第四筆如果真的讀到 15，要把預期改成 15 嗎？</summary><p><strong>不要。</strong>規格說同時重設和寫入時要清零，所以預期仍是 0。若改抄 DUT 的 15，測試就只是接受電路的結果，不能判斷對錯。</p></details>
+<p><a href="#directed-wave-and-reset">用完整波形核對五筆測試</a>。</p></section>
+<section id="directed-test-code" data-toc-omit=""><h3>把同一筆波形翻成三小段程式</h3>
+<p><strong>先看電路的清零指令。</strong>在上升緣，電路看到重設 <code>rst</code> 是 1，就執行原範例的這一行：</p>
+<pre tabindex="0" aria-label="上升緣把暫存器清零" data-language="systemverilog"><code>q &lt;= 4'h0;</code></pre>
+<p>把這行讀成「把四個位元的 0 存到 <code>q</code>」。右邊的 <code>4'h0</code> 就是電路圖上的 0000；中間的 <code>&lt;=</code> 是<strong>非阻塞賦值</strong>，不是數學的「小於等於」。這個時脈程序在 45 ns 先決定要存的值，再於<strong>同一個 45 ns</strong> 的非阻塞賦值更新區域（NBA）更新 <code>q</code>。沒有再等一個週期，也沒有延遲 1 ns。</p>
+<p>波形上的 A、F 寫進程式時，可以用十六進位或二進位寫成同一個數：<code>4'hA = 4'b1010</code>（十進位 10），<code>4'hF = 4'b1111</code>（十進位 15）。開頭的 4 是位元數，<code>h</code> 是十六進位，<code>b</code> 是二進位。此處的等號只表示數值相同。</p>
+<details><summary>為什麼不在 45 ns 一到就讀？</summary><p>測試和電路都在等 45 ns 的上升緣。在本例中，輸入早已穩定，且普通 module 只有這筆 NBA 寫入更新 q。測試程式在 Active 直接讀，或用 <code>#0</code> 到 Inactive 再讀，都早於 NBA，因此讀到舊的 10。把檢查選在 46 ns，是測試程式為了避開 45 ns 的讀寫先後問題，不是電路晚到 46 ns 才更新。做可重用的測試時，可以用 <em>clocking block</em>（把送值與取樣時刻寫成明確規則），或指定模擬中哪個階段才取樣，不要把 1 ns 當成通用答案。</p></details>
+<p>上面是電路在做的事。接下來換成測試程式，依序做<strong>送輸入、等上升緣、查結果</strong>。</p>
+<p><code>`timescale 1ns/1ps</code> 設定延遲單位為 1 ns，時間可精確到 1 ps。本例用 <code>always #5 clk = ~clk;</code> 每 5 ns 翻轉一次時脈，高、低各一半，所以一個週期是 10 ns。要重算等待時刻，可回讀<a href="/principle-explorer-pages/systemverilog/lessons/modules-and-waves/">模擬時間與波形</a>。</p>
+<div class="mini"><h3>1｜先送：下降緣把條件放好</h3><p>先等時脈從 1 降到 0（<code>@(negedge clk)</code>），再用等號把右邊的值送給左邊的輸入。第四筆在 40 ns 送入表裡的 1、1、15，並維持到下一個上升緣，不在電路取樣時才改值。</p><pre tabindex="0" aria-label="下降緣送入重設、啟用與資料" data-language="systemverilog"><code>@(negedge clk);
+rst = r;
+en  = e;
+d   = data;</code></pre></div>
+<div class="mini"><h3>2｜再等：留一個上升緣給電路</h3><p>第一行 <code>@(posedge clk)</code> 是等時脈從 0 升到 1，也就是 45 ns。第二行 <code>#1</code> 是再等一個時間單位；由本例的設定可知是 1 ns，所以 46 ns 才檢查。這是此範例的簡化取樣法，不是所有時序測試的通用策略；改用其他週期、延遲或介面時，先定義什麼時刻才算輸出有效。</p><pre tabindex="0" aria-label="等待上升緣與更新後取樣" data-language="systemverilog"><code>@(posedge clk);
+#1;</code></pre></div>
+<div class="mini"><h3>3｜最後查：把實際值和預期值比一比</h3><p>這筆預期值 <code>expected</code> 是 0。<code>q !== expected</code> 就是問「實際值和預期值不一樣嗎？」若 <code>q</code> 出現未知值 X 或高阻抗 Z，也和這筆預期的 0 不同。不符時，<code>$fatal</code> 會報錯並停止。</p><pre tabindex="0" aria-label="比較暫存器的實際與預期值" data-language="systemverilog"><code>if (q !== expected) begin
+  $fatal(1, "FAIL %s @ %0t: rst=%b en=%b d=%h expected=%h got=%h",
+         name, $time, rst, en, d, expected, q);
+end</code></pre><p>例如，若電路讓寫入比重設優先，測試就會報「預期是 0，實際是十進位 15（終端用十六進位印出 f）」，不必手動對波形。</p></div>
+
+<p class="test-scope"><strong>五筆通過，不表示全面驗完。</strong>它們檢查了重設、寫入、保留、重設優先，以及解除重設後還能寫入。並未檢查上電初值、所有輸入、較長的連續操作或其他位元寬度。原五筆也都在上升緣後才讀，未檢查電路會不會<strong>在時脈上升緣以外就清零</strong>。</p>
+<p><a href="#directed-wave-and-reset">加一筆 41 ns 的觀察，檢查是否太早清零</a>。</p><p>之後可以讓輸入隨機變化，但仍要用獨立的規格模型預測並比對輸出，還要記錄哪些情境真的跑到。只隨機送值，既不代表會抓到錯，也不代表所有情境都驗到了。</p>
+</section>
+</div>
+<div class="sv-transfer"><p><strong>同一拍看到舊值，先查哪裡？</strong> 把例題第 4 筆的檢查從 46 ns 移到 <code>@(posedge clk)</code> 後直接執行。先寫下 45 ns 的更新前與更新後各應看到什麼，再判斷讀到 10 是否足以認定重設壞了。</p>
+<details><summary>核對推理與第一個排錯點</summary><p>更新前是 10，同一個 45 ns 的非阻塞更新之後是 0。本例的普通 module 直接喚醒就讀，會在 NBA 更新前讀到 10。先回到本範例的 46 ns 檢查；若仍為 10，再查 45 ns 取樣時的 <code>rst</code> 和 DUT 的重設分支。</p></details></div>
+<p><a href="#sampling-nba">接著在同一份暫存器讀 45 ns 的排程區</a>。</p>
+<details data-reading-details=""><summary>加做：用完整波形核對定向測試</summary><section id="directed-wave-and-reset" data-toc-omit=""><h4>加做：用完整波形核對定向測試</h4>
+<p>需要回顧如何先在一個上升緣判斷新舊值時，可<a href="/principle-explorer-pages/systemverilog/lessons/directed-sampling/#directed-test-timing">回到取樣課的小圖</a>。以下五筆波形用於核對完整測試。</p>
+<p>先用<a href="#directed-test-files">暫存器的下載與執行步驟</a>確認五筆通過。程式輸出檢查結果，下圖依同一組規格與測試資料繪製。</p><details data-reading-details><summary>展開完整波形，核對五個檢查點</summary><figure><p class="wave-label"><span>上方數字＝送輸入（ns）</span><span>下方第一排＝上升緣</span><span>圓點與最下排＝檢查；圖中 A、F 分別是十進位 10、15</span></p><div class="wave-grid"><div><h3>前 3 筆｜0–38 ns</h3><svg class="wave" viewbox="0 0 366 284" role="img" aria-labelledby="directed-test-wave-a-heading directed-test-wave-a-alt" xmlns="http://www.w3.org/2000/svg" data-start="0" data-end="38"><title id="directed-test-wave-a-heading">前三筆的輸入、時脈與輸出波形</title><desc id="directed-test-wave-a-alt">最初 q 未知。10 ns 送重設、15 ns 上升緣把 q 清成零，16 ns 檢查零。20 ns 送寫入 10，25 ns q 成為十進位 10（圖上的 A），26 ns 檢查 10。30 ns 停止寫入並送 d 為 3，35 ns q 保留 10，36 ns 檢查 10。</desc><path class="guide-base" d="M48 227H354"></path><text class="ns" x="6" y="18">ns</text><g class="mark drive" data-time="10"><path d="M 129.47 32 V 227"></path><text x="129.47" y="18" text-anchor="middle">10</text></g><g class="mark drive" data-time="20"><path d="M 208.95 32 V 227"></path><text x="208.95" y="18" text-anchor="middle">20</text></g><g class="mark drive" data-time="30"><path d="M 288.42 32 V 227"></path><text x="288.42" y="18" text-anchor="middle">30</text></g><g class="mark edge" data-time="5"><path d="M 89.74 32 V 227"></path><text x="89.74" y="246" text-anchor="middle">5</text></g><g class="mark edge" data-time="15"><path d="M 169.21 32 V 227"></path><text x="169.21" y="246" text-anchor="middle">15</text></g><g class="mark edge" data-time="25"><path d="M 248.68 32 V 227"></path><text x="248.68" y="246" text-anchor="middle">25</text></g><g class="mark edge" data-time="35"><path d="M 328.16 32 V 227"></path><text x="328.16" y="246" text-anchor="middle">35</text></g><g class="mark sample" data-time="16" data-expected="0"><path d="M 177.16 32 V 227"></path><text x="177.16" y="267" text-anchor="middle">16</text><circle cx="177.16" cy="221" r="3.9"></circle></g><g class="mark sample" data-time="26" data-expected="A"><path d="M 256.63 32 V 227"></path><text x="256.63" y="267" text-anchor="middle">26</text><circle cx="256.63" cy="221" r="3.9"></circle></g><g class="mark sample" data-time="36" data-expected="A"><path d="M 336.11 32 V 227"></path><text x="336.11" y="267" text-anchor="middle">36</text><circle cx="336.11" cy="221" r="3.9"></circle></g><text class="sig" x="6" y="60">clk</text><path class="trace sig-clk" d="M 50 65 H 89.74 V 45 H 129.47 V 65 H 169.21 V 45 H 208.95 V 65 H 248.68 V 45 H 288.42 V 65 H 328.16 V 45 H 352"></path><text class="sig" x="6" y="98">rst</text><path class="trace sig-rst" d="M 50 103 H 129.47 V 83 H 208.95 V 103 H 352"></path><text class="sig" x="6" y="136">en</text><path class="trace sig-en" d="M 50 141 H 208.95 V 121 H 288.42 V 141 H 352"></path><text class="sig" x="6" y="174">d</text><g data-signal="d" data-start="0" data-end="20" data-value="0"><path class="bus sig-d" d="M 50 169 L 55 159 H 203.95 L 208.95 169 L 203.95 179 H 55 Z"></path><rect aria-hidden="true" class="val-bg" x="120.5" y="161.0" width="18" height="16" rx="2"></rect><text class="val" text-anchor="middle" x="129.5" y="174">0</text></g><g data-signal="d" data-start="20" data-end="30" data-value="A"><path class="bus sig-d" d="M 208.95 169 L 213.95 159 H 283.42 L 288.42 169 L 283.42 179 H 213.95 Z"></path><rect aria-hidden="true" class="val-bg" x="239.7" y="161.0" width="18" height="16" rx="2"></rect><text class="val" text-anchor="middle" x="248.7" y="174">A</text></g><g data-signal="d" data-start="30" data-end="38" data-value="3"><path class="bus sig-d" d="M 288.42 169 L 293.42 159 H 347 L 352 169 L 347 179 H 293.42 Z"></path><rect aria-hidden="true" class="val-bg" x="311.2" y="161.0" width="18" height="16" rx="2"></rect><text class="val" text-anchor="middle" x="320.2" y="174">3</text></g><text class="sig" x="6" y="212">q</text><g data-signal="q" data-start="0" data-end="15" data-value="X"><path class="bus sig-q unknown" d="M 50 207 L 55 197 H 164.21 L 169.21 207 L 164.21 217 H 55 Z"></path><rect aria-hidden="true" class="val-bg" x="100.6" y="199.0" width="18" height="16" rx="2"></rect><text class="val" text-anchor="middle" x="109.6" y="212">X</text></g><g data-signal="q" data-start="15" data-end="25" data-value="0"><path class="bus sig-q" d="M 169.21 207 L 174.21 197 H 243.68 L 248.68 207 L 243.68 217 H 174.21 Z"></path><rect aria-hidden="true" class="val-bg" x="199.9" y="199.0" width="18" height="16" rx="2"></rect><text class="val" text-anchor="middle" x="208.9" y="212">0</text></g><g data-signal="q" data-start="25" data-end="38" data-value="A"><path class="bus sig-q" d="M 248.68 207 L 253.68 197 H 347 L 352 207 L 347 217 H 253.68 Z"></path><rect aria-hidden="true" class="val-bg" x="291.3" y="199.0" width="18" height="16" rx="2"></rect><text class="val" text-anchor="middle" x="300.3" y="212">A</text></g></svg></div><div><h3>最後 2 筆｜36–58 ns</h3><svg class="wave" viewbox="0 0 366 284" role="img" aria-labelledby="directed-test-wave-b-heading directed-test-wave-b-alt" xmlns="http://www.w3.org/2000/svg" data-start="36" data-end="58"><title id="directed-test-wave-b-heading">後兩筆的輸入、時脈與輸出波形</title><desc id="directed-test-wave-b-alt">40 ns 同時送 rst 和 en，d 為十進位 15（圖上的 F）；45 ns 重設優先，46 ns 檢查 q 為零。50 ns 解除重設並送 d 為 5，55 ns q 成為 5，56 ns 檢查 5。</desc><path class="guide-base" d="M48 227H354"></path><text class="ns" x="6" y="18">ns</text><g class="mark drive" data-time="40"><path d="M 104.91 32 V 227"></path><text x="104.91" y="18" text-anchor="middle">40</text></g><g class="mark drive" data-time="50"><path d="M 242.18 32 V 227"></path><text x="242.18" y="18" text-anchor="middle">50</text></g><g class="mark edge" data-time="45"><path d="M 173.55 32 V 227"></path><text x="173.55" y="246" text-anchor="middle">45</text></g><g class="mark edge" data-time="55"><path d="M 310.82 32 V 227"></path><text x="310.82" y="246" text-anchor="middle">55</text></g><g class="mark sample" data-time="46" data-expected="0"><path d="M 187.27 32 V 227"></path><text x="187.27" y="267" text-anchor="middle">46</text><circle cx="187.27" cy="221" r="3.9"></circle></g><g class="mark sample" data-time="56" data-expected="5"><path d="M 324.55 32 V 227"></path><text x="324.55" y="267" text-anchor="middle">56</text><circle cx="324.55" cy="221" r="3.9"></circle></g><text class="sig" x="6" y="60">clk</text><path class="trace sig-clk" d="M 50 45 H 104.91 V 65 H 173.55 V 45 H 242.18 V 65 H 310.82 V 45 H 352"></path><text class="sig" x="6" y="98">rst</text><path class="trace sig-rst" d="M 50 103 H 104.91 V 83 H 242.18 V 103 H 352"></path><text class="sig" x="6" y="136">en</text><path class="trace sig-en" d="M 50 141 H 104.91 V 121 H 352"></path><text class="sig" x="6" y="174">d</text><g data-signal="d" data-start="36" data-end="40" data-value="3"><path class="bus sig-d" d="M 50 169 L 55 159 H 99.91 L 104.91 169 L 99.91 179 H 55 Z"></path><rect aria-hidden="true" class="val-bg" x="68.5" y="161.0" width="18" height="16" rx="2"></rect><text class="val" text-anchor="middle" x="77.5" y="174">3</text></g><g data-signal="d" data-start="40" data-end="50" data-value="F"><path class="bus sig-d" d="M 104.91 169 L 109.91 159 H 237.18 L 242.18 169 L 237.18 179 H 109.91 Z"></path><rect aria-hidden="true" class="val-bg" x="164.5" y="161.0" width="18" height="16" rx="2"></rect><text class="val" text-anchor="middle" x="173.5" y="174">F</text></g><g data-signal="d" data-start="50" data-end="58" data-value="5"><path class="bus sig-d" d="M 242.18 169 L 247.18 159 H 347 L 352 169 L 347 179 H 247.18 Z"></path><rect aria-hidden="true" class="val-bg" x="288.1" y="161.0" width="18" height="16" rx="2"></rect><text class="val" text-anchor="middle" x="297.1" y="174">5</text></g><text class="sig" x="6" y="212">q</text><g data-signal="q" data-start="36" data-end="45" data-value="A"><path class="bus sig-q" d="M 50 207 L 55 197 H 168.55 L 173.55 207 L 168.55 217 H 55 Z"></path><rect aria-hidden="true" class="val-bg" x="102.8" y="199.0" width="18" height="16" rx="2"></rect><text class="val" text-anchor="middle" x="111.8" y="212">A</text></g><g data-signal="q" data-start="45" data-end="55" data-value="0"><path class="bus sig-q" d="M 173.55 207 L 178.55 197 H 305.82 L 310.82 207 L 305.82 217 H 178.55 Z"></path><rect aria-hidden="true" class="val-bg" x="233.2" y="199.0" width="18" height="16" rx="2"></rect><text class="val" text-anchor="middle" x="242.2" y="212">0</text></g><g data-signal="q" data-start="55" data-end="58" data-value="5"><path class="bus sig-q" d="M 310.82 207 L 315.82 197 H 347 L 352 207 L 347 217 H 315.82 Z"></path><rect aria-hidden="true" class="val-bg" x="322.4" y="199.0" width="18" height="16" rx="2"></rect><text class="val" text-anchor="middle" x="331.4" y="212">5</text></g></svg></div></div><figcaption>兩圖都以 ns 標示時間，在 36–38 ns 有一小段重疊。橫軸縮放不同，請對照刻度，不要直接比較兩圖的線段長度。X 表示未初始化：5 ns 雖有上升緣，沒有檢查。沿五個圓點往上讀 <code>q</code>，依序為 0、A、A、0、5。波形是按本篇規格與原始範例繪製，不是模擬器擷取的圖。</figcaption></figure></details>
+<details class="reset-check"><summary>選做：在 41 ns 多看一次，抓到太早清零</summary>
+<p>第四筆在 40 ns 拉高重設。按規格，<code>q</code> 在 41 ns 仍要是 10，直到 45 ns 才能清零。在原版 <code>run_case</code> 中，把這段放在 <code>d = data;</code>（最後一個輸入已送出）之後、原有的 <code>@(posedge clk);</code> 之前：</p>
+<pre tabindex="0" aria-label="加入第四筆的 41 ns 檢查" data-language="systemverilog"><code>if (name == "reset-over-en") begin
+  #1;
+  if (q !== 4'hA)
+    $fatal(1, "FAIL reset before clk: expected=a got=%h (time %0t)", q, $time);
+end</code></pre>
+<p>這段只對第四筆生效。它不再送值，只在 41 ns 多讀一次；接著照原本的程式等 45 ns 上升緣，到 46 ns 檢查 <code>q</code> 為 0。若電路在重設上升的 40 ns 就清零，41 ns 會報「預期 10、讀到 0」。</p>
+<p>請在正本的副本加入檢查；這不是新的測試案例，所以成功時仍會顯示五筆。</p>
+<p><strong>預期的對照：</strong>誤做成非同步重設的版本可能通過原五筆；加上本段後，41 ns 應報預期 10、讀到 0。正確的同步版本應通過新增檢查和原五筆。</p>
+</details>
+</section>
+</details>
+</details>
+</section>
+<section id="topic-2"><h2>同一拍的不同取樣位置</h2>
+<p><code>busy</code> 由目前的 <code>state</code> 決定。11 ns 時 <code>start</code> 已為 1，組合邏輯已算出下一狀態 <code>WORK</code>，但目前仍是 <code>IDLE</code>，所以讀到 <code>busy=0</code>。</p>
+<p>15 ns 上升緣先讀 <code>next_state</code>。非阻塞賦值 <code>state &lt;= next_state</code> 把更新排入同一個 15 ns 的 NBA（非阻塞賦值更新區）。寫入 <code>WORK</code> 後，組合輸出 <code>busy</code> 隨之變成 1。測試台在 16 ns 讀到的是這次上升緣更新後的結果。</p>
+<details data-reading-details><summary>另一份暫存器續讀｜45 ns 的排程區與 clocking block</summary>
+<p>同一個時間槽內仍有先後順序。知道自己要的是緣前舊值還是緣後新值，再選寫法。</p>
+<div class="sv-sampling">
+<section id="sampling-nba" data-toc-omit=""><h3>45 ns 裡面，也有先後順序</h3>
+<p><strong>先分成兩個問題。</strong> 輸入若早就穩定，電路知道要存 0，剩下的問題只是測試台何時才讀得到它。如果輸入也拖到上升緣才改，電路可能先取到不同的輸入。讀晚一點無法替電路重取一次。</p><details data-reading-details><summary>對照本例的 40、45、46 ns 時點</summary><div class="course-compare-grid">
+<div><h3>40 ns · 驅動</h3><p>在下降緣送好 <code>rst=1</code>、<code>en=1</code> 與 <code>d=15</code>；<code>q</code> 仍為 10。</p></div>
+<div><h3>45 ns · 決定並寫入</h3><p>上升緣先讀到重設條件，決定要存 0。在同一個 45 ns 的稍後階段，才把 0 寫回 <code>q</code>。</p></div>
+<div><h3>46 ns · 檢查</h3><p>此範例此時直接讀到 0。換成其他測試台時，依規格選擇取樣點。</p></div>
+</div>
+</details><p>選讀使用前節的四位元暫存器。上升緣看到 <code>rst=1</code>，DUT 用非阻塞賦值（<code>&lt;=</code>）決定要把 0 寫進 <code>q</code>。先算右側，再把更新排到<strong>同一模擬時刻</strong>稍後的區域，叫 <strong>NBA</strong>（nonblocking assignment update）。不是晚一拍，也沒有多花 1 ns。</p>
+<p>這份測試寫在普通 <code>module</code> 裡，等 <code>@(posedge clk)</code> 一醒來就直接讀 <code>q</code>。此時仍在 Active 區，DUT 還沒有在 NBA 寫入。兩個程序誰先醒都一樣：只要 <code>q</code> 沒有其他寫入，這個直接讀法在本例<strong>確定讀到 10</strong>。</p>
+<p>在同一程序加一句 <code>#0;</code>，只是先掛到同一時刻的 Inactive 區再回來，仍在這筆 NBA 之前，所以還是 10。本篇前段的定向測試用 <code>#1</code> 等到 46 ns（本檔延遲單位是 1 ns）才讀 0。這能避開本例的時間槽，但它沒有說明介面要取<strong>哪一種</strong>值，也不是所有電路的通用等待時間。</p>
+<aside class="key-note"><strong>真正的同緣競爭發生在輸入也同緣改時。</strong>假設 40 ns 已放好 <code>en=1</code>、<code>d=15</code>，但 <code>rst</code> 仍是 0，測試改到 45 ns 才用阻塞賦值 <code>rst = 1;</code>。DUT 若先讀就存 15，若測試先寫就清成 0；兩個程序在 Active 區沒有保證順序。在這種情形等到 46 ns，只會更晚看見已寫入的結果，無法修正這一拍讀錯的輸入。本例仍在 40 ns 把三個值放好，避免這個問題。</aside>
+</section>
+<section id="sampling-clocking" data-toc-omit=""><h3 data-topic-terms="時脈區塊|clocking block|input skew">把想看的時刻寫進時脈區塊</h3>
+<p>想看到<strong>緣前的狀態</strong>，就取 45 ns 上升緣前最後的值 10；想檢查<strong>本緣完成的重設</strong>，就取同一個 45 ns 裡 NBA 已寫入的 0。把時脈和這個取樣規則集中宣告，就是 <strong>clocking block（時脈區塊）</strong>。取樣相對於上升緣的偏移稱為 <em>skew</em>。</p>
+<p>兩個區塊都等同一個 <code>clk</code> 上升緣，也都讀 <code>q</code>。<code>q</code> 是 DUT 的輸出，卻是測試平台<strong>要讀的輸入</strong>，所以在兩個區塊內都寫 <code>input</code>。</p>
+<ul><li><strong>緣前：</strong><code>input #1step q</code> 取上升緣之前最後的值，相當於在這個時間槽剛開始、任何更新前的 Preponed 區取樣。這是預設的輸入取樣方式；不是往後等 1 ns，也不是前一個週期。</li>
+<li><strong>本緣 NBA 之後：</strong><code>input #0 q</code> 在同一個 45 ns 的 Observed 區取樣。此例只有普通模組的 DUT 在 NBA 寫 <code>q</code>，所以這個樣本是 0。它不是程序裡的 <code>#0;</code>，也不是保證看見 45 ns 內任何更晚的寫入。</li></ul>
+<p class="sv-code-kind micro" data-kind="tb">testbench 專用：clocking block</p>
+<pre tabindex="0" aria-label="兩個時脈區塊的取樣宣告" data-language="systemverilog"><code>clocking before_cb @(posedge clk);
+  input #1step q;
+endclocking
+clocking after_cb @(posedge clk);
+  input #0 q;
+endclocking</code></pre>
+<p>讀取時分開等各自的區塊事件。在下面兩個<strong>各自獨立</strong>的程序裡，<code>@(before_cb)</code> 與 <code>@(after_cb)</code> 都等到該區塊的樣本已備妥再讀。<strong>程式醒來的時間和樣本代表的時間不同</strong>：<code>before_cb.q</code> 仍是緣前那個 10。若換成等原始的 <code>@(posedge clk)</code> 後去讀區塊成員，可能跟樣本更新搶順序，不等於讀本緣的樣本。</p>
+<p class="sv-code-kind micro" data-kind="tb">testbench 專用：讀取樣本</p>
+<pre tabindex="0" aria-label="分別在兩個程序中等取樣事件" data-language="systemverilog"><code>// 程序一
+@(before_cb);
+before_edge = before_cb.q;
+// 程序二（與程序一獨立）
+@(after_cb);
+after_nba = after_cb.q;</code></pre>
+<div class="sv-inline-exercise" id="sampling-skew-check">
+<p><strong>隨堂練習｜這次不重設，取樣結果會怎麼變？</strong> 保留 40 ns 的驅動時點和舊值 <code>q=10</code>，只把 <code>rst</code> 改為 0。<code>en=1</code>、<code>d=15</code>。在 45 ns，<code>before_cb.q</code>、<code>after_cb.q</code> 各是多少？要驗證這一拍確實寫入 15，應等哪個區塊的事件？</p>
+<details><summary>核對取樣結果</summary><p>等到 <code>@(before_cb)</code> 後讀到的是緣前樣本 10。DUT 在本緣決定寫入 15，並在同一時刻的 NBA 完成更新。等 <code>@(after_cb)</code>，再用 <code>after_cb.q == 15</code> 檢查本緣寫入。</p></details>
+</div>
+</section>
+<section id="sampling-sampling-table" data-toc-omit=""><h3>五種讀法，各自應該看見什麼？</h3>
+<div class="table-scroll"><table class="sampling-table sv-lesson-table sv-sampling-compare" data-reading-table="standard">
+<caption>同一筆同步重設：舊 <code>q=10</code>，40 ns 起 <code>rst=1</code>（重設）、<code>en=1</code>（寫入）、<code>d=15</code>（輸入）。重設優先，暫存器 <code>q</code> 在 45 ns 的上升緣清成 0。數值用十進位。</caption>
+<thead><tr><th scope="col">取值時點</th><th scope="col">程式讀法與位置</th><th scope="col">預期 <code>q</code></th></tr></thead>
+<tbody><tr><th scope="row">45 ns 緣前</th><td>區塊 <code>input #1step</code> 保存的樣本</td><td>10</td></tr>
+<tr><th scope="row">45 ns 緣上</th><td>普通模組剛等到上升緣，直接讀（Active）</td><td>10</td></tr>
+<tr><th scope="row">45 ns 緣上</th><td>普通模組執行 <code>#0;</code> 後直接讀（仍早於 NBA）</td><td>10</td></tr>
+<tr class="sv-after-nba"><th scope="row">45 ns 緣後</th><td>區塊 <code>input #0</code> 保存的樣本（Observed）</td><td><strong>0</strong></td></tr>
+<tr><th scope="row">46 ns</th><td>程序等 <code>#1;</code> 後，直接讀當時的 <code>q</code></td><td><strong>0</strong></td></tr></tbody></table></div>
+<p class="key-note"><strong>先寫取樣要求，再填預期值。</strong>要驗證暫存器何時清零，個別核對更新前的 <code>q=10</code> 和 NBA 寫入後的 <code>q=0</code>。表中前三種是更新前，最後兩種是更新後。</p>
+</section>
+</div>
+</details>
+</section>
+<section id="topic-3"><h2>把刺激、取樣與報錯寫成重複步驟</h2>
+<p>把同樣的送值、等待、比對步驟移到另一種測試台。</p>
+<details data-reading-details><summary>延伸案例｜program 與啟用計數器的測試</summary>
+<p>回想第一課的接線。現在可以用這個結構寫一組定向測試，清楚點名第一個失敗案例。</p>
+<div class="sv-foundation">
+<section id="testbench-structure-program" data-toc-omit=""><h3>把測試動作和取樣時點寫在一起</h3>
+<p>本例用 <code>program ... endprogram</code> 宣告測試程式。依語言標準，program 的程序在模擬時間槽的 Reactive 區執行，DUT 的一般程序及非阻塞更新有各自的排程。要看懂測試的意思，還是應直接寫出送值與比對的時點。這課固定下降緣送值，上升緣更新後再核對，重點是接線與時序約定。原有課程也示範用 <code>module</code> 包測試台。</p>
+<p class="sv-code-kind micro" data-kind="tb">testbench 專用：定向檢查</p>
+<pre tabindex="0" aria-label="下降緣送值，上升緣後比對" data-language="systemverilog"><code>@(negedge clk);
+rst = reset_value;
+en  = enable_value;
+@(posedge clk);
+#1ns;
+if (count !== expected)
+  $fatal(1, "count mismatch");</code></pre>
+</section>
+<section id="testbench-structure-expected" data-toc-omit=""><h3>把「沒啟用就保持」列成獨立檢查</h3>
+<p>依次送重設、啟用、停用、再次啟用。正確值是 <code>0、1、1、2</code>。若每個非重設上升緣都加一，前兩筆仍正確，到第三筆才會得到 2。測試需要明確經過一次停用，才能區分兩種行為。</p>
+</section>
+</div>
+</details>
+</section>
+<details id="apply" data-reading-details>
+<summary>選做實作｜用五筆定向檢查抓到提早輸出</summary>
+<section id="controller-fault-run" data-sv-unit-practice data-toc-omit>
+<h3>用五筆定向檢查抓到提早輸出</h3>
+<p>整套 Lab 02 操作約 25–40 分鐘，包含實作狀態機與驗證。估時以已備妥 Icarus Verilog 為前提。</p>
+
+<p>沿用已完成的控制器與<a href="/principle-explorer-pages/systemverilog/labs/fsm/sv-lab02-fsm.zip" download>同一套定向測試</a>。下面用完整檔 <code>controller_rtl.sv</code>。要核對自己的版本，就用前面完成的 <code>controller_rtl_exercise.sv</code>。</p>
+<pre tabindex="0" aria-label="執行正常版與提早輸出故障版" data-language="bash"><code>iverilog -g2012 -s controller_directed_tb -o directed.vvp controller_rtl.sv controller_directed_tb.sv
+vvp directed.vvp
+iverilog -g2012 -s controller_directed_tb -Pcontroller_directed_tb.EARLY_BUSY=1 -o early.vvp controller_rtl.sv controller_directed_tb.sv
+vvp early.vvp</code></pre>
+<p id="controller-fault-result">正常版印出 <code>PASS: five directed checks</code>。故障版在 11 ns 回報 <code>expected 00, got 10</code>。此時算好的下一狀態已是 <code>WORK</code>，目前狀態要到 15 ns 才更新。</p>
+
+<details data-reading-details><summary>延伸練習與其他程式</summary>
+<details id="directed-test-files" data-reading-details="">
+<summary>自動判定的定向測試：從 DUT 規格到 testbench</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/directed-test/reg_directed.sv" download>下載 reg_directed.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>iverilog -g2012 -s tb -o lesson.vvp reg_directed.sv
+vvp lesson.vvp</code></pre>
+</details>
+<details id="sampling-files" data-reading-details="">
+<summary>時序取樣：同一個上升緣的舊值與新值</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/sampling/reg_sampling.sv" download>下載 reg_sampling.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>iverilog -g2012 -s tb -o lesson.vvp reg_sampling.sv
+vvp lesson.vvp</code></pre>
+</details>
+</details>
+</section>
+</details>
+<section id="resources"><h2>教材與參考</h2>
+<ul><li><a href="https://link.springer.com/book/10.1007/978-1-4614-0715-7">SystemVerilog for Verification 第 3 版</a></li><li><a href="https://hdlbits.01xz.net/wiki/Sim/circuit10">HDLBits：由波形判讀循序電路</a></li><li><a href="https://docs.cocotb.org/en/stable/first_steps.html">cocotb：First Steps</a></li><li><a href="https://www.accellera.org/downloads/ieee">IEEE 1800-2023 §4.4.2.4、Ch. 14</a></li><li><a href="https://standards.ieee.org/ieee/1800/7743/">IEEE 1800-2023</a></li></ul>
+</section>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body></html>

@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>每批送幾包也不固定，總量怎麼算？｜原理探索所</title><meta name="description" content="先固定請求數，分開計算大小和請求數對總量的影響。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/probability/">機率</a> / <a href="/principle-explorer-pages/mathematics/probability/conditional-mean-and-variance/">條件期望與全變異</a></p>
+<h1>每批送幾包也不固定，總量怎麼算？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/probability/previews/random-sum-and-total-variance.svg" width="650" height="166" alt="先固定請求數，分開計算大小和請求數對總量的影響。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">一個時間窗可能收到兩個或四個請求，兩種情況各占一半。每個請求需要的資料量獨立地是 1 或 3 個單位，兩種大小亦各占一半。想估算緩衝需求，先問平均總量，再問哪一種不確定性比較大。</p></header>
+<section id="condition-on-count">
+<h2 data-topic-terms="給定項數">箱數固定時先算一遍</h2>
+<p>用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> 表示請求數，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mi>i</mi></msub><annotation encoding="application/x-tex">X_i</annotation></semantics></math> 表示第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 個請求的大小，總量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></msubsup><msub><mi>X</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">S=\sum_{i=1}^N X_i</annotation></semantics></math>。假設整串 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mi>i</mi></msub><annotation encoding="application/x-tex">X_i</annotation></semantics></math> 同分布、彼此獨立，且和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> 獨立。</p>
+<p>單個請求的期望是 2，變異數是 1。給定 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">N=n</annotation></semantics></math>，總量就是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 個同分布變數的和，條件期望 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>n</mi></mrow><annotation encoding="application/x-tex">2n</annotation></semantics></math>，條件變異數 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>。這一步把隨機長度固定下來。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 148" role="img" aria-label="Contributions to variance of total load" data-lesson-diagram>
+<polyline points="31.00,108.00 313.00,108.00" fill="none" stroke="#234638" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="97.66666666666667" y="64.5" width="34" height="43.5" fill="#2c7261"/>
+<text x="114.66666666666667" y="56.5" fill="#2c7261" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">3</text>
+<text x="114.66666666666667" y="130" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Size varies</text>
+<rect x="212.33333333333334" y="50.0" width="34" height="58.0" fill="#a34b30"/>
+<text x="229.33333333333334" y="42.0" fill="#a34b30" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">4</text>
+<text x="229.33333333333334" y="130" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Count varies</text>
+</svg><figcaption>先固定請求數算條件變異數，再對請求數取平均，得到 3。各批平均的變異數另外貢獻 4。</figcaption></figure>
+</section>
+<section id="random-sum-moments">
+<h2 data-topic-terms="隨機項數加總|random sum variance">對請求數取平均</h2>
+<p>全期望與全變異給出</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mi>S</mi><mo form="postfix" stretchy="false">]</mo><mo>=</mo><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mi>S</mi><mo>∣</mo><mi>N</mi><mo form="postfix" stretchy="false">]</mo><mo form="postfix" stretchy="false">]</mo><mo>=</mo><mn>2</mn><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mi>N</mi><mo form="postfix" stretchy="false">]</mo><mo>=</mo><mn>6</mn><mo>,</mo></mrow><annotation encoding="application/x-tex">E[S]=E[E[S\mid N]]=2E[N]=6,</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>S</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mi>N</mi><mo form="postfix" stretchy="false">]</mo><mo>+</mo><mrow><mi mathvariant="normal">Var</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mi>N</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>3</mn><mo>+</mo><mn>4</mn><mo>=</mo><mn>7</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}(S)=E[N]+\operatorname{Var}(2N)=3+4=7.</annotation></semantics></math></p>
+<p>其中 3 衡量固定請求數之後，個別大小仍不固定的貢獻。4 衡量請求數變了之後，各批平均總量跟著變的貢獻。</p>
+<p>在前述獨立條件下，若單個請求的期望和變異數是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>,</mo><msup><mi>σ</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\mu,\sigma^2</annotation></semantics></math>，且 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> 具有有限二階動差，同一推導給出</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mi>S</mi><mo form="postfix" stretchy="false">]</mo><mo>=</mo><mi>μ</mi><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mi>N</mi><mo form="postfix" stretchy="false">]</mo><mo>,</mo><mspace width="1.0em"></mspace><mrow><mi mathvariant="normal">Var</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>S</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msup><mi>σ</mi><mn>2</mn></msup><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mi>N</mi><mo form="postfix" stretchy="false">]</mo><mo>+</mo><msup><mi>μ</mi><mn>2</mn></msup><mrow><mi mathvariant="normal">Var</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>N</mi><mo form="postfix" stretchy="false">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">E[S]=\mu E[N],\quad \operatorname{Var}(S)=\sigma^2E[N]+\mu^2\operatorname{Var}(N).</annotation></semantics></math></p>
+<p>例如尖峰時請求比較多、每包也比較大，條件平均未必是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mi>N</mi></mrow><annotation encoding="application/x-tex">\mu N</annotation></semantics></math>。可以保留全期望和全變異，再從資料重建 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mi>S</mi><mo>∣</mo><mi>N</mi><mo>=</mo><mi>n</mi><mo form="postfix" stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">E[S\mid N=n]</annotation></semantics></math> 與 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>S</mi><mo>∣</mo><mi>N</mi><mo>=</mo><mi>n</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{Var}(S\mid N=n)</annotation></semantics></math>。</p>
+</section>
+<section id="random-sum-transform">
+<h2>把項數的分布也算進去</h2>
+<p>平均 6、變異數 7，還不能告訴我們總量恰好是 4 的機率。要算整個分布，可以把前面「先固定項數」的想法用在<a href="/principle-explorer-pages/mathematics/probability/mgf-and-binomial-sums/">動差生成函數（MGF）</a>上。</p>
+<p>設 <var>M</var><sub>X</sub>(<var>t</var>) = E[e<sup><var>tX</var></sup>]。給定 <var>N</var> = <var>n</var>，由於項數和各項獨立、各項又彼此獨立同分布，指數的期望可拆成 <var>n</var> 個相同因子：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="normal">E</mi><mo>[</mo><msup><mi>e</mi><mrow><mi>t</mi><mi>S</mi></mrow></msup><mo>∣</mo><mi>N</mi><mo>=</mo><mi>n</mi><mo>]</mo><mo>=</mo><msup><mrow><mo>(</mo><msub><mi>M</mi><mi>X</mi></msub><mo>(</mo><mi>t</mi><mo>)</mo><mo>)</mo></mrow><mi>n</mi></msup><mo>.</mo></mrow></math></p>
+<p>空窗 <var>n</var> = 0 時，<var>S</var> = 0，右邊按空乘積取 1。再對各種項數的機率加權，就得到 E[<var>M</var><sub>X</sub>(<var>t</var>)<sup><var>N</var></sup>]。把這個冪次寫成 e<sup><var>N</var> log <var>M</var><sub>X</sub>(<var>t</var>)</sup>，正好是把 log <var>M</var><sub>X</sub>(<var>t</var>) 當成項數 MGF 的輸入：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><msub><mi>M</mi><mi>S</mi></msub><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><msub><mi>M</mi><mi>N</mi></msub><mo>(</mo><mi mathvariant="normal">log</mi><msub><mi>M</mi><mi>X</mi></msub><mo>(</mo><mi>t</mi><mo>)</mo><mo>)</mo><mo>.</mo></mrow></math></p>
+<p>使用這個式子前，先確認內層是有限正值，且代入後外層仍有限；若要在 0 附近用 MGF 辨認分布或微分求動差，應確認在包含 0 的開區間有限。有限變異數本身不保證這點。</p>
+<h3>算完這一批的機率分布</h3>
+<p>回到 2 或 4 個請求各半、單包大小 1 或 3 各半的例子。因為總量是非負整數，把 e<sup><var>t</var></sup> 暫記成 <var>z</var>，單包的機率多項式是 <var>A</var>(<var>z</var>) = (<var>z</var> + <var>z</var><sup>3</sup>)/2。固定兩包時用 <var>A</var><sup>2</sup>，固定四包時用 <var>A</var><sup>4</sup>，再各取一半。展開後，<var>z</var><sup><var>k</var></sup> 前的係數就是 P(<var>S</var> = <var>k</var>)。例如總量 4，可以來自兩包 (1, 3) 或 (3, 1)，也可以來自四包全為 1，所以機率是 1/4 + 1/32 = 9/32。完整分布如下：</p>
+<table><caption>總量的完整機率分布，其他值的機率皆為 0</caption><thead><tr><th scope="col">總量</th><th scope="col">機率</th></tr></thead><tbody>
+<tr><td>2</td><td>4/32</td></tr><tr><td>4</td><td>9/32</td></tr><tr><td>6</td><td>8/32</td></tr><tr><td>8</td><td>6/32</td></tr><tr><td>10</td><td>4/32</td></tr><tr><td>12</td><td>1/32</td></tr>
+</tbody></table>
+<p>這六個機率加總為 1；把總量和總量平方分別用各自的機率加權，得到 E[<var>S</var>] = 6、E[<var>S</var><sup>2</sup>] = 43，因此變異數是 43 − 6<sup>2</sup> = 7，與上節相同。</p>
+<article id="random-sum-mgf-zero-check" data-reader-check>
+<h3 data-toc-omit>自查：請求數沒有上限時</h3>
+<p>請求數 <var>N</var> 服從平均數 3 的 Poisson 分布。每個請求的產量彼此獨立，每包以 1/3 的機率產生 2 單位，以 2/3 的機率產生 0 單位；各包產量與 <var>N</var> 獨立。求總產量等於 0 的機率，並說明總產量是否可能是奇數。</p>
+<details class="note"><summary>核對答案</summary>
+<p>單包 MGF 是 2/3 + e<sup>2<var>t</var></sup>/3；項數的 MGF 是 exp(3(e<sup><var>u</var></sup> − 1))。合成得到 exp(e<sup>2<var>t</var></sup> − 1)，即平均數 1 的 Poisson 變數乘以 2 的 MGF。因此零總量機率為 e<sup>−1</sup>，而所有奇數機率皆為 0。注意 N = 0 的機率只有 e<sup>−3</sup>；即使有請求，也可能每包都產生 0。</p>
+</details>
+</article>
+<p>隨機和的轉換公式可對照 <a href="https://ocw.mit.edu/courses/6-041-probabilistic-systems-analysis-and-applied-probability-spring-2006/65fc4bb2d34767d88dc0fc4d706b9bfc_lec13a.pdf#page=5">MIT 6.041（2006 春），Lecture 13A，第 5 頁</a>，以及 <a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/d973b10c2587781f86ca4f2aff49098f_MITRES_6_012S18_Textbook.pdf#page=36">MIT RES.6-012 教材摘要 §4.5（PDF 第 36 頁）</a>。</p>
+</section>
+
+<section id="compound-poisson-pmf">
+<h2 data-topic-terms="複合 Poisson|機率生成函數|compound Poisson recurrence">
+複合 Poisson：怎麼算總件數剛好是 s 的機率？
+</h2>
+<p>知道平均總件數，還不能回答「剛好是 5 件的機率」。設
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>∼</mo><mo>Poisson</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>λ</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N\sim\operatorname{Poisson}(\lambda)</annotation></semantics></math>
+是到達次數，每次帶來的件數
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mi>i</mi></msub><annotation encoding="application/x-tex">X_i</annotation></semantics></math>
+為非負整數、彼此獨立同分布，且與
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+獨立。記
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>N</mi></msubsup><msub><mi>X</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">S=\sum_{i=1}^{N}X_i</annotation></semantics></math>，並設
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>j</mi></msub><mo>=</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>X</mi><mn>1</mn></msub><mo>=</mo><mi>j</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p_j=P(X_1=j)</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>s</mi></msub><mo>=</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo>=</mo><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">q_s=P(S=s)</annotation></semantics></math>。如果
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">N=0</annotation></semantics></math>，總和定為
+0。</p>
+<p><strong>第一步：先求從 0 開始的值。</strong> 給定
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">N=n</annotation></semantics></math>，總和為
+0 等同於這
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+次都帶來 0 件，因此條件機率為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>p</mi><mn>0</mn><mi>n</mi></msubsup><annotation encoding="application/x-tex">p_0^n</annotation></semantics></math>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n=0</annotation></semantics></math>
+時是 1）。用 Poisson 機率加權後得到</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mn>0</mn></msub><mo>=</mo><msup><mi>e</mi><mrow><mi>−</mi><mi>λ</mi></mrow></msup><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><mo accent="false">∞</mo></munderover><mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>λ</mi><msub><mi>p</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup><mrow><mi>n</mi><mi>!</mi></mrow></mfrac><mo>=</mo><msup><mi>e</mi><mrow><mi>−</mi><mi>λ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>p</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">q_0=e^{-\lambda}\sum_{n=0}^{\infty}\frac{(\lambda p_0)^n}{n!}=e^{-\lambda(1-p_0)}.</annotation></semantics></math></p>
+<p>若每次至少有一件，才有
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mn>0</mn></msub><mo>=</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>N</mi><mo>=</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>e</mi><mrow><mi>−</mi><mi>λ</mi></mrow></msup></mrow><annotation encoding="application/x-tex">q_0=P(N=0)=e^{-\lambda}</annotation></semantics></math>；允許零件的到達時，兩個事件不同。</p>
+<p><strong>第二步：把總和的生成函數寫成單次件數的生成函數。</strong>
+定義
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mo>∑</mo><mrow><mi>j</mi><mo>≥</mo><mn>0</mn></mrow></msub><msub><mi>p</mi><mi>j</mi></msub><msup><mi>z</mi><mi>j</mi></msup></mrow><annotation encoding="application/x-tex">G(z)=\sum_{j\ge0}p_jz^j</annotation></semantics></math>
+和
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mo>∑</mo><mrow><mi>s</mi><mo>≥</mo><mn>0</mn></mrow></msub><msub><mi>q</mi><mi>s</mi></msub><msup><mi>z</mi><mi>s</mi></msup></mrow><annotation encoding="application/x-tex">H(z)=\sum_{s\ge0}q_sz^s</annotation></semantics></math>。給定
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">N=n</annotation></semantics></math>，獨立性讓
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><msup><mi>z</mi><mi>S</mi></msup><mo>∣</mo><mi>N</mi><mo>=</mo><mi>n</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mi>G</mi><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">E[z^S\mid N=n]=G(z)^n</annotation></semantics></math>。因此</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>e</mi><mrow><mi>−</mi><mi>λ</mi></mrow></msup><munderover><mo>∑</mo><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><mo accent="false">∞</mo></munderover><mfrac><msup><mrow><mo stretchy="true" form="prefix">[</mo><mi>λ</mi><mi>G</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>n</mi></msup><mrow><mi>n</mi><mi>!</mi></mrow></mfrac><mo>=</mo><msup><mi>e</mi><mrow><mi>λ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>G</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">H(z)=e^{-\lambda}\sum_{n=0}^{\infty}\frac{[\lambda G(z)]^n}{n!}=e^{\lambda(G(z)-1)}.</annotation></semantics></math></p>
+<p><strong>第三步：微分，再比較係數。</strong> 兩個機率級數在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>z</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">|z|&lt;1</annotation></semantics></math>
+內可逐項微分。鏈鎖律給出
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>λ</mi><mi>G</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>H</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">H&#39;(z)=\lambda G&#39;(z)H(z)</annotation></semantics></math>。左邊的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>z</mi><mrow><mi>s</mi><mo>−</mo><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">z^{s-1}</annotation></semantics></math>
+係數是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><msub><mi>q</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">s q_s</annotation></semantics></math>；右邊要配對
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mi>′</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">G&#39;(z)</annotation></semantics></math>
+的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>z</mi><mrow><mi>j</mi><mo>−</mo><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">z^{j-1}</annotation></semantics></math>
+和
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">H(z)</annotation></semantics></math>
+的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>z</mi><mrow><mi>s</mi><mo>−</mo><mi>j</mi></mrow></msup><annotation encoding="application/x-tex">z^{s-j}</annotation></semantics></math>，所以</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>s</mi></msub><mo>=</mo><mfrac><mi>λ</mi><mi>s</mi></mfrac><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>s</mi></munderover><mi>j</mi><msub><mi>p</mi><mi>j</mi></msub><msub><mi>q</mi><mrow><mi>s</mi><mo>−</mo><mi>j</mi></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>s</mi><mo>≥</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">q_s=\frac{\lambda}{s}\sum_{j=1}^{s}j p_j q_{s-j},\qquad s\ge1.</annotation></semantics></math></p>
+<p>這裡沒有
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">j=0</annotation></semantics></math>
+項，因為微分後常數消失。算
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>s</mi></msub><annotation encoding="application/x-tex">q_s</annotation></semantics></math>
+只用到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mn>0</mn></msub><annotation encoding="application/x-tex">q_0</annotation></semantics></math>
+至
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mrow><mi>s</mi><mo>−</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">q_{s-1}</annotation></semantics></math>；無須逐一列出可能的到達次數，也不需要假設單次件數的平均有限。</p>
+<h3>
+完整例題：每批 1 到 4 件，總共剛好 5 件
+</h3>
+<p>取
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\lambda=4</annotation></semantics></math>，每批
+1、2、3、4 件的機率各為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math>，其餘件數的機率都是
+0。令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mi>s</mi></msub><mo>=</mo><msup><mi>e</mi><mn>4</mn></msup><msub><mi>q</mi><mi>s</mi></msub></mrow><annotation encoding="application/x-tex">a_s=e^4q_s</annotation></semantics></math>，先把共同因子
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mrow><mi>−</mi><mn>4</mn></mrow></msup><annotation encoding="application/x-tex">e^{-4}</annotation></semantics></math>
+提掉。此時
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">a_0=1</annotation></semantics></math>；因為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><msub><mi>p</mi><mi>j</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\lambda p_j=1</annotation></semantics></math>
+只對
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">j=1,2,3,4</annotation></semantics></math>
+成立，算到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">s=5</annotation></semantics></math>
+也不會出現第 5 項。</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">總件數</th>
+<th style="text-align: left;">遞迴代入</th>
+<th
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mi>s</mi></msub><annotation encoding="application/x-tex">a_s</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">先算起始值</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mn>0</mn></msub><annotation encoding="application/x-tex">a_0</annotation></semantics></math></td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">2</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>a</mi><mn>1</mn></msub><mo>+</mo><mn>2</mn><msub><mi>a</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">(a_1+2a_0)/2</annotation></semantics></math></td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">3/2</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">3</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>a</mi><mn>2</mn></msub><mo>+</mo><mn>2</mn><msub><mi>a</mi><mn>1</mn></msub><mo>+</mo><mn>3</mn><msub><mi>a</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">(a_2+2a_1+3a_0)/3</annotation></semantics></math></td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>13</mn><mi>/</mi><mn>6</mn></mrow><annotation encoding="application/x-tex">13/6</annotation></semantics></math></td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">4</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>a</mi><mn>3</mn></msub><mo>+</mo><mn>2</mn><msub><mi>a</mi><mn>2</mn></msub><mo>+</mo><mn>3</mn><msub><mi>a</mi><mn>1</mn></msub><mo>+</mo><mn>4</mn><msub><mi>a</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">(a_3+2a_2+3a_1+4a_0)/4</annotation></semantics></math></td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>73</mn><mi>/</mi><mn>24</mn></mrow><annotation encoding="application/x-tex">73/24</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">5</td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>a</mi><mn>4</mn></msub><mo>+</mo><mn>2</mn><msub><mi>a</mi><mn>3</mn></msub><mo>+</mo><mn>3</mn><msub><mi>a</mi><mn>2</mn></msub><mo>+</mo><mn>4</mn><msub><mi>a</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>5</mn></mrow><annotation encoding="application/x-tex">(a_4+2a_3+3a_2+4a_1)/5</annotation></semantics></math></td>
+<td
+style="text-align: left;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>381</mn><mi>/</mi><mn>120</mn></mrow><annotation encoding="application/x-tex">381/120</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table>
+<p>故
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo>=</mo><mn>5</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>381</mn><mn>120</mn></mfrac><msup><mi>e</mi><mrow><mi>−</mi><mn>4</mn></mrow></msup><mo>≈</mo><mn>0.05815</mn></mrow><annotation encoding="application/x-tex">P(S=5)=\frac{381}{120}e^{-4}\approx 0.05815</annotation></semantics></math>。可另按批次數複核：總和為
+5 時，2、3、4、5 批分別有 4、6、4、1 種有序拆法。每種給定批次數為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+的拆法有機率
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>4</mn><mrow><mi>−</mi><mi>n</mi></mrow></msup><annotation encoding="application/x-tex">4^{-n}</annotation></semantics></math>，乘上
+Poisson 的批次機率後得到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>e</mi><mrow><mi>−</mi><mn>4</mn></mrow></msup><mi>/</mi><mi>n</mi><mi>!</mi></mrow><annotation encoding="application/x-tex">e^{-4}/n!</annotation></semantics></math>。因此
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mn>5</mn></msub><mo>=</mo><msup><mi>e</mi><mrow><mi>−</mi><mn>4</mn></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>4</mn><mi>/</mi><mn>2</mn><mi>!</mi><mo>+</mo><mn>6</mn><mi>/</mi><mn>3</mn><mi>!</mi><mo>+</mo><mn>4</mn><mi>/</mi><mn>4</mn><mi>!</mi><mo>+</mo><mn>1</mn><mi>/</mi><mn>5</mn><mi>!</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">q_5=e^{-4}(4/2!+6/3!+4/4!+1/5!)</annotation></semantics></math>，和遞迴一致。</p>
+<p><strong>原書數值與重算不同：</strong> <a
+href="https://industri.fatek.unpatti.ac.id/wp-content/uploads/2019/03/071-Introduction-to-Probability-Models-Sheldon-M.-Ross-Edisi-10-2009.pdf#page=186">Ross，《Introduction
+to Probability Models》第 10 版，§3.7.1（印刷頁 169–170，PDF
+186–187）</a> 的例 3.33 印為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>501</mn><mn>120</mn></mfrac><msup><mi>e</mi><mrow><mi>−</mi><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\frac{501}{120}e^{-4}</annotation></semantics></math>。但按題設單批最多
+4
+件，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>5</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">p_5=0</annotation></semantics></math>。多出的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>e</mi><mrow><mi>−</mi><mn>4</mn></mrow></msup><annotation encoding="application/x-tex">e^{-4}</annotation></semantics></math>
+恰好相當於把 5 件的一批也算進去；兩種計算法按原題都得到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mn>381</mn><mn>120</mn></mfrac><msup><mi>e</mi><mrow><mi>−</mi><mn>4</mn></mrow></msup></mrow><annotation encoding="application/x-tex">\frac{381}{120}e^{-4}</annotation></semantics></math>。</p>
+<article id="compound-poisson-pmf-check" data-reader-check>
+<h3>
+自查：有到達，卻可能一件都沒有
+</h3>
+<p>設
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>∼</mo><mo>Poisson</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N\sim\operatorname{Poisson}(2)</annotation></semantics></math>，每次獨立帶來
+0 件或 2 件，各佔一半，且件數與
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>
+獨立。請用上面的遞迴算出
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo>=</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(S=0)</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo>=</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(S=1)</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo>=</mo><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(S=4)</annotation></semantics></math>，並解釋第一個機率為何不等於
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>N</mi><mo>=</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(N=0)</annotation></semantics></math>。</p>
+<details class="note"><summary>核對答案</summary>
+<p>因為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">p_0=1/2</annotation></semantics></math>，所以
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mn>0</mn></msub><mo>=</mo><msup><mi>e</mi><mrow><mi>−</mi><mn>2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>−</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msup><mo>=</mo><msup><mi>e</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">q_0=e^{-2(1-1/2)}=e^{-1}</annotation></semantics></math>；就算有到達，也可能每次都帶來
+0 件，所以它大於
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>N</mi><mo>=</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msup><mi>e</mi><mrow><mi>−</mi><mn>2</mn></mrow></msup></mrow><annotation encoding="application/x-tex">P(N=0)=e^{-2}</annotation></semantics></math>。</p>
+<p>只有
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>2</mn></msub><mo>=</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">p_2=1/2</annotation></semantics></math>
+這個正件數機率非零，故
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mn>1</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">q_1=0</annotation></semantics></math>，而
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>≥</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">s\ge2</annotation></semantics></math>
+時有
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mi>s</mi></msub><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mi>/</mi><mi>s</mi><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>q</mi><mrow><mi>s</mi><mo>−</mo><mn>2</mn></mrow></msub></mrow><annotation encoding="application/x-tex">q_s=(2/s)q_{s-2}</annotation></semantics></math>。先得到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mn>2</mn></msub><mo>=</mo><msup><mi>e</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">q_2=e^{-1}</annotation></semantics></math>，再得到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>q</mi><mn>4</mn></msub><mo>=</mo><mfrac displaystyle="false"><mn>1</mn><mn>2</mn></mfrac><msup><mi>e</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">q_4=\tfrac12 e^{-1}</annotation></semantics></math>。</p>
+</details>
+</article>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜空窗或兩個請求</h2>
+<p>改為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>N</mi><mo>=</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>N</mi><mo>=</mo><mn>2</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">P(N=0)=P(N=2)=1/2</annotation></semantics></math>，大小分布照舊。算 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mi>S</mi><mo form="postfix" stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">E[S]</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>S</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{Var}(S)</annotation></semantics></math>。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">N=0</annotation></semantics></math> 時的空和取 0。</p>
+<details class="note"><summary>核對答案</summary><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mi>N</mi><mo form="postfix" stretchy="false">]</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">E[N]=1</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>N</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\operatorname{Var}(N)=1</annotation></semantics></math>，因此 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mi>S</mi><mo form="postfix" stretchy="false">]</mo><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">E[S]=2</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>S</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>1</mn><mo>+</mo><mn>4</mn><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">\operatorname{Var}(S)=1+4=5</annotation></semantics></math>。也可列出總量為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">0,2,4,6</annotation></semantics></math> 的機率依次是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>8</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>4</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">1/2,1/8,1/4,1/8</annotation></semantics></math>，再重算二階動差為 9。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Bertsekas 與 Tsitsiklis，Introduction to Probability 第 2 版 §§4.3、4.5，本地 PDF 第 232、250 頁起。</p><p><a href="/principle-explorer-pages/mathematics/probability/conditional-mean-and-variance/#article-directory">回單元文章目錄</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

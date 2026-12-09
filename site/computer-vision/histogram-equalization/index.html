@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>直方圖、累積分布與等化｜原理探索所</title><meta name="description" content="先數像素，再用累積比例做一張灰階對照表。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/computer-vision/processing-figures.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head><body data-course-subject="資訊"><main id="main" data-article-body>
+<h1>直方圖、累積分布與等化</h1>
+<p class="lead">前篇先指定映射曲線，再逐格換灰階。<strong>直方圖等化</strong>會先數這張影像的灰階分布，用累積比例決定映射曲線，再逐格套用同一條規則。</p>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/computer-vision/previews/histogram-equalization.svg" width="520" height="152" alt="等化把相同數目的像素移到更寬的灰階位置。" fetchpriority="high" decoding="async">
+  <a class="article-cover-link" href="#processing-example">看圖解</a>
+</div>
+<!-- article-cover:end -->
+<section id="histogram"><h2 data-topic-terms="histogram|灰階計數">直方圖只用來數格數</h2>
+<p>同一塊九格樣本有 4 格灰階 40、2 格 100、3 格 160。直方圖記下每個灰階的格數。把九格的位置打亂，直方圖不變，因此無法從它找出邊界或物件在哪裡。</p></section>
+<section id="cdf"><h2 data-topic-terms="CDF|cumulative distribution function|累積分布">由每個灰階向左累加</h2>
+<p>累積分布函數 CDF 讀的是「灰階小於或等於這個值的像素所占比例」。用 8 位元輸出時，本例採用 <var>s</var> = round(255 × CDF(<var>r</var>))。先數到該格，再除以總格數 9。</p>
+<figure id="processing-example" data-reader-visual>
+<svg data-cv-diagram xmlns="http://www.w3.org/2000/svg" width="420" height="175" viewBox="0 0 420 175" role="img" aria-labelledby="plot-title plot-desc">
+<title id="plot-title">Counts move to new gray levels</title>
+<desc id="plot-desc">Both horizontal axes run from 0 to 255. Counts 4, 2 and 3 move from gray levels 40, 100 and 160 to levels 113, 170 and 255.</desc>
+
+<g font-family="system-ui,sans-serif" font-size="16" fill="var(--cv-ink)">
+<text x="28" y="30">Input counts</text>
+<path d="M28 123H182" stroke="var(--cv-line)"/>
+<text x="28" y="146" fill="var(--cv-muted)" text-anchor="middle">0</text>
+<text x="182" y="146" fill="var(--cv-muted)" text-anchor="middle">255</text>
+<rect data-gray-level="40" x="41.16" y="58" width="22" height="64" fill="var(--cv-signal)"/>
+<text x="52.16" y="53" text-anchor="middle">4</text>
+<text x="52.16" y="146" text-anchor="middle">40</text>
+<rect data-gray-level="100" x="77.39" y="90" width="22" height="32" fill="var(--cv-signal)"/>
+<text x="88.39" y="85" text-anchor="middle">2</text>
+<text x="88.39" y="146" text-anchor="middle">100</text>
+<rect data-gray-level="160" x="113.63" y="74" width="22" height="48" fill="var(--cv-signal)"/>
+<text x="124.63" y="69" text-anchor="middle">3</text>
+<text x="124.63" y="146" text-anchor="middle">160</text>
+<text x="231" y="30">Equalized counts</text>
+<path d="M231 123H385" stroke="var(--cv-line)"/>
+<text x="231" y="146" fill="var(--cv-muted)" text-anchor="middle">0</text>
+<rect data-gray-level="113" x="288.24" y="58" width="22" height="64" fill="var(--cv-signal)"/>
+<text x="299.24" y="53" text-anchor="middle">4</text>
+<text x="299.24" y="146" text-anchor="middle">113</text>
+<rect data-gray-level="170" x="322.67" y="90" width="22" height="32" fill="var(--cv-signal)"/>
+<text x="333.67" y="85" text-anchor="middle">2</text>
+<text x="333.67" y="146" text-anchor="middle">170</text>
+<rect data-gray-level="255" x="374.00" y="74" width="22" height="48" fill="var(--cv-signal)"/>
+<text x="385.00" y="69" text-anchor="middle">3</text>
+<text x="385.00" y="146" text-anchor="middle">255</text>
+<text x="210" y="168" text-anchor="middle" fill="var(--cv-muted)">Gray level</text>
+</g></svg><figcaption>左右圖共用 0–255 的灰階刻度。等化後，4、2、3 格分別從 40、100、160 移到 113、170、255，柱高維持不變。</figcaption>
+</figure>
+<div class="table-scroll"><table data-reading-table="standard"><caption>同一組九格以 CDF 排出輸出灰階</caption><thead><tr><th scope="col">原值</th><th scope="col">格數</th><th scope="col">CDF</th><th scope="col">輸出</th></tr></thead><tbody>
+<tr><th scope="row">40</th><td>4</td><td>4/9</td><td>113</td></tr><tr><th scope="row">100</th><td>2</td><td>6/9</td><td>170</td></tr><tr><th scope="row">160</th><td>3</td><td>9/9</td><td>255</td></tr>
+</tbody></table></div>
+<p>每個 40 都變成 113，仍有四格。有限且離散的灰階可能重疊或留下空格，等化後的直方圖未必平坦。這個公式也沒有要求最暗像素映成 0。若採扣除最小非零 CDF 的端點正規化，這組資料才會從 0 開始。兩種公式要依題目選用，若所有像素同值，端點正規化分母為零，應先處理常數影像。</p></section>
+<section id="reapply-threshold"><h2>等化後要重新讀門檻</h2><p>等化是非遞減的灰階映射。新舊灰階的數值不同，原圖的數字門檻不能直接搬過去。如果量化讓不同灰階重合，單靠輸出值也切不回原來的兩組。局部光照不均仍可能需要依位置處理。</p></section>
+<section id="self-check" data-reader-check><h2>自查｜換排列，會換掉 CDF 嗎？</h2><p>把九格位置重新排列，然後用相同公式等化。輸出灰階的對照值及空間排列，各會怎麼變？</p><details><summary>核對答案</summary><p>出現次數未改，三個 CDF 與輸出值不變。等化逐格套用映射，結果仍跟著新排列走。</p></details></section>
+<section id="references"><h2>參考教材</h2><p>Gonzalez 與 Woods 4e Global §3.3（直方圖、離散累積分布及等化）。本文明定採用未扣最小 CDF 的公式。 <a href="https://www.pearson.com/en-gb/subject-catalog/p/digital-image-processing-global-edition/P200000004313?view=educator">Pearson 版次與章目</a>。本文的九格圖與數值為自製教學資料。</p></section>
+<noscript><nav aria-label="課程導覽"><a href="/principle-explorer-pages/computer-vision/gray-level-mapping/">上一篇</a> · <a href="/principle-explorer-pages/computer-vision/intensity-mapping/#article-directory">單元目錄</a> <a href="/principle-explorer-pages/computer-vision/spatial-filtering/">下一篇 · 空間濾波：鄰域、相關與卷積</a></nav></noscript>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

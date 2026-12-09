@@ -1,0 +1,24 @@
+6T SRAM lab read 400 ps
+VDD vdd 0 1.8
+Vwl wl 0 PWL(0 0 996p 0 1004p 1.8 1396p 1.8 1404p 0)
+Vpc pc 0 PWL(0 1.8 790p 1.8 810p 0)
+Spre1 bl vdd pc 0 PASS
+Spre2 blb vdd pc 0 PASS
+MP1 q qb vdd vdd P W=1u L=.18u
+MN1 q qb 0 0 N W=2u L=.18u
+MP2 qb q vdd vdd P W=1u L=.18u
+MN2 qb q 0 0 N W=2u L=.18u
+MA1 bl wl q 0 N W=1u L=.18u
+MA2 blb wl qb 0 N W=1u L=.18u
+Cq q 0 10f
+Cqb qb 0 10f
+Cbl bl 0 20f
+Cblb blb 0 20f
+.ic v(q)=0 v(qb)=1.8 v(bl)=1.8 v(blb)=1.8
+.model N NMOS (LEVEL=1 VTO=.45 KP=110u LAMBDA=.04)
+.model P PMOS (LEVEL=1 VTO=-.45 KP=55u LAMBDA=.04)
+.model PASS SW(RON=10 ROFF=1e12 VT=.9 VH=.05)
+.temp 25
+.tran 1p 2n 0 1p UIC
+.save v(q) v(qb) v(bl) v(blb) v(wl)
+.end

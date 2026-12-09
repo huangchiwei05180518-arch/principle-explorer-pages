@@ -1,0 +1,21 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>兩個來源實驗</title><style>body{font:18px/1.8 system-ui;max-width:750px;margin:auto;padding:20px;background:#f5f4ee;color:#193f39}button{font:inherit;margin:8px;padding:12px}#status{overflow-wrap:anywhere}</style><h1>兩個來源，四種結果</h1><p>只讀固定測試資料，不輸入或傳送私人資訊。頁面應由 127.0.0.1:8000 提供。</p><button data-mode="deny">未允許</button><button data-mode="allow">允許</button><button data-mode="opaque">no-cors</button><button data-mode="preflight">預檢拒絕</button><p id="status" role="status">先預測，再操作。</p><script>
+'use strict';
+const buttons=[...document.querySelectorAll('button')],status=document.querySelector('#status');
+for(const button of buttons) button.addEventListener('click',async()=>{
+ buttons.forEach(b=>b.disabled=true);status.textContent='讀取中…';
+ const mode=button.dataset.mode;
+ const path=mode==='opaque'?'deny':mode;
+ const options={credentials:'omit'};
+ if(mode==='opaque')options.mode='no-cors';
+ if(mode==='preflight')options.headers={'X-Lab':'demo'};
+ try{
+  const response=await fetch('http://127.0.0.1:8001/'+path,options);
+  if(response.type==='opaque'){status.textContent='opaque；status '+response.status+'；本文不可讀取';return;}
+  if(!response.ok)throw new Error('HTTP '+response.status);
+  const data=await response.json();
+  if(!data||typeof data.title!=='string'||!Number.isInteger(data.seats)||data.seats<0)throw new Error('資料欄位錯誤');
+  status.textContent=data.title+'：名額 '+data.seats;
+ }catch(e){status.textContent='讀取失敗。核對服務、Network 與 Console；不能只憑此訊息斷定 CORS。';}
+ finally{buttons.forEach(b=>b.disabled=false);}
+});
+</script></html>

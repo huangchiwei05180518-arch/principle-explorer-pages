@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<defs>
+<marker id="arrow0" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#1a6e60" stroke-width="2"/></marker>
+<marker id="arrow1" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#995029" stroke-width="2"/></marker>
+<marker id="arrow2" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#a04444" stroke-width="2"/></marker>
+<marker id="arrow3" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#49655b" stroke-width="2"/></marker>
+</defs>
+<rect width="640" height="262" fill="#edf4ef"/>
+<circle cx="146.00" cy="133.00" r="39" fill="#c1e6d8" stroke="#1a6e60" stroke-width="2"/>
+<text x="146.00" y="143.00" fill="#1a6e60" font-size="32" font-weight="600" text-anchor="middle">x</text>
+<circle cx="490.00" cy="133.00" r="39" fill="#c1e6d8" stroke="#1a6e60" stroke-width="2"/>
+<text x="490.00" y="143.00" fill="#1a6e60" font-size="32" font-weight="600" text-anchor="middle">b</text>
+<line x1="197.00" y1="110.00" x2="438.00" y2="110.00" stroke="#1a6e60" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow0)"/>
+<text x="316.00" y="88.00" fill="#1a6e60" font-size="28" font-weight="600" text-anchor="middle">A</text>
+<line x1="438.00" y1="162.00" x2="197.00" y2="162.00" stroke="#995029" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow1)"/>
+<text x="316.00" y="204.00" fill="#995029" font-size="30" font-weight="600" text-anchor="middle">A⁻¹</text>
+</svg>

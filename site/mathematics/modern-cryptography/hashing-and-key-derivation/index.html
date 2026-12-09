@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>雜湊、MAC 與 HKDF · 現代密碼學｜原理探索所</title><meta name="description" content="先分清公開摘要與認證標籤，推導生日界，再從通用雜湊、HMAC 走到 HKDF。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+</head>
+<body class="unit-index" data-atlas-domain="domain-math">
+<main class="unit-page unit-roadmap">
+<header class="unit-intro"><h1>雜湊、MAC 與 HKDF</h1><p class="unit-summary">先分清公開摘要與認證標籤，推導生日界，再從通用雜湊、HMAC 走到 HKDF。</p><p class="unit-count">7 篇文章</p></header>
+<section class="unit-section unit-directory" id="route"><h2 id="article-directory">文章目錄</h2>
+<ol id="curriculum-directory" data-directory="articles" aria-label="文章目錄">
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/modern-cryptography/hashes-and-message-authentication/"><span class="directory-number">01</span><span class="directory-copy"><strong>摘要和認證標籤，都能用來驗檔案嗎？</strong><span class="directory-note">比較公開摘要與共享金鑰的認證標籤。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/modern-cryptography/ideal-hash-birthday-bound/"><span class="directory-number">02</span><span class="directory-copy"><strong>生日界：為什麼找碰撞只需平方根量級？</strong><span class="directory-note">從不重值的條件機率推導生日界，並與固定摘要比較。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/modern-cryptography/sha2-sha3-and-shake/"><span class="directory-number">03</span><span class="directory-copy"><strong>SHA-2、SHA-3 與 SHAKE：摘要長度由誰決定？</strong><span class="directory-note">分辨 SHA-2、SHA-3 和 SHAKE 由誰指定輸出長度。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/modern-cryptography/universal-hashing-collision-bound/"><span class="directory-number">04</span><span class="directory-copy"><strong>通用雜湊與有限域碰撞界</strong><span class="directory-note">固定兩個訊息，從有限域差多項式的根數算碰撞上界。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/modern-cryptography/one-time-authentication-difference-bound/"><span class="directory-number">05</span><span class="directory-copy"><strong>一次認證的差值界：知道一個標籤後還剩哪些金鑰？</strong><span class="directory-note">先看一個標籤，再用均勻金鑰與差多項式求單次驗證的界。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/modern-cryptography/mac-security-and-hmac/"><span class="directory-number">06</span><span class="directory-copy"><strong>MAC 不可偽造與 HMAC 的兩層雜湊</strong><span class="directory-note">分清 MAC 的兩種不可偽造判準，算出 HMAC 內外層的輸入。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/modern-cryptography/hkdf-extract-and-expand/"><span class="directory-number">07</span><span class="directory-copy"><strong>從一份祕密，怎麼取出不同用途的金鑰？</strong><span class="directory-note">讀懂 IKM、salt、info 和公用的 42 位元組測試。</span></span></a></li>
+</ol></section>
+<section class="unit-section unit-guide" id="check"><h2>單元自查</h2>
+<a class="unit-link" href="/principle-explorer-pages/mathematics/modern-cryptography/hkdf-extract-and-expand/#practice">開始自查</a>
+</section>
+<footer class="unit-footer"><a class="curriculum-next" href="/principle-explorer-pages/mathematics/modern-cryptography/authenticated-encryption/"><span>下一單元</span><strong>認證加密與關聯資料</strong></a>
+<noscript><a class="unit-link" href="/principle-explorer-pages/mathematics/modern-cryptography/">返回現代密碼學</a></noscript></footer>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script></body></html>

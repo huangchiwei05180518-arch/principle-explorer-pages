@@ -1,0 +1,15 @@
+#hole-lab{scroll-margin-top:5rem}#hole-lab [hidden]{display:none!important}
+#hole-lab .hp-kicker{color:#327052;letter-spacing:.12em;text-transform:uppercase;font-size:.87rem;font-weight:650;margin:0}
+#hole-lab h2{margin-top:.25rem}#hole-lab h3{margin:.75rem 0 .3rem}
+.hp-modes,.hp-actions{display:flex;flex-wrap:wrap;gap:.5rem;margin:.65rem 0}
+#hole-lab button{min-height:44px}#hole-lab .hp-modes button,#retryHole{background:#f2f6ee;color:#22523f}
+#hole-lab .hp-modes button[aria-pressed=true]{background:#245c4b;color:white}
+.hp-case{margin:1rem 0}.hp-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem;align-items:start}
+.hp-layer{min-width:0}.hp-layer h4{margin:.2rem 0;text-align:center}.hp-layer svg{display:block;width:100%;height:auto;max-height:270px}
+.hp-answer{margin:.8rem 0;display:grid;grid-template-columns:1fr minmax(5rem,auto);gap:.4rem .75rem;align-items:center;max-width:22rem}
+#hole-lab #practiceProof>svg,#neighbor-view svg,.hp-static-key>svg{max-height:255px;background:#f1f6ed;border-radius:8px}
+#hole-lab caption{text-align:left;margin:.6rem 0;font-weight:600}.hp-legend{font-size:.9rem;color:#435c4e}
+#feedback:empty{display:none}#feedback:not(:empty),#hole-status{padding:.65rem .8rem;background:#e7f1e8;border-left:3px solid #699c78}
+#hole-lab .hp-static-key{display:none}#hole-lab .hp-static-key:target{display:block;scroll-margin-top:4.5rem}
+.hp-static-choice{background:#f4f7f0}#hole-lab .tablewrap{max-width:100%}#hole-lab td,#hole-lab th{white-space:normal;overflow-wrap:normal}
+@media(max-width:580px){#hole-lab{padding:clamp(.65rem,3.2vw,1rem)}.hp-pair{grid-template-columns:minmax(0,1fr);gap:.45rem}.hp-layer svg{max-height:260px}.hp-layer h4{text-align:left}#hole-lab td,#hole-lab th{font-size:.83rem;padding:.3rem}.hp-static-choice{padding:.45rem}}

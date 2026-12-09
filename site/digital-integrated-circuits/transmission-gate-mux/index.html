@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>從傳輸閘到二選一多工器｜原理探索所</title>
+<meta name="description" content="從傳輸閘到二選一多工器">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>從傳輸閘到二選一多工器</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/transmission-gate-mux-cover.svg" width="520" height="152" alt="S 為 1 時，只有輸入 D1 接到輸出 Y。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">一個感測器有兩筆數值，共用一個輸出端。用選擇訊號 S 決定哪筆送出去，便是二選一多工器。這次把資料送到 MOS 的源汲兩端，由閘極決定資料能不能通過。</p>
+<section id="一顆-nmos-為什麼傳不好高電位" class="level2">
+<h2>一顆 NMOS 為什麼傳不好高電位</h2>
+<p>把 NMOS 的閘極固定在 1.8 V，輸入由 0 升到 1.8 V。輸出接負載電容，初始為 0 V。充電過程中，輸出越高，閘極與較低電位端的電壓差就越小，導通電流也越小。若先省略體效應，臨界電壓取 0.45 V，高電位會逐漸接近 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1.8</mn><mo>−</mo><mn>0.45</mn><mo>=</mo><mn>1.35</mn></mrow><annotation encoding="application/x-tex">1.8-0.45=1.35</annotation></semantics></math> V。這個值是簡化估計。換成傳低電位時，輸出可以接近 0 V。</p>
+<p>在同兩端並上一顆 PMOS，NMOS 用 S 控制，PMOS 用其反相訊號控制。兩顆一起打開時，NMOS 擅長把輸出拉近 0 V，PMOS 擅長把它拉近 1.8 V。這對元件稱為傳輸閘。兩顆分別受正反控制訊號關閉時，整條支路隔離。</p>
+<div class="table-scroll"><table data-reading-table="standard" aria-label="傳輸元件對同一負載的高低電壓取樣">
+<thead>
+<tr>
+<th>同一個 20 fF 負載</th>
+<th>輸入為 1.8 V，約 3 ns 取樣</th>
+<th>輸入回到 0 V，約 6 ns 取樣</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>固定開啟的 NMOS</td>
+<td>約 1.32 V</td>
+<td>接近 0 V</td>
+</tr>
+<tr>
+<td>固定開啟的傳輸閘</td>
+<td>約 1.80 V</td>
+<td>接近 0 V</td>
+</tr>
+</tbody>
+</table></div>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/a5-pass-circuit-lab.svg" width="408" height="250" loading="lazy" alt="共用輸入 D，單一 NMOS 和並聯 NMOS／PMOS 分別接同樣的 20 fF 負載。"><figcaption>同一個 D 分成兩條測試支路。傳輸閘的 NMOS 閘極接 VDD、PMOS 閘極接 GND，讓這次比較固定在導通狀態。</figcaption></figure><figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/a5-pass-wave-lab.svg" width="407" height="205" loading="lazy" alt="3 ns 時單一 NMOS 的高位約 1.32 V，傳輸閘的高位約 1.80 V。"><figcaption>灰色虛線是輸入，橘線是單顆 NMOS 的輸出，綠線是傳輸閘輸出。垂直線標在 3 ns。</figcaption></figure>
+<p>這兩列用同一個教學 Level 1 模型、同一個輸入脈波分別驅動兩個獨立電容。1.32 V 是該時間的讀值，1.35 V 是簡化的臨界估計。</p>
+</section>
+<section id="bidirectional-transmission-gate" class="level2">
+<h2>同一顆傳輸閘可以往哪邊傳？</h2>
+<p>講義把兩個訊號端記為 B 和 B′，控制端記為 A 與 Ā（A 的反相）。A＝1 時，NMOS 閘極為高，PMOS 閘極為低，兩顆都被致能。同一對訊號端接著兩條並聯的路徑：從 B 送訊號可以到 B′，從 B′ 送也可以到 B。這裡不是有兩個方向開關，而是同一條導通路徑沒有指定輸入或輸出端。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/a5-tg-p16-topology.svg" width="520" height="258" alt="B 和 B′ 各接到兩顆電晶體的一端；上方 PMOS 受 Ā 控制，下方 NMOS 受 A 控制。"><figcaption>依 A5 第 5-16 頁的 B／B′ 與 A／Ā 端點重建。電晶體並聯，不是把訊號送入兩顆的閘極。</figcaption></figure>
+<p>A＝0 時兩顆都關斷，B 與 B′ 之間在理想開關模型中是高阻抗。高阻抗不等於 0 V：若沒接其他電路，這一端可能浮接。下面把接收端經 100 kΩ 拉到地，是為了給它已知的參考電位；並接 20 fF 當負載。這兩個測試元件不屬於傳輸閘。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/a5-tg-p16-reverse.svg" width="520" height="237" loading="lazy" alt="驅動 B′、A 為 1 的模擬：B′ 由 0 上升到 1.8 V，另一端 B 跟著上升。"><figcaption>從 B′ 驅動的 ngspice 教學波形。3 ns 時 B′＝1.8 V，B 約 1.778 V。換成由 B 驅動、把同一負載換到 B′，3 ns 時另一端也約為 1.778 V。關斷時，兩次接收端都留在近 0 V，因為測試電路有下拉電阻。這些電壓是示例模型結果，不是講義量測，也不是實際晶片保證值。</figcaption></figure>
+<h3>為什麼不能拿一個固定電阻來算？</h3>
+<p>當 B 和 B′ 很接近，可以用一個小的端點電壓差除以流過的電流，估出這個電位附近的等效導通電阻。NMOS 與 PMOS 都接在同兩端，兩支路電流會相加，所以等效導通電阻是當下兩支路的並聯值。低電位附近以 NMOS 為主，高電位附近以 PMOS 為主。訊號一變，兩顆的閘極對通道電位差也變，因此不把這個並聯值當成固定常數。</p>
+<p>串了多顆傳輸閘，每一級不只有通道電阻，級間節點也有寄生電容。遠端改變前，靠近驅動端的電阻先供應沿途多個電容的充放電，不只是最後一級的負載。插入緩衝器能分段驅動並恢復訊號電位，但也會增加電路、負載與延遲，不能假定插得越多越快。</p>
+<aside class="callout">
+<p><strong>自查。</strong>把下拉電阻改成 100 kΩ 接到 1.8 V，仍保留 20 fF，現在 A＝0、B′ 被固定在 0 V。等到電容電壓不再明顯變動，B 的電位會接近哪一端？如果移除電阻，能保證 B 最後是 0 V 嗎？請各說一句理由。</p>
+<details><summary>看解答</summary><p>B 會接近 1.8 V：傳輸閘關斷，B′ 的低電位不能經低阻路徑把 B 拉低，而外接電阻把 B 拉高。移除電阻後不能保證 B 為 0 V；理想模型下它浮接，短時間可能保留原電位，實際仍會受漏電等因素影響。</p></details>
+</aside>
+<p><a href="/principle-explorer-pages/courses/labs/circuit/?tool=wave&amp;analysis=tg-p16&amp;tg=reverse">在電路工作台重跑講義接線</a></p>
+</section>
+
+<section id="把兩條資料支路接到同一個輸出" class="level2">
+<h2>把兩條資料支路接到同一個輸出</h2>
+<p>用一個反相器產生 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>S</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar S</annotation></semantics></math>。D0 支路的 NMOS 接 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>S</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar S</annotation></semantics></math>、PMOS 接 S，S＝0 時打開。D1 支路的 NMOS 接 S、PMOS 接 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mi>S</mi><mo accent="true">‾</mo></mover><annotation encoding="application/x-tex">\bar S</annotation></semantics></math>，S＝1 時打開。兩條支路的另一端接在同一個 Y。選擇穩定時，Y 讀到的就是被選中的資料。</p>
+<div class="table-scroll"><table data-reading-table="standard" aria-label="S 選擇信號與導通路徑">
+<thead>
+<tr>
+<th>S</th>
+<th>打開的傳輸閘</th>
+<th>Y</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>D0 支路</td>
+<td>D0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>D1 支路</td>
+<td>D1</td>
+</tr>
+</tbody>
+</table></div>
+<p><b>自我檢查</b>　讓 D0＝0、D1＝1，先從 S＝0 切到 S＝1。Y 從 0 變 1。再想想如果接線錯誤，兩條支路同時打開會怎樣？兩個不同電位的資料驅動端會經傳輸閘互相拉扯。</p>
+</section>
+<section id="inverting-mux-fig49" class="level2">
+<h2>講義圖 9.49：反相多工器的兩種畫法</h2>
+<p>前面那個多工器把選中的資料原樣送出。圖 9.49 把 A、B 先送進反相器，再把反相器的輸出接到傳輸閘，所以輸出標成 <strong>Ȳ</strong>。S＝1 打開 A 這一側，Ȳ＝Ā；S＝0 打開 B 這一側，Ȳ＝B̄。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/a5-mux49-tg-symbol.svg" width="430" height="315" loading="lazy" alt="A 的反相器接 N1 及受 S 控制的傳輸閘；B 的反相器接 N2 及受 S̄ 控制的傳輸閘。兩條支路接到反相輸出 Ȳ。"><figcaption>圖 9.49(a) 的接法。A 側傳輸閘的 NMOS 用 S、PMOS 用 S̄；B 側反過來。</figcaption></figure>
+<p>把反相器和傳輸閘都展開為電晶體，就得到圖 9.49(b)。A 側上拉支路和下拉支路的中間節點接在一起，叫 N1；B 側同樣做成 N2。<strong>這不是把 N1 接到 N2，也不是把它們直接接到 Ȳ。</strong>旁邊的靜態 CMOS 接法保留同樣的閘極訊號，但兩側的上、下中間節點都各自分開。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/a5-mux49-tg-transistor.svg" width="430" height="360" loading="lazy" alt="兩道藍色虛線分別短接 A 側、B 側上拉與下拉的中間節點；與輸出線交叉處不相接。"><figcaption>圖 9.49(b) 的電晶體接法。虛線是實際短接，實心點才是接點；虛線與輸出線的交叉處不相接。</figcaption></figure>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/a5-mux49-static.svg" width="430" height="360" loading="lazy" alt="對照的靜態 CMOS 多工器沒有連接上拉與下拉中間節點的兩條虛線。"><figcaption>講義旁列的靜態 CMOS。沿控制訊號找同一條資料路徑：在 S＝1 時，A 側的 PMOS 控制端收到 S̄＝0；NMOS 控制端收到 S＝1，但上拉與下拉只各走自己的支路。</figcaption></figure>
+<p>以 S＝1、A＝0 的上升情形來看，A 側反相器把 N1 拉高。短接後，已啟用的兩顆傳輸電晶體把 N1 接到同一個輸出；它們在切換過程提供並聯路徑。靜態接法則只有上拉路徑，不能借用下方的選擇元件。並聯使有效電阻可能較低，尤其有利於輸出上升；但做短接還會增加擴散與布線電容。延遲要看電阻降低的好處與電容增加的代價，不能只看其中一項。</p>
+<aside class="callout"><p><strong>自查。</strong>設 A＝1、B＝0、S＝0。圖 9.49(a) 的 Ȳ 是 0 還是 1？在圖 9.49(b) 中，選中的傳輸節點是 N1 還是 N2？改看靜態接法，哪一條供電路徑把輸出拉到那個值？</p>
+<details><summary>看解答</summary><p>S＝0 選 B，B＝0 經反相器後為 1，所以 Ȳ＝1，選中的節點是 N2。靜態接法中，B 側上拉的兩顆 PMOS 閘極分別接 B 和 S，兩者都是 0；因此 VDD 經這兩顆 PMOS 拉高 Ȳ，不需要把上、下中間節點短接。</p></details></aside>
+<p><a href="/principle-explorer-pages/courses/labs/circuit/?tool=wave&amp;analysis=mux49&amp;case=tg-transistor">在電路工作台重跑圖 9.49</a></p>
+</section>
+
+<section id="mux-layout-fig950" class="level2">
+<h2>圖 9.50：版圖上哪兩條線把中間節點接在一起？</h2>
+<p>在圖 9.49(b)，N1 和 N2 各把同一側的上拉和下拉中間節點接在一起。版圖圖 9.50(a) 把這兩條接法畫出來：從中間的輸出 Ȳ 往左右看，各有一條金屬線；左線 N1 接上、下排的左中間擴散區，右線 N2 接右中間擴散區。方塊是接點，讓金屬和下方的擴散區接通。不同圖層的線在圖上交叉但沒有接點，不能當成相連。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/a5-mux-layout-950-a.svg" width="399" height="592" alt="圖 9.50(a)：由左到右可追到 N1、輸出 Ȳ、N2 三條跨列金屬線。N1 和 N2 各接同一側的上下擴散區。" loading="lazy"><figcaption>圖 9.50(a)。左右兩條 N1、N2 短接線和中間的 Ȳ 都有接點，但三條線不是同一個網路。</figcaption></figure>
+<p>再看靜態 CMOS 的圖 9.50(b)。輸出 Ȳ 仍貫通兩列，N1、N2 的金屬線與接點卻沒有保留。上排的 N1p 和下排的 N1n 各自連接同列的兩顆電晶體，不跨列；N2p 和 N2n 也一樣。<strong>即使沒有跨列接點，同一排的中間擴散區仍連著相鄰兩顆電晶體的擴散端。</strong>圖 (a) 的短接要多畫金屬與接點，因而也多了寄生電容的來源。不能只靠這兩張圖算電容或延遲。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/a5-mux-layout-950-b.svg" width="350" height="592" alt="圖 9.50(b)：只有中央 Ȳ 跨兩排。N1p、N1n、N2p、N2n 保留各自的擴散區，沒有跨列金屬線或接點。" loading="lazy"><figcaption>圖 9.50(b)。這對版圖依講義的閘極、擴散區、金屬與接點關係重建；不是製程尺寸圖。</figcaption></figure>
+<aside class="callout"><p><strong>自查。</strong>在圖 (a)，甲同學把 S 閘線與中央輸出 Ȳ 的交叉看成相連；乙同學改看圖 (b)，認為拆掉 N1 的金屬後，輸出 Ȳ 也一定斷成上下兩段。這兩個判斷各錯在哪裡？請在兩張圖中指出接點或沒有接點的位置。</p>
+<details><summary>看解答</summary><p>S 閘線與中央的 Ȳ 金屬線屬不同圖層，交叉處沒有接點。Ȳ 其他位置的方塊是接到擴散區的接點，不是接到 S。拆掉 N1 的金屬和接點只拆開左側那對中間節點。圖 (b) 中 Ȳ 的中央金屬及上下接點都還在，所以輸出沒有斷成兩段。</p></details></aside>
+<p><a href="/principle-explorer-pages/courses/labs/circuit/?example=mux-layout950&amp;net950=n1">在電路工作台對照兩張版圖</a></p>
+</section>
+
+<section id="four-pole-tg-nmos" class="level2">
+<h2>四選一多工器：兩段開關都打開，資料才過得去</h2>
+<p>講義第 5-17 頁下方的 4:1 範例，讓每個資料端 P1～P4 各接一條支路。每條路有兩段串聯開關，一段看 A 或 Ā，另一段看 B 或 B̄。其中任何一段關閉，就不會把該列資料送到共同輸出 F。在 A、B 穩定且反相訊號正確時，四條路只有一條能全部導通。</p>
+<div class="table-scroll"><table data-reading-table="standard" aria-label="四選一支路與穩定選擇訊號"><thead><tr><th>A</th><th>B</th><th>同時開啟的控制條件</th><th>接到 F 的資料端</th></tr></thead><tbody>
+<tr><td>1</td><td>1</td><td>A、B</td><td>P1</td></tr><tr><td>1</td><td>0</td><td>A、B̄</td><td>P2</td></tr><tr><td>0</td><td>1</td><td>Ā、B</td><td>P3</td></tr><tr><td>0</td><td>0</td><td>Ā、B̄</td><td>P4</td></tr></tbody></table></div>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/a5-mux4ab-tg.svg" width="550" height="428" alt="傳輸閘四選一，每一列是兩段串聯傳輸閘，N 與 P 控制互補，只有右端在輸出 F 接在一起。" loading="lazy"><figcaption>第 5-17 頁 (a)。一段傳輸閘內並聯 NMOS 與 PMOS；兩段之間只有同列的中間節點 X1～X4，不把不同列的中間節點接在一起。</figcaption></figure>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/a5-mux4ab-nmos.svg" width="550" height="428" alt="NMOS 四選一，四列各有兩顆串聯 NMOS，選擇順序與傳輸閘版相同。" loading="lazy"><figcaption>第 5-17 頁 (b)。每一段只留 NMOS；資料端和選擇順序都不變。</figcaption></figure>
+<p>兩種接法選中同一列，不代表高電位一樣高。當選中端從裝置的通道把 F 往高處充電時，NMOS 閘極與通道之間的電壓差會縮小，最後很難把 F 再拉高。傳輸閘的 PMOS 能補這個弱點。這裡用 1.8 V 的教學模型、相同 20 fF 負載及穩定輸入；例如 A＝0、B＝1 且 P3＝1，模擬 0.8 ns 時，傳輸閘版的 F 約 1.800 V，NMOS 版約 1.349 V。這不是講義的量測，也不能把兩顆串聯 NMOS 直接當成會各扣一次臨界電壓。</p>
+<aside class="callout"><p><strong>自查。</strong>令 A＝1、B＝0、P2＝1，其他三個資料端都是 0。沿圖指出哪一列能把資料送到 F，以及那一列靠哪兩個控制條件開通。若改用 NMOS 版，F 的高電位能不能當成一定等於電源？</p>
+<details><summary>看解答</summary><p>A＝1 且 B̄＝1，只有 P2 的兩段都開啟，所以 P2 把高電位送到 F。NMOS 版的高電位可能低於電源，不能保證等於 VDD；因為 F 越接近高電位，閘極就越難維持足夠的電壓差讓通道繼續充電。</p></details></aside>
+<p><a href="/principle-explorer-pages/courses/labs/circuit/?example=mux4-ab&amp;a=0&amp;b=1&amp;data=0010">在電路工作台重跑兩種接法</a></p>
+</section>
+
+<section id="four-pole-split-keeper" class="level2">
+<section id="and-or-hierarchical-selector-p18">
+<h2>用 AND-OR 與階層接線做多工器</h2>
+<p>四個資料輸入要共用一個輸出，可以先用選擇位挑出一條路，再把四條路的結果合成 Z。輸入增加到八個時，不必把每條路重新畫一次，也可以先兩兩配對，再挑一組。</p>
+<figure><img src="/principle-explorer-pages/digital-integrated-circuits/previews/a5-p18-and-or.svg" style="display:block;width:100%;height:auto;max-width:620px" alt="從 I0 到 I3 各接一顆三輸入 AND，四個結果進同一顆 OR 形成 Z。"><figcaption>第 5-18 頁上方閘級圖。撇號表示反相；圖上較粗的一路對應 A＝1、B＝0，不表示目前資料一定為 1。</figcaption></figure>
+<p>四顆 AND 分別計算 I₀A′B′、I₁A′B、I₂AB′、I₃AB。每一顆還要看自己的資料輸入。哪一顆打得開，則只由 A、B 決定：例如 10 時，只有第三顆的兩個控制腳都為 1，其他三顆一定輸出 0。四輸入 OR 合起來，剩下 Z＝I₂。四種 A、B 組合分別挑 I₀、I₁、I₂、I₃；資料不是被選時不會影響 Z。</p>
+<figure><img src="/principle-explorer-pages/digital-integrated-circuits/previews/a5-p18-eight-block.svg" style="display:block;width:100%;height:auto;max-width:620px" alt="8:1 只有 I0 至 I7、選擇端 A、B、C 與 Z。"><figcaption>8:1 的外部接腳。再打開這一塊，就能看見內部兩層。</figcaption></figure>
+<figure><img src="/principle-explorer-pages/digital-integrated-circuits/previews/a5-p18-eight-tree.svg" style="display:block;width:100%;height:auto;max-width:620px" alt="四組相鄰的資料端先進由 C 共控的 2:1，再接到 A、B 控制的 4:1。"><figcaption>講義的 8:1 階層圖。例示 101，粗線從 I₅ 經第 2 組接到 Z。</figcaption></figure>
+<p>第一層的四個 2:1 都看 C。C＝0 時，每組取偶數編號；C＝1 時，每組取奇數編號。第二層的 A、B 選第 2A＋B 組（從第 0 組算）。每組有兩個輸入，所以輸入編號為 <strong>2(2A＋B)＋C＝4A＋2B＋C</strong>。例如 101，中間的 0 是 B；AB＝10 選第 2 組 I₄/I₅，C＝1 最後選 I₅。兩層是接線結構，不是先等一拍再做下一層。</p>
+<p><a href="/principle-explorer-pages/courses/labs/circuit/?example=p18-select&amp;mode=four&amp;select=2">重開 4:1 閘級圖</a> · <a href="/principle-explorer-pages/courses/labs/circuit/?example=p18-select&amp;mode=eight&amp;select=5">重開 8:1 階層圖</a></p>
+<div class="self-check"><p><strong>自查｜只改 C，哪一層換路？</strong> 8:1 的 I₂＝1、I₃＝0，其餘都為 0。當 ABC 由 010 改為 011，哪一層換路？改前、改後各是幾號輸入，Z 各是多少？</p><details><summary>看解答</summary><p>AB 都是 01，仍選第 1 組。只有 C 由 0 變 1，改的是第一層，每一組都從偶數端改取奇數端；輸出看第 1 組，故由 I₂＝1 改取 I₃＝0，Z 由 1 變 0。</p></details></div></section>
+
+<section id="pass-transistor-function-p18">
+<h2>用傳輸電晶體實作布林函數</h2>
+<p>把 F 想成一個接線端：兩個選擇位決定它此刻接到哪個來源。這張電路除了能把 A 或 B 接到 F，也能直接把 F 接到電源 VDD 或地 GND。</p>
+<figure><img src="/principle-explorer-pages/digital-integrated-circuits/previews/a5-p18-pass-function.svg" alt="六條串聯支路共用 F：由上而下是 VDD、A 的 P 路和 N 路、B 的 P 路和 N 路、GND；圖中選擇位為 01，A 的兩條路開啟。" style="width:100%;height:auto;max-width:720px"><figcaption>講義第 5-18 頁下圖。示範 S₁＝0、S₂＝1。每條支路有兩顆串聯電晶體：NMOS 的閘極在 1 時開啟，PMOS 在 0 時開啟。兩顆都開，該支路才能接通。</figcaption></figure>
+<table><thead><tr><th scope="col">S₁ S₂</th><th scope="col">F 接到</th><th scope="col">F 的邏輯值</th></tr></thead><tbody>
+<tr><td>00</td><td>B</td><td>B</td></tr><tr><td>01</td><td>A</td><td>A</td></tr><tr><td>10</td><td>VDD</td><td>1</td></tr><tr><td>11</td><td>GND</td><td>0</td></tr>
+</tbody></table>
+<p>先看圖中的 01。A 的 PMOS 支路由 S̄₂、S₁ 控制，兩個閘極都是 0；A 的 NMOS 支路由 S₂、S̄₁ 控制，兩個閘極都是 1。兩條支路都通向同一個 A，不是兩個來源互相拉扯。發送高電位時 PMOS 路徑能把 F 拉近 VDD，發送低電位時 NMOS 路徑能把 F 拉近 GND；B 的兩條支路也同樣互補。</p>
+<p>要寫 F 的式子，只保留表中可能讓 F 為 1 的情況：01 時還要 A＝1，00 時還要 B＝1，10 時已接 VDD，不需要 A 或 B 為 1。11 接地，不會產生 1 的項。三種情況取「或」，得到：</p>
+<p class="formula"><strong>F = A·S₂·S̄₁ + B·S̄₂·S̄₁ + S₁·S̄₂</strong></p>
+<p>上表假設選擇位穩定、反相信號正確。判讀其他傳輸網路時，先沿著接通的支路找 F 到得了哪些來源。沒有來源時 F 暫時浮接，不能當作 0；如果接到高、低兩個不同來源，則是輸出互相拉扯，不能把它當作正常的邏輯「或」。</p>
+<p><a href="/principle-explorer-pages/courses/labs/circuit/?example=p18-drive&amp;s1=0&amp;s2=1&amp;a=1&amp;b=0">在電路工作台重開這組接線</a></p>
+<div class="self-check"><p><strong>自查｜A 和 B 都是 1 時，F 仍可能為 0 嗎？</strong> 若 S₁＝S₂＝1，請從圖上找出接通的支路，寫出來源和 F 的值。接著假想只把這條支路從 F 拔掉，其餘接線不變，F 還能判成 0 嗎？</p>
+<details><summary>看解答</summary><p>兩顆由 S₂、S₁ 控制的 NMOS 都開，F 接到 GND，因此為 0；A、B 的支路沒有接通。若只拔掉接地支路，其餘支路仍關閉，F 沒有來源而浮接，不能保證為 0。</p></details></div>
+</section>
+<section id="complementary-pass-transistor-p19"><h2>互補式傳輸電晶體邏輯（CPL）</h2>
+<p>一顆 NMOS 能把低電位傳得很好，但高電位會打折。CPL 不只傳一個值，也傳它的反相：總有一邊在傳低電位，再借那一邊打開對側的 PMOS，把另一邊拉回完整的高電位。</p>
+<figure><img src="/principle-explorer-pages/digital-integrated-circuits/previews/cpl19-restored.svg" alt="左邊 A 或 B 接反相前 X，反相後 Y′；右邊 A′ 或 B′ 接 X′，反相後 Y。各自的上拉 PMOS 由對側節點控制。" style="width:100%;height:auto;max-width:640px"><figcaption>第 5-19 頁上方基本 CPL 選擇網路。撇號（′）表示反相。圖為 S＝1，粗線表示被選中的路，不代表電位一定是高。</figcaption></figure>
+<p>看圖時先分清資料端與閘極。先前的差動靜態電路用輸入來控制下拉；這裡 A、B（以及它們的反相）是沿 NMOS 的可導通兩端傳遞，閘極由 S 或 S′ 控制。S＝1 時，A 到左側 X，A′ 到右側 X′；S＝0 則改接 B、B′。最後各通過一個反相器，因此左邊是 Y′、右邊才是 Y。X、X′ 是本文為反相前的節點加的名字。</p>
+<p>例如 S＝1、A＝1。右側接到 A′＝0，X′ 被拉低。X′ 接到<strong>左側</strong> PMOS 的閘極；一變低，左側 PMOS 開啟，把 X 向 VDD 拉高。X 的高電位又讓<strong>右側</strong> PMOS 關閉。這兩條線交叉但沒有接在一起。它也不是時脈控制的預充：不用等時脈，起作用的是對側節點的電位。</p>
+<p>拿掉上拉，同一個例子仍可產生互補輸出，但反相前的高電位較低：在示範的 1.8 V 模型、每個觀察節點接 20 fF、0.8 ns 取樣時，X 約為 1.349 V；加回上拉後約為 1.800 V。輸出反相器的輸入高電位若不夠高，反相器的 PMOS 可能還沒完全關掉；補足高電位有助減少這條直流路徑。講義未給這組數字，不能把示範模型的讀值當成各製程都相同的功耗承諾。</p>
+<p><a href="/principle-explorer-pages/courses/labs/circuit/?example=a5-cpl&amp;a=1&amp;b=0&amp;s=1">在電路工作台重開 CPL 選擇網路</a></p>
+<div class="self-check"><p><strong>自查｜哪一側需要上拉？</strong> 改成 S＝0、B＝0，A＝1 不變。說出哪個原始節點先被低電位拉下，哪顆 PMOS 因而開啟，以及 Y、Y′ 各是多少。</p><details><summary>看解答</summary><p>S＝0 選 B、B′；B＝0 將左側 X 拉低，右側 PMOS 的閘極接 X，所以開啟並把 X′ 拉高。左側 X 反相給 Y′＝1，右側 X′ 反相給 Y＝0。未選的 A 不改變輸出。</p></details></div></section>
+
+<section id="cpl-fig3a-and-or"><h2>CPL 邏輯模組：AND／NAND 與 OR／NOR</h2>
+<p>同樣四顆 NMOS，只要交換 B、B′ 接到哪些閘極，就能從 AND／NAND 改成 OR／NOR。關鍵是 B 不只當選擇信號；其中一路也會直接把 B 或 B′ 當資料傳過去。</p>
+<figure><img src="/principle-explorer-pages/digital-integrated-circuits/previews/cpl-fig3a-and.svg" alt="AND／NAND 的兩條輸出：B 開啟 A 到 X 和 A′ 到 X′，B′ 開啟 B 到 X 和 B′ 到 X′。" style="width:100%;height:auto;max-width:640px"><figcaption>第 5-19 頁 Fig. 3(a) 第 1 欄。圖上同名的閘極標籤接同一條控制線。粗線與「選通」代表 B＝1 時的路徑，與輸出是高是低無關。</figcaption></figure>
+<p><strong>AND／NAND：</strong>B＝1 時，左邊 X 接 A，右邊 X′ 接 A′。B＝0 時，改成 X 接 B（此刻是 0），X′ 接 B′（此刻是 1）。也就是說，B 要先為 1，X 才可能隨 A 成為 1，因此 X＝A·B，X′＝(A·B)′。</p>
+<figure><img src="/principle-explorer-pages/digital-integrated-circuits/previews/cpl-fig3a-or.svg" alt="OR／NOR 交換控制標籤：B′ 開啟 A 到 X 和 A′ 到 X′，B 開啟 B 到 X 和 B′ 到 X′。" style="width:100%;height:auto;max-width:640px"><figcaption>Fig. 3(a) 第 2 欄。同樣取 B＝1，這次選通的是 B／B′ 那一對。不改接到哪個資料端，只交換控制線。</figcaption></figure>
+<p><strong>OR／NOR：</strong>B＝1 時，左邊 X 直接接 B（1），右邊 X′ 接 B′（0）。B＝0 時，才讓 X 接 A、X′ 接 A′。只要 B 或 A 為 1，X 的邏輯值就是 1，因此 X＝A+B，X′＝(A+B)′。這兩欄只畫出<strong>未加上拉和反相緩衝的原始輸出</strong>，不要套用前圖 Y、Y′ 的反相後位置，也不要把邏輯 1 當成電位一定等於 1.8 V。</p>
+<p>同取 A＝0、B＝1，AND 選到 A，OR 選到 B，兩張圖得到相反的 X。工作台示範在 0.8 ns 取樣，1.8 V 理想輸入、每端 20 fF：兩圖的高端都約 1.349 V，低端接近 0 V。這是示範模型的結果，不是講義量測值。</p>
+<p><a href="/principle-explorer-pages/courses/labs/circuit/?example=a5-fig3a&amp;kind=and&amp;a=0&amp;b=1">用同一組輸入重開接線</a></p>
+<div class="self-check"><p><strong>自查｜B 改成 0，哪一欄才選 A？</strong> 取 A＝1、B＝0。請分別指出兩張圖哪一對資料端被選到，並寫出 X、X′ 的邏輯值。</p><details><summary>看解答</summary><p>AND／NAND 的 B′ 開啟 B、B′ 兩條路，X＝0、X′＝1。OR／NOR 的 B′ 改控制 A、A′，所以 X＝1、X′＝0。「B′ 為 1」只是閘極開啟的條件，不能直接把閘極值當成被傳的資料。</p></details></div></section>
+
+<section id="cpl-fig3a-xor-mux"><h2>CPL 邏輯模組：XOR／XNOR 與互補多工器</h2>
+<p>前兩欄是換閘極的控制線。第三欄的做法不同：保留兩組 B、B′ 控制，改讓資料端提供 A 或 A′。第四欄則讓獨立的 C 決定要傳整組 A／A′ 還是 B／B′。</p>
+<figure><img src="/principle-explorer-pages/digital-integrated-circuits/previews/cpl-fig3a-xor.svg" alt="XOR／XNOR 上方資料端依序 A、A′、A、A′，閘極依序 B′、B、B、B′；前兩顆接 X，後兩顆接 X′。" style="width:100%;height:auto;max-width:640px"><figcaption>第 5-19 頁 Fig. 3(a) 第 3 欄，圖示 B＝1；同名閘極標籤接同一條線。</figcaption></figure>
+<p><strong>XOR／XNOR：</strong>B＝0 時，B′ 開啟最外側兩顆，X 接 A，X′ 接 A′；B＝1 時，B 開啟中間兩顆，X 接 A′，X′ 接 A。也就是 B＝0 時不反相，B＝1 時反相，所以 A、B 不同才有 X＝1：X＝A⊕B，X′＝(A⊕B)′。</p>
+<figure><img src="/principle-explorer-pages/digital-integrated-circuits/previews/cpl-fig3a-mux.svg" alt="互補多工器上方資料端依序 A、B、B′、A′，閘極依序 C、C′、C′、C；前兩顆接 X，後兩顆接 X′。" style="width:100%;height:auto;max-width:640px"><figcaption>Fig. 3(a) 第 4 欄，圖示 C＝1；粗線是選通路徑，不代表資料必為高。</figcaption></figure>
+<p><strong>互補多工器：</strong>C＝1 選 A／A′，所以 X 接 A、X′ 接 A′；C＝0 選 B／B′，所以 X 接 B、X′ 接 B′。因此 X＝A·C＋B·C′。另一條輸出也經過自己的 NMOS 支路，直接傳 A′ 或 B′，不是把 X 再接上一顆反相器。四個模組都在說明原始輸出；NMOS 傳出的邏輯 1 不等於保證達到電源電壓。</p>
+<p><a href="/principle-explorer-pages/courses/labs/circuit/?example=a5-fig3a&amp;kind=xor&amp;a=0&amp;b=1">重開 XOR／XNOR</a> · <a href="/principle-explorer-pages/courses/labs/circuit/?example=a5-fig3a&amp;kind=mux&amp;a=0&amp;b=1&amp;c=1">重開互補多工器</a></p>
+<div class="self-check"><p><strong>自查｜輸出一樣，走的路一樣嗎？</strong> 取 A＝1、B＝0。先看 XOR；再看 C＝1 的多工器。請分別指出哪個控制端開啟、X 與 X′ 接到哪一對資料、以及兩個邏輯值。若只把多工器的 C 改成 0，X 與 X′ 又會接到哪一對資料？</p><details><summary>看解答</summary><p>XOR 是 B′ 開啟；C＝1 的多工器是 C 開啟。兩者都接 X 到 A、X′ 到 A′，因此得到 X＝1、X′＝0。只把多工器的 C 改成 0，改由 C′ 控制，X 到 B、X′ 到 B′，即 X＝0、X′＝1。控制線不同，可以選到同一對資料；控制線本身不是輸出的資料來源。</p></details></div></section>
+
+<section id="cpl-fig3b-and-or"><h2>三輸入 CPL：AND／NAND 與 OR／NOR</h2>
+<p>這兩欄多了一個資料 C。先用兩顆串聯的 NMOS 判斷 C 要不要通過；若不用 C，就由 A 或 B 的支路直接送出已經能確定的結果。</p>
+<figure><img src="/principle-explorer-pages/digital-integrated-circuits/previews/cpl-fig3b-and.svg" alt="三輸入 AND：C 和 C′ 分別經 A、B 控制的兩顆串聯 NMOS；A/A′ 支路由 A′ 控制，B/B′ 支路由 B′ 控制。左側接 X，右側接 X′。" style="width:100%;height:auto;max-width:680px"><figcaption>第 5-19 頁 Fig. 3(b) 第 1 欄。圖示 A＝B＝0、C＝1：兩側各有兩條支路開啟。</figcaption></figure>
+<p><strong>AND／NAND：</strong>A＝B＝1 時，C、C′ 各自經過兩顆開啟的 NMOS，送到 X、X′。若 A＝0，A′ 打開 A／A′ 的支路，直接送 0／1；若 B＝0，B′ 打開 B／B′ 的支路，也送 0／1。A、B 都是 0 時，兩對支路同時開啟：左側兩路都送 0，右側兩路都送 1，不是高、低電位在同一個輸出互相拉扯。只有 A、B 都是 1 才輪到 C 決定，故 X＝A·B·C。</p>
+<figure><img src="/principle-explorer-pages/digital-integrated-circuits/previews/cpl-fig3b-or.svg" alt="三輸入 OR：C 和 C′ 分別經 A′、B′ 控制的兩顆串聯 NMOS；A/A′ 支路由 A 控制，B/B′ 支路由 B 控制。左側接 X，右側接 X′。" style="width:100%;height:auto;max-width:680px"><figcaption>Fig. 3(b) 第 2 欄。圖示 A＝B＝1、C＝1：兩側也各有兩條支路開啟，但輸出極性與上圖不同。</figcaption></figure>
+<p><strong>OR／NOR：</strong>C、C′ 的串聯支路改用 A′、B′ 控制，只有 A＝B＝0 才傳 C／C′。若 A 或 B 是 1，對應的資料支路直接送 1／0；A、B 都是 1 時，左側兩路都送 1，右側兩路都送 0。故 X＝A+B+C。兩張圖的 X′ 都是由右側支路直接送出，不是 X 再接反相器。</p>
+<p>上面說的是穩定二進位輸入下的理想邏輯判斷。另用 1.8 V 理想輸入與每端 20 fF 示範，0.8 ns 模擬取樣的原始高端約 1.349 V，不等於完整的 1.8 V；講義沒有這組量測。本文不推論輸入切換途中也永遠沒有衝突。</p>
+<p><a href="/principle-explorer-pages/courses/labs/circuit/?example=a5-fig3b&amp;kind=and&amp;a=0&amp;b=0&amp;c=1">重開三輸入 CPL</a></p>
+<div class="self-check"><p><strong>自查｜哪一欄要等 C？</strong> 改成 A＝B＝1、C＝0。分別說出 AND 與 OR 的 X、X′ 接到哪些資料端、各有幾條支路開啟、邏輯值是幾。</p><details><summary>看解答</summary><p>AND 中 A、B 打開兩個串聯開關，兩側各一條，分別傳 C＝0 和 C′＝1。OR 中 A、B 的資料支路同時開啟：左側兩條接 A、B，都是 1；右側兩條接 A′、B′，都是 0。OR 的 C 路關閉，C 無法改變結果。</p></details></div></section>
+
+<section id="cpl-fig3b-xor"><h2>三輸入 CPL：XOR／XNOR</h2>
+<p>這張圖把兩個互補多工器接在一起。第一層用 A 決定 B／B′ 要不要交換位置；第二層再用 C 決定中間結果要不要交換一次。這裡的「兩層」是電路接法，不用等時脈。</p>
+<figure><img src="/principle-explorer-pages/digital-integrated-circuits/previews/cpl-fig3b-xor.svg" alt="八顆 NMOS 分成兩層。上層由 A、A′ 把 B、B′ 接到 T、T′；下層由 C′、C 把 T、T′ 接到左 L、右 R。" style="width:100%;height:auto;max-width:680px"><figcaption>第 5-19 頁 Fig. 3(b) 第 3 欄；本文替兩層間的節點及左右輸出加了名字。上層輸出的 T、T′ 就是下層同名的輸入。跨線沒有接點；「通」標出 A＝C＝1 時開啟的開關。</figcaption></figure>
+<p><strong>第一層：先看左邊 T。</strong>A＝1 時，外側兩顆開啟，B 直通左邊 T，B′ 直通右邊 T′。A＝0 時，A′ 讓中間兩顆開啟，改把 B′ 接到 T、B 接到 T′。所以 A＝B 時 T＝1，A≠B 時 T＝0，也就是 T＝(A⊕B)′。</p>
+<p><strong>第二層：由 C 決定要不要交換。</strong>C＝0 時，C′ 開啟外側兩顆，T 接左邊 L、T′ 接右邊 R；C＝1 則開啟中間兩顆，T′ 接 L、T 接 R。右邊 R 在 C＝0 時是 A⊕B，在 C＝1 時變成它的反相。合起來 <strong>R＝A⊕B⊕C，L＝(A⊕B⊕C)′</strong>。左、右的名稱依實際接線，不以 XOR 符號旁邊的排列猜接腳。</p>
+<p>例如 A＝B＝C＝1，上層得到 T／T′＝1／0，下層交換成 L／R＝0／1。這是理想邏輯值；在示範模型中，0.8 ns 取樣的實際高端仍約 1.349 V。原圖是兩層 NMOS 傳輸，沒有在中間或輸出加上拉、反相緩衝；講義也沒有給這個電壓讀值。</p>
+<p><a href="/principle-explorer-pages/courses/labs/circuit/?example=a5-fig3b&amp;kind=xor&amp;a=1&amp;b=1&amp;c=1">在同一工作台重開兩層接線</a></p>
+<div class="self-check"><p><strong>自查｜只改 C 時，哪一層改變？</strong> 取 A＝0、B＝1。比較 C＝0 與 C＝1：T、T′ 各接哪個資料端？L、R 又各接哪個中間節點，輸出邏輯值是什麼？</p><details><summary>看解答</summary><p>A＝0 時，上層始終由 A′ 打開中間兩顆，T 接 B′＝0、T′ 接 B＝1。C＝0 時下層通直路，L 接 T＝0、R 接 T′＝1；C＝1 時下層改通交叉路，L 接 T′＝1、R 接 T＝0。只改 C，不會交換上層選到的資料。</p></details></div></section>
+
+<section id="cpl-fig4-sum-buffer"><h2>CPL 全加器：把原始和位元轉成輸出 S</h2>
+<p>前一圖的兩層 NMOS 先算出一對互補節點。Fig. 4 把這一對再各接一顆反相器：左邊原本是 XNOR，反相後才是全加器的和位元 S；右邊反相後是 S′。本節只追和位元，不把它當成完整的全加器。</p>
+<figure><img src="/principle-explorer-pages/digital-integrated-circuits/previews/cpl-fig4-sum.svg" alt="Fig. 4 的 CPL 和位元支路：兩級 NMOS 將 B/B′ 導向 L/R，左側 L 經反相器到 S，右側 R 經另一顆反相器到 S′。" style="width:100%;height:auto;max-width:680px"><figcaption>第 5-20 頁 Fig. 4 右上方：只重現和支路。圖示 A＝B＝C＝1，不包括進位支路或左欄的 CMOS 版本。</figcaption></figure>
+<p>由原始接線得到 R＝A⊕B⊕C，L＝R′。兩顆反相器各接一側，所以 S＝L′＝A⊕B⊕C，S′＝R′。例如 A＝B＝C＝1，R 是尚未緩衝的高、L 是低，最後 S 是高、S′ 是低。在示範的 1.8 V 模型中，0.8 ns 取樣時 R 約 1.348 V，而反相器輸出的 S 約 1.800 V。這是示範模型，不是論文的速度或功耗資料。</p>
+<p>為什麼反相器的切換電位重要？沒有 PMOS 上拉補足電位時，NMOS 傳來的高點大致受 V<sub>DD</sub>−V<sub>T</sub> 限制。若它低到碰不到後級正確判成高的範圍，後級就可能判錯。電源更低時，剩下的餘裕更小；把反相器的切換電位偏低可幫助辨識這個高點，但仍要看實際輸入範圍和雜訊餘裕，不是只要低於 V<sub>DD</sub>/2 就一定足夠。</p>
+<p><a href="/principle-explorer-pages/courses/labs/circuit/?example=a5-cpl-sum&amp;a=1&amp;b=1&amp;c=1">在工作台重開 Fig. 4 和位元支路</a></p>
+<div class="self-check"><p><strong>自查｜右邊是原始 XOR，為何右輸出是 S′？</strong> 取 A＝B＝1，把 C 從 1 改成 0。請列出改後的 L、R 的邏輯值，再列出 S、S′。</p><details><summary>看解答</summary><p>A＝B＝1 時上層 T＝1、T′＝0；C＝0 時走直路，L＝1、R＝0。兩顆輸出反相器各反相一次，故左邊 S＝0、右邊 S′＝1。R 是反相前的 XOR 輸出，經過右反相器才變成 S′。</p></details></div></section>
+
+<section id="a5-cpl-carry"><h3>用兩層開關找進位</h3>
+<p>和位元支路算「有幾個 1，是奇數還是偶數？」進位支路問另一件事：「有沒有至少兩個 1？」原圖用上方兩組、下方一組 NMOS 開關回答，沒有把三個輸入接到一顆現成的多數決閘。</p>
+<figure><img src="/principle-explorer-pages/digital-integrated-circuits/previews/cpl-fig4-carry.svg" alt="原圖的兩組 B 開關接入 A 開關，最後兩條線各自接反相器"><figcaption>原圖 4 的 CPL 進位支路。棕色標出 A=1、B=0、C=1 時閘極為高的開關。交叉不相接。</figcaption></figure>
+<p><a href="/principle-explorer-pages/courses/labs/circuit/?example=a5-cpl-carry&amp;a=1&amp;b=0&amp;c=1">在工作台重跑 CPL 進位支路</a></p>
+<p>先從左側輸出反相器往回走：下方這組開關由 A 和 A′ 控制，上方兩組則由 B 和 B′ 控制。別把反相器前的電位當成輸出。</p>
+<h4>自己沿線走一遍</h4><p>A=1、B=0 時，沿著左側進位反相器往回找。下層選了哪個中間節點？上層送進去的是 C 還是 C′？若 C 從 1 改成 0，左側進位會怎麼變？</p><details><summary>參考答案</summary><p>A=1，左側原始輸出接到 L0。左上組由 B′ 選通內側的 C′。C=1 時，送進反相器的是低電位，輸出進位 1；C 改為 0 時，送進反相器的是較低的高電位，仍能被反相為 0。</p></details>
+<p>教學模型使用 1.8 V，在 0.8 ns 讀值。以圖示 A＝1、B＝0、C＝1 為例，左路反相前約 0 V，反相後 Cₒ 約 1.80 V；右路反相前約 1.35 V，反相後 Cₒ′ 約 0 V。這是此模型在穩定輸入下的讀值，不是原論文的製程量測或所有切換情況的保證。</p>
+<p>論文圖 4 比較整顆全加器：CMOS/CPL 分別是 40/28 顆電晶體、4730/4218 µm²。以 0.5 µm 製程參數模擬，4 V 下最慢延遲為 0.63/0.26 ns，100 MHz 時功耗為 1.2/0.86 mW。這組數字不適用於本頁 1.8 V 的單支路模型。</p>
+<p>來源：NCTU A5 p5-20；右欄裁掉的部分由 <a href="https://catalogimages.wiley.com/images/db/pdf/0780347161.excerpt.pdf#page=51">Yano 等（1990），圖 4，原論文 p.390</a> 核對。</p></section>
+
+<section id="a5-cpl-swing-power">
+<h3>為什麼內部高電位可以比輸出低？</h3>
+<p>全加器的兩條通過線先做運算，再各自接輸出反相器。NMOS 傳高時，內部高電位約是 V<sub>DD</sub> − V<sub>TN</sub>；供應電壓愈低，同一段損失所占的比例就愈大。講義的做法是採用較低臨界電壓的 NMOS 通過元件。若不加 PMOS 回授恢復高電位，就把輸出反相器的切換點設在 V<sub>DD</sub>/2 以下，減少把偏低的高電位誤讀成低的風險。切換點不是雜訊容限的保證，仍要核對高、低輸入範圍。</p>
+<p>內部電容 C<sub>int</sub> 只充到 V<sub>DD</sub> − V<sub>TN</sub>，輸出反相器後的 C<sub>out</sub> 則充到 V<sub>DD</sub>。兩個電容都由 V<sub>DD</sub> 供應電荷，所以供電所做的功是 V<sub>DD</sub> 乘上補進去的電荷。若兩處每秒各充電 f 次，講義的動態功率近似為：</p>
+<p class="formula-line">P<sub>d</sub> ≈ C<sub>out</sub>V<sub>DD</sub>² f + C<sub>int</sub>V<sub>DD</sub>(V<sub>DD</sub> − V<sub>TN</sub>) f</p>
+<p>若兩處的切換次數不同，要各用自己的充電頻率。此式只計充放電，不把靜態電流和切換時的短路電流算進去；也不能只靠它判定哪種電路更快。</p>
+<h4>自己算一次</h4>
+<p>若兩個電容相同、充電頻率也相同，V<sub>DD</sub> = 1.8 V、內部高電位 = 1.35 V，內部的充電功率是輸出充電功率的幾成？</p>
+<details><summary>參考答案</summary><p>7.5 成。兩項的 C、f 和供應電壓都相同，剩下的比例是 1.35/1.8 = 0.75。不是把 0.75 再平方，因為供應這兩筆電荷的電源電壓仍然都是 1.8 V。</p></details>
+</section>
+<section id="logic-families-fig847-static-comparison">
+<h2>圖 8.47：三種二選一多工器的差別</h2>
+<p>把 A、B 和選擇訊號 S 接給三種電路，看它們有沒有選到同一筆資料。接著追一遍接線：輸入穩定不動時，有沒有電流繼續從電源流到地？</p>
+<p>先把讀值位置對齊。S＝1 選 A，S＝0 選 B，選到的資料記為 Y。本節三張原圖的最終輸出都寫成 Ȳ（Y 的反相）。例如 A＝1、B＝0、S＝1 時，三者都應把 Ȳ 判作低。不過同樣是低，電壓和電流不一定相同。</p>
+<p><strong>靜態 CMOS。</strong>看下拉網路：左邊的 NMOS 由 S 和 A 控制，右邊由 S′ 和 B 控制。這個例子左邊導通，把 Ȳ 拉到地。上拉網路同時斷開，所以穩定時沒有刻意留一條從電源到地的路。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/digital-integrated-circuits/transmission-gate-mux/a5-fig847-static.svg" alt="靜態 CMOS。上、下兩組網路交替把 Ȳ 拉高或拉低。" width="500" height="385"><figcaption>靜態 CMOS。上、下兩組網路交替把 Ȳ 拉高或拉低。</figcaption></figure>
+<p><strong>偽 NMOS。</strong>下拉支路完全相同，所以上述條件仍由左邊把輸出拉低。但上面換成一顆閘極接地的 PMOS，保持導通。此時上拉和下拉同時開著，低電位取決於兩者強弱，而且輸入不變仍會耗電。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/digital-integrated-circuits/transmission-gate-mux/a5-fig847-pseudo.svg" alt="偽 NMOS。左下拉打開時，上拉 PMOS 並不會關掉。" width="500" height="385"><figcaption>偽 NMOS。左下拉打開時，上拉 PMOS 並不會關掉。</figcaption></figure>
+<p><strong>CMOS 傳輸閘。</strong>這次不是直接把 Ȳ 接到供電，S 先打開 A 的傳輸閘，把 A 的高電位送到反相器前；反相器再把 Ȳ 拉低。A 到反相器前有導通路，但 A 不經這條路直接接到最終輸出 Ȳ。傳輸閘的中間點不應與靜態 CMOS 的 Ȳ 混在一起比。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/digital-integrated-circuits/transmission-gate-mux/a5-fig847-tg.svg" alt="CMOS 傳輸閘。X 是選到的資料；末端 Ȳ 經過反相。" width="500" height="385"><figcaption>CMOS 傳輸閘。X 是選到的資料；末端 Ȳ 經過反相。</figcaption></figure>
+<h3>同一組輸入的穩定讀值</h3>
+<p>A＝1、B＝0、S＝1；三者都用 1.8 V 供電、20 fF 輸出負載，取 0.8 ns 的讀值。電流只計各電路自己的 VDD，不含理想輸入源；低於 0.001 µA 不等於沒有漏電。偽 NMOS 的數值取決於這個教學模型的電晶體尺寸。</p>
+<div class="table-scroll"><table data-reading-table="standard"><thead><tr><th scope="col">電路</th><th scope="col">最終輸出 Ȳ</th><th scope="col">VDD 電流</th></tr></thead><tbody><tr><th scope="row">靜態 CMOS</th><td>約 0 V</td><td>小於 0.001 µA</td></tr><tr><th scope="row">偽 NMOS</th><td>0.235 V</td><td>88.762 µA</td></tr><tr><th scope="row">CMOS 傳輸閘</th><td>約 0 V</td><td>小於 0.001 µA</td></tr></tbody></table></div>
+<p><a href="/principle-explorer-pages/courses/labs/circuit/?example=a5-fig847">在電路工作台一起改 A、B、S，比較三種電路</a>。圖由工作台的電晶體模型匯出；本節對照數位 IC A5 第 5-21 頁圖 8.47，只比較其中三種。</p>
+<div id="check-logic-families-fig847" data-reader-check><h3>自己沿線走一遍</h3>
+<p>改成 A＝1、B＝1、S＝0，等輸入穩定後：選中哪一筆資料？三種電路的最終輸出 Ȳ 各是高還是低？哪一種還有直接從電源到地的導通路？請指出是哪一條下拉支路。</p>
+<details><summary>參考答案</summary><p>S＝0，三種都選 B＝1，最終 Ȳ 都是低。偽 NMOS 的右側 S′、B 下拉支路導通，閘極接地的上拉 PMOS 還開著，所以這時仍有從電源到地的路。靜態 CMOS 的上拉斷開，傳輸閘則先傳 B，反相器才產生低電位。</p></details></div>
+</section>
+
+<section id="logic-families-fig847-domino">
+<h2>圖 8.47：單軌和雙軌 Domino 多工器</h2>
+<p>靜態多工器等訊號穩定即可讀出，不必等預充。Domino 要先用時脈把內部節點充高，接著才讓選到的資料決定要不要放電。看圖時先認出反相器前的動態節點，以及反相器後的輸出。</p>
+<p>單軌有兩條放電路：S 和 A 同時高，或 S′ 和 B 同時高。只要有一條在評估時接通，內部電位就下降，最後的 Y 才升高。Y 是選到的資料，不是前面三張靜態圖的 Ȳ。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/digital-integrated-circuits/transmission-gate-mux/a5-fig847-domino-single-circuit.svg" alt="單軌 Domino：兩條下拉支路共用一個動態節點，由反相器輸出 Y。"><figcaption>單軌 Domino：兩條下拉支路共用一個動態節點，由反相器輸出 Y。</figcaption></figure>
+<p>雙軌在左邊用 A′、B′，右邊用 A、B，兩邊各有一顆預充 PMOS 和自己的反相器。預充後，兩個內部節點都高，但反相後的 Y<sub>l</sub>、Y<sub>h</sub> 都低，表示還沒有結果。評估後，若選到 0，只有 Y<sub>l</sub> 升高；若選到 1，只有 Y<sub>h</sub> 升高。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/digital-integrated-circuits/transmission-gate-mux/a5-fig847-domino-dual-circuit.svg" alt="雙軌 Domino：左、右分別有預充和放電支路，產生 Yₗ 與 Yₕ。"><figcaption>雙軌 Domino：左、右分別有預充和放電支路，產生 Yₗ 與 Yₕ。</figcaption></figure>
+<p>原圖沒有底部時脈開關。預充時若資料先打開一整條放電路，電源和地會同時接到動態節點。這個例子先把所有輸入線壓低，等時脈升高、預充停止後才送入有效資料。成對線在有效資料期間才互補，不是在整個週期都互補。評估期間一旦放掉電荷，關回輸入不會重新充電，要等下一次預充。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/digital-integrated-circuits/transmission-gate-mux/a5-fig847-domino-dual-wave.svg" alt="教學 ngspice：A＝1、B＝0、S＝1。預充後先等待有效資料，再得雙軌 01，下一輪預充回到 00。"><figcaption>教學 ngspice：A＝1、B＝0、S＝1。預充後先等待有效資料，再得雙軌 01，下一輪預充回到 00。</figcaption></figure>
+<p><a href="/principle-explorer-pages/courses/labs/circuit/?example=a5-fig847&amp;mode=phase">在工作台切單軌／雙軌、逐段看實際波形</a>。接線對照數位 IC A5 第 5-21 頁圖 8.47；波形時間是這次教學模型的設定，不是原講義量測。</p><div id="check-logic-families-fig847-domino" data-reader-check><h3>自己沿線走一遍</h3>
+<p>預充時所有輸入線先為低。時脈進入評估後才送入 A＝1、B＝0、S＝0。雙軌哪一欄的動態節點放電？哪個輸出升高？如果本輪尚未結束就把有效輸入撤掉，該輸出會立刻降回低嗎？</p>
+<details><summary>參考答案</summary><p>S＝0，S′ 開啟 B 支路。B＝0，所以 B′ 為高；S′ 和 B′ 打開左邊的下拉路，左動態節點放電，Y<sub>l</sub> 升高，Y<sub>h</sub> 保持低。撤掉輸入只會切斷下拉路，不會幫左動態節點充回去。正常動作是在下一次預充時回到兩個輸出都低。</p></details></div>
+</section>
+
+<section id="logic-families-fig847-pass-restoration">
+<h2>圖 8.47：CPL、EEPL、DCVSPG 怎麼補回高電位？</h2>
+<p>三種接法的左半都一樣：S＝1 選 A、A′，S＝0 選 B、B′。上下兩線因此傳一對互補資料。要分辨它們，先找補高用的 PMOS 從哪裡取電，再找最終輸出在不在反相器後。</p>
+<ul>
+<li><strong>CPL：</strong>圖中的虛線是一對可加上的 PMOS。它們從 VDD 取電，對側的原始線是低電位時，才把這一側拉高。不加這一對，NMOS 傳來的高電位會低於 VDD。上、下兩線各自經反相後，才是上方 Y′、下方 Y。</li>
+<li><strong>EEPL：</strong>補高的 PMOS 仍由對側原始線控制，但不直接從 VDD 取電。上側改由下面反相器的 Y 供應，下側改由上面反相器的 Y′ 供應。這兩條斜線交叉但不相接。最終輸出仍是上方 Y′、下方 Y。</li>
+<li><strong>DCVSPG：</strong>兩顆 PMOS 從 VDD 補高，閘極各看對側原始線；圖中沒有輸出反相器。最終輸出直接取自原始線，所以這張圖上方是 Y，下方才是 Y′。</li>
+</ul>
+<figure data-reader-visual><img src="/principle-explorer-pages/digital-integrated-circuits/transmission-gate-mux/a5-fig847-pass-cpl.svg" width="744" height="417" alt="CPL：上方反相輸出 Y′，下方 Y；交叉控制一對從 VDD 補高的虛線 PMOS"><figcaption>CPL。虛線表示可以選配的補高支路，這張圖畫的是已接入的情況。<a href="/principle-explorer-pages/courses/labs/circuit/?example=mos-graph&amp;source=fig847-pass-cpl-restored&amp;a=1&amp;b=0&amp;s=1">重開接線</a> · <a href="/principle-explorer-pages/courses/labs/circuit/?example=mos-graph&amp;source=fig847-pass-cpl-bare&amp;a=1&amp;b=0&amp;s=1">比較不補高</a>。</figcaption></figure>
+<figure data-reader-visual><img src="/principle-explorer-pages/digital-integrated-circuits/transmission-gate-mux/a5-fig847-pass-eepl.svg" width="744" height="417" alt="EEPL：下方 Y 回到上方補高 PMOS，上方 Y′ 回到下方補高 PMOS；紫色線是對側原始線的閘極控制"><figcaption>EEPL。棕色線是從反相器輸出回來的補高路徑，紫色線只控制閘極。線條交叉但沒有接點。<a href="/principle-explorer-pages/courses/labs/circuit/?example=mos-graph&amp;source=fig847-pass-eepl&amp;a=1&amp;b=0&amp;s=1">重開接線</a>。</figcaption></figure>
+<figure data-reader-visual><img src="/principle-explorer-pages/digital-integrated-circuits/transmission-gate-mux/a5-fig847-pass-dcvspg.svg" width="744" height="417" alt="DCVSPG：從 VDD 補高，沒有反相器，上方直接取 Y，下方直接取 Y′"><figcaption>DCVSPG。不經反相器，最終輸出直接取自兩條原始線。<a href="/principle-explorer-pages/courses/labs/circuit/?example=mos-graph&amp;source=fig847-pass-dcvspg&amp;a=1&amp;b=0&amp;s=1">重開接線</a>。</figcaption></figure>
+<p>三張圖用同一組資料，對照數位 IC A5 第 5-21 頁圖 8.47。可重開原接線再模擬；圖上沒有以這個模型判定哪種電路更省電或更快。</p>
+<div id="check-logic-families-fig847-pass-restoration" data-reader-check><h3>自己沿線走一遍</h3>
+<p>令 A＝1、B＝0、S＝0。加了補高 PMOS 的 CPL 與 DCVSPG 都會選到同一筆資料，但兩張圖的高電位最後各出現在上方還是下方？再追 EEPL：哪一個反相器輸出把這次偏低的內部高電位拉高？</p>
+<details><summary>參考答案</summary><p>S＝0 選 B＝0。上原始線為低，下原始線傳 B′＝1。CPL 反相後上方 Y′ 為高；DCVSPG 不反相，下方 Y′ 為高。EEPL 由上方反相器的輸出 Y′ 經下側 PMOS 補高，不是從 VDD 直接拉高。</p></details>
+</div>
+</section>
+
+<section id="a5-logic-style-criteria">
+<h3>比較邏輯電路，不只看真值表</h3>
+<ol>
+<li><strong>等著不動時省電。</strong>輸入不變、電路不切換時，仍要看供應電流多少。</li>
+<li><strong>不要把前一級的變形原樣往後傳。</strong>若輸入和輸出之間沒有直接的電阻導通路，且此級能重新輸出清楚的高低電位，就比較不會逐級累積偏差。</li>
+<li><strong>能推得動下一級。</strong>看有效輸出期間有沒有浮接、輸出電阻與電容會不會拖慢變化，以及高低是否接近兩條電源軌。接近電源軌有利於雜訊容限，但不等於兩種電路的容限一定相同。</li>
+</ol>
+<p>下一頁圖 8.47 固定同一件工作：S=1 選 A，S=0 選 B。比較時要先標出每張圖量的是 Y、Y′，還是評估期間的一對訊號；不能因為端點極性不同，就把兩條波形判成電路算錯。</p>
+</section>
+
+<h2>四選一的另外兩種接法：分開中點，或用回授補高電位</h2>
+<p>第 5-17 頁的圖 (c) 仍選 P1 到 P4 中的一列。不過，它不再把兩段各做成一組 NMOS 與 PMOS 並聯的傳輸閘。每列改成<strong>兩顆 PMOS 串聯一路、兩顆 NMOS 串聯另一路</strong>，只在資料端與輸出 F 會合。沿 P3 追線，可以看到 X3-P 和 X3-N 是兩個分開的節點。開關的選擇條件沒變，所以選到的仍是同一列；不能因此說它和圖 (a) 完全同電路，或有相同的延遲。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/a5-mux4cd-split.svg" width="650" height="565" alt="圖 (c) 的每列分成上方兩顆 PMOS 與下方兩顆 NMOS，各自有中點，只在兩端相接。" loading="lazy"><figcaption>圖 (c)。每列的兩路只在同一個 P 端與同一個 F 會合。</figcaption></figure>
+<p>圖 (d) 回到圖 (b) 的 NMOS 路徑，只在 F 加上回授上拉。反相器先讀 F；當 F 已經升到足以讓反相器輸出 F̄ 變低時，F̄ 打開接到 VDD 的 PMOS，補足高電位。等低電位資料接上，這個資料路徑必須拉低 F；反相器輸出變高後，PMOS 才關掉。原圖沒有用時鐘啟動的預充支路。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/a5-mux4cd-keeper.svg" width="650" height="427" alt="圖 (d) 中四條 NMOS 支路接到 F；反相器讀 F 得到 F̄，F̄ 再接 VDD 至 F 的上拉 PMOS 閘極。" loading="lazy"><figcaption>圖 (d)。紫線標的是反相器輸出 F̄ 接回 PMOS 閘極的回授，不是另一條資料路徑。</figcaption></figure>
+<p>以下用相同的 1.8 V 示教模型、20 fF 負載比較有無這顆上拉。先讓選中的 P4 送高，然後刻意讓 A 和 Ā 同時為低，B 維持低、B̄ 維持高，使所有資料支路短暫關閉，再選低電位的 P2。暫停期間，在 t＝3 ns 取樣時，沒加上拉的 F 留在約 1.231 V；加上回授的 F 約為 1.797 V。最後選到低電位時，兩者都接近 0 V。這組示例不是講義的時序或量測，也不代表任意負載、反相器門檻或 PMOS 尺寸都能得到相同結果。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/a5-mux4cd-wave.svg" width="650" height="370" alt="示教波形：P4 送高後，無上拉組 F 保留約 1.231 V，有回授組約 1.797 V；改選 P2 低電位後兩者都下降。" loading="lazy"><figcaption>淺色區間是刻意不選任何資料端的測試；不是穩定互補選擇的一般狀態。</figcaption></figure>
+<aside class="callout"><p><strong>自查。</strong>圖 (c) 中，如果某人把 P3 的 X3-P 跟 X3-N 接在一起，還能叫原圖的接法嗎？圖 (d) 中，如果 F 已被選中的低電位資料拉到地，回授 PMOS 會開還是關？請分別沿原圖的兩條路徑說明。</p>
+<details><summary>看解答</summary><p>不能。圖 (c) 的 P3 兩路只共用資料端及 F，中點分開。圖 (d) 的 F 被拉低後，反相器輸出 F̄ 升高；閘極變高，使從 VDD 接到 F 的 PMOS 關斷。</p></details></aside>
+<p><a href="/principle-explorer-pages/courses/labs/circuit/?example=mux4-cd&amp;case=split">在工作台追圖 (c) 路徑</a> · <a href="/principle-explorer-pages/courses/labs/circuit/?example=mux4-cd&amp;case=keeper">重跑圖 (d) 的回授比較</a></p>
+</section>
+
+<section id="mux-lab">
+<h2>切換 S，量測完整的 2:1 多工器</h2>
+<p>這次不是把閘極固定導通。下圖的兩路傳輸閘共用輸出 Y，反相器由 S 產生互補控制。先沿 D0 追到 Y，再沿 D1 追一次；看清每路 NMOS 和 PMOS 各接哪一條控制線。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/a5-tg-mux-circuit.svg" width="420" height="363" loading="lazy" alt="D0 和 D1 各經一對並聯的 NMOS 與 PMOS 接到 Y。D0 的 n／p 閘極接 S 反相／S，D1 的 n／p 閘極接 S／S 反相；Y 接 20 fF。"><figcaption>S＝0 選 D0，S＝1 選 D1；輸出 Y 接 20 fF 負載。</figcaption></figure>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/a5-tg-mux-wave.svg" width="410" height="218" loading="lazy" alt="D0 維持 0 V，D1 維持 1.8 V；S 約在 3 ns 上升後，Y 從 0 V 上升至 1.8 V。"><figcaption>四條訊號共用同一時間軸。S 上升前，Y 跟著 D0；S 上升後，Y 跟著 D1。虛線標出 5 ns 的取樣時刻。</figcaption></figure>
+<p>先把 D0 固定為 0 V、D1 固定為 1.8 V。2 ns 時 S 仍為低，Y 約是 0 V；5 ns 時 S 已為高，Y 約是 1.8 V。若把兩路資料反過來，兩時刻的 Y 也對調；這能區分 Y 是跟著被選到的資料，還是只碰巧跟 S 同方向變化。</p>
+<p>讀穩態時不要取在 3 ns 的切換邊緣。這個教具以長通道示意模型說明選路；沒有驗證實體製程角落，也不保證所有實際控制訊號在切換時都不重疊。</p>
+</section>
+<section id="重現電位比較" class="level2">
+<h2>重現電位比較</h2>
+<p>固定導通實驗比較的是傳輸電位；完整多工器實驗比較的是選路。兩組使用不同接線，別把它們的讀值放在同一張表。</p><details class="evidence-links"><summary>選做｜重跑與下載</summary><p><a href="/principle-explorer-pages/courses/labs/cmos/?experiment=tg-mux&amp;muxInputs=01&amp;muxS=0">重跑完整多工器</a>，比較 2 ns、5 ns，並交換 D0、D1。波形與接線由同一份 ngspice 網表產生，可在實驗中匯出。</p><p><a href="/principle-explorer-pages/courses/labs/cmos/?experiment=pass-gate&amp;passAt=3">直接重跑傳輸閘比較</a> · <a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-U1-U4-live-measurements.zip">下載可重開設定及同源圖</a></p></details><div class="sourceCode" id="cb1"><pre data-language="text" aria-label="傳輸閘比較的 SPICE 網表"><code><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>Pass gate comparison</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>VDD VDD <span class="dv">0</span> <span class="fl">1.8</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>Vin D <span class="dv">0</span> <span class="fu">PULSE</span>(<span class="dv">0</span> <span class="fl">1.8</span> <span class="dv">1</span>n <span class="dv">80</span><span class="er">p</span> <span class="dv">80</span><span class="er">p</span> <span class="dv">3</span>n <span class="dv">7</span>n)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>MN1 Yn VDD D <span class="dv">0</span> NDEV W<span class="op">=</span><span class="dv">1</span><span class="er">u</span> L<span class="op">=.</span><span class="dv">18</span><span class="er">u</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>MN2 Yt VDD D <span class="dv">0</span> NDEV W<span class="op">=</span><span class="dv">1</span><span class="er">u</span> L<span class="op">=.</span><span class="dv">18</span><span class="er">u</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>MP2 Yt <span class="dv">0</span> D VDD PDEV W<span class="op">=</span><span class="dv">2</span><span class="er">u</span> L<span class="op">=.</span><span class="dv">18</span><span class="er">u</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>Cn Yn <span class="dv">0</span> <span class="dv">20</span><span class="er">f</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>Ct Yt <span class="dv">0</span> <span class="dv">20</span><span class="er">f</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="at">model</span> NDEV <span class="fu">NMOS</span> (LEVEL<span class="op">=</span><span class="dv">1</span> VTO<span class="op">=.</span><span class="dv">45</span> KP<span class="op">=</span><span class="dv">110</span><span class="er">u</span> LAMBDA<span class="op">=.</span><span class="bn">04</span>)</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="at">model</span> PDEV <span class="fu">PMOS</span> (LEVEL<span class="op">=</span><span class="dv">1</span> VTO<span class="op">=-.</span><span class="dv">45</span> KP<span class="op">=</span><span class="dv">55</span><span class="er">u</span> LAMBDA<span class="op">=.</span><span class="bn">04</span>)</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="at">temp</span> <span class="dv">25</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="at">tran</span> <span class="dv">5</span><span class="er">p</span> <span class="dv">7</span>n <span class="dv">0</span> <span class="dv">5</span><span class="er">p</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="at">save</span> <span class="fu">v</span>(d) <span class="fu">v</span>(yn) <span class="fu">v</span>(yt)</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="at">end</span></span></code></pre></div>
+<p><a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-U4-pass-gate.zip" download>下載固定導通比較的網表、暫態 CSV 與重跑說明</a></p>
+<p>教材對照採周世傑 A5《CMOS Circuit and Logic Design》§5.3，PDF 第 16–17 頁。</p>
+</section>
+
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/combinational-cmos/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/latch-flip-flop/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body>
+</html>

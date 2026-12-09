@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>功能覆蓋與補測｜原理探索所</title>
+<meta name="description" content="一次測試裡，緩衝器有資料等過，也有資料被重設取消。測試真的讓同一筆資料先等待、再被取消了嗎？">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+<link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<style>
+
+.sv-closure figure{margin:1rem 0;display:flex;flex-direction:column}.sv-closure figure>.figure-actions{order:2;align-self:flex-end;margin:.45rem 0 0}.sv-closure .target-diagram{display:block;width:100%;height:auto;max-width:30rem;margin-inline:auto;background:#f4f8f4;border-radius:.4rem}.sv-closure .target-diagram text{font:15px system-ui,sans-serif;fill:#18382e}.sv-closure .target-diagram .key{font-weight:700}.sv-closure .target-diagram .card{fill:#e7efe7;stroke:#426e5a;stroke-width:1.4}.sv-closure .target-diagram .reset-card{fill:#f4eadd;stroke:#865a38;stroke-width:1.7}.sv-closure .target-diagram .route{stroke:#315c50;stroke-width:1.5;fill:none}.sv-closure figcaption,.sv-closure caption{font-size:.96rem;line-height:1.62;color:#3d584d;text-align:left}.sv-closure figcaption{margin-top:.45rem}.sv-closure caption{padding-bottom:.5rem}.sv-closure .key-note{background:#edf5ee;border-left:3px solid #286652;padding:.64rem .8rem}.sv-closure .cover-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.sv-closure .cover-table :is(td,th){padding:.39rem .39rem;border-bottom:1px solid #cad8cf;vertical-align:top;text-align:left}.sv-closure .cover-table :is(th[scope=col],th[scope=row]){white-space:nowrap}.sv-closure .cover-table td:not(:first-child){text-align:center}.sv-closure .cover-table td.key-hit{font-weight:700;background:#e7f1e7}.sv-closure code{overflow-wrap:anywhere}.sv-closure pre{padding:.68rem .8rem;border:1px solid #c4d4cc;border-radius:.4rem;background:#f1f5f2;white-space:pre;overflow:auto;font-size:.9rem;line-height:1.5}.sv-closure pre code{overflow-wrap:normal}.sv-closure .output{white-space:pre-wrap;overflow-wrap:anywhere}.sv-closure .output code{overflow-wrap:anywhere}.sv-closure details{margin:.7rem 0}.sv-closure summary{font-weight:650;cursor:pointer}.sv-closure :is(pre,summary):focus-visible{outline:3px solid #92541e;outline-offset:2px}.sv-closure .scope{border-left:2px solid #a9bbac;padding-left:.8rem}@media(max-width:34rem){.sv-closure .cover-table :is(td,th){padding:.34rem .21rem;font-size:.855rem;line-height:1.44}}
+
+</style>
+</head>
+<body class="bond"><main class="bond-page sv-foundation sv-merged" data-article-body>
+<header data-sv-next="接著學會保存一筆交易的資料。"><p class="eyebrow ui-eyebrow"><a href="/principle-explorer-pages/systemverilog/units/data-flow/">驗證跨拍的資料流</a></p>
+<h1 data-search-alias="SystemVerilog functional coverage covergroup coverpoint bins cross sample 功能覆蓋 交叉覆蓋 取樣|功能覆蓋 functional coverage 驗證計畫 bins cross covergroup 覆蓋收斂 定向補測 scoreboard|SystemVerilog assertions SVA concurrent assertion assert property cover property disable iff stable 空泛通過 等待 持穩">功能覆蓋與補測</h1>
+<p class="lede">一次測試裡，緩衝器有資料等過，也有資料被重設取消。測試真的讓同一筆資料先等待、再被取消了嗎？</p></header>
+<p class="sv-lesson-goal"><strong>這課要會</strong> 能選擇正確取樣時點、定義分類和交叉，並用覆蓋缺口反推定向案例。</p>
+<section id="topic-1"><h2>先決定一筆交易要記什麼</h2>
+<p>這裡的緩衝器可暫存一筆資料，空著就能先收一筆。每拍在時脈上升緣判斷。出口有資料且下游就緒，就交付。出口有資料但下游還不能收，這筆就繼續等。遇到重設則優先清空，取消尚未交付的資料。</p>
+<section id="covergroup-basics-observe" data-toc-omit=""><h3 data-topic-terms="功能覆蓋|取樣|sample">等到交付或取消再取樣</h3>
+<p>功能覆蓋（functional coverage）記錄測試有沒有走到規格指定的情境。這裡每筆資料結束時才取樣一次，同時記下 <code>waited</code>（曾等待）與 <code>cancelled</code>（被取消）。兩個欄位都用 <code>1</code> 表示有、<code>0</code> 表示沒有。</p>
+</section>
+<section id="covergroup-basics-bins" data-toc-omit=""><h3>把兩個欄位交叉計數</h3>
+<table data-reading-table="standard"><caption>原測試共 13 拍。每格是交易筆數，括號內是該筆資料的值。</caption><thead><tr><th scope="col">曾等待</th><th scope="col">最後交付</th><th scope="col">重設取消</th></tr></thead><tbody>
+<tr><th scope="row">沒有</th><td>2（9、0）</td><td>1（12）</td></tr>
+<tr><th scope="row">有</th><td>2（2、5）</td><td>0</td></tr></tbody></table>
+<p>有兩筆資料等過，但後來都交付了。唯一被取消的資料 12 從未等過。因此右下角仍是 0，測試還缺「等待後被重設取消」。</p>
+</section>
+</section>
+<section id="coverage-syntax"><h2 data-topic-terms="covergroup|coverpoint|bins|cross">用 <code>covergroup</code> 寫出這張表</h2>
+<p><code>covergroup</code> 定義整組覆蓋。<code>with function sample(...)</code> 指定每次取樣要傳入的欄位。第一個 <code>coverpoint</code> 觀察 <code>waited</code>，用 <code>bins</code> 把 0、1 分成兩列。第二個觀察 <code>cancelled</code>，同樣分成兩欄。<code>cross</code> 把兩者配對，得到表中的四個組合。</p>
+<pre tabindex="0" aria-label="定義覆蓋群組與交叉分類" data-language="systemverilog"><code>covergroup delivery with function sample(bit waited, bit cancelled);
+  waited_cp: coverpoint waited {
+    bins no_wait = {0};
+    bins waited = {1};
+  }
+  cancelled_cp: coverpoint cancelled {
+    bins delivered = {0};
+    bins cancelled = {1};
+  }
+  delivery_cross: cross waited_cp, cancelled_cp;
+endgroup
+delivery observed = new;</code></pre>
+<p><code>new</code> 建立用來記錄計數的實例 <code>observed</code>。每筆交易結束時呼叫 <code>observed.sample(waited, cancelled)</code>。兩個欄位來自同一筆資料，這樣增加的才是正確的交叉格。</p>
+<details id="coverage-bins-run" data-reading-details>
+<summary>選做實作｜把交叉表的缺格從 0 補到 1</summary>
+<section id="coverage-bins-run-exercise" data-sv-unit-practice data-toc-omit>
+<p>這份小程式在三個已命中的交叉格各取一筆，方便單獨觀察缺格。 <a href="/principle-explorer-pages/systemverilog/covergroup-basics/coverage_bins.sv" download>下載 coverage_bins.sv</a>。</p>
+<pre tabindex="0" aria-label="選做實作｜把交叉表的缺格從 0 補到 1" data-language="bash"><code>iverilog -g2012 -s tb -o coverage-bins.vvp coverage_bins.sv
+vvp coverage-bins.vvp
+vvp coverage-bins.vvp +COMPLETE</code></pre>
+<p>兩次輸出都看 <code>waited=1 cancelled=1</code>。第一輪是 <code>hits=0</code>，加上 <code>+COMPLETE</code> 則是 <code>hits=1</code>。這段用程式內的整數計數就能核對四格。</p>
+</section>
+</details>
+</section>
+<section id="topic-2"><h2>用四拍補上缺少的情境</h2>
+<div class="sv-closure">
+<p id="coverage-closure-plan">交叉表缺的是「等過又被取消」。先讓同一筆資料在出口等候，再讓它在交付前遇到重設，才能取到這一格。</p>
+<section id="coverage-closure-target" data-sv-worked="看四拍補測例題" data-toc-omit=""><h3>讓資料 6 等待後遇到重設</h3>
+<p>原測試在第 13 拍結束時，緩衝器已空。從下一個上升緣開始追蹤資料 6。</p>
+<figure>
+<svg class="target-diagram" viewbox="0 0 360 163" role="img" aria-labelledby="coverage-closure-closure-title coverage-closure-closure-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="coverage-closure-closure-title">第 14–17 拍：收進 6、等待、重設取消、確認無殘留</title>
+<desc id="coverage-closure-closure-desc">原測試到第 13 拍結束時，格已空。第 14 拍送入十進位 6，下游不可收，空格仍能接收 6。第 15 拍已有有效輸出 6，但下游仍不可收，記一次等待。第 16 拍下游可收但同步重設優先，不交付並取消 6。第 17 拍下游仍可收、出口無有效資料，確定不會讀到取消的 6。均以各輪上升緣編號。</desc>
+<defs><marker id="coverage-closure-target-arrow" viewbox="0 0 6 6" refx="5" refy="3" markerwidth="6" markerheight="6" orient="auto" markerunits="userSpaceOnUse"><path d="M0 0L6 3L0 6Z" fill="#315c50"></path></marker></defs>
+<g text-anchor="middle" class="key"><text x="46" y="28">第 14 拍</text><text x="135" y="28">第 15 拍</text><text x="224" y="28">第 16 拍</text><text x="313" y="28">第 17 拍</text></g>
+<rect class="card" x="8" y="48" width="76" height="66" rx="5"></rect><rect class="card" x="97" y="48" width="76" height="66" rx="5"></rect><rect class="reset-card" x="186" y="48" width="76" height="66" rx="5"></rect><rect class="card" x="275" y="48" width="76" height="66" rx="5"></rect>
+<path class="route" d="M85 81H95 M174 81H184 M263 81H273" marker-end="url(#coverage-closure-target-arrow)"></path>
+<g text-anchor="middle"><text class="key" x="46" y="75">收進 6</text><text x="46" y="101">空格可收</text><text class="key" x="135" y="75">等 1 拍</text><text x="135" y="101">下游不收</text><text class="key" x="224" y="75">重設</text><text x="224" y="101">取消 6</text><text class="key" x="313" y="75">查出口</text><text x="313" y="101">沒有舊值</text></g>
+<text x="180" y="144" text-anchor="middle">等過一拍，遇重設取消，不算交付</text>
+</svg>
+<figcaption>第 15 拍在出口有資料、下游不收時記下等待。第 16 拍雖然下游已就緒，同步重設優先，取消 6。第 17 拍查出口是否已清空。</figcaption>
+</figure>
+<p id="coverage-closure-count">第 15 拍先記下等過，第 16 拍因重設而取消。這時呼叫 <code>observed.sample(1, 1)</code>，第一個 1 表示曾等過，第二個 1 表示被取消。交叉表右下格從 0 變成 1，再清除這筆交易的等待紀錄。</p>
+</section>
+</div>
+</section>
+<section id="topic-3"><h2>覆蓋和正確性各回答什麼</h2>
+<p id="stall-assertion-coverage">覆蓋計數確認資料 6 確實走過「等待後取消」。交易比對則檢查取消有沒有做對，例如第 17 拍的出口是否真的已空。</p>
+<p>選做實作會印出 <code>PLAN</code>，它在數命中了幾個驗證目標。四個目標是等 1 拍後交付、等至少 2 拍後交付、同拍進出和等待後重設取消。前面的 <code>cross</code> 則按「有沒有等待」和「如何結束」分類。資料 6 讓交叉表右下角增加一筆，也讓 <code>PLAN</code> 命中第四個目標。<code>PLAN 4/4</code> 表示這四個目標都出現過。</p>
+</section>
+<details id="apply" data-reading-details>
+<summary>選做實作｜重跑四拍補測</summary>
+<section id="coverage-closure-run" data-sv-unit-practice data-toc-omit>
+<h3>比較同一個測試台的兩輪結果</h3>
+<p>下載<a href="/principle-explorer-pages/systemverilog/elastic-buffer/elastic_buffer_scoreboard.sv" download>已完成的緩衝器測試台</a>，用 Icarus Verilog 12.0 在檔案所在的資料夾編譯。</p>
+<p>下面的 Icarus 指令執行手寫的 <code>PLAN</code> 目標計數。要看模擬器如何產生原生 <code>covergroup</code> 的交叉報表，請走<a href="#coverage-native">原生交叉覆蓋的選讀</a>。第 16 拍應先針對資料 6 取樣 <code>(1, 1)</code>，再清除等待與待交狀態。</p>
+<pre tabindex="0" aria-label="編譯完整的緩衝器測試台" data-language="bash"><code>iverilog -g2012 -s tb -o buffer.vvp elastic_buffer_scoreboard.sv</code></pre>
+<pre tabindex="0" aria-label="比較原測試與四拍補測的覆蓋" data-language="bash"><code>vvp buffer.vvp +COVERAGE
+vvp buffer.vvp +COVER_TARGET</code></pre>
+<div class="table-scroll" tabindex="0" role="region" aria-label="13 拍和 17 拍的驗收結果，可左右捲動">
+<table data-reading-table="standard"><caption>Icarus Verilog 12.0 實測。第二輪在原 13 拍後補四拍。<code>PLAN</code> 計算命中的驗證目標，<code>wait_cancel</code> 記錄等過才取消的筆數。</caption>
+<thead><tr><th scope="col">執行模式</th><th scope="col">驗證目標</th><th scope="col">交易比對結算</th></tr></thead>
+<tbody><tr><th scope="row"><code>+COVERAGE</code></th><td><code>PLAN 3/4</code><br><code>wait_cancel=0</code></td><td>13 拍，收 5、交 4、取消 1</td></tr>
+<tr><th scope="row"><code>+COVER_TARGET</code></th><td><code>PLAN 4/4</code><br><code>wait_cancel=1</code></td><td>17 拍，收 6、交 4、取消 2</td></tr></tbody></table>
+</div>
+<p>第 16 拍會印出 <code>reset drops 1</code>。最後一拍仍讓下游收件，Scoreboard 會核對出口已清空。</p>
+<details data-reading-details><summary>選讀｜改刺激或合併不同種子的覆蓋</summary>
+<section id="coverage-ready-early" data-toc-omit><h4>加做：只改下游就緒</h4>
+<p>把第 15 拍改成下游就緒，還會命中缺項嗎？保留第 14 拍送入資料 6、第 16 拍重設和第 17 拍查出口。先預測 6 在第 15 拍會怎麼處理，再推算最後的交付與取消筆數，以及 <code>wait_cancel</code>。</p>
+<details><summary>核對推理與實測</summary><p>第 15 拍交付 6，第 16 拍重設時已經空了。共收 6、交 5、取消 1，交易比對仍通過。<code>wait_cancel</code> 維持 0，所以具名計畫仍是 <code>PLAN 3/4</code>。</p>
+<p>想驗證時，將第 15 拍的 <code>observe(0, 0, 4'd0, 0)</code> 最後一個參數改成 <code>1</code>，重新編譯後跑 <code>vvp buffer.vvp +COVER_TARGET</code>。核對第 15 拍的 <code>OUT 6</code> 和第 16 拍的 <code>reset drops 0</code>，完成後復原第 15 拍的設定。</p></details></section>
+<details id="coverage-native" data-reading-details><summary>選讀：多個種子的覆蓋與原生交叉報表</summary>
+<section id="coverage-closure-before" data-toc-omit=""><h4>兩個種子都能通過，但合起來只有三項</h4>
+<p>這個延伸範例使用另一份程式，在定向前綴後加入<a href="/principle-explorer-pages/systemverilog/lessons/constrained-random/">第 13 篇的可重播刺激</a>。它用同一組具名驗證目標，再比較合併不同輪次後的計數。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="各種子命中的功能覆蓋，可左右捲動"><table data-reading-table="standard">
+<caption>單格緩衝器。每輪先同步重設空格、送同一段定向前綴，再做 16 拍隨機刺激與排空。各數字是該輪事件筆數，最右欄只算曾經等過、尚未交付就被同步重設取消的資料。最後一列在種子 42 原刺激後另加四拍。</caption>
+<thead><tr><th scope="col">配置</th><th scope="col">等 1 再交</th><th scope="col">等 ≥2 再交</th><th scope="col">同拍進出</th><th scope="col">等後取消</th></tr></thead>
+<tbody><tr data-suite="42"><th scope="row">種子 42</th><td>0</td><td>3</td><td>3</td><td>0</td></tr>
+<tr data-suite="43"><th scope="row">種子 43</th><td>2</td><td>2</td><td>5</td><td>0</td></tr>
+<tr data-suite="42target"><th scope="row">42 加補測</th><td>0</td><td>3</td><td>3</td><td>1</td></tr>
+</tbody>
+</table></div>
+<p>第一輪種子 42 的正常交易全數相符，卻沒出現「等 1 拍再交付」。換成 43 可以補到這一項。最右欄則是<strong>刺激根本不會產生</strong>的情境：開頭重設時格內是空的，之後整段沒有重設。再換種子也不會改這一點，要補的是刺激的種類。</p>
+<p class="key-note"><strong>合併不是看某一輪有沒有全部命中。</strong>基準先合併種子 42、43，得到 3/4；再加入補測輪得到 4/4。補測輪自己仍沒有「等 1 拍再交付」，那一項的證據來自 43。</p>
+</section>
+<section id="coverage-closure-cross" data-toc-omit=""><h4>把等待與取消寫成同一次交叉取樣</h4>
+
+<p>這張表依照<a href="/principle-explorer-pages/systemverilog/lessons/functional-coverage/#covergroup-basics-bins">前面的交叉取樣定義</a>，只數每筆已交付或取消的交易。補測和<a href="#coverage-closure-run">第 11 篇的四個動作</a>相同。這份延伸程式在種子 42 的基準 25 拍後追加，拍號是第 26–29 拍。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="四種交叉取樣的計數，可左右捲動"><table data-reading-table="standard">
+<caption>兩次都使用種子 42、43、42。箭頭是補測前到補測後，每筆已交付或取消的交易只取樣一次。</caption>
+<thead><tr><th scope="col">是否等過</th><th scope="col">正常交付</th><th scope="col">重設取消</th></tr></thead>
+<tbody><tr data-cross="no_wait"><th scope="row">沒等過</th><td>12 → 12</td><td>0 → 0</td></tr>
+<tr data-cross="had_wait"><th scope="row">等過</th><td>10 → 10</td><td>0 → 1</td></tr></tbody>
+</table></div>
+<p>原生交叉格的非零格數從 2/4 增至 3/4。前面的具名驗證計畫從 3/4 增至 4/4，它另外把等 1 拍和等至少 2 拍分開，也把同拍進出列為一項。兩張報表各自對應不同的驗證問題。</p>
+<p id="coverage-tools">要複核上表的種子與原生交叉格，可<a href="/principle-explorer-pages/systemverilog/labs/ready-valid/coverage-report.txt" download>下載原生覆蓋報表指令</a>，並查看<a href="/principle-explorer-pages/systemverilog/coverage-closure/buffer_coverage_closure.sv">對應範例程式</a>。</p>
+</section>
+</details>
+</details>
+</section>
+</details>
+<section id="worked-check"><h2>核對第 16 拍的取樣</h2>
+<p>第 16 拍重設時，如果先清掉等待狀態才取樣，資料 6 會被記到哪一格？</p>
+<details><summary>核對推理</summary><p>取樣會讀到 <code>waited=0</code>、<code>cancelled=1</code>，因此落在「沒等過、重設取消」。要讓它落到正確的一格，取消時要保留這筆交易先前的等待紀錄。</p></details>
+</section>
+<section id="resources"><h2>教材與參考</h2>
+<details data-reading-details>
+<summary>延伸資料</summary>
+<p>可查<a href="/principle-explorer-pages/systemverilog/lessons/ready-valid-buffer/#buffer-check">原 13 拍紀錄</a>與<a href="/principle-explorer-pages/systemverilog/lessons/sva/#stall-hold-run">持穩斷言</a>。</p>
+</details>
+<ul><li><a href="https://standards.ieee.org/ieee/1800/7743/">IEEE 1800-2023</a></li><li><a href="https://link.springer.com/book/10.1007/978-1-4614-0715-7">SystemVerilog for Verification 第 3 版，第 9 章 §9.1、§9.3、§9.5、§9.8</a></li><li><a href="https://fpga.mit.edu/6205/_static/F25/documentation/1800-2017.pdf">IEEE 1800-2017</a></li></ul>
+</section>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body></html>

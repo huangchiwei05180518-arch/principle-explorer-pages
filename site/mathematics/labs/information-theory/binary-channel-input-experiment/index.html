@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>同一條二元通道，換輸入會改變什麼？｜原理探索所</title>
+  <meta name="description" content="先保持翻轉率，改變送出 1 的比例。看互資訊會不會跟著變。">
+  <link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+  <link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+  <link rel="stylesheet" href="/principle-explorer-pages/mathematics/labs/lab.css">
+</head>
+<body class="unit-index" data-atlas-domain="domain-math">
+<main class="unit-page math-lab" id="main" data-math-lab="binary-channel-input-experiment" data-math-lab-course="information-theory" data-math-lab-unit="/principle-explorer-pages/mathematics/units/discrete-channels-and-capacity/">
+<header class="unit-intro">
+  <h1>同一條二元通道，換輸入會改變什麼？</h1>
+
+</header>
+<section class="unit-section" id="experiment">
+  <h2 class="lab-accessible-heading">動手試</h2>
+  <p class="lab-first-action">把送出 1 的機率拉到 10%，看圖上的點離容量線多遠。</p>
+  <p data-lab-loading>正在載入實驗。</p>
+<noscript><p>開啟 JavaScript 即可操作。也可從頁尾回到課文。</p></noscript>
+<div class="lab-panel" data-lab-workspace hidden>
+  <div class="lab-visual" data-lab-visual></div>
+  <p class="lab-outcome" data-lab-outcome role="status" aria-atomic="true"></p>
+  <div class="lab-primary-control" data-lab-primary hidden></div>
+  <div class="lab-comparison" data-lab-comparison hidden>
+    <p>上一次<span data-lab-previous></span></p>
+  </div>
+  <div class="lab-more">
+    <details data-lab-custom><summary>調整其他條件</summary>
+      <div class="lab-presets" role="group" aria-label="切換實驗條件" data-lab-presets></div>
+      <div class="lab-controls" data-lab-settings></div>
+      <p><button type="button" data-lab-reset>重設</button></p>
+    </details>
+    <details data-lab-details><summary>為什麼會這樣？</summary>
+      <p data-lab-reason></p>
+      <div data-lab-output></div>
+    </details>
+  </div>
+</div>
+</section>
+<section class="unit-section lab-interpretation" id="interpretation">
+  <h2>看完圖，再想一想</h2>
+  <p>比較 50% 與 100% 翻轉的結果。為什麼翻得更頻繁，反而可以讓接收端完全還原？</p>
+  <details><summary>看解釋</summary><p>50% 時，0 和 1 產生相同的輸出分布。100% 時，輸出永遠是輸入的相反值，反轉一次就能拿回輸入。容量衡量可用資訊，要看輸出與輸入的關係。</p></details>
+  <details><summary>回顧用到的觀念</summary>
+    <div class="lab-lead"><p>二元對稱通道用同樣的機率翻轉 0 和 1。互資訊量的是收到結果後，平均能知道多少關於輸入的資訊。</p>
+<p>圖上的點代表目前的輸入比例。虛線是這個翻轉率能達到的最大互資訊，也就是容量。</p></div>
+    <ol class="lab-instructions" start="2"><li>接著試試「一半機會翻轉」和「每次都翻轉」。</li></ol>
+  </details>
+</section>
+
+<section class="unit-section" id="references">
+  <h2>回到課文與教材</h2>
+  <ul class="lab-reading-links"><li><a href="/principle-explorer-pages/mathematics/information-theory/binary-symmetric-channel-capacity/#binary-symmetric-channel">二元對稱通道的互資訊與容量</a></li></ul>
+  <ul class="lab-reading-links"><li>二元對稱通道定義、條件熵與 Example 4.18 的容量。滑桿組合由本站編寫。 <a href="https://video.ocw.nycu.edu.tw/pub/inft072/handout/Chapter%204.pdf#page=9">陳伯寧《資訊理論》第 4 章 §4.2、§4.5.1，印刷 I:4-8–9、I:4-48–50</a></li></ul>
+</section>
+<footer class="unit-footer lab-footer"><a class="unit-link" href="/principle-explorer-pages/mathematics/units/discrete-channels-and-capacity/#unit-labs">回對應單元</a><a class="unit-link" href="/principle-explorer-pages/mathematics/information-theory/#math-labs">本課其他 Lab</a><a class="unit-link" href="/principle-explorer-pages/mathematics/labs/">六門數學 Lab</a></footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/mathematics/labs/lab.mjs" type="module"></script>
+</body></html>

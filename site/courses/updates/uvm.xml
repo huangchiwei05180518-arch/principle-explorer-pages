@@ -1,0 +1,122 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+  <channel>
+    <title>原理探索所 · UVM 驗證實務</title>
+    <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/courses/updates/</link>
+    <description>原理探索所新上架的文章與 Lab</description>
+    <language>zh-TW</language>
+    <atom:link href="https://gpt-course-crystal-lab.nchuee.chatgpt.site/courses/updates/uvm.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Lab 03｜收斂三情境回歸與驗證 RAL 鏡像</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/uvm/validation-lab/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/uvm/validation-lab/</guid>
+      <category>UVM 驗證實務</category>
+      <description>UVM 驗證實務 · Lab</description>
+      <pubDate>Sun, 22 Nov 2026 02:35:47 +0000</pubDate>
+    </item>
+    <item>
+      <title>Lab 02｜協調兩路序列，核對同拍進出</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/uvm/stimulus-lab/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/uvm/stimulus-lab/</guid>
+      <category>UVM 驗證實務</category>
+      <description>UVM 驗證實務 · Lab</description>
+      <pubDate>Sun, 22 Nov 2026 02:35:47 +0000</pubDate>
+    </item>
+    <item>
+      <title>UVM Lab 01｜替換監看器並驗證測試收尾</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/uvm/capstone/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/uvm/capstone/</guid>
+      <category>UVM 驗證實務</category>
+      <description>UVM 驗證實務 · Lab</description>
+      <pubDate>Sun, 22 Nov 2026 02:35:47 +0000</pubDate>
+    </item>
+    <item>
+      <title>UVM 虛擬序列｜協調資料與下游控制</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/uvm/virtual-sequences/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/uvm/virtual-sequences/</guid>
+      <category>UVM 驗證實務</category>
+      <description>UVM 驗證實務 · 文章</description>
+      <pubDate>Sat, 21 Nov 2026 14:50:42 +0000</pubDate>
+    </item>
+    <item>
+      <title>UVM 交易與回應｜從送出要求到取得結果</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/uvm/transactions/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/uvm/transactions/</guid>
+      <category>UVM 驗證實務</category>
+      <description>UVM 驗證實務 · 文章</description>
+      <pubDate>Sat, 21 Nov 2026 14:50:42 +0000</pubDate>
+    </item>
+    <item>
+      <title>UVM Scoreboard 與重設｜逐筆核對資料</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/uvm/scoreboard-reset/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/uvm/scoreboard-reset/</guid>
+      <category>UVM 驗證實務</category>
+      <description>UVM 驗證實務 · 文章</description>
+      <pubDate>Sat, 21 Nov 2026 14:50:42 +0000</pubDate>
+    </item>
+    <item>
+      <title>UVM RAL 暫存器模型｜分清意圖、匯流排與鏡像</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/uvm/register-model/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/uvm/register-model/</guid>
+      <category>UVM 驗證實務</category>
+      <description>UVM 驗證實務 · 文章</description>
+      <pubDate>Sat, 21 Nov 2026 14:50:42 +0000</pubDate>
+    </item>
+    <item>
+      <title>UVM 驗證環境與階段｜建立、接線與收尾</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/uvm/environment-phases/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/uvm/environment-phases/</guid>
+      <category>UVM 驗證實務</category>
+      <description>UVM 驗證實務 · 文章</description>
+      <pubDate>Sat, 21 Nov 2026 14:50:42 +0000</pubDate>
+    </item>
+    <item>
+      <title>UVM 覆蓋率與回歸｜用三個情境驗收</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/uvm/coverage-regression/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/uvm/coverage-regression/</guid>
+      <category>UVM 驗證實務</category>
+      <description>UVM 驗證實務 · 文章</description>
+      <pubDate>Sat, 21 Nov 2026 14:50:42 +0000</pubDate>
+    </item>
+    <item>
+      <title>UVM 分析 FIFO 與消費完成</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/uvm-analysis-fifo/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/uvm-analysis-fifo/</guid>
+      <category>UVM 驗證實務</category>
+      <description>UVM 驗證實務 · 文章</description>
+      <pubDate>Sat, 21 Nov 2026 14:16:50 +0800</pubDate>
+    </item>
+    <item>
+      <title>UVM Factory 與覆寫範圍</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/uvm-factory/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/uvm-factory/</guid>
+      <category>UVM 驗證實務</category>
+      <description>UVM 驗證實務 · 文章</description>
+      <pubDate>Sat, 21 Nov 2026 13:16:21 +0800</pubDate>
+    </item>
+    <item>
+      <title>UVM 主動與被動代理</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/uvm-agent/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/uvm-agent/</guid>
+      <category>UVM 驗證實務</category>
+      <description>UVM 驗證實務 · 文章</description>
+      <pubDate>Sat, 21 Nov 2026 12:19:42 +0800</pubDate>
+    </item>
+    <item>
+      <title>UVM 設定與介面綁定</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/uvm-config/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/uvm-config/</guid>
+      <category>UVM 驗證實務</category>
+      <description>UVM 驗證實務 · 文章</description>
+      <pubDate>Sat, 21 Nov 2026 11:15:35 +0800</pubDate>
+    </item>
+    <item>
+      <title>最小 UVM 與測試收尾</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/uvm-completion/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/uvm-completion/</guid>
+      <category>UVM 驗證實務</category>
+      <description>UVM 驗證實務 · 文章</description>
+      <pubDate>Sat, 21 Nov 2026 10:49:41 +0800</pubDate>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>改變符號機率，Huffman 平均碼長怎麼變？｜原理探索所</title>
+  <meta name="description" content="讓 A 更常出現，看它的碼字會不會變短。">
+  <link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+  <link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+  <link rel="stylesheet" href="/principle-explorer-pages/mathematics/labs/lab.css">
+</head>
+<body class="unit-index" data-atlas-domain="domain-math">
+<main class="unit-page math-lab" id="main" data-math-lab="huffman-weight-experiment" data-math-lab-course="information-theory" data-math-lab-unit="/principle-explorer-pages/mathematics/units/advanced-lossless-information-unit/">
+<header class="unit-intro">
+  <h1>改變符號機率，Huffman 平均碼長怎麼變？</h1>
+
+</header>
+<section class="unit-section" id="experiment">
+  <h2 class="lab-accessible-heading">動手試</h2>
+  <p class="lab-first-action">把 A 的權重從 1 拉到 7，看橘色的 A 離根近了幾步。</p>
+  <p data-lab-loading>正在載入實驗。</p>
+<noscript><p>開啟 JavaScript 即可操作。也可從頁尾回到課文。</p></noscript>
+<div class="lab-panel" data-lab-workspace hidden>
+  <div class="lab-visual" data-lab-visual></div>
+  <p class="lab-outcome" data-lab-outcome role="status" aria-atomic="true"></p>
+  <div class="lab-primary-control" data-lab-primary hidden></div>
+  <div class="lab-comparison" data-lab-comparison hidden>
+    <p>上一次<span data-lab-previous></span></p>
+  </div>
+  <div class="lab-more">
+    <details data-lab-custom><summary>調整其他條件</summary>
+      <div class="lab-presets" role="group" aria-label="切換實驗條件" data-lab-presets></div>
+      <div class="lab-controls" data-lab-settings></div>
+      <p><button type="button" data-lab-reset>重設</button></p>
+    </details>
+    <details data-lab-details><summary>為什麼會這樣？</summary>
+      <p data-lab-reason></p>
+      <div data-lab-output></div>
+    </details>
+  </div>
+</div>
+</section>
+<section class="unit-section lab-interpretation" id="interpretation">
+  <h2>看完圖，再想一想</h2>
+  <p>A 變短時有些碼字變長了，平均為什麼還是變短？</p>
+  <details><summary>看解釋</summary><p>A 佔 7／10 的機率，而且少用 1 bit。其他符號出現得少，增加的位元加權後比 A 省下的少。</p></details>
+  <details><summary>回顧用到的觀念</summary>
+    <div class="lab-lead"><p>Huffman 編碼每次合併目前權重最小的兩個節點。從根走到符號，沿途的 0 和 1 就是碼字。</p>
+<p>權重除以總和就是機率。同權重時先取較早建立的節點。固定碼每個符號都用 2 bit，這裡假設收發兩端已知道碼表。</p></div>
+    <ol class="lab-instructions" start="2"><li>把 A 調回 1，比一比兩次的平均碼長。</li></ol>
+  </details>
+</section>
+
+<section class="unit-section" id="references">
+  <h2>回到課文與教材</h2>
+  <ul class="lab-reading-links"><li><a href="/principle-explorer-pages/mathematics/information-theory/huffman-and-block-coding/#huffman-steps">從合併紀錄讀回 Huffman 碼字</a></li></ul>
+  <ul class="lab-reading-links"><li>最佳前綴碼、逐次合併及同權重選擇。本 Lab 的四符號資料由本站編寫。 <a href="https://video.ocw.nycu.edu.tw/pub/inft072/handout/Chapter%203.pdf#page=64">陳伯寧《資訊理論》第 3 章 §3.3.3(A)，印刷 I:3-63–70</a></li><li>參考由符號機率核對各符號碼長的作業形式。 <a href="https://ocw.mit.edu/courses/6-02-introduction-to-eecs-ii-digital-communication-systems-fall-2012/ade7157c7f80238dececc3788d97c147_MIT6_02F12_ps1.pdf#page=6">MIT 6.02 Problem Set 1，Python Task 1</a></li></ul>
+</section>
+<footer class="unit-footer lab-footer"><a class="unit-link" href="/principle-explorer-pages/mathematics/units/advanced-lossless-information-unit/#unit-labs">回對應單元</a><a class="unit-link" href="/principle-explorer-pages/mathematics/information-theory/#math-labs">本課其他 Lab</a><a class="unit-link" href="/principle-explorer-pages/mathematics/labs/">六門數學 Lab</a></footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/mathematics/labs/lab.mjs" type="module"></script>
+</body></html>

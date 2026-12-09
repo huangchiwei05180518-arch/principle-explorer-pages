@@ -1,0 +1,195 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>LDPC、Tanner 圖與擦除剝除解碼｜原理探索所</title><meta name="description" content="稀疏同位檢查、擦除通道的剝離、停止集與全域可解性"><link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="/principle-explorer-pages/mathematics/number-theory/lesson-signposts.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"><link rel="stylesheet" href="/principle-explorer-pages/mathematics/lesson-visuals.css"></head><body class="reading-width-pilot"><main data-article-body id="main"><header><p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/coding-theory/">編碼理論</a> / <a href="/principle-explorer-pages/mathematics/units/sparse-parity-and-iterative-decoding-unit/">稀疏同位檢查與迭代解碼</a> / 選修第 1 篇</p><h1>LDPC、Tanner 圖與擦除剝除解碼</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/article-covers/ldpc-erasure-peeling.svg" width="520" height="152" alt="兩個位元未知時，先用只連到一個未知位元的檢查還原其中之一。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">低密度同位檢查碼（LDPC）使用稀疏的同位檢查矩陣，使檢查與位元間的連線少。在二元擦除通道上，收到的位元不是正確就是標為未知。任何只剩一個未知位元的檢查式都能解出那一位，反覆做這一步就是剝除解碼。</p></header>
+<section id="tanner-graph"><h2 data-topic-terms="Tanner 圖|Tanner graph">把位元與檢查式連起來</h2>
+<p>有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> 列、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 欄的二元檢查矩陣 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math> 定義碼 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mo stretchy="false" form="prefix">{</mo><mi>c</mi><mo>:</mo><mi>H</mi><msup><mi>c</mi><mi>𝖳</mi></msup><mo>=</mo><mn>0</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">C=\{c:Hc^{\mathsf T}=0\}</annotation></semantics></math>。Tanner 圖的變數節點對應各欄，檢查節點對應各列，當 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>H</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">H_{ij}=1</annotation></semantics></math> 時才連邊。碼率為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mo>rank</mo><mrow><mo stretchy="true" form="prefix">(</mo><mi>H</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">1-\operatorname{rank}(H)/n</annotation></semantics></math>。若檢查式相依，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>m</mi><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">1-m/n</annotation></semantics></math> 只是下界。二元擦除通道保留擦除位置，已知收到的符號沒有翻轉。</p>
+</section>
+<section id="peeling-decoder"><h2 data-topic-terms="剝離解碼|Peeling decoder">一條檢查只剩一位未知時</h2>
+<p>列出每條檢查的未知鄰居數。若某條恰為一，將其他已知鄰居 XOR，便得到該未知位元。填入後，更新鄰接檢查的 XOR 與未知數量。用佇列存放準備好的檢查，並在每次填入後沿相關邊更新，可讓總工作量與邊數同階（另加初始化節點的成本）。如能填完，所得碼字是唯一符合那些已知值的碼字，因為每一步都由一條檢查強迫決定。</p>
+<p>例如有三條檢查：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><msub><mi>x</mi><mn>4</mn></msub></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mn>0</mn><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><msub><mi>x</mi><mn>3</mn></msub><mo>+</mo><msub><mi>x</mi><mn>4</mn></msub></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mn>0</mn><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right"><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><msub><mi>x</mi><mn>3</mn></msub><mo>+</mo><msub><mi>x</mi><mn>5</mn></msub></mtd><mtd columnalign="left" style="text-align: left"><mo>=</mo><mn>0</mn><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+x_1+x_2+x_4&amp;=0,\\
+x_2+x_3+x_4&amp;=0,\\
+x_1+x_2+x_3+x_5&amp;=0.
+\end{aligned}
+</annotation></semantics></math></p>
+<p>若只有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">x_1,x_2</annotation></semantics></math> 擦除，第二條可先還原 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>2</mn></msub><annotation encoding="application/x-tex">x_2</annotation></semantics></math>，接著第一條能還原 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>1</mn></msub><annotation encoding="application/x-tex">x_1</annotation></semantics></math>。</p>
+</section>
+<section id="stopping-set"><h2 data-topic-terms="停止集|Stopping set">停住時還可能有唯一解</h2>
+<p>若一組非空擦除位置使每個接觸它的檢查節點都至少連到組內兩位，稱為停止集（stopping set）。裡面的第一位永遠不會被剝除，因為每條相關檢查在那一刻仍至少有兩個未知。因此最後若沒填完，留下的集合正是一個停止集；而原擦除集合中的每個停止集都會留下，所以它是原擦除集合內最大的停止集。</p>
+<figure id="lesson-figure" class="math-lesson-visual" data-reader-visual data-math-steps>
+<svg data-lesson-diagram id="lesson-figure-image" viewBox="0 0 420 217" role="img" aria-labelledby="lesson-figure-title" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif">
+<title id="lesson-figure-title">x₁、x₂、x₃ 擦除。檢查 1、2、3 分別還有兩位、兩位、三位未知。</title>
+
+<g data-math-frame data-action="看三位擦除" data-summary="三位擦除，剝除停住" data-description="x₁、x₂、x₃ 擦除。檢查 1、2、3 分別還有兩位、兩位、三位未知。">
+<text x="15" y="24" font-size="15" fill="#52675f" font-weight="600" text-anchor="start" >Bits</text>
+<path d="M48 69L84 160" fill="none" stroke="#8d411d" stroke-width="3" stroke-linecap="round" />
+<path d="M129 69L84 160" fill="none" stroke="#8d411d" stroke-width="3" stroke-linecap="round" />
+<path d="M291 69L84 160" fill="none" stroke="#acbbb3" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 5"/>
+<path d="M129 69L210 160" fill="none" stroke="#8d411d" stroke-width="3" stroke-linecap="round" />
+<path d="M210 69L210 160" fill="none" stroke="#8d411d" stroke-width="3" stroke-linecap="round" />
+<path d="M291 69L210 160" fill="none" stroke="#acbbb3" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 5"/>
+<path d="M48 69L336 160" fill="none" stroke="#8d411d" stroke-width="3" stroke-linecap="round" />
+<path d="M129 69L336 160" fill="none" stroke="#8d411d" stroke-width="3" stroke-linecap="round" />
+<path d="M210 69L336 160" fill="none" stroke="#8d411d" stroke-width="3" stroke-linecap="round" />
+<path d="M372 69L336 160" fill="none" stroke="#acbbb3" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 5"/>
+<circle cx="48" cy="61" r="18" fill="#faebdf" stroke="#8d411d" stroke-width="2"/>
+<text x="48" y="67" font-size="18" fill="#8d411d" font-weight="600" text-anchor="middle" >?</text>
+<text x="48" y="112" font-size="17" fill="#213c34" font-weight="600" text-anchor="middle" stroke="#fafcf9" stroke-width="5" paint-order="stroke">x₁</text>
+<circle cx="129" cy="61" r="18" fill="#faebdf" stroke="#8d411d" stroke-width="2"/>
+<text x="129" y="67" font-size="18" fill="#8d411d" font-weight="600" text-anchor="middle" >?</text>
+<text x="129" y="112" font-size="17" fill="#213c34" font-weight="600" text-anchor="middle" stroke="#fafcf9" stroke-width="5" paint-order="stroke">x₂</text>
+<circle cx="210" cy="61" r="18" fill="#faebdf" stroke="#8d411d" stroke-width="2"/>
+<text x="210" y="67" font-size="18" fill="#8d411d" font-weight="600" text-anchor="middle" >?</text>
+<text x="210" y="112" font-size="17" fill="#213c34" font-weight="600" text-anchor="middle" stroke="#fafcf9" stroke-width="5" paint-order="stroke">x₃</text>
+<circle cx="291" cy="61" r="18" fill="#f9fcfa" stroke="#8ba399" stroke-width="2"/>
+<text x="291" y="67" font-size="18" fill="#18695d" font-weight="600" text-anchor="middle" >✓</text>
+<text x="291" y="112" font-size="17" fill="#213c34" font-weight="600" text-anchor="middle" stroke="#fafcf9" stroke-width="5" paint-order="stroke">x₄</text>
+<circle cx="372" cy="61" r="18" fill="#f9fcfa" stroke="#8ba399" stroke-width="2"/>
+<text x="372" y="67" font-size="18" fill="#18695d" font-weight="600" text-anchor="middle" >✓</text>
+<text x="372" y="112" font-size="17" fill="#213c34" font-weight="600" text-anchor="middle" stroke="#fafcf9" stroke-width="5" paint-order="stroke">x₅</text>
+<rect x="67" y="151" width="34" height="31" fill="#fafcf9" stroke="#8d411d" stroke-width="2"/>
+<text x="84" y="172" font-size="18" fill="#8d411d" font-weight="600" text-anchor="middle" >1</text>
+<text x="84" y="205" font-size="16" fill="#8d411d" font-weight="600" text-anchor="middle" >2 unknown</text>
+<rect x="193" y="151" width="34" height="31" fill="#fafcf9" stroke="#8d411d" stroke-width="2"/>
+<text x="210" y="172" font-size="18" fill="#8d411d" font-weight="600" text-anchor="middle" >2</text>
+<text x="210" y="205" font-size="16" fill="#8d411d" font-weight="600" text-anchor="middle" >2 unknown</text>
+<rect x="319" y="151" width="34" height="31" fill="#fafcf9" stroke="#8d411d" stroke-width="2"/>
+<text x="336" y="172" font-size="18" fill="#8d411d" font-weight="600" text-anchor="middle" >3</text>
+<text x="336" y="205" font-size="16" fill="#8d411d" font-weight="600" text-anchor="middle" >3 位未知</text>
+</g>
+<g data-math-frame data-action="試兩位擦除" data-summary="檢查 2 可先補 x₂" data-description="x₁、x₂ 擦除。檢查 2 只剩 x₂ 未知，因此先求 x₂。" hidden>
+<text x="15" y="24" font-size="15" fill="#52675f" font-weight="600" text-anchor="start" >Bits</text>
+<path d="M48 69L84 160" fill="none" stroke="#8d411d" stroke-width="3" stroke-linecap="round" />
+<path d="M129 69L84 160" fill="none" stroke="#8d411d" stroke-width="3" stroke-linecap="round" />
+<path d="M291 69L84 160" fill="none" stroke="#acbbb3" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 5"/>
+<path d="M129 69L210 160" fill="none" stroke="#18695d" stroke-width="3" stroke-linecap="round" />
+<path d="M210 69L210 160" fill="none" stroke="#acbbb3" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 5"/>
+<path d="M291 69L210 160" fill="none" stroke="#acbbb3" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 5"/>
+<path d="M48 69L336 160" fill="none" stroke="#8d411d" stroke-width="3" stroke-linecap="round" />
+<path d="M129 69L336 160" fill="none" stroke="#8d411d" stroke-width="3" stroke-linecap="round" />
+<path d="M210 69L336 160" fill="none" stroke="#acbbb3" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 5"/>
+<path d="M372 69L336 160" fill="none" stroke="#acbbb3" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 5"/>
+<circle cx="48" cy="61" r="18" fill="#faebdf" stroke="#8d411d" stroke-width="2"/>
+<text x="48" y="67" font-size="18" fill="#8d411d" font-weight="600" text-anchor="middle" >?</text>
+<text x="48" y="112" font-size="17" fill="#213c34" font-weight="600" text-anchor="middle" stroke="#fafcf9" stroke-width="5" paint-order="stroke">x₁</text>
+<circle cx="129" cy="61" r="18" fill="#faebdf" stroke="#8d411d" stroke-width="2"/>
+<text x="129" y="67" font-size="18" fill="#8d411d" font-weight="600" text-anchor="middle" >?</text>
+<text x="129" y="112" font-size="17" fill="#213c34" font-weight="600" text-anchor="middle" stroke="#fafcf9" stroke-width="5" paint-order="stroke">x₂</text>
+<circle cx="210" cy="61" r="18" fill="#f9fcfa" stroke="#8ba399" stroke-width="2"/>
+<text x="210" y="67" font-size="18" fill="#18695d" font-weight="600" text-anchor="middle" >✓</text>
+<text x="210" y="112" font-size="17" fill="#213c34" font-weight="600" text-anchor="middle" stroke="#fafcf9" stroke-width="5" paint-order="stroke">x₃</text>
+<circle cx="291" cy="61" r="18" fill="#f9fcfa" stroke="#8ba399" stroke-width="2"/>
+<text x="291" y="67" font-size="18" fill="#18695d" font-weight="600" text-anchor="middle" >✓</text>
+<text x="291" y="112" font-size="17" fill="#213c34" font-weight="600" text-anchor="middle" stroke="#fafcf9" stroke-width="5" paint-order="stroke">x₄</text>
+<circle cx="372" cy="61" r="18" fill="#f9fcfa" stroke="#8ba399" stroke-width="2"/>
+<text x="372" y="67" font-size="18" fill="#18695d" font-weight="600" text-anchor="middle" >✓</text>
+<text x="372" y="112" font-size="17" fill="#213c34" font-weight="600" text-anchor="middle" stroke="#fafcf9" stroke-width="5" paint-order="stroke">x₅</text>
+<rect x="67" y="151" width="34" height="31" fill="#fafcf9" stroke="#8d411d" stroke-width="2"/>
+<text x="84" y="172" font-size="18" fill="#8d411d" font-weight="600" text-anchor="middle" >1</text>
+<text x="84" y="205" font-size="16" fill="#8d411d" font-weight="600" text-anchor="middle" >2 unknown</text>
+<rect x="193" y="151" width="34" height="31" fill="#def0e7" stroke="#18695d" stroke-width="2"/>
+<text x="210" y="172" font-size="18" fill="#18695d" font-weight="600" text-anchor="middle" >2</text>
+<text x="210" y="205" font-size="16" fill="#18695d" font-weight="600" text-anchor="middle" >1 unknown</text>
+<rect x="319" y="151" width="34" height="31" fill="#fafcf9" stroke="#8d411d" stroke-width="2"/>
+<text x="336" y="172" font-size="18" fill="#8d411d" font-weight="600" text-anchor="middle" >3</text>
+<text x="336" y="205" font-size="16" fill="#8d411d" font-weight="600" text-anchor="middle" >2 unknown</text>
+</g>
+<g data-math-frame data-action="補 x₂" data-summary="檢查 1 可補 x₁" data-description="x₂ 已補回。檢查 1 現在只剩 x₁ 未知。" hidden>
+<text x="15" y="24" font-size="15" fill="#52675f" font-weight="600" text-anchor="start" >Bits</text>
+<path d="M48 69L84 160" fill="none" stroke="#18695d" stroke-width="3" stroke-linecap="round" />
+<path d="M129 69L84 160" fill="none" stroke="#acbbb3" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 5"/>
+<path d="M291 69L84 160" fill="none" stroke="#acbbb3" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 5"/>
+<path d="M129 69L210 160" fill="none" stroke="#acbbb3" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 5"/>
+<path d="M210 69L210 160" fill="none" stroke="#acbbb3" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 5"/>
+<path d="M291 69L210 160" fill="none" stroke="#acbbb3" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 5"/>
+<path d="M48 69L336 160" fill="none" stroke="#8d411d" stroke-width="3" stroke-linecap="round" />
+<path d="M129 69L336 160" fill="none" stroke="#acbbb3" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 5"/>
+<path d="M210 69L336 160" fill="none" stroke="#acbbb3" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 5"/>
+<path d="M372 69L336 160" fill="none" stroke="#acbbb3" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 5"/>
+<circle cx="48" cy="61" r="18" fill="#faebdf" stroke="#8d411d" stroke-width="2"/>
+<text x="48" y="67" font-size="18" fill="#8d411d" font-weight="600" text-anchor="middle" >?</text>
+<text x="48" y="112" font-size="17" fill="#213c34" font-weight="600" text-anchor="middle" stroke="#fafcf9" stroke-width="5" paint-order="stroke">x₁</text>
+<circle cx="129" cy="61" r="18" fill="#f9fcfa" stroke="#8ba399" stroke-width="2"/>
+<text x="129" y="67" font-size="18" fill="#18695d" font-weight="600" text-anchor="middle" >✓</text>
+<text x="129" y="112" font-size="17" fill="#213c34" font-weight="600" text-anchor="middle" stroke="#fafcf9" stroke-width="5" paint-order="stroke">x₂</text>
+<circle cx="210" cy="61" r="18" fill="#f9fcfa" stroke="#8ba399" stroke-width="2"/>
+<text x="210" y="67" font-size="18" fill="#18695d" font-weight="600" text-anchor="middle" >✓</text>
+<text x="210" y="112" font-size="17" fill="#213c34" font-weight="600" text-anchor="middle" stroke="#fafcf9" stroke-width="5" paint-order="stroke">x₃</text>
+<circle cx="291" cy="61" r="18" fill="#f9fcfa" stroke="#8ba399" stroke-width="2"/>
+<text x="291" y="67" font-size="18" fill="#18695d" font-weight="600" text-anchor="middle" >✓</text>
+<text x="291" y="112" font-size="17" fill="#213c34" font-weight="600" text-anchor="middle" stroke="#fafcf9" stroke-width="5" paint-order="stroke">x₄</text>
+<circle cx="372" cy="61" r="18" fill="#f9fcfa" stroke="#8ba399" stroke-width="2"/>
+<text x="372" y="67" font-size="18" fill="#18695d" font-weight="600" text-anchor="middle" >✓</text>
+<text x="372" y="112" font-size="17" fill="#213c34" font-weight="600" text-anchor="middle" stroke="#fafcf9" stroke-width="5" paint-order="stroke">x₅</text>
+<rect x="67" y="151" width="34" height="31" fill="#def0e7" stroke="#18695d" stroke-width="2"/>
+<text x="84" y="172" font-size="18" fill="#18695d" font-weight="600" text-anchor="middle" >1</text>
+<text x="84" y="205" font-size="16" fill="#18695d" font-weight="600" text-anchor="middle" >1 unknown</text>
+<rect x="193" y="151" width="34" height="31" fill="#fafcf9" stroke="#52675f" stroke-width="2"/>
+<text x="210" y="172" font-size="18" fill="#52675f" font-weight="600" text-anchor="middle" >2</text>
+<text x="210" y="205" font-size="16" fill="#52675f" font-weight="600" text-anchor="middle" >0 位未知</text>
+<rect x="319" y="151" width="34" height="31" fill="#fafcf9" stroke="#8d411d" stroke-width="2"/>
+<text x="336" y="172" font-size="18" fill="#8d411d" font-weight="600" text-anchor="middle" >3</text>
+<text x="336" y="205" font-size="16" fill="#8d411d" font-weight="600" text-anchor="middle" >1 unknown</text>
+</g>
+<g data-math-frame data-action="補 x₁" data-summary="兩位都補好了" data-description="x₁ 已補回。三條檢查都沒有未知位元。" hidden>
+<text x="15" y="24" font-size="15" fill="#52675f" font-weight="600" text-anchor="start" >Bits</text>
+<path d="M48 69L84 160" fill="none" stroke="#acbbb3" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 5"/>
+<path d="M129 69L84 160" fill="none" stroke="#acbbb3" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 5"/>
+<path d="M291 69L84 160" fill="none" stroke="#acbbb3" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 5"/>
+<path d="M129 69L210 160" fill="none" stroke="#acbbb3" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 5"/>
+<path d="M210 69L210 160" fill="none" stroke="#acbbb3" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 5"/>
+<path d="M291 69L210 160" fill="none" stroke="#acbbb3" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 5"/>
+<path d="M48 69L336 160" fill="none" stroke="#acbbb3" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 5"/>
+<path d="M129 69L336 160" fill="none" stroke="#acbbb3" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 5"/>
+<path d="M210 69L336 160" fill="none" stroke="#acbbb3" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 5"/>
+<path d="M372 69L336 160" fill="none" stroke="#acbbb3" stroke-width="1.2" stroke-linecap="round" stroke-dasharray="3 5"/>
+<circle cx="48" cy="61" r="18" fill="#f9fcfa" stroke="#8ba399" stroke-width="2"/>
+<text x="48" y="67" font-size="18" fill="#18695d" font-weight="600" text-anchor="middle" >✓</text>
+<text x="48" y="112" font-size="17" fill="#213c34" font-weight="600" text-anchor="middle" stroke="#fafcf9" stroke-width="5" paint-order="stroke">x₁</text>
+<circle cx="129" cy="61" r="18" fill="#f9fcfa" stroke="#8ba399" stroke-width="2"/>
+<text x="129" y="67" font-size="18" fill="#18695d" font-weight="600" text-anchor="middle" >✓</text>
+<text x="129" y="112" font-size="17" fill="#213c34" font-weight="600" text-anchor="middle" stroke="#fafcf9" stroke-width="5" paint-order="stroke">x₂</text>
+<circle cx="210" cy="61" r="18" fill="#f9fcfa" stroke="#8ba399" stroke-width="2"/>
+<text x="210" y="67" font-size="18" fill="#18695d" font-weight="600" text-anchor="middle" >✓</text>
+<text x="210" y="112" font-size="17" fill="#213c34" font-weight="600" text-anchor="middle" stroke="#fafcf9" stroke-width="5" paint-order="stroke">x₃</text>
+<circle cx="291" cy="61" r="18" fill="#f9fcfa" stroke="#8ba399" stroke-width="2"/>
+<text x="291" y="67" font-size="18" fill="#18695d" font-weight="600" text-anchor="middle" >✓</text>
+<text x="291" y="112" font-size="17" fill="#213c34" font-weight="600" text-anchor="middle" stroke="#fafcf9" stroke-width="5" paint-order="stroke">x₄</text>
+<circle cx="372" cy="61" r="18" fill="#f9fcfa" stroke="#8ba399" stroke-width="2"/>
+<text x="372" y="67" font-size="18" fill="#18695d" font-weight="600" text-anchor="middle" >✓</text>
+<text x="372" y="112" font-size="17" fill="#213c34" font-weight="600" text-anchor="middle" stroke="#fafcf9" stroke-width="5" paint-order="stroke">x₅</text>
+<rect x="67" y="151" width="34" height="31" fill="#fafcf9" stroke="#52675f" stroke-width="2"/>
+<text x="84" y="172" font-size="18" fill="#52675f" font-weight="600" text-anchor="middle" >1</text>
+<text x="84" y="205" font-size="16" fill="#52675f" font-weight="600" text-anchor="middle" >0 位未知</text>
+<rect x="193" y="151" width="34" height="31" fill="#fafcf9" stroke="#52675f" stroke-width="2"/>
+<text x="210" y="172" font-size="18" fill="#52675f" font-weight="600" text-anchor="middle" >2</text>
+<text x="210" y="205" font-size="16" fill="#52675f" font-weight="600" text-anchor="middle" >0 位未知</text>
+<rect x="319" y="151" width="34" height="31" fill="#fafcf9" stroke="#52675f" stroke-width="2"/>
+<text x="336" y="172" font-size="18" fill="#52675f" font-weight="600" text-anchor="middle" >3</text>
+<text x="336" y="205" font-size="16" fill="#52675f" font-weight="600" text-anchor="middle" >0 位未知</text>
+</g>
+</svg>
+<div class="math-visual-controls" data-math-controls hidden>
+  <button type="button" data-math-next aria-controls="lesson-figure-image">試兩位擦除</button>
+  <output data-math-result aria-live="polite">三位擦除，剝除停住</output>
+</div>
+<figcaption>實線接到未知位元。每條檢查下方直接列出剩幾位。</figcaption>
+</figure>
+<p>以上面的三條檢查，若擦除 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{1,2,3\}</annotation></semantics></math>，各式有兩個、兩個和三個未知，剝除會停住。但一般消去法可解。前兩條相加得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><msub><mi>x</mi><mn>3</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_1+x_3=0</annotation></semantics></math>，代入第三條得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><msub><mi>x</mi><mn>5</mn></msub></mrow><annotation encoding="application/x-tex">x_2=x_5</annotation></semantics></math>，其餘兩位跟著決定，所以解唯一。換言之，同一個碼上，剝除所能解的擦除模式取決於使用哪一組檢查式；一般消去則可以使用檢查式的線性組合。</p>
+</section>
+<section id="practice" data-reader-check><h2>自查</h2>
+<p>同一組檢查中，只擦除 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><msub><mi>x</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">x_1,x_2</annotation></semantics></math>，其餘收到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>3</mn></msub><mo>=</mo><msub><mi>x</mi><mn>4</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x_3=x_4=1</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>5</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_5=0</annotation></semantics></math>。先用哪條檢查？兩位各是多少？</p>
+<details class="reading-check">
+<summary>展開解答</summary>
+<p>第二條只含一個未知，給 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x_2=1+1=0</annotation></semantics></math>。第一條再給 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>=</mo><msub><mi>x</mi><mn>2</mn></msub><mo>+</mo><msub><mi>x</mi><mn>4</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x_1=x_2+x_4=1</annotation></semantics></math>，代回第三條也符合。這組擦除不是停止集。</p>
+</details>
+</section>
+<section id="sources"><h2>教材對照</h2>
+<p>Gallager 的 MIT 論文定義與分析稀疏同位檢查碼。Di 等人，IEEE TIT 48(6), 2002, §§I–III pp.1570–1572，使用 Tanner 圖描述擦除迭代與停止集。本文反例及 XOR 佇列推導為本站編寫。<a href="https://dspace.mit.edu/entities/publication/6efcd810-4862-40aa-b4e7-88dc677a413c">MIT Gallager 論文</a> · <a href="https://infoscience.epfl.ch/entities/publication/e1cdaccd-d0a8-408a-81a3-df972f7d2096">Di 等人的論文資料</a></p>
+</section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script><script type="module" src="/principle-explorer-pages/mathematics/lesson-visuals.mjs"></script></body></html>

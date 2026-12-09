@@ -1,0 +1,199 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>數學歸納法｜原理探索所</title><link rel="stylesheet" href="/principle-explorer-pages/logic/style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head><body><a class="skip" href="#main">跳至本文內容</a><header><a class="brand" href="/principle-explorer-pages/courses/">原理探索所 <span>/ 數學探索室</span></a><a href="/principle-explorer-pages/mathematics/logic-proof/#article-directory">文章目錄</a></header><main data-article-body id="main"><section class="hero"><div class="eyebrow">離散數學 / 邏輯與證明 / 04</div><h1>數學歸納法</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/article-covers/induction.svg" width="520" height="152" alt="缺一格的八乘八棋盤放入中央 L 形骨牌後，變成四塊各缺一格的小棋盤。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">數學歸納法先證起點，再證每一步都能推出下一步。關鍵不在算幾個例子，而在歸納假設是否足以完成一般的推進。</p></section>
+<section id="l6"><h2>從起點出發，證明每一步都走得下去。</h2><p><strong>數學歸納法</strong>（mathematical induction）用來證明依整數順序排列的一系列命題。令 P(n) 代表第 n 個要證明的命題。要證明從 n=1 起每個 P(n) 都成立，必須完成兩件事：</p><ol><li><strong>起始步：</strong>直接證明 P(1)，讓推論有確定的起點。</li><li><strong>歸納步：</strong>任取整數 k≥1，暫時假設 P(k) 成立，推出 P(k+1)。我們證的是「若 P(k) 則 P(k+1)」，不是先假設所有 P(k) 成立。k 沒有被指定為某個值，這一步才能用在每一環。</li></ol><p>要抵達任意指定的正整數 m，只須從 P(1) 起用 m−1 次歸納步。不必一次跑完無限多步：每一個目標都能在有限步內抵達。</p><h3>看圖：從 k² 拼出 (k+1)²</h3><p>要證明「前 n 個正奇數的和等於 n²」。先看一步：<strong>1＋3＝4，把 1×1 擴成 2×2；再加 5，得到 3×3</strong>。圖上的 L 形是這次添上的方格。一般來說，假設前 k 項和為 k²；接著只加下一項 2k+1，得到 k²＋2k＋1＝(k＋1)²。n＝1 時兩邊是 1，這才給推論起點。</p><div class="lab"><div class="controls"><label for="n">拼出正方形：n = <output id="nv">4</output></label><input id="n" type="range" min="1" max="9" value="4"><p>最後一層 L 形有 2n−1 塊方格，把 (n−1)² 的正方形擴成 n² 的正方形。</p><p class="micro">畫面最多展示九個情況，只是幫助理解。真正證明無限多個情況的，是對任意 k 都成立的代數推論。</p></div><div class="visual"><div id="tiles" class="tiles" aria-hidden="true"></div><p id="inductionResult" role="status"></p></div></div><h3>起點與推進步驟，缺一不可</h3><p>只證歸納步，得到的是一串「如果……就……」，並未證明第一項成立。只檢查前九項，則仍沒有理由相信第十項以後也成立。起始步與對任意 k 成立的歸納步缺一不可。</p><h3 id="induction-zero-start" data-topic-terms="歸納起點|空和|empty sum">從 0 開始：沒有項目，不等於第一項是 0</h3>
+<p>先看命題要求涵蓋哪些整數。若要證 n≥0，就要驗 P(0)，再對每個 n≥0 證 P(n)⇒P(n+1)。若只驗 P(1) 而其餘從 1 往前推，不會回頭得到 P(0)。<strong>空和</strong>是沒有任何項可加，值為 0；它不是把一項誤算為 0。</p>
+<p>例如，令 S<sub>n</sub> 是從 i=0 到 i=n−1 加總 2i+3。n=0 時沒有合法的 i；n=1 時只有 i=0 這一項，值是 3。先辨認有幾項，再寫歸納：</p>
+<ol>
+<li><strong>方法：</strong>對項數 n 作普通歸納。</li>
+<li><strong>命題：</strong>P(n) 表示 S<sub>n</sub>=n(n+2)，對象是全部整數 n≥0。</li>
+<li><strong>起點：</strong>S<sub>0</sub>=0（空和），右邊 0(0+2)=0。</li>
+<li><strong>推進：</strong>取任意 n≥0，假設 S<sub>n</sub>=n(n+2)。移到 n+1 項時只新增 i=n，所以 S<sub>n+1</sub>=S<sub>n</sub>+(2n+3)=n(n+2)+2n+3=(n+1)(n+3)，正好是 P(n+1)。例如前兩項 3+5=8，第三項 7 加進來，得到 15。</li>
+<li><strong>結論：</strong>由歸納原理，公式對每個整數 n≥0 成立。</li>
+</ol>
+<h4>自查｜同樣從 i=0 加，但末項改成 i=n</h4>
+<p>n=0 時還是空和嗎？此時有幾項，封閉公式是什麼？</p>
+<details class="note"><summary>核對答案</summary><p>n=0 已包含 i=0，值是 3，不是空和。一般有 n+1 項，因此這是 S<sub>n+1</sub>，公式應是 (n+1)(n+3)。例如 n=2 有 3、5、7 三項，和 15。</p></details>
+<p>想看大學講義的原題「前 n 個正整數的和」，到<a href="/principle-explorer-pages/mathematics/recurrence/#formula">三角數公式</a>，比較先寫成 t<sub>0</sub>=0 的遞迴，如何得到一樣的歸納起點。</p>
+<h3 id="induction-first-gap" data-topic-terms="歸納第一步|錯誤歸納|歸納反例">歸納步為什麼要檢查最早的一次？</h3>
+<p>從 <var>P</var>(1) 起做一般歸納，必須對<strong>所有</strong> <var>k</var> ≥ 1 證明 <var>P</var>(<var>k</var>) ⇒ <var>P</var>(<var>k</var>+1)。如果某個推理只在 <var>k</var> ≥ 2 才能用，它就接不起從 <var>P</var>(1) 到 <var>P</var>(2) 的第一步。這時須另證 <var>P</var>(2) 或補上第一步；若連 <var>P</var>(2) 都是假，原命題已被反駁。</p>
+<p><strong>教材反例：集合裡的馬都同色？</strong> 令 <var>P</var>(<var>n</var>) 表示「任取 <var>n</var> 匹馬，牠們的毛色都一樣」。<var>P</var>(1) 成立。嘗試證明 <var>P</var>(<var>k</var>+1) 時，把這組馬編成 h₁ 至 hₖ₊₁，取前 <var>k</var> 匹和後 <var>k</var> 匹。假設 <var>P</var>(<var>k</var>)，便知兩組各自同色；但<strong>兩組各自同色不等於兩組顏色相同</strong>。只有兩組共有至少一匹馬，才可用牠的顏色把兩組接起來。</p>
+<figure id="induction-overlap-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 224" style="display:block;width:100%;max-width:26rem;height:auto;margin-inline:auto" role="img" aria-label="上圖 k 等於三：前組涵蓋 h1、h2、h3，後組涵蓋 h2、h3、h4，共用 h2 和 h3。下圖 k 等於一：前組只有 h1、後組只有 h2，沒有共用成員。">
+<rect x="6" y="4" width="308" height="105" rx="10" fill="#eef5f1" stroke="#becfc5"/>
+<rect x="6" y="116" width="308" height="104" rx="10" fill="#fbf2e7" stroke="#ddc6ac"/>
+<rect x="104" y="48" width="112" height="28" rx="8" fill="#d9ebe0" stroke="#587b66"/>
+<g fill="none" stroke="#23493b" stroke-width="2" stroke-linecap="round"><path d="M32 48v-9h184v9 M32 160v-9h48v9"/></g>
+<g fill="none" stroke="#74501d" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 3"><path d="M104 76v9h184v-9 M240 187v9h48v-9"/></g>
+<g fill="#222d28" font-size="16" font-family="system-ui,sans-serif" text-anchor="middle">
+<text x="124" y="29">前 3 匹</text><text x="196" y="103">後 3 匹</text>
+<text x="55" y="68">h₁</text><text x="125" y="68">h₂</text><text x="195" y="68">h₃</text><text x="265" y="68">h₄</text>
+<text x="56" y="142">前 1 匹</text><text x="264" y="214">後 1 匹</text>
+<text x="56" y="180">h₁</text><text x="264" y="180">h₂</text><text x="160" y="180">無交集</text></g>
+</svg>
+<figcaption><var>k</var>＝3 時，兩個括線都涵蓋 h₂、h₃。代入第一個允許值 <var>k</var>＝1，括線完全分開，各組只有一匹。</figcaption>
+</figure>
+<p>一般來說，共有的馬是第 2 至第 <var>k</var> 匹，合計 <var>k</var>−1 匹。因此套用兩組同色來推整組同色，只在 <var>k</var> ≥ 2 時有效。<var>k</var>＝1 時，兩匹顏色不同的馬就是 <var>P</var>(2) 的反例。錯不在歸納步<strong>暫時假設</strong> <var>P</var>(<var>k</var>)；要證明條件句本來就可以暫假設前件。錯在沒有證出必須的 <var>P</var>(1) ⇒ <var>P</var>(2)，而這個前件其實是真的、後件是假的。</p>
+<div class="note" id="induction-gap-check"><h4>自查｜已證第 1 項和第 3 項，能補回第 2 項嗎？</h4>
+<p>已證 <var>Q</var>(1)、<var>Q</var>(3)，也已證對每個 <var>k</var> ≥ 2 都有 <var>Q</var>(<var>k</var>) ⇒ <var>Q</var>(<var>k</var>+1)。能推出所有 <var>n</var> ≥ 1 的 <var>Q</var>(<var>n</var>) 嗎？寫出一個符合已知條件但讓結論失敗的 <var>Q</var>。</p>
+<details><summary>看解答</summary>
+<p><strong>仍不能推出第 2 項。</strong> 例如令 <var>Q</var>(<var>n</var>) 表示「<var>n</var> 不等於 2」。第 1、3 項為真；<var>k</var> ≥ 2 時，後件 <var>Q</var>(<var>k</var>+1) 都真，所以這些條件句都成立，包含前件為假的 <var>k</var>＝2。從第 3 項可以接著證第 4 項以後，但沒有一個已知的步驟能推出 <var>Q</var>(2)。</p>
+</details></div>
+<p class="micro">教材對照：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/5332955df6e10c9279381d1494d74365_ln3.pdf#page=8">MIT 6.042J，2005 秋，Week 3 §2.5，印刷／PDF 第 8–9 頁</a>。同色馬與兩組括線依講義改寫；將 <var>k</var>＝1 另畫一列，自查為本站自編。</p>
+<h3 id="induction-strategy" data-topic-terms="歸納命題|歸納步|加強歸納命題|相鄰差|L形骨牌|缺格|tromino">歸納步少了一個條件時，先檢查要證的命題</h3><p>做歸納時，先分清楚兩種卡點：已知的命題足夠，只欠一條把第 n 步接到第 n+1 步的等式；或者子問題要求的條件根本不在原命題內。前者補出那條等式，後者才改成更強的命題。</p><h4 id="induction-next-difference" data-topic-terms="費波那契|Fibonacci|平方和|歸納步差額">等式型：先找相鄰兩步的差</h4>
+<p>前面的奇數和只須找下一項；若猜想的等式兩邊都在變，先分別用定義算出兩邊各自的增量。若兩個增量相同，就能和歸納假設相加，完成下一步。初值仍要驗，不能先假定猜想成立再用它證明自己。</p>
+<h4 id="induction-fibonacci-square-bridge">費波那契數的平方和</h4>
+<p>令 F<sub>0</sub>＝0，F<sub>1</sub>＝1，且 F<sub>n+2</sub>＝F<sub>n+1</sub>＋F<sub>n</sub>（n ≥ 0）。要證對所有 n ≥ 0，S<sub>n</sub>＝∑<sub>i=0</sub><sup>n</sup>F<sub>i</sub><sup>2</sup>＝F<sub>n</sub>F<sub>n+1</sub>。</p>
+<ol>
+<li><strong>起點：</strong>n＝0 時，S<sub>0</sub>＝0²，右邊 0×1，也等於 0。</li>
+<li><strong>左邊的增量：</strong>從 S<sub>n</sub> 到 S<sub>n+1</sub> 只多一項 F<sub>n+1</sub><sup>2</sup>。</li>
+<li><strong>右邊的增量：</strong>F<sub>n+1</sub>F<sub>n+2</sub>−F<sub>n</sub>F<sub>n+1</sub>＝F<sub>n+1</sub>(F<sub>n+2</sub>−F<sub>n</sub>)。括號裡依遞迴等於 F<sub>n+1</sub>，所以兩側增量相同。</li>
+<li><strong>接回結論：</strong>假設在 n 時兩側相等，加上同一個增量後，在 n＋1 時仍相等。連同起點，依普通歸納，對每個 n ≥ 0 都成立。</li>
+</ol>
+<p><strong>走一次 n＝4 到 5：</strong>0、1、1、2、3 的平方和是 15，也是 3×5。加下一項 5² 後是 40；右邊 5×8 減舊乘積 3×5，差為 25。用的是 n 時的等式，不用假設更早的平方和全都成立。</p>
+<article class="practice-card" id="induction-fibonacci-seed-check" data-reader-check>
+<h4>自查｜增量相同，起點也一定相同嗎？</h4>
+<p>令 G<sub>0</sub>＝1、G<sub>1</sub>＝2，G<sub>n+2</sub>＝G<sub>n+1</sub>＋G<sub>n</sub>。現在左邊仍從 i＝0 加到 n。原本的平方和等式還成立嗎？若需補常數，右邊要加或減多少，為什麼所有 n 都用同一個常數？</p>
+<details><summary>看解答</summary><p>不成立：n＝0 時左邊為 1、右邊為 2。要在右邊減 1。遞迴沒變，兩邊每一步仍增加同一個平方項，所以始終差 1。以 n＝2 驗算：1²＋2²＋3²＝14，而 3×5−1＝14。</p></details>
+</article>
+<p class="micro">教材對照：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/5332955df6e10c9279381d1494d74365_ln3.pdf#page=5">MIT 6.042J，2005 秋，Week 3 §2.3，定理 2.2，印／PDF pp.4–6</a>。n＝4 的核對沿用講義；從 n＝4 推到 5 的增量對照與變更初值的自查為本站補充。</p>
+<h4 id="induction-strengthen">條件不足：讓命題覆蓋分解後的所有子問題</h4><p>若下一層出現的子問題超出原命題範圍，可以把要證的命題加強，讓同一個歸納步也涵蓋這些子問題。</p><p>加強命題是改證 Q(n)，而 Q(n) 能推出原本的 P(n)。新的 Q 必須自己成立：起點要從頭驗，推進也要對 Q 的每個允許情況驗證。這仍可用普通歸納，只假設 Q(n)；強歸納則是允許同時假設較小的多個索引，兩者不是同一件事。</p><p>要在邊長 2ⁿ 格的方形中挖去一格，用三格 L 形骨牌恰好鋪滿剩下的格子。每塊骨牌是 2×2 方格去掉一角，可以旋轉；和前圖可大於三格的 L 形不同。若只要求中央缺一格，分成四個小方形後，「中央缺格」一般不是各小方形的中央，舊命題便不能直接套。改證「不論缺在哪一格都能鋪」；n=0 時整張只一格，挖掉後不用骨牌。推進時將邊長 2ⁿ⁺¹ 格的大方形分成四塊邊長 2ⁿ 格的小方形。四塊各貢獻一格，組成中央的 2×2 方格。在這四格中，挑出不屬於真缺格所在小方形的三格，放上一塊 L 形骨牌。如此每小塊各有一格不可再用：一塊是真缺格，其餘三塊是中央骨牌已佔的一格。各自套 Q(n) 鋪完，拼回後不重疊也不留洞。原命題只是其中一種缺格位置。</p><figure style="max-width:19rem;margin:1rem auto"><svg data-lesson-diagram viewBox="0 0 172 172" role="img" aria-label="八乘八方格分四塊；左上塊的內部有叉號表示真缺格。中央其餘三塊各有一格由同一塊 L 形骨牌覆蓋。" style="display:block;width:100%;height:auto"><path d="M86 66H106V106H66V86H86Z" fill="#b9dfc8" stroke="#276550" stroke-width="2"/><path d="M26 6V166M46 6V166M66 6V166M106 6V166M126 6V166M146 6V166M6 26H166M6 46H166M6 66H166M6 106H166M6 126H166M6 146H166" fill="none" stroke="#8c9b91"/><path d="M86 6V166M6 86H166" stroke="#39554a" stroke-width="2.2" stroke-dasharray="4 2"/><rect x="6" y="6" width="160" height="160" fill="none" stroke="#39554a" stroke-width="2"/><path d="M29 49L43 63M43 49L29 63" stroke="#9d362e" stroke-width="3"/></svg><figcaption>叉號是真缺格，中央綠色是同一塊 L 形骨牌。四個小方形各留出一格，其他格子交給同一個歸納假設。</figcaption></figure><p class="micro">參考：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/5332955df6e10c9279381d1494d74365_ln3.pdf#page=5">MIT 6.042J Fall 2005，第 3 週 §§2.3–2.4，印頁 4–8</a>。圖為本站自繪。</p>
+<h4 id="courtyard-four-square-construction" data-topic-terms="四乘四缺格鋪法|三格 L 形骨牌|遞迴鋪地">實際鋪一遍：從中央一塊接到四個小方形</h4>
+<p>看講義的 4 × 4 棋盤。從上往下數列、從左往右數欄，真缺格在第 2 列第 3 欄，屬於右上小方形。中央四格中，排除右上那一格，把 (2,2)、(3,2)、(3,3) 用同一塊骨牌覆蓋。這一步替其餘三個小方形各留下了一個「已佔用、不能再鋪」的格子。</p>
+<figure style="margin:1rem 0;max-width:19rem">
+<table style="width:100%;table-layout:fixed;border-collapse:collapse;text-align:center">
+<caption style="text-align:left">× 是真缺格；同一個編號表示同一塊 L 形骨牌。</caption>
+<tbody>
+<tr><td style="border:1px solid;padding:.3em">1</td><td style="border:1px solid;padding:.3em">1</td><td style="border:1px solid;padding:.3em">2</td><td style="border:1px solid;padding:.3em">2</td></tr>
+<tr><td style="border:1px solid;padding:.3em">1</td><td style="border:1px solid;padding:.3em"><strong>3</strong></td><td style="border:1px solid;padding:.3em" aria-label="真缺格">×</td><td style="border:1px solid;padding:.3em">2</td></tr>
+<tr><td style="border:1px solid;padding:.3em">4</td><td style="border:1px solid;padding:.3em"><strong>3</strong></td><td style="border:1px solid;padding:.3em"><strong>3</strong></td><td style="border:1px solid;padding:.3em">5</td></tr>
+<tr><td style="border:1px solid;padding:.3em">4</td><td style="border:1px solid;padding:.3em">4</td><td style="border:1px solid;padding:.3em">5</td><td style="border:1px solid;padding:.3em">5</td></tr>
+</tbody></table>
+<figcaption>先放中央粗體的 3 號。再看四個角落的 2 × 2 小方形，每個剩下的三格，恰好用另一塊骨牌鋪完。</figcaption>
+</figure>
+<p>對更大的棋盤，做完中央一步後，不是猜四個小方形的鋪法，而是對每個小方形重複同一套規則。每次邊長減半，最後縮到只剩一格、且那格不能再用，就停止。這樣歸納證明同時告訴我們<strong>如何做出鋪法</strong>。</p>
+<p class="source-note">4 × 4 格局依 <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/5332955df6e10c9279381d1494d74365_ln3.pdf#page=7">MIT 6.042J Fall 2005，Week 3 §2.4，頁 7–8</a>重畫，將原圖的顏色替換為編號。</p>
+<p id="courtyard-four-square-construction-check"><strong>自查：</strong>沿用 4 × 4 棋盤與上面的列、欄編號，這次把真缺格換到左上角 (1,1)。第一次放的中央骨牌應覆蓋哪三格？放完後，左上與右上的兩個 2 × 2 小方形各是哪一格不能再鋪？總共用幾塊骨牌？</p>
+<details id="courtyard-four-square-construction-answer"><summary>展開自查解答</summary><p>真缺格在左上小方形，中央骨牌覆蓋其餘三個小方形的中央角：(2,3)、(3,2)、(3,3)。左上不能再鋪的是 (1,1)，右上不能再鋪的是 (2,3)。四個小方形各剩三格，各一塊，加上中央一塊，共 5 塊。</p></details>
+<h3 id="strong-induction" data-topic-terms="強歸納法|強數學歸納法|強歸納等價|累積命題|strong induction">強歸納法</h3><p>如果推導 P(k+1) 需要更早的一項，不只緊鄰的 P(k)，可以用<strong>強歸納法</strong>（strong induction）：歸納步暫時假設從起點到 k 的所有命題成立，再推出 P(k+1)。可用的假設多了，目標和覆蓋範圍都沒有變；仍要有起點，也不能先假設正在證的 P(k+1)。</p><p class="micro">觀念核對：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/mit6_042js15_textbook.pdf#page=124">MIT《Mathematics for Computer Science》§5.1–5.2</a>。</p><h4 id="induction-equivalence">一般歸納法為什麼也能做強歸納？</h4><p><strong>兩種歸納法能證明的命題範圍一樣。</strong>強歸納直接假設從起點到目前為止的命題都成立；一般歸納若要用同一批命題，就把它們合成一個新命題，不只追蹤最後一項。</p><p>設原題從整數 <i>a</i> 開始。令 <i>Q</i>(<i>n</i>) 表示「對每一個介於 <i>a</i> 和 <i>n</i> 之間的整數 <i>j</i>，<i>P</i>(<i>j</i>) 都成立」。對 <i>Q</i> 做一般歸納：</p><ol><li><strong>起點：</strong><i>Q</i>(<i>a</i>) 只要求 <i>P</i>(<i>a</i>)，由原證明的起點得到。</li><li><strong>歸納步：</strong>假設 <i>Q</i>(<i>n</i>) 成立。原本的強歸納步正好能用 <i>P</i>(<i>a</i>) 到 <i>P</i>(<i>n</i>) 推出 <i>P</i>(<i>n</i>+1)。保留已知各項，再加上新證的一項，就是 <i>Q</i>(<i>n</i>+1)。</li></ol><p>這就證出了每個 <i>n</i>≥<i>a</i> 的 <i>Q</i>(<i>n</i>)，而它包含 <i>P</i>(<i>n</i>)。反過來，強歸納的假設已含 <i>P</i>(<i>n</i>)；一般歸納若只需這一項，其餘假設不必使用。差別在於<strong>怎麼寫歸納假設</strong>，不是哪一種能得出更多結論。</p><h3 id="strong-induction-applications" data-topic-terms="強歸納應用|連續起點|餘數類|拆分子問題|切割|湊金額">強歸納的兩種用法：往前跳與拆成小問題</h3><p>強歸納的關鍵不是把推理跳過，而是證明所引用的子問題尺寸都比目前小，且沒有落到已證範圍之外。往前減固定量時，起點通常不只一個；拆成幾塊時，每一塊都要在範圍內。</p><h4>固定退四步：先證 18 到 21</h4><p>正整數若能寫成 4a+7b，且 a、b 都是非負整數，加 4 後也能這樣表示。要證每個 n≥18 都能表示，不能只證 n=18：往後每次加 4，只能涵蓋同一個除以 4 的餘數。</p><p>驗證 18=4+7+7，19=4+4+4+7，20=5×4，21=3×7。對 n≥22，n−4 至少為 18 且比 n 小，由強歸納可表示 n−4，再多放一個 4。因此四個起點各自覆蓋一個餘數類。不必為了歸納把 n&lt;18 也納入命題。實際上 17 不能表示：b 只能為 0、1、2，剩下的 17、10、3 都不是 4 的倍數。</p><h4>拆成兩塊：第一刀怎麼切，最後總分都相同</h4><p>若第一刀可能切出不同大小的兩塊，可以用強歸納假設處理每個比原問題小的分支。</p><section id="unstacking-ten-boxes" data-topic-terms="拆堆計分|強歸納|拆成兩塊|Unstacking|累計分數">
+<h4>先算一局：10 個盒子拆成單盒</h4>
+<p>每一步<strong>只拆一堆</strong>，把它分成兩堆非空的盒子。若拆出的兩堆分別高 <var>a</var> 和 <var>b</var>，這一步得 <var>ab</var> 分；沒有動到的堆不計分。等每一堆都只剩 1 個盒子，這局才結束。</p>
+<table style="width:100%;text-align:left">
+<caption>沿講義的拆法逐步重算（堆高由大到小列出；「2 堆 5」是兩堆各有 5 個盒子）</caption>
+<thead><tr><th scope="col">這一步拆哪堆</th><th scope="col">拆完後剩下的堆</th><th scope="col">累計分數</th></tr></thead>
+<tbody>
+<tr><th scope="row">起始，尚未拆</th><td>1 堆 10</td><td>0</td></tr>
+<tr><th scope="row">10 → 5＋5</th><td>2 堆 5</td><td>0＋25＝25</td></tr>
+<tr><th scope="row">5 → 3＋2</th><td>5、3、2</td><td>25＋6＝31</td></tr>
+<tr><th scope="row">5 → 4＋1</th><td>4、3、2、1</td><td>31＋4＝35</td></tr>
+<tr><th scope="row">4 → 2＋2</th><td>3、3 堆 2、1</td><td>35＋4＝39</td></tr>
+<tr><th scope="row">3 → 2＋1</th><td>4 堆 2、2 堆 1</td><td>39＋2＝41</td></tr>
+<tr><th scope="row">2 → 1＋1</th><td>3 堆 2、4 堆 1</td><td>41＋1＝42</td></tr>
+<tr><th scope="row">2 → 1＋1</th><td>2 堆 2、6 堆 1</td><td>42＋1＝43</td></tr>
+<tr><th scope="row">2 → 1＋1</th><td>1 堆 2、8 堆 1</td><td>43＋1＝44</td></tr>
+<tr><th scope="row">2 → 1＋1</th><td>10 堆 1</td><td>44＋1＝45</td></tr>
+</tbody></table>
+<p>第一刀的 25 分來自 5×5；第二步只有被拆的那一堆給 3×2＝6 分，另外一堆 5 沒有動到。從第二步起，兩堆 5 可以交錯拆，但無論先拆哪一邊，都只是把那一邊的分數加進總分。這局拿到 45 分；單靠這張表還不能判定第一刀換成 4＋6，或改變後續拆法，會不會更高。</p>
+<p class="micro">教材對照：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/5332955df6e10c9279381d1494d74365_ln3.pdf#page=12">MIT 6.042J，2005 秋，Week 3 §3.4，印刷／PDF 第 12 頁</a>。沿用講義的拆分順序，重排堆高並補上累計欄。</p>
+</section><details><summary>展開拆塊計分的證明</summary><p>從 n 個相連單位出發，每一步把一塊分成大小 a、b 的兩塊，兩塊都非空，該步記 ab 分；繼續到全部是單一單位。要證的不只是「能拿到某個分數」，而是「任何切法都得到 n(n−1)/2 分」。</p><p>n=1 時沒有切割，得 0 分。n≥2 時，任意第一刀產生 a、b，且 a+b=n、1≤a,b&lt;n。後續就算交錯切兩塊，每塊內部的切法仍各自是較小的完整問題。由強歸納，兩塊各貢獻 a(a−1)/2 和 b(b−1)/2；加上第一刀的 ab，正好是 (a+b)(a+b−1)/2。這個化簡對所有允許的 a、b 都成立，故不依賴切法。</p><p class="micro">參考：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/5332955df6e10c9279381d1494d74365_ln3.pdf#page=11">MIT 6.042J Fall 2005，第 3 週 §§3.3–3.4.1，印頁 11–13</a>。4 與 7 的非負組合為本站自編。</p></details><article class="practice-card" id="split-proof-check"><h4>自查｜驗證命題的範圍</h4><p>每次把一塊切成大小為 <var>a</var>、<var>b</var> 的兩塊非空部分並記 <var>ab</var> 分，直到只剩單一單位。就第一次分割來看，「有一種切法可得 n(n−1)/2」為什麼不夠？</p><details><summary>看解答</summary><p>它只保證能找到一條路，並沒有告訴我們任意第一刀後的任意流程都會得到一樣的分數。歸納命題必須對所有切法成立。</p></details></article>
+<article class="practice-card" id="unstacking-stop-check">
+<h4>自查｜中途停下時，哪些分數還沒拿到？</h4>
+<p>從 5 個盒子開始，先把 5 拆成 2 和 3，再把其中的 3 拆成 1 和 2。規則和上面相同，每一步記拆出的兩堆堆高之積。現在有幾堆？已得幾分？如果繼續拆到每堆只有 1 個，又能多拿幾分？請分開寫出中途得分和最後總分。</p>
+<details>
+<summary>看解答</summary>
+<p>現在有 3 堆，高度是 2、2、1。前兩步得 2×3＝6 和 1×2＝2，中途共 8 分。還有兩堆 2 各可再拆一次，各加 1×1＝1 分，再加 2 分才拆完。最後總分是 10 分。公式 5×4÷2 算的是拆完的總分，不是中途得分。</p>
+</details>
+</article><section id="induction-target-coverage" data-topic-terms="歸納目標|反例|雙端圖|連通圖|路徑圖|刪除葉點">
+<h2>歸納步要涵蓋所有目標：從雙端圖找反例</h2>
+<p>添一步能造出一個符合結論的例子，和證明<strong>所有</strong>下一步的圖都符合結論，是兩件事。以有限無向簡單圖為例：恰有兩個度數為 1 的頂點，其餘頂點的度數皆為 2，就稱為<strong>雙端圖</strong>。度數是接在該頂點的邊數。記 <var>L</var><sub>n</sub> 為有 <var>n</var> 條邊、<var>n</var>＋1 個互異頂點首尾相接的路徑圖。</p>
+<h3>錯在哪：接長一條路徑，沒有得到所有雙端圖</h3>
+<p>錯誤命題是「每個有 <var>n</var> 條邊的雙端圖都是 <var>L</var><sub>n</sub>」。起始步 <var>n</var>＝1 正確：雙端圖不容許孤立點，因此只有一條邊及其兩端。歸納步若從 <var>L</var><sub>n</sub> 添一條邊，要讓結果仍是雙端圖，唯一能做的是把一端接到新頂點：接在中間會有度數 3，兩端互接會讓度數 1 的端點消失（或與原邊重複），另添一條不相接的邊則產生四個端點。於是接長真的會得到 <var>L</var><sub>n+1</sub>，<strong>但這尚未證明歸納步</strong>：需要證明任取一個 <var>n</var>＋1 邊的雙端圖，都能從較小雙端圖添邊得到。</p>
+<figure>
+<svg viewBox="0 0 320 104" width="320" height="104" style="display:block;max-width:100%;height:auto" role="img" aria-label="上圖四條邊連成一條五點路徑；下圖左邊是三角形，右邊是一條不相接的邊，合計同為四條邊">
+<g fill="none" stroke="#526477" stroke-width="3" stroke-linejoin="round"><path d="M32 18H288"/><path d="M32 83L80 51L128 83Z M210 83H288"/></g>
+<g fill="#297296"><circle cx="96" cy="18" r="5"/><circle cx="160" cy="18" r="5"/><circle cx="224" cy="18" r="5"/><circle cx="32" cy="83" r="5"/><circle cx="80" cy="51" r="5"/><circle cx="128" cy="83" r="5"/></g>
+<g fill="#b45321"><circle cx="32" cy="18" r="6"/><circle cx="288" cy="18" r="6"/><circle cx="210" cy="83" r="6"/><circle cx="288" cy="83" r="6"/></g>
+</svg>
+<figcaption>兩圖都有四條邊及兩個端點（橘色）。上圖是路徑；下圖是三角形加一條獨立邊，並不連通。</figcaption>
+</figure>
+<p>為什麼下圖是最小反例？每個連通分量的度數總和是邊數的兩倍，因此兩個奇數度數的端點不能分在不同分量。若圖不連通，另一個分量的每個點都為度數 2；沿邊走必形成一個環，簡單圖的環至少三條邊。再加上含端點分量的至少一條邊，總數至少四條。下圖剛好達到這個下限。它也不能逆向退回一個三邊雙端圖：刪三角形邊會多出兩個端點；刪獨立邊會留下孤立點，即使把兩個孤立點一起拿掉，剩下的三角形也沒有端點。</p>
+<h3>怎麼修：加上連通，從任意目標刪掉一個葉點</h3>
+<p>改證「每個有 <var>n</var> 條邊的<strong>連通</strong>雙端圖都是 <var>L</var><sub>n</sub>」，其中 <var>n</var>≥1。起點仍是一條邊。假設修正後的命題對 <var>n</var> 條邊成立。任取一個有 <var>n</var>＋1 條邊的連通雙端圖 <var>G</var>，取任一度數為 1 的頂點 <var>u</var>（葉點），記它唯一的鄰點為 <var>v</var>。若 <var>v</var> 也為度數 1，<var>u</var>、<var>v</var> 便自成一個只有一條邊的分量，和 <var>G</var> 連通且有至少兩條邊矛盾。所以 <var>v</var> 的度數必為 2。</p>
+<figure>
+<svg viewBox="0 -14 320 132" width="320" height="132" style="display:block;max-width:100%;height:auto" role="img" aria-label="上方四點路徑的最左端葉點 u 與鄰點 v 相連；下方刪除葉點 u 和相接的邊後，v 成為三點路徑的新端點">
+<g stroke="#526477" fill="none" stroke-width="3"><path d="M28 26H292 M116 79H292"/></g><g fill="#297296"><circle cx="116" cy="26" r="5"/><circle cx="204" cy="26" r="5"/><circle cx="204" cy="79" r="5"/></g>
+<g fill="#b45321"><circle cx="28" cy="26" r="6"/><circle cx="292" cy="26" r="6"/><circle cx="116" cy="79" r="6"/><circle cx="292" cy="79" r="6"/></g>
+<g fill="#35465d" font-family="sans-serif" style="font-size:14px;line-height:1" text-anchor="middle"><text x="28" y="15">u</text><text x="116" y="15">v</text><text x="116" y="102">v</text><text x="57" y="84">刪 u</text></g>
+</svg>
+<figcaption>刪除葉點 <var>u</var> 以及它唯一的邊。<var>v</var> 從度數 2 降為 1；其餘留下的頂點度數不變。</figcaption>
+</figure>
+<p>刪掉 <var>u</var> 和邊 <var>uv</var>，剩下 <var>n</var> 條邊。原另一端點不變，而 <var>v</var> 取代 <var>u</var>，所以仍是雙端圖。留下的任兩個點在原圖有簡單路徑相連，而路徑不可能把只有一條邊的 <var>u</var> 當中繼點，因此刪後仍連通。現在才能套歸納假設，得剩圖是 <var>L</var><sub>n</sub>。把 <var>u</var> 接回端點 <var>v</var>，就得 <var>G</var> 是 <var>L</var><sub>n+1</sub>。因為起手是<strong>任取</strong>目標圖，這回才有完整的覆蓋。</p>
+<article class="practice-card" data-reader-check><h3>自查｜把三角形換成四邊形，歸納步就能用了嗎？</h3>
+<p>有限無向簡單圖有頂點 A、B、C、D、E、F，邊只有 AB、BC、CD、DA、EF。① 它是雙端圖嗎？② 如果允許刪一條邊及它造成的孤立點，能得到一個四條邊的雙端圖嗎？請分開檢查刪 EF 與刪四邊形任一邊。③ 它能否用來反駁修正後的定理？指出不符合哪個前提。</p>
+<details><summary>看解答</summary><p>① 是。A 至 D 各為度數 2，E、F 各為度數 1。② 不能。刪 EF 後，若保留 E、F，便違反不容許度數 0 的規則；若一起刪掉，四邊形沒有度數 1 的頂點。刪四邊形任一邊，該邊兩端的度數都從 2 降為 1；連同 E、F，變成四個端點，且沒有孤立點能刪。③ 不能，因為該圖不連通；連通性是修正後命題的前提。</p></details></article>
+<p class="micro">教材對照：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/a8f596cbff8326cb0863ba94dbd2b4c3_cp5wsol.pdf#page=1">MIT 6.042J Fall 2005，Week 5 Wednesday In-Class Problems，Problem 1，印刷頁／PDF 1–2</a>。雙端圖、最小反例與錯誤歸納步取自講義；連通命題的刪點證明、重畫圖及自查為本站延伸。</p>
+</section>
+<section id="coin-induction-vacuous-domain" data-topic-terms="強歸納|空真|條件命題|找零|起始區塊|餘數類">
+<h2>強歸納的條件命題：小於門檻不代表能湊出來</h2>
+<p>若只想證明某個門檻以上的結論，也可以從 0 開始做強歸納，但要把門檻寫進命題。令 <var>P</var>(<var>n</var>) 表示「<strong>若</strong> <var>n</var> ≥ 30，<strong>則</strong> <var>n</var> 元能用 6、10、15 元硬幣湊出」，硬幣數必須是非負整數。對 0 ≤ <var>n</var> &lt; 30，<var>P</var>(<var>n</var>) 為真只因前件不成立，稱為<strong>空真</strong>。這不提供任何硬幣組合。反過來，若前件成立，就真的要給出組合。</p>
+<ol>
+<li><strong>起點：</strong><var>P</var>(0) 空真。以下假設 <var>m</var> ≥ 1，且從 <var>P</var>(0) 到 <var>P</var>(<var>m</var>−1) 都成立，要證 <var>P</var>(<var>m</var>)。</li>
+<li><strong>1 到 29：</strong>前件為假，命題空真，不把這幾項當作可用的找零組合。</li>
+<li><strong>30 到 35：</strong>前件已真，必須逐一給出下表的組合；它們是加 6 時各餘數類的起始金額。</li>
+<li><strong>36 起：</strong>30 ≤ <var>m</var>−6 &lt; <var>m</var>，所以可用強歸納假設 <var>P</var>(<var>m</var>−6)，且它的前件已真，確實能湊出 <var>m</var>−6 元。再加一枚 6 元硬幣即可。<var>m</var>＝35 時不能套這一步：<var>P</var>(29) 空真，不能拿它當成 29 元湊法。</li>
+</ol>
+<table style="width:100%;text-align:left"><caption>30–35 元的實際起始組合</caption><thead><tr><th scope="col">金額（元）</th><th scope="col">硬幣組合（元）</th></tr></thead><tbody>
+<tr><th scope="row">30</th><td>5 × 6</td></tr><tr><th scope="row">31</th><td>6 + 10 + 15</td></tr><tr><th scope="row">32</th><td>2 × 6 + 2 × 10</td></tr><tr><th scope="row">33</th><td>3 × 6 + 15</td></tr><tr><th scope="row">34</th><td>4 × 6 + 10</td></tr><tr><th scope="row">35</th><td>2 × 10 + 15</td></tr>
+</tbody></table>
+<p><strong>從證明取回湊法。</strong>每次減 6，直到落在 30–35。寫成 <var>m</var>＝30+<var>r</var>+6<var>q</var>，其中 <var>r</var> 是 <var>m</var>−30 除以 6 的餘數（0–5），<var>q</var> 是商。查 30+<var>r</var> 那一列，再加 <var>q</var> 枚 6 元硬幣。因為只有 6 元枚數會增加，整個方法最多用兩枚 10 元與一枚 15 元。例：58−30＝28＝6×4+4，查 34 元那列再加四枚 6 元，得 8×6+10＝58。</p>
+<p>要實際判定門檻以下的金額，必須另算。例如 29 是奇數，只能用一枚 15 元（零枚是偶數，兩枚已超過）；剩 14 元，10 元硬幣最多一枚，扣下後剩 14 或 4，都不是 6 的倍數。因此 29 元確實湊不出，但這是枚舉得出的結論，不是 <var>P</var>(29) 為真的意思。</p>
+<article class="practice-card"><h3>自查｜只准用一枚 10 元時呢？</h3><p>仍用 6、10、15 元硬幣、枚數為非負整數。先用上面的方法列出 47 元的組合；接著把 10 元硬幣限制為最多一枚，判斷 47 元還能不能湊出，並說明理由。</p>
+<details><summary>看解答</summary><p><strong>限制後不能湊出 47 元。</strong>不限時，47−30＝17＝6×2+5，查 35 元那列再加兩枚 6 元，得到 2×6+2×10+15。現在 47 為奇數，15 元硬幣必須是奇數枚，可用一枚或三枚。一枚時剩 32 元，10 元用零枚或一枚只可能剩 32 或 22，兩者都不是 6 的倍數；三枚時只剩 2 元，湊不出來。原本的「最多兩枚」不能直接縮成「最多一枚」。</p></details></article>
+<p class="micro">教材對照：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/5332955df6e10c9279381d1494d74365_ln3.pdf#page=11">MIT 6.042J Fall 2005，Week 3 §3.3，印刷／PDF 第 11–12 頁</a>。起始組合依講義改排，58 元例及 47 元限制題為本站自編。</p>
+</section>
+<h3 id="least-counterexample" data-topic-terms="良序原理|最小反例法|well-ordering principle|least counterexample">良序原理與最小反例法</h3><p>如果整數從 0 起往上排，只要其中有符合某條件的數，就有第一個符合的數。這就是<strong>良序原理</strong>：非負整數的每個非空子集合都有最小元素。若改成所有整數，需要另外確認反例集合有下界；例如所有負整數就沒有最小者。要用<strong>最小反例法</strong>，先假設反例存在，再取最小的那個。比它小、又在原題範圍內的數都不是反例；接下來要用這件事推出最小的那個也不可能失敗。</p><p>和強歸納一樣，最小反例法會用到較小的情況。差別是：強歸納把它們當成推進時的假設；最小反例法則由「已選最小反例」知道它們一定不是反例。可接著看<a href="/principle-explorer-pages/mathematics/number-theory/fundamental-theorem-of-arithmetic/">數論的質因數分解存在性</a>。</p><details id="well-ordering-equivalence">
+<summary>良序原理和強歸納如何互相推出？</summary>
+<p><strong>從良序得到強歸納。</strong> 假設 <var>P</var>(0) 成立，而且對每個 <var>n</var> ≥ 1，所有較小項成立就能推出 <var>P</var>(<var>n</var>)。若有反例，良序原理保證有一個最小反例 <var>m</var>。它不可能是 0，且每個 <var>j</var> &lt; <var>m</var> 都不是反例。套用推進條件便得到 <var>P</var>(<var>m</var>)，和 <var>m</var> 是反例矛盾。</p>
+<p><strong>從強歸納得到良序。</strong> 假設非空集合 <var>A</var> ⊆ {0, 1, 2, …} 沒有最小元素，以「<var>n</var> ∉ <var>A</var>」為命題。若 0 在 <var>A</var>，它就是最小元素，所以起點成立。接著假設每個小於 <var>n</var> 的非負整數都不在 <var>A</var>。若 <var>n</var> 在 <var>A</var>，它也會成為最小元素，所以 <var>n</var> 不在 <var>A</var>。強歸納推出 <var>A</var> 沒有任何元素，與原先非空矛盾。</p>
+<p>MIT 6.042J <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/5332955df6e10c9279381d1494d74365_ln3.pdf#page=13">第 3 週講義 §4</a> 指出兩種證法可以互相轉換。</p>
+</details><p class="micro">觀念核對：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/mit6_042js15_textbook.pdf#page=39">MIT《Mathematics for Computer Science》§§2.2–2.3</a>。</p></section>
+<section id="well-ordering-minimum-boundary" data-topic-terms="良序原理|最小元素|有下界|下確界|有理數|固定間距">
+<h2>良序原理的界線：有下界，不一定有最小元素</h2>
+<p>一個<strong>下界</strong>只要不大於集合中的每個元素，不必是集合成員。<strong>最小元素</strong>則既是下界，也是集合的一員。對非空的非負整數集合，良序原理保證能找到這樣的元素；換到其他範圍，要先確認這一步還成立。</p>
+<h3>帶負數的整數集合：先平移到非負整數</h3>
+<p>設 <var>A</var> 是非空整數集合，且有整數下界 <var>L</var>。把每個 <var>a</var> 換成 <var>a</var>−<var>L</var>，所得集合 <var>B</var> 非空，且每個元素都是非負整數。良序原理給 <var>B</var> 一個最小元素 <var>b</var><sub>0</sub>。加回 <var>L</var> 後，<var>b</var><sub>0</sub>+<var>L</var> 屬於 <var>A</var>，也不大於 <var>A</var> 的任何元素，所以是 <var>A</var> 的最小元素。若原先只知道一個實數下界，先向下取整就可得到可用的整數 <var>L</var>；反之，整數集合若沒有下界，就不可能有最小元素。</p>
+<p>同樣的做法也適用於<strong>固定間距</strong>的格點 <var>x</var>=<var>c</var>+<var>h</var><var>k</var>（<var>h</var>&gt;0、<var>k</var> 是整數）：找最小的 <var>x</var>，等於找最小的格點編號 <var>k</var>。要取最小值的是<em>實際收錄的格點</em>，不是把下界直接當答案。</p>
+<h3>對照例｜同樣以 0 為下界，結果卻不同</h3>
+<p>刻度是 1/4，只收落在 0 右方的格點 <var>x</var>=<var>k</var>/4。條件 <var>k</var>/4&gt;0 變成 <var>k</var>&gt;0；<var>k</var> 是整數，最早可取 1，所以最小格點是 <strong>1/4</strong>，不是下界 0。若改成收所有正有理數，對任一候選 <var>q</var>&gt;0，<var>q</var>/2 仍是正有理數且更小，因此沒有最小元素。這不是因為集合無限，而是每個候選都還能往下走，且沒有最後一格。</p>
+<article id="well-ordering-grid-check" class="practice-card" data-reader-check><h3>自查｜同一個門檻，不同的可選數</h3><p>門檻改為 −3/4，且只收<strong>嚴格大於</strong>門檻的數。甲集合只收 <var>k</var>/4，其中 <var>k</var> 是任意整數；乙集合收所有符合門檻的有理數。請分別判斷是否有最小元素：有就算出值，沒有就對任意候選寫出一個更小且仍合格的數。</p><details class="note"><summary>看解答</summary><p>甲的編號滿足 <var>k</var>&gt;−3，所以最小可取 <var>k</var>=−2。<strong>甲的最小元素是 −1/2。</strong> 乙中任一候選 <var>q</var>&gt;−3/4，都能換成它與 −3/4 的中點 (<var>q</var>−3/4)/2。中點仍是有理數，嚴格介於兩者之間，故乙沒有最小元素。−3/4 是兩組的下界，卻都不符合嚴格不等式。</p></details></article>
+<p class="micro">教材對照：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/5332955df6e10c9279381d1494d74365_ln3.pdf#page=13">MIT 6.042J Fall 2005，Week 3 §4，印刷／PDF 第 13 頁</a>。正有理數的反例沿教材並補上理由；整數平移、固定間距比較與自查為本站推導。</p>
+</section>
+<section id="lowest-terms-well-ordering" data-topic-terms="良序原理約分|最簡分數|最小正分母|lowest terms">
+<h2>用良序原理證明最簡分數一定存在</h2>
+<p>證明某個數不是有理數時，常先假設它能寫成最簡分數。但為什麼任何有理數都能選到一組互質的分子與分母？這裡不是證明某一種約法正確，而是用<strong>最小正分母</strong>保證一定選得到。</p>
+<p>給定有理數 <var>q</var>，考慮所有能讓 <var>q</var>＝<var>a</var>/<var>b</var> 的正整數分母 <var>b</var>，其中 <var>a</var> 是整數。這個集合不是空的：<var>q</var> 已有一個分數表示，若分母原本是負數，只要同時把分子和分母變號。由良序原理，這個集合有最小元素 <var>b</var><sub>0</sub>；取對應分子 <var>a</var><sub>0</sub>。</p>
+<p>假如 <var>a</var><sub>0</sub> 和 <var>b</var><sub>0</sub> 仍有公因數 <var>d</var> &gt; 1，就把兩者同除以 <var>d</var>。分數值不變，新分母仍是正整數，卻比 <var>b</var><sub>0</sub> 小，矛盾。因此這組分子、分母互質。即使 <var>q</var>＝0 也成立：最小正分母是 1，得到 0/1。</p>
+<h3>例題：−18/24 可以換成分母小於 4 的分數嗎？</h3>
+<p>先約去公因數 6，得 −3/4。若 <var>a</var>/<var>b</var> 也等於 −3/4，則 4<var>a</var>＝−3<var>b</var>。試 <var>b</var>＝1、2、3，右邊分別是 −3、−6、−9，都不是 4 的倍數，沒有整數分子可用。分母 4 可行且不能更小，所以 −3/4 就是最小正分母所選出的表示。</p>
+<div class="note"><h4>自查｜能否改選最小的分子？</h4><p>如果仍要求分母為正，但讓分子是任何整數，能否用「取最小分子」證明 −1/2 有最簡表示？</p><details><summary>看解答</summary><p><strong>不能。</strong>−1/2＝−2/4＝−3/6，乘上任意正整數 <var>m</var> 都有分子 −<var>m</var>。這些分子沒有下界，不能直接用非負整數的良序原理。選正分母沒有這個問題；若要選分子，必須先把搜尋範圍限制到例如分子的絕對值。</p></details></div>
+<p>對照 <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/5332955df6e10c9279381d1494d74365_ln3.pdf#page=14">MIT 6.042J，2005 秋，第 3 週 §4，第 14 頁</a>。原講義用非負分子，此處改取正分母，例題與自查為本站自編。</p>
+</section>
+<section id="structural-induction">
+<h2 data-topic-terms="結構歸納|結構歸納法|遞迴定義|structural induction">結構歸納法：依物件的生成規則證明</h2>
+<p>有些物件沒有自然的「下一項」，但知道它們是怎麼組成的。<strong>結構歸納法</strong>用於由有限次規則生成的集合：先驗證每個起始物件；對每一條生成規則，假設它用到的所有子物件都符合命題，再推出新物件也符合。若一條規則要合併兩個物件，就可以用兩個歸納假設，不能只驗證其中一個。</p>
+<p>為什麼這樣不會漏？把每次有限建造畫成一棵樹：起始節點的深度是 0，其他節點的深度是「子樹深度最大值加 1」。同一個物件可以有不只一棵建造樹，但只要有一棵就夠。深度為 0 的樹由起始步涵蓋；若深度至多 <var>d</var> 的樹所建出的物件都符合，便可用各子樹的結果推出深度為 <var>d</var> + 1 的樹所建出的物件也符合。於是對樹的深度做普通歸納，就涵蓋每個有限次生成的物件。這個理由不適用於額外放進集合、卻沒有有限建造過程的物件。</p>
+<h3>完整例：整串平衡不夠，還要看每個前段</h3>
+<p>定義一組由 <code>a</code>、<code>b</code> 組成的字串，只收下列規則有限次生成的結果：空字串是起始；若已有 <var>w</var>，可生成 <code>a</code><var>w</var><code>b</code>；若已有 <var>u</var> 和 <var>v</var>，可接成 <var>uv</var>。令「餘額」是某段裡 <code>a</code> 的個數減掉 <code>b</code> 的個數。要證明：每個能生成的字串，整串餘額都是 0，且每個前段的餘額都非負。前段是從最左端開始截一段，包含空段和整串。</p>
+<ol>
+<li><strong>起始：</strong>空字串只有空前段，兩個要求都成立。</li>
+<li><strong>外包：</strong>假設 <var>w</var> 符合兩個要求。<code>a</code><var>w</var><code>b</code> 的整串餘額是 1 + 0 − 1 = 0。非空又非整串的前段，是一個 <code>a</code> 加上 <var>w</var> 的某個前段，因此餘額至少是 1；空段和整串各為 0。</li>
+<li><strong>接合：</strong>假設 <var>u</var>、<var>v</var> 都符合兩個要求。新字串的整串餘額是 0 + 0 = 0；前段若停在 <var>u</var> 裡，由 <var>u</var> 的假設知它非負；若跨進 <var>v</var>，則是整個 <var>u</var> 的餘額 0，加上 <var>v</var> 某個前段的非負餘額。</li>
+</ol>
+<p>三種情況都涵蓋，因此命題成立。例如 <code>ba</code> 雖有相同數量的 <code>a</code> 和 <code>b</code>，第一個前段 <code>b</code> 已是 −1，仍不可能由原規則生成。</p>
+<div class="note"><h4>自查｜把外包方向調換，原命題哪些部分還成立？</h4><p>保留空字串和接合，但把外包改成 <code>b</code><var>w</var><code>a</code>。整串餘額仍為 0 嗎？每個前段的餘額仍非負嗎？若有一項不成立，請寫出反例。</p><details><summary>看解答</summary><p>整串餘額還是 0：空串為 0、外包加 −1 + 1、接合加兩個 0。前段非負不再成立；把空串外包一次得到 <code>ba</code>，最短非空前段就有餘額 −1。失效的是外包的前段論證，不是結構歸納法。</p></details></div>
+<p>接著可到<a href="/principle-explorer-pages/logic/depth.html#challenge">公式的結構歸納自查</a>，改用語法樹來練習。此處字串題為本站自編；方法可對照 <a href="https://cseweb.ucsd.edu/classes/fa20/cse20-a/class/Day15-Induction-Lecture.pdf#page=7">UC San Diego CSE 20，Day 15 投影片第 7–8 頁</a>，以及 Rosen《Discrete Mathematics and Its Applications》第 8 版 §5.3.4，印刷第 375–376 頁。</p>
+</section>
+<section id="sources"><h2>來源與延伸閱讀</h2><p>空和與證明格式：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/5332955df6e10c9279381d1494d74365_ln3.pdf#page=2">MIT 6.042J Fall 2005，Week 3 §2、§§2.1–2.2，印刷頁／PDF 2–4</a>；本頁奇數和是本站改編，原三角數例見上文連結。</p><p>MIT Week 3 §§2.3–2.5、3.2–3.4.1：歸納推進、加強命題、強歸納與拆分。缺格圖及 4／7 金額為本站編寫。 <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/5332955df6e10c9279381d1494d74365_ln3.pdf">Week 3 歸納法</a> · <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/634f6f49db9e7971d8db89fd240c05ff_slides3f.pdf">講次 7：一般與強歸納之間的轉換</a></p><p><a href="/principle-explorer-pages/logic/proof-methods/">上一篇：證明方法</a> · <a href="/principle-explorer-pages/mathematics/logic-proof/#article-directory">回文章目錄</a> · <a href="/principle-explorer-pages/logic/depth.html">接著讀：命題邏輯的語法、語意與形式推導</a></p></section></main><script type="module" src="/principle-explorer-pages/logic/app.mjs"></script><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<defs>
+<marker id="arrow0" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#7ae0c9" stroke-width="2"/></marker>
+<marker id="arrow1" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#f8ca8a" stroke-width="2"/></marker>
+<marker id="arrow2" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#ff9988" stroke-width="2"/></marker>
+<marker id="arrow3" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#abc1c6" stroke-width="2"/></marker>
+</defs>
+<rect width="640" height="262" fill="#10202b"/>
+<line x1="115.00" y1="187.00" x2="535.00" y2="187.00" stroke="#abc1c6" stroke-width="2" stroke-linecap="round"/>
+<line x1="175.00" y1="26.00" x2="175.00" y2="222.00" stroke="#abc1c6" stroke-width="2" stroke-linecap="round"/>
+<line x1="115.00" y1="101.00" x2="524.00" y2="101.00" stroke="#7ae0c9" stroke-width="4" stroke-linecap="round"/>
+<line x1="175.00" y1="187.00" x2="175.00" y2="101.00" stroke="#f8ca8a" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow1)"/>
+<text x="200.00" y="144.00" fill="#f8ca8a" font-size="26" font-weight="600" text-anchor="middle">A⁺b</text>
+<line x1="175.00" y1="187.00" x2="344.00" y2="101.00" stroke="#abc1c6" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow3)"/>
+<circle cx="115.00" cy="101.00" r="5" fill="#7ae0c9" stroke="none" stroke-width="2"/>
+<circle cx="175.00" cy="101.00" r="5" fill="#7ae0c9" stroke="none" stroke-width="2"/>
+<circle cx="258.00" cy="101.00" r="5" fill="#7ae0c9" stroke="none" stroke-width="2"/>
+<circle cx="344.00" cy="101.00" r="5" fill="#7ae0c9" stroke="none" stroke-width="2"/>
+<circle cx="438.00" cy="101.00" r="5" fill="#7ae0c9" stroke="none" stroke-width="2"/>
+<circle cx="518.00" cy="101.00" r="5" fill="#7ae0c9" stroke="none" stroke-width="2"/>
+<polyline points="175.00,114.00 188.00,114.00 188.00,101.00" fill="none" stroke="#abc1c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="475.00" y="74.00" fill="#7ae0c9" font-size="24" font-weight="600" text-anchor="middle">Least-squares solutions</text>
+</svg>

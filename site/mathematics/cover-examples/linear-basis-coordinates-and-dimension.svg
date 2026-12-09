@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<defs>
+<marker id="arrow0" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#7ae0c9" stroke-width="2"/></marker>
+<marker id="arrow1" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#f8ca8a" stroke-width="2"/></marker>
+<marker id="arrow2" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#ff9988" stroke-width="2"/></marker>
+<marker id="arrow3" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#abc1c6" stroke-width="2"/></marker>
+</defs>
+<rect width="640" height="262" fill="#10202b"/>
+<line x1="226.00" y1="37.00" x2="226.00" y2="226.00" stroke="#34505b" stroke-width="2" stroke-linecap="round"/>
+<line x1="264.00" y1="37.00" x2="264.00" y2="226.00" stroke="#34505b" stroke-width="2" stroke-linecap="round"/>
+<line x1="302.00" y1="37.00" x2="302.00" y2="226.00" stroke="#34505b" stroke-width="2" stroke-linecap="round"/>
+<line x1="340.00" y1="37.00" x2="340.00" y2="226.00" stroke="#34505b" stroke-width="2" stroke-linecap="round"/>
+<line x1="378.00" y1="37.00" x2="378.00" y2="226.00" stroke="#34505b" stroke-width="2" stroke-linecap="round"/>
+<line x1="416.00" y1="37.00" x2="416.00" y2="226.00" stroke="#34505b" stroke-width="2" stroke-linecap="round"/>
+<line x1="454.00" y1="37.00" x2="454.00" y2="226.00" stroke="#34505b" stroke-width="2" stroke-linecap="round"/>
+<line x1="188.00" y1="37.00" x2="188.00" y2="226.00" stroke="#34505b" stroke-width="2" stroke-linecap="round"/>
+<line x1="156.00" y1="197.00" x2="490.00" y2="197.00" stroke="#34505b" stroke-width="2" stroke-linecap="round"/>
+<line x1="156.00" y1="159.00" x2="490.00" y2="159.00" stroke="#34505b" stroke-width="2" stroke-linecap="round"/>
+<line x1="156.00" y1="121.00" x2="490.00" y2="121.00" stroke="#34505b" stroke-width="2" stroke-linecap="round"/>
+<line x1="156.00" y1="83.00" x2="490.00" y2="83.00" stroke="#34505b" stroke-width="2" stroke-linecap="round"/>
+<line x1="156.00" y1="45.00" x2="490.00" y2="45.00" stroke="#34505b" stroke-width="2" stroke-linecap="round"/>
+<line x1="156.00" y1="197.00" x2="490.00" y2="197.00" stroke="#abc1c6" stroke-width="2" stroke-linecap="round"/>
+<line x1="226.00" y1="37.00" x2="226.00" y2="226.00" stroke="#abc1c6" stroke-width="2" stroke-linecap="round"/>
+<line x1="226.00" y1="197.00" x2="340.00" y2="197.00" stroke="#7ae0c9" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow0)"/>
+<line x1="226.00" y1="197.00" x2="264.00" y2="159.00" stroke="#f8ca8a" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow1)"/>
+<line x1="226.00" y1="197.00" x2="378.00" y2="159.00" stroke="#ff9988" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow2)"/>
+<line x1="340.00" y1="197.00" x2="378.00" y2="159.00" stroke="#f8ca8a" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 6"/>
+<line x1="264.00" y1="159.00" x2="378.00" y2="159.00" stroke="#7ae0c9" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 6"/>
+<text x="324.00" y="220.00" fill="#7ae0c9" font-size="24" font-weight="600" text-anchor="middle">3b₁</text>
+<text x="242.00" y="147.00" fill="#f8ca8a" font-size="24" font-weight="600" text-anchor="middle">b₂</text>
+<text x="387.00" y="144.00" fill="#ff9988" font-size="27" font-weight="600" text-anchor="middle">v</text>
+<text x="492.00" y="76.00" fill="#f1f5eb" font-size="27" font-weight="600" text-anchor="middle">[v]ᵦ = (3, 1)</text>
+</svg>

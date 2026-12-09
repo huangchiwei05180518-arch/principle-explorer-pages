@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>只用奇數拆 6，為什麼和每個數只用一次一樣多？｜原理探索所</title><meta name="description" content="把相同奇數兩個一組合併，連起奇數部件和互異部件。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/combinatorics/">組合數學</a> / <a href="/principle-explorer-pages/mathematics/combinatorics/integer-partitions-unit/">整數分拆與部件限制</a></p>
+<h1>只用奇數拆 6，為什麼和每個數只用一次一樣多？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/combinatorics/previews/odd-and-distinct-parts.svg" width="650" height="166" alt="把相同奇數兩個一組合併，連起奇數部件和互異部件。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">3+1+1+1</annotation></semantics></math> 全是奇數。把其中兩個 1 合成 2，便得到互異的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">3+2+1</annotation></semantics></math>。把這個合併規則用到底，就能在兩種分拆間來回走。</p></header>
+<section id="binary-merging">
+<h2 data-topic-terms="奇數分拆|odd parts">每種奇數各自做二進位合併</h2>
+<p>相同奇數兩個一組。兩個 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 合成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>u</mi></mrow><annotation encoding="application/x-tex">2u</annotation></semantics></math>，兩個 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>u</mi></mrow><annotation encoding="application/x-tex">2u</annotation></semantics></math> 合成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>u</mi></mrow><annotation encoding="application/x-tex">4u</annotation></semantics></math>，反覆做下去。若原先有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> 個奇數 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>，最後留下的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>,</mo><mn>2</mn><mi>u</mi><mo>,</mo><mn>4</mn><mi>u</mi><mo>,</mo><mi>…</mi></mrow><annotation encoding="application/x-tex">u,2u,4u,\dots</annotation></semantics></math> 正好對應 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> 的二進位中哪些位元是 1。不同奇數的結果不會撞在一起，因為任何正整數除掉所有的因子 2，都只剩一個奇數。</p>
+<div class="table-scroll"><table aria-label="把相同奇數兩個一組合併，連起奇數部件和互異部件。" data-reading-table="standard">
+<thead>
+<tr>
+<th scope="col">只用奇數</th>
+<th scope="col">互異部件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">5+1</annotation></semantics></math></th>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">5+1</annotation></semantics></math></td>
+</tr>
+<tr>
+<th scope="row"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3+3</annotation></semantics></math></th>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>6</mn><annotation encoding="application/x-tex">6</annotation></semantics></math></td>
+</tr>
+<tr>
+<th scope="row"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">3+1+1+1</annotation></semantics></math></th>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">3+2+1</annotation></semantics></math></td>
+</tr>
+<tr>
+<th scope="row"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1+1+1+1+1+1</annotation></semantics></math></th>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>+</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">4+2</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+<p>反過來，把每個互異部件 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mi>r</mi></msup><mi>u</mi></mrow><annotation encoding="application/x-tex">2^r u</annotation></semantics></math> 拆成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mi>r</mi></msup><annotation encoding="application/x-tex">2^r</annotation></semantics></math> 個 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>，其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 是奇數。兩步互逆，總和始終相同。這就證明對每個 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>，兩種分拆數都相等。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 144" role="img" aria-label="Two of the three parts of size 1 merge into a single part of size 2." data-lesson-diagram>
+<rect x="121" y="25" width="22" height="22" fill="#eaf1e7" stroke="#789386"/>
+<text x="132" y="41" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">3</text>
+<rect x="150" y="25" width="22" height="22" fill="#eaf1e7" stroke="#789386"/>
+<text x="161" y="41" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">1</text>
+<rect x="179" y="25" width="22" height="22" fill="#eaf1e7" stroke="#789386"/>
+<text x="190" y="41" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">1</text>
+<rect x="208" y="25" width="22" height="22" fill="#eaf1e7" stroke="#789386"/>
+<text x="219" y="41" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">1</text>
+<rect x="121" y="88" width="22" height="22" fill="#eaf1e7" stroke="#789386"/>
+<text x="132" y="104" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">3</text>
+<rect x="150" y="88" width="22" height="22" fill="#eaf1e7" stroke="#789386"/>
+<text x="161" y="104" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">2</text>
+<rect x="179" y="88" width="22" height="22" fill="#eaf1e7" stroke="#789386"/>
+<text x="190" y="104" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">1</text>
+<polyline points="161.00,47.00 161.00,65.00 161.00,88.00" fill="none" stroke="#a34b30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="190.00,47.00 190.00,65.00 161.00,65.00" fill="none" stroke="#a34b30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="247" y="70" fill="#a34b30" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">Merge</text>
+<polyline points="132.00,53.00 132.00,83.00" fill="none" stroke="#2c7261" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="219.00,53.00 219.00,75.00 190.00,75.00 190.00,83.00" fill="none" stroke="#2c7261" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</svg><figcaption>把兩個 1 合成 2，從 3＋1＋1＋1 得到 3＋2＋1。</figcaption></figure>
+</section>
+<section id="odd-distinct-product">
+<h2 data-topic-terms="互異分拆|distinct parts">生成函數也會成對消掉偶數</h2>
+<p>互異的條件給每個大小一個因子 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><msup><mi>x</mi><mi>j</mi></msup></mrow><annotation encoding="application/x-tex">1+x^j</annotation></semantics></math>。將它改寫成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mi>x</mi><mrow><mn>2</mn><mi>j</mi></mrow></msup><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><msup><mi>x</mi><mi>j</mi></msup><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(1-x^{2j})/(1-x^j)</annotation></semantics></math>，分子恰好會消掉偶數大小的分母因子。因此</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∏</mo><mrow><mi>j</mi><mo>≥</mo><mn>1</mn></mrow></munder><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>+</mo><msup><mi>x</mi><mi>j</mi></msup><mo form="postfix" stretchy="false">)</mo><mo>=</mo><munder><mo>∏</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mrow><mi>j</mi><mo>≥</mo><mn>1</mn></mrow></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mrow><mi>j</mi><mrow><mspace width="0.333em"></mspace><mtext mathvariant="normal"> odd</mtext></mrow></mrow></mtd></mtr></mtable></munder><mfrac><mn>1</mn><mrow><mn>1</mn><mo>−</mo><msup><mi>x</mi><mi>j</mi></msup></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\prod_{j\ge1}(1+x^j)=\prod_{\substack{j\ge1\\j\text{ odd}}}\frac1{1-x^j}.</annotation></semantics></math></p>
+<p>取到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>x</mi><mi>n</mi></msup><annotation encoding="application/x-tex">x^n</annotation></semantics></math> 以前，次方超過 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 的項都不影響結果。這讓無限乘積的消去逐個係數都有確切意義。</p>
+</section>
+<section id="partition-eight-inventory">
+<h2 data-topic-terms="互異奇數分拆|分拆分類|最大部件">分拆 8：互異與全奇數是兩個條件</h2>
+<p>「互異」是每種大小至多出現一次；「全奇數」是不准用偶數，但奇數可以重複。兩條件可以分開檢查，也可以同時要求。若兩者都要，每個奇數只能選一次或不選；每一組選擇對應唯一分拆。於是同時符合的種數，就是這個生成函數的 <var>x</var><sup><var>n</var></sup> 係數：</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><munder><mo>∏</mo><mrow><mi>j</mi><mo>≥</mo><mn>1</mn></mrow></munder><mo stretchy="false">(</mo><mn>1</mn><mo>+</mo><msup><mi>x</mi><mrow><mn>2</mn><mi>j</mi><mo>−</mo><mn>1</mn></mrow></msup><mo stretchy="false">)</mo></math>
+<p>列出所有分拆時，先選最大部件 <var>m</var>，再把剩下的 <var>n</var> − <var>m</var> 拆成不超過 <var>m</var> 的部件。令 <var>P</var>(<var>n</var>, <var>b</var>) 計算總和 <var>n</var>、部件至多 <var>b</var> 的分拆。拿掉一個最大部件，和在開頭補回一個相同大小的部件，兩個動作互逆。因此最大部件為 <var>m</var> 的那一類恰有 <var>P</var>(<var>n</var> − <var>m</var>, <var>m</var>) 種；依 <var>m</var> 分類互斥，所以當 <var>n</var> ≥ 1 時：</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mi>P</mi><mo>(</mo><mi>n</mi><mo>,</mo><mi>b</mi><mo>)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>m</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>min</mi><mo>(</mo><mi>n</mi><mo>,</mo><mi>b</mi><mo>)</mo></mrow></munderover><mi>P</mi><mo>(</mo><mi>n</mi><mo>−</mo><mi>m</mi><mo>,</mo><mi>m</mi><mo>)</mo></math>
+<p>這裡 <var>n</var>、<var>b</var> 都是非負整數。總和為 0 時只有空分拆；總和大於 0 而 <var>b</var> 為 0 時沒有分拆。不限制大小時取 <var>b</var>＝<var>n</var>。注意剩餘部件可以等於 <var>m</var>，例如 4＋4 才不會被漏掉。</p>
+<p>以 8 為例，最大部件 8、7、6、5、4、3、2、1 的分拆數依序是 1、1、2、3、5、5、4、1，共 22 種。例如最大部件 5 時，剩下 3 可拆為 3、2＋1、1＋1＋1。補回 5 得到 5＋3、5＋2＋1、5＋1＋1＋1，前三個分類各一種。把所有分拆都按兩個條件歸類：</p>
+<figure>
+<div class="table-scroll"><table data-reading-table="standard" aria-label="8 的 22 種分拆按互異與全奇數分類" style="width:100%;table-layout:fixed;min-width:0">
+<colgroup><col style="width:32%"><col></colgroup>
+<thead><tr><th scope="col">條件</th><th scope="col">全部分拆</th></tr></thead>
+<tbody>
+<tr><th scope="row">兩條件都符合<br>（2 種）</th><td>7＋1、<wbr>5＋3</td></tr>
+<tr><th scope="row">只有互異<br>（4 種）</th><td>8、<wbr>6＋2、<wbr>5＋2＋1、<wbr>4＋3＋1</td></tr>
+<tr><th scope="row">只有全奇數<br>（4 種）</th><td>5＋1＋1＋1、<wbr>3＋3＋1＋1、<wbr>3＋1＋1＋1＋1＋1、<wbr>1＋1＋1＋1＋1＋1＋1＋1</td></tr>
+<tr><th scope="row">兩者皆不符合<br>（12 種）</th><td>6＋1＋1、<wbr>4＋4、<wbr>4＋2＋2、<wbr>4＋2＋1＋1、<wbr>4＋1＋1＋1＋1、<wbr>3＋3＋2、<wbr>3＋2＋2＋1、<wbr>3＋2＋1＋1＋1、<wbr>2＋2＋2＋2、<wbr>2＋2＋2＋1＋1、<wbr>2＋2＋1＋1＋1＋1、<wbr>2＋1＋1＋1＋1＋1＋1</td></tr>
+</tbody></table></div>
+<figcaption>重製 Keller–Trotter 圖 8.15 的完整清單，改按四個互斥條件排，便於直接看出交集。</figcaption>
+</figure>
+<p>互異的有 2＋4＝6 種，全奇數的也有 2＋4＝6 種，但兩者不是同一批分拆。兩者都符合只有 7＋1 與 5＋3，共 2 種；從前面的乘積取八次方也得到 2。把兩個「6」相加會把交集重複算一次，故至少符合其中一條的有 6＋6−2＝10 種。</p>
+<div data-reader-check>
+<p><strong>自查｜把 12 拆成互異的奇數</strong>：用乘積的選取規則找出所有分拆。只找到兩個部件的情形，為何就已經找完？</p>
+<details class="note"><summary>核對答案</summary><p>答案是 3 種：11＋1、9＋3、7＋5。奇數部件個數必為偶數才能合成 12，且不可能為 0；若至少要四個互異奇數，最小和已是 1＋3＋5＋7＝16。因此只能選兩個；從較小部件 1、3、5 依序找出與它相加為 12 的較大部件，就是完整清單。</p></details>
+</div>
+<p><small>來源：Keller–Trotter《Applied Combinatorics》2017，§8.5 圖 8.15（印刷 p.169／<a href="https://www.rellek.net/book-2017/app-comb-2017.pdf#page=193">PDF 第 193 頁</a>），22 種分拆及原有「互異／全奇數」標記重排為四類。最大部件遞迴、交集的生成函數與 12 的自查為本站補寫。</small></p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜把 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">12+4+3</annotation></semantics></math> 拆回奇數</h2>
+<p>把三個互異部件逐一拆回奇數。再說明為何把結果合回去會重得這三項。</p>
+<details class="note"><summary>核對答案</summary><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mo>=</mo><mn>4</mn><mo>⋅</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">12=4\cdot3</annotation></semantics></math>，拆成四個 3。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>4</mn><annotation encoding="application/x-tex">4</annotation></semantics></math> 拆成四個 1。加上本來的 3，共五個 3、四個 1。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>=</mo><mn>4</mn><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">5=4+1</annotation></semantics></math>，故 3 的分支留下 12 和 3。1 的分支留下 4。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p><a href="https://www.appliedcombinatorics.org/book/s_genfunction_partitions-integer.html">Keller–Trotter §8.5</a>，本地 PDF 第 193–194 頁定理 8.16。</p><p><a href="/principle-explorer-pages/mathematics/combinatorics/integer-partitions-unit/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/combinatorics/integer-partitions/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/combinatorics/stirling-and-bell/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

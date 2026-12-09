@@ -1,0 +1,40 @@
+.experiment-platform :is(section, li)[id] {
+  scroll-margin-top: 5rem;
+}
+
+.experiment-platform .experiment-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.experiment-list > li {
+  padding-block: .75rem;
+}
+
+.experiment-list > li + li {
+  border-top: 1px solid var(--atlas-line, #b6c1b3);
+}
+
+.experiment-platform .experiment-list h3 {
+  margin: 0;
+}
+
+.experiment-list a {
+  display: inline-flex;
+  align-items: center;
+  gap: .3em;
+  min-height: 44px;
+}
+
+.experiment-platform .experiment-list p {
+  margin: .18rem 0 .4rem;
+}
+
+.experiment-access {
+  font-size: .91rem;
+}
+
+.experiment-links {
+  padding-inline-start: 1.2rem;
+}

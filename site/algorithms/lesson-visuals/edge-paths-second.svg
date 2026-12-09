@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="234" viewBox="0 0 640 234" font-family="system-ui, sans-serif">
+<title>Extract the remaining path</title>
+<defs>
+<marker id="ordinary" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#506863"/></marker>
+<marker id="muted" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#b0bdb7"/></marker>
+<marker id="active" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#176b54"/></marker>
+<marker id="focus" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#985014"/></marker>
+</defs>
+<text x="320" y="28" text-anchor="middle" fill="#20352e" font-size="24" font-weight="650">Extract the remaining path</text>
+<path d="M95.5 116.9L195.8 77.2" fill="none" stroke="#b0bdb7" stroke-width="4" marker-end="url(#muted)" stroke-linecap="round" stroke-dasharray="7 6"/>
+<path d="M239.3 76.5L331.9 115.3" fill="none" stroke="#b0bdb7" stroke-width="4" marker-end="url(#muted)" stroke-linecap="round" stroke-dasharray="7 6"/>
+<path d="M376.8 121.8L540.3 97.7" fill="none" stroke="#b0bdb7" stroke-width="4" marker-end="url(#muted)" stroke-linecap="round" stroke-dasharray="7 6"/>
+<path d="M95.5 133.1L195.8 172.8" fill="none" stroke="#985014" stroke-width="4" marker-end="url(#focus)" stroke-linecap="round"/>
+<path d="M239.3 173.5L331.9 134.7" fill="none" stroke="#985014" stroke-width="4" marker-end="url(#focus)" stroke-linecap="round"/>
+<path d="M374.9 134.4L452.4 171.3" fill="none" stroke="#985014" stroke-width="4" marker-end="url(#focus)" stroke-linecap="round"/>
+<path d="M490.7 166.6L547.1 111.5" fill="none" stroke="#985014" stroke-width="4" marker-end="url(#focus)" stroke-linecap="round"/>
+<circle cx="75" cy="125" r="22" fill="#e0ece7" stroke="#506863" stroke-width="3"/>
+<text x="75" y="133" fill="#20352e" text-anchor="middle" font-size="24" font-weight="650">S</text>
+<circle cx="219" cy="68" r="22" fill="#e0ece7" stroke="#506863" stroke-width="3"/>
+<text x="219" y="76" fill="#20352e" text-anchor="middle" font-size="24" font-weight="650">A</text>
+<circle cx="219" cy="182" r="22" fill="#e0ece7" stroke="#506863" stroke-width="3"/>
+<text x="219" y="190" fill="#20352e" text-anchor="middle" font-size="24" font-weight="650">B</text>
+<circle cx="355" cy="125" r="22" fill="#e0ece7" stroke="#985014" stroke-width="3"/>
+<text x="355" y="133" fill="#20352e" text-anchor="middle" font-size="24" font-weight="650">C</text>
+<circle cx="475" cy="182" r="22" fill="#e0ece7" stroke="#506863" stroke-width="3"/>
+<text x="475" y="190" fill="#20352e" text-anchor="middle" font-size="24" font-weight="650">D</text>
+<circle cx="565" cy="94" r="22" fill="#e0ece7" stroke="#506863" stroke-width="3"/>
+<text x="565" y="102" fill="#20352e" text-anchor="middle" font-size="24" font-weight="650">T</text>
+<text x="347" y="170" fill="#985014" text-anchor="middle" font-size="20">Shared vertex</text>
+</svg>

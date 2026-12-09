@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>影像分割｜原理探索所</title><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/unit-page.css"><link rel="stylesheet" href="/principle-explorer-pages/computer-vision/processing-figures.css"></head><body class="unit-index" data-atlas-domain="domain-cs"><main class="unit-page unit-roadmap"><header class="unit-intro"><h1>影像分割</h1><p class="unit-summary">第一單元用給定門檻做遮罩，第二單元讀灰階分布。現在從影像選門檻，再用鄰接、邊界與標記找區域。</p><p class="unit-count">6 篇文章＋1 篇選讀</p><img class="cv-unit-preview" src="/principle-explorer-pages/computer-vision/previews/thresholding-unit.svg" width="520" height="152" alt="先找到一連片的前景，再分出兩個物件。"></header>
+<section class="unit-section unit-directory" id="route"><h2 id="article-directory">文章目錄</h2><ol id="curriculum-directory" data-directory="articles" aria-label="文章目錄">
+<li><a class="directory-row" href="/principle-explorer-pages/computer-vision/global-thresholding/"><span class="directory-number">01</span><span class="directory-copy"><strong>從直方圖選門檻：反覆分組與 Otsu</strong><span class="directory-note">從九格直方圖看反覆分組與 Otsu，再比較三組切法及邊緣取樣。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/computer-vision/local-thresholding/"><span class="directory-number">02</span><span class="directory-copy"><strong>光照不均時，讓門檻跟著位置走</strong><span class="directory-note">依 3 × 3 鄰域的亮度選門檻，跟著視窗走到陰影邊界，找出會誤判的背景格。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/computer-vision/region-growing/"><span class="directory-number">03</span><span class="directory-copy"><strong>區域成長與切分合併</strong><span class="directory-note">用同一張像素格比較從種子連成區域，以及先切分、再合併整張影像。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/computer-vision/clustering-superpixels/"><span class="directory-number">04</span><span class="directory-copy"><strong>從 K-means 分群到 SLIC 超像素</strong><span class="directory-note">在同一張像素格上比較灰階與位置分群，再看 SLIC 怎麼搜尋鄰近中心。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/computer-vision/graph-cut-segmentation/"><span class="directory-number">05</span><span class="directory-copy"><strong>圖割分割：把影像切成前景和背景</strong><span class="directory-note">用四個像素畫出前景、背景與鄰接代價，再比較哪一刀的總代價最低。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/computer-vision/watershed-segmentation/"><span class="directory-number">06</span><span class="directory-copy"><strong>形態分水嶺：從高度圖找到區域邊界</strong><span class="directory-note">逐層淹沒同一張高度圖，比較保留所有低點與只放兩個標記時的分割。</span></span></a></li>
+</ol></section>
+<section class="unit-section unit-extension" id="extension"><h2>真實影像練習</h2><ol data-directory="extensions" aria-label="延伸閱讀">
+<li><a class="directory-row" href="/principle-explorer-pages/computer-vision/segmentation-comparison/"><span class="directory-number">01</span><span class="directory-copy"><strong>實拍練習：兩枚相接的硬幣</strong><span class="directory-note">在同一張照片上比較門檻、分水嶺與圖割。</span></span></a></li>
+</ol></section>
+<footer class="unit-footer"><a class="curriculum-next" href="/principle-explorer-pages/computer-vision/motion-unit/"><span>下一單元</span><strong>影像中的運動</strong></a>
+<a href="/principle-explorer-pages/computer-vision/" class="unit-link">返回課程</a></footer>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

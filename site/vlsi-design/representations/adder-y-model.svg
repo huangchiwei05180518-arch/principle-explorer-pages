@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 250" role="img" aria-labelledby="title desc">
+<title id="title">同一顆時脈加法器的兩圈 Y 圖</title><desc id="desc">外圈為暫存器與加法方塊，內圈為閘與單元。行為在上，結構在右下，幾何在左下。綠色弧線留在外圈；橘色直線沿結構軸向內圈。</desc>
+<defs><marker id="along" viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#196348"/></marker><marker id="inward" viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#8b4318"/></marker></defs>
+<rect x="1" y="1" width="358" height="248" rx="12" fill="#f7fafb" stroke="#bfccd4"/>
+<g fill="none" stroke="#799096" stroke-width="1.25" stroke-dasharray="4 4"><circle cx="180" cy="129" r="85"/><circle cx="180" cy="129" r="49"/></g>
+<path d="M180 30V129L95 178M180 129L265 178" fill="none" stroke="#304952" stroke-width="2"/>
+<path d="M180 44 A85 85 0 0 1 253.61 171.5" fill="none" stroke="#196348" stroke-width="3" marker-end="url(#along)"/>
+<path d="M253.61 171.5L222.44 153.5" fill="none" stroke="#8b4318" stroke-width="3" marker-end="url(#inward)"/>
+<g fill="#162e39" font-size="17" font-family="sans-serif" font-weight="700">
+<text x="157" y="23">行為</text><text x="48" y="193">幾何</text><text x="273" y="189">結構</text>
+<text x="54" y="78">外圈</text><text x="86" y="112">內圈</text>
+</g>
+<g font-size="16" font-family="sans-serif" font-weight="700">
+<text x="30" y="226" fill="#196348">弧線：同圈換觀點</text><text x="185" y="226" fill="#8b4318">直線：同軸換抽象層</text>
+</g>
+</svg>

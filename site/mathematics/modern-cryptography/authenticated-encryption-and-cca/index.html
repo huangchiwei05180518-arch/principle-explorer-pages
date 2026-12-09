@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>認證加密：從 IND-CPA 推到 IND-CCA｜原理探索所</title><meta name="description" content="從密文完整性與選擇明文保密推導對稱 CCA 保證。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/authenticated-encryption/">認證加密與關聯資料</a></p>
+<h1>認證加密：從 IND-CPA 推到 IND-CCA</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/covers/authenticated-encryption-and-cca.svg" width="650" height="166" alt="從密文完整性與選擇明文保密推導對稱 CCA 保證。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">認證加密（AE）有兩個要求：選擇明文下仍保密（IND-CPA），以及新的密文很難通過解密驗證（密文完整性，CI）。這兩個要求放在一起，能保證即使多給觀察者一個受限制的解密介面，他仍分不出挑戰加密選了哪份明文。這個較強的保密判準稱為 IND-CCA。</p></header>
+<section id="ciphertext-integrity">
+<h2 data-topic-terms="密文完整性|ciphertext integrity">密文完整性要看整份密文</h2>
+<p>加密介面把訊息 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> 轉成密文 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>，這裡的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math> 包含接收方解密所需的整份輸出。解密回傳明文或拒絕。回顧 <a href="../repeated-messages-and-nonces/">IND-CPA 的左／右實驗</a>，觀察者可多次提交一對等長明文。每次由同一把秘密金鑰加密，由同一個隱藏位元決定取左或右。兩個世界的觀察結果應難以區分。</p>
+<p>密文完整性用另一個實驗。觀察者可自行選訊息向挑戰者請求加密，挑戰者記下每份加密回覆，最後觀察者提交一份密文。若這份密文從未在回覆中出現，而且解密接受，就算勝利。對任何有效率的觀察者，勝率應可忽略。完整性檢查的對象是密文，所以即使新密文解出舊明文，勝利條件也一樣。把已收到的密文原樣送回，則沒有提出新密文。</p>
+
+</section>
+<section id="aead-cca-guarantee">
+<h2 data-topic-terms="認證加密 CCA|AE 推出 CCA">把解密改成一律拒絕</h2>
+<p>對稱 IND-CCA 沿用上述左／右加密查詢，並允許觀察者交錯提交解密查詢。規則排除所有先前由左／右加密查詢回傳的密文，避免直接拆開挑戰。觀察者最後猜隱藏位元。</p>
+<p>比較兩場實驗。第一場按規則實際解密，第二場對每個合規的解密查詢一律回拒絕。兩場使用相同的金鑰和隨機選擇。只有遇到第一份本可通過的查詢，回答才會不同。那份密文通過解密，且依查詢限制從未在加密回覆出現，正好符合密文完整性的勝利條件。</p>
+<p>如果最多有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> 次解密查詢且 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">q&gt;0</annotation></semantics></math>，可以用完整性實驗提供的加密介面來模擬全拒絕實驗。先抽一個隱藏位元 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>，每對明文只送第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> 個去加密。均勻選一個解密查詢編號 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>，一遇到第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 筆就停止並提交該密文。若查詢不到第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 筆，這次算失敗。停止時只需和當下已收到的加密回覆比對。只要存在第一份本可通過的密文，就有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>q</mi></mrow><annotation encoding="application/x-tex">1/q</annotation></semantics></math> 的機率挑中它。因此，兩場回答曾分岔的機率，至多是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> 乘以這個完整性實驗的勝率。若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">q=0</annotation></semantics></math>，兩場直接相同。第二場的固定拒絕不提供額外資訊，保密只剩 IND-CPA。當兩項假設都成立，而且查詢次數受多項式限制，IND-CCA 的優勢仍可忽略。結論是 AE 具有 IND-CCA 保密保證，單憑 IND-CCA 保密判準還不能直接得到密文完整性。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜哪一份密文會讓兩場分岔？</h2>
+<p>左／右介面先回傳 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mn>1</mn></msub><annotation encoding="application/x-tex">C_1</annotation></semantics></math> 與 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mn>2</mn></msub><annotation encoding="application/x-tex">C_2</annotation></semantics></math>。解密查詢先送一份合規的新候選 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>1</mn></msub><annotation encoding="application/x-tex">D_1</annotation></semantics></math>，但解密拒絕，再送一份從未回傳的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>2</mn></msub><annotation encoding="application/x-tex">D_2</annotation></semantics></math>，解密接受。若接著想查 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mn>1</mn></msub><annotation encoding="application/x-tex">C_1</annotation></semantics></math>，這筆查詢合規嗎？兩場實驗在哪一筆開始不同？</p>
+<details class="note"><summary>核對答案</summary><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mn>1</mn></msub><annotation encoding="application/x-tex">C_1</annotation></semantics></math> 已由加密查詢回傳，不能提交解密。兩場在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>1</mn></msub><annotation encoding="application/x-tex">D_1</annotation></semantics></math> 都拒絕，到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mn>2</mn></msub><annotation encoding="application/x-tex">D_2</annotation></semantics></math> 才分岔，因為它是回覆集合外仍會被接受的密文。</p></details>
+
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 146" role="img" aria-label="D1 is rejected in both games. D2 is accepted by real decryption and rejected in the all-reject model. C1 was returned by encryption, so it cannot be queried." data-lesson-diagram>
+<text x="38" y="54" fill="#234638" font-family="system-ui,sans-serif" font-size="17" text-anchor="middle">Real</text>
+<text x="38" y="104" fill="#234638" font-family="system-ui,sans-serif" font-size="17" text-anchor="middle">Model</text>
+<text x="110" y="22" fill="#2c7261" font-family="system-ui,sans-serif" font-size="18" text-anchor="middle">D₁</text>
+<text x="208" y="22" fill="#2c7261" font-family="system-ui,sans-serif" font-size="18" text-anchor="middle">D₂</text>
+<text x="300" y="22" fill="#2c7261" font-family="system-ui,sans-serif" font-size="18" text-anchor="middle">C₁</text>
+<text x="110" y="54" fill="#234638" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">Reject</text>
+<text x="300" y="54" fill="#234638" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">Excluded</text>
+<polyline points="146.00,48.00 171.00,48.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="165.00,43.00 171.00,48.00 165.00,53.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="110" y="104" fill="#234638" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">Reject</text>
+<text x="300" y="104" fill="#234638" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">Excluded</text>
+<polyline points="146.00,98.00 171.00,98.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="165.00,93.00 171.00,98.00 165.00,103.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="208" y="54" fill="#a34b30" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">Accept</text>
+<text x="208" y="104" fill="#234638" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">Reject</text>
+<polyline points="167.00,62.00 167.00,67.00 247.00,67.00 247.00,62.00" fill="none" stroke="#a34b30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="208" y="133" fill="#a34b30" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">First difference</text>
+</svg><figcaption>D₁ 兩場都拒絕，D₂ 是第一筆不同的回答。C₁ 由加密介面回傳，排除於解密查詢。</figcaption></figure>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Boneh–Shoup《A Graduate Course in Applied Cryptography》§§9.1、9.2.2–3，本地 PDF 第 374–376、378–381 頁。遊戲與定理依教材，示意圖和自查為自編。 <a href="https://crypto.stanford.edu/~dabo/cryptobook/">Boneh–Shoup 參考書</a></p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/authenticated-encryption/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/hkdf-extract-and-expand/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/encrypt-then-mac/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

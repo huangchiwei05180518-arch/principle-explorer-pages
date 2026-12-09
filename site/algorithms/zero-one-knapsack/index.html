@@ -1,0 +1,103 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>0/1 背包問題與動態規劃｜原理探索所</title>
+<link rel="stylesheet" href="backpack.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"><link rel="stylesheet" href="/principle-explorer-pages/algorithms/figure-palette.css">
+</head>
+<body><header><a href="/principle-explorer-pages/courses/">原理探索所</a> / 資工 / <a href="/principle-explorer-pages/algorithms/foundations/">演算法</a></header>
+<main data-article-body id="main"><h1 data-search-alias="只能帶七公斤，哪幾盒教具最值得放進去？">0/1 背包問題與動態規劃</h1>
+<p>每盒教具最多拿一次。對每一盒，先比較不拿它能得到幾點，再算拿了它之後，剩下的容量還能裝出幾點。用這兩個選項，逐步算出七公斤內的最高點數。</p>
+<section id="objective"><h2>先試兩條直覺規則</h2>
+<p>展前把每盒對這次活動的貢獻估成點數。各盒只能整盒帶走，每種只有一盒；只要總重不超過上限，點數就相加。<strong>要最大化的是總點數，不是裝滿背包或帶最多盒。</strong>「0/1 背包」的 0 和 1 就是指每盒只能不拿或拿一盒。</p>
+<table data-reading-table="standard"><caption>表 1｜四個不可拆的教具盒，編號僅用來記帳</caption><thead><tr><th scope="col">教具</th><th scope="col">重量</th><th scope="col">價值</th><th scope="col">每公斤價值</th></tr></thead><tbody>
+<tr><th scope="row">甲・磁鐵</th><td>2 kg</td><td>4 點</td><td>2</td></tr><tr><th scope="row">乙・齒輪</th><td>3 kg</td><td>5 點</td><td>5/3 ≈ 1.67</td></tr>
+<tr><th scope="row">丙・光學</th><td>4 kg</td><td>6 點</td><td>1.5</td></tr><tr><th scope="row">丁・模型</th><td>7 kg</td><td>10 點</td><td>10/7 ≈ 1.43</td></tr></tbody></table>
+<p>先自己挑一組，再和下圖比。若先拿單盒最高的丁，會得到 10 點。若按每公斤價值從高到低試放，先拿甲、乙後只剩 2 公斤，丙和丁都進不去，最後只有 9 點。</p>
+<figure class="pack-figure algorithm-chart">
+<figcaption>圖 1｜三種裝法共用七個重量格，每格一公斤；虛線格表示空著。</figcaption>
+<div class="algorithm-chart-plot">
+<p>先拿單盒最高：丁，10 點</p><div class="mass-track" aria-hidden="true"><span class="box-d" style="--n:7">丁 · 7</span></div>
+<p>先拿每公斤最高：甲、乙，9 點</p><div class="mass-track" aria-hidden="true"><span class="box-a" style="--n:2">甲 · 2</span><span class="box-b" style="--n:3">乙 · 3</span><span class="vacant" style="--n:2">空 · 2</span></div>
+<p>改選乙、丙：3 + 4 公斤，11 點</p><div class="mass-track" aria-hidden="true"><span class="box-b" style="--n:3">乙 · 3</span><span class="box-c" style="--n:4">丙 · 4</span></div>
+</div>
+</figure>
+<p>每公斤最划算的甲，偏偏讓丙放不下。若教具可以切割，剩下的空間還能放一部分；但半盒光學教具不能當成半場示範。眼前已有一組 11 點勝過兩條規則，下個問題是：怎樣證明沒有更好的組合？</p></section>
+<section id="state"><h2>一個小問題要用兩個數字才說得清</h2>
+<p><a href="/principle-explorer-pages/algorithms/weighted-interval-scheduling/#prefix">加權區間排程</a>裡，接下某場活動後，只要知道可以退回前幾場，就知道還有哪些選擇。本題沒有時間衝突；拿走一盒改變的是<strong>還能用多少重量</strong>，不能只用前幾盒來記錄問題。</p>
+<p>將可選的盒子固定成甲、乙、丙、丁的順序。定義 <strong>B(i, c)</strong>：只准從<strong>前 i 盒</strong>選擇，總重量<strong>至多 c 公斤</strong>，能得到的最高點數。c 是分給這個小問題的容量，不是已經裝了多少。它可以是整包容量，也可以是預留某一盒之後的剩餘容量。</p>
+<ul><li>只看物品不夠：同樣是前兩盒，B(2, 2) = 4（只能帶甲），B(2, 5) = 9（甲、乙都帶）。</li>
+<li>只看容量也不夠：同樣有 3 公斤，B(1, 3) = 4，加入乙供選擇後，B(2, 3) = 5。前者剩 1 公斤也沒關係，因為題目說「至多」。</li></ul>
+<p>沒有任何盒子時，B(0, c) = 0；容量為 0 時，B(i, 0) = 0，因為每盒都具有正重量。本篇的重量與容量都是整數公斤，價值非負，允許一盒都不帶。</p></section>
+<section id="branch"><h2>拿丙之前，先為它留下四公斤</h2>
+<p>來算 <strong>B(3, 7)</strong>：在甲、乙、丙中選，最多裝 7 公斤。任何一個合法背包不是有丙，就是沒有丙，沒有第三種情況。</p>
+<ol><li><strong>不拿丙：</strong>7 公斤都留給甲、乙，這支的最佳值是 B(2, 7) = 9。</li>
+<li><strong>拿丙：</strong>先留 4 公斤、拿到 6 點。只給甲、乙剩下的 3 公斤，這支的最佳值是 6 + B(2, 3) = 6 + 5 = 11。不是加 B(2, 7)，那會假裝丙沒有重量。</li></ol>
+<p>把這兩支寫成通則。第 i 盒重 w 公斤、值 v 點。<strong>如果 w &gt; c</strong>，根本放不進去，B(i, c) = B(i − 1, c)。<strong>如果 w ≤ c</strong>，則比較：</p>
+<p class="pack-eq"><strong>B(i, c) = max( B(i − 1, c), v + B(i − 1, c − w) )</strong></p>
+<p>兩支都回到 <strong>i − 1</strong>：這代表第 i 盒已決定拿或不拿，不能再出現。若把第二支誤寫成 B(i, c − w)，第 i 盒還在可選清單裡。例如只給一盒重 2 公斤、值 4 點的甲，容量 4 公斤時，錯式子會把甲拿兩次算成 8 點；正確的 B(1, 4) 是 4。</p>
+<p>這個式子同時給出正確性的理由：每份合法清單必落在上述兩支之一；拿這一支的任何解移除當前盒後，恰是前 i − 1 盒的合法選擇，反過來也都能加回該盒。只要前一欄各容量的最佳值正確，這一欄取兩支的最大值也正確。從空集合欄開始，便能逐欄推出整張表。</p></section>
+<section id="textbook-item-order"><h2>教材往後算，為什麼這篇往前算？</h2>
+<p>本篇的 <strong>B(i, c)</strong> 從前 <em>i</em> 盒中選，每次先決定這段的最後一盒，所以剩下 <em>i</em> − 1 盒。<a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/95e744ee64464cb6bc8f8264faeea080_MIT6_006F11_rec21.pdf#page=1">MIT 講義第 1–2 頁</a>改從索引 <em>k</em> 一直到最後一盒中選（索引從 0 開始），每次先決定這段的第一盒，所以新起點是 <em>k</em> + 1。兩個索引描述的方式不同，<strong>每一步都少一盒；只有拿了才扣容量</strong>。</p>
+<p>例如講義用甲、乙、丙、丁的順序，從索引 2 起可選丙、丁。要用本站的「前幾盒」表達同一批盒子，先把順序反過來成丁、丙、乙、甲，再取前兩盒。此時兩種寫法先決定的都是丙。容量為 7 時，不拿丙可選丁得 10；拿丙得 6，剩 3 公斤放不下丁，仍只有 6，所以最佳值是 10。</p>
+<p><strong>自查：</strong>仍用甲、乙、丙、丁的順序，若講義從索引 1 起、容量為 4 公斤，反過來後應取前幾盒？先決定哪一盒？拿與不拿各得幾點？</p>
+<details><summary>核對兩個方向與點數</summary><p>原本可選乙、丙、丁；反序後取前 3 盒丁、丙、乙，先決定最後的乙。拿乙得 5，剩 1 公斤放不下丙或丁；不拿乙可選丙得 6，丁太重，所以最佳值是 6。</p></details></section>
+<section id="table"><h2>一張紙上表，怎麼填滿又怎麼讀？</h2>
+<p>下表<strong>往右</strong>增加可選盒數，<strong>往下</strong>增加容量。先填沒盒子的一欄，再算只有甲、甲乙、甲乙丙，最後才算全部四盒。同一欄的每一格，都只讀左邊那一欄。</p>
+<details><summary>展開 0 到 7 公斤的完整最佳值表</summary>
+<table id="paper-table" data-reading-table="standard"><caption>表 2｜格中都是點數；例如「7 kg」列和「前三盒」欄交會處是 B(3, 7) = 11</caption>
+<thead><tr><th scope="col">容量</th><th scope="col">0 盒</th><th scope="col">前 1 盒</th><th scope="col">前 2 盒</th><th scope="col">前 3 盒</th><th scope="col">全 4 盒</th></tr></thead><tbody>
+<tr><th scope="row">0</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">1</th><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">2</th><td>0</td><td>4</td><td>4</td><td>4</td><td>4</td></tr>
+<tr><th scope="row">3</th><td>0</td><td>4</td><td>5</td><td>5</td><td>5</td></tr>
+<tr><th scope="row">4</th><td>0</td><td>4</td><td>5</td><td>6</td><td>6</td></tr>
+<tr><th scope="row">5</th><td>0</td><td>4</td><td>9</td><td>9</td><td>9</td></tr>
+<tr><th scope="row">6</th><td>0</td><td>4</td><td>9</td><td>10</td><td>10</td></tr>
+<tr><th scope="row">7</th><td>0</td><td>4</td><td>9</td><td>11</td><td>11</td></tr>
+</tbody></table></details>
+<p>用三格校準讀法：B(3, 3) 中丙太重，所以抄 B(2, 3) = 5；B(3, 4) 中丙恰好放下，比較 5 與 6 + 0，得 6；到 B(3, 7) 才有空間讓丙和乙一起入袋，得 11。容量增加有時提高點數，有時完全不變，因為多出的一公斤不一定放得下另一盒。</p>
+<div class="pack-lab" id="pack-lab" hidden><h3>挑一格：它是哪兩個小問題比出來的？</h3>
+<p>先選可用盒數和容量，猜這格該拿還是不拿最後一盒，再揭開候選與結果。試把前三盒的容量從 3 改成 4，看看「拿丙」為什麼突然合法。</p>
+<div class="pack-inputs"><label for="pack-prefix">可選物品<select id="pack-prefix"><option value="1">1 盒：甲</option><option value="2">前 2 盒：甲、乙</option><option value="3" selected>前 3 盒：甲、乙、丙</option><option value="4">全部 4 盒</option></select></label>
+<label for="pack-cap">容量<select id="pack-cap"><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option selected>7</option></select></label></div>
+<div class="pack-actions"><button id="pack-prev" type="button">上一步</button><button id="pack-next" type="button">下一步</button></div>
+<div id="pack-status" role="status" aria-atomic="true"></div>
+<div id="pack-pair" class="pack-pair" hidden data-compare-group><div data-compare-tone="first"><strong>不拿最後一盒</strong><p id="pack-skip"></p></div><div data-compare-tone="second"><strong>拿最後一盒</strong><p id="pack-take"></p></div></div></div></section>
+<section id="reconstruct"><h2>11 點是一個數字，背包裡到底裝了什麼？</h2>
+<p>從 B(4, 7) 反向走。若不拿就能得到此格的最佳值，就略過這盒，往前一欄、容量不變；否則一定要拿，除了往前一欄，容量也要減掉該盒重量。平手時這裡約定略過，只找出一份最佳解。</p>
+<figure id="knapsack-capacity-readback" data-reader-visual><img src="knapsack-capacity-readback.svg" width="540" height="186" loading="lazy" decoding="async" alt="先略過丁，容量仍為 7。收下丙後剩 3 公斤，收下乙後剩 0。"><figcaption>每個格子的第二個數是容量。略過丁時維持 7，拿了丙和乙才依次扣到 3 和 0。</figcaption></figure>
+<ol><li><strong>丁：</strong>不拿是 B(3, 7) = 11，拿是 10 + B(3, 0) = 10。略過丁，仍有 7 公斤可用。</li>
+<li><strong>丙：</strong>不拿只有 B(2, 7) = 9，拿可得 11。收下丙，改查 B(2, 3)。</li>
+<li><strong>乙：</strong>不拿只有 B(1, 3) = 4，拿則是 5 + B(1, 0) = 5。收下乙，剩餘容量歸零。</li></ol>
+<p>結果是<strong>乙和丙，總重 7 公斤，總值 11 點</strong>。拿一盒不只是讓清單變短；若回推時忘了扣重量，就會把別格的內容接進來。</p></section>
+<section id="cost"><h2>為什麼重量用公斤或公克，表的大小會不同？</h2>
+<p>設 n 是盒數，W 是用整數格表示的容量上限。表有 (n + 1)(W + 1) 格，每格至多加一次、比較一次。這個完整表的時間和空間在 n、W 皆至少為 1 時都是 <strong>O(nW)</strong>；回推另走至多 n 步。本篇保留整張表也是為了能讀回實際清單。</p>
+<p>若把 7 公斤改成 7,000 公克、每公克設一格，問題的物理內容完全沒變，容量方向卻從 8 格變成 7,001 格。W 用二進位寫下來只需約 log₂W 位元，表格卻按 <em>W 的數值</em> 增長，而不是按位元數增長。這就是<strong>偽多項式時間</strong>：在 W 的數值上是多項式，不能因此說它在一般輸入編碼長度上也是多項式。若重量都是整公斤，不必把一格切成一公克。</p></section>
+<section id="one-row"><h2 data-topic-terms="一維背包|一維動態規劃|容量倒序|descending capacity|one-dimensional knapsack">只求最高分，容量從大到小更新</h2>
+<p>B(i, c) 只讀上一欄的 B(i−1, c) 和 B(i−1, c−w)。只求分數時，用長度 <strong>W + 1</strong> 的一維陣列 <code>best</code>，下標 <code>c</code> 代表容量 0 到 W。W 為 0 時仍有 <code>best[0]</code> 這一格，最高分是 0。每處理一盒，由大到小更新容量。重量 w 大於零，所以讀取較小的 <code>best[c-w]</code> 時，那一格仍是加入這盒以前的答案。</p>
+<p>先拿原例的甲測試。甲重 2 公斤、值 4 點。若先更新容量 2，再用它算容量 4，就會讀到已含甲的 4 點，再加一次甲而變成 8 點。從容量 4 往容量 2 更新，算 4 時容量 2 仍是 0，所以容量 4 只會得到 4 點。</p>
+<figure class="algorithm-chart"><img src="/principle-explorer-pages/algorithms/zero-one-knapsack/knapsack-update-order.svg" width="420" height="174" alt="先算容量四時，容量二仍是零，得到四點。反過來會把同一盒的四點加兩次。" loading="lazy"><figcaption>圖解｜算容量 4 時，讀容量 2 的舊值或新值，會得到不同結果。</figcaption></figure>
+<details><summary>看同一組資料如何用一維陣列更新</summary>
+<pre data-language="python" aria-label="0/1 背包一維倒序 Python 範例"><code>def max_value(boxes, capacity):
+    best = [0] * (capacity + 1)
+    for weight, value in boxes:
+        for c in range(capacity, weight - 1, -1):
+            take = value + best[c - weight]
+            best[c] = max(best[c], take)
+    return best[capacity]
+
+boxes = [(2, 4), (3, 5), (4, 6), (7, 10)]
+assert max_value(boxes, 7) == 11</code></pre>
+<p>容量小於這盒重量的格子維持原值。時間仍是 O(nW)，儲存空間縮到 O(W)。若要照上一節的方式讀回乙和丙，需保留各階段的決策或使用原本的完整表。程式使用整數格、正重量與「容量至多 W」的設定。</p></details></section>
+<section id="practice"><h2>自己換一套器材：容量相同時，上限和剛好裝滿差在哪？</h2>
+<p>紅盒重 3、值 5；藍盒重 4、值 8；綠盒重 5、值 9。每盒只有一個，最多裝 7。請先算只准用紅盒時 B(1, 6)，再算只用紅、藍時 B(2, 7)，最後比較放不放綠盒，並回推最佳清單。</p>
+<details><summary>核對子問題：紅盒可以拿兩次嗎？</summary><p>B(1, 6) = 5，不是 10：只有一個紅盒，多出來的 3 格不用填滿。B(2, 7) 不拿藍是 5，拿藍是 8 + B(1, 3) = 8 + 5 = 13，所以選紅、藍。</p></details>
+<details><summary>核對最終比較與清單</summary><p>不放綠盒時已可得 13；放綠盒後剩 2 格，紅、藍都放不進，只有 9 + B(2, 2) = 9。最優值為 13。回推略過綠、收藍後容量由 7 變 3，再收紅，總重為 4 + 3 = 7。若把容量改成 6，最好的反而是只帶綠盒拿 9 點，並留空 1 格；這再次用到「至多」而非「剛好」。</p></details></section>
+<section id="exact-fill">
+<h2>剛好裝滿時，為什麼不能把「無解」寫成 0？</h2>
+<p><a href="https://www.ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/3484e876d81aba07911a1109f5b5e81e_MIT6_006F11_lec21.pdf#page=4">MIT 第 21 講第 4–5 頁</a>和<a href="https://www.cs.princeton.edu/~wayne/kleinberg-tardos/pdf/06DynamicProgrammingI-2x2.pdf#page=10">《Algorithm Design》背包講義投影片 37–38</a>求的是<strong>不超過上限</strong>。沿用<a href="#branch">拿或不拿的兩支寫法</a>，這裡另推「恰好」版：E(i, c) 表示只從前 i 盒選、總重量<strong>恰好</strong> c 時的最高點數；本節重量以整數公斤計、每盒只有一個。</p>
+<p>沒有盒子時，E(0, 0) = 0，因為空集合總重是 0；E(0, c) 在 c &gt; 0 時是「無解」，不是 0 分。因此，對第 i 盒（重 w、值 v），不拿就讀 E(i − 1, c)；拿則要先確認 c ≥ w，且 E(i − 1, c − w) 有解，才能把 v 加上去。兩支都可行才比點數；只有一支可行就取它；兩支都不可行就記無解。這兩支恰好分完所有合法選擇，而且拿過的盒子不會再出現在前 i − 1 盒裡。</p>
+<p>沿用紅、藍、綠三盒（重量／點數為 3／5、4／8、5／9）。要恰好裝 6 公斤：不拿綠，紅、藍的可能重量只有 0、3、4、7；拿綠則還需要恰好 1 公斤，兩支都無解。若把這個不存在的「1 公斤」填 0，就會算出假的 9 分。可是<strong>最多</strong>裝 6 公斤時，綠盒單獨就可得 9 分。若改成<strong>恰好</strong> 7 公斤，不拿綠時紅加藍恰好 7、得 13 分；拿綠則找不到剩餘的 2 公斤，因此答案是 13 分。</p>
+<p><strong>自查：</strong>把綠盒改為 6 公斤，點數仍是 9；紅盒 3 公斤 5 分、藍盒 4 公斤 8 分不變，每盒仍只有一個。分別求「最多 8 公斤」和「恰好 8 公斤」的結果，再求「恰好 9 公斤」。對兩題恰好裝滿，都請說出拿或不拿綠盒時，各需要哪些剩餘重量、各有沒有解。</p>
+<details><summary>核對 8 公斤與 9 公斤</summary><p>最多 8 公斤：紅加藍總重 7、得 13 分；綠單獨只有 9 分，綠加紅或藍都超過 8。恰好 8：不拿綠要靠紅、藍湊 8，拿綠要靠它們湊 2；0、3、4、7 都不符合，故無解。恰好 9：不拿綠須湊 9，無解；拿綠只須再湊 3，可拿紅盒，得 5 + 9 = 14 分。</p></details>
+</section>
+<noscript><nav aria-label="課程導覽"><a href="/principle-explorer-pages/algorithms/weighted-interval-scheduling/">← 上一篇：加權區間排程</a> · <a href="/principle-explorer-pages/algorithms/foundations/">回演算法課程</a></nav></noscript>
+</main><script type="module" src="backpack-app.mjs"></script><script src="/principle-explorer-pages/courses/code-blocks.js" defer></script><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

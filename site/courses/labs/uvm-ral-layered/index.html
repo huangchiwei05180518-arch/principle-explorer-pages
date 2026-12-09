@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>分層暫存器序列｜兩層交易路徑</title><style>body{max-width:840px;margin:26px auto;padding:0 20px;color:#193b31;background:#f7faf8;font:16px system-ui,sans-serif}button{font:inherit;padding:.35rem .65rem;margin:.15rem}button[aria-pressed=true]{background:#234e40;color:white}svg{max-width:100%;height:auto;display:block}a{color:inherit}</style></head>
+<body><nav><a href="/principle-explorer-pages/uvm/register-model/#ral-layered-register-sequencer">返回課文</a></nav><h1>分層暫存器序列</h1><p>同一筆存取，先在上層以暫存器操作排程，再到下層翻譯成匯流排交易。圖為路徑示意，不是 UVM 模擬。</p>
+<div role="group" aria-label="選擇要看的層"><button data-layer-pick="all" type="button">完整路徑</button><button data-layer-pick="register" type="button">只追暫存器層</button><button data-layer-pick="bus" type="button">只追匯流排層</button><button id="export" type="button">匯出完整 SVG</button></div>
+<p id="readout" aria-live="polite"></p><div id="drawing"></div>
+<script type="module">
+import {renderLayered} from './render.mjs';
+const notes={all:'map 把抽象 item 送到暫存器 sequencer；中間的轉換序列才使用 adapter。',register:'純暫存器序列 → map（adapter 為 null）→ reg_seqr → 轉換序列取出 uvm_reg_item。',bus:'轉換序列用 bus adapter 翻譯，和原生序列在 bus sequencer 仲裁，再經 driver 到 DUT。'};
+const buttons=[...document.querySelectorAll('[data-layer-pick]')];
+function select(x){document.querySelector('#drawing').innerHTML=renderLayered(x);document.querySelector('#readout').textContent=notes[x];buttons.forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.layerPick===x)));}
+buttons.forEach(b=>b.onclick=()=>select(b.dataset.layerPick));
+document.querySelector('#export').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([renderLayered()],{type:'image/svg+xml'}));a.download='ral-layered.svg';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);};
+select('all');
+</script></body></html>

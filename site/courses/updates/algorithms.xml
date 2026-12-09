@@ -1,0 +1,162 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+  <channel>
+    <title>原理探索所 · 演算法</title>
+    <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/courses/updates/</link>
+    <description>原理探索所新上架的文章與 Lab</description>
+    <language>zh-TW</language>
+    <atom:link href="https://gpt-course-crystal-lab.nchuee.chatgpt.site/courses/updates/algorithms.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Prim 演算法：用最輕跨割邊長出最小生成樹</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/prim-minimum-spanning-tree/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/prim-minimum-spanning-tree/</guid>
+      <category>演算法</category>
+      <description>演算法 · 文章</description>
+      <pubDate>Mon, 07 Dec 2026 06:39:01 +0000</pubDate>
+    </item>
+    <item>
+      <title>邊不相交路徑與單位容量最大流</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/edge-disjoint-paths/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/edge-disjoint-paths/</guid>
+      <category>演算法</category>
+      <description>演算法 · 文章</description>
+      <pubDate>Sat, 28 Nov 2026 22:05:36 +0000</pubDate>
+    </item>
+    <item>
+      <title>二分圖最大匹配：把配對轉成最大流</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/bipartite-matching-via-flow/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/bipartite-matching-via-flow/</guid>
+      <category>演算法</category>
+      <description>演算法 · 文章</description>
+      <pubDate>Sat, 28 Nov 2026 21:26:51 +0000</pubDate>
+    </item>
+    <item>
+      <title>網路流、殘餘網路與增廣路</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/network-flow/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/network-flow/</guid>
+      <category>演算法</category>
+      <description>演算法 · 文章</description>
+      <pubDate>Sat, 28 Nov 2026 21:14:37 +0000</pubDate>
+    </item>
+    <item>
+      <title>最大流最小割與 Edmonds–Karp</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/max-flow-min-cut/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/max-flow-min-cut/</guid>
+      <category>演算法</category>
+      <description>演算法 · 文章</description>
+      <pubDate>Sat, 28 Nov 2026 21:14:37 +0000</pubDate>
+    </item>
+    <item>
+      <title>最小生成樹：怎樣把所有點接起來最省？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/minimum-spanning-tree/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/minimum-spanning-tree/</guid>
+      <category>演算法</category>
+      <description>演算法 · 文章</description>
+      <pubDate>Sat, 28 Nov 2026 14:29:35 +0000</pubDate>
+    </item>
+    <item>
+      <title>Kruskal 與並查集：最便宜的邊何時要跳過？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/kruskal-union-find/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/kruskal-union-find/</guid>
+      <category>演算法</category>
+      <description>演算法 · 文章</description>
+      <pubDate>Sat, 28 Nov 2026 14:29:35 +0000</pubDate>
+    </item>
+    <item>
+      <title>拓樸排序：把有向圖的先後限制排成順序</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/topological-sort/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/topological-sort/</guid>
+      <category>演算法</category>
+      <description>演算法 · 文章</description>
+      <pubDate>Sat, 28 Nov 2026 14:10:29 +0000</pubDate>
+    </item>
+    <item>
+      <title>深度優先搜尋（DFS）與有向環偵測</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/dfs-directed-cycles/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/dfs-directed-cycles/</guid>
+      <category>演算法</category>
+      <description>演算法 · 文章</description>
+      <pubDate>Sat, 28 Nov 2026 14:10:29 +0000</pubDate>
+    </item>
+    <item>
+      <title>有向無環圖的最短路徑：依拓樸順序鬆弛</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/dag-shortest-path/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/dag-shortest-path/</guid>
+      <category>演算法</category>
+      <description>演算法 · 文章</description>
+      <pubDate>Sat, 28 Nov 2026 14:10:29 +0000</pubDate>
+    </item>
+    <item>
+      <title>最短路徑演算法的選擇與結果判讀</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/shortest-path-method-check/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/shortest-path-method-check/</guid>
+      <category>演算法</category>
+      <description>演算法 · 文章</description>
+      <pubDate>Fri, 20 Nov 2026 09:45:50 +0800</pubDate>
+    </item>
+    <item>
+      <title>Bellman–Ford 演算法與負環偵測</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/bellman-ford/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/bellman-ford/</guid>
+      <category>演算法</category>
+      <description>演算法 · 文章</description>
+      <pubDate>Fri, 20 Nov 2026 04:01:52 +0800</pubDate>
+    </item>
+    <item>
+      <title>Dijkstra 演算法與非負權重最短路徑</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/dijkstra-shortest-path/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/dijkstra-shortest-path/</guid>
+      <category>演算法</category>
+      <description>演算法 · 文章</description>
+      <pubDate>Fri, 20 Nov 2026 03:48:29 +0800</pubDate>
+    </item>
+    <item>
+      <title>廣度優先搜尋（BFS）與無權圖最短路徑</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/bfs-shortest-path/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/bfs-shortest-path/</guid>
+      <category>演算法</category>
+      <description>演算法 · 文章</description>
+      <pubDate>Fri, 20 Nov 2026 03:39:33 +0800</pubDate>
+    </item>
+    <item>
+      <title>0/1 背包問題與動態規劃</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/zero-one-knapsack/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/zero-one-knapsack/</guid>
+      <category>演算法</category>
+      <description>演算法 · 文章</description>
+      <pubDate>Fri, 20 Nov 2026 03:30:54 +0800</pubDate>
+    </item>
+    <item>
+      <title>加權區間排程與動態規劃</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/weighted-interval-scheduling/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/weighted-interval-scheduling/</guid>
+      <category>演算法</category>
+      <description>演算法 · 文章</description>
+      <pubDate>Fri, 20 Nov 2026 03:21:19 +0800</pubDate>
+    </item>
+    <item>
+      <title>區間排程：貪婪選擇與交換論證</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/interval-scheduling/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/interval-scheduling/</guid>
+      <category>演算法</category>
+      <description>演算法 · 文章</description>
+      <pubDate>Fri, 20 Nov 2026 03:16:13 +0800</pubDate>
+    </item>
+    <item>
+      <title>分治法：二分搜尋與合併排序</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/divide/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/divide/</guid>
+      <category>演算法</category>
+      <description>演算法 · 文章</description>
+      <pubDate>Thu, 19 Nov 2026 21:31:54 +0800</pubDate>
+    </item>
+    <item>
+      <title>演算法正確性與時間複雜度</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/correctness/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/algorithms/correctness/</guid>
+      <category>演算法</category>
+      <description>演算法 · 文章</description>
+      <pubDate>Thu, 19 Nov 2026 21:31:54 +0800</pubDate>
+    </item>
+  </channel>
+</rss>

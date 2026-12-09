@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Booth 乘法器的負部分積與資料路徑｜原理探索所</title>
+<meta name="description" content="從負部分積的符號延伸比較逐輪累加與並行壓縮。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>Booth 乘法器的負部分積與資料路徑</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/booth-partial-product-datapath-cover.svg" width="520" height="152" alt="多列部分積向同一個加法階段匯合。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">上一課用三位元選出 0、±A 或 ±2A。硬體下一步是把每個倍數移到正確的欄，再用固定寬度相加。負列要怎麼留下符號、所有列要一輪一輪加還是一次產生，會決定電路長什麼樣。</p>
+<section id="sign-extended-rows">
+<h2>有負號的那一列，左邊要填 1</h2>
+<p>有號 <span class="math-inline">A＝0110₂、B＝1010₂</span> 的兩個 Radix-4 數字產生 −2A 與 −A。第一列是 −12，第二列向左移兩位成 −24。若產品寬度是八位，兩列要分別寫成 <strong>11110100₂</strong> 和 <strong>11101000₂</strong>。加總得到九位的 1 11011100₂，把第 8 欄丟掉，低八位 11011100₂ 以二補數讀回 −36。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 405 122" role="img" aria-label="Aligned Booth rows, fixed-width encodings and running sum"><title>Aligned Booth rows, fixed-width encodings and running sum</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="92" y="22" text-anchor="middle" font-weight="700">Aligned row</text><text x="231" y="22" text-anchor="middle" font-weight="700">Encoded in 8 bits</text><text x="350" y="22" text-anchor="middle" font-weight="700">Run sum</text><text x="92" y="49" text-anchor="middle">-12 × 1 = -12</text><text x="231" y="49" text-anchor="middle" font-family="monospace">11110100</text><text x="350" y="49" text-anchor="middle">-12</text><text x="92" y="74" text-anchor="middle">-6 × 4 = -24</text><text x="231" y="74" text-anchor="middle" font-family="monospace">11101000</text><text x="350" y="74" text-anchor="middle">-36</text><path d="M10 88H395" fill="none" stroke="#087366" stroke-width="1.65" /><text x="11" y="111" >Product = -36</text><text x="231" y="111" text-anchor="middle" font-family="monospace">11011100</text></g></svg><figcaption>先產生倍數再對齊，最後將每列用同一個八位寬度表示。右欄用十進位顯示實際累加值。 <a href="/principle-explorer-pages/courses/labs/workspace/?course=digital-ic&amp;lab=b5&amp;mode=booth&amp;preset=signed-4&amp;encoding=signed&amp;radix=4&amp;view=booth-rows">重開 6 × −6 的部分積</a>。</figcaption></figure>
+<p>若 A＝1000₂（−8），選擇 −2A 時應得到 ＋16。帶符號的五位元只能到 ＋15，因此這個倍數先用五位有號數做會溢位。實作可以先擴到足夠寬才取負、再移位，也可以用講義的選擇器與補償位完成同一個固定寬度的結果。Lab 先以整數算每列，再轉成完整乘積寬度。</p>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=digital-ic&amp;lab=b5&amp;mode=booth&amp;preset=min-4&amp;encoding=signed&amp;radix=4&amp;view=booth-rows">在 B5 實驗重開 −8 × −2</a>，確認第一列的倍數是 16，最高組是 0。</p>
+</section>
+<section id="fold-extension">
+<h2>怎麼把一長串符號延伸合併？</h2>
+<p>硬體可以避免真的佈出每一個高位的 1。設產品寬 W 位，某列的符號位 s 放在 k 欄，它上方那串延伸位的重量是 <span class="math-inline">s(2<sup>W</sup>−2<sup>k+1</sup>)</span>。由於只留低 W 位，這個量等價於 <span class="math-inline">−s·2<sup>k+1</sup>＝(1−s)·2<sup>k+1</sup>−2<sup>k+1</sup></span>。</p>
+<p>因此每一列的延伸可換成一個放在 k＋1 欄的反相位，再把所有列的固定常數預先合進陣列。原符號位仍在 k 欄。這個等價關係只比較低 W 位，也跟 Baugh–Wooley 的補償推法用到同一個原理。</p>
+</section>
+<section id="accumulation">
+<h2>同一批部分積，逐輪加或並行壓縮</h2>
+<p>逐輪架構重複使用同一組倍數選擇器和累加器。每輪取下一組、做一次加減，並移到下一個權重。並行架構先讓各組一齊產生部分積，再用進位儲存加法器把三列壓成兩列，最後交給一次進位傳播加法器。對同一個時鐘週期設計，並行架構要看解碼和倍數選擇、壓縮深度，以及最後的進位傳播延遲。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 405 218" role="img" aria-label="Illustrative serial and parallel Booth accumulation paths"><title>Illustrative serial and parallel Booth accumulation paths</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="10" y="25" >Serial: reuse one accumulator</text><rect x="76" y="40" width="28" height="24" fill="#dceee8" stroke="#087366"/><text x="90" y="57" text-anchor="middle">0</text><rect x="118" y="40" width="28" height="24" fill="#dceee8" stroke="#087366"/><text x="132" y="57" text-anchor="middle">1</text><path d="M104 52h12m-5-4 5 4-5 4" fill="none" stroke="#087366" stroke-width="1.65" /><rect x="160" y="40" width="28" height="24" fill="#dceee8" stroke="#087366"/><text x="174" y="57" text-anchor="middle">2</text><path d="M146 52h12m-5-4 5 4-5 4" fill="none" stroke="#087366" stroke-width="1.65" /><rect x="202" y="40" width="28" height="24" fill="#dceee8" stroke="#087366"/><text x="216" y="57" text-anchor="middle">3</text><path d="M188 52h12m-5-4 5 4-5 4" fill="none" stroke="#087366" stroke-width="1.65" /><text x="10" y="105" >Parallel: generate all rows together</text><rect x="76" y="120" width="28" height="24" fill="#dceee8" stroke="#087366"/><text x="90" y="137" text-anchor="middle">0</text><rect x="118" y="120" width="28" height="24" fill="#dceee8" stroke="#087366"/><text x="132" y="137" text-anchor="middle">1</text><rect x="160" y="120" width="28" height="24" fill="#dceee8" stroke="#087366"/><text x="174" y="137" text-anchor="middle">2</text><rect x="202" y="120" width="28" height="24" fill="#dceee8" stroke="#087366"/><text x="216" y="137" text-anchor="middle">3</text><path d="M76 155H230 M216 155v10H219v8m-4-5 4 5 4-5" fill="none" stroke="#087366" stroke-width="1.65" /><path d="M90 144v11" fill="none" stroke="#087366" stroke-width="1.65" /><path d="M132 144v11" fill="none" stroke="#087366" stroke-width="1.65" /><path d="M174 144v11" fill="none" stroke="#087366" stroke-width="1.65" /><path d="M216 144v11" fill="none" stroke="#087366" stroke-width="1.65" /><rect x="104" y="176" width="229" height="31" fill="#f8f7ef" stroke="#9ab2a8"/><text x="219" y="197" text-anchor="middle">2 carry-save stages + CPA</text></g></svg><figcaption>兩種架構都用 25 × 39 的四組部分積。上排表示累加器依序重用，下排表示同時產生列後合併。圖中的級數來自 Lab 採用的壓縮順序。 <a href="/principle-explorer-pages/courses/labs/workspace/?course=digital-ic&amp;lab=b5&amp;mode=booth&amp;preset=unsigned-6&amp;encoding=unsigned&amp;radix=4&amp;view=booth-paths">重開 25 × 39 的兩種資料路徑</a>。</figcaption></figure>
+<p>講義表 5.5 在同一款 XC4005-5 FPGA 上比較 8×8 設計。逐輪式用了 50 個可配置邏輯區塊（CLB），表列 2 MHz；並行式用了 102 個，表列 13 MHz；加一級管線後是 20 MHz。這些數字是該實作的結果。對逐輪式，還要知道一筆乘法走幾輪，才能換成每秒幾筆。對管線式，也要分開讀單筆延遲和填滿後的吞吐量。</p>
+<p><strong>自查</strong>　若改用逐輪累加，負的部分積是不是會變少？同樣的重編碼條件仍產生同樣的列，改變的是它們產生和相加的時間。</p>
+</section>
+<p><a href="/principle-explorer-pages/digital-integrated-circuits/measurements/DIC-B5-booth-examples.zip" download>下載 Lab 匯出的 SVG、完整運算資料與模型</a>。符號延伸和兩種架構對照周世傑 NCTU DIC B5 第 11–15 頁。Lab 是位元和架構示意，並未量測 FPGA 時序。</p>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/booth-recoding/">上一篇</a> <a href="/principle-explorer-pages/digital-integrated-circuits/arithmetic-datapath/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/canonical-signed-digit-multiplication/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>軌跡估計：量測誤差與速度變化的取捨｜原理探索所</title><meta name="description" content="用二階差分衡量速度變化，從帶雜訊的位置讀數估計軌跡。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/linear-algebra/">線性代數</a> / <a href="/principle-explorer-pages/mathematics/units/state-estimation-unit/">多步量測與狀態估計</a></p>
+<h1>軌跡估計：量測誤差與速度變化的取捨</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/linear-algebra/covers/trajectory-estimation.svg" width="650" height="166" alt="用二階差分衡量速度變化，從帶雜訊的位置讀數估計軌跡。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead"><strong>軌跡估計</strong>用整段量測推回各時刻的位置。把估計與讀數的落差寫成一項平方誤差，再用另一項平方衡量相鄰兩段的速度變化。權重決定我們願意讓位置偏離讀數多少，換取較平順的軌跡。</p></header>
+<section id="second-difference">
+<h2 data-topic-terms="二階差分|速度變化">三個位置只有一個速度變化量</h2>
+<p>用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mo form="prefix" stretchy="false">(</mo><msub><mi>p</mi><mn>0</mn></msub><mo>,</mo><msub><mi>p</mi><mn>1</mn></msub><mo>,</mo><msub><mi>p</mi><mn>2</mn></msub><msup><mo form="postfix" stretchy="false">)</mo><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">p=(p_0,p_1,p_2)^T</annotation></semantics></math> 表示三個真實位置的估計。每步一秒，先後兩段的平均速度是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>−</mo><msub><mi>p</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">p_1-p_0</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>2</mn></msub><mo>−</mo><msub><mi>p</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">p_2-p_1</annotation></semantics></math>。相減得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>2</mn></msub><mo>−</mo><mn>2</mn><msub><mi>p</mi><mn>1</mn></msub><mo>+</mo><msub><mi>p</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">p_2-2p_1+p_0</annotation></semantics></math>。它等於零時，三個位置排在同一條恆速直線上。這是兩段平均速度的差，這個模型沒有描述一秒之內的瞬時速度。</p>
+<p>沿用前篇的小車，這次讀到 0、1、3。若把讀數直接當成位置，小車先走 1 格，再走 2 格。設 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>3</mn><msup><mo form="postfix" stretchy="false">)</mo><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">y=(0,1,3)^T</annotation></semantics></math>，令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>,</mo><mi>−</mi><mn>2</mn><mo>,</mo><mn>1</mn><msup><mo form="postfix" stretchy="false">)</mo><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">a=(1,-2,1)^T</annotation></semantics></math>。一邊量估計位置離讀數多遠，一邊量兩段速度差多大，便得到</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mi mathvariant="normal">min</mi><mi>p</mi></munder><mo form="postfix" stretchy="false">∥</mo><mi>p</mi><mo>−</mo><mi>y</mi><msubsup><mo form="postfix" stretchy="false">∥</mo><mn>2</mn><mn>2</mn></msubsup><mo>+</mo><mi>μ</mi><mo form="prefix" stretchy="false">(</mo><msup><mi>a</mi><mi>T</mi></msup><mi>p</mi><msup><mo form="postfix" stretchy="false">)</mo><mn>2</mn></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>μ</mi><mo>≥</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\min_p \|p-y\|_2^2+\mu(a^Tp)^2,\qquad \mu\ge 0.
+</annotation></semantics></math></p>
+<p>取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mu=0</annotation></semantics></math>，解就是原讀數。加大權重後，速度差比較昂貴，估計會逐步往恆速直線靠近。可用前面的多目標最小平方，把 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>I</mi><annotation encoding="application/x-tex">I</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mi>μ</mi></msqrt><mspace width="0.167em"></mspace><msup><mi>a</mi><mi>T</mi></msup></mrow><annotation encoding="application/x-tex">\sqrt{\mu}\,a^T</annotation></semantics></math> 疊成四列來解。堆疊矩陣含 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>I</mi><annotation encoding="application/x-tex">I</annotation></semantics></math>，因此欄滿秩，正規方程給出唯一的全域最小解。</p>
+
+</section>
+<section id="weighted-fit">
+<h2 data-topic-terms="軌跡估計|trajectory estimation">先找沿哪個方向修讀數</h2>
+<p>最佳解滿足 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>−</mo><mi>y</mi><mo>+</mo><mi>μ</mi><mi>a</mi><mo form="prefix" stretchy="false">(</mo><msup><mi>a</mi><mi>T</mi></msup><mi>p</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">p-y+\mu a(a^Tp)=0</annotation></semantics></math>，因此它只會沿著 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> 修正原讀數。左乘 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>a</mi><mi>T</mi></msup><annotation encoding="application/x-tex">a^T</annotation></semantics></math>，再用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>a</mi><mi>T</mi></msup><mi>a</mi><mo>=</mo><mn>6</mn><mo>,</mo><msup><mi>a</mi><mi>T</mi></msup><mi>y</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">a^Ta=6, a^Ty=1</annotation></semantics></math>，得到</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>a</mi><mi>T</mi></msup><mi>p</mi><mo>=</mo><mfrac><mn>1</mn><mrow><mn>1</mn><mo>+</mo><mn>6</mn><mi>μ</mi></mrow></mfrac><mo>,</mo><mspace width="2.0em"></mspace><mi>p</mi><mo>=</mo><mi>y</mi><mo>−</mo><mfrac><mi>μ</mi><mrow><mn>1</mn><mo>+</mo><mn>6</mn><mi>μ</mi></mrow></mfrac><mi>a</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+a^Tp=\frac{1}{1+6\mu},\qquad p=y-\frac{\mu}{1+6\mu}a.
+</annotation></semantics></math></p>
+<p>權重 1 時得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mi>−</mi><mn>1</mn><mi>/</mi><mn>7</mn><mo>,</mo><mn>9</mn><mi>/</mi><mn>7</mn><mo>,</mo><mn>20</mn><mi>/</mi><mn>7</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(-1/7,9/7,20/7)</annotation></semantics></math>。兩段速度各是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mi>/</mi><mn>7</mn></mrow><annotation encoding="application/x-tex">10/7</annotation></semantics></math> 與 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11</mn><mi>/</mi><mn>7</mn></mrow><annotation encoding="application/x-tex">11/7</annotation></semantics></math>，原本相差 1，現在只差 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>7</mn></mrow><annotation encoding="application/x-tex">1/7</annotation></semantics></math>。代價是三個位置都和原讀數有少量偏差，量測誤差平方和是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi>/</mi><mn>49</mn></mrow><annotation encoding="application/x-tex">6/49</annotation></semantics></math>。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 268" role="img" aria-label="At times 0, 1, 2, the readings 0, 1, 3 move to minus one seventh, nine sevenths, twenty sevenths" data-lesson-diagram>
+<text x="59" y="18" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Position (cells)</text>
+<polyline points="49.00,32.00 49.00,201.00 305.00,201.00" fill="none" stroke="#789386" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="70.00,197.00 70.00,201.00" fill="none" stroke="#789386" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="70" y="216" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">0</text>
+<polyline points="172.00,197.00 172.00,201.00" fill="none" stroke="#789386" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="172" y="216" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">1</text>
+<polyline points="274.00,197.00 274.00,201.00" fill="none" stroke="#789386" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="274" y="216" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">2</text>
+<polyline points="49.00,182.00 305.00,182.00" fill="none" stroke="#789386" stroke-width="0.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="36" y="186.0" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">0</text>
+<polyline points="49.00,137.00 305.00,137.00" fill="none" stroke="#789386" stroke-width="0.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="36" y="141.0" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">1</text>
+<polyline points="49.00,92.00 305.00,92.00" fill="none" stroke="#789386" stroke-width="0.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="36" y="96.0" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">2</text>
+<polyline points="49.00,47.00 305.00,47.00" fill="none" stroke="#789386" stroke-width="0.55" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="36" y="51.0" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">3</text>
+<polyline points="70.00,188.43 172.00,124.14 274.00,53.43" fill="none" stroke="#2c7261" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="70" cy="188.42857142857142" r="3" fill="#2c7261"/>
+<circle cx="172" cy="124.14285714285714" r="3" fill="#2c7261"/>
+<circle cx="274" cy="53.428571428571416" r="3" fill="#2c7261"/>
+<circle cx="70.00" cy="182.00" r="4.5" fill="none" stroke="#a34b30" stroke-width="1.5"/>
+<circle cx="172.00" cy="137.00" r="4.5" fill="none" stroke="#a34b30" stroke-width="1.5"/>
+<circle cx="274.00" cy="47.00" r="4.5" fill="none" stroke="#a34b30" stroke-width="1.5"/>
+<text x="278" y="234" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Time (s)</text>
+<circle cx="73.00" cy="254.00" r="4.5" fill="none" stroke="#a34b30" stroke-width="1.5"/>
+<text x="111" y="258" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Readings</text>
+<polyline points="163.00,254.00 184.00,254.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="174" cy="254" r="3" fill="#2c7261"/>
+<text x="227" y="258" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Fit (μ = 1)</text>
+</svg><figcaption>空心點是三次讀數。權重取 1 時，實線微調三個位置，把兩段速度之差從 1 降到 1/7。</figcaption></figure>
+</section>
+<section id="constant-speed-limit">
+<h2 data-topic-terms="恆速直線擬合">完全要求恆速會得到什麼</h2>
+<p>令權重愈來愈大，公式趨近 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mi>y</mi><mo>−</mo><mi>a</mi><mi>/</mi><mn>6</mn><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mi>−</mi><mn>1</mn><mi>/</mi><mn>6</mn><mo>,</mo><mn>4</mn><mi>/</mi><mn>3</mn><mo>,</mo><mn>17</mn><mi>/</mi><mn>6</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">p=y-a/6=(-1/6,4/3,17/6)</annotation></semantics></math>。前後都走 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">3/2</annotation></semantics></math> 格，所得直線正好是三個讀數的最小平方直線。也可直接要求 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>a</mi><mi>T</mi></msup><mi>p</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a^Tp=0</annotation></semantics></math>，再找離 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> 最近的位置向量。這是等式約束最小平方在同一組資料上的用法。</p>
+</section>
+<section id="stacked-trajectory-model">
+<h2 data-topic-terms="二階差分矩陣">讀數更多時，對每三點做同一個差分</h2>
+<p>若等間隔取得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>≥</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">m\ge3</annotation></semantics></math> 筆位置讀數，讓 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math> 每列對連續三個位置取係數 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mi>−</mi><mn>2</mn><mo>,</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1,-2,1</annotation></semantics></math>，其餘位置的係數為零。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math> 有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">m-2</annotation></semantics></math> 列，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mi>p</mi></mrow><annotation encoding="application/x-tex">Dp</annotation></semantics></math> 收集所有相鄰速度差（以一個取樣間隔為時間單位）。把 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mi>μ</mi></msqrt><mspace width="0.167em"></mspace><mi>D</mi></mrow><annotation encoding="application/x-tex">\sqrt{\mu}\,D</annotation></semantics></math> 疊在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>I</mi><annotation encoding="application/x-tex">I</annotation></semantics></math> 下方，右端在讀數下面補 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">m-2</annotation></semantics></math> 個零，便能用 QR 解出估計。對應的方程是</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mi>I</mi><mo>+</mo><mi>μ</mi><msup><mi>D</mi><mi>T</mi></msup><mi>D</mi><mo form="postfix" stretchy="false">)</mo><mi>p</mi><mo>=</mo><mi>y</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+(I+\mu D^TD)p=y.
+</annotation></semantics></math></p>
+<p>取樣間隔不等時，要分別除以每段時間再比較速度。這個例子也假設每個時刻都有位置讀數；缺測時，量測矩陣要改成只取有讀值的位置。若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mu&gt;0</annotation></semantics></math>，量測矩陣和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math> 的零空間只交在零向量時，估計才唯一。若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mu=0</annotation></semantics></math>，缺測位置無法由目標函數辨認。</p>
+</section>
+<section id="time-varying-state-estimation">
+<h2 data-topic-terms="時變狀態估計|線性二次狀態估計|過程雜訊|量測雜訊">時變狀態估計：把過程擾動與量測誤差分開</h2>
+<p>二階差分只適合特定運動模型。一般線性狀態估計先把每拍的<strong>狀態轉移</strong>與<strong>量測</strong>分開。令第 <i>t</i> 拍的狀態為 <i>x</i><sub>t</sub>（<i>n</i> 維）、已知讀數為 <i>y</i><sub>t</sub>（<i>p</i> 維）；<i>w</i><sub>t</sub>（<i>m</i> 維）是未知的過程擾動，<i>v</i><sub>t</sub>（<i>p</i> 維）是未知的量測誤差。已知矩陣 <i>A</i><sub>t</sub>、<i>B</i><sub>t</sub>、<i>C</i><sub>t</sub> 的尺寸分別為 <i>n</i>×<i>n</i>、<i>n</i>×<i>m</i>、<i>p</i>×<i>n</i>，可隨時間改變。模型是：</p>
+<p><i>x</i><sub>t+1</sub> = <i>A</i><sub>t</sub><i>x</i><sub>t</sub> + <i>B</i><sub>t</sub><i>w</i><sub>t</sub>（<i>t</i> = 1,…,<i>T</i>−1）；<br>
+<i>y</i><sub>t</sub> = <i>C</i><sub>t</sub><i>x</i><sub>t</sub> + <i>v</i><sub>t</sub>（<i>t</i> = 1,…,<i>T</i>）。</p>
+<p><i>w</i><sub>t</sub> 透過 <i>B</i><sub>t</sub> 改變下一拍狀態，可能一路影響後續；<i>v</i><sub>t</sub> 只直接改變這一拍的讀數，不進入狀態方程。這裡不是設計可操控的輸入，而是從資料估未知擾動。給定 <i>λ</i> &gt; 0，將量測式改寫為 <i>v</i><sub>t</sub> = <i>y</i><sub>t</sub> − <i>C</i><sub>t</sub><i>x</i><sub>t</sub>，就能從目標消去所有 <i>v</i><sub>t</sub>：</p>
+<p>最小化 ∑<sub>t=1</sub><sup>T</sup> ‖<i>C</i><sub>t</sub><i>x</i><sub>t</sub> − <i>y</i><sub>t</sub>‖² + <i>λ</i>∑<sub>t=1</sub><sup>T−1</sup> ‖<i>w</i><sub>t</sub>‖²，<br>
+同時<strong>每一拍都必須滿足</strong>上面的狀態轉移式。</p>
+<p>因此不能把狀態差 <i>x</i><sub>t+1</sub> − <i>A</i><sub>t</sub><i>x</i><sub>t</sub> 直接當成 <i>w</i><sub>t</sub>：前者須位於 <i>B</i><sub>t</sub> 的欄空間，且不同 <i>B</i><sub>t</sub> 可能把同樣大小的擾動換成不同大小的狀態變化。<i>λ</i> 加大的是擾動成本，不是把轉移等式放寬。小權重較著重貼近讀數，大權重較著重讓擾動小，但兩者都必須滿足轉移等式。若改成 <i>λ</i> = 0，就失去擾動成本提供的唯一性保證；仍可能唯一，須看可行的不同狀態／擾動能否產生完全相同的預測讀數。此處使用確定性的平方誤差準則，不須先假設高斯分布，也不是只使用當下及過去量測的遞迴濾波。</p>
+<h3>怎麼組成有等式約束的最小平方</h3>
+<ol>
+<li>令 <i>z</i> 疊放 <i>T</i> 個狀態，再接 <i>T</i>−1 個擾動，共 <i>Tn</i> + (<i>T</i>−1)<i>m</i> 個數。量測殘差列只在 <i>x</i><sub>t</sub> 的欄位放 <i>C</i><sub>t</sub>，右端放 <i>y</i><sub>t</sub>；擾動殘差列只在 <i>w</i><sub>t</sub> 的欄位放 √<i>λ</i> 倍的單位矩陣，右端放 0。堆好後共有 <i>Tp</i> + (<i>T</i>−1)<i>m</i> 列。</li>
+<li>狀態轉移則各放一個方塊列：在 <i>x</i><sub>t</sub>、<i>x</i><sub>t+1</sub>、<i>w</i><sub>t</sub> 下依序放 <i>A</i><sub>t</sub>、−<i>I</i>、<i>B</i><sub>t</sub>，其餘為 0，右端為 0。共 (<i>T</i>−1)<i>n</i> 列。這些是另外的等式，不能跟量測列一起當成軟懲罰。</li>
+<li>若 <i>x</i><sub>1</sub> 已知，可把它固定，逐拍將 <i>x</i><sub>2</sub> 到 <i>x</i><sub>T</sub> 寫成擾動的仿射函數，再做普通最小平方。此時 <i>λ</i> &gt; 0 直接懲罰每個擾動方向，目標嚴格凸，解唯一。若 <i>x</i><sub>1</sub> 未知，正權重不會懲罰初始狀態；只要存在一個非零初始偏移，經無擾動轉移後所有量測仍看不見它，就可平移一整條候選軌跡而不改成本，不能說解唯一。</li>
+</ol>
+<p>回到前面的等間隔例子。用單位時間、兩維狀態（位置 <i>q</i><sub>t</sub>、速度 <i>s</i><sub>t</sub>），令 <i>q</i><sub>t+1</sub> = <i>q</i><sub>t</sub> + <i>s</i><sub>t</sub>、<i>s</i><sub>t+1</sub> = <i>s</i><sub>t</sub> + <i>w</i><sub>t</sub>，且只量位置。第一式給 <i>s</i><sub>t</sub> = <i>q</i><sub>t+1</sub> − <i>q</i><sub>t</sub>；相鄰兩個速度相減就得 <i>w</i><sub>t</sub> = <i>q</i><sub>t+2</sub> − 2<i>q</i><sub>t+1</sub> + <i>q</i><sub>t</sub>。若末拍速度不另量也不固定，最後一個擾動不影響任何已量的位置，取 0 即可。因此在起始狀態自由、每拍都有位置讀數時，才恰好回到上面的二階差分目標（<i>μ</i> = <i>λ</i>）。</p>
+<h3>算例｜後兩拍的轉移與擾動倍率不同</h3>
+<p>取純量狀態，已知 <i>x</i><sub>1</sub> = 0，令 <i>A</i><sub>1</sub> = <i>B</i><sub>1</sub> = 1、<i>A</i><sub>2</sub> = <i>B</i><sub>2</sub> = 2，兩次觀測 <i>y</i><sub>2</sub> = 0、<i>y</i><sub>3</sub> = 6，且 <i>C</i><sub>2</sub> = <i>C</i><sub>3</sub> = 1、<i>λ</i> = 1。依轉移式，<i>x</i><sub>2</sub> = <i>w</i><sub>1</sub>，<i>x</i><sub>3</sub> = 2<i>w</i><sub>1</sub> + 2<i>w</i><sub>2</sub>。將兩筆量測與兩個擾動代入，得到目標：</p>
+<p>2<i>w</i><sub>1</sub>² + (2<i>w</i><sub>1</sub> + 2<i>w</i><sub>2</sub> − 6)² + <i>w</i><sub>2</sub>²。</p>
+<p>兩個偏導各除以 2 再設為 0，得 6<i>w</i><sub>1</sub> + 4<i>w</i><sub>2</sub> = 12 與 4<i>w</i><sub>1</sub> + 5<i>w</i><sub>2</sub> = 12。解得 <i>w</i><sub>1</sub> = 6/7、<i>w</i><sub>2</sub> = 12/7；回代得 <i>x</i><sub>2</sub> = 6/7、<i>x</i><sub>3</sub> = 36/7，所估量測誤差是 <i>v</i><sub>2</sub> = −6/7、<i>v</i><sub>3</sub> = 6/7。估計不是照抄兩筆讀數，而是在允許的轉移下分配兩種代價。</p>
+<h3>自查｜第二拍的擾動不能推動狀態</h3>
+<p>只把 <i>B</i><sub>2</sub> 改成 0。末拍狀態還能獨立調到讀數 6 嗎？求新的最優擾動和狀態，並說明哪個等式造成差異。</p>
+<details class="reading-check"><summary>核對解答</summary><p>現在硬約束為 <i>x</i><sub>3</sub> = 2<i>x</i><sub>2</sub>，末拍不能獨立調整：要讓它是 6，前一拍就須是 3。目標變成 2<i>w</i><sub>1</sub>² + (2<i>w</i><sub>1</sub> − 6)² + <i>w</i><sub>2</sub>²。第二個擾動對狀態沒有任何作用，又會增加成本，故 <i>w</i><sub>2</sub> = 0。前一個偏導除以 2 是 6<i>w</i><sub>1</sub>−12，得 <i>w</i><sub>1</sub> = 2，故 <i>x</i><sub>2</sub> = 2、<i>x</i><sub>3</sub> = 4，不是 6。</p></details>
+<p>教材：<a href="https://vmls-book.stanford.edu/vmls.pdf#page=382">Boyd–Vandenberghe《Introduction to Applied Linear Algebra》§17.3，印 pp.372–374／PDF pp.382–384</a>的狀態與量測模型、式 (17.11) 和堆疊式；一維位置與速度對照參考 §17.3.1 印 pp.374–375／PDF pp.384–385 的二維模型；該例的 Fig. 17.8 三權重軌跡比較不在本節重製。純量時變算例、自查與唯一性說明為本站推導。</p>
+</section>
+<section id="known-initial-missing-trajectory">
+<h2 data-topic-terms="初始狀態已知|缺測|等式約束">起始狀態已知，中間少一筆量測怎麼辦？</h2>
+<p>已知的初始狀態應代入<strong>等式約束</strong>，不是當成可能有誤差的感測值。缺測則相反：沒有讀數，就沒有可計算的量測殘差。可以把那一列從量測目標拿掉；也可以保留那一列，把缺測的讀數本身視為自由變數。</p>
+<p>第二種寫法為什麼等價？先固定一條候選軌跡。缺測時刻只多了一個「假設讀數與模型預測的平方差」；假設讀數可自由選擇，等於模型預測時，新增成本恰為零。每一條候選軌跡都能消掉這個缺測殘差，因此兩種寫法對軌跡的評分及最優解相同。補出的值是預測，不是新取得的觀測。</p>
+<h3>算例｜固定起步，只在第四拍讀到 6</h3>
+<p>取單位時間的一維模型：下一拍位置＝目前位置＋目前速度，下一拍速度＝目前速度＋本拍擾動。精確知道第一拍的位置 0、速度 1，就固定第一、二拍位置為 0、1。第三拍未測，第四拍讀到 6，平滑權重為 1。把第三、四拍位置記為 q、r；由位置可算出前兩個速度變化 q−2 和 b＝r−2q＋1。末次速度未另固定，最後一個不影響已列位置的擾動可取 0。</p>
+<p>要最小化 (q−2)²＋b²＋(r−6)²。把對 q、r 的偏導各除以 2 後設為零，得 q−2−2b＝0 與 r−6＋b＝0。</p>
+<p>所以 q＝2＋2b、r＝6−b；代回 b＝r−2q＋1 得 6b＝3。解為 q＝3、r＝11/2。兩個擾動平方和 1＋1/4，加第四拍的量測誤差平方 1/4，總成本為 3/2。這是唯一最小值：在此解把 q、r 改動 a、c，成本只增加 a²＋(c−2a)²＋c²；只有兩個改動都為零時才不增加。</p>
+<p>若把第三拍錯填為 0 當作量測，目標多出 q²，第一個偏導方程就多一項 q；重新解得 q＝9/4、r＝19/4。差異來自額外引入的錯誤讀數，不是兩種正確缺測寫法不一致。</p>
+<h3>自查｜第四拍也沒量到，還能求出唯一一條軌跡嗎？</h3>
+<p>初始位置和速度仍固定，平滑權重仍大於 0。試著寫出剩下的目標，求 q、r，並說明原本的起始速度如果不再固定會怎樣。</p>
+<details class="reading-check"><summary>核對解答</summary><p>沒有量測殘差，只剩兩個擾動平方和。q＝2、r＝3 使兩項都為零，而且是唯一解。這是模型選擇零擾動的等速延伸，並不表示真的量到了後續位置。若連起始速度也未固定，任一起始速度都能作零擾動延伸，解便不唯一。</p></details>
+<p>教材：<a href="https://stanford.edu/~boyd/vmls/vmls.pdf#page=385">VMLS §17.3.2，印第 375 頁／PDF 第 385 頁</a>。四拍算例與自查為本站自編。</p>
+</section>
+<section id="choose-trajectory-weight">
+<h2 data-topic-terms="保留驗證|選擇平滑權重|holdout validation">用沒拿來擬合的讀數選平滑權重</h2>
+<p>如果只看擬合時用過的讀數，較小的平滑權重可以讓軌跡更貼近那些點，但也可能貼著量測雜訊走。要比較插補能力，可先遮住一些<strong>確實有量到</strong>的讀數。對每個候選權重，用相同的剩餘讀數估計所有時刻的位置，再拿被遮住的時刻做比較。被遮住的值只用來計分，不進擬合的誤差項。</p>
+<h3>把第 2 秒遮住，看看哪個權重補得比較準</h3>
+<p>每秒量一次，時間 0、1、2、3 秒的讀數是 0、1、4、6。遮住第 2 秒，保留第 0、1、3 秒。令兩個速度差為 <i>d</i><sub>1</sub> = <i>p</i><sub>0</sub> − 2<i>p</i><sub>1</sub> + <i>p</i><sub>2</sub>、<i>d</i><sub>2</sub> = <i>p</i><sub>1</sub> − 2<i>p</i><sub>2</sub> + <i>p</i><sub>3</sub>。要最小化保留三個讀數的平方誤差加上 μ(<i>d</i><sub>1</sub>² + <i>d</i><sub>2</sub>²)。<i>p</i><sub>2</sub> 雖沒有量測誤差項，仍影響兩個速度差，不是把第 2 秒整格刪掉，也不是補 0。</p>
+<ol>
+<li>對 <i>p</i><sub>2</sub> 微分，令導數為 0。因 μ &gt; 0，得到 <i>d</i><sub>1</sub> − 2<i>d</i><sub>2</sub> = 0，所以 <i>p</i><sub>2</sub> = (−<i>p</i><sub>0</sub> + 4<i>p</i><sub>1</sub> + 2<i>p</i><sub>3</sub>)/5。</li>
+<li>代回後，速度差平方和變成 (2<i>p</i><sub>0</sub> − 3<i>p</i><sub>1</sub> + <i>p</i><sub>3</sub>)²/5。此時與前面的單一差分擬合相同：把三個已知讀數 (0, 1, 6) 沿差分方向 (2, −3, 1) 修正。該方向與原讀數的內積為 3、長度平方為 14，所以減掉的倍數是 3μ/(5 + 14μ)。</li>
+<li>先取 μ = 1，三個位置各減去 (3/19) 倍的差分方向，再回代得 <i>p</i><sub>2</sub> = 68/19；μ = 4 時各減去 (12/61) 倍，得 <i>p</i><sub>2</sub> = 224/61。兩個結果算完後，才揭開第 2 秒的讀數 4。</li>
+</ol>
+<table data-reading-table="standard">
+<caption>同一驗證點下，兩個權重的平方誤差</caption>
+<thead><tr><th scope="col">權重 μ</th><th scope="col">三個擬合點的誤差平方和</th><th scope="col">驗證點平方誤差</th></tr></thead>
+<tbody><tr><th scope="row">1</th><td>126/361 ≈ 0.349</td><td>64/361 ≈ 0.177</td></tr>
+<tr><th scope="row">4</th><td>2016/3721 ≈ 0.542</td><td>400/3721 ≈ 0.107</td></tr></tbody>
+</table>
+<p>μ = 1 貼合原本三個點較好，但 μ = 4 補這個沒看過的讀數較準。因此，在這一次分割、這兩個候選中，驗證選 μ = 4；不能說它對所有資料都最好。實際選權重可用多個保留點；若要再估計選好權重後的表現，須使用沒參與挑選的資料。</p>
+<p>教材：Boyd–Vandenberghe《Introduction to Applied Linear Algebra》<a href="https://vmls-book.stanford.edu/vmls.pdf#page=385">§§17.3.2–17.3.3</a>（印刷 pp.375–377／PDF pp.385–387）。教材 Fig.17.9 比較訓練與保留資料的誤差；上表為四點自編例，並非重製原圖。教材用 λ，本文沿用本篇的 μ。</p>
+</section>
+<section id="trajectory-validation-curve">
+<h2>用一百筆二維讀數比較平滑權重</h2>
+<p>只看訓練誤差，通常會選到過小的平滑權重。要檢查軌跡能不能補好沒參與擬合的讀數，先固定一組<strong>留出日期</strong>，用同一批日期比較每個權重的留出誤差。這是同一時段的補值，不是拿未來完全未知的資料做預測。</p>
+<p>參照 <a href="https://vmls-book.stanford.edu/vmls.pdf#page=387">Boyd–Vandenberghe VMLS §17.3.3，Fig.17.9（印刷 p.377／PDF p.387）</a>的 80／20 分法和曲線目的。下圖用<strong>本站自編、可重算的讀數</strong>重建比較方式，並非原圖數字或原始資料。</p>
+<p>沿用等時間格、單步長的二維模型。令位置為 <i>p</i><sub>t</sub>、速度為 <i>v</i><sub>t</sub>，由 <i>p</i><sub>t+1</sub>＝<i>p</i><sub>t</sub>＋<i>v</i><sub>t</sub>，消去速度得到速度改變 <i>v</i><sub>t+1</sub>−<i>v</i><sub>t</sub>＝<i>p</i><sub>t+2</sub>−2<i>p</i><sub>t+1</sub>＋<i>p</i><sub>t</sub>。令 <i>D</i> 收集這 98 筆二階差分；自由的末端速度可令最後一次速度改變為零，不額外加懲罰。</p>
+<p>對每個座標各解一次最小平方法：上半放訓練日期的取樣矩陣 <i>I</i><sub>T</sub>，下半放 √λ<i>D</i>；右側分別放訓練讀數 <i>y</i><sub>T</sub> 與零。λ 是教材記號，和上節的 μ 同義。至少有兩個不同訓練日期且 λ＞0 時解唯一：二階差分全為零只可能是常速度直線，而這條直線在兩個取樣點為零就必須整條為零。</p>
+<details class="note" data-reading-details><summary>重算所用的讀數與評分方式</summary>
+<p>時間 <i>t</i>＝1 到 100。讀數的橫座標為 25 sin(<i>t</i>/10)＋12 cos(17<i>t</i>/10)，縱座標為 <i>t</i>/2＋18 cos(<i>t</i>/13)＋14 sin(23<i>t</i>/10)，角度用弧度。每逢 5 的倍數留出，其餘 80 筆訓練。每組 RMS 是把該組所有<strong>座標</strong>的殘差平方平均再開根號，訓練除以 160、留出除以 40，不是每筆讀數的二維距離平方平均。</p>
+</details>
+<figure>
+<svg role="img" aria-labelledby="trajectory-curve-title trajectory-curve-desc" viewBox="0 0 330 190" style="display:block;width:100%;max-width:34rem;height:auto;margin-inline:auto">
+<title id="trajectory-curve-title">固定資料分組時，訓練與留出 RMS 隨平滑權重變化</title><desc id="trajectory-curve-desc">橫軸是權重的對數刻度。實線的訓練誤差隨權重上升；虛線的留出誤差整體往下，在一千最低，之後再上升。</desc>
+<path d="M47 27H311M47 57H311M47 87H311M47 117H311" fill="none" stroke="#8b9ba6" stroke-opacity=".32"/><path d="M47 24V147H314" fill="none" stroke="#637785" stroke-width="1.3"/>
+<g fill="currentColor" font-size="11" font-family="system-ui,sans-serif"><text x="6" y="19">RMS</text><text x="29" y="31">16</text><text x="29" y="61">12</text><text x="35" y="91">8</text><text x="35" y="121">4</text><text x="35" y="151">0</text><g text-anchor="middle"><text x="47" y="166">10⁻³</text><text x="113" y="166">10⁻¹</text><text x="179" y="166">10¹</text><text x="245" y="166">10³</text><text x="311" y="166">10⁵</text><text x="181" y="185">平滑權重 λ（對數刻度）</text></g></g>
+<polyline points="47,146.44 80,141.85 113,118.73 146,90.47 179,81.50 212,79.50 245,77.54 278,61.78 311,38.77" fill="none" stroke="#08717b" stroke-width="2.5"/>
+<polyline points="47,29.50 80,29.29 113,31.09 146,45.40 179,59.21 212,66.45 245,70.35 278,56.59 311,35.95" fill="none" stroke="#b25a31" stroke-width="2.5" stroke-dasharray="5 3"/>
+<circle cx="245" cy="70.35" r="3.7" fill="#fff" stroke="#b25a31" stroke-width="2"/>
+</svg>
+<figcaption>實線：訓練。虛線：留出。圓點是本例九個候選權重中的最低留出 RMS。</figcaption></figure>
+<p>例如 λ＝1000 時，第 5 筆留出讀數約為 (4.7615, 6.9286)，擬合軌跡在同一時間給出 (13.6975, 21.4772)。兩個座標差的平方相加約為 291.5127，這筆占留出平均平方誤差的 291.5127／40。把 20 筆留出讀數的 40 個平方殘差都算進去再開根號，得到 10.2196。同一組權重的訓練 RMS 則是 9.2616。</p>
+<p>λ＝0.001 的訓練 RMS 只有 0.0753，但留出 RMS 是 15.6664；λ＝100000 時留出 RMS 又升到 14.8068。λ＝1000 只是在本次<strong>九個候選、同一組留出日期</strong>中最好。既然用這組資料挑權重，就不能把它的分數當成獨立測試成績。</p>
+<details class="note" data-reading-details><summary>自查｜只換掉一筆留出讀數，軌跡會變嗎？</summary>
+<p>固定 λ＝1000，不重新挑權重。把第 5 筆留出讀數改成同一時刻的擬合值，訓練讀數和軌跡都不變，該筆的兩個殘差變為零。新留出 RMS 為 √(10.219620²−291.5127／40)≈9.8566。若原先就把第 5 筆納入訓練，設計矩陣也會改變，不能只從原總誤差扣掉一筆。</p>
+</details></section>
+<section id="practice" data-reader-check>
+<h2>自查｜第三次改成讀到 2</h2>
+<p>感測器讀到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">0,1,2</annotation></semantics></math>。調整權重會不會改變估計？</p>
+<details class="note"><summary>核對答案</summary><p>此時 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>a</mi><mi>T</mi></msup><mi>y</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a^Ty=0</annotation></semantics></math>。選 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">p=y</annotation></semantics></math> 會讓兩項平方都等於零，因此任何非負權重都給同一個解。第一項只有在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">p=y</annotation></semantics></math> 才等於零，所以這個解唯一。</p></details>
+<details class="reading-check">
+<summary>如果保留的三個擬合點不變，但揭開第 2 秒時看到的是 3，重算哪些東西？會選哪一個權重？</summary>
+<p>兩條估計軌跡都不用重算，因為第 2 秒的讀數沒有參與擬合。把 3 分別與 68/19 及 224/61 相減，平方後是 121/361 ≈ 0.335 與 1681/3721 ≈ 0.452。現在會選 μ = 1。更換驗證值會改變評分，不會把它變成擬合輸入。</p>
+</details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Boyd–Vandenberghe《Introduction to Applied Linear Algebra》§17.3（本地 PDF 第 382–384 頁）和 Stanford EE263 本地題庫 6.980（PDF 第 69 頁）皆權衡運動與量測的落差。本文自編等間隔小車例，透過位置的二階差分直接衡量速度變化。可回讀<a href="/principle-explorer-pages/mathematics/linear-algebra/multiobjective-least-squares/#stacked-objectives">多目標最小平方的堆疊</a>與<a href="/principle-explorer-pages/mathematics/linear-algebra/equality-constrained-least-squares/#kkt-equations">等式約束最小平方</a>。</p><p><a href="/principle-explorer-pages/mathematics/units/state-estimation-unit/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/linear-algebra/finite-horizon-observability/">讀上一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

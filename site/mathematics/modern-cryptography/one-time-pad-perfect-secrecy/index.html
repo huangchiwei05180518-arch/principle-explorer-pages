@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一次性密碼本為什麼完美保密？｜原理探索所</title><meta name="description" content="從 16 格密文表證明看見密文不改變明文的先驗。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/security-and-secrecy/">安全目標與完美保密</a></p>
+<h1>一次性密碼本為什麼完美保密？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/previews/one-time-pad-perfect-secrecy.svg" width="650" height="166" alt="從 16 格密文表證明看見密文不改變明文的先驗。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">把課程平台的一則私下通知縮成兩個位元。旁觀者只看得到同樣兩位元長的密文。若某個密文在不同原文下出現機率都一樣，看到它之後，就沒有理由調整對原文的猜測。一次性密碼本讓這件事可以直接數清楚。</p></header>
+<section id="two-bit-table">
+<h2 data-topic-terms="一次性密碼本|one-time pad">固定一個明文，把所有可能的金鑰攤開</h2>
+<p>令明文為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>，金鑰為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>。金鑰和明文等長，且從同長度的位元字串均勻抽取，獨立於明文。加密是逐位 XOR，得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><mi>M</mi><mo>⊕</mo><mi>K</mi></mrow><annotation encoding="application/x-tex">C=M\oplus K</annotation></semantics></math>。收件者用同一金鑰再 XOR 一次，由於 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>⊕</mo><mi>K</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">K\oplus K=0</annotation></semantics></math>，就回到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math>。</p>
+<div class="table-scroll"><table aria-label="從 16 格密文表證明看見密文不改變明文的先驗。" data-reading-table="standard">
+<thead>
+<tr>
+<th scope="col">明文 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> ╲ 金鑰 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math></th>
+<th scope="col">00</th>
+<th scope="col">01</th>
+<th scope="col">10</th>
+<th scope="col">11</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">00</th>
+<td>00</td>
+<td>01</td>
+<td>10</td>
+<td>11</td>
+</tr>
+<tr>
+<th scope="row">01</th>
+<td>01</td>
+<td>00</td>
+<td>11</td>
+<td>10</td>
+</tr>
+<tr>
+<th scope="row">10</th>
+<td>10</td>
+<td>11</td>
+<td>00</td>
+<td>01</td>
+</tr>
+<tr>
+<th scope="row">11</th>
+<td>11</td>
+<td>10</td>
+<td>01</td>
+<td>00</td>
+</tr>
+</tbody>
+</table></div>
+<p>每列固定一個明文。四把金鑰各有四分之一機率，因此每列都讓四種密文以四分之一的機率出現。四列的明文可以有不同先驗，仍不改變這件事。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 133" role="img" aria-label="Message / Uniform key / Ciphertext" data-lesson-diagram>
+<rect x="12.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="60.0" y="40" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Message</text>
+<text x="60.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">2 bits</text>
+<rect x="124.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="172.0" y="40" fill="#a34b30" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Uniform key</text>
+<text x="172.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">4 equiprobable</text>
+<text x="172.0" y="85" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">keys</text>
+<rect x="236.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="284.0" y="40" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Ciphertext</text>
+<text x="284.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">2 bits</text>
+<polyline points="60.00,92.00 60.00,107.00 252.00,107.00 252.00,92.00" fill="none" stroke="#2c7261" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="249.00,97.00 252.00,92.00 255.00,97.00" fill="none" stroke="#2c7261" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="172.00,92.00 172.00,107.00 252.00,107.00 252.00,92.00" fill="none" stroke="#2c7261" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="249.00,97.00 252.00,92.00 255.00,97.00" fill="none" stroke="#2c7261" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg><figcaption>從 16 格密文表證明看見密文不改變明文的先驗。</figcaption></figure>
+</section>
+<section id="perfect-secrecy">
+<h2 data-topic-terms="完美保密|perfect secrecy">為什麼多位元也一樣？</h2>
+<p>固定任一明文 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> 和密文 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>，恰好只有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mi>m</mi><mo>⊕</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">k=m\oplus c</annotation></semantics></math> 會把 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> 送到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>。對 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 位元而言，這一把金鑰的機率是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mrow><mi>−</mi><mi>n</mi></mrow></msup><annotation encoding="application/x-tex">2^{-n}</annotation></semantics></math>。所以每個明文都導向同一個均勻密文分布。</p>
+<p>若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> 有正先驗機率，則 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>C</mi><mo>=</mo><mi>c</mi><mo>∣</mo><mi>M</mi><mo>=</mo><mi>m</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msup><mn>2</mn><mrow><mi>−</mi><mi>n</mi></mrow></msup></mrow><annotation encoding="application/x-tex">P(C=c\mid M=m)=2^{-n}</annotation></semantics></math>。將所有正先驗的明文按機率加權，也得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>C</mi><mo>=</mo><mi>c</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msup><mn>2</mn><mrow><mi>−</mi><mi>n</mi></mrow></msup></mrow><annotation encoding="application/x-tex">P(C=c)=2^{-n}</annotation></semantics></math>。貝氏定理的分子和分母使用同一個因子，約去後得到 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo>=</mo><mi>m</mi><mo>∣</mo><mi>C</mi><mo>=</mo><mi>c</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo>=</mo><mi>m</mi><mo form="postfix" stretchy="false">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+P(M=m\mid C=c)=P(M=m).
+</annotation></semantics></math> 若某個明文的先驗本來是零，後驗也仍是零。這就是本例的完美保密：對每個可觀察的密文，關於原文的整個分布保持不變。</p>
+</section>
+<section id="balanced-random-relabeling">
+<h2 data-topic-terms="均勻隨機置換|雙射|排列計數">均勻隨機置換：從兩個符號推廣到任意字母表</h2>
+<p>一次性密碼本的證明不是靠字母一定是 0、1，而是對每個固定輸入，輸出分布相同。把字母表擴成 <var>q</var> 個符號（<var>q</var> ≥ 2），對每個位置各自抽一張均勻隨機的改名表。抽表和輸入獨立，這裏只比較同一長度、單次輸出的分布。每張表是<strong>雙射</strong>：每個原符號只對到一個新符號，每個新符號也只被用一次，所以拿到同一張表可反向還原。</p>
+<h3>先固定一格，再把各格的機率相乘</h3>
+<ol><li>一張表是 <var>q</var> 個符號的排列，共有 <var>q</var>! 張，均勻抽到每張的機率相同。</li>
+<li>固定原符號與新符號的對應後，剩下 <var>q</var> − 1 個原符號可配給剩下 <var>q</var> − 1 個新符號，所以符合的表有 (<var>q</var> − 1)! 張。兩個數相除，該格輸出的機率為 1/<var>q</var>。</li>
+<li>若字串長度為 <var>L</var>，各格使用獨立抽出的表，固定整串輸出的機率就是 <var>q</var><sup>−<var>L</var></sup>。這個值不依賴固定的輸入字串，因此任何輸入先驗都保留下來。<strong>「每格均勻」與「各格獨立」都用到了</strong>，不能光看各格的分布就把機率相乘。</li></ol>
+<h3>例題｜三個字母、兩個位置</h3>
+<p>用 A、B、C，固定把 AB 改成 CC。第一格先鎖定 A → C，還有 2 張表可選；第二格先鎖定 B → C，也有 2 張可選。兩格可以各自選，符合的表組合是 2 × 2 = 4 組；總共是 6 × 6 = 36 組。輸出 CC 的機率為 4/36 = 1/9。兩格都輸出 C 不違反雙射，因為雙射的限制只在各自那一張表內。</p>
+<section id="balanced-relabeling-check" data-reader-check data-toc-omit>
+<h3>自查｜換成四個字母</h3>
+<p>字母表只有 A、B、C、D。長度為 2，兩個位置各自獨立、均勻抽一張四字母雙射表。固定輸入 BD、固定輸出 CA。各位置有幾張表符合？兩張表的組合共有幾組符合、總組合多少、輸出 CA 的機率是多少？若輸入改成 AA，但輸出仍是 CA，請用計數理由判斷結果是否改變。</p>
+<details class="note"><summary>核對答案</summary><p>第一格鎖定 B → C，第二格鎖定 D → A；每格剩下三個符號可排列，都有 3! = 6 張符合。符合的組合是 36 組，總組合 24 × 24 = 576，所以機率為 36/576 = 1/16。改成 AA 時，兩張表分別鎖定 A → C 與 A → A；每張仍有 6 張符合，結果不變。</p></details>
+</section>
+<p><small>來源：Boneh 與 Shoup《A Graduate Course in Applied Cryptography》v0.6，<a href="https://toc.cryptobook.us/book.pdf#page=25">§2.1.1 定理 2.1–2.2（PDF 第 24–25 頁）</a>到<a href="https://toc.cryptobook.us/book.pdf#page=54">習題 2.2（印刷第 38 頁／PDF 第 54 頁）</a>的逐格置換。以上三字母例題與四字母自查為自編。</small></p>
+</section>
+<section id="fresh-key">
+<h2>多寄一則通知時要重新抽金鑰</h2>
+<p>剛才考慮的是固定等長的一則通知，掌握保證要記住均勻、獨立、等長和一次使用。多則通知若各用一把新抽且彼此獨立的金鑰，對固定的整組原文，乘起來仍會得到相同的整組密文分布。重用同一把金鑰時，這個獨立相乘的步驟就沒有了。這裡只比較固定長度的通知。若兩種長度的明文會產生可分辨長度的密文，旁觀者就能從長度排除一部分通知。例如，未填充的明文 0 與 00 各用同長度的新金鑰加密時，密文仍分別是 1 與 2 位元。完整性與發件人身分仍要分別驗證。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜明文的機率不平均</h2>
+<p>按 00、01、10、11 的順序，先驗為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>4</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>8</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">1/2,1/4,1/8,1/8</annotation></semantics></math>。若觀察到密文 10，算出密文本身的機率，以及看到它後的四個明文機率。</p>
+<p>再只改金鑰的抽樣方式。金鑰仍獨立，但 00 的機率是 1/2，01 是 1/4，另外兩把各為 1/8。對明文 00 與 01，密文 00 各以多大機率出現？原證明哪一步失效？若只均勻選擇這兩個明文，看到密文 00 後，明文 00 的機率是多少？</p>
+<details class="note"><summary>核對答案</summary><p>觀察到密文 10 的機率是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math>。依表格，每列只有一把金鑰會使密文為 10。四個聯合機率依序是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>8</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>16</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>32</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>32</mn></mrow><annotation encoding="application/x-tex">1/8,1/16,1/32,1/32</annotation></semantics></math>，各除以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math> 後回到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>4</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>8</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">1/2,1/4,1/8,1/8</annotation></semantics></math>。</p><p>固定密文 00 時，明文 00 只能由金鑰 00 產生，機率是 1/2。明文 01 只能由金鑰 01 產生，機率是 1/4。「金鑰恰有一把」仍成立，「每把金鑰等機率」失效，所以原先比較的密文分布不同。在兩個明文各有 1/2 先驗時，密文 00 的總機率是 3/8。明文 00 又看到密文 00 的聯合機率是 1/4，後驗為 (1/4) ÷ (3/8) = 2/3。金鑰仍能正確解密，完美保密的條件已經失效。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Boneh 與 Shoup《A Graduate Course in Applied Cryptography》§§2.1.1–2.1.3（PDF pp.20–29）。條件機率與先驗、後驗回讀本站機率課。 <a href="https://crypto.stanford.edu/~dabo/cryptobook/">Boneh–Shoup 參考書</a></p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/security-and-secrecy/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/correctness-and-security-goals/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/perfect-secrecy-key-space-bound/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

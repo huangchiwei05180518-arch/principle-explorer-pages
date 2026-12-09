@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同一把金鑰用多次，還要滿足什麼條件？｜原理探索所</title><meta name="description" content="從一次挑戰轉到收得到其他加密結果的保密模型。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/symmetric-encryption/">PRF、PRP 與對稱加密</a></p>
+<h1>同一把金鑰用多次，還要滿足什麼條件？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/previews/repeated-messages-and-nonces.svg" width="650" height="166" alt="從一次挑戰轉到收得到其他加密結果的保密模型。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">課程平台每天都可能寄出「已收件」。上一單元的單次保密實驗，只讓觀察者看到一次挑戰。如果要用同一把金鑰保護許多通知，還得考慮觀察者知道其他通知或曾見過它們的加密結果時，這份保證是否仍成立。</p></header>
+<section id="multiple-messages">
+<h2 data-topic-terms="選擇明文安全|CPA">多次使用，讓觀察介面多了加密查詢</h2>
+<p>選擇明文安全（CPA）的保密模型，允許觀察者在受定義規範的介面提交合法明文，取得加密結果，再判斷等長挑戰是哪一種。挑戰與其他加密都用同一把抽定的金鑰。這比單次保密模型多了可見資料，因此需要重新證明。</p>
+<p>用教材的左／右實驗形式說清楚。挑戰者先均勻抽一個隱藏位元 b，所有查詢均使用同一把金鑰和同一個 b。每次查詢交一對等長明文，回覆只加密第 b 個候選，方案若需亂數便按原規則重新抽取。觀察者可依已收到的結果挑下一對，最後猜 b。猜對是勝利，猜中率相對 1/2 的絕對差就是猜測優勢的大小。若改看兩個世界輸出 1 的機率差，絕對值是猜測優勢的兩倍。若每一位有效觀察者在這個遊戲的優勢都可忽略，方案便達到 IND-CPA。</p>
+<p>若加密只取金鑰和明文，既無隨機性也無每次改變的參數，固定金鑰後會使相同長度且相同內容的輸入總是得到同一結果。多次使用時，這種相等關係可能暴露通知是否重複。因此，多訊息加密要有足夠的變化，不能只把單次保密結論搬過來。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 133" role="img" aria-label="Key / Mode / Messages" data-lesson-diagram>
+<rect x="12.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="60.0" y="40" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Key</text>
+<text x="60.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">Keep secret</text>
+<rect x="124.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="172.0" y="40" fill="#a34b30" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Mode</text>
+<text x="172.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">Check nonce rule</text>
+<rect x="236.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="284.0" y="40" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Messages</text>
+<text x="284.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">Separate records</text>
+<polyline points="110.00,56.00 122.00,56.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="118.00,52.00 122.00,56.00 118.00,60.00" fill="none" stroke="#2c7261" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="222.00,56.00 234.00,56.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="230.00,52.00 234.00,56.00 230.00,60.00" fill="none" stroke="#2c7261" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg><figcaption>從一次挑戰轉到收得到其他加密結果的保密模型。</figcaption></figure>
+</section>
+<section id="mode-and-nonce">
+<h2 data-topic-terms="加密模式|nonce">分清金鑰、nonce 與模式</h2>
+<p>模式規定區塊工具如何處理整則訊息。金鑰是用來選出那套祕密規則的資料。nonce 則是每次加密使用的參數，常會和密文一起傳送。它是否能隨機生成、是否必須唯一、能不能由計數器提供，要看指定模式的介面和條件。</p>
+<p>以計數器模式為例，每個區塊的遮罩都對應某個輸入編號。教材的理想化證明需要同一把金鑰下，使用的編號不重複。這說明新消息的 nonce 和消息內區塊計數都在控制輸入。工程上要依標準與函式庫契約處理這些欄位，也要另外處理完整性。單有保密性不能推知收件者能發現資料被改過。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜把四個名稱放到介面圖上</h2>
+<p>哪個名稱是每次送入一個固定長度區塊的工具？哪個決定區塊如何組成訊息？哪個是祕密？哪個通常跟著訊息走且要遵循每次使用的條件？</p>
+<details class="note"><summary>核對答案</summary><p>AES 是區塊工具；模式決定如何組成訊息；金鑰是祕密；nonce 通常是可傳送的每次使用參數。即使同一把金鑰可處理多則訊息，仍須遵守該模式定義的 nonce 規則。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Boneh 與 Shoup《A Graduate Course in Applied Cryptography》§§5.3–5.5。左／右實驗見 §5.3（本地 PDF 第 197–199 頁）。認證加密在本課後續單元。 <a href="https://crypto.stanford.edu/~dabo/cryptobook/">Boneh–Shoup 參考書</a></p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/symmetric-encryption/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/aes-round-transformations/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/symmetric-modes-and-prf-hybrids/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

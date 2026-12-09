@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sequence pair：把兩列順序算成座標，再走一步退火｜原理探索所</title>
+<meta name="description" content="固定切割樹後，改相對位置通常要換樹。Sequence pair 改用兩份排列記住每對矩形的相對位置。解碼時把相對關係變成不重疊限制，再用最長路徑算左下角座標。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="Sequence pair|序列對|退火|最長路徑">Sequence pair：把兩列順序算成座標，再走一步退火</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-design/previews/sequence-pair-annealing.svg" width="520" height="140" alt="Sequence pair：把兩列順序算成座標，再走一步退火" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">固定切割樹後，改相對位置通常要換樹。Sequence pair 改用兩份排列記住每對矩形的相對位置。解碼時把相對關係變成不重疊限制，再用最長路徑算左下角座標。</p>
+<section id="sequence"><h2>先決定每對元件的方向</h2>
+<p>沿用 A=(4,2)、B=(3,2)、C=(6,2)，寬高按此順序。座標 x 向右、y 向上。這裡用常見約定：若 X 在兩個排列都排在 Y 前，X 在 Y 左邊。若 X 在第一列排在 Y 前、第二列排在 Y 後，X 在 Y 上邊。把每一對元件代入兩列，得到水平圖或垂直圖的一條邊。</p>
+<p>先取 (ABC,CAB)。A、B 在兩列都是 A 先，所以水平限制為 x_B≥x_A+4。A 與 C 的先後在兩列相反，因此 A 在 C 上方，y_A≥y_C+2。B、C 同理，y_B≥y_C+2。</p>
+</section>
+<section id="compaction"><h2>把限制代回座標</h2>
+<p>在水平圖中，X→Y 的權重是 X 的寬。代表 Y 的左端至少要在 X 右端。垂直圖從下方指向上方，權重是下方的高。從原點給每個圖的節點一條權重 0 的起始邊。按拓撲順序對每個節點取「所有前驅座標 + 邊權重」的最大值。這就是從原點到它的最長路徑。用最小的合法座標便能在這組限制下緊密排放。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="把限制代回座標"><table data-reading-table="standard" aria-label="把限制代回座標">
+<thead>
+<tr>
+<th scope="col">元件</th>
+<th scope="col">左下角</th>
+<th scope="col">右端與頂端</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>(0,2)</td>
+<td>(4,4)</td>
+</tr>
+<tr>
+<td>B</td>
+<td>(4,2)</td>
+<td>(7,4)</td>
+</tr>
+<tr>
+<td>C</td>
+<td>(0,0)</td>
+<td>(6,2)</td>
+</tr>
+</tbody>
+</table></div>
+<p>最外端得到寬 7、高 4，面積為 28。每一對都有一個分離方向，邊界剛好相碰在本模型允許的範圍內。需要留繞線通道時，可把額外間距當成邊權重的一部分。</p>
+</section>
+<section id="annealing"><h2>用一次移動算出接受機率</h2>
+<p>交換第一列的 B、C，得到 (ACB,CAB)。A 仍在 B 左側、C 上方。現在 C 在兩列都排在 B 前，所以 C 也在 B 左側。重算得 x_B=max(4,6)=6，而 y_B 沒有下方前驅，可以降到 0。新外框為 9×4，面積 36，比目前多 8。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 392 154" role="img" aria-label="等尺度對照。B 原在 C 上方，交換順序後移到 C 右側，外框由 7×4 變成 9×4" width="392" height="154" data-lesson-diagram=""><title>Sequence pair move and its area cost</title><desc>Moving from ABC / CAB to ACB / CAB puts B beside C instead of above it, raising the bounding area from 28 to 36.</desc><g font-family="Arial,sans-serif" fill="#243b3a" font-size="18"><text x="10" y="23" font-weight="bold">ABC / CAB</text><rect x="10" y="40" width="126" height="72" fill="none" stroke="#58716b" stroke-dasharray="4 3"/><rect x="11" y="41" width="70" height="34" fill="#cedeCF" stroke="#243b3a" stroke-width="1.5"/><text x="46" y="64" text-anchor="middle" font-weight="bold">A</text><rect x="83" y="41" width="52" height="34" fill="#f0c897" stroke="#243b3a" stroke-width="1.5"/><text x="109" y="64" text-anchor="middle" font-weight="bold">B</text><rect x="11" y="77" width="106" height="34" fill="#cedeCF" stroke="#243b3a" stroke-width="1.5"/><text x="64" y="100" text-anchor="middle" font-weight="bold">C</text><text x="10" y="139">7 × 4 = 28</text><text x="209" y="23" font-weight="bold">ACB / CAB</text><rect x="209" y="40" width="162" height="72" fill="none" stroke="#58716b" stroke-dasharray="4 3"/><rect x="210" y="41" width="70" height="34" fill="#cedeCF" stroke="#243b3a" stroke-width="1.5"/><text x="245" y="64" text-anchor="middle" font-weight="bold">A</text><rect x="318" y="77" width="52" height="34" fill="#f0c897" stroke="#243b3a" stroke-width="1.5"/><text x="344" y="100" text-anchor="middle" font-weight="bold">B</text><rect x="210" y="77" width="106" height="34" fill="#cedeCF" stroke="#243b3a" stroke-width="1.5"/><text x="263" y="100" text-anchor="middle" font-weight="bold">C</text><text x="209" y="139">9 × 4 = 36</text></g></svg><figcaption>等尺度對照。B 原在 C 上方，交換順序後移到 C 右側，外框由 7×4 變成 9×4</figcaption></figure>
+<p>若只以面積為成本，退火可以無條件接受下降或持平。對上升 Δ 的候選，在溫度 T&gt;0 時以 exp(−Δ/T) 的機率接受。取 T=8，本步接受機率 e^(−1) 約 0.368。抽到均勻亂數 0.30 便接受，抽到 0.40 則保留原狀。即使暫時接受較大的外框，也要另外保留目前最好的結果，隨降溫降低上坡接受率。</p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>若溫度降到 4，同一個 0.30 亂數還會接受這次交換嗎？</p><details><summary>看解答</summary><p>接受機率變成 e^(−2)，約 0.135，所以拒絕。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>L09《Floorplanning 2》PDF 第 4–11、16–17 頁，L08 第 33–34 頁，L10 第 61–62 頁。三矩形、序列與抽樣數為自製。</p><p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=floorplan&amp;floor=pair">重做講義五元件序列對</a></p></section>
+<p class="directory-note"><a href="/principle-explorer-pages/vlsi-design/placement/">下一單元 U6 元件擺放</a></p>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-design/slicing-shape-curves/">上一篇</a> <a href="/principle-explorer-pages/vlsi-design/partitioning-and-floorplanning/">返回單元</a> <a href="/principle-explorer-pages/vlsi-design/global-placement-hpwl/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

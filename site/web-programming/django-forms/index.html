@@ -1,0 +1,72 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Django 表單驗證與資料儲存｜原理探索所</title><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="../web.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head><body><main data-article-body><header><p class="ui-eyebrow">網頁程式設計 / Django 表單與寫入</p><h1 data-search-alias="填好活動表單，什麼時候才真的存進資料庫？">Django 表單驗證與資料儲存</h1><p class="lead">送出活動表單後，Django 先驗證欄位，再嘗試寫入。欄位有錯就保留輸入並重畫原表單；成功新增才重新導向清單。跟著下圖看每一步在哪裡停下。</p><p>先備：<a href="../django-sqlite/">SQLite模型、主鍵與遷移</a>、<a href="../django-templates/">模板與context</a>。已讀<a href="../input-validation/">前端驗證</a>的人會看到同樣的空白與長度問題，但這次最後決定權在伺服器。</p><aside>下載程式只供自己的電腦、虛構資料練習。沒有登入與使用者權限，不可直接公開部署。網站上的教具不送出表單，也不連資料庫。</aside></header>
+<section id="route"><h2>1. 從送出表單到寫入</h2><figure class="request-flow" aria-labelledby="request-flow-title" aria-describedby="request-flow-desc">
+<ol class="request-steps" lang="en">
+  <li><strong>Submit form</strong><small>POST /activity/new/</small></li>
+  <li><strong>Validate</strong><small>CSRF · Form fields</small></li>
+  <li><strong>Save activity</strong><small>One new record</small></li>
+  <li><strong>Redirect</strong><small>302 → GET /activity/saved/</small></li>
+</ol>
+<figcaption><strong id="request-flow-title">從送出表單到回到清單。</strong> <span id="request-flow-desc">欄位有錯就保留輸入並重畫表單。CSRF 檢查失敗會回 403，代碼重複則保留原資料。第一次開表單用 GET，只顯示欄位。</span></figcaption>
+</figure><p>主鍵code沿用上一課。這篇新增固定路徑/activity/new/，三個欄位是code、title、location。每次只新增一場；不做編輯、刪除或報名扣名額。</p></section>
+<section id="html-form"><h2>2. HTML表單真的把資料送到哪裡？</h2><pre aria-label="2. HTML表單真的把資料送到哪裡？" data-language="html"><code>&lt;form method="post" action="{% url 'new' %}"&gt;
+  {% csrf_token %}
+  {{ form.as_p }}
+  &lt;button type="submit"&gt;新增活動&lt;/button&gt;
+&lt;/form&gt;</code></pre><p>先看外層：method="post"表示資料放在請求本文，而不是拼到網址。action指定接收網址；模板的url標記由路由名字new查到/activity/new/，不把檔案路徑當成網址。送出按鈕會啟動原生表單提交。</p><p>每個輸入框的name決定送出的鍵，label與id則協助人辨識欄位，兩者不能互換。下面的form.as_p會產生帶標籤的欄位和錯誤內容，不必逐欄手拼；接著才介紹它從哪裡來。csrf_token先保留在表單內，第5節會解釋它為何必須存在。</p><p>POST不是加密，也不自動驗證權限。這裡是自己的loopback練習；真正跨網路服務還要HTTPS、身分及權限設計。</p></section>
+<section id="form-class"><h2>3. Form把欄位規則集中在一個地方</h2><p>上一課的model描述資料表，這裡的Form描述一次輸入。它們負責不同的邊界；Form本身不寫資料庫。沿用class繼承的讀法：ActivityForm繼承forms.Form，補上三個欄位規則。</p><pre aria-label="3. Form把欄位規則集中在一個地方" data-language="python"><code>from django import forms
+
+class ActivityForm(forms.Form):
+    code = forms.CharField(label='活動代碼', max_length=24, strip=True)
+    title = forms.CharField(label='活動名稱', max_length=80, strip=True)
+    location = forms.CharField(label='活動地點', max_length=80, strip=True)</code></pre><p>CharField預設必填。strip=True先移除頭尾空白，再驗證長度與是否為空；不是把HTML當成安全內容。完整code另加規則：以小寫英文字母開頭，後面只准小寫字母、數字與連字號，例如planet-2。完整檔forms.py的RegexValidator就是用一個明確字元模式檢查這項規則，不是每種活動代碼都必須如此。</p><p>Python字串長度計Unicode碼位，不等於前端JavaScript的UTF-16單位，也不保證等於眼睛看到的字數。本例對一般中文用80碼位上限；若產品要以顯示字元計數，必須另外定義一致規則。</p><p>即使HTML有required或maxlength，外部程式仍可直接送請求。伺服器Form必須再檢查，不能相信瀏覽器已經擋過。</p></section>
+<section id="bound"><h2>4. 同一個表單，空白展示與收到資料不同</h2><pre aria-label="4. 同一個表單，空白展示與收到資料不同" data-language="python"><code># GET：尚未送入資料，展示空白表單
+form = ActivityForm()
+
+# POST：帶入收到的資料，成為已綁定表單
+form = ActivityForm(request.POST)
+if form.is_valid():
+    values = form.cleaned_data</code></pre><p>未綁定是尚未收到這次輸入；已綁定是把送來的值交給Form。is_valid()執行欄位驗證，成功後才使用cleaned_data裡整理好的值。不要直接把request.POST整包傳進模型，也不要在驗證前取cleaned_data當作已合格。</p><p>失敗時把同一個form傳回模板，才會保留輸入與錯誤。若重新建ActivityForm()，讀者剛填的文字和錯誤就都不見了。本例一般欄位錯誤回200並重新顯示表單，不把HTTP200等同新增成功。</p><p>request.POST也是多值字典。本例先拒絕同名重複及未知欄位，再綁定Form；缺欄位交給必填驗證。協定格式壞掉回400，欄位內容不合規則則回可修改的表單。這兩種失敗不能混成一句「網路壞了」。</p></section>
+<section id="csrf"><h2>5. 先問「這次提交是否通過防偽檢查」</h2><p>假設你已在某網站登入，另一個網頁卻誘使瀏覽器替你送出修改資料的請求，這是跨站請求偽造需要防範的情況。CSRF防護檢查提交的token與瀏覽器的相關狀態，並檢查來源條件。它不是測試文字是否正確，更不能證明使用者有權新增活動。</p><pre aria-label="5. 先問「這次提交是否通過防偽檢查」" data-language="python"><code># config/settings.py：保留既有middleware，再加入
+'django.middleware.csrf.CsrfViewMiddleware'</code></pre><p>在內部POST表單中放{% csrf_token %}，使用render回應；不要加csrf_exempt或把拒絕當成可以略過的障礙。缺少或錯誤token的提交回403，尚未到新增動作。請重新開啟本機表單再送，不把token貼到別人的網站。</p><p>本例沒有帳戶系統，任何能正常開啟這個本機服務的人都能操作，所以它不是多人可用的安全管理後台。下一步若對外開放，還要驗身分與權限；不能把「CSRF通過」寫成「已授權」。</p></section>
+<section id="create"><h2>6. 通過後才新增；重複代碼不能變成更新</h2><pre aria-label="6. 通過後才新增；重複代碼不能變成更新" data-language="python"><code># form.is_valid()通過之後
+try:
+    with transaction.atomic():
+        ActivityRecord.objects.create(**form.cleaned_data)
+except IntegrityError:
+    # 離開失敗交易後，再確認是不是代碼已存在
+    ...
+else:
+    return redirect('saved')</code></pre><p>雙星號把字典鍵值展開成具名參數，相當於create(code=..., title=..., location=...)。資料只來自明確列出的三個Form欄位。create要求新增；不要改成update_or_create，那會把同code視為可更新的對象，違反這篇「只新增」的要求。</p><p>transaction.atomic是一個交易區塊：其中操作失敗時回復這組未完成修改。主鍵重複時資料庫會拋出IntegrityError。完整程式在離開失敗區塊後確認該code已存在，才用form.add_error把衝突放回代碼欄位；其他完整性錯誤不冒充重複而吞掉。</p><p>只先查「有沒有相同代碼」並不足夠：兩個請求可能都在寫入前查到沒有。資料庫的唯一限制才是最後防線。此篇處理重複提交與唯一衝突，不聲稱已驗證多人高併發或SQLite所有鎖定情況。</p></section>
+<section id="redirect"><h2>7. 為什麼成功後不直接把表單畫成清單？</h2><p>redirect('saved')回302與固定的站內位置/activity/saved/。瀏覽器接著用GET讀清單，這就是POST→Redirect→GET。此時按重新整理，重做的是GET，不是再新增一次。</p><p>這不代表所有重複動作都消失：雙擊、網路重送、返回後再送都仍可能發出POST。此篇用相同code不能重複新增來保護原資料，不宣稱「只執行一次」。成功後是否真的寫入，還要核資料庫筆數與讀回內容。</p><p>失敗仍停在已綁定表單，成功才轉向清單；不讓所有狀況共用一個「已成功」提示。</p></section>
+<section id="lab"><h2>8. 預測哪一道檢查會擋下來</h2><div class="lab"><label for="case">固定提交情境</label><select id="case"><option value="valid">正常新活動</option><option value="blank">名稱只有空白</option><option value="duplicate">代碼已存在</option><option value="csrf">缺CSRF token</option></select><button type="button" id="next">下一步</button><button type="button" id="reset">重設</button><ol id="trace"></ol><p id="state" role="status"></p></div><p>固定JavaScript流程教具，不發POST、不執行Django、不保存資料。切換情境會清除前次結果；要驗證真正寫入請跑下方下載專案。</p></section>
+<section id="practice"><h2>9. 從新資料夾跑一次完整流程</h2><p><a href="practice.zip" download>下載完整專案、模板與測試</a>（固定套件快照，供本機隔離練習。見<a href="../django-routes/#lock">依賴維護資訊</a>），解壓到新的資料夾，不覆蓋上一課。依<a href="../django-routes/#environment">獨立環境步驟</a>使用Python3.11以上及requirements.txt；不要全域安裝或修改系統權限。</p><pre aria-label="9. 從新資料夾跑一次完整流程" data-language="powershell"><code>.\.venv\Scripts\python.exe manage.py check
+.\.venv\Scripts\python.exe manage.py migrate
+.\.venv\Scripts\python.exe manage.py seed_demo
+.\.venv\Scripts\python.exe manage.py test activities
+.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8766 --noreload</code></pre><p>macOS/Linux用./.venv/bin/python。開http://127.0.0.1:8766/activity/new/，填planet、行星觀察、操場。成功應轉到清單，資料從兩筆變三筆；重整仍三筆，再送同code顯示衝突，舊名稱仍是行星觀察。關掉服務再開，不重跑seed，也仍看得到planet。</p><p>seed_demo會恢復moon和stars的預設值，但不刪planet。測試使用獨立測試資料庫，不清空自己的teaching.sqlite3。只綁127.0.0.1，結束Ctrl+C；遇到端口占用不終止未知程序。</p><p>本例只接受一般URL編碼文字表單、最多4欄（三個資料欄加CSRF）與4096位元組資料限制，不接受檔案上傳。新增欄位時要一起調整限制；格式超限可能在middleware就回400，而不是進入view。原JSON與唯讀路由仍保留，新增CSRF middleware後，缺token的POST可能先被403拒絕，不能把它當成以前的405測試失效。</p></section>
+<section id="exercise"><h2>10. 讓地點上限變成40，再證明失敗不會寫入</h2><p>把location改成最多40碼位。以測試客戶端分別送出40與41個一般中文字，兩次用不同代碼。瀏覽器的 maxlength 會阻止輸入41字，因此不能只用畫面驗證伺服器邊界。除了錯誤文字，還要核對資料庫筆數。</p><details><summary>答案、修改位置與檢查順序</summary><p>修改forms.py的location max_length=40，並同步顯示說明和測試預期。model仍可保存80碼位；本題刻意令表單規則更窄，不需修改資料表。40應可通過，41應停在已綁定表單且保留輸入；重新讀清單不應多出失敗紀錄。</p><p>增加Form純驗證測試與POST後筆數測試。不要只改HTML maxlength，它只能幫瀏覽器操作，不能限制直接送來的請求。最後再測重複code與CSRF缺少情境，確認原防線仍在。</p><p>先同步 activities/test_forms.py 的地點長度斷言：80字接受改為40字接受，81字拒絕改為41字拒絕；名稱長度仍為80，不要一起改。再將以下加入 activities/tests.py，執行 manage.py test activities。這兩項使用一般測試客戶端聚焦長度與資料筆數；CSRF 仍由既有強制檢查測試涵蓋。</p><pre aria-label="10. 讓地點上限變成40，再證明失敗不會寫入" data-language="python"><code>from urllib.parse import urlencode
+from django.test import TestCase
+from activities.forms import ActivityForm
+from activities.models import ActivityRecord
+
+class LocationBoundaryTests(TestCase):
+    # 先將 ActivityForm.location 改為 max_length=40。
+    def test_40_characters_saved(self):
+        data = {&quot;code&quot;: &quot;limit40&quot;, &quot;title&quot;: &quot;觀星&quot;, &quot;location&quot;: &quot;地&quot; * 40}
+        self.assertTrue(ActivityForm(data).is_valid())
+        before = ActivityRecord.objects.count()
+        response = self.client.post(&quot;/activity/new/&quot;, urlencode(data), content_type=&quot;application/x-www-form-urlencoded&quot;)
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(ActivityRecord.objects.count(), before + 1)
+
+    def test_41_characters_rejected(self):
+        data = {&quot;code&quot;: &quot;limit41&quot;, &quot;title&quot;: &quot;觀星&quot;, &quot;location&quot;: &quot;地&quot; * 41}
+        self.assertFalse(ActivityForm(data).is_valid())
+        before = ActivityRecord.objects.count()
+        response = self.client.post(&quot;/activity/new/&quot;, urlencode(data), content_type=&quot;application/x-www-form-urlencoded&quot;)
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, &quot;地&quot; * 41)
+        self.assertEqual(ActivityRecord.objects.count(), before)
+        self.assertFalse(ActivityRecord.objects.filter(code=&quot;limit41&quot;).exists())
+</code></pre></details><details><summary>為何測試要特別開啟CSRF檢查？</summary><p>Django一般測試客戶端預設不強制CSRF檢查。下載的FormTests使用Client(enforce_csrf_checks=True)，先GET取得cookie，再以有效token測提交；另測缺失、錯誤與異來源。全部只在隔離教學專案進行，不向其他網站送測試資料。</p></details><p>本篇完成一條本機新增流程。登入、使用者權限、編輯刪除、正式部署與多人併發仍屬後續，不把單一成功表單當成完整服務。</p></section>
+<section id="sources"><h2>參考資料</h2><p><a href="https://cs50.harvard.edu/web/notes/3/#forms">CS50 Web：Forms與Django Forms</a>承接HTML提交與框架驗證；<a href="https://docs.djangoproject.com/en/5.2/topics/forms/">Django5.2 Forms</a>核對綁定、is_valid與錯誤回填；<a href="https://docs.djangoproject.com/en/5.2/howto/csrf/">Django5.2 CSRF</a>核對middleware、token與測試界線；<a href="https://docs.djangoproject.com/en/5.2/topics/db/transactions/">Django交易</a>核對失敗區塊與例外處理。活動情境、限制、教具與題目為本站編寫。</p></section><footer><a href="../django-sqlite/">← SQLite資料保存</a> · <a href="../">返回網頁課程</a></footer></main><script src="app.js" defer></script><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script><script defer src="/principle-explorer-pages/courses/code-blocks.js"></script></body></html>

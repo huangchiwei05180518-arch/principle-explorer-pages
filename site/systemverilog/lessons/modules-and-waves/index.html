@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模組、測試台與波形｜原理探索所</title>
+<meta name="description" content="從四位元暫存器的波形讀懂時脈、重設與資料，再寫出同步重設的四位元暫存器。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+<link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<link rel="stylesheet" href="/principle-explorer-pages/lesson-opening.css">
+<style>
+
+.sv-found figure{display:flex;flex-direction:column;margin:1rem 0}.sv-found figure>.figure-actions{order:2;align-self:flex-end;margin:.4rem 0 0}
+.sv-found .signal-diagram{margin-inline:auto;width:100%;height:auto;max-width:32rem}.sv-found .signal-diagram text{font:16px system-ui,sans-serif;fill:#18382e}
+.sv-found .aim{margin:.5rem 0 0;font-size:.97rem;color:#38564c}.sv-found figcaption{font-size:.98rem;color:#415d53}.sv-found .code-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.85rem}
+.sv-found .code-pair>div{min-width:0}.sv-found .code-pair h3{margin:.2rem 0 .35rem}
+.sv-found pre{box-sizing:border-box;max-width:100%;overflow:auto;padding:.7rem .8rem;margin:.35rem 0 .75rem;background:#f1f5f2;border:1px solid #c3d2ca;border-radius:.4rem;white-space:pre;line-height:1.55;font-size:.86rem}.sv-found pre code{overflow-wrap:normal}
+.sv-found table{width:100%;border-collapse:collapse}.sv-found :is(th,td){border-bottom:1px solid #c3d2ca;text-align:left;padding:.42rem .55rem}.sv-found .trace td{text-align:center;font-variant-numeric:tabular-nums}.sv-found .trace thead th:not(:first-child){text-align:center;white-space:nowrap}
+.sv-found .result{padding:.55rem .75rem;background:#eef5ee;border-left:3px solid #286652}.sv-found summary{cursor:pointer}.sv-found details{margin:.85rem 0}.sv-found :is(summary,pre):focus-visible{outline:3px solid #92541e;outline-offset:2px}
+.sv-found .migration th,.sv-found .migration td{vertical-align:top}.sv-found .migration :is(th,td):nth-child(-n+2){width:28%}.sv-found .migration code{white-space:nowrap}
+@media(max-width:43rem){.sv-found .migration :is(th,td){font-size:.81rem;line-height:1.5}.sv-found .code-pair{grid-template-columns:1fr}.sv-found :is(th,td){padding:.36rem .3rem;font-size:.88rem}.sv-found .code-pair pre{margin-bottom:.4rem}}
+@media print{.sv-found pre{white-space:pre-wrap}}
+
+</style></head>
+<body class="bond"><main class="bond-page sv-foundation sv-merged" data-article-body>
+<header data-sv-next="四位元能存哪些值？下一單元從數值與位寬開始。"><p class="eyebrow ui-eyebrow"><a href="/principle-explorer-pages/systemverilog/units/first-design/">讀懂第一個設計</a></p>
+<h1 data-search-alias="SystemVerilog 入門 logic always_comb always_ff Verilog 改寫|SystemVerilog hierarchy module instance port parameter localparam named connection 模組階層 參數 具名連接 elaboration|SystemVerilog DUT testbench test top.sv design.sv module program 端口 接線 測試平台 驗證 Reactive|SystemVerilog simulation time waveform timeunit timeprecision timescale VCD posedge realtime 事件 模擬時間 精度 波形">模組、測試台與波形</h1>
+<p class="lede">輸入已經變成 9，為什麼暫存器還是 0？先從波形找出更新的時刻，再用 SystemVerilog 寫出同一個電路。</p></header>
+<p class="sv-lesson-goal"><strong>這課要會</strong> 從波形找出暫存器更新的時間，寫出「重設時清零，平常存入資料」的更新邏輯，最後用同一個波形核對。</p>
+<section id="worked-check" data-sv-worked="試答波形題" data-reader-check><h2>輸入換了，輸出哪一刻跟上？</h2>
+<p>時脈 <code>clk</code> 從 0 跳到 1 的時刻叫上升緣。這顆暫存器只在上升緣更新輸出 <code>q</code>。更新時若重設訊號 <code>rst</code> 為 1，就清成 0，否則存入當時的 <code>d</code>。圖中 10 ns 解除重設，<code>d</code> 同時從 3 變成 9。先找下一個上升緣，再預測 <code>q</code> 何時變成 9。</p>
+<div class="lesson-opening wave-opening">
+<figure id="first-register-wave" data-reader-visual>
+  <svg class="opening-wave" viewBox="0 0 360 207" role="img" aria-labelledby="opening-wave-title opening-wave-desc">
+    <title id="opening-wave-title">暫存器的時脈、重設、輸入與輸出</title>
+    <desc id="opening-wave-desc">時脈在 5 與 15 ns 上升，在 10 ns 下降。重設最初為 1，5 ns 的上升緣把輸出 q 從未知清成 0。10 ns 重設解除，d 從 3 變成 9。請預測 q 何時變成 9，並用圖下方的解答核對。</desc>
+    <path class="wave-guide" d="M121 13V178M190 13V178M259 13V178"/>
+    <path class="wave-clock" d="M52 43H121V23H190V43H259V23H328"/>
+    <path class="wave-clock" d="M52 56H190V73H328"/>
+    <path class="wave-input" d="M52 93H179L201 115H328M52 115H179L201 93H328"/>
+    <path class="wave-unknown" d="M52 134H110L121 145M52 156H110L121 145"/>
+    <path class="wave-output" d="M121 145L132 134H190M121 145L132 156H190"/>
+    <path class="wave-unknown" data-wave-question d="M190 134H328M190 156H328"/>
+    <path class="wave-output" data-wave-answer d="M190 134H248L270 156H328M190 156H248L270 134H328"/>
+    <path class="wave-axis" d="M52 178H328M52 174V182M121 174V182M190 174V182M259 174V182"/>
+    <g class="wave-names"><text x="12" y="39">clk</text><text x="12" y="70">rst</text><text x="12" y="109">d</text><text x="12" y="150">q</text></g>
+    <g class="wave-value"><text x="99" y="70">1</text><text x="235" y="67">0</text><text x="116" y="109">3</text><text x="261" y="109">9</text><text x="81" y="150">X</text><text x="156" y="150">0</text><text x="284" y="150" data-wave-question>？</text></g>
+    <g class="wave-value" data-wave-answer><text x="219" y="150">0</text><text x="296" y="150">9</text></g>
+    <g class="wave-time"><text x="52" y="198">0</text><text x="121" y="198">5</text><text x="190" y="198">10</text><text x="259" y="198">15</text><text x="322" y="198">ns</text></g>
+  </svg>
+  <figcaption>沿虛線把四列對齊。<code>X</code> 表示模擬剛開始時，暫存值還是未知。</figcaption>
+</figure>
+<fieldset data-sv-prediction hidden>
+<legend><code>q</code> 何時變成 9？</legend>
+<label><input type="radio" name="wave-prediction" data-feedback="10 ns 是下降緣。雖然 d 已經是 9，q 還是重設後的 0。再找下一個上升緣。">10 ns</label>
+<label><input type="radio" name="wave-prediction" data-feedback="對了。15 ns 是 d 改變後的第一個上升緣，rst 已解除，所以 q 存下 9。" data-correct>15 ns</label>
+<label><input type="radio" name="wave-prediction" data-feedback="不用再等到 20 ns。時脈在 15 ns 已從低轉高，當時 d 就是 9。">20 ns</label>
+<p role="status"></p>
+</fieldset>
+<details><summary>核對推理</summary><p>5 ns 的上升緣讀到 <code>rst=1</code>，所以 <code>q</code> 清成 0。10 ns 是下降緣，雖然 <code>rst</code> 已解除且 <code>d</code> 變成 9，<code>q</code> 仍是 0。到 15 ns 的上升緣，才把 9 存入 <code>q</code>。</p></details>
+</div>
+</section>
+<section id="write-register"><h2>把波形寫成四位元暫存器</h2>
+<p>先在圖上找什麼時候允許更新，再看那個時點要存哪個值。把這兩個判斷寫進 <code>register4</code>。</p>
+<p><code>module</code> 定義一個電路。讀括號時先看方向。<code>input</code> 是送進來的訊號，<code>output</code> 是電路送出去的訊號。<code>logic</code> 宣告邏輯訊號。本例 <code>clk</code> 和 <code>rst</code> 各一位元，<code>[3:0]</code> 表示 <code>d</code> 和 <code>q</code> 各有四位元。</p>
+<pre tabindex="0" aria-label="帶同步重設的四位元暫存器" data-language="systemverilog"><code>module register4(
+  input  logic       clk, rst,
+  input  logic [3:0] d,
+  output logic [3:0] q
+);
+  always_ff @(posedge clk) begin
+    if (rst) q &lt;= 4'd0;
+    else     q &lt;= d;
+  end
+endmodule</code></pre>
+<ol>
+<li><strong>何時更新。</strong> <code>always_ff</code> 用來描述暫存器這類時序邏輯。<code>@(posedge clk)</code> 指定每次上升緣執行 <code>begin</code> 和 <code>end</code> 之間的程式。10 ns 是下降緣，這段程式沒有執行。</li>
+<li><strong>當時要存哪個值。</strong> <code>if (rst)</code> 在上升緣讀重設訊號。5 ns 時它為 1，先走清零分支。<code>4'd0</code> 是用四位元表示十進位的 0。重設要等上升緣才生效，所以叫同步重設。</li>
+<li><strong>把值存進去。</strong> 15 ns 時 <code>rst=0</code>，走 <code>else</code>。<code>q &lt;= d</code> 是非阻塞賦值。它先讀到當下的 <code>d=9</code>，再安排 <code>q</code> 在同一個模擬時刻稍後更新。波形從 15 ns 起就能看到新值。</li>
+</ol>
+<h3>自我檢查｜重設在兩個上升緣之間拉高</h3>
+<p>沿用同一個波形。15 ns 更新後 <code>q=9</code>。假設 18 ns 把 <code>rst</code> 拉高並維持，下一個上升緣是 25 ns。請預測 18 ns 和 25 ns 的 <code>q</code>，並指出哪一行程式決定更新時點。</p>
+<details class="reading-check"><summary>看解答</summary><p>18 ns 仍是 9。<code>@(posedge clk)</code> 讓這段程式等到 25 ns 才執行。這時 <code>rst=1</code>，更新後 <code>q</code> 變成 0。</p></details>
+</section>
+<section id="topic-3"><h2>把 DUT、測試程式與頂層接起來</h2>
+<div class="sv-foundation">
+<section id="testbench-structure-parts" data-toc-omit=""><h3>從訊號方向分清三個角色</h3>
+<p>回到開頭的 <code>register4</code>。測試程式送進 <code>rst</code> 和 <code>d</code>，再讀 <code>q</code>，比對剛才從波形得出的預期。這個小範例把接線和測試程式都放在頂層 <code>tb</code> 裡。</p><div class="table-scroll"><table data-reading-table="standard"><caption>測試暫存器時，三個角色各做什麼？</caption><thead><tr><th scope="col">角色</th><th scope="col">負責的訊號</th></tr></thead><tbody><tr><th scope="row">頂層 <code>tb</code></th><td>產生 <code>clk</code>，並把暫存器接到測試程式使用的四條訊號。</td></tr><tr><th scope="row">待測電路（DUT）</th><td>是 <code>register4</code> 的一個實例，讀取 <code>clk</code>、<code>rst</code> 和 <code>d</code>，輸出 <code>q</code>。</td></tr><tr><th scope="row">測試程式</th><td>設定 <code>rst</code> 和 <code>d</code>，在指定時點讀 <code>q</code> 並比對。</td></tr></tbody></table></div><pre tabindex="0" aria-label="頂層連接四位元暫存器" data-language="systemverilog"><code>register4 dut(.clk(clk), .rst(rst), .d(d), .q(q));</code></pre>
+<p><code>register4</code> 是剛才寫的模組，<code>dut</code> 是它接進測試台後的實例名稱。以 <code>.q(q)</code> 為例，左邊 <code>.q</code> 指暫存器的輸出埠，括號內的 <code>q</code> 是頂層的訊號。測試程式就從頂層的 <code>q</code> 讀出結果。</p>
+</section>
+</div>
+</section>
+<section id="topic-4"><h2>把等待時間換成波形上的位置</h2>
+<p>同一份測試台讓 <code>clk</code> 從 0 開始，每隔 5 ns 翻轉一次。第一次上升緣是 5 ns，10 ns 是下降緣，下一次上升緣是 15 ns。測試程式在 10 ns 解除重設並把 <code>d</code> 改成 9，在 6、11、16 ns 讀 <code>q</code>，依序核對 0、0、9。這三次都比對應的波形事件晚 1 ns，讓訊號先更新完畢。</p>
+<p><a class="unit-link" href="#register-practice">執行同一份暫存器測試</a></p>
+</section>
+
+<details id="apply" data-reading-details>
+<summary>選做實作｜跑通四位元暫存器</summary>
+<section id="register-practice" data-sv-unit-practice data-toc-omit>
+<h3>跑通四位元暫存器</h3>
+
+<nav class="hardware-quick-links" aria-label="暫存器實作">
+<a href="/principle-explorer-pages/systemverilog/labs/first-run/sv-lab01-first-run.zip" download>下載暫存器實作包</a>
+<a href="/principle-explorer-pages/systemverilog/labs/first-run/first_register_exercise.sv" download>單獨下載起始檔</a>
+<a href="/principle-explorer-pages/systemverilog/labs/first-run/first_register.sv" download>下載完整解答</a>
+</nav>
+<p>在 <code>register4</code> 的 TODO 寫出上升緣的更新規則。<code>rst=1</code> 優先清零，其他時候存下 <code>d</code>。兩次上升緣之間保持 <code>q</code>。</p>
+<details><summary>核對更新邏輯</summary>
+<pre tabindex="0" aria-label="暫存器的上升緣更新" data-language="systemverilog"><code>always_ff @(posedge clk) begin
+  if (rst) q &lt;= 4'd0;
+  else     q &lt;= d;
+end</code></pre>
+</details>
+<h4 id="register-commands">在檔案所在資料夾執行</h4>
+<p>使用 Icarus Verilog 12.0。</p>
+<pre tabindex="0" aria-label="編譯並執行暫存器練習" data-language="bash"><code>iverilog -g2012 -s tb -o first.vvp first_register_exercise.sv
+vvp first.vvp</code></pre>
+<details id="register-answer" data-reading-details><summary>直接重跑完整解答</summary>
+<pre tabindex="0" aria-label="用同一測試台跑暫存器解答" data-language="bash"><code>iverilog -g2012 -s tb -o first.vvp first_register.sv
+vvp first.vvp</code></pre>
+</details>
+<p id="register-result">通過時印出 <code>PASS: input changed at 10 ns; register updated at 15 ns</code>，並產生 <code>first_register.vcd</code>。波形裡，5 ns 重設清零，10 ns 解除重設且 <code>d</code> 變成 9，15 ns 的上升緣後 <code>q</code> 才變成 9。</p>
+<details id="register-input-12" data-reading-details><summary>加做｜把第一筆改成 12</summary><p>替換測試台送出的 <code>d=9</code> 和對應預期為 12，再確認 <code>q</code> 仍在 15 ns 更新。</p></details>
+<details data-reading-details><summary>延伸練習與其他程式</summary>
+<details id="rtl-first-step-files" data-reading-details="">
+<summary>從 Verilog 到 SystemVerilog：logic、always_comb 與 always_ff</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/rtl-first-step/mux_register_compare.sv" download>下載 mux_register_compare.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>iverilog -g2012 -s tb -o mux_register_compare.vvp mux_register_compare.sv
+vvp mux_register_compare.vvp</code></pre>
+</details>
+<details id="module-hierarchy-files" data-reading-details="">
+<summary>模組階層與參數：換一條接線，哪個輸出會變？</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+
+<p>兩顆暫存器同時寫入輸入 <code>8'hA3</code>。先猜如果四位元實例改接高四位，<code>lo</code> 和 <code>full</code> 各會存下什麼。</p>
+<p><a href="/principle-explorer-pages/systemverilog/module-hierarchy/parameterized_slices.sv" download>下載 parameterized_slices.sv</a> 並跑原版。再只把 <code>low_bits</code> 的 <code>.d(data[3:0])</code> 改為 <code>.d(data[7:4])</code>，保留測試台的預期值並重跑。</p>
+<pre tabindex="0" aria-label="編譯並比對兩顆暫存器" data-language="bash"><code>iverilog -g2012 -s tb -o lesson.vvp parameterized_slices.sv
+vvp lesson.vvp</code></pre>
+<details><summary>核對哪個實例受影響</summary>
+<p>原版印出 <code>lo=3 full=a3</code> 並通過。改接後出現 <code>lo=a full=a3 expected 3 a3</code>。兩顆實例共用模組定義，各有自己的接線，只有 <code>low_bits</code> 的輸出改變。</p>
+</details>
+</details>
+<details id="testbench-structure-files" data-reading-details="">
+<summary>測試台結構｜DUT、測試程式與頂層接線</summary>
+<p>模擬工具 <strong>Verilator 5.048</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/testbench-structure/wired_counter.sv" download>下載 wired_counter.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>verilator --binary --timing --assert --top-module tb wired_counter.sv
+./obj_dir/Vtb
+
+verilator --binary --timing --assert --top-module tb --Mdir obj_fault -DIGNORE_EN wired_counter.sv
+./obj_fault/Vtb</code></pre>
+</details>
+<details id="simulation-time-files" data-reading-details="">
+<summary>模擬時間與波形｜從延遲算到觸發時刻</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/simulation-time/pulse_timeline.sv" download>下載 pulse_timeline.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>iverilog -g2012 -s tb -o coarse.vvp pulse_timeline.sv
+vvp coarse.vvp
+
+iverilog -g2012 -s tb -DFINE_PRECISION -o fine.vvp pulse_timeline.sv
+vvp fine.vvp</code></pre>
+</details>
+</details>
+</section>
+</details>
+
+<details data-reading-details><summary>選讀｜模擬時間與短脈波</summary>
+<details data-reading-details><summary>選讀：先問延遲的單位，再問時間能分多細</summary><section id="simulation-time-time-scale" data-toc-omit=""><h3 data-topic-terms="timeunit|timeprecision|時間精度">先問延遲的單位，再問時間能分多細</h3>
+<pre tabindex="0" aria-label="模擬時間單位與精度" data-language="systemverilog"><code>timeunit 1ns;
+timeprecision 100ps;</code></pre>
+<p>把這兩行放在測試模組的開頭。<code>timeunit</code> 決定 <code>#5</code> 代表五個什麼單位。這裡是 5 ns。<code>timeprecision</code> 決定延遲以多細的時間間隔四捨五入，這裡的 100 ps 等於 0.1 ns。舊程式常把兩項合寫成 <code>`timescale 1ns/100ps</code>。</p>
+<p>從 0 ns 開始，<code>#2.36 pulse = 1;</code> 的延遲會取到最接近的 2.4 ns。接著 <code>#2.36 pulse = 0;</code> 再加一段 2.4 ns，所以落在 4.8 ns。每段延遲會先依目前模組的精度處理，再往前走。若改用 10 ps 的精度，兩段各保留為 2.36 ns。</p>
+<table data-reading-table="standard"><caption>兩種精度下的時間軸，單位為 ns</caption><thead><tr><th scope="col">動作</th><th scope="col">100 ps</th><th scope="col">10 ps</th></tr></thead><tbody>
+<tr><th scope="row">脈波升為 1</th><td>2.40</td><td>2.36</td></tr>
+<tr><th scope="row">脈波降為 0</th><td>4.80</td><td>4.72</td></tr>
+<tr><th scope="row">時脈第一次上升</th><td>5.00</td><td>5.00</td></tr>
+</tbody></table>
+</section>
+</details><details data-reading-details><summary>選讀：等一段時間，或等某個訊號變化</summary><section id="simulation-time-delay-event" data-toc-omit=""><h3 data-topic-terms="posedge|事件等待|時脈週期">等一段時間，或等某個訊號變化</h3>
+<pre tabindex="0" aria-label="時脈翻轉與兩種等待寫法" data-language="systemverilog"><code>always #5 clk = ~clk;
+
+initial begin
+  #2.36 pulse = 1;
+  #2.36 pulse = 0;
+  @(posedge clk);
+  // 現在到達下一個上升緣
+end</code></pre>
+<p><code>clk</code> 從 0 開始。<code>always</code> 那一支程序每 5 ns 翻轉一次，所以上升緣落在 5、15、25 ns，週期是 10 ns。另一支程序先走完兩段固定延遲，然後等下一個上升緣。本例的脈波都在 5 ns 前結束，所以兩種精度都在 5 ns 看見下一個上升緣。</p>
+<p>若之後改了脈波長度或時脈週期，<code>@(posedge clk)</code> 依然等到從這一行開始遇到的第一個上升緣。測試台會用這種等待，把送資料與取樣對準時脈。</p>
+</section>
+</details><details data-reading-details><summary>選讀｜短脈波如何錯過取樣</summary>
+<section id="simulation-time-read-wave" data-toc-omit=""><h3>在波形上用同一條時間線讀兩個訊號</h3>
+<p>本例的短脈波 <code>pulse</code> 先升為 1，並在 5 ns 之前回到 0。波形的橫軸是模擬時間，線的轉折代表訊號改變。先找 <code>clk</code> 在 5 ns 的上升緣，再在同一時間點往 <code>pulse</code> 那列看。它已經降回 0，這個上升緣會讀到 0。若只看 <code>pulse</code> 曾經到過 1，就會誤判取樣結果。</p>
+<p>用同樣的讀法，可以回到<a href="#worked-check">開頭的暫存器波形</a>，對齊輸入改變與輸出更新的時間。</p>
+<p>時間精度的參考範例會用 <code>$realtime</code> 印出含小數的時間，也會把訊號的變化存成 VCD 波形檔。波形和終端輸出呈現的是同一場模擬。</p>
+</section>
+</details>
+</details>
+
+<details data-reading-details><summary>選讀｜在暫存器前加選擇器，或接出多個實例</summary>
+<section id="topic-1"><h2>從一條資料路徑開始</h2>
+<p>把剛才的 <code>d</code> 改接到選擇器的輸出。先追選擇器選出哪個值，再判斷暫存器什麼時候存入。</p>
+<div class="sv-found">
+<section id="rtl-first-step-circuit" data-toc-omit=""><h3>先認出同一條資料路徑</h3>
+<p>讀圖時先找兩個量。<code>picked</code> 是現在選到的值，<code>q</code> 是上次存進暫存器的值。把選擇訊號 <code>sel</code> 從 1 改成 0，選到的輸入就從 10 換成 3。</p>
+<figure><svg class="signal-diagram" viewbox="0 0 368 155" role="img" aria-labelledby="rtl-first-step-mux-title rtl-first-step-mux-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="rtl-first-step-mux-title">四位元二選一接到上升緣暫存器</title>
+<desc id="rtl-first-step-mux-desc">輸入 a 是 3，輸入 b 是 10。sel 從 1 改成 0 之後，選擇器改選 a。當下只有 picked 變成 3；暫存器的 q 還保留上個上升緣留下的 10。</desc>
+<defs><marker id="rtl-first-step-sv-datapath-arrow" markerwidth="7" markerheight="7" refx="6" refy="3.5" orient="auto" markerunits="userSpaceOnUse"><path d="M0 0L7 3.5L0 7Z" fill="#285b50"></path></marker></defs>
+<g fill="#eaf4ee" stroke="#285b50" stroke-width="1.7"><path d="M79 46V119L145 103V62Z"></path><rect x="242" y="49" width="70" height="69" rx="5"></rect></g>
+<g fill="none" stroke="#285b50" stroke-width="2" marker-end="url(#rtl-first-step-sv-datapath-arrow)"><path d="M31 65H76"></path><path d="M31 99H76"></path><path d="M111 30V52"></path><path d="M145 81H239"></path><path d="M312 81H354"></path><path d="M190 130H225V106H239"></path></g>
+<path d="M242 101L250 106L242 111" fill="none" stroke="#285b50" stroke-width="1.5"></path>
+<g><text x="16" y="55">a=3</text><text x="16" y="89">b=10</text><text x="111" y="23" text-anchor="middle">sel</text><text x="92" y="70">0</text><text x="92" y="104">1</text><text x="188" y="71" text-anchor="middle">picked</text><text x="277" y="76" text-anchor="middle">4-bit</text><text x="277" y="105" text-anchor="middle">暫存器</text><text x="184" y="134" text-anchor="end">clk</text><text x="362" y="70" text-anchor="end">q=10</text></g>
+</svg><figcaption><code>sel=0</code> 選上方輸入 3，<code>sel=1</code> 選下方輸入 10。右邊標的是上個上升緣留下的 10。圖、例子及程式均為自編。</figcaption></figure>
+<p class="result"><strong><code>picked</code> 變成 3，<code>q</code> 仍是 10。</strong>改選 <code>a</code> 立即改變組合結果；<code>q</code> 只在 <code>clk</code> 的上升緣接收當時的 <code>picked</code>。如果屆時選到的值跟舊值相同，<code>q</code> 看起來就不會變。</p>
+<p>選擇器根據當下的輸入決定 <code>picked</code>，屬於組合邏輯。暫存器用時脈決定何時儲存，屬於時序邏輯。下一個上升緣若未重設，暫存器就把當時的 <code>picked</code> 存進 <code>q</code>。</p>
+<p><strong>先做一次判讀</strong>。把 <code>sel</code> 切到選取 3，時脈尚未到上升緣。你可以預期這時讀到 <code>q=10</code>，上升緣完成更新後才會讀到 3。<a href="#testbench-structure-parts">看這兩個值由誰送、由誰讀</a>。</p></section>
+</div>
+</section>
+<section id="topic-2"><h2>從一份模組定義接出兩個實例</h2>
+<p>有了輸入、儲存和輸出的概念，接著區分模組定義與實際被接進設計的實例。</p>
+<div class="sv-foundation">
+<section id="module-hierarchy-instances" data-toc-omit=""><h3 data-topic-terms="模組定義|實例|instance">一份模組定義可以建立兩個實例</h3>
+<p><code>slice_register</code> 是模組的名稱，也就是電路的定義。每次用它建立一個電路個體，就得到一個實例。兩個實例共用定義，卻各自有一份輸出和暫存狀態。</p>
+<figure>
+<svg class="sv-hierarchy" viewbox="0 0 360 194" role="img" aria-labelledby="module-hierarchy-hierarchy-title module-hierarchy-hierarchy-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="module-hierarchy-hierarchy-title">測試台、設計與兩顆獨立暫存器的階層</title><desc id="module-hierarchy-hierarchy-desc">測試頂層 tb 裡面有一個設計實例 dut。dut 裡的 low_bits 為四位元，all_bits 為八位元。兩顆使用同一份模組定義。</desc>
+<g fill="#ecf5ef" stroke="#456d60"><rect x="91" y="7" width="178" height="33" rx="6"></rect><rect x="91" y="65" width="178" height="33" rx="6"></rect><rect x="4" y="127" width="169" height="54" rx="6"></rect><rect x="187" y="127" width="169" height="54" rx="6"></rect></g>
+<path d="M180 40v25m0 33v17m-92 12v-12h184v12" stroke="#456d60" fill="none" stroke-width="2"></path>
+<g text-anchor="middle" font-family="system-ui" font-size="16" fill="#183d34"><text x="180" y="29">測試頂層 tb</text><text x="180" y="87">受測設計 dut</text><text x="88" y="148">low_bits</text><text x="88" y="170">WIDTH = 4</text><text x="271" y="148">all_bits</text><text x="271" y="170">WIDTH = 8</text></g>
+</svg>
+<figcaption>階層路徑用實例名稱。從頂層找四位元暫存器的輸出時，路徑是 <code>tb.dut.low_bits.q</code>。</figcaption>
+</figure>
+</section>
+<section id="module-hierarchy-ports" data-toc-omit=""><h3 data-topic-terms="parameter|具名連接|elaboration">參數先定寬度，連接埠再接訊號</h3>
+<pre tabindex="0" aria-label="覆寫寬度與具名連接埠" data-language="systemverilog"><code>slice_register #(.WIDTH(4)) low_bits (
+  .clk(clk), .rst(rst), .en(en),
+  .d(data[3:0]), .q(lo)
+);</code></pre>
+<p>由左讀到右是模組定義、參數覆寫、實例名稱、連接埠接法。<code>.d(data[3:0])</code> 的左邊 <code>d</code> 是子模組的埠，括號內是上層送給它的訊號。<code>.q(lo)</code> 則把子模組的輸出接到上層的 <code>lo</code>。</p>
+<p><code>WIDTH</code> 在建立模擬的設計階層時確定。之後它決定 <code>[WIDTH-1:0]</code> 有幾個位元。<code>en</code> 是連接埠訊號，會隨拍改變。若模組內需要一個由 <code>WIDTH</code> 推得、並且不想讓上層直接覆寫的常數，可以用 <code>localparam</code>。</p>
+</section>
+<section id="module-hierarchy-prediction" data-toc-omit=""><h3>手算一個上升緣的結果</h3>
+<p>同步重設後，兩顆都清為 0。<code>en</code> 是寫入開關。下一個上升緣若 <code>en=1</code> 且 <code>data=8'hA3</code>，四位元那顆收到低四位 <code>3</code>，八位元那顆收到完整的 <code>A3</code>。這裡的 <code>8'hA3</code> 表示用八位元寫十六進位的 <code>A3</code>。之後 <code>en=0</code>，即使輸入變了，兩份輸出都保持各自原值。</p>
+
+<p class="sv-inline-exercise-run"><a href="#module-hierarchy-files">改接一個實例，核對兩個輸出</a></p>
+</section>
+</div>
+</section>
+</details>
+<section id="resources"><h2>教材與參考</h2>
+<ul><li><a href="https://link.springer.com/book/10.1007/978-1-4614-0715-7">Spear 與 Tumbush，《SystemVerilog for Verification》第 3 版</a></li><li><a href="https://www.accellera.org/downloads/ieee">IEEE 1800-2023</a></li><li><a href="https://standards.ieee.org/ieee/1800/7743/">IEEE 1800-2023</a></li></ul>
+</section>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body></html>

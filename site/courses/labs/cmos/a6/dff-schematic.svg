@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 174" aria-labelledby="title" role="img">
+<title id="title">Static master–slave D flip-flop connections</title>
+<defs><g id="cell" stroke="#37564e" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M0 62H18m35 0h26m31 0h29m31 0h15M67 62v61h14m35 0h14m31 0h11V93h-51V62"/>
+<rect x="18" y="51" width="35" height="22" rx="2"/><rect x="81" y="112" width="35" height="22" rx="2"/>
+<path d="M79 50v24l22-12zM139 50v24l22-12zM161 111v24l-22-12z" fill="#edf4ef"/>
+<circle cx="105.5" cy="62" r="4"/><circle cx="165.5" cy="62" r="4"/><circle cx="135" cy="123" r="4"/>
+<path d="M35.5 73v11m63 50v10" stroke="#5b4f88"/>
+<circle cx="67" cy="62" r="3" fill="#37564e"/><circle cx="121" cy="62" r="3" fill="#37564e"/>
+</g></defs>
+<use href="#cell" x="21"/><use href="#cell" x="218"/>
+<path d="M206 62h12" stroke="#37564e" stroke-width="2"/>
+<g text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" fill="#233a39">
+<text x="111" y="23" font-weight="700">Master</text><text x="307" y="23" font-weight="700">Slave</text>
+<text x="9" y="68">D</text><text x="211" y="50">Qᴍ</text><text x="412" y="68">Q</text>
+<g font-size="12"><text x="56" y="66">TG</text><text x="119" y="127">TG</text><text x="253" y="66">TG</text><text x="316" y="127">TG</text></g>
+<g fill="#584f83"><text x="57" y="100">EN M</text><text x="119" y="158">EN̅ M</text><text x="254" y="100">EN S</text><text x="316" y="158">EN̅ S</text></g>
+</g></svg>

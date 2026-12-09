@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>邊數過關了，怎麼拆出非平面的證據？｜原理探索所</title><meta name="description" content="原邊 A–D 被 A–P–Q–D 取代，其餘八條跨部邊保留。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-theory/figures.css"></head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/graph-theory/">圖論</a> / <a href="/principle-explorer-pages/mathematics/graph-theory/planarity/">平面性</a></p>
+<h1>邊數過關了，怎麼拆出非平面的證據？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/graph-theory/previews/kuratowski-subdivisions.svg" width="620" height="190" alt="原邊 A–D 被 A–P–Q–D 取代，其餘八條跨部邊保留。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead"><strong>Kuratowski 定理</strong>給出有限簡單圖的平面性判準。圖可畫成平面圖，當且僅當它沒有與 K₅ 或 K₃,₃ 的細分同構的子圖。細分是在邊上插入頂點。這篇先學如何找出這種子圖，據此排除平面性。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mrow><mn>3</mn><mo>,</mo><mn>3</mn></mrow></msub><annotation encoding="application/x-tex">K_{3,3}</annotation></semantics></math>
+有六點九邊，超過二分平面圖的上界八。現在只改一條邊，在中間加兩個接點，讓原本一步的路變成三步。新的圖有八點十一邊，低於上界十二。它還是不能無交叉畫出來。關鍵要看這些新點到底有沒有改變原本的連線關係。</p></header>
+<section id="subdivision">
+<h2 data-topic-terms="邊的細分|graph subdivision">把一條邊拉長成一段路</h2>
+<p>將一條邊換成一條連接原兩端的路，途中加入原圖沒有的新頂點，叫細分。不同原邊所用的新內點彼此不同。那些路中間的點在細分子圖裡度數為
+2，可以把兩段線沿同一條曲線接起來。若細分圖有無交叉畫法，就可沿原線移除這些接點，得到原圖的無交叉畫法。反過來，原圖若有平面畫法，也能沿邊加點得到平面細分圖。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 210" role="img" aria-label="原邊 A–D 被 A–P–Q–D 取代，其餘八條跨部邊保留。" data-lesson-diagram>
+<polyline points="48.00,37.00 282.00,98.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="48.00,37.00 282.00,162.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="48.00,98.00 282.00,37.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="48.00,98.00 282.00,98.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="48.00,98.00 282.00,162.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="48.00,162.00 282.00,37.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="48.00,162.00 282.00,98.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="48.00,162.00 282.00,162.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="48.00,37.00 129.00,37.00" fill="none" stroke="#a34b30" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="129.00,37.00 200.00,37.00" fill="none" stroke="#a34b30" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="200.00,37.00 282.00,37.00" fill="none" stroke="#a34b30" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="48" cy="37" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="48" y="41" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">A</text>
+<circle cx="48" cy="98" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="48" y="102" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">B</text>
+<circle cx="48" cy="162" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="48" y="166" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">C</text>
+<circle cx="282" cy="37" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="282" y="41" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">D</text>
+<circle cx="282" cy="98" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="282" y="102" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">E</text>
+<circle cx="282" cy="162" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="282" y="166" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">F</text>
+<circle cx="129" cy="37" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="129" y="41" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">P</text>
+<circle cx="200" cy="37" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="200" y="41" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Q</text>
+<text x="165" y="198" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">One edge becomes three steps</text>
+</svg><figcaption>原邊 A–D 被 A–P–Q–D 取代，其餘八條跨部邊保留。</figcaption></figure>
+</section>
+<section id="branch-vertices">
+<h2 data-topic-terms="分支點|branch vertices">找到六個分支點和九條對應路</h2>
+<p>令左部為 A、B、C，右部為 D、E、F。把 A–D 換成
+A–P–Q–D，原本其餘八邊保留。A、B、C、D、E、F 是六個原分支點。對應 A–D
+的路用內點 P、Q，另外八條路各是一條邊，沒有用到 P、Q。將 P 放在右部、Q
+放在左部，圖仍是二分圖。</p>
+<p>新圖的點數是 8，邊數是 11，所以
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>11</mn><mo>≤</mo><mn>2</mn><mo>⋅</mo><mn>8</mn><mo>−</mo><mn>4</mn><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">11\le2\cdot8-4=12</annotation></semantics></math>，邊數檢查無法排除。假設它能攤平，沿
+A–P–Q–D 接回一條邊，便會得到無交叉的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mrow><mn>3</mn><mo>,</mo><mn>3</mn></mrow></msub><annotation encoding="application/x-tex">K_{3,3}</annotation></semantics></math>，違反六點九邊的必要條件。若同一證據只是大圖的一個子圖，也成立：大圖若能攤平，刪去多餘點邊後，子圖仍能攤平。</p>
+</section>
+<section id="kuratowski">
+<h2 data-topic-terms="Kuratowski 定理|Kuratowski theorem">判準的範圍</h2>
+<p>Kuratowski 定理說，有限簡單圖可攤平，當且僅當它沒有同構於
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mn>5</mn></msub><annotation encoding="application/x-tex">K_5</annotation></semantics></math>
+或
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mrow><mn>3</mn><mo>,</mo><mn>3</mn></mrow></msub><annotation encoding="application/x-tex">K_{3,3}</annotation></semantics></math>
+細分的子圖。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mn>5</mn></msub><annotation encoding="application/x-tex">K_5</annotation></semantics></math>
+有 5 點、10 邊，超過簡單平面圖上界
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>⋅</mo><mn>5</mn><mo>−</mo><mn>6</mn><mo>=</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">3\cdot5-6=9</annotation></semantics></math>，所以它的細分也同樣不能攤平。這就證明了找到任一種細分即可排除。反過來，定理也保證每個非平面圖至少含有其中一種細分子圖。這個方向的證明留作進階。找證據時，列出分支點及每條原邊對應的路徑，並檢查各路內點互不共用、都不兼作分支點。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜再多加一條與 P 相連的邊</h2>
+<p>在剛才的圖多加 P–B。P 在大圖度數成為 3，還能用原本的細分證據嗎？</p>
+<details class="note"><summary>核對答案</summary><p>可以。先刪 P–B，剩下的子圖中 P
+又只有兩條相接邊，九條對應路完整保留。要求度數為 2
+的位置是在選出的細分子圖內。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Chartrand–Zhang《A First Course in Graph
+Theory》§9.1，PDF pp.287–294。細分案例沿用本單元的邊數判準。</p><p><a href="/principle-explorer-pages/mathematics/graph-theory/planarity/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/graph-theory/planar-drawings-and-edge-bounds/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/graph-theory/planar-low-degree/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

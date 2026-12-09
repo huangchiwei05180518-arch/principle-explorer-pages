@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>後量子參數集與 LWE：讀懂 ML-KEM、ML-DSA、SLH-DSA 的名稱｜原理探索所</title><meta name="description" content="查 FIPS 參數集輸出長度、區分候選方案命名，並銜接 LWE。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/post-quantum-standards/">後量子標準導讀</a></p>
+<h1>後量子參數集與 LWE：讀懂 ML-KEM、ML-DSA、SLH-DSA 的名稱</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/covers/pq-parameter-sets-and-lwe.svg" width="650" height="166" alt="查 FIPS 參數集輸出長度、區分候選方案命名，並銜接 LWE。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">參數集是標準指定的一組常數與格式。ML-KEM-512、ML-KEM-768、ML-KEM-1024 都做金鑰封裝。數字辨認哪組參數，不能拿來當金鑰位元數或通用的安全位元數。讀到名稱時，先找它所屬的標準與演算法，再從同一版的表查長度與安全類別。</p></header>
+<section id="pqc-parameter-names-and-outputs">
+<h2 data-topic-terms="ML-KEM-768|FIPS 203|Kyber">把參數名稱和輸出的大小分開</h2>
+<p>FIPS 203 的封裝以接收方的封裝公鑰為輸入，交回封裝密文和共享祕密。公鑰加密接受發送方選定的訊息。KEM 的呼叫介面沒有那個明文輸入。三組參數同樣使用這個介面，封裝密文長度會變，所輸出的共享祕密長度相同。以下長度均以位元組計。</p>
+<div class="table-scroll"><table aria-label="查 FIPS 參數集輸出長度、區分候選方案命名，並銜接 LWE。" data-reading-table="standard">
+<thead>
+<tr>
+<th scope="col">FIPS 203 參數集</th>
+<th scope="col">封裝密文</th>
+<th scope="col">共享祕密</th>
+<th scope="col">NIST 安全類別</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">ML-KEM-512</th>
+<td>768</td>
+<td>32</td>
+<td>1</td>
+</tr>
+<tr>
+<th scope="row">ML-KEM-768</th>
+<td>1,088</td>
+<td>32</td>
+<td>3</td>
+</tr>
+<tr>
+<th scope="row">ML-KEM-1024</th>
+<td>1,568</td>
+<td>32</td>
+<td>5</td>
+</tr>
+</tbody>
+</table></div>
+<p>安全類別用來對照 NIST 指定的參考問題及資源模型，跟輸出大小是不同欄位。FIPS 203 把 ML-KEM 的安全性連到模組 LWE 的困難性。CRYSTALS-Kyber 是它的前身，若工具只寫 Kyber，仍須核對它使用的是哪版標準和格式。兩個簽章家族也有類似的命名關係。FIPS 204 的 ML-DSA 源自 CRYSTALS-Dilithium，是模組格數位簽章。FIPS 205 的 SLH-DSA 源自 SPHINCS+，是無狀態雜湊式簽章。可依任務分組：要建立共享材料看 KEM，要簽署公開公告看簽章；判斷能否互通還要核對標準及參數集。</p>
+
+
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 166" role="img" aria-label="The three ciphertexts are 768, 1088 and 1568 bytes. All three shared secrets are 32 bytes, shown at the same scale." data-lesson-diagram>
+<text x="172" y="22" fill="#234638" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">Output lengths on one byte scale</text>
+<text x="54" y="55" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">ML-KEM-512</text>
+<rect x="113" y="47.5" width="65.633" height="7" fill="#a34b30"/>
+<text x="290" y="55" fill="#a34b30" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">768 B</text>
+<text x="54" y="83" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">ML-KEM-768</text>
+<rect x="113" y="75.5" width="92.980" height="7" fill="#a34b30"/>
+<text x="290" y="83" fill="#a34b30" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">1,088 B</text>
+<text x="54" y="111" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">ML-KEM-1024</text>
+<rect x="113" y="103.5" width="134.000" height="7" fill="#a34b30"/>
+<text x="290" y="111" fill="#a34b30" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">1,568 B</text>
+<text x="54" y="150" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">All shared secrets</text>
+<rect x="113" y="142.5" width="2.735" height="7" fill="#2c7261"/>
+<text x="290" y="150" fill="#2c7261" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">32 B</text>
+</svg><figcaption>三組封裝密文長度不同，共享祕密均為 32 個位元組。B 代表位元組。</figcaption></figure>
+</section>
+<section id="module-lwe-bridge">
+<h2 data-topic-terms="模組 LWE|Module-LWE">同一條模方程，加誤差後改變了什麼</h2>
+<p>LWE（Learning with Errors，帶誤差學習）樣本沿用線性代數的內積，再加小誤差並取模。例如公開向量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mn>4</mn><mo>,</mo><mn>5</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">a=(4,5)</annotation></semantics></math>，教學示範已知祕密 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">s=(2,3)</annotation></semantics></math>。內積是 23，模 11 餘 1。加入誤差 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">e=1</annotation></semantics></math> 後，公開值變為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">b=2</annotation></semantics></math>。</p>
+<p>如果每一筆誤差都為零，且有足夠獨立的方程，就可以在模 11 直接解線性方程。加入未知誤差後，公開資料符合的是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>≡</mo><mo form="prefix" stretchy="false">⟨</mo><mi>a</mi><mo>,</mo><mi>s</mi><mo form="postfix" stretchy="false">⟩</mo><mo>+</mo><mi>e</mi><mrow><mspace width="0.222em"></mspace><mo form="prefix" stretchy="false">(</mo><mrow><mi mathvariant="normal">mod</mi><mo>⁡</mo></mrow><mspace width="0.222em"></mspace><mn>11</mn><mo form="postfix" stretchy="false">)</mo></mrow></mrow><annotation encoding="application/x-tex">b\equiv\langle a,s\rangle+e\pmod {11}</annotation></semantics></math>，把它當成精確等式會改變原問題。LWE 假設會指定取樣、誤差分布與尺寸，判定版讓讀者比較多筆使用同一個祕密的帶誤差樣本，和多筆同一模數下的均勻樣本。後者的公開值獨立於公開向量。假設問的是有效率的判斷者是否難以區分這兩種分布。ML-KEM 使用的是有模組結構的版本。這個小例只教有誤差的關係，詳細的誤差表示與假設放在後面的 <a href="/principle-explorer-pages/mathematics/modern-cryptography/lattices-and-lwe-notation/#noisy-equation">格與 LWE 單元</a>。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜同時讀名稱與規格表</h2>
+<p>某份文件標出 ML-KEM-768。從表取出它的封裝密文與共享祕密長度，再找所屬的 NIST 安全類別。能否由名稱說共享祕密有 768 位元？如果另一份文件只寫 Kyber，能否直接判定兩者格式相容？</p>
+<details class="note"><summary>核對答案</summary><p>表中的長度是 1,088 和 32 個位元組，安全類別為 3。共享祕密 32 個位元組等於 256 位元。768 只辨認參數集。舊名稱仍需要確認標準、版本和格式。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>參數與長度取自 <a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203 §§3.2、8</a>；KEM 介面查 <a href="https://csrc.nist.gov/pubs/sp/800/227/final">NIST SP 800-227</a>。命名與家族查 <a href="https://csrc.nist.gov/pubs/fips/204/final">FIPS 204</a>、<a href="https://csrc.nist.gov/pubs/fips/205/final">FIPS 205</a>。已核 <a href="https://csrc.nist.gov/files/pubs/fips/203/final/docs/fips-203-potential-updates.xlsx">FIPS 203 待修表（2025-11-17）</a> 與 <a href="https://csrc.nist.gov/files/pubs/fips/204/final/docs/fips-204-potential-updates.xlsx">FIPS 204 待修表（2026-07-31）</a>。兩份是待修提案，並未修改本文引用的 FIPS 203 表 3 長度或三類演算法的用途。LWE 假設對照本地 MIT 6.5610 2026 Lecture 7 教學草稿第 1–4 頁和 Barak 第 11 章（本地 PDF 第 7–8 頁），模 11 算例沿用本站。Boneh–Shoup v0.6 第 14 章（本地 PDF 第 599–600、612、616 頁）作雜湊簽章背景。</p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/post-quantum-standards/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/post-quantum-functions/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/post-quantum-hybrid-tls/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

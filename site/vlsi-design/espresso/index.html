@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Espresso：先縮小積項，為什麼有時能化得更小？｜原理探索所</title>
+<meta name="description" content="上一課的質涵項表可以證明最小積項數，但列舉所有候選和覆蓋的成本可能很高。Espresso 類的二層啟發式化簡直接在目前的覆蓋上改動積項，每輪都維持 ON 被涵蓋、OFF 不被涵蓋。以下追一次可手算的迭代。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="Espresso|Reduce Expand Irredundant|二層啟發式">Espresso：先縮小積項，為什麼有時能化得更小？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-design/previews/espresso.svg" width="520" height="140" alt="一輪先縮小積項，再擴張，最後刪除冗餘。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">上一課的質涵項表可以證明最小積項數，但列舉所有候選和覆蓋的成本可能很高。Espresso 類的二層啟發式化簡直接在目前的覆蓋上改動積項，每輪都維持 ON 被涵蓋、OFF 不被涵蓋。以下追一次可手算的迭代。</p>
+<section id="initial-cover"><h2>從三個刪不掉的積項開始</h2>
+<p>沿用上一課的 ON {1,3,6,7}、OFF {2,5}、DC {0,4}。覆蓋 <code>00-</code>、<code>-11</code>、<code>1-0</code> 各自負責一部分 ON。第一個獨自蓋第 1 列，中間的蓋第 3、7 列，最後一個獨自蓋第 6 列。直接刪任一項都會漏。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 178" role="img" aria-label="依序縮小、擴張、移除冗餘，從三個積項減至兩個" width="400" height="178" data-lesson-diagram=""><title>Four stages of one Espresso iteration</title><g font-family="Arial,sans-serif" fill="#203838"><path d="M 14 41 H 386" stroke="#b9c8bb"/><text x="14" y="29" font-size="16">Start</text><text x="158" y="29" font-family="monospace" font-weight="bold" font-size="18" fill="#203838">00-</text><text x="236" y="29" font-family="monospace" font-weight="bold" font-size="18" fill="#203838">-11</text><text x="314" y="29" font-family="monospace" font-weight="bold" font-size="18" fill="#203838">1-0</text><path d="M 14 78 H 386" stroke="#b9c8bb"/><text x="14" y="66" font-size="16">Reduce</text><text x="158" y="66" font-family="monospace" font-weight="bold" font-size="18" fill="#a44922">001</text><text x="236" y="66" font-family="monospace" font-weight="bold" font-size="18" fill="#203838">-11</text><text x="314" y="66" font-family="monospace" font-weight="bold" font-size="18" fill="#a44922">110</text><path d="M 14 115 H 386" stroke="#b9c8bb"/><text x="14" y="103" font-size="16">Expand</text><text x="158" y="103" font-family="monospace" font-weight="bold" font-size="18" fill="#a44922">0-1</text><text x="236" y="103" font-family="monospace" font-weight="bold" font-size="18" fill="#203838">-11</text><text x="314" y="103" font-family="monospace" font-weight="bold" font-size="18" fill="#a44922">11-</text><path d="M 14 152 H 386" stroke="#b9c8bb"/><text x="14" y="140" font-size="16">Irredundant</text><text x="158" y="140" font-family="monospace" font-weight="bold" font-size="18" fill="#203838">0-1</text><text x="236" y="140" font-family="monospace" font-weight="bold" font-size="18" fill="#a44922">—</text><text x="314" y="140" font-family="monospace" font-weight="bold" font-size="18" fill="#203838">11-</text><text x="14" y="168" font-size="15" font-weight="bold" fill="#23665a">6 → 4 literals</text></g></svg><figcaption>依序縮小、擴張、移除冗餘，從三個積項減至兩個</figcaption></figure>
+</section>
+<section id="iterate"><h2>Reduce、Expand、Irredundant 各做什麼？</h2>
+<ol>
+<li><strong>Reduce。</strong> 第一項從 <code>00-</code> 縮成 <code>001</code>，放掉 DC 第 0 列。第三項從 <code>1-0</code> 縮成 <code>110</code>，放掉 DC 第 4 列。中間的 <code>-11</code> 仍負責第 3、7 列。</li>
+<li><strong>Expand。</strong> 把 <code>001</code> 選擇擴成 <code>0-1</code>，同時蓋第 1、3 列。把 <code>110</code> 選擇擴成 <code>11-</code>，同時蓋第 6、7 列。兩次擴張都避開 OFF。</li>
+<li><strong>Irredundant。</strong> 現在第 3、7 列分別有新的積項負責，中間的 <code>-11</code> 可以移除。覆蓋剩下 <code>0-1</code>、<code>11-</code>，由 3 項、6 個文字降為 2 項、4 個文字。</li>
+</ol>
+<p>縮小後，積項可沿不同的變數方向再擴張。若第一項仍是 <code>00-</code>，要包進第 3 列就得擴成 <code>0--</code>，會撞上 OFF 第 2 列。先走到 <code>001</code>，就能改從 B 的方向擴張成 <code>0-1</code>。</p>
+</section>
+<section id="stopping"><h2>何時停止？</h2>
+<p>完整流程通常從 Expand、Irredundant 和必要項處理開始，再反覆執行 Reduce、Expand、Irredundant。實作會依成本與停止條件決定是否繼續。圖中是其中一條合法路徑。上一課可用精確覆蓋證明本例兩項已最少，實際 Espresso 一般不提供這項全域證明。</p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>若把 110 擴成 -10，會同時蓋哪一列 OFF？</p><details><summary>看解答</summary><p>它會蓋第 2 列 010，因此不能採用這個擴張。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>台科 CS5140，L15《Two-level Logic Optimization 2》PDF 第 37–45、62、67–68 頁。迭代路徑與圖為自製。</p><p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=lecture-logic&amp;logic=espresso">比較講義的 MINI 與 Espresso 路徑</a></p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-design/exact-two-level-cover/">上一篇</a> <a href="/principle-explorer-pages/vlsi-design/logic-optimization/">返回單元</a> <a href="/principle-explorer-pages/vlsi-design/multilevel-sharing/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script><script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body></html>

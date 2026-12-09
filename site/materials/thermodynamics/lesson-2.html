@@ -1,0 +1,87 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>內能、熱、功與熱力學第一定律｜原理探索所</title><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head><body class="reading-width-pilot" data-course-subject="材料科學"><main data-article-body class="thermo-page"><p><a href="/principle-explorer-pages/courses/">課程總覽</a> / 材料科學 / 材料熱力學</p><nav class="lesson-nav" aria-label="單元導覽"><a href="./">單元首頁</a><a href="lesson-1.html">← 上一課</a><a href="lesson-3.html">下一課 →</a><a href="check.html">概念診斷與回讀</a></nav><h1
+id="內能是狀態量熱與功記錄的是過程" data-search-alias="熱、功與第一定律|內能是狀態量；熱與功記錄的是過程">內能、熱、功與熱力學第一定律</h1>
+<h2 id="內能-u-並不等於存放在材料裡的熱">內能 U
+並不等於「存放在材料裡的熱」</h2>
+<p>內能 U
+包含系統微觀運動與粒子間交互作用等能量，不包含我們另外處理的整體平移動能與重力位能。在相同模型和物質量下，起終狀態固定，內能差
+ΔU 就固定。</p>
+<p><strong>熱 Q</strong> 是因溫差而傳越邊界的能量；<strong>功 W</strong>
+是另一類跨界能量轉移，例如推動活塞或輸入電能。它們描述發生過的交換，並不是材料目前「擁有」的兩份存量。不同過程可以有不同
+Q 與 W，卻得到相同 ΔU。</p>
+<p>本單元統一符號：<strong>Q &gt; 0 表示熱進入系統；W_on &gt; 0
+表示環境對系統做功</strong>。因此第一定律為</p>
+<p class="reader-math-scroll" tabindex="0" aria-label="公式，可水平捲動"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>U</mi><mo>=</mo><mi>Q</mi><mo>+</mo><msub><mi>W</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">\Delta U=Q+W_{\mathrm{on}}.</annotation></semantics></math></p>
+<p>若習慣使用系統對外做功 W_out，則 W_out = −W_on，所以 ΔU = Q −
+W_out。兩套記號都可使用，但不能混用。</p>
+<p>例：試片吸熱 100 J，同時對外做功 15 J，則 W_on = −15 J，ΔU = 85
+J。不是 115 J。</p>
+<h2
+id="為什麼膨脹功是壓力乘體積變化">為什麼膨脹功是壓力乘體積變化？</h2>
+<p>考慮截面積 A 的活塞，向外移動 dx。外界抵抗力為 P_ext
+A，系統推動外界做功</p>
+<p class="reader-math-scroll" tabindex="0" aria-label="公式，可水平捲動"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>δ</mi><msub><mi>W</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><mo>=</mo><msub><mi>P</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">t</mi></mrow></msub><mi>A</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>x</mi><mo>=</mo><msub><mi>P</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">t</mi></mrow></msub><mspace width="0.167em"></mspace><mi>d</mi><mi>V</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\delta W_{\mathrm{out}}=P_{\mathrm{ext}}A\,dx=P_{\mathrm{ext}}\,dV.</annotation></semantics></math></p>
+<p>因此</p>
+<p class="reader-math-scroll" tabindex="0" aria-label="公式，可水平捲動"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>=</mo><mi>−</mi><msubsup><mo>∫</mo><msub><mi>V</mi><mi>i</mi></msub><msub><mi>V</mi><mi>f</mi></msub></msubsup><msub><mi>P</mi><mrow><mi mathvariant="normal">e</mi><mi mathvariant="normal">x</mi><mi mathvariant="normal">t</mi></mrow></msub><mspace width="0.167em"></mspace><mi>d</mi><mi>V</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">W_{\mathrm{on}}=-\int_{V_i}^{V_f}P_{\mathrm{ext}}\,dV.</annotation></semantics></math></p>
+<h2 id="piston-small-weights">先看活塞：一次拿走一小片砝碼</h2>
+<p>想像氣體上方有一個可自由滑動、無摩擦的活塞，上面疊著許多很薄的砝碼。開始時，氣體壓力與外界施加的壓力平衡。拿走一小片砝碼，外壓略微下降，氣體便把活塞向外推；等它重新接近平衡，再拿走下一片。</p>
+<p>把每次拿走的重量取得越小，過程中內外壓力的差就能越小，氣體也越接近一連串平衡狀態。這是<strong>準靜態</strong>的想法；若還沒有摩擦等耗散，極小地加回重量便可反向移動，才是此處所說的<strong>機械可逆極限</strong>。因此在這個極限下，可用氣體的平衡壓力 P 代替功積分中的外壓 P_ext。</p>
+<p>若活塞有摩擦，慢慢推仍會耗散能量；若氣體與熱源有有限溫差，還會有熱傳的不可逆性。機械可逆並不自動保證整個過程完全可逆。</p>
+<p>膨脹時 dV &gt; 0，W_on &lt; 0；壓縮反之。壓力須用 Pa、體積用 m³，因為
+Pa·m³ = J。一般過程使用外壓
+P_ext；只有在機械可逆的準靜態極限，才以系統的平衡壓力 P
+代替。僅僅「很慢」不會自動消除摩擦與其他不可逆性。</p>
+<p>U 的微小變化寫成 dU；熱與功寫成
+δQ、δW，提醒我們後兩者與過程有關。這裡的 δ 不是一個新的物理量。</p>
+<h2 id="一條-pv-曲線能告訴我們什麼">一條 P–V 曲線能告訴我們什麼？</h2>
+<p>對機械可逆的過程，曲線下的有向面積 ∫P dV
+是系統對外做的體積功。讀圖時先確認體積與壓力的單位，再沿箭頭辨認膨脹或壓縮。1
+kPa·L = 1 J，切勿把曲線高度直接當成做功。</p>
+<p>用理想氣體作為可精確計算的練習模型：PV = nRT，R = 8.314
+J·mol⁻¹·K⁻¹。這不是說金屬也符合氣體方程；氣體只是讓路徑與面積關係清楚可見。</p>
+<figure><svg viewBox="0 0 640 250" role="img" aria-label="定外壓膨脹：100千帕，由2升到5升，矩形面積300焦耳"><path d="M65 30V210H600" fill="none" stroke="#18352d"/><rect x="220" y="80" width="240" height="130" fill="#b6d9c7"/><path d="M220 80H460" stroke="#126552" stroke-width="4"/><text x="75" y="35">P<tspan baseline-shift="sub" font-size="10">ext</tspan> / kPa</text><text x="15" y="85">100</text><text x="215" y="235">2</text><text x="455" y="235">5</text><text x="555" y="235">V / L</text><text x="245" y="145">面積 = 300 J</text><text x="260" y="65">膨脹方向 →</text></svg><figcaption>縱軸是外壓 P<sub>ext</sub>，系統在不可逆過程中的狀態沒有畫在這裡。外壓維持 100 kPa，體積從 2 L 增到 5 L。矩形面積是對外做功 300 J，因此對系統做功為 −300 J。</figcaption></figure><h2 id="推導理想氣體等溫膨脹">推導：理想氣體等溫膨脹</h2>
+<p>固定 n 和 T，P = nRT/V。若膨脹機械可逆，</p>
+<p class="reader-math-scroll" tabindex="0" aria-label="公式，可水平捲動"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi></mrow></msub><mo>=</mo><mi>−</mi><mi>n</mi><mi>R</mi><mi>T</mi><msubsup><mo>∫</mo><msub><mi>V</mi><mi>i</mi></msub><msub><mi>V</mi><mi>f</mi></msub></msubsup><mfrac><mrow><mi>d</mi><mi>V</mi></mrow><mi>V</mi></mfrac><mo>=</mo><mi>−</mi><mi>n</mi><mi>R</mi><mi>T</mi><mo>ln</mo><mfrac><msub><mi>V</mi><mi>f</mi></msub><msub><mi>V</mi><mi>i</mi></msub></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">W_{\mathrm{on}}=-nRT\int_{V_i}^{V_f}\frac{dV}{V}=-nRT\ln\frac{V_f}{V_i}.</annotation></semantics></math></p>
+<p>理想氣體的 U 只與 T 有關，因此等溫時 ΔU = 0，Q =
+−W_on。不是所有物質的等溫過程都滿足 ΔU = 0。</p>
+<h2 id="本課習題">本課習題</h2>
+<ol type="1">
+<li>外壓恆為 100 kPa，氣體由 2 L 膨脹至 5 L，求 W_on。若吸熱 400 J，求
+ΔU。</li>
+<li>一個封閉系統走完循環回到起點，是否 Q 和 W_on 各自都等於零？</li>
+<li>理想氣體在絕熱容器內向真空自由膨脹，外壓為零。可否把其功算為 −nRT
+ln(Vf/Vi)？</li>
+</ol>
+<details><summary>展開解答</summary>
+<h3>1. 定外壓膨脹：先算功，再算內能差</h3>
+<ol><li><strong>選公式與條件。</strong>外壓為常數，體積功 W_on = −∫P_ext dV 可寫成 −P_ext(V_f−V_i)。這裡使用外壓，不必把過程假定為可逆；並依題目只計體積功。</li>
+<li><strong>統一單位。</strong>100 kPa = 100000 Pa；體積增加量 ΔV = 5−2 = 3 L = 0.003 m³。Pa·m³ = (N/m²)·m³ = N·m = J。</li>
+<li><strong>代入。</strong>W_on = −100000 × 0.003 = −300 J。負號表示氣體膨脹，把 300 J 的能量以功傳給環境。</li>
+<li><strong>列能量帳。</strong>吸熱表示 Q = +400 J，因此 ΔU = Q + W_on = 400 + (−300) = +100 J。</li>
+<li><strong>檢查。</strong>流入的 400 J 中，300 J 用來對外做功，剩下 100 J 增加內能；兩邊相加仍為 400 J，符號與能量守恆一致。</li></ol>
+<h3>2. 回到起點：存量回復，不等於沒有交換</h3>
+<p>內能是狀態量。系統走完循環回到同一起始狀態，故 ΔU_cycle = 0。將整個循環的交換加總，第一定律給出 0 = Q_net + W_on,net，也就是 Q_net = −W_on,net。這個式子只要求熱與功互相抵消，沒有要求它們各自為零。例如循環淨吸熱 50 J、淨對外做功 50 J，內能仍回到原值。</p>
+<h3>3. 向真空自由膨脹：先查公式的適用條件</h3>
+<ol><li>−nRT ln(V_f/V_i) 是把<strong>可逆</strong>等溫路徑的 P = nRT/V 代入功積分得到的。自由膨脹不是這種過程，不能只看到起終溫度相同就套用。</li>
+<li>直接使用外壓：真空的 P_ext = 0，因此 W_on = −∫0 dV = 0 J。氣體雖然變大，卻沒有抵抗外壓做功。</li>
+<li>容器絕熱，Q = 0；本題也沒有其他功。所以 ΔU = 0 + 0 = 0 J。</li>
+<li>對理想氣體，內能只隨溫度改變，因此重新達到平衡後，終溫等於初溫。這是起終狀態的結論，不代表中間存在一條可使用平衡壓力的可逆等溫路徑。</li></ol>
+</details>
+<p>下一課：材料升高一度需要多少能量，還取決於加熱時允許它做什麼。</p>
+<details><summary>本單元參考來源</summary><p>本單元依下列教材重新編寫概念說明、推導與例題；不是 MIT 講義逐字翻譯或官方解答。</p>
+<ul>
+<li>活塞與微小砝碼例子：<a href="https://ocw.mit.edu/ans7870/16/16.unified/thermoF03/chapter_7.htm">MIT Unified Engineering：可逆與不可逆過程</a>，說明無摩擦活塞、逐次移除小砝碼及有限溫差的區別。</li>
+<li>MIT 3.020 Thermodynamics of Materials, Spring 2021, Rafael
+Jaramillo：課程日程、Lecture 1–4、Problem Set 1。官方入口
+<a href="https://ocw.mit.edu/courses/3-020-thermodynamics-of-materials-spring-2021/">https://ocw.mit.edu/courses/3-020-thermodynamics-of-materials-spring-2021/</a>
+。Lecture 2 用於系統/相/狀態與材料性質；Lecture 3
+用於熱功與第一定律；Lecture 4 用於路徑功計算。Pset 1
+作為系統辨識、資料查核與定律應用的難度參照，未搬用其題目或稱有官方解答。</li>
+<li>講義
+<a href="https://ocw.mit.edu/courses/3-020-thermodynamics-of-materials-spring-2021/pages/lecture-notes-and-latex/">MIT 3.020 講義與下載</a></li>
+<li>作業
+<a href="https://ocw.mit.edu/courses/3-020-thermodynamics-of-materials-spring-2021/pages/assignments/">https://ocw.mit.edu/courses/3-020-thermodynamics-of-materials-spring-2021/pages/assignments/</a></li>
+<li>原課指定 Robert T. DeHoff, Thermodynamics in Materials Science
+相關第1–4章作延伸參考。未聲稱已讀取未提供的完整教科書。</li>
+</ul>
+<p>MIT OCW 原教材的授權請見官方課程頁及各文件標示。所有示意圖由本站重繪，假想固體數據有明確標記，不冒充實驗資料。</p>
+</details><nav class="lesson-nav" aria-label="單元導覽"><a href="./">單元首頁</a><a href="lesson-1.html">← 上一課</a><a href="lesson-3.html">下一課 →</a><a href="check.html">概念診斷與回讀</a></nav></main><script src="labs.js" defer></script><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

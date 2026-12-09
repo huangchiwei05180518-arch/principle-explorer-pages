@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>進位儲存加法器：3:2 壓縮怎麼把三列變成兩列？｜原理探索所</title>
+<meta name="description" content="把三列壓成兩列，保留移位的進位，再用一次加法取得總和。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body data-topic-terms="carry save|CSA|3:2 壓縮|多運算元">
+<h1>進位儲存加法器：3:2 壓縮怎麼把三列變成兩列？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/carry-save-compressors-cover.svg" width="520" height="152" alt="三個同欄輸入壓成兩個有不同權重的輸出。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">要算三個數，可以先加 A、B，等它們的進位走完，再加
+C。進位儲存加法器（carry-save
+adder，CSA）先在每一個位元欄獨立處理三個輸入。每欄只有兩個輸出，等全體只剩兩列才做一次一般加法。</p>
+<section class="level2" id="同一欄只數-1-有幾個">
+<h2>同一欄只數 1 有幾個</h2>
+<p>某一欄的三個位元是 a、b、c，數值的加總只能是 0、1、2 或
+3。把它寫成兩位元，低位 s 留在原欄，高位 k
+要放到權重兩倍的左邊一欄。這就是一個 3:2 壓縮器。</p>
+<div class="table-scroll"><table data-reading-table="standard"><caption>3:2 壓縮器按欄內 1 的數量輸出兩個位元</caption>
+<thead>
+<tr>
+<th style="text-align: right;">同一欄有幾個 1</th>
+<th style="text-align: right;">s 留在原欄</th>
+<th style="text-align: right;">k 放進下一欄</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table></div>
+<p>因此 s 是三個輸入的 XOR，k 是多數決。單欄恆有 <strong>a + b + c = s +
+2k</strong>。若這欄的權重是 2ⁱ，等式的兩邊都乘 2ⁱ，k 便占
+2ⁱ⁺¹。對所有欄相加，可得整體關係 <strong>A + B + C = S + (K 左移 1
+位)</strong>。壓縮這一步各欄的結果不需等另一欄。</p>
+</section>
+<section class="level2" id="把-13711-壓成兩列">
+<h2>把 13、7、11 壓成兩列</h2>
+<p>輸入以四位元無號數表示。先按圖只看每一直欄有幾個 1，再把 k
+那一列往左移一格。三列就變成 0001 和 11110，最後一次加法得到 31。K
+的最高位左移後仍要保留。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 426 260" role="img" aria-label="Each full adder sends its sum straight down and its carry one column left. The final carry-propagate adder adds the two rows."><title>Each full adder sends its sum straight down and its carry one column left. The final carry-propagate adder adds the two rows.</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="12" y="19" font-weight="700">A, B, C → Four parallel full adders</text><text x="370" y="45" text-anchor="middle">2⁰</text><text x="300" y="45" text-anchor="middle">2¹</text><text x="230" y="45" text-anchor="middle">2²</text><text x="160" y="45" text-anchor="middle">2³</text><text x="90" y="45" text-anchor="middle">2⁴</text><text x="353" y="68" text-anchor="middle">1</text><path d="M353 72V90" fill="none" stroke="#415b54" stroke-width="1.65" /><text x="370" y="68" text-anchor="middle">1</text><path d="M370 72V90" fill="none" stroke="#415b54" stroke-width="1.65" /><text x="387" y="68" text-anchor="middle">1</text><path d="M387 72V90" fill="none" stroke="#415b54" stroke-width="1.65" /><rect x="345" y="90" width="50" height="25" fill="#eef3ec" stroke="#415b54"/><text x="370" y="108" text-anchor="middle">FA 0</text><path d="M382 115V132" fill="none" stroke="#087366" stroke-width="1.65" /><text x="382" y="144" text-anchor="middle">S 1</text><path d="M358 115V126 L289 186" fill="none" stroke="#624784" stroke-width="1.65" /><text x="289" y="202" text-anchor="middle">K 1</text><text x="283" y="68" text-anchor="middle">0</text><path d="M283 72V90" fill="none" stroke="#415b54" stroke-width="1.65" /><text x="300" y="68" text-anchor="middle">1</text><path d="M300 72V90" fill="none" stroke="#415b54" stroke-width="1.65" /><text x="317" y="68" text-anchor="middle">1</text><path d="M317 72V90" fill="none" stroke="#415b54" stroke-width="1.65" /><rect x="275" y="90" width="50" height="25" fill="#eef3ec" stroke="#415b54"/><text x="300" y="108" text-anchor="middle">FA 1</text><path d="M312 115V132" fill="none" stroke="#087366" stroke-width="1.65" /><text x="312" y="144" text-anchor="middle">S 0</text><path d="M288 115V126 L219 186" fill="none" stroke="#624784" stroke-width="1.65" /><text x="219" y="202" text-anchor="middle">K 1</text><text x="213" y="68" text-anchor="middle">1</text><path d="M213 72V90" fill="none" stroke="#415b54" stroke-width="1.65" /><text x="230" y="68" text-anchor="middle">1</text><path d="M230 72V90" fill="none" stroke="#415b54" stroke-width="1.65" /><text x="247" y="68" text-anchor="middle">0</text><path d="M247 72V90" fill="none" stroke="#415b54" stroke-width="1.65" /><rect x="205" y="90" width="50" height="25" fill="#eef3ec" stroke="#415b54"/><text x="230" y="108" text-anchor="middle">FA 2</text><path d="M242 115V132" fill="none" stroke="#087366" stroke-width="1.65" /><text x="242" y="144" text-anchor="middle">S 0</text><path d="M218 115V126 L149 186" fill="none" stroke="#624784" stroke-width="1.65" /><text x="149" y="202" text-anchor="middle">K 1</text><text x="143" y="68" text-anchor="middle">1</text><path d="M143 72V90" fill="none" stroke="#415b54" stroke-width="1.65" /><text x="160" y="68" text-anchor="middle">0</text><path d="M160 72V90" fill="none" stroke="#415b54" stroke-width="1.65" /><text x="177" y="68" text-anchor="middle">1</text><path d="M177 72V90" fill="none" stroke="#415b54" stroke-width="1.65" /><rect x="135" y="90" width="50" height="25" fill="#eef3ec" stroke="#415b54"/><text x="160" y="108" text-anchor="middle">FA 3</text><path d="M172 115V132" fill="none" stroke="#087366" stroke-width="1.65" /><text x="172" y="144" text-anchor="middle">S 0</text><path d="M148 115V126 L79 186" fill="none" stroke="#624784" stroke-width="1.65" /><text x="79" y="202" text-anchor="middle">K 1</text><text x="365" y="202" text-anchor="middle">K 0</text><text x="12" y="144" font-weight="700">Sum</text><text x="12" y="202" font-weight="700">Carry</text><path d="M82 220H405" fill="none" stroke="#415b54" stroke-width="1.65" /><text x="12" y="246" font-weight="700">Final CPA</text><text x="128" y="246" >000001 + 011110 = 011111</text></g></svg><figcaption>直下的 S 留在原欄，斜出的 K 往左移到高一欄。第 4 欄的 K 是從第 3 欄來的，不能截掉。最後以一次進位傳播加法（CPA）合併兩列。</figcaption></figure><p><a href="/principle-explorer-pages/courses/labs/workspace/?course=digital-ic&amp;lab=u7&amp;mode=csa&amp;a=13&amp;b=7&amp;c=11">在工程實驗工作區重開這組算例</a></p>
+<p>四位元三個數最大的和是 15 × 3 = 45，需要
+<strong>六位元</strong>。若只保留五位元，45 就放不下。泛化到 k 個 n
+位元無號數時，先算最大總和 k × (2ⁿ −
+1)，再選足夠的輸出位寬；每層移位和對齊都要保留高位。</p>
+</section>
+<section class="level2" id="超過三個運算元先排壓縮層">
+<h2>超過三個運算元，先排壓縮層</h2>
+<p>若有六列，第一層把兩組三列各自壓成兩列，共剩四列。第二層取三列壓成兩列，剩餘一列直接往下，所以共剩三列。第三層再壓成兩列，最後做一次進位傳播。這個六列的排列用了
+2 + 1 + 1 = 4 組壓縮。壓一次總列數少一列，因此在這種整列 3:2
+的安排中，從 k 列壓成兩列總共要 k−2 組。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 412 342" role="img" aria-label="Four carry-save blocks take six rows to two in three levels. One shifted carry row bypasses the second level and feeds the third. A final carry-propagate adder produces the total."><title>Four carry-save blocks take six rows to two in three levels. One shifted carry row bypasses the second level and feeds the third. A final carry-propagate adder produces the total.</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="13" y="18" font-weight="700">Six rows → Four → Three → Two</text><text x="72" y="43" text-anchor="middle">13</text><path d="M72 48V62" fill="none" stroke="#415b54" stroke-width="1.65" /><text x="101" y="43" text-anchor="middle">7</text><path d="M101 48V62" fill="none" stroke="#415b54" stroke-width="1.65" /><text x="130" y="43" text-anchor="middle">11</text><path d="M130 48V62" fill="none" stroke="#415b54" stroke-width="1.65" /><text x="270" y="43" text-anchor="middle">5</text><path d="M270 48V62" fill="none" stroke="#415b54" stroke-width="1.65" /><text x="299" y="43" text-anchor="middle">9</text><path d="M299 48V62" fill="none" stroke="#415b54" stroke-width="1.65" /><text x="328" y="43" text-anchor="middle">3</text><path d="M328 48V62" fill="none" stroke="#415b54" stroke-width="1.65" /><rect x="49" y="62" width="104" height="26" fill="#eef3ec" stroke="#415b54"/><text x="101" y="80" text-anchor="middle">3 → 2  CSA</text><rect x="247" y="62" width="104" height="26" fill="#eef3ec" stroke="#415b54"/><text x="299" y="80" text-anchor="middle">3 → 2  CSA</text><path d="M84 88V200H215V217" fill="none" stroke="#624784" stroke-width="1.65" /><path d="M118 88V114H219V135" fill="none" stroke="#087366" stroke-width="1.65" /><path d="M282 88V115H240V135" fill="none" stroke="#087366" stroke-width="1.65" /><path d="M316 88V122H261V135" fill="none" stroke="#624784" stroke-width="1.65" /><text x="68" y="107" text-anchor="middle">30</text><text x="135" y="107" text-anchor="middle">1</text><text x="266" y="107" text-anchor="middle">15</text><text x="331" y="107" text-anchor="middle">2</text><rect x="188" y="135" width="104" height="26" fill="#eef3ec" stroke="#415b54"/><text x="240" y="153" text-anchor="middle">3 → 2  CSA</text><path d="M223 161V185H240V217" fill="none" stroke="#087366" stroke-width="1.65" /><path d="M257 161V185H265V217" fill="none" stroke="#624784" stroke-width="1.65" /><text x="207" y="178" text-anchor="middle">12</text><text x="282" y="178" text-anchor="middle">6</text><rect x="188" y="217" width="104" height="26" fill="#eef3ec" stroke="#415b54"/><text x="240" y="235" text-anchor="middle">3 → 2  CSA</text><path d="M223 243V275 M257 243V275" fill="none" stroke="#415b54" stroke-width="1.65" /><text x="204" y="263" text-anchor="middle">20</text><text x="282" y="263" text-anchor="middle">28</text><rect x="188" y="275" width="104" height="26" fill="#eef3ec" stroke="#415b54"/><text x="240" y="293" text-anchor="middle">Final CPA</text><path d="M240 301V313" fill="none" stroke="#415b54" stroke-width="1.65" /><text x="240" y="331" text-anchor="middle">48</text><text x="12" y="135" font-weight="700">Bypass</text><text x="12" y="153" font-weight="700">to Level 3</text><text x="359" y="79" >Level 1</text><text x="359" y="152" >Level 2</text><text x="359" y="234" >Level 3</text></g></svg><figcaption>同樣用 13、7、11，再加上 5、9、3。第一層左邊 CSA 送出的進位列已左移，值為 30。這列跳過第二層，直接送進第三層。最後兩列 20、28 交給 CPA，得到 48。</figcaption></figure><h3>手上有幾列，要壓幾層？</h3>
+<p>如果這層有 <var>m</var> 列，就能分出 ⌊<var>m</var>/3⌋ 組互不重疊的三列，每組少一列。剩下不足三列的原樣傳給下一層。因此下一層收到 <strong><var>m</var> − ⌊<var>m</var>/3⌋ = ⌈2<var>m</var>/3⌉</strong> 列。從輸入列數反覆套用，排到剩兩列便可交給最後的 CPA。</p>
+<p>反過來，若後面最多能接 <var>M</var> 列，這一層的輸入 <var>m</var> 要滿足 ⌈2<var>m</var>/3⌉ ≤ <var>M</var>。等價於 2<var>m</var>/3 ≤ <var>M</var>，所以最多可接 ⌊3<var>M</var>/2⌋ 列。從直接進 CPA 的 2 列往回推，0 到 5 層分別能處理 <strong>2、3、4、6、9、13 列</strong>。例如 10 列要 5 層，因為 4 層最多處理 9 列。</p>
+<p>這是以整列 3:2 壓縮器和每層輸入不可重用為前提的層數。每層盡量分組才能得到這個最少層數。實際閘延遲還要看位寬、接線和最後的 CPA。</p>
+<p>同層的壓縮器能平行處理。要比較兩種安排誰較快，還得看各層的欄位寬度、布線與最後的加法器。這組
+RTL 的檢查範圍是三個四位元輸入，以及每個壓縮欄的 s、k。</p>
+<p><strong>自查</strong>　三個 1111 進壓縮器時，S = 1111、K = 1111。K
+左移後相加得到 45。若先截成五位，會只留下
+13。錯誤出在輸出位寬，不是壓縮器的多數決。</p>
+<p>附 <a download="" href="/principle-explorer-pages/digital-integrated-circuits/measurements/DIC-U7-arithmetic.zip">RTL、測試與重跑指令</a>。Icarus
+Verilog 窮舉 4,096 組三輸入資料，逐組核對總和，另檢查 16,384
+個壓縮欄的兩個輸出。</p>
+<p>教材對照為周世傑 NCTU_DIC B3 PDF 第 1–2 頁
+§§3.1–3.2（Fig. 10.42(b)、Fig. 3.4(c)）。算例、對齊圖與四位元 RTL 驗證為本課自編。</p>
+</section>
+
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/arithmetic-datapath/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/unsigned-array-multiplier/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模乘法階與冪的週期｜原理探索所</title>
+<meta name="description" content="從模 13 的最短回程出發，證明乘法階整除所有正回程，並辨別非互質時的中途循環。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head><body class="reading-width-pilot"><main data-article-body id="main">
+<header><p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/number-theory/">數論</a> / 同餘的應用</p>
+<h1 data-search-alias="同樣十二步都回到 1，誰先回來？">模乘法階與冪的週期</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/order.svg" width="640" height="262" alt="5 的冪在模 13 下依序是 1、5、12、8、1，第一次正步數回到 1 是第四步。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">知道某個正指數使冪餘 1，不等於知道最早在哪個正指數回到 1。先證明這個最小值存在，再用它描述所有回程。</p></header>
+<section id="compare"><h2>能回到 1，不等於第一次回到 1</h2>
+<p>若 a 的某個正次方模 m 餘 1，我們稱該指數為一個正回程。要證一個回程是最短，還要排除更小的正指數。指數 0 是起點，不能拿來當答案。</p>
+</section>
+<section id="order"><h2>乘法階的定義與存在性</h2>
+<p>固定 m ≥ 2。若 gcd(a,m) = 1，使 a<sup>d</sup> ≡ 1（mod m）的最小正整數 d，稱為<strong>乘法階</strong>，記作 ord<sub>m</sub>(a)。</p><p><strong>為什麼一定存在？</strong> 模 <i>m</i> 只有 <i>m</i> 個格號，因此連續列出 <i>m</i> ＋ 1 項 1、<i>a</i>、…、<i>a</i><sup>m</sup> 的餘數，一定有兩項相同。設它們是第 <i>i</i>、<i>j</i> 步，<i>i</i> &lt; <i>j</i>。因 <i>a</i> 有<a href="/principle-explorer-pages/mathematics/number-theory/inverse/#criterion">模逆元</a>，把兩項一同倒退 <i>i</i> 步，便得到 1 ≡ <i>a</i><sup>j−i</sup>。既然至少有一個正步數回到 1，其中必有最小的一個。</p>
+</section>
+<section id="divide"><h2>所有正回程恰為乘法階的正倍數</h2>
+
+<p>設第一個回程是 <i>d</i>，另有某個正步數 <i>K</i> 也回到 1。用 <i>K</i> 除以 <i>d</i>，寫成 <i>K</i> = <i>qd</i> ＋ <i>r</i>，0 ≤ <i>r</i> &lt; <i>d</i>。因為 <i>a</i><sup>d</sup> ≡ 1，拿掉 <i>q</i> 個整圈後有</p>
+<p class="eq">1 ≡ <i>a</i><sup>K</sup> = (<i>a</i><sup>d</sup>)<sup>q</sup> × <i>a</i><sup>r</sup> ≡ <i>a</i><sup>r</sup>（mod <i>m</i>）。</p>
+<p>若 <i>r</i> 大於 0，這就找到一個<strong>比 <i>d</i> 更小的正回程</strong>，與第一圈的定義矛盾。所以 <i>r</i> 只能是 0，<i>d</i> 整除 <i>K</i>。反過來，走 <i>d</i> 的任何正整數倍也會回到 1，因為只是重走整圈。因此所有正回程<strong>恰好是 <i>d</i> 的正倍數</strong>。</p>
+<p>若模數是質數 <i>p</i>，而 <i>a</i> 不是 <i>p</i> 的倍數，<a href="/principle-explorer-pages/mathematics/number-theory/fermat/#proof">費馬小定理</a>已保證 <i>p</i> − 1 是一個回程。把 <i>K</i> 換成 <i>p</i> − 1，就得到 <strong>ord<sub>p</sub>(<i>a</i>) 整除 <i>p</i> − 1</strong>。這比「不超過 <i>p</i> − 1」更強：模 13 時最短步數只能是 1、2、3、4、6、12，而不可能是 5。</p>
+</section>
+<section id="predict"><h2>例題：模 13 下底數 5 的回程</h2>
+<p>取 a = 5、m = 13。從指數 0 起，依次乘 5 取餘，得到 1、5、12、8、1。前三個正指數都不餘 1，所以 ord<sub>13</sub>(5) = 4。1,234 = 4 × 308 ＋ 2，故 5<sup>1234</sup> ≡ 5² ≡ <strong>12</strong>（mod 13）。若只為縮指數，已知正回程就夠；只有要確定最短時才求階。</p><details class="note"><summary>選讀：實測同模數下兩個底數的回程</summary><div class="lab" id="lab" hidden><fieldset><legend>要驗收第幾步？兩台各查同一步。</legend><div class="options">
+<label><input name="at" type="radio" value="3">第 3 步</label><label><input name="at" type="radio" value="4">第 4 步</label><label><input name="at" type="radio" value="6">第 6 步</label><label><input name="at" type="radio" value="12">第 12 步</label>
+</div></fieldset><div id="inspection" role="status" aria-atomic="true"><p>尚未選步數。先猜哪台會顯示 1。</p></div></div></details>
+</section>
+<section id="boundary"><h2>中途重複不等於回到 1</h2>
+<p>若 gcd(a,m) &gt; 1，共同正因數會整除 a 的每個正次方；模 m 餘 1 的數卻不被它整除。因此沒有正回程。模 6 的 2 雖有餘數序列 1、2、4、2、4…，但只是在中途重複，沒有回到 1。</p>
+</section>
+<!-- math-labs:article-link --><aside class="related-math-lab" aria-label="單元 Lab"><ul><li><a href="/principle-explorer-pages/mathematics/labs/number-theory/modular-power-cycles/">做 Lab · 模冪從哪一步開始循環？</a></li></ul></aside><!-- /math-labs:article-link -->
+<section id="practice"><h2>自查：四步真的最短嗎？</h2>
+
+<p>模 17 時，有人算出 4<sup>4</sup> ≡ 1，就說 ord<sub>17</sub>(4) = 4。結論正確嗎？先補上這份算式欠缺的證據，再預測 4<sup>2027</sup> 的餘數。還沒證明四步最短時，能不能先用費馬小定理保證的 16 步來算？</p>
+<details class="note"><summary>看最短性證據與第 2,027 步</summary><p>4² = 16 ≡ −1（mod 17），故 4<sup>4</sup> ≡ (−1)² = 1。因為真正的階必須整除 4，只剩 1、2、4 三個候選。4 的一次方餘 4、平方餘 16，都不是 1，因此最短確實是 <strong>4</strong>。這也解釋了為什麼可以不另測第 3 步：3 無法整除已確認的回程 4。</p><p><strong>先用 16 步也行。</strong>17 是質數，4 不是 17 的倍數，費馬小定理保證 4<sup>16</sup> ≡ 1（mod 17）。2,027 = 16 × 126 ＋ 11，只要算 4<sup>11</sup>。把 11 拆成 4 ＋ 4 ＋ 3，利用已知的 4<sup>4</sup> ≡ 1，就剩 4³ ≡ (−1) × 4 ≡ <strong>13</strong>（mod 17）。這裡用到四步能回來，沒有假設四步最短。</p><p><strong>改用 4 步：</strong>2,027 = 4 × 506 ＋ 3，直接算 4³，餘數同樣是 <strong>13</strong>。要縮短指數，證明所用的步數能回到 1 就夠了；要稱它為「乘法階」，才必須證明它最短。</p></details>
+</section>
+<section id="readback"><h2>回讀與數學依據</h2>
+<p>若模數是質數，且底數不是該質數的倍數，可先用<a href="/principle-explorer-pages/mathematics/number-theory/fermat/#apply">費馬小定理給的保證步數</a>；若不確定有沒有回到 1，也不需要硬猜週期，仍可<a href="/principle-explorer-pages/mathematics/number-theory/powers/#ledger">用重複平方算餘數</a>。</p>
+<details class="note"><summary>延伸閱讀：階與整除性</summary><p><a href="https://math.oxford.emory.edu/site/math125/orderOfAnInteger/">Emory University，The Order of an Integer</a>：以帶餘除法證明返回指數恰為階的倍數。<a href="https://crypto.stanford.edu/pbc/notes/numbertheory/order.html">Ben Lynn，The Order of a Unit</a>：從有逆元與有限個餘數解釋最小正回程的存在。計數器、驗收活動及算例為本課自編。</p></details><p><a href="/principle-explorer-pages/mathematics/number-theory/">回數論課程</a></p><noscript><p><a href="/principle-explorer-pages/mathematics/number-theory/finite-groups-and-element-order/">下一篇選讀：有限群與元素的階</a></p></noscript><p>教材主線：<a href="https://math.gordon.edu/ntic/ntic/ntic.html">Crisman《Number Theory》</a>（2024） §8.3.3 定義 8.3.10、定理 8.3.12（印刷頁 116–117），以及 §9.1 定義 9.1.2（頁 122）。本站以帶餘除法推得整除關係。</p>
+</section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script><script type="module" src="app.mjs"></script></body></html>

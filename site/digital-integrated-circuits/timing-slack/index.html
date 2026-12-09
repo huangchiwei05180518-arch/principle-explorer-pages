@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>算出同一條路徑的時序餘裕｜原理探索所</title>
+<meta name="description" content="算出同一條路徑的時序餘裕">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>算出同一條路徑的時序餘裕</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/timing-slack-cover.svg" width="520" height="152" alt="這個 setup 示意中，資料比要求時間早到，兩點間的距離是正餘裕。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">沿用前篇的暫存器路徑。靜態時序分析（STA）根據時鐘、延遲模型與約束檢查資料是否來得及，並給每條被檢查的路徑一個時間差，稱為 slack。正值表示有餘裕，負值表示違反該項約束。</p>
+<div class="table-scroll"><table data-reading-table="standard" aria-label="時序到達時間、要求時間與餘裕">
+<thead>
+<tr>
+<th>檢查</th>
+<th>到達時間</th>
+<th>要求時間</th>
+<th>餘裕</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Setup</td>
+<td>最晚 490 ps</td>
+<td>最晚 470 ps</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>470</mn><mo>−</mo><mn>490</mn><mo>=</mo><mi>−</mi><mn>20</mn></mrow><annotation encoding="application/x-tex">470-490=-20</annotation></semantics></math> ps</td>
+</tr>
+<tr>
+<td>Hold</td>
+<td>最早 55 ps</td>
+<td>最早 70 ps</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>55</mn><mo>−</mo><mn>70</mn><mo>=</mo><mi>−</mi><mn>15</mn></mrow><annotation encoding="application/x-tex">55-70=-15</annotation></semantics></math> ps</td>
+</tr>
+</tbody>
+</table></div>
+<p>setup 的到達時間越小越有利，所以用要求減到達。hold 的到達時間越大越有利，所以用到達減要求。這組練習已把時鐘偏斜列入要求時間，先省略時鐘不確定性與更完整的製程角落。實際報告需確認這些項目如何計入。</p>
+<section id="改完一項重新算兩項" class="level2">
+<h2>改完一項，重新算兩項</h2>
+<p>假設加一段延遲讓資料路徑的最小延遲增加 20 ps，最大延遲增加 30 ps。hold 的最早到達變為 75 ps，餘裕變成 +5 ps。setup 的最晚到達則變為 520 ps，原週期下的餘裕成了 −50 ps。</p>
+<p>再把週期從 500 ps 調為 560 ps。setup 的要求時間變成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>560</mn><mo>+</mo><mn>30</mn><mo>−</mo><mn>60</mn><mo>=</mo><mn>530</mn></mrow><annotation encoding="application/x-tex">560+30-60=530</annotation></semantics></math> ps，餘裕為 +10 ps。時鐘偏斜與最小延遲維持相同，hold 餘裕仍是 +5 ps。這些延遲是練習假設，實際改線或加緩衝器後，要按新網表與寄生重跑分析。</p>
+<p><b>自我檢查</b>　若只放慢時鐘而不增加資料延遲，哪一項仍失敗？hold 仍是 −15 ps。最早到達以及同一拍的要求時間都沒移動。</p>
+<p>教材對照採周世傑 A6 PDF 第 3–5 頁的最大與最小延遲約束。</p>
+</section>
+
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/sequential-timing/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/rtl-netlist/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

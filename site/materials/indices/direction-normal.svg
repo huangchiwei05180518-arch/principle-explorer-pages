@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 420" role="img" aria-labelledby="title desc">
+<title id="title">非立方晶胞中，[110] 不平行於 (110) 的法向量</title>
+<desc id="desc">等比例的 X、Y 直角座標，設定 a=1、b=2，c 垂直紙面。晶向箭頭指向 (1,2)，法向箭頭為便於比較放大兩倍指向 (2,1)。兩者夾角約 36.87 度。平面 (110) 在此截面的直線連接 (1,0) 與 (0,2)，法向量與它垂直。</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+<rect width="600" height="420" rx="16" fill="#f5f5ec"/>
+<g font-family="system-ui,sans-serif" fill="#173e3b">
+<text x="28" y="32" font-size="18" font-weight="700">a＝1，b＝2：同樣的指標，不同的方向</text>
+<g stroke="#d4ddd5" stroke-width="1">
+<path d="M160 80V320M260 80V320M60 220H310M60 120H310"/>
+</g>
+<g stroke="#173e3b" stroke-width="2" fill="none" marker-end="url(#arrow)"><path d="M60 320H330"/><path d="M60 320V65"/></g>
+<g font-size="16"><text x="39" y="342">O</text><text x="155" y="343">1</text><text x="255" y="343">2</text><text x="36" y="226">1</text><text x="36" y="126">2</text><text x="337" y="326">X</text><text x="53" y="58">Y</text></g>
+<path d="M160 320L60 120" stroke="#66766c" stroke-width="4"/>
+<g stroke-width="4" fill="none" marker-end="url(#arrow)"><path d="M60 320L160 120" stroke="#b65e27"/><path d="M60 320L260 220" stroke="#147d8c"/></g>
+<path d="M98 245A84 84 0 0 1 135 282" stroke="#6c4c85" stroke-width="2" fill="none"/>
+<g font-size="17"><text x="164" y="108" fill="#974713">[110] → (1,2)</text><text x="267" y="215" fill="#116676">法向 → (2,1)</text><rect x="171" y="276" width="112" height="29" rx="5" fill="#f5f5ec"/><text x="177" y="297" fill="#6c4c85">夾角 36.87°</text></g>
+<g font-size="16"><text x="350" y="100">灰線是 (110) 面的截線：</text><text x="350" y="127">X＋Y/2＝1</text><text x="350" y="161">法向原為 (1,1/2)，</text><text x="350" y="186">圖中放大兩倍，方向不變。</text></g>
+<text x="28" y="379" font-size="16">X、Y 使用相同尺度；c 軸垂直紙面。橘箭頭不是這張面的法線。</text>
+<text x="28" y="404" font-size="14" fill="#50665d">自繪幾何示意；箭頭長度僅為比較方向，不代表原子或化學鍵。</text>
+</g></svg>

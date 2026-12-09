@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<defs>
+<marker id="arrow0" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#7ae0c9" stroke-width="2"/></marker>
+<marker id="arrow1" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#f8ca8a" stroke-width="2"/></marker>
+<marker id="arrow2" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#ff9988" stroke-width="2"/></marker>
+<marker id="arrow3" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#abc1c6" stroke-width="2"/></marker>
+</defs>
+<rect width="640" height="262" fill="#10202b"/>
+<polyline points="86.00,78.00 75.00,78.00 75.00,182.00 86.00,182.00" fill="none" stroke="#abc1c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="174.00,78.00 185.00,78.00 185.00,182.00 174.00,182.00" fill="none" stroke="#abc1c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="107.00" y="114.00" fill="#f1f5eb" font-size="27" font-weight="600" text-anchor="middle">2</text>
+<text x="153.00" y="114.00" fill="#f1f5eb" font-size="27" font-weight="600" text-anchor="middle">1</text>
+<rect x="86.00" y="132.00" width="42.00" height="44.00" fill="#4b3c34" stroke="none" stroke-width="2"/>
+<text x="107.00" y="162.00" fill="#f8ca8a" font-size="27" font-weight="600" text-anchor="middle">4</text>
+<text x="153.00" y="162.00" fill="#f1f5eb" font-size="27" font-weight="600" text-anchor="middle">3</text>
+<line x1="219.00" y1="132.00" x2="403.00" y2="132.00" stroke="#7ae0c9" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow0)"/>
+<text x="312.00" y="110.00" fill="#7ae0c9" font-size="27" font-weight="600" text-anchor="middle">R₂ − 2R₁</text>
+<polyline points="452.00,78.00 441.00,78.00 441.00,182.00 452.00,182.00" fill="none" stroke="#abc1c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="540.00,78.00 551.00,78.00 551.00,182.00 540.00,182.00" fill="none" stroke="#abc1c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="452.00" y="84.00" width="42.00" height="44.00" fill="#244b50" stroke="none" stroke-width="2"/>
+<text x="473.00" y="114.00" fill="#7ae0c9" font-size="27" font-weight="600" text-anchor="middle">2</text>
+<text x="519.00" y="114.00" fill="#f1f5eb" font-size="27" font-weight="600" text-anchor="middle">1</text>
+<text x="473.00" y="162.00" fill="#f1f5eb" font-size="27" font-weight="600" text-anchor="middle">0</text>
+<rect x="498.00" y="132.00" width="42.00" height="44.00" fill="#244b50" stroke="none" stroke-width="2"/>
+<text x="519.00" y="162.00" fill="#7ae0c9" font-size="27" font-weight="600" text-anchor="middle">1</text>
+<text x="315.00" y="226.00" fill="#abc1c6" font-size="27" font-weight="600" text-anchor="middle">det = 2</text>
+</svg>

@@ -1,0 +1,98 @@
+{
+  "version": 1,
+  "nodes": [
+    {
+      "id": "n1",
+      "kind": "INPUT",
+      "label": "A",
+      "x": 10,
+      "y": 87,
+      "inputs": []
+    },
+    {
+      "id": "n2",
+      "kind": "INPUT",
+      "label": "B",
+      "x": 10,
+      "y": 20,
+      "inputs": []
+    },
+    {
+      "id": "n3",
+      "kind": "INPUT",
+      "label": "C",
+      "x": 10,
+      "y": 232,
+      "inputs": []
+    },
+    {
+      "id": "n4",
+      "kind": "NOT",
+      "label": "N",
+      "x": 153,
+      "y": 160,
+      "inputs": [
+        "n1"
+      ],
+      "labelSize": 24
+    },
+    {
+      "id": "n5",
+      "kind": "AND",
+      "label": "U",
+      "x": 281,
+      "y": 42,
+      "inputs": [
+        "n2",
+        "n1"
+      ],
+      "labelSize": 24,
+      "branchLabelSide": "below"
+    },
+    {
+      "id": "n6",
+      "kind": "AND",
+      "label": "W",
+      "x": 281,
+      "y": 179,
+      "inputs": [
+        "n4",
+        "n3"
+      ],
+      "labelSize": 24
+    },
+    {
+      "id": "n7",
+      "kind": "OR",
+      "label": "Y",
+      "x": 402,
+      "y": 111,
+      "inputs": [
+        "n5",
+        "n6"
+      ],
+      "labelSize": 24
+    },
+    {
+      "id": "n8",
+      "kind": "OUTPUT",
+      "label": "Y",
+      "x": 525,
+      "y": 111,
+      "inputs": [
+        "n7"
+      ]
+    }
+  ],
+  "values": {
+    "n1": 1,
+    "n2": 1,
+    "n3": 1
+  },
+  "fault": {
+    "id": "n5",
+    "index": 1,
+    "value": 0
+  },
+  "tested": true
+}

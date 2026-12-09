@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>變異數與標準差｜原理探索所</title>
+<meta name="description" content="從平方偏差推導變異數的簡算式，辨別標準差的單位、線性變換與總和的限制。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/random-variables/style.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot">
+<main data-article-body id="main">
+<header><p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/discrete-math/">離散數學</a> / <a href="/principle-explorer-pages/mathematics/units/probability/">機率入門</a></p>
+<h1 data-search-alias="平均相同，等待時間一樣穩定嗎？|離散隨機變數的變異數與標準差">變異數與標準差</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/lesson-variance.svg" width="640" height="262" alt="兩個分布以相同的平均為中心，且點的權重相同。第二個分布的外點更遠，因此變異數更大。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead"><strong>變異數</strong>是「每個取值離平均多遠」的平方平均；<strong>標準差</strong>則把這個量換回原來的單位。兩個分布即使平均相同，只要機率落在離平均遠近不同的位置，分散程度就可以不同。</p>
+<p class="variance-meta">先備：會用<a href="/principle-explorer-pages/mathematics/expectation/#weighted">機率分布算期望值</a>，並知道<a href="/principle-explorer-pages/mathematics/independent-events/#rule">獨立事件</a>的判準。正文約 9–12 分鐘，手算與練習另計。</p></header>
+<section id="spread"><h2 tabindex="-1">為什麼不能直接平均偏差？</h2>
+<p>本篇考慮二次矩 E[X²] 有限的離散隨機變數 X，因此平均 μ = E[X] 也有限。取值減去平均後得到<strong>偏差</strong> X − μ。直接平均這些偏差，永遠得到 E[X − μ] = E[X] − μ = 0：正負抵銷了。即使所有取值都離平均很遠，這個數仍是零。</p>
+</section>
+<section id="variance"><h2 tabindex="-1" data-topic-terms="變異數|方差|variance|離均差平方">定義｜先平方偏差，再按機率平均</h2>
+<p>平方會保留距離大小，又不讓正負號抵銷。沿用前一節的有限二次矩條件，<strong>變異數</strong>（variance，也稱方差）定義為：</p>
+<div class="eq form-lines"><p>Var(X) = E[(X − μ)²]</p><p>= ∑<sub>x</sub> (x − μ)² P(X = x)。</p></div>
+<p>求和時，每個不同的取值用自己的機率加權。各項皆非負，因此變異數不會是負數；只有 <i>X</i> 以機率 1 等於同一個值時，變異數才為零。</p>
+<p><strong>用三個數讀公式。</strong> 若 X 等機率取 0、1、2，平均是 1，偏差依序是 −1、0、1。平方後為 1、0、1，所以 Var(X) = (1＋0＋1)/3 = 2/3。若改成每次都取 1，平均沒變，變異數卻降為零。</p>
+</section>
+<section id="standard-deviation"><h2 tabindex="-1" data-topic-terms="標準差|standard deviation">標準差的單位與尺度</h2>
+<p><strong>標準差</strong>（standard deviation）σ = √Var(X)，取非負平方根。若 X 以秒計，變異數的單位是秒²，而標準差的單位仍是秒。它衡量分散的尺度，並不保證觀測值落在 μ ± σ 之內；那個區間的機率要從分布另外求出。</p>
+<p>若把每個取值改為 <i>aX＋b</i>（<i>a</i>、<i>b</i> 是常數），平均也變為 <i>aμ＋b</i>，故新偏差是 <i>a</i>(<i>X</i> − μ)。平方再平均便得：</p>
+<p class="eq"><strong>Var(aX＋b) = a² Var(X)。</strong></p>
+<p>因此標準差變成原來的 |a| 倍。加上一個常數只把分布平移；乘上負數雖然反轉方向，距離大小仍按 |a| 倍改變。</p>
+</section>
+<section id="shortcut"><h2 tabindex="-1" data-topic-terms="變異數簡算公式|平方的期望">推導｜平方的期望，減去期望的平方</h2>
+<p>計算時，不必先逐項算偏差。把平方展開，利用 μ 為固定數及期望值的線性性：</p>
+<div class="eq form-lines"><p>Var(X) = E[X² − 2μX ＋ μ²]</p><p>= E[X²] − 2μE[X] ＋ μ²</p><p>= E[X²] − (E[X])²。</p></div>
+<p>E[X²] 是先平方再平均，(E[X])² 則是先平均再平方。正是兩者的差測出了分散程度。</p>
+<div class="lesson-check"><p><strong>自查。</strong> <var>X</var> 等機率取到 0、1、2。用平方的平均減掉平均的平方，得到的變異數是多少？</p><details class="note probability-answer"><summary>看解答</summary><p>三個值等機率，平方的平均是 (0＋1＋4)/3 = 5/3，平均的平方是 1。兩者相減為 2/3，與逐項平方偏差一致。</p></details></div>
+<p class="source-note">教材對照：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/d0e30522ad95534a22dcc40192964bf5_MITRES_6_012S18_L06.pdf#page=2">MIT RES.6-012 第 6 講，PDF 第 2–3 頁</a>。逐項加權也可回看<a href="/principle-explorer-pages/mathematics/expectation/#transformed-expectation">先變換再取期望</a>。</p></section>
+<section id="bernoulli-variance"><h2 tabindex="-1">伯努利：為什麼公平硬幣的變異數最大？</h2>
+<p>令 <var>X</var> 以機率 <var>p</var> 取 1，以機率 1−<var>p</var> 取 0，故 E[X]＝<var>p</var>。按定義，兩個可能值的平方偏差分別乘上自己的機率：</p>
+<div class="eq form-lines"><p>Var(X)＝(1−p)²p＋(0−p)²(1−p)</p><p>＝p(1−p)[(1−p)＋p]＝p(1−p)。</p></div>
+<p>用簡算式更短：<var>X</var> 只能是 0 或 1，所以每次 <var>X</var>²＝<var>X</var>，得到 E[X²]−(E[X])²＝<var>p</var>−<var>p</var>²。不是所有分布平方後都不變，這一步只靠 0、1 兩個取值。</p>
+<figure data-reader-visual style="margin:1rem 0"><svg viewBox="0 0 302 159" width="302" height="159" role="img" aria-label="橫軸成功機率 p，縱軸伯努利變異數。曲線在 p 為零或一時是零，在 p 為二分之一時達到四分之一。" data-lesson-diagram style="max-width:100%;height:auto" font-family="system-ui,sans-serif">
+<path d="M51 28 V112 H278 M51 48 H261 M156 48 V112" stroke="#9bb0b0" fill="none"/>
+<path d="M51 112 Q156 -16 261 112" fill="none" stroke="#18705d" stroke-width="3"/>
+<g fill="#18705d"><circle cx="51" cy="112" r="4"/><circle cx="156" cy="48" r="4"/><circle cx="261" cy="112" r="4"/></g>
+<g font-size="14" text-anchor="middle" fill="#244337"><text x="32" y="52">1/4</text><text x="32" y="116">0</text><text x="51" y="134">0</text><text x="156" y="134">1/2</text><text x="261" y="134">1</text><text x="282" y="135">p</text><text x="62" y="19">Var(X)</text></g></svg>
+<figcaption>0、1 編碼下，<var>p</var>(1−<var>p</var>)＝1/4−(<var>p</var>−1/2)²。兩端結果固定，<var>p</var>＝1/2 最分散；<var>p</var> 和 1−<var>p</var> 的變異數相同，但平均不同（除非正好是 1/2）。</figcaption></figure>
+<div class="lesson-check"><p><strong>自查。</strong> 甲、乙兩枚硬幣記正面為 1、反面為 0，正面機率分別是 1/4、3/4。哪一枚的平均比較大？哪一枚的變異數比較大？</p><details class="note probability-answer"><summary>看解答</summary><p>乙的平均 3/4 較大，甲是 1/4。兩枚的變異數相等，都等於 (1/4)×(3/4)＝3/16。</p></details></div>
+<p class="source-note">教材對照：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/d0e30522ad95534a22dcc40192964bf5_MITRES_6_012S18_L06.pdf#page=4">MIT 第 6 講，PDF 第 4 頁</a>。曲線依公式重繪，自查為本站編寫。</p>
+</section>
+<section id="uniform-variance"><h2 tabindex="-1">整數等機率：平移後，變異數為什麼不變？</h2>
+<p>先算 <var>U</var> 等機率取 0、1、⋯、<var>n</var>（<var>n</var> 是非負整數），共 <var>n</var>＋1 個值。<a href="/principle-explorer-pages/mathematics/expectation/#uniform-expectation">對稱配對</a>給出 E[U]＝<var>n</var>/2。平方和 0²＋1²＋⋯＋<var>n</var>² 是 <var>n</var>(<var>n</var>＋1)(2<var>n</var>＋1)/6；可用第 0 項為 0、相鄰兩個公式值相減為 <var>n</var>² 來驗證。</p>
+<div class="eq form-lines"><p>E[U²]＝n(n＋1)(2n＋1) / [6(n＋1)]＝n(2n＋1)/6</p><p>Var(U)＝n(2n＋1)/6−n²/4</p><p>＝[2n(2n＋1)−3n²]/12＝n(n＋2)/12。</p></div>
+<p>對整數 <var>a</var>、<var>a</var>＋1、⋯、<var>b</var> 等機率取值（<var>a</var> ≤ <var>b</var>），令 <var>n</var>＝<var>b</var>−<var>a</var>。每個值只是把 <var>U</var> 加 <var>a</var>，變異數仍為 <strong>(b−a)(b−a＋2)/12</strong>。注意 <var>n</var> 是端點之差，不是格數；若 <var>a</var>＝<var>b</var>，固定在一點，變異數為 0。</p>
+<figure data-reader-visual style="margin:1rem 0"><svg viewBox="0 0 302 161" width="302" height="161" role="img" aria-label="用同一刻度畫兩組等高機率柱。上圖在零、一、二，下圖在三、四、五，每個值機率都是三分之一；整組向右平移三格。" data-lesson-diagram style="max-width:100%;height:auto" font-family="system-ui,sans-serif">
+<path d="M45 52 H212 M45 130 H212" stroke="#9bb0b0" fill="none"/>
+<g stroke="#18705d" fill="#18705d" stroke-width="2"><path d="M 56 52 v -25"/><circle cx="56" cy="27" r="3"/><path d="M 84 52 v -25"/><circle cx="84" cy="27" r="3"/><path d="M 112 52 v -25"/><circle cx="112" cy="27" r="3"/><path d="M 140 130 v -25"/><circle cx="140" cy="105" r="3"/><path d="M 168 130 v -25"/><circle cx="168" cy="105" r="3"/><path d="M 196 130 v -25"/><circle cx="196" cy="105" r="3"/></g>
+<g font-size="13" fill="#244337" text-anchor="middle"><text x="83" y="15">U：0、1、2</text><text x="168" y="91">U＋3：3、4、5</text><text x="30" y="30">1/3</text><text x="30" y="108">1/3</text><text x="56" y="153">0</text><text x="84" y="153">1</text><text x="112" y="153">2</text><text x="140" y="153">3</text><text x="168" y="153">4</text><text x="196" y="153">5</text></g></svg>
+<figcaption>整組向右移 3 格，平均由 1 變 4，每一點和平均的距離沒變，所以變異數仍為 2/3。</figcaption></figure>
+<div class="lesson-check"><p><strong>自查。</strong> <var>X</var> 等機率取 −2、−1、0、1。先把取值平移到從 0 開始，再算 Var(X)。若把每次取值改成 7−2<var>X</var>，新變異數與新標準差各是多少？</p><details class="note probability-answer"><summary>看解答</summary><p>平移 2 得 0、1、2、3，<var>n</var>＝3，所以 Var(X)＝3×5/12＝5/4。乘 −2 讓變異數乘 4，加 7 不變：新變異數為 5，新標準差是 √5。</p></details></div>
+<p class="source-note">教材對照：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/d0e30522ad95534a22dcc40192964bf5_MITRES_6_012S18_L06.pdf#page=5">MIT 第 6 講，PDF 第 5 頁</a>及<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/ce8e8531515b52ed29bf1fe23c07597c_7_livg-uaVs.pdf#page=2">L06.3 講解</a>。機率圖按教材的平移關係自繪。</p>
+</section>
+<section id="conditional-variance"><h2 tabindex="-1" data-topic-terms="條件機率質量函數|條件分布|條件期望|條件變異數|conditional PMF|conditional variance">條件變異數：先換機率，再換平均</h2>
+<p>知道事件 <var>A</var> 已成立後，變異數要用<strong>新的機率</strong>，並從<strong>新的平均</strong>量距離。假設 P(A) &gt; 0 且下面的二次矩有限。已知 A 時，<var>X</var> 在 <var>x</var> 的條件機率質量（條件 PMF）是：</p>
+<div class="eq form-lines"><p>p<sub>X∣A</sub>(x)＝P(X＝x∣A)</p><p>＝P({X＝x} ∩ A) / P(A)。</p></div>
+<p>分子取的是每個 <var>x</var> 中<strong>同時符合 A</strong> 的機率；A 不一定由 X 的取值決定，某一格也可能只保留一部分。這些交集互不重疊、合起來就是 A，因此分子加總為 P(A)，除完後權重加總為 1。P(A)＝0 時，本節的比值不定義。</p>
+<p>每個取值先算 <var>g(x)</var>，再用這份新權重平均。令 <var>μ<sub>A</sub></var>＝E[X∣A]，取 <var>g(x)</var>＝(x−μ<sub>A</sub>)²：</p>
+<div class="eq form-lines"><p>E[g(X)∣A]＝∑<sub>x</sub> g(x) p<sub>X∣A</sub>(x)</p><p>Var(X∣A)＝∑<sub>x</sub> (x−μ<sub>A</sub>)² p<sub>X∣A</sub>(x)</p><p>＝E[X²∣A]−2μ<sub>A</sub> E[X∣A]＋μ<sub>A</sub>²·1</p><p>＝E[X²∣A]−(E[X∣A])²。</p></div>
+<p>最後兩行來自展開平方：一次項加權後是條件平均；常數項乘上權重和 1。原分布的 E[X] 不參與，否則你量的是距離<strong>舊中心</strong>的平方，而非新分布的變異數。</p>
+<p><strong>教材例｜四個等機率取值。</strong>原本 X 取 1、2、3、4，各 1/4。原平均是 (1＋2＋3＋4)/4＝5/2，平方平均是 (1＋4＋9＋16)/4＝15/2；變異數是 15/2−(5/2)²＝5/4。現在得知 A＝{X 取到 2、3、4 之一}。留下的總機率是 3/4，值 1 的新機率為 0；2、3、4 各由 1/4 除以 3/4，變成 1/3。</p>
+<figure data-reader-visual style="margin:1rem 0"><svg viewBox="0 0 300 208" width="300" height="208" role="img" aria-label="兩張機率柱圖同尺度。上圖 1 至 4 都是四分之一。下圖 1 為零，2 至 4 都為三分之一。下圖有平均 3 的標記。" data-lesson-diagram style="max-width:100%;height:auto" font-family="system-ui,sans-serif">
+<path d="M55 30 V83 H267 M55 123 V176 H267 M55 47 H252 M55 128 H252" stroke="#9bb0b0" fill="none"/>
+<path d="M149 32 V83" stroke="#644e8e" stroke-width="1.5" stroke-dasharray="3 3"/>
+<g fill="#18705d"><path d="M70 83V47h14v36z M118 83V47h14v36z M166 83V47h14v36z M214 83V47h14v36z M118 176v-48h14v48z M166 176v-48h14v48z M214 176v-48h14v48z"/></g><path d="M173 127 V175" stroke="#fff" stroke-width="2" stroke-dasharray="3 3"/><path d="M168 118 H178 L173 125 Z" fill="#644e8e"/><circle cx="77" cy="176" r="4" fill="white" stroke="#18705d" stroke-width="2"/>
+<g font-size="13" fill="#244337" text-anchor="middle"><text x="105" y="21">原 PMF</text><text x="91" y="113">條件 PMF</text><text x="209" y="21">平均 2.5</text><text x="209" y="113">平均 3</text><text x="34" y="51">1/4</text><text x="34" y="132">1/3</text><text x="37" y="87">0</text><text x="37" y="180">0</text><text x="77" y="101">1</text><text x="125" y="101">2</text><text x="173" y="101">3</text><text x="221" y="101">4</text><text x="77" y="197">1</text><text x="125" y="197">2</text><text x="173" y="197">3</text><text x="221" y="197">4</text><text x="273" y="197">x</text></g></svg>
+<figcaption>兩圖的縱軸尺度相同。上圖平均在 2 與 3 的正中間；下圖刪掉 1 後，其餘三根等比例增高，新平均落在 3。</figcaption></figure>
+<p>條件平均是 (2＋3＋4)/3＝3。以 3 為中心，平方偏差分別是 1、0、1，各乘 1/3，故條件變異數是 <strong>2/3</strong>。也可核算 E[X²∣A]＝(4＋9＋16)/3＝29/3，再減去 3²，仍是 2/3。本例的條件變異數變小，但不是所有條件都會使變異數減小。</p>
+<div class="lesson-check"><p><strong>自查｜只留下兩端。</strong>沿用原本等機率的 1、2、3、4。把條件換成 B＝{X＝1 或 X＝4}。新的平均和變異數各是多少？比原變異數大還是小？</p><details class="note probability-answer"><summary>看解答</summary><p>保留總機率 1/2，兩端各占一半，平均仍是 5/2。兩端離平均都是 3/2，所以變異數是 <strong>9/4</strong>，反而比原本的 5/4 大；刪掉的是靠近中心的兩格。</p></details></div>
+<div class="lesson-check"><p><strong>自查｜每格保留的比例不同。</strong>X 等機率取 0、2、4。三個取值下，A 成立的比例依序為 1/2、1、0。先算 P(A) 和條件 PMF，再算 E[X²∣A] 與 Var(X∣A)。</p><details class="note probability-answer"><summary>看解答</summary><p>交集機率是 1/6、1/3、0，P(A)＝1/2。因此新機率是 1/3、2/3、0。E[X∣A]＝4/3，E[X²∣A]＝<strong>8/3</strong>。變異數是 8/3−(4/3)²＝<strong>8/9</strong>；不能把 0 和 2 當等機率。</p></details></div>
+<p class="source-note">教材對照：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/d0e30522ad95534a22dcc40192964bf5_MITRES_6_012S18_L06.pdf#page=6">MIT RES.6-012 第 6 講，PDF 第 6–7 頁</a>及<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/3c85de6df0c70a4da5e7ca9b62853778_2_KBeHiUDiY.pdf#page=1">L06.4 講解逐字稿</a>（以講解明列的保留值 2、3、4 為準）；圖依講解重繪，自查為本站編寫。下一步可看<a href="/principle-explorer-pages/mathematics/conditional-expectation/#total-expectation">全期望定律</a>與<a href="/principle-explorer-pages/mathematics/total-variance/">全變異數定律</a>。</p>
+</section>
+<section id="sum"><h2 tabindex="-1" data-topic-terms="變異數相加|變異數可加性|variance of a sum">界線｜變異數何時可以相加？</h2>
+<p>期望值總能在個別期望有限時逐項相加；變異數卻是先把總偏差平方。若兩變數的偏差分別為 <i>u</i>、<i>v</i>，(u＋v)² 中除了 u²、v²，還多了 2uv；要能直接相加，這個交叉項的期望必須為零。若兩變數獨立，中心化後仍獨立，故 E[uv] = E[u]E[v] = 0。也可用<a href="/principle-explorer-pages/mathematics/covariance/#total">下一篇的共變異數</a>直接判斷這一項。</p>
+<p>用剛才的 X 核對：取 Y = −X，X＋Y 恆為零，所以 Var(X＋Y) = 0。若只加個別變異數，會得到 2/3＋2/3 = 4/3。這裡兩個偏差永遠反向，交叉項的期望是 −4/3。漏掉這一項，結果會從 0 高估成 4/3。<a href="/principle-explorer-pages/mathematics/covariance/#total">下一篇會把這一項寫成兩倍共變異數</a>。</p>
+</section>
+<section id="binomial-indicator-variance"><h2 tabindex="-1" data-topic-terms="二項分布變異數|成功次數變異數|加權差的變異數|binomial variance">二項分布的變異數：把成功次數拆開算</h2>
+<p>要算加權和的變異數，先決定兩項的偏差會不會一起變動，再看權重。上節證明了獨立時可加變異數。若 <var>X</var>、<var>Y</var> 獨立且有有限變異數，<var>aX</var>、<var>bY</var> 仍<a href="/principle-explorer-pages/mathematics/conditional-expectation/#independent-function-products">獨立</a>，故由 <a href="#standard-deviation">縮放規則</a>得到：</p>
+<p class="eq">Var(aX＋bY)＝Var(aX)＋Var(bY)＝a² Var(X)＋b² Var(Y)。</p>
+<p>減去 <var>Y</var> 和加上負的 <var>Y</var> 是同一件事。若獨立地扣三倍 <var>Y</var>，它對變異數的貢獻是 <strong>九倍</strong> Var(<var>Y</var>)，不是減三倍。若 <var>Y</var>＝<var>X</var>，情形不同：<var>X</var>－3<var>Y</var> 整個等於 −2<var>X</var>，變異數是四倍 Var(<var>X</var>)。不能把同一個隨機量當成兩項獨立的量。</p>
+<h3>用在固定次數的獨立試驗</h3>
+<p>進行 <var>n</var> 次彼此獨立、成功率皆為 <var>p</var> 的試驗。把第 <var>i</var> 次成功記成 <var>I</var><sub><var>i</var></sub>＝1，失敗記成 0。成功次數 <var>S</var> 是這些記號相加，所以 <var>S</var> 服從二項分布。<a href="/principle-explorer-pages/mathematics/expectation/#binomial-mean-indicators">求平均時</a>，只要把各次的成功率加起來；求變異數則要先交代各次為何可以分開。</p>
+<p>每個 <var>I</var><sub><var>i</var></sub> 只用自己那次試驗，因此它們獨立；也可以把總和的平方展開來看，每對不同試驗的中心化乘積平均都為 0。只剩下單次平方偏差。每個 <var>I</var><sub><var>i</var></sub> 的平方等於它自己，故 E[<var>I</var><sub><var>i</var></sub>²]＝E[<var>I</var><sub><var>i</var></sub>]＝<var>p</var>，變異數就是 <var>p</var>－<var>p</var>²：</p>
+<p class="eq">Var(S)＝∑<sub>i＝1 到 n</sub> Var(I<sub>i</sub>)＝<strong>np(1−p)</strong>。</p>
+<p>當 <var>p</var>＝0 或 1，總成功次數固定，所以變異數為 0。若各次仍獨立但成功率不同，則應加總各自的 <var>p</var><sub><var>i</var></sub>(1−<var>p</var><sub><var>i</var></sub>)，不能取一個共同的 <var>p</var> 套公式。</p>
+<h3>走一遍｜同樣兩台設備，分開控制或共用控制</h3>
+<p>兩台設備各以 1/4 的機率成功。先設兩台獨立，<var>X</var>、<var>Y</var> 依序代表兩台的 0 或 1，單台的變異數是 (1/4)(3/4)＝3/16。直算得到總成功數 <var>S</var>＝<var>X</var>＋<var>Y</var> 的變異數為 6/16，而加權差 <var>D</var>＝<var>X</var>－3<var>Y</var> 的變異數為 (1＋9)×3/16＝30/16。可用完整四格核對：</p>
+<div class="table-wrap"><table style="width:100%;min-width:0;text-align:center;font-variant-numeric:tabular-nums"><caption>兩台獨立時，四種結果的機率及兩種分數。</caption>
+<thead><tr><th scope="col">(<var>x,y</var>)</th><th scope="col">機率</th><th scope="col"><var>S</var></th><th scope="col"><var>D</var></th></tr></thead>
+<tbody><tr><th scope="row">(0, 0)</th><td>9/16</td><td>0</td><td>0</td></tr><tr><th scope="row">(1, 0)</th><td>3/16</td><td>1</td><td>1</td></tr><tr><th scope="row">(0, 1)</th><td>3/16</td><td>1</td><td>−3</td></tr><tr><th scope="row">(1, 1)</th><td>1/16</td><td>2</td><td>−2</td></tr></tbody></table></div>
+<p>由表得 E[<var>S</var>]＝(3＋3＋2)/16＝1/2，E[<var>S</var>²]＝(3＋3＋4)/16＝10/16，故 Var(<var>S</var>)＝10/16－(1/2)²＝6/16。加權差的 E[<var>D</var>]＝(3－9－2)/16＝−1/2，E[<var>D</var>²]＝(3＋27＋4)/16＝34/16，故 Var(<var>D</var>)＝34/16－(−1/2)²＝30/16。</p>
+<p>若共用同一個開關（以 1/4 機率開，開就一起成功），各台的成功率和總數的平均都沒變，但此時 <var>Y</var>＝<var>X</var>，故 <var>S</var>＝2<var>X</var>、<var>D</var>＝−2<var>X</var>，兩者的變異數都變成 4×3/16＝12/16。總數變得更分散，加權差反而變得更集中；關鍵是配對方式，不是各台的單獨成功率。</p>
+<div class="lesson-check"><p><strong>自查｜改成另一種加權。</strong>兩台設備各有 2/3 的成功率，成功記 1，失敗記 0，分別是 <var>X</var>、<var>Y</var>。甲組兩台獨立；乙組共用一個以 2/3 機率開啟的開關，開就同時成功，關就同時失敗。求甲、乙兩組的 Var(2<var>X</var>−<var>Y</var>)，以及甲組成功總數 <var>X</var>＋<var>Y</var> 的變異數。</p>
+<details class="note probability-answer"><summary>看解答</summary><p>單台的變異數為 (2/3)(1/3)＝2/9。甲組獨立，故 Var(2<var>X</var>−<var>Y</var>)＝(4＋1)×2/9＝10/9，Var(<var>X</var>＋<var>Y</var>)＝2×2/9＝4/9。乙組有 <var>Y</var>＝<var>X</var>，故 2<var>X</var>−<var>Y</var>＝<var>X</var>，變異數就是 2/9，不能把兩項當成獨立來加。</p></details></div>
+<p class="source-note">教材對照：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/54f2745a7a810faffdf3845dc63b0934_MITRES_6_012S18_L07.pdf#page=9">MIT RES.6-012 第 7 講第 9–10 頁</a>與<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/e74ec9809f406d2d27d1a80115b4a7af_YQ26hzI4OJk.pdf">L07.7 逐字稿</a>。加權差和指示變數拆解依講義；雙設備的四格表和自查為本站自編。</p>
+</section>
+<section id="reading"><h2 tabindex="-1">回讀與數學依據</h2>
+<p>要描述單一分布的分散，用變異數或標準差；要比較改單位後的數值，注意一次方與平方的差別。若問兩變數之和，還要知道兩者的偏差如何一起變動。</p>
+<details class="note probability-answer"><summary>教材來源與案例說明</summary><ul><li><a href="https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/mit18_05_s22_class05-prep-a.pdf">MIT 18.05，閱讀 5a：Variance of Discrete Random Variables（PDF）</a>，對應平方偏差、單位及簡算公式。</li><li><a href="https://ocw.mit.edu/courses/18-600-probability-and-random-variables-fall-2019/f5c595c2001a0e5527677fa6648d6c2f_MIT18_600F19_lec10.pdf">MIT 18.600，第 10 講：Variance and standard deviation（PDF）</a>，對應線性變換、獨立情形的加法條件。</li></ul><p>本文三點等機率的數字、反例與自查為本站編寫，討論的是已知分布的變異數，不是從樣本估計。</p></details>
+<nav class="probability-nav" aria-label="機率入門篇目導覽"><a href="/principle-explorer-pages/mathematics/expectation/">上一篇：離散隨機變數的期望值與線性性</a><a href="/principle-explorer-pages/mathematics/covariance/">下一篇：共變異數與總和的變異數</a><a href="/principle-explorer-pages/mathematics/units/probability/#article-directory">回文章目錄</a><a href="/principle-explorer-pages/mathematics/units/counting/#extension">回到有限計數延伸入口</a></nav>
+</section>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

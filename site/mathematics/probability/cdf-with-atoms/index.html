@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>等待時間的 CDF 可以同時有跳躍和斜坡嗎？｜原理探索所</title><meta name="description" content="用快取命中的機率說清 CDF 的跳躍與密度。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/probability/">機率</a> / <a href="/principle-explorer-pages/mathematics/probability/continuous-waiting/">連續分布與等待時間</a></p>
+<h1>等待時間的 CDF 可以同時有跳躍和斜坡嗎？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/probability/previews/cdf-with-atoms.svg" width="650" height="166" alt="用快取命中的機率說清 CDF 的跳躍與密度。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">讀取一筆資料時，有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math> 的機會直接命中快取，等待時間 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math> 為零。未命中時，等待時間均勻分布在 0 到 2 秒。要畫出完整分布，得同時記錄零點的機率與正時間區間內的機率。</p></header>
+<section id="cache-cdf">
+<h2 data-topic-terms="帶原子的分布|CDF with atoms">先問幾秒以前已經拿到資料</h2>
+<p>累積分布函數定義為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>T</mi><mo>≤</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">F(t)=P(T\le t)</annotation></semantics></math>。在零之前，機率為 0。到零時，快取命中的結果全被算入。對 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>t</mi><mo>≤</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">0\le t\le2</annotation></semantics></math>，未命中的條件下有比例 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">t/2</annotation></semantics></math> 的紀錄會在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> 秒以前完成。因此</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mrow><mo form="prefix" stretchy="true">{</mo><mtable><mtr><mtd columnalign="left" style="text-align: left"><mn>0</mn></mtd><mtd columnalign="left" style="text-align: left"><mi>t</mi><mo>&lt;</mo><mn>0</mn><mo>,</mo></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>4</mn></mfrac></mstyle><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>3</mn><mn>8</mn></mfrac></mstyle><mi>t</mi></mtd><mtd columnalign="left" style="text-align: left"><mn>0</mn><mo>≤</mo><mi>t</mi><mo>≤</mo><mn>2</mn><mo>,</mo></mtd></mtr><mtr><mtd columnalign="left" style="text-align: left"><mn>1</mn></mtd><mtd columnalign="left" style="text-align: left"><mi>t</mi><mo>&gt;</mo><mn>2</mn><mi>.</mi></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">
+F(t)=
+\begin{cases}
+0 &amp; t&lt;0,\\
+\tfrac14+\tfrac38t &amp; 0\le t\le 2,\\
+1 &amp; t&gt;2.
+\end{cases}
+</annotation></semantics></math></p>
+<p>右側斜坡的總機率是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>3</mn><mi>/</mi><mn>8</mn><mo form="postfix" stretchy="false">)</mo><mo>×</mo><mn>2</mn><mo>=</mo><mn>3</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">(3/8)\times2=3/4</annotation></semantics></math>。剩下 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math> 集中在單點，稱為該分布的<strong>原子</strong>。如果只抄斜坡的密度，總機率會少掉快取命中。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 153" role="img" aria-label="A jump and a density" data-lesson-diagram>
+<polyline points="37.00,119.00 291.00,119.00" fill="none" stroke="#234638" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="91.00,125.00 91.00,16.00" fill="none" stroke="#234638" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="37.00,119.00 91.00,119.00" fill="none" stroke="#2c7261" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="91.00,95.00 232.00,23.00 290.00,23.00" fill="none" stroke="#2c7261" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="91" cy="119" r="4" fill="white" stroke="#2c7261" stroke-width="1.5"/>
+<circle cx="91" cy="95" r="4" fill="#a34b30"/>
+<text x="72" y="99" fill="#a34b30" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">1/4</text>
+<text x="78" y="27" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">1</text>
+<text x="92" y="137" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">0</text>
+<text x="232" y="137" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">2</text>
+<text x="301" y="137" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Seconds</text>
+</svg><figcaption>快取命中讓 CDF 在零秒跳升 1/4，斜坡再累積剩下的 3/4。</figcaption></figure>
+</section>
+<section id="cdf-right-continuity">
+<h2 data-topic-terms="累積分布函數的右連續|CDF right continuity">CDF 的右連續：跳點的實心點要畫在哪裏？</h2>
+<p>累積分布函數 F(a) 算的是「小於<strong>或等於</strong> a」的機率，所以就算有跳躍，F(a) 也一定是<strong>右側極限</strong>。有單點機率時，左側極限 F(a⁻) 較小；右連續不等於兩側都連續。</p>
+<ol>
+<li><strong>找出右邊多算的機率。</strong> 令門檻由右側逼近 a，例如 a + 1/n。F(a + 1/n) − F(a) 恰好是 P(a &lt; T ≤ a + 1/n)；等於 a 的結果已在 F(a) 裏，不會重算。</li>
+<li><strong>把這段切成互斥薄片。</strong> 取事件 A<sub>k</sub>＝{a + 1/(k+1) &lt; T ≤ a + 1/k}。從 k＝n 起的薄片合起來剛好是 (a, a + 1/n] 對應的事件。依可數可加性，多算的機率就是下式的尾和。
+<math class="formula" display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>F</mi><mo>(</mo><mi>a</mi><mo>+</mo><mn>1</mn><mo>/</mo><mi>n</mi><mo>)</mo><mo>−</mo><mi>F</mi><mo>(</mo><mi>a</mi><mo>)</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mi>n</mi></mrow><mi>∞</mi></munderover><mi>P</mi><mo>(</mo><msub><mi>A</mi><mi>k</mi></msub><mo>)</mo></mrow></math></li>
+<li><strong>尾和趨近零。</strong> 這些薄片互斥，機率總和至多 1，所以愈後面的尾和愈小，極限為零。任意右側門檻 a + h 若滿足 0 &lt; h ≤ 1/n，多算的機率也不會超過這個尾和。這就證明從右邊接近 a 時，F(a + h) 會趨近 F(a)，不依賴 T 是否有密度。</li>
+</ol>
+<p><strong>回看原圖的零秒。</strong> 依上一節的快取模型，0 &lt; h ≤ 2 時 F(h)＝1/4＋3h/8。讓 h 向零縮小，剩下 1/4，正是零秒已拿到資料的機率 F(0)。圖上 (0, 1/4) 是實心點；(0, 0) 是空心點，只表示左側極限 F(0⁻)。若反過來畫，把 F(0) 寫成 0，等於漏掉立即命中的那 1/4，且與右側極限不一致。</p>
+<article id="cdf-right-continuity-check" data-reader-check>
+<h3 data-toc-omit>自查｜把單點機率移到 1 秒</h3>
+<p>令等待時間 <var>T</var> 有一半機率固定為 1 秒，其餘一半在 [0, 2] 秒均勻分布。令 <var>F</var> 為 <var>T</var> 的累積分布函數。求 <var>F</var>(1⁻)、<var>F</var>(1)、<var>F</var>(1 + 1/<var>n</var>) − <var>F</var>(1)（整數 <var>n</var> ≥ 1），再指出 1 秒的實心點高度。</p>
+<details class="note"><summary>核對答案</summary>
+<p>均勻分支的加權密度是 1/4，故 1 秒以前從均勻分支累積了 1/4。F(1⁻)＝1/4；加上固定在 1 秒的 1/2，F(1)＝3/4。右邊多算的區間 (1, 1 + 1/n] 不含該單點，只從均勻分支多出 1/(4n)，趨近 0。故實心點在高度 3/4；高度 1/4 是空心點。</p>
+</details>
+</article>
+<p class="note">定義對照 <a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/d973b10c2587781f86ca4f2aff49098f_MITRES_6_012S18_Textbook.pdf#page=20">Bertsekas 與 Tsitsiklis §3.2 作者摘編（PDF 20）</a>；右連續性對照 <a href="https://math.mit.edu/~sheffield/2016175/Lecture3.pdf#page=17">MIT 18.175 第 3 講（PDF 17）</a>。薄片推導與改動的快取自查為本站撰寫。</p>
+</section>
+<section id="interval-endpoints">
+<h2 data-topic-terms="單點機率與端點">區間含不含端點，何時會有差？</h2>
+<p>用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo form="prefix" stretchy="false">(</mo><msup><mi>a</mi><mo>−</mo></msup><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>T</mi><mo>&lt;</mo><mi>a</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">F(a^-)=P(T&lt;a)</annotation></semantics></math> 表示從左邊接近 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> 時的值。單點機率就是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo form="prefix" stretchy="false">(</mo><mi>a</mi><mo form="postfix" stretchy="false">)</mo><mo>−</mo><mi>F</mi><mo form="prefix" stretchy="false">(</mo><msup><mi>a</mi><mo>−</mo></msup><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">F(a)-F(a^-)</annotation></semantics></math>. 例如</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>&lt;</mo><mi>T</mi><mo>≤</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>F</mi><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mo>−</mo><mi>F</mi><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>3</mn><mn>8</mn></mfrac></mstyle><mo>,</mo></mrow><annotation encoding="application/x-tex">P(0&lt;T\le1)=F(1)-F(0)=\tfrac38,</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>≤</mo><mi>T</mi><mo>≤</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>F</mi><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mo>−</mo><mi>F</mi><mo form="prefix" stretchy="false">(</mo><msup><mn>0</mn><mo>−</mo></msup><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>5</mn><mn>8</mn></mfrac></mstyle><mi>.</mi></mrow><annotation encoding="application/x-tex">P(0\le T\le1)=F(1)-F(0^-)=\tfrac58.</annotation></semantics></math></p>
+<p>這兩個事件差的是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">T=0</annotation></semantics></math>。如果把左端改成 1 秒，精確等於 1 秒的機率為零，開閉端點便給出同一個數。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜用區間和期望交叉核對</h2>
+<p>在同一模型中求 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>T</mi><mo>&gt;</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(T&gt;1)</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mi>T</mi><mo form="postfix" stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">E[T]</annotation></semantics></math>。若把整條分布誤作 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">[</mo><mn>0</mn><mo>,</mo><mn>2</mn><mo form="postfix" stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[0,2]</annotation></semantics></math> 均勻分布，兩個答案會變成什麼？</p>
+<details class="note"><summary>核對答案</summary><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>T</mi><mo>&gt;</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>1</mn><mo>−</mo><mi>F</mi><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>3</mn><mi>/</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">P(T&gt;1)=1-F(1)=3/8</annotation></semantics></math>。條件在未命中時，均勻分布的平均值是 1 秒；加上命中時的 0 秒，總平均為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">3/4</annotation></semantics></math> 秒。若整體都採均勻分布，尾機率會變成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math>，平均為 1 秒。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Bertsekas 與 Tsitsiklis，Introduction to Probability 第 2 版 §§3.1–3.2，本地 PDF 第 150、158 頁起。<a href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/pages/unit-ii/">MIT 6.041SC 一般隨機變數單元</a>。</p><p><a href="/principle-explorer-pages/mathematics/probability/continuous-waiting/#article-directory">回單元文章目錄</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

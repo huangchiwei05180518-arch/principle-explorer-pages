@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>歐拉路徑與歐拉迴路｜原理探索所</title>
+<meta name="description" content="從進出配對推出奇度數條件，再拼接迴路，證明何時能恰好走過所有邊。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/lesson-visuals.css"></head><body class="reading-width-pilot"><main data-article-body id="main">
+<header><p class="ui-eyebrow">數學 / 離散數學 / <a href="/principle-explorer-pages/mathematics/units/graphs/">圖論入門</a> / 第 7 篇</p>
+<h1>歐拉路徑與歐拉迴路</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/article-covers/graph-euler-trails.svg" width="520" height="152" alt="走到原路線中間時，先插入一圈，再從同一點接著走。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">一筆畫要讓每條邊恰好走一次。每到一個中途的點，都得一進一出。先用這個規則找起點和終點，再看怎麼把走漏的邊接進去。</p></header>
+
+<section id="edges"><h2>先決定：每條邊走一次，還是每個點到一次？</h2>
+<p>這一篇談有限無向圖，至少有一條邊；同一對頂點之間可以有不同的邊，但不考慮自環。<strong>歐拉路徑（Euler trail）</strong>是用到每條邊恰好一次的走法。它允許重複經過頂點，這點不同於前課所說不重複頂點的簡單路徑。若最後回到起點，就叫<strong>歐拉迴路（Euler circuit）</strong>。要每個頂點恰到一次，是另一個問題，叫<a href="/principle-explorer-pages/mathematics/graph-hamilton-paths/">哈密頓路徑</a>。選讀會沿用小圖，用刪點後的分量判斷哪些走法無解。</p>
+<p>第一道檢查是連通性：所有<strong>有邊相接</strong>的頂點必須在同一個連通分量。與任何邊都不相接的孤立點不影響這個任務，因為沒邊需要走。</p></section>
+<section id="parity" data-topic-terms="歐拉路徑|Euler trail|奇度數"><h2>進一條、出一條：為什麼多半要成對？</h2>
+<p>頂點的度數是接到它的邊數。一趟走法在中途每到一個點，都會用一條邊進、一條邊出。若走完所有邊，除了起終點以外，這些邊必須能兩兩配對。當起點與終點不同，起點多一次出、終點多一次進，正好這兩點是奇度數。若起終點相同，起頭的一次出與收尾的一次進也配成一對，所以每個點都得是偶度數。</p>
+<p>因此，在所有有邊的點連成一片的前提下：<strong>零個奇度數點可走閉合的歐拉迴路；兩個奇度數點可走開放的歐拉路徑，且必須在這兩點起、終；其他數量無解。</strong>上面的配對只證明「必須如此」，還沒解釋為什麼做得到。</p></section>
+<section id="example"><h2>最小核對：一個方形加一條對角線</h2>
+<p><strong>已知：</strong>四條邊 AB、BC、CD、DA，再多一條 AC。<strong>要找：</strong>有沒有走遍五條邊、每條只走一次的路？先數度數：只有 A、C 是奇數，起點終點就只能是這兩點。從 A 試走 <strong>A → B → C → D → A → C</strong>。逐段讀回是 AB、BC、CD、DA、AC，五條各一次。</p>
+<p>別跟前面的<a href="/principle-explorer-pages/mathematics/graph-planar/#euler">平面圖歐拉公式</a>混用：那個公式算頂點、邊、面，這個判準算每點的入出配對。</p></section>
+<section id="splice"><h2>為什麼條件夠？把還沒走的迴路接進去</h2>
+<figure id="reader-visual" class="math-lesson-visual" data-reader-visual data-math-steps>
+<svg data-lesson-diagram id="euler-splice-image" viewBox="0 0 420 218" role="img" aria-labelledby="euler-splice-title" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif">
+<title id="euler-splice-title">從 A 到 B，再到 C，第三條邊回 A。右側 C、D、E 的圈還未走。</title>
+<defs>
+<marker id="euler-trail" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#18695d"/></marker>
+<marker id="euler-join" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10z" fill="#8d411d"/></marker>
+</defs>
+<path d="M54.0 77.0L54.0 147.0" fill="none" stroke="#9bafa5" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 6"/>
+<path d="M72.0 159.8L192.0 118.2" fill="none" stroke="#9bafa5" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 6"/>
+<path d="M192.0 105.8L72.0 64.2" fill="none" stroke="#9bafa5" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 6"/>
+<path d="M228.0 105.8L348.0 64.2" fill="none" stroke="#9bafa5" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 6"/>
+<path d="M366.0 77.0L366.0 147.0" fill="none" stroke="#9bafa5" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 6"/>
+<path d="M348.0 159.8L228.0 118.2" fill="none" stroke="#9bafa5" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 6"/>
+<g data-math-frame data-action="重看原路" data-summary="A → B → C → A" data-description="從 A 到 B，再到 C，第三條邊回 A。右側 C、D、E 的圈還未走。">
+<path d="M54.0 77.0L54.0 147.0" fill="none" stroke="#18695d" stroke-width="3.5" stroke-linecap="round" marker-end="url(#euler-trail)"/>
+<text x="36" y="116" font-size="16" fill="#18695d" font-weight="600" text-anchor="middle" stroke="#fafcf9" stroke-width="3" paint-order="stroke">1</text>
+<path d="M72.0 159.8L192.0 118.2" fill="none" stroke="#18695d" stroke-width="3.5" stroke-linecap="round" marker-end="url(#euler-trail)"/>
+<text x="116" y="164" font-size="16" fill="#18695d" font-weight="600" text-anchor="middle" stroke="#fafcf9" stroke-width="3" paint-order="stroke">2</text>
+<path d="M192.0 105.8L72.0 64.2" fill="none" stroke="#18695d" stroke-width="3.5" stroke-linecap="round" marker-end="url(#euler-trail)"/>
+<text x="119" y="75" font-size="16" fill="#18695d" font-weight="600" text-anchor="middle" stroke="#fafcf9" stroke-width="3" paint-order="stroke">3</text>
+<circle cx="54" cy="58" r="17" fill="#fafcf9" stroke="#18695d" stroke-width="2"/>
+<text x="54" y="64" font-size="19" fill="#213c34" font-weight="600" text-anchor="middle" >A</text>
+<circle cx="54" cy="166" r="17" fill="#fafcf9" stroke="#18695d" stroke-width="2"/>
+<text x="54" y="172" font-size="19" fill="#213c34" font-weight="600" text-anchor="middle" >B</text>
+<circle cx="210" cy="112" r="17" fill="#faebdf" stroke="#8d411d" stroke-width="2"/>
+<text x="210" y="118" font-size="19" fill="#213c34" font-weight="600" text-anchor="middle" >C</text>
+<circle cx="366" cy="58" r="17" fill="#fafcf9" stroke="#18695d" stroke-width="2"/>
+<text x="366" y="64" font-size="19" fill="#213c34" font-weight="600" text-anchor="middle" >D</text>
+<circle cx="366" cy="166" r="17" fill="#fafcf9" stroke="#18695d" stroke-width="2"/>
+<text x="366" y="172" font-size="19" fill="#213c34" font-weight="600" text-anchor="middle" >E</text>
+</g>
+<g data-math-frame data-action="在 C 插入一圈" data-summary="A → B → C → D → E → C → A" data-description="走到 C 時用第三、四、五步繞 C、D、E、C，第六步再沿 C 到 A。" hidden>
+<path d="M54.0 77.0L54.0 147.0" fill="none" stroke="#18695d" stroke-width="3.5" stroke-linecap="round" marker-end="url(#euler-trail)"/>
+<text x="36" y="116" font-size="16" fill="#18695d" font-weight="600" text-anchor="middle" stroke="#fafcf9" stroke-width="3" paint-order="stroke">1</text>
+<path d="M72.0 159.8L192.0 118.2" fill="none" stroke="#18695d" stroke-width="3.5" stroke-linecap="round" marker-end="url(#euler-trail)"/>
+<text x="116" y="164" font-size="16" fill="#18695d" font-weight="600" text-anchor="middle" stroke="#fafcf9" stroke-width="3" paint-order="stroke">2</text>
+<path d="M228.0 105.8L348.0 64.2" fill="none" stroke="#8d411d" stroke-width="3.5" stroke-linecap="round" marker-end="url(#euler-join)"/>
+<text x="292" y="76" font-size="16" fill="#8d411d" font-weight="600" text-anchor="middle" stroke="#fafcf9" stroke-width="3" paint-order="stroke">3</text>
+<path d="M366.0 77.0L366.0 147.0" fill="none" stroke="#8d411d" stroke-width="3.5" stroke-linecap="round" marker-end="url(#euler-join)"/>
+<text x="387" y="116" font-size="16" fill="#8d411d" font-weight="600" text-anchor="middle" stroke="#fafcf9" stroke-width="3" paint-order="stroke">4</text>
+<path d="M348.0 159.8L228.0 118.2" fill="none" stroke="#8d411d" stroke-width="3.5" stroke-linecap="round" marker-end="url(#euler-join)"/>
+<text x="290" y="164" font-size="16" fill="#8d411d" font-weight="600" text-anchor="middle" stroke="#fafcf9" stroke-width="3" paint-order="stroke">5</text>
+<path d="M192.0 105.8L72.0 64.2" fill="none" stroke="#18695d" stroke-width="3.5" stroke-linecap="round" marker-end="url(#euler-trail)"/>
+<text x="119" y="75" font-size="16" fill="#18695d" font-weight="600" text-anchor="middle" stroke="#fafcf9" stroke-width="3" paint-order="stroke">6</text>
+<circle cx="54" cy="58" r="17" fill="#fafcf9" stroke="#18695d" stroke-width="2"/>
+<text x="54" y="64" font-size="19" fill="#213c34" font-weight="600" text-anchor="middle" >A</text>
+<circle cx="54" cy="166" r="17" fill="#fafcf9" stroke="#18695d" stroke-width="2"/>
+<text x="54" y="172" font-size="19" fill="#213c34" font-weight="600" text-anchor="middle" >B</text>
+<circle cx="210" cy="112" r="17" fill="#faebdf" stroke="#8d411d" stroke-width="2"/>
+<text x="210" y="118" font-size="19" fill="#213c34" font-weight="600" text-anchor="middle" >C</text>
+<circle cx="366" cy="58" r="17" fill="#fafcf9" stroke="#18695d" stroke-width="2"/>
+<text x="366" y="64" font-size="19" fill="#213c34" font-weight="600" text-anchor="middle" >D</text>
+<circle cx="366" cy="166" r="17" fill="#fafcf9" stroke="#18695d" stroke-width="2"/>
+<text x="366" y="172" font-size="19" fill="#213c34" font-weight="600" text-anchor="middle" >E</text>
+</g>
+</svg>
+<div class="math-visual-controls" data-math-controls hidden>
+  <button type="button" data-math-next aria-controls="euler-splice-image">在 C 插入一圈</button>
+  <output data-math-result aria-live="polite">A → B → C → A</output>
+</div>
+<figcaption>C 是兩圈共用的交會點。</figcaption>
+</figure>
+<ol><li><strong>先處理全偶數。</strong>從有邊的任一點開始，每次沿還沒用過的邊走，直到無路可走。如果停在起點以外，該點此時已走過的入邊比出邊多一條，故已用邊數是奇數；原度數是偶數，至少還留一條，矛盾。所以第一趟必回到起點。</li>
+<li><strong>沒走完就接一圈。</strong>第一趟在各點用掉的邊都成對，剩下的度數仍為偶數。原圖連通，所以能從已走過的點找到通往剩下的邊的路。第一條跨到新點的邊一定還沒用過。若剩下的邊原本就接在已走過的點上，直接從那裡出發。用剩下的邊走到不能再走時，按上一步的理由一定回到同一個點。就把這一圈插進去，如同圖中的 C。每次至少多用一條邊，有限次後全部完成。</li>
+<li><strong>再處理兩奇點。</strong>在兩個奇點之間暫加一條有標記的邊；若原有一條也不衝突。兩點度數各加一，全圖變成偶度數。先走出歐拉迴路，再在那條加上的邊切開並移除它，留下原圖的一趟開放路徑。</li></ol></section>
+<!-- math-labs:article-link --><aside class="related-math-lab" aria-label="單元 Lab"><ul><li><a href="/principle-explorer-pages/mathematics/labs/discrete-math/euler-trail-design/">做 Lab · 一筆畫的連通與度數實驗</a></li></ul></aside><!-- /math-labs:article-link -->
+<section id="konigsberg-multigraph">
+<h2>柯尼斯堡七橋：同一對陸地之間，橋不能合併算</h2>
+<p>教材把四塊陸地各畫成一個頂點，把七座橋各畫成一條無向邊。兩座橋即使接著同樣的陸地，也是兩條必須分別走的邊，稱為<strong>平行邊</strong>；允許平行邊的圖稱為<strong>多重圖</strong>。數某點的度時，每座接在該點的橋各算一次，不能只數鄰居有幾個。</p>
+<figure>
+<svg width="320" height="200" viewBox="0 0 320 200" style="max-width:100%;height:auto" role="img" aria-labelledby="konigsberg-figure-title konigsberg-figure-desc">
+<title id="konigsberg-figure-title">柯尼斯堡七橋的多重圖</title>
+<desc id="konigsberg-figure-desc">左欄由上到下是 A、B、C，右欄是 D。A 與 B、B 與 C 分別有兩條橋；D 與 A、B、C 各有一條。</desc>
+<g fill="none" stroke="#466982" stroke-width="2.5">
+<path d="M90 30 Q59 65 90 100 Q59 135 90 170 M90 30 Q121 65 90 100 Q121 135 90 170 M90 30 L241 100 L90 170 M90 100 H241"/>
+</g>
+<g fill="#e8f4ff" stroke="#385a76" stroke-width="2">
+<circle cx="90" cy="30" r="13"/><circle cx="90" cy="100" r="13"/><circle cx="90" cy="170" r="13"/><circle cx="241" cy="100" r="13"/>
+</g>
+<g fill="#20334c" text-anchor="middle">
+<text x="90" y="35" style="font-size:14px">A</text><text x="90" y="105" style="font-size:14px">B</text><text x="90" y="175" style="font-size:14px">C</text><text x="241" y="105" style="font-size:14px">D</text>
+</g>
+</svg>
+<figcaption>依 Levin §2.4 的教材圖重畫。四條弧線分別是 A–B 的兩座橋和 B–C 的兩座橋；右側三條線連 D 到另外三塊陸地。</figcaption>
+</figure>
+<p>A 接 B 兩條、接 D 一條，度為 3；B 接 A 兩條、接 C 兩條、接 D 一條，度為 5；C 接 B 兩條、接 D 一條，度為 3；D 各接 A、B、C 一條，度為 3。總度數是 14，恰是七條邊的兩倍。進出仍要成對，只有開放走法的兩個端點可以各留一條未配對的邊。這裡有<strong>四個奇度點</strong>，所以不能每座橋恰好走一次。若誤把平行邊合併，只剩 B、D 兩個奇度點，反而會誤判為可行。</p>
+<p id="konigsberg-multigraph-check"><strong>自查：</strong>沿用圖中的七座橋，再新增一座 A–B 橋。現在 A、B、C、D 的度各是多少？能否一座橋不漏、不重複地走完？如果可以，請給出一條走法，並用 AB₁、AB₂、AB₃ 和 BC₁、BC₂ 區分平行橋。</p>
+<details id="konigsberg-multigraph-answer"><summary>完整解答</summary><p>新橋讓 A、B 的度各增加 1，四點的度依序為 4、6、3、3。圖仍連通，只剩 C、D 兩個奇度點，所以存在從 C 到 D 的開放歐拉走法。例如依序走 BC₁、AB₁、AB₂、BC₂、CD、AD、AB₃、BD，依序到達 C → B → A → B → C → D → A → B → D。八座橋各用一次。</p></details>
+<p class="source-note">教材：Oscar Levin，<a href="https://discrete.openmathbooks.org/dmoi4/sec_gt-paths.html">《Discrete Mathematics: An Open Introduction》第 4 版 §2.4，七橋多重圖及奇度判準</a>。保留原圖的鄰接與橋數，本圖重新繪製；加一座橋的具體走法為自編。</p>
+</section>
+<section id="practice"><h2>自查：哪一步不能省？</h2>
+<p>兩個三角形沒有任何連線，各點度數都是 2。能閉合走完所有邊嗎？若只加一條邊連起兩個三角形，起點、終點在哪裡？</p>
+<details><summary>展開解答</summary><p>原圖不能，因為是兩個含邊的分量。加邊後，有邊的點都在同一分量，加邊的兩端各從度數 2 變 3，其餘仍為偶數；恰可從橋的一端走到另一端。這條橋只能過一次，所以無法閉合。</p></details></section>
+
+<footer><h2>來源與回讀</h2><p>教材依據：Oscar Levin，<a href="https://discrete.openmathbooks.org/dmoi4/sec_gt-paths.html">《Discrete Mathematics: An Open Introduction》第 4 版 §2.4 Euler Trails and Circuits</a>；七橋多重圖依該節重畫；其餘示範、自查及推導表達為本站自編。</p>
+<p><a href="/principle-explorer-pages/mathematics/graph-nonplanar/">回讀：非平面圖與邊數上界</a> · <a href="/principle-explorer-pages/mathematics/graph-coloring/">下一篇：圖著色：怎麼證明顏色已經最少？</a> · <a href="/principle-explorer-pages/mathematics/units/graphs/">圖論單元篇目</a> · <a href="/principle-explorer-pages/mathematics/units/graphs/check/#euler-after-cut">複習題</a></p></footer>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script><script type="module" src="/principle-explorer-pages/mathematics/lesson-visuals.mjs"></script></body></html>

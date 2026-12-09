@@ -1,0 +1,461 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UVM RAL 暫存器模型｜分清意圖、匯流排與鏡像｜原理探索所</title>
+<meta name="description" content="從一個控制位元看懂 RAL 欄位、位址、adapter 與 predictor，並驗證一次原始匯流排寫入。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+<link rel="stylesheet" href="/principle-explorer-pages/uvm/assets/diagrams.css">
+</head><body class="bond" data-atlas-domain="domain-cs"><main class="bond-page sv-uvm sv-merged" data-article-body>
+<header><p class="eyebrow ui-eyebrow"><a href="/principle-explorer-pages/uvm/verification/#article-directory">資料比對、覆蓋回歸與暫存器模型</a></p>
+<h1 data-search-alias="uvm register abstraction layer RAL uvm_reg reg_adapter reg_predictor desired mirrored frontdoor backdoor CSR update set read">UVM RAL 暫存器模型｜分清意圖、匯流排與鏡像</h1><p class="lede">從一個控制位元看懂 RAL 欄位、位址、adapter 與 predictor，並驗證一次原始匯流排寫入。</p></header>
+<p class="sv-lesson-goal"><strong>這課要會</strong> 能分辨 desired、mirrored 和實際硬體值，說清楚一次 frontdoor 存取如何被監看。</p><section id="fields"><h2>先畫兩列位址表，再看模型怎麼建</h2>
+<p>本篇用一個小型暫存器自編範例。先把它看成緩衝器周邊控制介面的縮小版。<code>CTRL.enabled</code> 代表開關，<code>STATUS.ready</code> 在這個例子中等於它的反相。這組簡化的匯流排以 1 byte 為位址單位。</p>
+<div class="table-scroll"><table data-reading-table="standard"><caption>兩個 8-bit 暫存器，只用最低位元</caption><thead><tr><th scope="col">位址／名稱</th><th scope="col">可做的動作</th><th scope="col">重設值</th></tr></thead><tbody><tr><th scope="row">0x00 CTRL</th><td>可讀寫，bit 0 設定啟用。</td><td>0</td></tr><tr><th scope="row">0x01 STATUS</th><td>唯讀，bit 0 反映目前狀態。</td><td>1</td></tr></tbody></table></div>
+<p><code>uvm_reg_field</code> 表達位寬、最低位元位置、權限、重設及狀態是否會自行變化。<code>uvm_reg</code> 管一個暫存器，<code>uvm_reg_block</code> 收納整組暫存器並以 <code>uvm_reg_map</code> 建立對應位址。</p></section>
+<section id="predict"><h2>模型說想寫 1，硬體已經是 1 了嗎？</h2>
+<p>先從重設後的 <code>CTRL=0</code> 開始。依序看模型的期望值、硬體收到的動作，以及鏡像更新的依據。</p>
+<figure id="ral-prediction-flow" class="uvm-figure" aria-labelledby="ral-prediction-flow-title">
+  <div class="uvm-figure-body">
+    <strong class="uvm-figure-title" id="ral-prediction-flow-title">同一筆 CTRL 寫入，沿兩條路看到不同結果</strong>
+<div class="uvm-hub"><strong>模型：<code>set(1)</code></strong><span>期望寫入值變成 1。這時硬體與鏡像仍為 0。</span></div>
+    <div class="uvm-link">呼叫 <code>update()</code>，由 map 和 adapter 把暫存器操作轉成匯流排交易。</div>
+    <div class="uvm-hub"><strong>匯流排實際寫入 <code>0x00 ← 1</code></strong><span>Driver 送出寫入，Monitor 可以觀察這筆交易。</span></div>
+    <div class="uvm-branches">
+      <div class="uvm-node"><span class="uvm-overline">寫入路徑 · DUT</span><strong>硬體 CTRL = 1</strong><span>DUT 收到寫入。</span></div>
+      <div class="uvm-node uvm-node--observe"><span class="uvm-overline">觀測路徑 · Monitor</span><strong>模型的 CTRL 鏡像 = 1</strong><span>Predictor 依位址找到 CTRL，再更新鏡像。</span></div>
+    </div>
+  </div>
+  <figcaption>想像拔掉 Monitor 到 Predictor 的連線。左邊的硬體仍收到寫入，右邊的鏡像就少了更新依據。</figcaption>
+</figure>
+<p>在 frontdoor 路徑，adapter 把暫存器讀寫轉成匯流排 item。testbench 的 monitor 擷取真正發生的匯流排操作，再由 predictor 根據位址和欄位存取策略更新鏡像。選用這類明確預測時，本例關閉 <code>set_auto_predict</code>，讓鏡像的更新來源清楚。若另一個 Sequence 繞過 RAL API、直接從同一條匯流排寫 <code>CTRL=0</code>，Monitor 仍觀察得到，鏡像也會更新為 0。</p>
+<p>backdoor 經由實作層路徑直接讀寫值，適合特定觀測與初始化。驗證匯流排協定時，用 frontdoor 發出實際操作，再由 monitor 觀察匯流排。<code>update()</code> 的回傳狀態用來判讀此次存取；不同環境的 predictor 更新時點由觀測與接線決定，不能把 <code>update()</code> 返回當成鏡像已更新的保證。模型 <code>reset()</code> 更新模型的重設值。硬體重設由 DUT 接收重設訊號處理。</p></section>
+<section id="ral-hdl-path"><h2>不走匯流排時，RAL 怎麼找到暫存器？</h2>
+<p><strong>先分清楚兩個位置。</strong> 位址 <code>0x00</code> 是匯流排上用來選取 <code>CTRL</code> 的數字；HDL 路徑則是模擬器裡通往實際儲存訊號的一串名字。即使兩者都指向同一個暫存器，位址也不能拿來當 HDL 路徑。</p>
+<p><strong>從外到內接路徑。</strong> 依序接上外層 block、內層 block 或 register file，以及目標暫存器或記憶體的路徑片段。相鄰片段用一個點隔開；空片段直接略過。每個非空片段本身可以已有內部的點，但不能以點開頭或結尾。若某個 block 設成 HDL 路徑的根，就從它開始，不接它上面的 block 片段。</p>
+<ol><li>假設外層 block 的片段是 <code>sim.dut</code>。</li><li>中間的模型分組沒有對應硬體層級，所以片段是空字串；裡面的控制區片段是 <code>cfg</code>。</li><li><code>CTRL</code> 在 HDL 裡的儲存訊號名是 <code>ctrl_q</code>。接起來就是 <code>sim.dut.cfg.ctrl_q</code>，不是 <code>sim.dut..cfg.ctrl_q</code>，也不是用模型名稱 <code>CTRL</code> 代替 <code>ctrl_q</code>。</li></ol>
+<p><strong>多條路徑不一定是多份暫存器。</strong> 如果一個暫存器拆成兩個實體訊號，兩條訊號路徑是同一份的不同位段；例如 <code>add_hdl_path_slice("flags_q", 4, 2)</code> 表示用 <code>flags_q</code> 對應邏輯暫存器的第 5 到第 4 位，而不是位址 4。相反地，如果代表硬體副本的 block 有兩個路徑片段，同一個暫存器會在兩個 block 下各有一份完整路徑；這些副本應維持一致，不是任選一份就能忽略另一份。</p>
+<p>路徑回答「到哪裡取值」，API 回答「要怎麼取值」。例如對讀清零欄位，<code>peek()</code> 讀原值、不清零；用 <code>read()</code> 加上 <code>UVM_BACKDOOR</code> 則模擬正常讀取的清零行為。兩者都不是一次真正的匯流排讀取。</p>
+<h3>自查：兩份副本，還是一份拆成兩段？</h3>
+<p>某驗證模型的外層片段是 <code>bench</code>，下一層 block 明確設成 HDL 路徑根，根片段是 <code>chip.u_io</code>。它下面有一層不對應硬體的空分組，再下一層有兩份硬體副本，片段為 <code>left</code> 和 <code>right</code>。每份的 6-bit 暫存器由 <code>tag_q</code>（第 5 到第 4 位）和 <code>data_q</code>（第 3 到第 0 位）組成。</p>
+<p>請分組列出所有實體訊號的完整路徑。若一份的 <code>tag_q=2'b10</code>、<code>data_q=4'b0110</code>，這份讀到多少？單看左邊讀到該值，能確定右邊也一樣嗎？</p>
+<details><summary>核對答案</summary>
+<ul><li>左副本：<code>chip.u_io.left.tag_q</code>、<code>chip.u_io.left.data_q</code>。</li><li>右副本：<code>chip.u_io.right.tag_q</code>、<code>chip.u_io.right.data_q</code>。</li></ul>
+<p>根以上的 <code>bench</code> 和空分組都不接進路徑。高 2 位接低 4 位，得到 <code>6'b100110</code>，也就是 <code>0x26</code>。單看左邊不能證明右邊相同；兩個位段要合成一份值，再比較兩份值。</p></details>
+<p class="source-note">依據：<a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=108">Accellera《UVM 1.2 User’s Guide》，§5.6.1–5.6.2，印刷頁 101–103（PDF 第 107–109 頁）</a>。範例路徑與自查題為本站自編。</p>
+</section>
+<section id="ral-vpi-default"><h2>預設後門：從 HDL 路徑到模擬器中的值</h2>
+<p>上一節的<a href="#ral-hdl-path">階層路徑</a>解決「要找哪個訊號」。UVM 1.2 的預設後門還要靠模擬器實際存取這個訊號。<strong>VPI</strong> 是讓這段程式按名稱找到 HDL 物件、讀取或寫入模擬值的介面；UVM 的預設實作另需要其 <strong>DPI-C</strong> 支援程式。DPI-C 讓 SystemVerilog 呼叫 C 端程式，VPI 則讓該程式存取模擬器中的 HDL 物件，兩者不是同一層。</p>
+<ol>
+<li>先取得與目前設計抽象層對應的完整 HDL 路徑。位址表不參與這一步。</li>
+<li>模擬器用該路徑定位變數，依操作取值或存入值。索引和切片可以是路徑的一部分，但必須對得到這份設計中實際存在且可存取的物件。</li>
+<li>若預設後門無法使用，分開查兩件事：路徑及索引是否指向正確物件，以及這次模擬是否包含 UVM 所需的 DPI-C 支援並保留相關 VPI 存取。介面選項以模擬器文件為準；開放 VPI 可見性可能限制部分模擬最佳化，不能先假定一定比前門快。</li>
+</ol>
+<p>例如 <code>sim.dut.cfg.ctrl_q</code> 是上一節的控制暫存器訊號。就算模型算出的路徑正確，若此模擬未載入所需的 DPI-C 支援，仍不能只靠該字串完成預設後門讀取，即使匯流排前門讀取正常。這裡是路徑與介面的判讀，不是模擬執行紀錄。</p>
+<h3>自查：找對路徑就能讀嗎？</h3>
+<p>一個暫存器在 RTL 中使用訊號 <code>sim.dut.cfg.state_q</code> 儲存數值。確認 HDL 路徑存在、匯流排也能在 <code>0x20</code> 正常讀回；但本次模擬沒包含 UVM 1.2 預設後門所需的 DPI-C 支援。問：保持目前設定時，預設後門能不能靠這條正確路徑讀到值？該優先改位址表、HDL 路徑，還是模擬環境？</p>
+<details><summary>核對答案</summary><p>不能。已給定路徑正確，且位址表只供前門使用；問題在模擬環境。先依模擬器指引納入所需的 DPI-C 支援，並確認相關物件有 VPI 存取權限，再執行後門讀取驗證。</p></details>
+<p class="source-note">依據：<a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=109">Accellera《UVM 1.2 User’s Guide》，§5.6.3–5.6.3.2，印刷頁 103–104</a>。自查為本站自編。</p>
+</section>
+<section id="ral-user-backdoor"><h2>自訂後門：換的是讀寫方法，不是匯流排路徑</h2>
+<p>如果預設的 DPI/VPI 後門不能用，而模型確實提供可讀寫的受支援介面，可以把讀寫交給自訂後門。例如模型提供一個公開的模擬 API，就由自訂後門呼叫它。單純掛上一個後門物件不會讓原本無權存取的資料變得可讀。</p>
+<p>作法是延伸 <code>uvm_reg_backdoor</code>，以 <code>read(rw)</code> 取得指定值、以 <code>write(rw)</code> 寫入指定值，並把成敗回報給呼叫端。執行前先用 <code>set_backdoor()</code> 將物件掛到正確的 RAL 物件。若只想改一個暫存器，用這個暫存器的 <code>set_backdoor()</code>，不要掛到整個 block；模型建立後才替換時，可在環境的 build 階段完成。之後仍以 <code>UVM_BACKDOOR</code> 選擇這條路，並不會經過 frontdoor 的 bus adapter。</p>
+<p>UVM 1.2 的 API 中，<code>uvm_mem::set_backdoor()</code> 也收 <code>uvm_reg_backdoor</code>。指南本節稱記憶體的基底為 <code>uvm_mem_backdoor</code>，但實作時以同版 API 簽名為準。</p>
+<div id="check-ral-user-backdoor" data-reader-check><h3>自查｜只替換 STATUS 的後門</h3>
+<p>RAL block 有 STATUS 和 CTRL 兩個暫存器。STATUS 的預設後門讀不到值，但模型提供一個受支援的讀寫 API；CTRL 仍要沿用它現有的後門。應把自訂後門掛在哪個物件？讀 STATUS 時用哪種存取路徑？如果 API 回報讀取失敗，能不能把它當作成功讀到 0？</p>
+<details><summary>查看解答</summary><p>把 <code>uvm_reg_backdoor</code> 衍生物件掛到 STATUS，而不是整個 block，這樣 CTRL 的方式不變。呼叫端指定 <code>UVM_BACKDOOR</code>，由自訂 <code>read(rw)</code> 呼叫模型 API。若 API 失敗，要回報失敗；成功讀到 0 與沒有讀到值不同。</p></details></div>
+<p>教材對照：<a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=110">Accellera UVM 1.2 User’s Guide §5.6.4，印刷頁 104</a>；API 對照 <a href="https://verificationacademy.com/verification-methodology-reference/uvm/docs_1.2/html/files/reg/uvm_reg_backdoor-svh.html">UVM 1.2 的 <code>uvm_reg_backdoor</code></a> 與 <a href="https://verificationacademy.com/verification-methodology-reference/uvm/docs_1.2/html/files/reg/uvm_mem-svh.html">同版 <code>uvm_mem</code></a>。情境為概念例，未執行模擬。</p>
+</section>
+<section id="ral-protected-memory">
+<h2>受保護記憶體：資料值不等於儲存字</h2>
+<p><strong>前門交換的是資料值；直接存取內部陣列的後門面對的是帶保護資訊的儲存字。</strong>以在記憶體內附加錯誤更正碼（ECC）的設計為例，介面寫入資料時由 DUT 算出檢查位元，前門讀回前由 DUT 檢查並解出原資料。若自訂後門直接寫陣列、又希望隨後前門能正常讀回，就要先把資料編成同樣的儲存格式；後門若要回傳邏輯資料，就在讀陣列後檢查和解碼。若要核對真正存下來的保護位元，另外用明確提供原始儲存字的介面；安裝解碼後門後，不能只憑 <code>peek()</code> 的名稱假定回來的是原始位元。</p>
+<p>有多層格式時，寫入依登記次序編碼，讀取反過來解碼。先套 A、再套 B 的儲存字，先撤掉 B，才有 A 能處理的格式。UVM 1.2 的類別參考用 <code>uvm_reg_cbs</code> 定義 <code>encode/decode</code>（<code>void</code>、經 <code>ref</code> 就地更新 <code>uvm_reg_data_t</code> 陣列）；用 <code>uvm_reg_bd_cb</code> 登記在自訂後門物件，並保留後門的前後處理，回呼才會執行。指南稱 <code>uvm_mem_backdoor_cbs</code> 的例子不直接照抄成 1.2 程式。這些回呼用於此處的後門，不是再替 DUT 的前門編一次。</p>
+<div id="check-ral-protected-memory" data-reader-check><h3>自查｜前門送哪個值，後門先解哪一層？</h3>
+<p>一顆教學記憶體的前門接受 4 位元資料。DUT 在內部先用 A 附加一個偶同位位元在最右邊（讓 1 的總數為偶數），再用 B 將整個 5 位元字逐位取反。先前門寫入 <code>1011</code>。前門應送 <code>1011</code> 還是已編碼的儲存字？陣列實際存哪個 5 位元字？若讓邏輯後門讀回這格，先撤 B 還是先撤 A，最後應得到什麼資料？</p>
+<details><summary>核對資料與儲存字</summary><p>前門送 <code>1011</code>，讓 DUT 處理保護格式，不能先把五位元儲存字餵給四位元介面。三個 1 先補右側同位位元 1，得到 <code>10111</code>，再逐位取反，儲存 <code>01000</code>。邏輯後門先撤 B 回到 <code>10111</code>，其次撤 A：核對四個 1 為偶數，取去同位位元，回傳 <code>1011</code>。同位位元只是教學用的檢查格式，不等於能更正錯誤的 ECC。</p></details>
+</div>
+<p>教材對照：<a href="https://accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=110">Accellera《UVM 1.2 User’s Guide》§5.6.5，印刷頁 104–105</a>；<a href="https://verificationacademy.com/verification-methodology-reference/uvm/docs_1.2/html/files/reg/uvm_reg_cbs-svh.html">同版回呼類別參考</a>、<a href="https://verificationacademy.com/verification-methodology-reference/uvm/docs_1.2/html/files/reg/uvm_reg_backdoor-svh.html">後門類別參考</a>。自查是位元格式的紙上推演，未執行 SystemVerilog 模擬。</p>
+</section>
+<section id="readback"><h2>鏡像只能代表模型目前知道的值</h2>
+<p>硬體可自己改變狀態位元。在本例寫 CTRL=1 後，STATUS 硬體變成 0，因此要實際讀回 STATUS 確認，不能只拿剛重設過的 STATUS 鏡像當答案。實作中拔掉 predictor 的接線後，第一筆 frontdoor 寫可能仍成功，但模型鏡像不會自動跟上，測試應報 <code>MIRROR</code>。</p>
+<p>鏡像可協助找落差。對於來源可能是硬體自主更新的欄位，驗證計畫還要定義何時重新讀取，以及預期值由哪裡推導。</p></section><section id="ral-active-monitoring">
+<h2>主動監看：DUT 自己改值，鏡像怎麼跟上？</h2>
+<p><a href="#predict">匯流排 predictor</a> 只能依它看見的交易預測。如果 DUT 在內部改了欄位，沒有經過匯流排，單靠 predictor 就不知道值變了。測試可以在需要時明確重新讀取；也可以替該暫存器<a href="#ral-user-backdoor">掛上可觀察儲存值的自訂後門</a>，讓監看在變值時更新鏡像。</p>
+<ol>
+<li><strong>指定要監看的欄位：</strong>例如只追蹤 DUT 自行更新的 <code>done</code>，而不是讓所有欄位都採相同做法。</li>
+<li><strong>等指定欄位實際變值：</strong>不是每次時脈邊緣都算一次變化；監看要等到有關的儲存值真的改了，再讀出新值。</li>
+<li><strong>把取樣值更新到鏡像，再繼續等：</strong>本例由這條監看路徑負責 <code>done</code> 的鏡像；沒有指定的欄位仍可依既有預測方式處理。鏡像跟上實際值，不代表已判斷實際值是否符合測試預期。</li>
+</ol>
+<p>UVM 1.2 指南把三個角色分別稱為 <code>is_auto_updated</code>、<code>wait_for_change</code>、<code>start_update_thread</code>。這些名稱是讀指南用的對照，不是跨版本保證的公開 API。若要實作，需查實使用版本的實作，再驗變值通知、取樣與更新時機；本節不提供可直接執行的程式。</p>
+<div id="check-ral-active-monitoring" data-reader-check><h3>自查｜沒看到交易，怎麼知道 done 變了？</h3>
+<p><code>STATUS.done</code> 起初實體值和鏡像都是 0。第 k 拍 DUT 把 <code>done</code> 改成 1，期間沒有任何匯流排交易，也沒有測試程式主動讀取。未安裝主動監看時，匯流排 predictor 能不能單靠交易讓鏡像變成 1？若已為 <code>done</code> 啟用主動監看，應等什麼事件、何時取樣？下一拍沒有值變動時，是否應只因時脈跳動再更新一次？</p>
+<details><summary>核對變值與取樣</summary><p>不能。匯流排 predictor 沒看到交易，不能從匯流排知道這次內部變動。主動監看等到 <code>done</code> 由 0 變成 1 的事件，再取樣並更新鏡像。下一拍如果值不變，不需要只因時脈跳動而再次更新。這裡是事件順序，不宣稱哪個模擬排程區段一定能讀到新鏡像。</p></details>
+</div>
+<p>教材對照：<a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=112">Accellera《UVM 1.2 User’s Guide》§5.6.6，印刷 105–106 頁</a>。示例為概念時序，未執行 SystemVerilog 模擬。</p>
+</section>
+<section id="ral-indirect-indexing">
+<h2>間接索引暫存器：固定的是視窗位址，不是資料的目標</h2>
+<p><a href="#fields">前面的位址表</a>把一個位址對到一個暫存器。間接索引則不同：<strong>前門先寫索引暫存器 IDX，接著用固定的 DATA 位址讀寫 IDX 選中的項目</strong>。DATA 是存取視窗，不是另一份獨立的資料；同一個 DATA 位址可在不同時刻指向不同的項目。這裡假設索引有效，而且兩筆交易之間沒有其他存取者改寫 IDX。</p>
+<p>例如有四項 <code>TABLE[0]</code> 到 <code>TABLE[3]</code>，沒有各自的匯流排位址。只映射 <code>IDX</code> 到 <code>0x00</code>、<code>DATA</code> 到 <code>0x04</code>。要讀索引值為 <code>2</code> 的項目，先向 <code>0x00</code> 寫 <code>2</code>，再讀 <code>0x04</code>。讀回值屬於 <code>TABLE[2]</code>，不是從 <code>0x04 + 2 × 4</code> 讀到的。</p>
+<p>模型先建立 IDX 與目標暫存器陣列，再設定由 <code>uvm_reg_indirect_data</code> 衍生的 DATA；DATA 不另建欄位。把這個 DATA 視窗連到 IDX 和目標陣列；DATA 與各項寬度一致。要用<a href="#ral-hdl-path">真正的後門</a>直接讀某一項，應對有可用後門的目標物件操作，例如 <code>TABLE[2]</code>，而非把 DATA 當作那一項的 HDL 儲存位置。若目標未配置可用後門，不能假定一定讀得到，也不能用前門回退冒充後門。</p>
+<div id="check-ral-indirect-indexing" data-reader-check><h3>自查｜兩筆前門交易，或一個目標後門</h3>
+<p>沿用上述四項、IDX <code>0x00</code>、DATA <code>0x04</code> 的設計。現在 IDX 是 1，要把 <code>0x2A</code> 寫到索引為 3 的項目。若使用前門，請依序給出兩筆交易的位址與寫入值。若改成在不走匯流排的情況下讀同一項，且該項已設好可用後門，該對 DATA 還是對哪個目標物件操作？</p>
+<details><summary>核對交易與目標</summary><p>前門先對 <code>0x00</code> 寫 <code>3</code>，再對 <code>0x04</code> 寫 <code>0x2A</code>，這次改到 <code>TABLE[3]</code>。真正的後門讀取對象是 <code>TABLE[3]</code> 本身；DATA 只是視窗，不能把對它的操作當作已直接讀到這一項。</p></details>
+</div>
+<p>教材對照：<a href="https://accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=113">Accellera《UVM 1.2 User’s Guide》§5.7.1.1，印刷頁 107–108</a>；<a href="https://verificationacademy.com/verification-methodology-reference/uvm/docs_1.2/html/files/reg/uvm_reg_indirect-svh.html">同版 <code>uvm_reg_indirect_data</code> 類別參考</a>。例子是交易順序推演，未執行 SystemVerilog 模擬。</p>
+</section>
+<section id="ral-fifo-register">
+<h2>FIFO 暫存器：同一個位址，寫入排隊、讀出出隊</h2>
+<p><strong>FIFO 暫存器的位址對應的是佇列的入口與出口，不是某一格儲存空間。</strong> 先前的 <a href="#fields">普通暫存器與位址映射</a> 使用位址找暫存器。這裡也只有一個映射位址，但一次成功寫入把資料加到隊尾，一次成功讀取回傳最早進隊的資料並移除它。兩次讀同址可能不同，因為第一次讀取本身已改變佇列。</p>
+<p>UVM 1.2 用 <code>uvm_reg_fifo</code> 表達這種介面。自訂類別繼承它，在建構時把容量、每筆位元數與覆蓋設定傳給基底類別。下列是類別定義片段，不是完整測試環境。資料埠依硬體的映射位址接到 <a href="#predict">frontdoor 交易流程</a>；滿或空的狀態通常從另一個狀態暫存器的欄位讀取，不能把讀資料埠當成不改狀態的查詢。</p>
+<pre><code>class sample_fifo_reg extends uvm_reg_fifo;
+  function new(string name = "sample_fifo_reg");
+    super.new(name, 4, 16, UVM_NO_COVERAGE);
+  endfunction
+endclass</code></pre>
+<p>這裡最多放 <strong>4 筆</strong>，每筆 <strong>16 位元</strong>，不是 16 筆各 4 位元。UVM 1.2 的 FIFO 暫存器不允許 <a href="#ral-hdl-path">backdoor</a> 存取。也不能拿普通暫存器的重複讀值假設來判定它，因為一次成功讀取會移除隊首。</p>
+<div class="table-scroll"><table data-reading-table="standard"><caption>自編例：資料埠 0x20，起初為空，成功操作依序完成；左邊是隊首</caption><thead><tr><th scope="col">匯流排操作</th><th scope="col">讀回</th><th scope="col">操作後的佇列</th></tr></thead><tbody><tr><td>寫 0x11 到 0x20</td><td>不適用</td><td>[0x11]</td></tr><tr><td>寫 0x22 到 0x20</td><td>不適用</td><td>[0x11, 0x22]</td></tr><tr><td>讀 0x20</td><td>0x11</td><td>[0x22]</td></tr><tr><td>再讀 0x20</td><td>0x22</td><td>[]</td></tr></tbody></table></div>
+<section class="sv-check"><h3>自查｜中途再寫一筆，接下來先讀到誰？</h3>
+<p>深度 3、每筆 8 位元，資料埠在 0x30。假設佇列起初從隊首到隊尾是 [0xA2, 0xB5]，且交易均成功並依序完成：讀 0x30 → 寫 0xC7 到 0x30 → 讀 0x30。寫出兩次讀回值與最後的佇列。若只想查現在是否已空、不想移除資料，該查哪一類暫存器？</p>
+<details><summary>查看解答</summary><p>第一次讀回 0xA2，移除後剩 [0xB5]。寫入將 0xC7 放到隊尾，成為 [0xB5, 0xC7]。第二次讀回 0xB5，最後留下 [0xC7]。若設計提供空旗標，就讀另一個狀態暫存器的空旗標，不讀 FIFO 的資料埠。</p></details></section>
+<p class="sv-source-note">教材依據：<a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=114">Accellera UVM 1.2 User’s Guide，§5.7.1.2，印刷頁 108</a>。程式片段的容量與位寬、位址、逐步範例和自查為自編；未執行 SystemVerilog 模擬。</p>
+</section>
+<section id="ral-unmapped-frontdoor">
+<h2>未映射暫存器與記憶體：自訂前門與鏡像更新是兩件事</h2>
+<p>未映射不是不能存取，而是<strong>在這個介面沒有自己的線性匯流排位址</strong>。接續<a href="#ral-indirect-indexing">間接索引的 IDX 與 DATA 視窗</a>：模型可指定要存取哪個邏輯物件，匯流排真正收到的卻是視窗位址。同一物件在另一個介面仍可能有正常的線性位址。</p>
+<h3>從模型到 DUT：用自訂前門定義交易</h3>
+<p>用派生自 <code>uvm_reg_frontdoor</code> 的 sequence 定義怎麼存取，並為指定 map 的暫存器或記憶體掛上它（<code>uvm_reg::set_frontdoor()</code> 或 <code>uvm_mem::set_frontdoor()</code>）。若透過 map 的 <code>add_reg</code> 或 <code>add_mem</code> 登錄未映射項，須標示 <code>unmapped</code> 並提供自訂前門，不把佔位的 offset 當成實體位址。前門 sequence 從 <code>rw_info</code> 取得本次請求；它的 <code>body()</code> 依讀寫方向執行實際交易並回傳狀態，讀取也要放回讀到的值。</p>
+<p>例如 IDX 位址是 <code>0x10</code>、DATA 是 <code>0x14</code>。用這個視窗讀邏輯暫存器 <code>TABLE[2]</code>，前門先在 <code>0x10</code> 寫 <code>2</code>，確認成功，才從 <code>0x14</code> 讀；若前一步失敗，回報那次失敗，不送 DATA 讀，以免打到舊索引。這只是交易順序示意，不是可直接編譯的程式或模擬結果。</p>
+<h3>從 DUT 觀測回模型：用索引把預測送給真正的目標</h3>
+<p>被動 monitor 可能看到分別打到 IDX 與 DATA 的兩筆交易，卻不會看到一個叫 <code>TABLE[2]</code> 的實體位址。沿用<a href="#predict">匯流排觀測與預測</a>：索引狀態要反映已觀測成功的 IDX 寫入，接著 DATA 的預測邏輯依目前有效索引，把觀測到的值送給對應的邏輯暫存器。若自製存取視窗，要在匯流排實際打到的存取暫存器一側，依指南覆寫預測邏輯（<code>uvm_reg::predict()</code>），把 DATA 的觀測值轉送給當前索引所指向的邏輯暫存器；用 UVM 1.2 的 <code>uvm_reg_indirect_data</code> 時，已有把預測轉送的機制。索引越界不能猜一格更新。這裡說的是暫存器鏡像，不假設 <code>uvm_mem</code> 為每個記憶體位置保留內建鏡像。</p>
+<div id="check-ral-unmapped-frontdoor" data-reader-check><h3>自查｜沒有專屬位址，怎麼讀、怎麼更新？</h3>
+<p>介面 A 使用上面的 IDX 和 DATA，TABLE 有索引 0 到 3。這次要讀 <code>TABLE[3]</code>；同一顆硬體的介面 B 對這一項另有線性位址 <code>0x8C</code>，不使用自訂前門。問題一：A 要送哪兩筆交易？若第一筆失敗，還要不要送第二筆？問題二：若 A 兩筆成功，監看器從 DATA 觀察到讀回 <code>0x57</code>，該值應送給哪個邏輯暫存器的預測？B 要怎麼讀這一項？假設沒有其他交易在中間改寫索引。</p>
+<details><summary>核對交易與鏡像</summary><p>A 先寫 <code>0x10 ← 3</code>，成功才從 <code>0x14</code> 讀；失敗就回報並中止。A 觀測到的是 DATA 位址，但有效索引是 3，所以應將 <code>0x57</code> 送給 <code>TABLE[3]</code> 的預測，不能只憑 DATA 位址決定邏輯目標。B 按自己的 map 直接讀 <code>0x8C</code>，不用操作 IDX。</p></details></div>
+<p class="figure-note">主要依據：<a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=114">Accellera《UVM 1.2 User’s Guide》§5.7.2，印刷頁 108–110</a>；<a href="https://verificationacademy.com/verification-methodology-reference/uvm/docs_1.2/html/files/reg/uvm_reg_map-svh.html">UVM 1.2 Class Reference：map 的 add_reg／add_mem</a>。交易案例為自編。</p>
+</section>
+
+<section id="ral-aliased-registers">
+<h2>別名暫存器：兩個位址讀到的是同一份資料</h2>
+<p>別名暫存器（aliased register）是<strong>同一張位址表裡，有兩個位址能存取同一份硬體狀態</strong>。例如同一個八位元欄位，從 <code>0x20</code> 可以讀寫，從 <code>0x24</code> 只能讀。與前節的<a href="#ral-unmapped-frontdoor">未映射暫存器</a>不同，這裡兩個入口各有實體位址；也不同於同一個物件放在兩張不同的 map 裡。不要把它和「同一個位址依讀寫方向對應兩個不同物件」混為一談。</p>
+<h3>硬體只有一份，模型卻要放兩個物件</h3>
+<p>在 UVM 1.2，同一張 map 裡不能把同一個 <code>uvm_reg</code> 實例登記在兩個位址。用兩個實例表示兩個入口，例如 <code>CFG_RW</code> 與 <code>CFG_RO</code>，分別套用對應欄位的讀寫政策。相同欄位名稱不會讓兩份鏡像自動相連；如果別名的欄位擺放不同，也要明確對應哪些欄位共享同一份狀態。</p>
+<h3>把已確認的寫入結果同步給另一份鏡像</h3>
+<p>假設硬體與兩份鏡像原本都是 <code>0x12</code>。一次成功的匯流排寫入只送到 <code>0x20</code>，將硬體值改成 <code>0x34</code>。依<a href="#predict">匯流排觀測與預測</a>，先更新 <code>CFG_RW</code> 的鏡像；沒有同步邏輯時，<code>CFG_RO</code> 的鏡像仍可能停在 <code>0x12</code>，即使此時直接讀 <code>0x24</code> 會得到 <code>0x34</code>。</p>
+<p>指南建議由 block 建立並設定別名連接物件，在來源欄位掛預測回呼（如 <code>post_predict</code>）。在這個 RW → RO 的例子，寫入預測得到的新值可用 <code>UVM_PREDICT_DIRECT</code> 同步到已知閒置的 RO 目標欄位鏡像。這不是再寫一次 <code>0x24</code>，也不改硬體的唯讀規則；若把它當成一次普通前門寫入預測，反而可能再次套用 RO 政策。實際接線要依同版 API 檢查同步結果與交易時序。UVM 沒有通用的預製別名類別，這裡只演示同步方向，不提供可直接編譯的回呼程式。</p>
+<div id="check-ral-aliased-registers" data-reader-check><h3>自查｜一次寫入、兩份鏡像</h3>
+<p>同一個欄位有 RW 位址 <code>0x40</code> 與 RO 位址 <code>0x44</code>，初始硬體和兩個鏡像都是 <code>0x09</code>。現在只有一筆成功交易：寫 <code>0x2B</code> 到 <code>0x40</code>，監看也正確捕捉到。尚未再讀硬體。若只更新被寫入那一側的鏡像，硬體、RW 鏡像、RO 鏡像各是多少？若另外正確同步 RO 鏡像，要不要多送一筆匯流排寫入？</p>
+<details><summary>核對硬體值與兩個鏡像</summary><p>硬體與 RW 鏡像是 <code>0x2B</code>，尚未同步的 RO 鏡像是 <code>0x09</code>。把已知新值同步到 RO 鏡像後，兩個模型鏡像都為 <code>0x2B</code>，實際匯流排仍只寫了一筆 <code>0x40</code>，不必也不應往 RO 位址再送一筆寫入。</p></details></div>
+<p class="figure-note">主要依據：<a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=116">Accellera《UVM 1.2 User’s Guide》§5.7.3，印刷頁 110–112</a>；同版 Class Reference <a href="https://verificationacademy.com/verification-methodology-reference/uvm/docs_1.2/html/files/reg/uvm_reg_field-svh.html#uvm_reg_field.predict">欄位 predict</a> 與 <a href="https://verificationacademy.com/verification-methodology-reference/uvm/docs_1.2/html/files/reg/uvm_reg_cbs-svh.html#uvm_reg_cbs.post_predict">預測回呼</a>。數值為紙上自編演算，未執行 SystemVerilog 模擬。</p>
+</section>
+
+<section id="ral-unimplemented-registers">
+<h2>尚未實作的暫存器：先讓測試向模型讀回</h2>
+<p>規格已經有一個暫存器，但 DUT 裡還沒有做出來。這時可以先讓<strong>測試環境代答</strong>：測試照常使用 RAL 讀寫，代答路徑用模型保存的狀態回應。這能先練測試流程，但不能驗證那個暫存器的硬體行為。</p>
+<h3>哪一層收下讀寫請求？</h3>
+<p>延續<a href="#ral-unmapped-frontdoor">自訂前門</a>的做法，只為尚未實作的暫存器裝上代答前門，並在測試紀錄明確警告。讀取時，前門從模型鏡像拿值回傳；寫入時，不送匯流排，而是按該欄位的寫入政策，把這次接受的值反映到模型（見<a href="#predict">鏡像與預測</a>）。若測試也會走後門，要另外掛對應的自訂後門，不能假設前門設定也攔得到。已實作的暫存器仍走原本的硬體路徑。</p>
+<h3>「打算寫的值」不一定是「現在讀回的值」</h3>
+<p>以普通、沒有讀取副作用的 RW 欄位為例，模型一開始記著 <code>0x12</code>。若只呼叫 <code>set(0x37)</code>，那只是先排好下次想寫的值，沒有真的執行寫入。這時：</p>
+<ul>
+<li><code>get()</code> 給 <code>0x37</code>：模型目前想寫的值（desired value）。</li>
+<li><code>get_mirrored_value()</code> 給 <code>0x12</code>：模型目前記住的值（mirrored value）。代答前門要回這個值。</li>
+</ul>
+<p>指南的前門示例用 <code>R.get()</code> 作為讀回值。兩個值相同時看不出差別；只做過 <code>set()</code> 而還沒寫入時，用 <code>get()</code> 就可能誤回尚未寫入的值。兩個查詢本身都只讀模型，不會去讀 DUT。這裡比較的是前門開始讀取時的值，不是假設讀取後兩個值仍保持分開。等硬體實作後，移除代答，重新走硬體讀寫，再核對觀測到的交易與資料。</p>
+<div id="check-ral-unimplemented-registers" data-reader-check><h3>自查｜先排好要寫的值，現在讀到什麼？</h3>
+<p><code>CFG</code> 已列入規格，但 DUT 還沒實作。測試環境安裝了以 RAL 鏡像代答讀取、不送匯流排交易的自訂前門。這是普通 8 位元 RW 欄位，沒有讀取副作用。鏡像原為 <code>0x21</code>；現在只呼叫 <code>CFG.set(0x7E)</code>，未呼叫 <code>update()</code> 或 <code>write()</code>。在前門開始處理下一筆讀取、還沒做任何預測更新時：<code>get()</code> 與 <code>get_mirrored_value()</code> 各給什麼？前門該回哪個值？收到這個回覆能證明硬體已存在嗎？</p>
+<details><summary>核對模型的兩個值</summary><p><code>get()</code> 是 <code>0x7E</code>，<code>get_mirrored_value()</code> 是 <code>0x21</code>，所以代答前門回 <code>0x21</code>。這筆讀取沒有發到匯流排，回覆只證明代答路徑提供了模型中的值，不能證明 DUT 已實作。</p></details></div>
+<p class="figure-note">主要依據：<a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=118">Accellera《UVM 1.2 User’s Guide》§5.7.4，印刷頁 112–113</a>；另依同版 <a href="https://verificationacademy.com/verification-methodology-reference/uvm/docs_1.2/html/files/reg/uvm_reg-svh.html#uvm_reg.get">Class Reference 的 get、set 與 get_mirrored_value</a> 區分兩種值。本節是紙上案例，未執行 SystemVerilog 模擬。</p>
+</section>
+<section id="ral-same-address-ro-wo">
+<h2>同址唯讀與唯寫暫存器：位址相同，讀寫對象不同</h2>
+<p>想像位址 <code>0x60</code> 用來讀取裝置狀態，也用來寫入啟動命令。<strong>讀會找到狀態，寫會找到命令</strong>；兩者的位元可以有完全不同的含義。這和<a href="#ral-aliased-registers">別名暫存器</a>剛好不同：別名是兩個位址通往同一份狀態，這裡是同一個位址依讀寫方向通往不同的狀態。</p>
+<h3>在同一張位址表放兩個物件</h3>
+<p>延續<a href="#fields">欄位與位址表的區分</a>，先建兩個 <code>uvm_reg</code> 物件，再用同一個 offset 登記：<code>map.add_reg(STATUS, 'h60, "RO")</code> 和 <code>map.add_reg(COMMAND, 'h60, "WO")</code>。這裡位址表的基底是零，所以 offset 就是匯流排位址。這兩行是映射片段，假設兩個物件已建立並配置。<strong>同一張 map 的同一位址最多一個 RO 加一個 WO</strong>，不能再擺第二個同方向的物件。</p>
+<p>map 的 <code>RO</code>、<code>WO</code> 控制這條存取路徑的方向；欄位本身仍要設定正確的讀寫政策。依指南，唯讀那邊可以是 RO、RC（讀後清除）或 RS（讀後設位）的欄位；唯寫那邊可以是 WO、WOC（寫入觸發清除）、WOS（寫入觸發設位）或 WO1（硬體重設後，只有第一次寫入生效）的欄位。不要求兩邊的欄位位置相同，也不要讓兩個模型物件共用一份鏡像。</p>
+<p>上面的兩行只示範純 RO／WO 欄位。指南也列了其他唯寫政策；不能假設把欄位換成 WOC、WOS 或 WO1 就能照抄：UVM 1.2 參考實作中，當 map 的權限明填 <code>WO</code>，這些欄位的有效權限可能被判為 <code>NOACCESS</code>。使用其他政策時，應對實際使用的 UVM 版本核對有效權限與同址分流。</p>
+<h3>先看你呼叫了哪個物件，再看讀寫方向</h3>
+<table><caption>使用這張 map 的標準前門，未掛自訂替代路徑</caption><thead><tr><th scope="col">RAL 呼叫</th><th scope="col">結果</th></tr></thead><tbody>
+<tr><td><code>STATUS.read()</code></td><td>可送出 <code>0x60</code> 讀取，由 DUT 回覆狀態。</td></tr>
+<tr><td><code>COMMAND.write()</code></td><td>可送出 <code>0x60</code> 寫入，資料交給命令端。</td></tr>
+<tr><td><code>STATUS.write()</code> 或 <code>COMMAND.read()</code></td><td>模型報錯，狀態為 <code>UVM_NOT_OK</code>，不送匯流排交易，也不會改用另一個物件。</td></tr>
+</tbody></table>
+<p>上表不是用來判斷所有後門操作。若有可用的 <a href="#ral-hdl-path">HDL 路徑或另設可用後門</a>，指南允許用後門 <code>poke()</code> 對唯讀狀態注入測試值，也允許用後門 <code>peek()</code> 觀察唯寫端的儲存值；兩者都不代表外部匯流排也允許這麼做。要驗證 DUT 本身是否按讀寫方向分流，仍要在<a href="#predict">匯流排上觀測</a>合法的讀與寫，不能只看模型有沒有攔錯。</p>
+<div id="check-ral-same-address-ro-wo" data-reader-check><h3>自查｜四次 API 呼叫，匯流排看得到幾次？</h3>
+<p>同一張 map 的位址 <code>0x38</code> 有兩個獨立的單拍模型物件：唯讀的 <code>FLAGS</code> 和唯寫的 <code>START</code>。兩者都有標準前門，無自訂前門；硬體會回覆合法的讀寫。依序透過這張 map 做前門 <code>START.read</code>、<code>FLAGS.read</code>、<code>FLAGS.write</code>、<code>START.write</code>。哪幾次會在模型攔下？匯流排實際依序看到哪些方向與位址？寫入 <code>START</code> 的資料能當成後續讀 <code>FLAGS</code> 的答案嗎？</p>
+<details><summary>核對攔截結果與交易順序</summary><p><code>START.read</code> 與 <code>FLAGS.write</code> 在模型攔下，回 <code>UVM_NOT_OK</code>；實際匯流排先看到讀 <code>0x38</code>，再看到寫 <code>0x38</code>。不能直接把寫給 <code>START</code> 的資料當成 <code>FLAGS</code> 的讀回值。若啟動命令會影響旗標，仍要依硬體規格判斷它如何改變，並實際讀回核對。</p></details></div>
+<p class="figure-note">依據：<a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=119">Accellera《UVM 1.2 User’s Guide》§5.7.5，印刷頁 113</a>，及同版 <a href="https://verificationacademy.com/verification-methodology-reference/uvm/docs_1.2/html/files/reg/uvm_reg_map-svh.html#uvm_reg_map.add_reg">Class Reference：add_reg</a>，以及 UVM 1.2 參考實作的 <code>uvm_reg_field::get_access()</code>。位址、對照表與自查為依原規則自編，未執行 SystemVerilog 模擬。</p>
+</section>
+<section id="ral-env-reuse"><h2>暫存器模型怎麼在單獨測試與整合測試共用？</h2>
+<p>單獨測一個模組時，驗證環境可以自己建暫存器模型。把同一個環境放進整顆晶片的驗證環境時，就用上層模型裡對應的那一塊，不再建第二份。兩種測試都從 <code>regmodel</code> 找暫存器；差別只在這個物件是誰建的。</p>
+<p>先回顧<a href="/principle-explorer-pages/uvm/environment-phases/#phases">建立和接線分在哪個 phase</a>，以及<a href="#ral-hdl-path">後門怎麼用 HDL 路徑</a>。這裡只談怎麼把模型交給環境；把模型接到匯流排是下一步。</p>
+<h3>在 build_phase 決定模型從哪裡來</h3>
+<ol>
+<li><strong>沒收到模型：</strong>若 <code>regmodel == null</code>，用 UVM factory 建立模型物件，呼叫模型自己的 <code>build()</code> 把暫存器與位址配置建好，再呼叫 <code>lock_model()</code> 固定模型結構。這裡鎖住的是結構，不是暫存器資料。</li>
+<li><strong>已收到模型：</strong>沿用原本的物件，不再建立、重建或重新鎖定。<code>regmodel</code> 存的是物件參考；把參考交給子環境不會複製另一份模型。</li>
+<li><strong>若還有子環境：</strong>建立子環境後，在它的 <code>build_phase</code> 開始前，把上一步模型裡相應的子區塊交給它。例如 <code>timer_env.regmodel = regmodel.timer_regs</code>。</li>
+</ol>
+<p>如果有使用 HDL 後門路徑，由<strong>實際建立根模型的環境</strong>用 <code>set_hdl_path_root()</code> 設定根路徑。根路徑取決於 DUT 在整個模擬階層的位置，不能把單獨測試的路徑硬套到整顆晶片。子環境拿到上層的模型後，不要再把它當作獨立根模型重設路徑。</p>
+<div id="check-ral-env-reuse" data-reader-check><h3>自查｜同一個 UART 環境放到 SoC 裡</h3>
+<p>單獨測 UART 時，進入 <code>uart_env.build_phase</code> 時 <code>regmodel</code> 是空的。整合測 SoC 時，上層已建立並鎖定 <code>soc_regs</code>，模型內有 <code>soc_regs.uart0</code>，而且在 UART 環境開始自己的 <code>build_phase</code> 前已把這個物件交給它。兩次測試各由誰建立和鎖定 UART 的暫存器模型？整合時，UART 環境指到哪個物件？如果使用 HDL 路徑，整合測試的根路徑應在哪裡設定？</p>
+<details><summary>核對自己的判斷</summary><p>單獨測試由 <code>uart_env</code> 建立、執行 <code>build()</code> 並鎖定自己的模型。整合測試由 SoC 上層建好並鎖定模型樹；<code>uart_env.regmodel</code> 直接指向同一個 <code>soc_regs.uart0</code>，沒有另一份 UART 模型。若用 HDL 後門，SoC 環境設定整合時的根路徑，UART 環境不套回獨立測試的根路徑。</p></details></div>
+<p class="figure-note">依據：<a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=120">Accellera《UVM 1.2 User’s Guide》§5.8，印刷頁 114</a>。自查是自編的物件關係判讀，不是 SystemVerilog 模擬紀錄。</p>
+</section>
+<section id="ral-bus-integration"><h2>暫存器模型怎麼接匯流排？三種鏡像更新方式</h2>
+<p>先分開兩件事：<strong>誰送出讀寫？誰把讀寫結果記進鏡像？</strong> Sequencer 負責安排要送給 driver 的交易；monitor 看見匯流排上實際發生的讀寫。要讓暫存器模型自己送交易和只讓它記錄別人送的交易，需要的接線不同。</p>
+<h3>只在根暫存器模型接外部匯流排</h3>
+<p>沿用<a href="#ral-env-reuse">單獨測試與整合測試共用的模型</a>：在環境的 <code>connect_phase</code> 判斷 <code>regmodel.get_parent() == null</code>。這裡查的是<strong>暫存器區塊有沒有上層模型</strong>，不是環境元件有沒有父元件。若眼前的模型是根區塊，就用它對外的位址表與匯流排介面接線；若它是子區塊，讀寫會經根區塊對外，不在子環境重接一次。</p>
+<table><caption>比較：由誰送讀寫、由誰更新鏡像</caption><thead><tr><th scope="col">接法</th><th scope="col">RAL 能用標準前門送讀寫？</th><th scope="col">CPU 等其他來源的匯流排交易，模型跟得到？</th></tr></thead><tbody>
+<tr><th scope="row">隱式預測</th><td>能。接 sequencer，開啟自動預測；模型自己的前門交易完成後更新鏡像。</td><td>跟不到。沒有用 monitor 回報這些交易。</td></tr>
+<tr><th scope="row">明確預測</th><td>能。接 sequencer，但關閉自動預測。</td><td>能。各介面用 monitor 把觀測送給 predictor；predictor 按位址表找暫存器，再更新鏡像。</td></tr>
+<tr><th scope="row">被動整合</th><td>不能。只接觀測路徑，沒有讓 RAL 送標準前門交易的 sequencer。</td><td>能。同樣靠 monitor 和 predictor，觀察並追蹤其他來源的讀寫。</td></tr>
+</tbody></table>
+<p>前面的 <a href="#predict">CTRL 寫入圖解</a>是明確預測：模型可以送讀寫，其他 sequence 的匯流排寫入也能被監看。若改成被動，只拿掉模型主動送交易的接線，觀測路徑照留。這裡談的是<strong>匯流排</strong>，不代表已另外配置的 HDL 後門也無法讀寫，也不保證 monitor 能知道硬體內部自行改了什麼。</p>
+<div id="check-ral-bus-integration" data-reader-check><h3>自查｜測試不主動送交易，也要跟上硬體寫入</h3>
+<p>SoC 裡的 <code>soc_regs</code> 是根模型，<code>timer_env</code> 已拿到其中的 <code>soc_regs.timer_regs</code>。測試不要求 RAL 主動送出匯流排讀寫，但要讓計時器暫存器的鏡像跟上 CPU 經同一介面送出的合法寫入。假設寫入可以被 monitor 看到，且位址能正確找到對應暫存器。該選哪一種接法？在哪一層、哪個 phase 接？如果改成只用隱式預測，CPU 這筆並非從 RAL 發出的寫入會更新鏡像嗎？</p>
+<details><summary>核對接法與鏡像結果</summary><p>選被動整合。由持有根模型 <code>soc_regs</code> 的環境在 <code>connect_phase</code> 接好 monitor 與 predictor；<code>timer_env</code> 沿用子區塊，不另接對外路徑。只開隱式預測時，CPU 這筆寫入不是從 RAL 送出的，也沒有監看路徑回報，所以不會靠這筆交易更新鏡像。</p></details></div>
+<p class="figure-note">依據：<a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=120">Accellera《UVM 1.2 User’s Guide》§5.9 開頭，印刷頁 114–115</a>。表格與情境為自編；未執行 SystemVerilog 模擬。個別 adapter 與 sequencer 的實作不在本段範圍。</p>
+</section>
+<section id="ral-transaction-adapter">
+<h2>暫存器和 APB 怎麼交換讀寫資料？</h2>
+<p>暫存器模型知道「我要讀這個位址」，APB driver 卻收的是 APB 專用的交易物件。<strong>Adapter（轉接器）負責在兩種格式之間翻譯</strong>；它不替 driver 驅動匯流排，也不負責決定何時更新鏡像。誰送交易、誰更新鏡像，仍看<a href="#ral-bus-integration">前一節的接法</a>。</p>
+<table><caption>同一筆讀寫在兩種格式之間的方向</caption><thead><tr><th scope="col">何時轉換</th><th scope="col">方法</th><th scope="col">交回什麼</th></tr></thead><tbody>
+<tr><th scope="row">RAL 要送出一筆讀寫</th><td><code>reg2bus(rw)</code></td><td>建立並回傳新的 APB 物件，把讀寫種類、位址和資料等欄位放進去。用 <code>UVM_READ</code> 等具名值判斷方向，不靠列舉值是 0 還是 1。讀取要等交易完成才知道讀到的值。</td></tr>
+<tr><th scope="row">收到匯流排結果或監看事件</th><td><code>bus2reg(bus_item, rw)</code></td><td>用 <code>$cast</code> 確認物件是 APB 交易，再把種類、位址、資料與狀態填回傳入的 <code>rw</code>；不是再建立一個 APB 物件。</td></tr>
+</tbody></table>
+<p>這裡的 <code>rw</code> 是通用的 <code>uvm_reg_bus_op</code>。例如 RAL 要讀 <code>0x24</code>，<code>reg2bus()</code> 把它換成 APB 的讀取請求；APB 完成並回傳 <code>0x5A</code> 後，<code>bus2reg()</code> 才把 <code>0x5A</code> 填回 <code>rw.data</code>。指南的簡例直接填 <code>UVM_IS_OK</code>；若匯流排交易可能出錯，轉接器必須依已確認的交易結果填狀態，不能照抄成一律成功。</p>
+<h3>看 driver 把結果放在哪裡</h3>
+<ul>
+<li><strong>改回原請求：</strong>driver 把讀值、結果等寫回同一個 request，<code>provides_responses = 0</code>。RAL 完成這筆交易後，拿這個 request 給 <code>bus2reg()</code>。</li>
+<li><strong>另送回應物件：</strong>driver 不靠原 request 帶回結果，而是送一個能和原請求正確配對的獨立 response，<code>provides_responses = 1</code>。RAL 等到這筆交易的 response，再把它交給 <code>bus2reg()</code>。這個設定不是讓 driver 自動產生回應；它必須跟 driver 已經採用的方式一致。</li>
+</ul>
+<p><code>supports_byte_enable</code> 是另一件事：用它標記此介面可用 byte enable 選擇要存取哪些位元組。能傳 32 位元資料，不表示可以只選其中一個位元組。只有協定、driver 與轉接都能處理該選擇時才設為 1。UVM 1.2 的欄位名稱是單數 <code>supports_byte_enable</code>；指南 p.116 的建構子範例末尾多寫了一個 <code>s</code>。</p>
+<p>實作上，延伸 <code>uvm_reg_adapter</code>，提供建構子及兩個轉換方法；使用 factory 建立時要註冊物件類別。這個類別屬於匯流排的驗證元件，不綁在特定暫存器模型裡。沿用前一節的根模型條件，由持有根模型的環境在 <code>connect_phase</code> 建立相應 adapter。把它跟 sequencer 註冊到哪一張位址表，是下一節的工作。</p>
+<div id="check-ral-transaction-adapter" data-reader-check><h3>自查｜讀值在原請求，還是在另一份回應？</h3>
+<p>某個 driver 完成讀取後，不改原 request，而是回傳另一個同型 APB 物件，內含位址 <code>0x38</code>、讀值 <code>0xC3</code> 和成功狀態。協定不提供選擇個別位元組的功能。兩個旗標各設多少？哪一個方法接收這份結果？它該填回什麼？</p>
+<details><summary>核對兩個旗標與資料方向</summary><p><code>provides_responses = 1</code>，<code>supports_byte_enable = 0</code>。<code>bus2reg()</code> 接受獨立 response，把讀取種類、位址 <code>0x38</code>、資料 <code>0xC3</code> 和 <code>UVM_IS_OK</code> 填回通用 <code>rw</code>。若把回應旗標設為 0，RAL 會用未被 driver 更新的原 request，不能從那裡取得這份讀值。</p></details></div>
+<p class="figure-note">主教材：<a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=121">Accellera《UVM 1.2 User’s Guide》§5.9.1，印刷頁 115–117</a>。欄位名稱與方法方向核對 <a href="https://accellera.org/images/downloads/standards/uvm/UVM_Class_Reference_Manual_1.2.pdf#page=698">UVM 1.2 Class Reference §26.2</a>。本例是資料流追蹤，未執行 SystemVerilog 模擬。</p>
+</section>
+<section id="ral-direct-bus-sequencer">
+<h2>暫存器序列直接跑在匯流排序列器</h2>
+<p>暫存器序列說「寫入這個暫存器」，原生 APB 序列則直接說「送出這筆 APB 交易」。當要存取的暫存器都經由同一個匯流排介面時，兩種序列可以<strong>共用同一個 sequencer</strong>。下圖的兩條路在同一處匯合，由 sequencer 決定接下來輪到哪筆交易。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/courses/labs/uvm-ral-direct/ral-direct-bus-sequencer.svg" width="678" height="541" alt="暫存器序列的寫入先經暫存器模型及位址映射的 adapter 轉成 APB item，原生序列直接產生 APB item，兩者進入同一 APB sequencer，再經 driver 到 DUT。Monitor 旁觀，無連回模型的預測路徑。"><figcaption>依 UVM 指南圖 27 重畫。實線是交易或訊號方向，虛線是監看；圖不表示實體接線或時序。<a href="/principle-explorer-pages/courses/labs/uvm-ral-direct/">重開交易路徑圖並匯出 SVG</a>。</figcaption></figure>
+<h3>先接好 map，再啟動序列</h3>
+<ol>
+<li>在持有<strong>根暫存器模型</strong>的環境，由 <code>connect_phase</code> 建立 APB adapter，再呼叫 <code>regmodel.APB.set_sequencer(apb.sequencer, reg2apb)</code>。這行告訴 APB map：「用這個 adapter 翻譯，送到這個 sequencer。」若模型只有一份 map，也可用 <code>default_map</code> 取得它。</li>
+<li>在啟動前，把模型交給暫存器序列（例如 <code>seq.model = regmodel</code>），再從測試的 <code>run_phase</code> 呼叫 <code>seq.start(apb.sequencer)</code>。前者讓序列知道要操作哪份模型，後者讓序列在指定的 sequencer 上執行。兩者都不代替第一步的 map 綁定。</li>
+<li>沿寫入路徑看一次：模型透過 map 處理暫存器要求，<a href="#ral-transaction-adapter">adapter</a> 轉成 APB 交易，sequencer 仲裁後交給 driver。原生 APB 序列不經模型與 map，也在同一處仲裁。若在暫存器讀寫時用 <code>.parent(this)</code> 指定目前的序列，而一次存取拆成幾筆 APB 交易，該序列的回呼會按每筆 APB item 作用。需要臨時獨占時才用 <code>lock</code> 或 <code>grab</code>，不是啟動序列的必備步驟。</li>
+</ol>
+<p><code>set_auto_predict(1)</code> 是另行設定的鏡像更新方式，和 map 要把交易送去哪裡是兩回事。圖 27 雖有 monitor，卻沒有畫出 monitor 經 predictor 回寫鏡像的路線。指南也列出虛擬序列和分層的暫存器 sequencer；那是圖 28、29 的其他接法，不混入這張圖。</p>
+<div id="check-ral-direct-bus-sequencer" data-reader-check><h3>自查｜原生 APB 能跑，RAL 就接好了嗎？</h3><p>只有一個 APB 入口，原生 APB 序列可正常送出交易。測試已把正確模型交給暫存器序列，也用 <code>apb.sequencer</code> 啟動它。APB adapter 已建立，隱式預測已開，但 <code>regmodel.APB</code> 沒有綁定 sequencer 與 adapter。在哪個階段要補哪個呼叫？兩種序列各自在哪裡產生 APB 交易，又在哪裡共用仲裁？</p>
+<details><summary>核對連接方式與交易路徑</summary><p>持有根模型的環境在 <code>connect_phase</code> 呼叫 <code>regmodel.APB.set_sequencer(apb.sequencer, reg2apb)</code>。原生 APB 序列直接產生 APB item；暫存器序列從暫存器操作出發，由 map 使用 adapter 產生 APB item。兩者在同一個 <code>apb.sequencer</code> 仲裁後交給 driver。開啟預測不會接好這條交易路徑。</p></details></div>
+<p class="figure-note">主教材：<a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=124">Accellera《UVM 1.2 User’s Guide》§5.9.2–5.9.2.1，印刷頁 117–119，圖 27</a>。圖 27 的寫入呼叫是簡寫，不是可直接編譯的程式；本文未執行 SystemVerilog 模擬。</p>
+</section>
+<section id="ral-virtual-bus-sequence">
+<h2>虛擬暫存器序列：由 map 決定走哪條匯流排</h2>
+<p>同一顆 DUT 有兩個匯流排介面：寫 <code>regA</code> 必須走 Y，讀 <code>regB</code> 必須走 Z。這時可以用一個暫存器序列發出兩次操作，不把整個序列綁在其中一條匯流排上。<strong>每筆操作走哪一條線，由該次使用的位址映射（map）決定。</strong></p>
+<figure data-reader-visual><img src="/principle-explorer-pages/courses/labs/uvm-ral-virtual/uvm-two-bus.svg" width="754" height="593" alt="regA 經 mapY、Y adapter 和 Y sequencer 到 Y driver；regB 經 mapZ、Z adapter 和 Z sequencer 到 Z driver。各 sequencer 也接收原生匯流排序列，兩個 driver 接往同一 DUT 的不同介面。"><figcaption>依 UVM 指南圖 28 重製。兩條交易路徑最後到同一個 DUT；虛線表示監看，不表示預測回寫。<a href="/principle-explorer-pages/courses/labs/uvm-ral-virtual/">逐條追交易路徑並匯出圖</a>。</figcaption></figure>
+<ol>
+<li><strong>環境接好兩份 map。</strong>在持有根模型的環境，分別用 <code>set_sequencer</code> 把 <code>mapY</code> 接到 Y sequencer 與 Y adapter、把 <code>mapZ</code> 接到 Z sequencer 與 Z adapter。<a href="#ral-transaction-adapter">adapter</a> 把暫存器操作轉成對應匯流排的交易；每路仍和原生序列共用該路的仲裁。</li>
+<li><strong>測試交給序列正確的模型，再用 <code>seq.start(null)</code> 啟動。</strong><code>null</code> 只表示啟動時沒有指定這個序列跑在哪一個 sequencer；之後真正的匯流排交易仍由 map 送到已接好的 sequencer。這是和<a href="#ral-direct-bus-sequencer">前一節單一匯流排啟動方式</a>的差別。</li>
+<li><strong>追當次使用的 map。</strong>圖中兩個暫存器各只有一條存取路徑，所以讀寫呼叫可省略 map。若同一暫存器可以從多條路存取，而測試要求特定介面，就明確指定對應 map；不要只看位址數字猜介面。</li>
+</ol>
+<p><code>start(null)</code> 不會把順序寫的兩個動作改成並行。要測兩路同時進行，才另外用如 <code>fork…join</code> 的並行程序，並確認這兩筆操作彼此獨立且 DUT 允許。兩筆若都走同一 sequencer，仍要在那裡仲裁。</p>
+<div id="check-ral-virtual-bus-sequence" data-reader-check><h3>自查｜兩份 map 的位址相同，交易走哪邊？</h3><p>Y、Z 都有偏移 <code>0x20</code>，各接好自己的 adapter、sequencer 和 driver。測試把模型交給虛擬序列，再用 <code>start(null)</code> 啟動。序列明確指定 <code>mapZ</code> 讀取該偏移所對應的暫存器。請寫出從 map 到 DUT 的路徑，再判斷另一筆接在這行之後的 Y 寫入會不會因為 <code>start(null)</code> 自動並行。</p>
+<details><summary>核對路徑與執行順序</summary><p>mapZ 用 Z adapter 轉成 Z 的交易，送到 Z sequencer 仲裁，再由 Z driver 驅動 DUT 的 Z 介面。相同偏移不會使它跑到 Y。若下一行才逐一呼叫 Y 的寫入，沒有另外啟動並行程序，就不會只因 <code>start(null)</code> 而並行。</p></details></div>
+<p class="figure-note">主教材：<a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=126">Accellera《UVM 1.2 User’s Guide》§5.9.2.2，印刷頁 119–121，圖 28</a>。圖上的讀寫標示用於追路徑，不是可直接編譯的程式。本節未執行 SystemVerilog 模擬。</p>
+</section>
+<section id="ral-layered-register-sequencer">
+<h2>分層暫存器序列：誰把讀寫翻成匯流排交易？</h2>
+<p>如果想讓暫存器序列只說「讀這個暫存器」，不接觸 APB 交易，可以把工作分成兩層。<strong>上層排暫存器讀寫，下層才把它翻成匯流排交易。</strong>兩層各有自己的 sequencer；中間由轉換序列接手。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/courses/labs/uvm-ral-layered/ral-layered.svg" alt="上層純暫存器序列呼叫模型，map 把 uvm_reg_item 送到暫存器 sequencer。轉換序列從上層取得 item，經 adapter 轉成匯流排 item，在匯流排 sequencer 和原生序列仲裁，再由 driver 送給 DUT；monitor 旁觀。"><figcaption>依 UVM 指南圖 29 重製。圖中分開上層排序、資料格式轉換和下層仲裁。<a href="/principle-explorer-pages/courses/labs/uvm-ral-layered/">重開分層路徑並匯出 SVG</a>。</figcaption></figure>
+<ol>
+<li><strong>把 map 接到上層。</strong>持有根模型的環境在 <code>connect_phase</code> 把 map 接到 <code>uvm_sequencer#(uvm_reg_item)</code>，例如 <code>default_map.set_sequencer(reg_seqr, null)</code>。這個 <code>null</code> 是指 map 不用 adapter，並不是說不用上層 sequencer。</li>
+<li><strong>把 adapter 交給下層的轉換序列。</strong>轉換序列取得 <code>reg_seqr</code> 和相符的 bus adapter，在模擬執行階段啟動於匯流排 sequencer。它向上層取出 <code>uvm_reg_item</code>，用 <a href="#ral-transaction-adapter">adapter</a> 翻成該匯流排的 item，再送到下層仲裁。原生序列若有送交易，也在下層共用仲裁。</li>
+<li><strong>把模型交給純暫存器序列，再啟動於上層。</strong>這次不是<a href="#ral-direct-bus-sequencer">直接啟動於匯流排 sequencer</a>，也不是<a href="#ral-virtual-bus-sequence">用 <code>start(null)</code> 由不同 map 分流</a>；測試啟動的是 <code>seq.start(reg_seqr)</code>。</li>
+</ol>
+<p>本節是指南所示的<strong>單一匯流排</strong>分層接法。上層不直接與原生匯流排序列競爭，不能靠上層的 <code>grab</code> 獨占下層匯流排，不能在同一個純暫存器序列混入原生匯流排序列或交易，也不會收到下層每筆 bus item 的序列回呼。指南以參數化的 <code>uvm_reg_sequence</code> 作轉換序列，例如以 APB 交易序列作為基底，並允許自訂位址或交易格式的轉換。圖中的 monitor 旁觀交易；指南範例另外開啟自動預測，鏡像要用哪種方式更新，不由分層本身決定。</p>
+<div id="check-ral-layered-register-sequencer" data-reader-check><h3>自查｜map 的 adapter 為什麼是 null？</h3><p>同一個 DUT 只有一條 APB。你希望一個純暫存器序列寫入 CTRL，但原生 APB 序列也會送出交易。環境將 <code>default_map</code> 接到 <code>reg_seqr</code>，adapter 參數給 <code>null</code>。請指出純暫存器序列和轉換序列各在哪個 sequencer 啟動、哪一層用 adapter，以及兩個來源在哪裡競爭 APB。</p><details><summary>核對兩層與仲裁位置</summary><p>純暫存器序列在 <code>reg_seqr</code> 啟動，map 不把它翻成 APB。轉換序列在 APB sequencer 啟動，從上層取出 <code>uvm_reg_item</code>，用自身持有的 APB adapter 轉成 APB item。轉換序列和原生 APB 序列在 APB sequencer 共用仲裁；純暫存器序列並未直接在這裡競爭。</p></details></div>
+<p class="figure-note">主教材：<a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=128">Accellera《UVM 1.2 User’s Guide》§5.9.2.3，印刷頁 121–123，圖 29</a>。圖為交易路徑示意，未執行 SystemVerilog 模擬。</p>
+</section>
+<section id="ral-bus-monitor">
+<h2>匯流排監看與鏡像預測：等資料收齊才更新</h2>
+<p>一筆暫存器寫入可能在匯流排上分成兩次傳輸。<strong>監看器看見第一段時，預測器先存起來；同一筆的資料收齊後，才更新模型的鏡像，並對外送一筆暫存器操作。</strong>這條路負責觀察，不負責發起交易，所以前面三種 sequencer 接法都能搭配使用。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/courses/labs/uvm-ral-monitor/ral-bus-monitor.svg" alt="Sequencer 和 driver 負責向 DUT 發起交易；monitor 旁觀匯流排，把交易交給 predictor 的 bus_in。Adapter 轉換位址和資料，map 反查暫存器；收齊資料後預測鏡像，再由 reg_ap 廣播一筆 uvm_reg_item。"><figcaption>依指南圖 30 重製。上方是發起與觀察交易；下方是從觀察結果更新模型。沒有從 predictor 寫入 DUT 的箭頭。</figcaption></figure>
+<ol>
+<li><strong>先轉格式，再用位址找暫存器。</strong><code>bus_in</code> 收到 monitor 發出的交易，<a href="#ral-transaction-adapter">adapter 的 <code>bus2reg()</code></a> 轉成共用的位址、資料與讀寫資訊。接著用對應該介面的 address map 以位址反查暫存器。</li>
+<li><strong>找到暫存器，不表示已看完這筆讀寫。</strong>若暫存器比匯流排寬，預測器依 map 把同一筆讀寫的資料段合起來。收齊後才以完整觀測值更新鏡像（指南圖中寫作 <code>reg.predict(data)</code>），再由 <code>reg_ap</code> 發布一筆 <code>uvm_reg_item</code>。訂閱端收到的是暫存器操作，不是兩筆匯流排交易。寫入時的鏡像結果仍依欄位的存取規則判斷，不能把預測當成確認 DUT 內部值。</li>
+</ol>
+<p>先以對應的 bus 交易型別宣告 predictor，並在 <code>build_phase</code> 建立。接著由持有根模型的環境在 <code>connect_phase</code> 把該介面的 map、adapter 交給 predictor，再將 monitor 的 analysis port 接到 <code>predictor.bus_in</code>。採用<a href="#ral-bus-integration">顯式預測</a>時，在同一張 map 設 <code>set_auto_predict(0)</code>，避免同一個前門操作走兩套鏡像預測路徑。單一 map 的模型可用 <code>default_map</code>。</p>
+<p><strong>例：32 位元暫存器，16 位元匯流排。</strong>若採 little-endian、低位址是低半字，而且兩段都是同一筆普通可讀寫暫存器的成功整段寫入：先收到低半字 <code>0x00CD</code>，鏡像暫不更新；再收到高半字 <code>0x00AB</code>，才合成 <code>0x00AB00CD</code> 並發布一筆寫入操作。</p>
+<div id="check-ral-bus-monitor" data-reader-check><h3>自查｜第一段到達時，訂閱端會收到什麼？</h3><p>仍是 little-endian 的 32 位元普通可讀寫暫存器與 16 位元匯流排。對同一次整段寫入，monitor 先在 <code>0x20</code> 觀測到低半字 <code>0x1234</code>，後在 <code>0x22</code> 觀測到高半字 <code>0xABCD</code>，兩筆傳輸都成功。第一段後要不要更新鏡像或向 <code>reg_ap</code> 的訂閱端送操作？第二段後，完整值與發布筆數各是多少？這是否證明 DUT 裏存的值相同？</p>
+<details><summary>核對自己的判斷</summary><p>第一段只存低半字，不更新完整暫存器的鏡像，也不發布操作。第二段補齊後，完整值是高半字接低半字，即 <code>0xABCD1234</code>；此例更新鏡像並發布一筆代表該暫存器寫入的 <code>uvm_reg_item</code>。這是依匯流排觀察得出的模型預測，不是直接查驗 DUT 內部。</p></details></div>
+<p class="figure-note">主教材：<a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=130">Accellera《UVM 1.2 User’s Guide》§5.9.3，印刷頁 123–125，圖 30</a>。匯流排傳輸為教學例，未執行 SystemVerilog 模擬。</p>
+</section>
+<section id="ral-field-randomization">
+<h2>暫存器欄位隨機化：先產生想寫的值</h2>
+<p><strong>隨機化成功，只代表模型找到符合限制的值，不代表 DUT 已經收到匯流排寫入。</strong>例如一個普通可讀寫的 8 位元欄位，模型的目標值、鏡像和 DUT 原本都是 <code>0x12</code>。這次求解成功，選出 <code>0x0A</code>：目標值變成 <code>0x0A</code>，鏡像和 DUT 暫時仍是 <code>0x12</code>。</p>
+<p>在支援隨機化的 RAL 欄位，限制寫在欄位的 <code>value</code>，不是 <code>get_mirrored_value()</code>。成功求解後，欄位的 <code>post_randomize()</code> 會把 <code>value</code> 複製到模型的目標值，因此 <code>get()</code> 讀到新目標；若覆寫欄位的 <code>post_randomize()</code>，要保留 <code>super.post_randomize()</code>。這和前文的<a href="#predict">目標值、鏡像與硬體</a>是同一個區分。</p>
+<p>只限制這一次，在已可隨機化、且欄位 <code>f1</code> 可見的暫存器上，可寫 <code>rg.randomize() with { f1.value == 8'h0A; }</code>，先確認回傳值。要重複使用的限制，可以寫進擴充的欄位、暫存器、register file 或 block 類別，再在模型建構前透過 factory 選用新版型別。行內限制只加在這次求解，不會取代類別現有的限制；兩者要一起滿足。若模型自己定義了名為 <code>consistency</code> 的限制區塊，可用 <code>rg.consistency.constraint_mode(0)</code> 暫時關閉它；這個呼叫只改限制開關，不會自己求解。</p>
+<p>如果希望把新目標寫進 DUT，成功求解後另外呼叫暫存器或 block 的 <code>update()</code>，使用已配置且允許寫入的路徑。在上面的普通 RW、非 volatile 欄位例子，目標值與鏡像不一致才觸發寫入；寫入後鏡像何時變，要看原先選的<a href="#ral-bus-monitor">預測路徑</a>，不能從 <code>randomize()</code> 的成功判斷實體寫入。</p>
+<div id="check-ral-field-randomization" data-reader-check><h3>自查｜兩個限制互相打架</h3><p>同一個可隨機化的 8 位元 RW 欄位 <code>f1</code> 有一個已啟用的自訂限制 <code>consistency</code>：<code>f1.value inside {[8'h00:8'h0F]};</code>。這次再用行內限制 <code>f1.value == 8'h20;</code>。<code>randomize()</code> 會回傳什麼？該直接接著 <code>update()</code> 嗎？如果呼叫 <code>rg.consistency.constraint_mode(0)</code>，它會做哪一件事？</p><details><summary>核對限制與後續動作</summary><p>兩個限制無法同時滿足，回傳 0。這次沒有可寫的新結果，不應把失敗當成成功並執行這輪的 <code>update()</code>。<code>constraint_mode(0)</code> 只關掉這個自訂限制區塊，不解除其他限制，也不自動重新求解或寫 DUT；需要的話可重新求解，並用 <code>(1)</code> 開回原限制。</p></details></div>
+<p class="figure-note">主教材：Accellera《UVM 1.2 User’s Guide》<a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=131">§5.10，印刷頁 125</a>，並參 <a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=87">§5.3.4–5.3.5，印刷頁 81–82</a>。例子是模型狀態推理，未執行 SystemVerilog 模擬。</p>
+</section>
+<section id="ral-hardware-reset-sequence">
+<h2>硬體重設測試：用匯流排讀回重設值</h2>
+<p><strong>先讓 DUT 真的重設，再檢查讀回值。</strong>例如規格寫 CTRL 重設後應是 <code>0x05</code>，就從匯流排讀 CTRL，確認硬體交回 <code>0x05</code>。只看模型中的 <code>0x05</code>，還不知道硬體有沒有重設。Accellera 建議在模型和匯流排已接好的環境中，先做這個測試，再做改寫暫存器內容的測試。</p>
+<ol>
+<li><strong>重設 DUT：</strong> UVM 1.2 的 <code>uvm_reg_hw_reset_seq</code> 會呼叫 <code>reset_blk()</code>，但原版實作是空的。測試環境要先完成真實 DUT 重設，或在衍生 sequence 覆寫 <code>reset_blk()</code>，在匯流排讀取前完成硬體重設。</li>
+<li><strong>重設模型：</strong> sequence 呼叫 <code>model.reset()</code>，把有定義硬體重設值的模型欄位設回該值。這不是送出匯流排交易，也不會拉動 DUT 的 reset 訊號。可回看<a href="#predict">目標值、鏡像與硬體</a>的區別。</li>
+<li><strong>讀回並比對：</strong> 透過受測的 address map 走 frontdoor，對暫存器呼叫 <code>mirror()</code> 並指定 <code>UVM_CHECK</code>。例如讀回成功但值與預期不同，和讀取本身未成功，是兩個要分開看的問題。這一步依賴<a href="#ral-direct-bus-sequencer">map 已接上 adapter 與 bus sequencer</a>。</li>
+</ol>
+<p>若只想讓某個 block 或 register 跳過這項測試，用其 RAL 名稱在 <code>REG::</code> 資源範圍標記 <code>NO_REG_HW_RESET_TEST</code>；<code>NO_REG_TESTS</code> 則是範圍更廣的標記。被跳過不代表驗證通過，也不能把這項測試的通過當成一般讀寫行為都已驗證。</p>
+<div id="check-ral-hardware-reset-sequence" data-reader-check><h3>自查｜模型正常，硬體也重設了嗎？</h3><p>一個 8 位元 RW 欄位允許比較，規格的硬體重設值是 <code>0x3C</code>，DUT 現在儲存 <code>0xA5</code>。環境沒有觸發 DUT 重設，也沒有覆寫原版 sequence 的 <code>reset_blk()</code>。欄位沒有被排除；frontdoor 讀取成功且讀取本身不改變欄位。比較當下的預期值和讀回值各是多少？先補哪個步驟？</p><details><summary>核對兩個值與修法</summary><p>預期是 <code>0x3C</code>，因為 <code>model.reset()</code> 把模型設回規格值；硬體未重設，讀回仍是 <code>0xA5</code>，所以比對不符。先確認環境在讀取前真的完成 DUT 重設，而不是再呼叫一次 <code>model.reset()</code>。</p></details></div>
+<p class="figure-note">主教材：<a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=131">Accellera《UVM 1.2 User’s Guide》§5.11，印刷頁 125–126、表 13</a>；執行細節對照 <a href="https://raw.githubusercontent.com/accellera/uvm/UVM_1_2_RELEASE/distrib/src/reg/sequences/uvm_reg_hw_reset_seq.svh">UVM 1.2 參考實作</a>。數值是教學推演，未執行 SystemVerilog 模擬。</p>
+</section>
+<section id="ral-bit-bash-sequence">
+<h2>暫存器位元測試（bit-bash）：寫下去，讀回來驗證存取規則</h2>
+<p>硬體重設測試問「開始時的值對不對？」位元測試則問「寫過之後，這個位元有沒有按規格反應？」例如都寫入 1，普通可讀寫位元應變成 1，唯讀位元不應改變，而寫 1 清除（W1C）的位元應變成 0。不能一律要求讀值等於寫值。</p>
+<p><code>uvm_reg_single_bit_bash_seq</code> 在 <code>rg</code> 指定一個暫存器；對它所在的每一份位址映射（map），依該映射的欄位存取規則逐一測試。<code>uvm_reg_bit_bash_seq</code> 則在 <code>model</code> 指定整個 block，以同一種單暫存器測試走訪其暫存器及下層 blocks。測試會真的從<a href="#ral-direct-bus-sequencer">前門匯流排</a>寫入及讀回。先按<a href="#ral-hardware-reset-sequence">硬體重設小節</a>分別建立 DUT 與模型的起始狀態，測試期間讓 DUT 閒置，不要讓它自行或被其他序列同時改寫這些暫存器。區塊版會呼叫 <code>reset_blk()</code> 再呼叫 <code>model.reset()</code>；UVM 1.2 的預設 <code>reset_blk()</code> 是空的，環境仍得事先完成硬體重設，或覆寫這個方法。單暫存器版不做上述重設，需由呼叫端準備。</p>
+<ol>
+<li>對這一份 map，先依有效存取規則組出不比較的位元遮罩。唯寫、不可存取或設定為 <code>UVM_NO_CHECK</code> 的欄位不當翻轉目標，也不參與比較。</li>
+<li>每個未排除的位元做兩輪；每輪先取目前的模型值 <code>rg.get()</code>，只翻轉寫入資料中該位元，再由同一份 map 前門寫入<strong>整個暫存器</strong>。這兩輪不等於要求所有欄位都能變成 0 和 1；採用有副作用的存取規則時，也不保證還原原值。</li>
+<li>寫完後、讀回前，從已完成寫入預測的模型再取一次 <code>rg.get()</code> 當預期值。讀回後對預期與讀值套用相同遮罩，再比較所有未遮罩的位元，不只比剛翻轉的那一位。讀或寫的交易狀態不是 <code>UVM_IS_OK</code> 會另外報錯，不能因數字剛好相同就算通過。若寫入預測沒有在取預期時更新<a href="#predict">模型</a>，先檢查預測接法及時機，不要把每次不符都判為硬體錯誤。</li>
+</ol>
+<p>例如只看一個 W1C 位元，初始為 0：把它翻成寫入資料的 1，硬體仍應讀回 0。因為寫 1 的意思是「清除」，不是「存入 1」。另外，即使某欄位被遮罩，整暫存器寫入仍可能影響它；若不清楚某欄位的存取規則，或不適合讓測試寫入該暫存器，不要把這個通用序列的結果當成驗收。可在 <code>REG::</code> 範圍以暫存器的 RAL 全名設 <code>NO_REG_BIT_BASH_TEST</code> 排除該暫存器；若區塊版在 block 找到同一標記，就略過該 block 這一次的走訪，<a href="#ral-shared-access-wrapper">不保證略過所有後代</a>。<code>NO_REG_TESTS</code> 也會讓這兩種位元測試跳過對應範圍；跳過不代表通過。</p>
+<div id="check-ral-bit-bash-sequence" data-reader-check>
+<h3>自查｜寫入、讀回不同，哪一種才該報錯？</h3>
+<p>某 8 位元暫存器只用一份允許讀寫的 map，模型已與硬體同步，起始值為 <code>0x01</code>。位元 0 是 RO 且允許比較，位元 7 是 WO；位元 1–6 是 RW、允許比較且均為 0。DUT 閒置，模型預測及交易皆正常，讀取無副作用。對位元 0 的第一輪，總線寫入多少？套用遮罩後的模型預期是多少？若總線讀回 <code>0x81</code> 或 <code>0x80</code>，分別是否符合預期？</p>
+<details><summary>核對寫入、遮罩與結果</summary><p>只翻轉位元 0，總線寫入 <code>0x00</code>；位元 0 為 RO，模型預期保留 1。遮去位元 7 後，預期為 <code>0x01</code>。<code>0x81</code> 遮去位元 7 成為 <code>0x01</code>，本輪符合預期；<code>0x80</code> 遮去位元 7 成為 <code>0x00</code>，位元 0 與預期不同，應報錯。這一輪沒有驗證唯寫位元。</p></details>
+</div>
+<p class="figure-note">主教材：<a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=132">Accellera《UVM 1.2 User’s Guide》§5.11，印刷頁 126、表 13</a>。流程對照同版 <a href="https://raw.githubusercontent.com/accellera/uvm/UVM_1_2_RELEASE/distrib/src/reg/sequences/uvm_reg_bit_bash_seq.svh">bit-bash 參考實作</a>、欄位規則對照 <a href="https://raw.githubusercontent.com/accellera/uvm/UVM_1_2_RELEASE/distrib/src/reg/uvm_reg_field.svh">欄位參考實作</a>。範例為教學推演，未執行 SystemVerilog 模擬。</p>
+</section>
+<section id="ral-register-access-sequence">
+<h2>暫存器存取測試：一條路寫，另一條路核對</h2>
+<p>一次匯流排寫入成功，不代表值真的進了該暫存器。暫存器存取測試用兩個方向互相核對：前門寫、後門查；再反過來，後門寫、前門查。這和前一節的逐位元測試不同，這裏要確認兩條路徑能否讀寫同一份硬體狀態。</p>
+<p><code>uvm_reg_single_access_seq</code> 的 <code>rg</code> 是要測的暫存器；它逐一使用該暫存器所在的 map。<a href="#ral-direct-bus-sequencer">前門</a>走該 map 接好的匯流排；<a href="#ral-hdl-path">後門</a>不走匯流排，須有指向該暫存器的有效 HDL 路徑，或可用的<a href="#ral-user-backdoor">自訂後門</a>。讓 DUT 在測試期間保持閒置，避免暫存器被自行更新或被其他測試改寫，也要確保在比對前已更新<a href="#predict">模型的鏡像</a>。</p>
+<ol>
+<li><strong>前門寫、後門查：</strong>先用 <code>rg.get()</code> 留存目前的模型目標值 <code>v</code>，經當前 map 從前門寫入 <code>~v</code>。再用 <code>mirror(UVM_CHECK)</code> 的後門路徑讀硬體，對照當時的模型鏡像。<code>v</code> 在正確重設且之後未變動的例子才會是規定的重設值；它不是直接從硬體讀回的值。</li>
+<li><strong>後門寫、前門查：</strong>改由後門以 <code>write()</code> 寫入剛才留下的 <code>v</code>，再從同一份 map 的前門以 <code>mirror(UVM_CHECK)</code> 讀回並對照鏡像。兩個方向的操作狀態不是 <code>UVM_IS_OK</code> 時也會報錯；交易成功和數值符合是兩件事。</li>
+</ol>
+<p>例如一個起始硬體值和模型皆為 <code>0x12</code> 的 8 位元普通 RW 暫存器，若預測及兩條路都正常，先經前門寫 <code>0xED</code>、由後門查到 <code>0xED</code>；再經後門寫 <code>0x12</code>、由前門查到 <code>0x12</code>。不可把這個「回到原值」的結果套用到所有欄位：後門 <code>write()</code> 會按存取規則盡量模擬前門寫入的效果，不是直接存入位元的 <code>poke()</code>。像 W1C（寫 1 清除）就不能靠後門 <code>write()</code> 的 1 把清掉的位元設回 1。</p>
+<p><code>uvm_reg_access_seq</code> 在 <code>model</code> 指定 block，對未被排除的 block 和子 block 逐顆呼叫單暫存器版本。區塊版先呼叫 <code>reset_blk()</code> 再重設模型；和<a href="#ral-hardware-reset-sequence">硬體重設測試</a>一樣，UVM 1.2 這個 hook 預設為空，硬體重設需由環境準備。不可用一般序列寫讀的暫存器，可在 <code>REG::</code> 以其 RAL 全名標記 <code>NO_REG_ACCESS_TEST</code>，也可用較廣的 <code>NO_REG_TESTS</code>；標在 block 則略過該 block 這一次的走訪，<a href="#ral-shared-access-wrapper">不保證略過所有後代</a>。未排除卻沒有任何後門機制時，直接啟動單暫存器版會報錯，區塊版則先警告並略過；UVM 1.2 若在任一 map 遇到未知存取規則，或該 map 的欄位全是 RO，會警告並跳過這顆暫存器，而不是把跳過當成通過。</p>
+<div id="check-ral-register-access-sequence" data-reader-check>
+<h3>自查｜哪一個方向的交叉核對出了問題？</h3>
+<p>只測一顆 8 位元普通 RW 暫存器，僅有一份前門 map，已配置後門，沒有排除標記。起始模型目標值、鏡像、硬體都為 <code>0x53</code>，DUT 閒置，模型在每次比對前都已按規格更新預期值，所有操作均回報 <code>UVM_IS_OK</code>。第一次由後門實際讀到 <code>0xAC</code>；第二次由前門卻仍讀到 <code>0xAC</code>。兩次各自從哪條路寫多少、預期要讀到多少？哪一輪比對失敗？單憑結果能確定哪一條路有故障嗎？</p>
+<details><summary>核對兩輪路徑與數值</summary><p>第一輪從前門寫 <code>~0x53</code>（取低 8 位即 <code>0xAC</code>），預期後門讀到 <code>0xAC</code>，實際相符。第二輪從後門寫原先保留的 <code>0x53</code>，預期同一 map 的前門讀到 <code>0x53</code>；實際 <code>0xAC</code>，這一輪比對失敗。它定位到「後門寫、前門讀」的交叉路徑，但無法單憑這次讀回把原因定在後門寫入或前門讀取；成功狀態並不等於內容正確。</p></details>
+</div>
+<p class="figure-note">主教材：<a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=132">Accellera《UVM 1.2 User’s Guide》§5.11，印刷頁 126、表 13</a>；執行細節對照同版 <a href="https://raw.githubusercontent.com/accellera/uvm/UVM_1_2_RELEASE/distrib/src/reg/sequences/uvm_reg_access_seq.svh">存取序列參考實作</a>及 <a href="https://raw.githubusercontent.com/accellera/uvm/UVM_1_2_RELEASE/distrib/src/reg/uvm_reg.svh">暫存器參考實作</a>。數值為教學推演，未執行 SystemVerilog 模擬。</p>
+</section>
+<section id="ral-memory-walk-sequence">
+<h2>記憶體走訪測試：寫了下一格，上一格還在嗎？</h2>
+<p>如果寫入記憶體第 1 格，卻把第 0 格也改掉，只立刻讀回第 1 格可能看不出問題。UVM 1.2 的記憶體走訪測試依序寫各格，<strong>寫完下一格，才回頭核對上一格</strong>。它和<a href="#ral-register-access-sequence">暫存器前門／後門交叉測試</a>不同，這裡全程走<a href="#ral-direct-bus-sequencer">前門匯流排</a>，不需要後門。</p>
+<p><code>uvm_mem_single_walk_seq</code> 的 <code>mem</code> 指定一顆記憶體。它逐一測試該記憶體可讀寫（RW）的位址映射，略過非 RW 的映射。<code>k</code> 是從 0 開始的<strong>記憶體格號</strong>，不是匯流排上的絕對位址；不同映射可用不同的起始位址或格距。同一格的測試值是把 <code>k</code> 逐位反相後只保留該格的位元寬度。例如每格 8 位元時，<code>~0 → 0xFF</code>，<code>~1 → 0xFE</code>，不是每次移動單一個 1。</p>
+<ol>
+<li>在這一輪的第 <code>k</code> 格寫入 <code>~k</code>。若不是第一格，接著讀第 <code>k−1</code> 格，確認它還是上一輪的 <code>~(k−1)</code>。</li>
+<li>上一格比較完，再把<strong>上一格</strong>寫成格號 <code>k−1</code>，不是還原測試前的內容。最後一輪另讀最後一格、比較 <code>~k</code>，因為沒有下一輪會回頭讀它。只有一格時，只做該格的寫入和最後讀回。</li>
+<li>讀取失敗就報交易錯誤，不把無效讀值拿來比較；讀取成功但和預期不同，則報數值錯誤。寫入的失敗也會報錯。</li>
+</ol>
+<p>例如兩格正常的 8 位元記憶體：先寫第 0 格 <code>0xFF</code>，再寫第 1 格 <code>0xFE</code>；隨後第 0 格應仍讀到 <code>0xFF</code>，把第 0 格改寫成 <code>0x00</code>，最後第 1 格應仍讀到 <code>0xFE</code>。這個程序會改寫內容，不能在要保留原資料的記憶體上直接跑；它能揭露某些相鄰格互相影響，不能代替完整的記憶體故障測試。</p>
+<p><code>uvm_mem_walk_seq</code> 從 <code>model</code> 指定的 block 走訪各顆記憶體與子 block，呼叫單顆版本。區塊版先呼叫 <code>reset_blk()</code> 再呼叫 <code>model.reset()</code>；和<a href="#ral-hardware-reset-sequence">硬體重設測試</a>一樣，UVM 1.2 預設的 <code>reset_blk()</code> 不觸發硬體重設。</p>
+<p>在 <code>REG::</code> 以記憶體的 RAL 全名設定 <code>NO_MEM_WALK_TEST</code>、<code>NO_MEM_TESTS</code> 或 <code>NO_REG_TESTS</code> 都可跳過該顆。區塊版有一處版本差異：表 13 在 block 列列的是 <code>NO_MEM_WALK_TEST</code>、<code>NO_MEM_TESTS</code>、<code>NO_REG_TESTS</code>；此處核對的 UVM 1.2 發行原始碼，block 層卻用 <code>NO_MEM_ACCESS_TEST</code> 取代 <code>NO_MEM_WALK_TEST</code>。若只用 <code>NO_MEM_WALK_TEST</code> 標在 block 本身，這版不會用它排除該次 block 走訪；即使用了區塊版實際檢查的標記，也<a href="#ral-shared-access-wrapper">不保證略過所有後代</a>。跳過不代表通過。</p>
+<div id="check-ral-memory-walk-sequence" data-reader-check>
+<h3>自查｜兩個格號選到同一格</h3>
+<p>某顆記憶體有三格，每格 8 位元，只有一個 RW 前門映射。因為位址解碼有誤，第 1、2 格實際上選到同一個儲存格，第 0 格正常。每筆交易都成功，測試期間沒有其他讀寫。當走訪到 <code>k=2</code>、剛寫入第 2 格後，序列接著讀哪一格？預期和實際各是多少？應不應報錯？</p>
+<details><summary>核對格號、數值及判定</summary><p>先寫第 2 格 <code>~2 → 0xFD</code>，再讀第 1 格。若解碼正確，第 1 格應保留上一輪寫入的 <code>~1 → 0xFE</code>；但兩個格號實際共用儲存格，讀到的是剛寫的 <code>0xFD</code>。即使匯流排回報成功，數值不符也應報錯。</p></details>
+</div>
+<p class="figure-note">主教材：<a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=132">Accellera《UVM 1.2 User’s Guide》§5.11，印刷頁 126、表 13</a>；流程及區塊差異對照<a href="https://raw.githubusercontent.com/accellera/uvm/UVM_1_2_RELEASE/distrib/src/reg/sequences/uvm_mem_walk_seq.svh">同版記憶體走訪序列原始碼</a>，格號與資料寬度對照<a href="https://raw.githubusercontent.com/accellera/uvm/UVM_1_2_RELEASE/distrib/src/reg/uvm_mem.svh">記憶體模型原始碼</a>。數值為教學推演，未執行 SystemVerilog 模擬。</p>
+</section>
+<section id="ral-memory-access-sequence">
+<h2>記憶體存取測試：前門寫，後門查，再反過來</h2>
+<p>同一格記憶體，從匯流排走的路和直接找硬體儲存格的路，應該看到同一份資料。<code>uvm_mem_single_access_seq</code> 指定一顆 <code>mem</code>，逐一使用它所在的位址映射（map），對每一格做兩個方向的核對。<a href="#ral-memory-walk-sequence">走訪測試</a>是寫了下一格再查上一格；這次看的是<strong>同一格的兩條路</strong>。</p>
+<p>前門走<a href="#ral-direct-bus-sequencer">該 map 的匯流排</a>，後門需要正確的<a href="#ral-hdl-path">HDL 路徑</a>或撰寫好的<a href="#ral-user-backdoor">自訂後門</a>，測試期間不要讓 DUT 或其他測試同時改寫這些格。和<a href="#ral-register-access-sequence">暫存器存取測試</a>用 <code>mirror(UVM_CHECK)</code> 不同，這裡直接把記憶體讀值和序列自己算出的預期值比對，不是查模型鏡像。</p>
+<ol>
+<li><strong>前門寫、後門查。</strong>先產生測試資料，從前門寫進這一格，再由 <code>peek()</code> 從後門讀。同一 map 若可前門寫入（RW 或 WO），預期讀到剛寫的測試資料。若是 RO（唯讀），程式會在寫之前先透過後門讀一遍原值；前門寫之後，後門應仍讀到原值。</li>
+<li><strong>後門寫、前門查。</strong>把上一步的<strong>預期值</strong>逐位反相，只保留該格的位元寬度。用 <code>poke()</code> 從後門直接寫進同一格，再走同一個 map 從前門讀。RW 或 RO 的前門可讀，應報回剛寫的反相值。對 WO（唯寫），該版序列在讀取狀態成功時比對的是 0，而不是反相值；這是此測試的判定，不是假設所有真實硬體在讀取唯寫位址時都回 0。</li>
+</ol>
+<p>例如一格 8 位元 RW 記憶體，若序列挑的測試資料是 <code>0x12</code>，後門應先讀到 <code>0x12</code>；接著後門寫 <code>0xED</code>，前門應讀回 <code>0xED</code>。這個過程不會把原資料寫回去，要用可供測試改寫的記憶體。每一步也檢查交易狀態；非 <code>UVM_IS_OK</code> 是交易錯誤，讀成功但讀值不符是資料錯誤。</p>
+<p><code>uvm_mem_access_seq</code> 走訪指定 block 及其子 block，對各顆合適的記憶體呼叫單顆版本。區塊版先呼叫預設空白的 <code>reset_blk()</code> 再呼叫 <code>model.reset()</code>，不會自動觸發硬體重設。與表 13 一致，<code>REG::</code> 下對應記憶體或 block 全名的 <code>NO_MEM_ACCESS_TEST</code>、<code>NO_MEM_TESTS</code> 或 <code>NO_REG_TESTS</code> 可跳過該顆或該 block 這一次的走訪；標在 block <a href="#ral-shared-access-wrapper">不保證略過所有後代</a>。未設定後門機制時，直接執行單顆版會報錯；區塊版先警告並略過該顆。表 13 說逐一走訪每個可用 map；同版原始碼雖有一段註解只提預設 map，實際程式確實逐一走訪，不是只測預設 map。</p>
+<div id="check-ral-memory-access-sequence" data-reader-check>
+<h3>自查｜唯讀，哪一次應該保持原值？</h3>
+<p>某顆記憶體每格 8 位元，只有一個 RO 前門映射，前門寫入請求可完成但不會改變硬體，後門可正常 <code>peek()</code> 和 <code>poke()</code>。在第 2 格，第一次 <code>peek()</code> 讀到 <code>0xA6</code>，這輪產生的測試資料是 <code>0x39</code>，所有交易都成功且 DUT 期間不改資料。前門寫後，後門應讀到多少？接著後門寫入多少、前門又應讀到多少？</p>
+<details><summary>核對兩個方向的預期值</summary><p>前門嘗試寫 <code>0x39</code>，RO 不接受變更，所以後門應仍讀到 <code>0xA6</code>。序列反相的是第一輪的預期值 <code>0xA6</code>，不是測試資料 <code>0x39</code>，因此後門直接寫入低 8 位 <code>0x59</code>。前門是唯讀但仍可讀，此時應讀到 <code>0x59</code>。</p></details>
+</div>
+<p class="figure-note">主教材：<a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=132">Accellera《UVM 1.2 User’s Guide》§5.11，印刷頁 126–127、表 13</a>；實際走訪、RO／WO 判定與跳過條件，對照<a href="https://raw.githubusercontent.com/accellera/uvm/UVM_1_2_RELEASE/distrib/src/reg/sequences/uvm_mem_access_seq.svh">UVM 1.2 發行原始碼</a>。數值為教學推演，未執行 SystemVerilog 模擬。</p>
+</section>
+<section id="ral-shared-access-sequence">
+<h2>共享存取測試：從一個 map 寫，換另一個 map 讀</h2>
+<p>假設處理器和除錯介面用不同匯流排位址，都能讀到同一個狀態暫存器。只在原來的介面寫了又讀，無法確認另一個介面也看到同一筆資料。共享存取測試要交叉核對<strong>同一個硬體物件在兩個以上位址映射（map）的讀寫結果</strong>。這不同於先前的<a href="#ral-register-access-sequence">暫存器存取測試</a>或<a href="#ral-memory-access-sequence">記憶體存取測試</a>：這次讀回比較走各個 map 的<a href="#ral-direct-bus-sequencer">前門</a>，而不是用後門代替另一個 map。</p>
+<p><strong>暫存器：</strong><code>uvm_reg_shared_access_seq</code> 的 <code>rg</code> 指向一顆至少有兩個 map 的暫存器。它輪流從每個 map 嘗試送出測試值，再從所有 map 讀回。預期取自當下的模型值 <code>rg.get()</code>，所以要先讓寫入結果依欄位規則<a href="#predict">正確更新模型</a>，不能直接拿交易的寫入資料比。用哪個 map 讀，就把該 map 看到的 <code>WO</code>（唯寫）欄位的預期位元清成 0，再比較實際讀回值。測試資料對第一個 map 下存取規則未知的欄位沿用原模型位元；這不等於能驗證未知規則。這個讀回比對沒有走後門。</p>
+<p><strong>記憶體：</strong><code>uvm_mem_shared_access_seq</code> 的 <code>mem</code> 也至少要有兩個 map。它對每個寫入 map 的每一格，先存下寫入前的原值，再嘗試前門寫入測試值，最後經所有 map 讀回比較。取原值時，有配置後門物件就用 <code>peek()</code>；沒有就找第一個可讀的前門 map（RW 或 RO），找不到則警告並略過。後門讀的是原值，<strong>不是最後的跨 map 讀回</strong>。</p>
+<ol>
+<li>一般情況下，讀回應看見本輪測試值。</li>
+<li>若<strong>寫入</strong> map 是 RO（唯讀），該次寫入不應改變該格，能讀的 map 預期看到原值。</li>
+<li>若<strong>讀取</strong> map 是 WO（唯寫），UVM 1.2 這個序列把其預期值改成 0，不要求它交回真正儲存值。最後依每格位寬截取預期值；交易狀態失敗也會另外報錯。</li>
+</ol>
+<p>例如記憶體第 3 格原有 <code>0x12</code>，透過可讀寫的 map A 寫入 <code>0x5E</code> 後，經另一個可讀的 map B 也應讀到 <code>0x5E</code>。若兩個 map 各自寫讀相符，但這個交叉讀回不符，就不能把它們當成已驗證共用同一格。測試會改寫資料，且比對時不應有 DUT 或其他測試同時改寫。</p>
+<p>表 13 描述從「其他」map 查驗；這版原始碼的內層迴圈實際也會讀<strong>剛用來寫入的 map</strong>。跳過標記也以同版程式為準：在 <code>REG::</code> 對應物件全名，兩者都查 <code>NO_REG_TESTS</code>、<code>NO_REG_SHARED_ACCESS_TEST</code>；記憶體另查 <code>NO_MEM_TESTS</code>、<code>NO_MEM_SHARED_ACCESS_TEST</code>。表 13 簡寫的 <code>NO_SHARED_ACCESS_TEST</code> 不是這兩支單物件序列直接查找的名稱。</p>
+<div id="check-ral-shared-access-sequence" data-reader-check>
+<h3>自查｜唯讀的入口能看到另一個入口改了值嗎？</h3>
+<p>一顆每格 8 位元的記憶體有 map A（RO）和 map B（RW），兩個入口應對到相同格。沒有後門物件，也沒有跳過標記；序列能從 map A 讀到第 2 格的原值 <code>0xC3</code>。本題先由 A 嘗試寫 <code>0x69</code>，再由 B 寫 <code>0x96</code>。所有操作狀態都成功，測試期間沒有其他讀寫。第一輪和第二輪，從 A、B 分別應讀到多少？如果第二輪 A 仍讀到 <code>0xC3</code>、B 讀到 <code>0x96</code>，這輪是否通過？</p>
+<details><summary>核對兩輪讀回值</summary><p>第一輪從 RO 的 A 寫入不應改變第 2 格，A、B 都應讀到 <code>0xC3</code>。第二輪從 RW 的 B 寫入 <code>0x96</code>，A、B 都應讀到 <code>0x96</code>。A 是唯讀，不是看不到其他入口寫入。若 A 仍讀到 <code>0xC3</code>，B 自己讀對也無法讓這輪通過：B 寫、A 讀的跨 map 比對不符。</p></details>
+</div>
+<p class="figure-note">主教材：<a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=133">Accellera《UVM 1.2 User’s Guide》§5.11，印刷頁 127、表 13</a>；同一 map 是否回讀、原值來源與跳過標記，對照<a href="https://raw.githubusercontent.com/accellera/uvm/UVM_1_2_RELEASE/distrib/src/reg/sequences/uvm_reg_mem_shared_access_seq.svh">UVM 1.2 發行原始碼</a>。數值為教學推演，未執行 SystemVerilog 模擬。</p>
+</section>
+<section id="ral-shared-access-wrapper">
+<h2>區塊共享存取：怎麼把測試交給每顆暫存器和記憶體？</h2>
+<p><code>uvm_reg_mem_shared_access_seq</code> 是管理整組測試的序列，不是另一種讀寫方法。把要測的區塊交給它的 <code>model</code>，它就對區塊內的暫存器和記憶體，分別交給<a href="#ral-shared-access-sequence">上一節的兩種單物件共享存取測試</a>。只有一個 map 的物件即使被派到子序列，也會被子序列略過：單一路徑寫讀不能證明共享。</p>
+<ol>
+<li>一開始建立兩個子序列，呼叫 <code>reset_blk(model)</code> 及 <code>model.reset()</code>，再開始走訪。<code>model.reset()</code> 重設的是模型；這版的 <code>reset_blk()</code> 預設做不了硬體重設，須由環境實作或安排，見<a href="#ral-hardware-reset-sequence">硬體重設測試</a>。</li>
+<li>進入一個沒有被略過的 block，這版程式會<strong>再次</strong>呼叫同一對重設，仍使用外層的 <code>model</code>，不是當前走訪的 <code>blk</code>。接著只取 <em>這一層直屬</em> 的暫存器與記憶體，各自設定子序列的 <code>rg</code> 或 <code>mem</code>，完成後再走訪其他 block。</li>
+<li>在 <code>REG::</code> 對應的 block 全名上，這版查 <code>NO_REG_TESTS</code>、<code>NO_MEM_TESTS</code>、<code>NO_REG_SHARED_ACCESS_TEST</code> 或 <code>NO_MEM_SHARED_ACCESS_TEST</code>；任一符合，就直接返回這次 block 呼叫，連該次的第二組重設也不做。表 13 把共享標記簡寫為 <code>NO_SHARED_ACCESS_TEST</code>；原始碼查的是這裡列出的實際名稱。個別暫存器和記憶體的排除條件與上一節各自對應；排除記憶體不會讓同層的暫存器跟著略過。</li>
+</ol>
+<p><strong>深層階層的實作限制：</strong>同版程式呼叫 <code>blk.get_blocks(blks)</code>，預設會列出所有後代，不是只列下一層；但序列接著又對清單中的每個 block 遞迴。若 A 下有 B，B 下有 C，從 A 開始時，C 可能先由 B 的清單被走到，再由 A 的清單被走到。即使 B 這次被標記略過，A 的清單仍可能直接走到 C，所以不要把略過一個中間 block 當成保證略過所有後代。需要排除哪些物件，就核對它們實際會不會被派到子序列。</p>
+<div id="check-ral-shared-access-wrapper" data-reader-check>
+<h3>自查｜略過父區塊後，子區塊會不會被走到？</h3>
+<p>根區塊 <code>R</code> 有唯一子區塊 <code>B</code>，<code>B</code> 有唯一子區塊 <code>C</code>。只有 <code>B</code> 的精確全名有 <code>NO_MEM_SHARED_ACCESS_TEST</code>，不匹配其他物件。<code>R</code> 直屬暫存器 <code>status</code>，<code>C</code> 直屬記憶體 <code>ram</code>；兩顆都接了兩個 map，沒有物件層的排除標記，環境和交易均正常。分別有哪顆被派到哪種子序列？從啟動到走完，共呼叫幾次 <code>reset_blk()</code>？不用假設預設 hook 真的會重設硬體。</p>
+<details><summary>核對子序列與重設呼叫次數</summary><p><code>R.status</code> 交給暫存器共享存取序列；<code>B</code> 進入即返回，但根區塊的後代清單本來就包含 <code>C</code>，所以 <code>C.ram</code> 仍交給記憶體共享存取序列。<code>reset_blk()</code> 共呼叫三次：序列啟動時一次，進入 <code>R</code> 後一次，進入 <code>C</code> 後一次。三次都傳外層的 <code>model</code>；<code>B</code> 返回前沒有呼叫。</p></details>
+</div>
+<p class="figure-note">主教材：<a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=133">Accellera《UVM 1.2 User’s Guide》§5.11，印刷頁 127、表 13</a>。流程對照<a href="https://raw.githubusercontent.com/accellera/uvm/UVM_1_2_RELEASE/distrib/src/reg/sequences/uvm_reg_mem_shared_access_seq.svh">同版共享存取序列</a>及<a href="https://raw.githubusercontent.com/accellera/uvm/UVM_1_2_RELEASE/distrib/src/reg/uvm_reg_block.svh">區塊列舉實作</a>。題目為原始碼流程推演，未執行 SystemVerilog 模擬。</p>
+</section>
+<section id="ral-built-in-test-selection">
+<h2>內建測試選擇器：指定要跑哪些暫存器和記憶體測試</h2>
+<p><code>uvm_reg_mem_built_in_seq</code> 像一張測試清單。把要測的區塊交給 <code>model</code>，再用 <code>tests</code> 選擇要啟動的子序列。預設值 <code>UVM_DO_ALL_REG_MEM_TESTS</code> 選中本版全部六項，但每項仍受跳過標記和自身前提限制。只想跑其中幾項，就用逐位元 OR（<code>|</code>）合併旗標，例如 <code>UVM_DO_REG_HW_RESET | UVM_DO_REG_ACCESS</code>。不要把這些旗標當成測試執行順序。</p>
+<p>UVM 1.2 按下列固定順序檢查是否啟動每項；不論指定旗標時先寫哪一個，順序都不變。表中「根區塊標記」指選擇器本身直接查的排除條件，還不是子序列內部的完整規則。</p>
+<table>
+<thead><tr><th scope="col">旗標</th><th scope="col">啟動的測試</th><th scope="col">選擇器另查的根區塊標記</th></tr></thead>
+<tbody>
+<tr><td><code>UVM_DO_REG_HW_RESET</code></td><td><a href="#ral-hardware-reset-sequence">硬體重設值</a></td><td><code>NO_REG_HW_RESET_TEST</code></td></tr>
+<tr><td><code>UVM_DO_REG_BIT_BASH</code></td><td><a href="#ral-bit-bash-sequence">暫存器位元</a></td><td><code>NO_REG_BIT_BASH_TEST</code></td></tr>
+<tr><td><code>UVM_DO_REG_ACCESS</code></td><td><a href="#ral-register-access-sequence">暫存器前後門存取</a></td><td><code>NO_REG_ACCESS_TEST</code></td></tr>
+<tr><td><code>UVM_DO_MEM_ACCESS</code></td><td><a href="#ral-memory-access-sequence">記憶體前後門存取</a></td><td><code>NO_MEM_TESTS</code> 或 <code>NO_MEM_ACCESS_TEST</code></td></tr>
+<tr><td><code>UVM_DO_SHARED_ACCESS</code></td><td><a href="#ral-shared-access-wrapper">暫存器與記憶體共享存取</a></td><td><code>NO_REG_SHARED_ACCESS_TEST</code></td></tr>
+<tr><td><code>UVM_DO_MEM_WALK</code></td><td><a href="#ral-memory-walk-sequence">記憶體走訪</a></td><td><code>NO_MEM_WALK_TEST</code></td></tr>
+</tbody>
+</table>
+<p>六項啟動前都會另查根區塊的 <code>NO_REG_TESTS</code>；找到相符的 <code>REG::</code> bit 資源即排除，這段程式不再讀資源值判斷是 0 還是 1。子序列一旦啟動，還是各自檢查其餘排除標記。例如根區塊有 <code>NO_MEM_TESTS</code> 時，選擇器不啟動記憶體前後門測試；它仍可能啟動記憶體走訪序列，但走訪會在區塊層略過記憶體讀寫。<strong>選中、啟動、真的測到物件，是三件不同的事。</strong></p>
+<p>這個選擇器沒有單獨啟動 HDL 路徑檢查的旗標；那是表 13 的另一支序列。選擇器也不會替子序列提供缺少的硬體重設、後門或位址映射，不能只看子序列結束的訊息就認定所有能力都驗過。</p>
+<div id="check-ral-built-in-test-selection" data-reader-check>
+<h3>自查｜勾了三項，哪些真的會測？</h3>
+<p>在原版 UVM 1.2，<code>tests</code> 設為 <code>UVM_DO_MEM_WALK | UVM_DO_MEM_ACCESS | UVM_DO_REG_BIT_BASH</code>。只有根區塊的精確全名在 <code>REG::</code> 有一筆 <code>NO_MEM_TESTS</code> 資源，不匹配其他名稱。根下有可測的普通可讀寫暫存器與記憶體，其餘環境條件都正常。依序會啟動哪些子序列？哪個子序列雖啟動、卻不會對記憶體送出測試讀寫？硬體重設值序列會啟動嗎？</p>
+<details><summary>核對選擇器與子序列的兩層判斷</summary><p>先啟動暫存器位元測試，再啟動記憶體走訪。<code>NO_MEM_TESTS</code> 讓記憶體前後門存取在選擇器就沒啟動。走訪沒有被選擇器擋下，但在自己的根區塊檢查會跳過讀寫。硬體重設值測試沒選中，不會啟動；這與其他子序列可能呼叫重設 hook 是兩回事。</p></details>
+</div>
+<p class="figure-note">主教材：<a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=133">Accellera《UVM 1.2 User’s Guide》§5.11，印刷頁 127、表 13</a>；核對<a href="https://raw.githubusercontent.com/accellera/uvm/UVM_1_2_RELEASE/distrib/src/reg/sequences/uvm_reg_mem_built_in_seq.svh">選擇器</a>及<a href="https://raw.githubusercontent.com/accellera/uvm/UVM_1_2_RELEASE/distrib/src/reg/uvm_reg_model.svh">旗標定義</a>；題目為原始碼流程推演，未執行 SystemVerilog 模擬。</p>
+</section>
+<section id="ral-hdl-path-check-sequence">
+<h2>HDL 路徑檢查：模擬器看得到這些訊號嗎？</h2>
+<p>模型裡的 <code>soc.ctrl</code> 是給 UVM 辨識物件的名稱，不一定是模擬器內的訊號路徑。後門要用的是像 <code>tb.dut.ctrl_hi</code> 這樣的完整 <a href="#ral-hdl-path">HDL 路徑</a>。<code>uvm_reg_mem_hdl_paths_seq</code> 檢查模型配置的這些路徑能不能被模擬器找到或讀到；它<a href="#ral-built-in-test-selection">不由上一節的內建測試選擇器啟動</a>。把區塊指定給序列的 <code>model</code> 再單獨啟動。<code>abstractions</code> 不填就採模型預設的 HDL 抽象類型；有填（例如 <code>RTL</code> 和另一組閘級路徑的名稱）就分別檢查。</p>
+<ul>
+<li><strong>暫存器：</strong>一顆暫存器可能拆成兩個 HDL 訊號，或在硬體上有兩份副本。序列會列出各份完整路徑，對每份的每個片段各呼叫 <code>uvm_hdl_read()</code> 和 <code>uvm_hdl_check_path()</code>；不是只檢查第一個片段或第一份副本。它會試讀片段，但不比較讀到的數值，也不驗證兩份副本是否相等、片段是否接到正確的位元位置。</li>
+<li><strong>記憶體：</strong>序列對列出的各個記憶體 HDL 片段，只呼叫 <code>uvm_hdl_check_path()</code>。例如路徑是 <code>tb.dut.ram</code>，它檢查這個配置的路徑，不逐格加上 <code>[0]</code>、<code>[1]</code> 去試讀；逐格存取仍要另外驗證。</li>
+</ul>
+<p>表 13 說沒有指定路徑的物件會跳過；實作也確實在該類型沒有路徑、或列不出任何完整路徑時不做上述檢查。這版原始碼的開頭註解說不做讀寫並稱失敗會警告，但實際上暫存器會試讀，失敗使用 <code>uvm_error</code>；記憶體路徑找不到也報錯。兩者都不寫 DUT，不測寫入權限，不會送出匯流排交易。沒有錯誤不代表每個物件都有路徑、後門一定可寫，或<a href="#ral-memory-access-sequence">逐格存取</a>已成功。</p>
+<div id="check-ral-hdl-path-check-sequence" data-reader-check>
+<h3>自查｜哪條路徑會被報錯？哪些事情還沒驗？</h3>
+<p>這次只選 <code>RTL</code>。<code>cfg</code> 有兩份實體副本，每份拆成 <code>hi</code>、<code>lo</code> 兩段，共四條完整 HDL 路徑。只有第二份的 <code>lo</code> 無法找到，也無法試讀；其他三條的兩項檢查都成功。同一區塊的 <code>ram</code> 已配置路徑 <code>tb.dut.ram</code>，檢查該路徑成功，但第 2 格尚未實際存取；另外一顆暫存器只配置了閘級路徑。這一輪哪些路徑會報錯？能據此判定 <code>ram[2]</code> 可讀寫嗎？只配置閘級路徑的物件呢？</p>
+<details><summary>核對報錯位置與驗證界線</summary><p>第二份 <code>cfg</code> 的 <code>lo</code> 會因試讀失敗及路徑檢查失敗而分別報錯。這輪只確認配置的 <code>tb.dut.ram</code> 路徑通過檢查，沒測第 2 格讀寫；只配置閘級路徑的暫存器在這輪 RTL 檢查被跳過，不能算通過。</p></details>
+</div>
+<p class="figure-note">主教材：<a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=133">Accellera《UVM 1.2 User’s Guide》§5.11，印刷頁 127、表 13</a>；細節對照<a href="https://raw.githubusercontent.com/accellera/uvm/UVM_1_2_RELEASE/distrib/src/reg/sequences/uvm_reg_mem_hdl_paths_seq.svh">同版路徑檢查序列原始碼</a>及<a href="https://raw.githubusercontent.com/accellera/uvm/UVM_1_2_RELEASE/distrib/src/reg/uvm_mem.svh">記憶體後門實作</a>。此例是依原始碼推演，未執行 SystemVerilog 模擬。</p>
+</section>
+<section id="worked-check"><h2>手算與自我檢查</h2><p>不用 RAL API，直接在總線上寫 CTRL=0。predictor 仍能更新嗎？</p><details><summary>核對自己的判斷</summary><p>可以，條件是 monitor 擷取到實際發生的寫入，且 predictor 正確連到 monitor、adapter 與 address map。若沒有觀測接線，先查硬體是否真的寫入，再查鏡像是否收到事件。</p></details></section><section id="apply"><h2>動手驗證</h2><p>到<a href="/principle-explorer-pages/uvm/validation-lab/">Lab 03｜收斂三情境回歸與驗證 RAL 鏡像</a>觀察實際紀錄。</p></section><section id="resources"><h2>教材與參考</h2><ul><li><a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf">Accellera《UVM 1.2 User’s Guide》</a>，§5.1–5.2、§5.5、§5.6、§5.9，圖 30。</li><li><a href="https://verificationacademy.com/cookbook/">Verification Academy《UVM Cookbook》</a>。附檔版對應 Registers/Adapter、Registers/Integration，頁 317、323、327 起。</li><li>本課例程以 <a href="https://github.com/accellera-official/uvm-core/tree/2020.3.1">Accellera UVM 2020.3.1 參考實作</a>驗證。</li></ul></section><noscript><p><a href="/principle-explorer-pages/uvm/verification/#article-directory">返回 UVM 文章目錄</a></p></noscript>
+</main><script defer src="/principle-explorer-pages/course-ui.js"></script><script defer src="/principle-explorer-pages/course-tools.js"></script></body></html>

@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>串列存取：移位暫存器與指標式延遲緩衝｜原理探索所</title>
+<meta name="description" content="串列存取：移位暫存器與指標式延遲緩衝">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>串列存取：移位暫存器與指標式延遲緩衝</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/serial-access-delay-buffer-cover.svg" width="520" height="152" alt="上排資料逐級移動，下排只往下一個記憶字移動指標。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">延遲緩衝一拍接收一個字，再按原順序吐出較早收到的字。可以每拍把所有資料往後移一格，也可以讓資料留在原處，只改下一次讀寫的位置。這一課用四級、每級八位元，讓兩種做法讀出同一串資料。</p>
+<section id="shift-register"><h2>四級移位暫存器，每級只接前一級的舊值</h2>
+<p>串入串出（SISO）表示每次由同一個入口接收、同一個出口送出。可逐次接收一個位元，也可像本例接收一個八位元字。SI 接到 Q3 對應的第一級，資料再經 Q2、Q1、Q0 到 SO。四級各有八顆正緣 DFF，合計 32 顆。各級共用時鐘與移位致能。有效邊緣到來時，各級同時取樣前一級的舊輸出。致能關閉時，各級保存原值。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/previews/b4-serial-wiring.svg" width="362" height="281" alt="上方為四級 DFF 共用時鐘和致能的接法；下方指標選定的記憶字含寫入多工器、DFF、保留回授及讀取致能。"><figcaption>上圖從 SI 沿 Q3、Q2、Q1、Q0 追到 SO。下圖放大一個記憶字中的一位，全域致能 EN 和指標 W0 同為 1 時，才向 W0 的 WEN 與 REN 提供選擇訊號。為了看清一個字的接線，W1–W3 省略。</figcaption></figure>
+<p>不插組合邏輯時，級間最短延遲很小。下一級仍須在取樣後維持輸入到 hold 時間結束。共同時鐘的理想條件下，用發射級最短 clock-to-Q 加上線路最短延遲，和接收級的 hold 比較。實際設計還要查時鐘偏斜。可以回看<a href="/principle-explorer-pages/digital-integrated-circuits/dff-timing-characterization/">正緣 DFF 的 setup 和 hold</a>。</p>
+</section>
+<section id="pointer-buffer"><h2>指標式緩衝只更新選到的一格</h2>
+<p>把四個字分在 W0 到 W3。指標用四個位元表示，只有一個為 1。例如 0001 選 W0，下一拍移到 0010 選 W1。每個字用寫入 MUX 選新輸入或自己的回授，讀取致能把選定的字送到輸出。圖示只畫指標提供的選字來源，完整控制還會分別安排讀取和寫入時段。指標每次前進一格，最後回到 W0。</p>
+<p>本例在同一有效邊緣<strong>先取舊字，再覆寫</strong>。四格初始為 00。依序輸入 A5、3C、FF、00 後，第五個有效邊緣又選到 W0，先送出舊 A5，再把這拍的輸入寫進 W0。移位版本也是取該邊緣前的 Q0，所以同拍送出 A5。當拍的輸入到第四次後續有效邊緣才被讀出。實體記憶體若同址讀寫，必須查讀寫碰撞規格，或把讀和寫排到不同時段。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/previews/b4-serial-compare.svg" width="362" height="223" alt="第五拍讀出 A5，上排四個字都沿移位方向更新，下排只覆寫 W0，下一個位置是 W1。"><figcaption>第五拍結束後的狀態。讀出的舊字是 A5，本拍輸入也是 A5，仍會前進到下一格。下一拍會讀出 W1 的舊 3C，再寫進 12。</figcaption></figure>
+<p>講義另畫了雙埠 SRAM 延遲緩衝。它用位址排程讓讀埠和寫埠選各自的位置，讀出的字和延遲由兩個位址的相對順序決定。上面的範例則讓同一個指標輪流選字，並規定同一格的讀寫先後。</p>
+</section>
+<section id="count-transitions"><h2>數每一拍改了哪些資料位元</h2>
+<p>把工作區的八拍走完，移位版本的資料位元共翻轉 129 次，指標版本的記憶字共翻轉 23 次，另有 16 次指標翻轉。這是逐位比較前後狀態的次數。若要換成功耗，還須量時鐘、MUX、解碼、位線和負載電容等開銷。</p>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=digital-ic&amp;lab=b4-serial&amp;case=run&amp;edge=5">從第五拍比較兩種緩衝</a> · <a href="/principle-explorer-pages/digital-integrated-circuits/measurements/DIC-B4-serial-delay.zip" download>下載接線圖、狀態圖與完整逐拍資料</a>。</p>
+<details><summary>自查｜如果第三拍停住呢？</summary><p>第三拍不接收資料，也不移動既有四個字或指標。A5 從第一拍進來，因此仍在第五個<strong>有效</strong>邊緣送出，對應到第六個實際時鐘邊緣。</p></details>
+<p>教材對照為周世傑 NCTU_DIC B4 PDF 第 13–14 頁，Figure 4.4.1、4.4.2 與指標式、雙埠 SRAM 延遲緩衝。圖與翻轉次數使用站內理想資料模型。</p>
+</section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/sram/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/switching-energy/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

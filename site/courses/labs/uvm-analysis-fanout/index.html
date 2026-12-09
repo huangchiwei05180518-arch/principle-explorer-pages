@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UVM Analysis Port 分送｜原理探索所</title>
+<style>
+body{margin:0;background:#f6f7f2;color:#234d45;font:16px/1.45 system-ui,sans-serif}main{max-width:1340px;margin:auto;padding:15px}h1{font-size:1.58rem;margin:.3em 0}h2{margin:.15em 0;font-size:1.1rem}p{margin:.4em 0}.layout{display:grid;grid-template-columns:minmax(0,1.92fr) minmax(285px,1fr);gap:12px}section{background:#fffdf8;border:1px solid #d0ddd3;border-radius:10px;padding:12px;min-width:0}.controls{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;margin:10px 0}button,select{font:inherit;padding:.3em .5em}a{color:#26564b}#graph{overflow:auto}svg{width:100%;height:auto;display:block;max-height:64vh}ol{margin:.35em 0;padding-inline-start:22px}.muted{color:#4c6860;font-size:.9rem}@media(max-width:850px){.layout{grid-template-columns:minmax(0,1fr)}#graph svg{min-width:580px}}:focus-visible{outline:3px solid #2b7b69;outline-offset:2px}
+</style>
+<main><a href="/principle-explorer-pages/systemverilog/uvm-agent/#analysis-port-fanout">返回課文</a>
+<h1>Analysis Port：同一筆交易送給幾個訂閱者？</h1>
+<p>FIFO 仍由 producer 放入、由 consumer 取出。改訂閱者數量，觀察主路和 <code>write()</code> 的差別。</p>
+<div class="controls">
+<label>訂閱者 <select id="count"><option value="0">0</option><option value="1">1</option><option value="2">2</option></select></label>
+<label><input id="mismatch" type="checkbox">嘗試將最後一位接成其他型別</label>
+<button id="run" type="button">送出交易 t1</button><a id="export">匯出 SVG</a>
+</div>
+<div class="layout"><section id="graph" aria-label="UVM 原圖拓撲"></section>
+<section><h2>這次交易的路徑</h2><p id="note" class="muted"></p><p id="status" role="status"></p><ol id="trace"></ol>
+<p class="muted">δA／δB 只是模型標記，並非模擬時間。這個示例不執行 SystemVerilog，也不量 CPU 時間。</p></section></div>
+</main><script type="module" src="./run.mjs"></script></html>

@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MOSFET 與 CMOS 反相器｜原理探索所</title>
+<meta name="description" content="用同一顆 1.8 V 反相器判斷工作區、設計切換點，再量雜訊容限與傳播延遲。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+</head>
+<body class="unit-index" data-atlas-domain="domain-engineering">
+<main id="main" class="unit-page unit-roadmap">
+<header class="unit-intro">
+<h1>MOSFET 與 CMOS 反相器</h1>
+<p class="unit-summary">用同一顆 1.8 V 反相器判斷工作區、設計切換點，再量雜訊容限與傳播延遲。</p>
+<p class="unit-count">5 篇文章</p>
+</header>
+<section class="unit-section unit-directory" id="route">
+<h2 id="article-directory">文章目錄</h2>
+<ol id="curriculum-directory" data-directory="articles" aria-label="文章目錄">
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/mosfet-switch/"><span class="directory-number">01</span><span class="directory-copy"><strong>MOSFET 怎麼當開關</strong><span class="directory-note">沿著上拉、下拉支路，看輸出為什麼走到相反的電位。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/mosfet-current-regions/"><span class="directory-number">02</span><span class="directory-copy"><strong>從偏壓算出 MOSFET 的電流</strong><span class="directory-note">依 VGS、VDS 判斷工作區，算出反相器的下拉電流。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/inverter-vtc/"><span class="directory-number">03</span><span class="directory-copy"><strong>從反相器的 VTC 讀雜訊容限</strong><span class="directory-note">從轉移曲線的兩個斜率 −1 點，算出下一級還能容忍的電壓偏差。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/inverter-trip-point-sizing/"><span class="directory-number">04</span><span class="directory-copy"><strong>從電流平衡設計反相器切換點</strong><span class="directory-note">從切換點規格反推 PMOS 寬度，再用轉移曲線核對。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/inverter-delay/"><span class="directory-number">05</span><span class="directory-copy"><strong>用同一電路做 DC 與暫態量測</strong><span class="directory-note">只改輸出負載，從同一個 50% 電壓門檻量出兩個方向的延遲。</span></span></a></li>
+</ol>
+</section>
+<section class="unit-section" id="practice">
+<h2>操作與量測資料</h2>
+<p><a href="/principle-explorer-pages/courses/labs/cmos/">開啟 CMOS 反相器實驗</a>。</p>
+<p><a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-U1-measurements.zip" download>下載原始波形、網表與重算腳本（ZIP）</a>。</p>
+</section>
+<footer class="unit-footer"><a class="curriculum-next" href="/principle-explorer-pages/digital-integrated-circuits/process-layout/"><span>下一單元</span><strong>CMOS 製程與設計規則</strong></a>
+<a href="/principle-explorer-pages/digital-integrated-circuits/" class="unit-link">返回課程</a></footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

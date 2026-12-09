@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>生日界：為什麼找碰撞只需平方根量級？｜原理探索所</title><meta name="description" content="從不重值的條件機率推導生日界，並與固定摘要比較。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/hashing-and-key-derivation/">雜湊、MAC 與 HKDF</a></p>
+<h1>生日界：為什麼找碰撞只需平方根量級？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/covers/ideal-hash-birthday-bound.svg" width="650" height="166" alt="從不重值的條件機率推導生日界，並與固定摘要比較。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">理想雜湊把每個不同輸入的摘要模型化為獨立均勻抽樣。若摘要有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ℓ</mi><annotation encoding="application/x-tex">\ell</annotation></semantics></math> 位元，就有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><msup><mn>2</mn><mi>ℓ</mi></msup></mrow><annotation encoding="application/x-tex">N=2^\ell</annotation></semantics></math> 個可能值。同一個輸入重算會回到同一個值。以下一律計算不同輸入，並比較兩個任務：找任意一對相同摘要，以及命中一個事先指定的摘要。</p></header>
+<section id="birthday-collision-probability">
+<h2 data-topic-terms="生日界|birthday bound">找任意一對相同摘要</h2>
+<p>已有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 個互不相同的摘要時，下一次還能抽到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>−</mo><mi>i</mi></mrow><annotation encoding="application/x-tex">N-i</annotation></semantics></math> 個新值。把每次「前面仍無碰撞」的條件機率相乘。若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>q</mi><mo>≤</mo><mi>N</mi></mrow><annotation encoding="application/x-tex">1\le q\le N</annotation></semantics></math>，</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mtext mathvariant="normal">no collision</mtext><mo form="postfix" stretchy="false">)</mo><mo>=</mo><munderover><mo>∏</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>q</mi><mo>−</mo><mn>1</mn></mrow></munderover><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>i</mi><mi>/</mi><mi>N</mi><mo form="postfix" stretchy="false">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">P(\text{no collision})=\prod_{i=0}^{q-1}(1-i/N).</annotation></semantics></math></p>
+<p>把這個值從 1 扣掉就是碰撞機率。譬如 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">N=8</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">q=4</annotation></semantics></math>，無碰撞機率是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>7</mn><mi>/</mi><mn>8</mn><mo form="postfix" stretchy="false">)</mo><mo form="prefix" stretchy="false">(</mo><mn>6</mn><mi>/</mi><mn>8</mn><mo form="postfix" stretchy="false">)</mo><mo form="prefix" stretchy="false">(</mo><mn>5</mn><mi>/</mi><mn>8</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>105</mn><mi>/</mi><mn>256</mn></mrow><annotation encoding="application/x-tex">(7/8)(6/8)(5/8)=105/256</annotation></semantics></math>，碰撞機率是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>151</mn><mi>/</mi><mn>256</mn></mrow><annotation encoding="application/x-tex">151/256</annotation></semantics></math>。若抽超過 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> 個不同輸入，至少兩筆摘要相同。</p>
+<p>任選一對，摘要相等的機率是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>N</mi></mrow><annotation encoding="application/x-tex">1/N</annotation></semantics></math>。把所有對的機率相加，得到上界 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo form="prefix" stretchy="false">(</mo><mi>q</mi><mo>−</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mi>N</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">q(q-1)/(2N)</annotation></semantics></math>。另一方面，由 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>x</mi><mo>≤</mo><msup><mi>e</mi><mrow><mi>−</mi><mi>x</mi></mrow></msup></mrow><annotation encoding="application/x-tex">1-x\le e^{-x}</annotation></semantics></math>，無碰撞機率最多為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">exp</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>−</mi><mi>q</mi><mo form="prefix" stretchy="false">(</mo><mi>q</mi><mo>−</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mi>N</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\exp(-q(q-1)/(2N))</annotation></semantics></math>。所以抽樣數遠小於 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mi>N</mi></msqrt><annotation encoding="application/x-tex">\sqrt N</annotation></semantics></math> 時，碰撞機率小。抽樣數達到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mi>N</mi></msqrt><annotation encoding="application/x-tex">\sqrt N</annotation></semantics></math> 的量級時，碰撞機率已有固定的正下界。這就是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ℓ</mi><annotation encoding="application/x-tex">\ell</annotation></semantics></math> 位元摘要約需 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mrow><mi>ℓ</mi><mi>/</mi><mn>2</mn></mrow></msup><annotation encoding="application/x-tex">2^{\ell/2}</annotation></semantics></math> 次理想抽樣的由來。</p>
+
+
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 170" role="img" aria-label="Four distinct inputs yield 2, 5, 2 and 7. The first and third digests match." data-lesson-diagram>
+<text x="172" y="26" fill="#234638" font-family="system-ui,sans-serif" font-size="18" text-anchor="middle">Four distinct inputs</text>
+<text x="43" y="62" fill="#2c7261" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Input 1</text>
+<polyline points="43.00,69.00 43.00,83.00" fill="none" stroke="#2c7261" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="43" y="106" fill="#234638" font-family="system-ui,sans-serif" font-size="23" text-anchor="middle">2</text>
+<text x="129" y="62" fill="#2c7261" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Input 2</text>
+<polyline points="129.00,69.00 129.00,83.00" fill="none" stroke="#2c7261" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="129" y="106" fill="#234638" font-family="system-ui,sans-serif" font-size="23" text-anchor="middle">5</text>
+<text x="215" y="62" fill="#2c7261" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Input 3</text>
+<polyline points="215.00,69.00 215.00,83.00" fill="none" stroke="#2c7261" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="215" y="106" fill="#234638" font-family="system-ui,sans-serif" font-size="23" text-anchor="middle">2</text>
+<text x="301" y="62" fill="#2c7261" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Input 4</text>
+<polyline points="301.00,69.00 301.00,83.00" fill="none" stroke="#2c7261" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="301" y="106" fill="#234638" font-family="system-ui,sans-serif" font-size="23" text-anchor="middle">7</text>
+<polyline points="43.00,113.00 43.00,129.00 215.00,129.00 215.00,113.00" fill="none" stroke="#a34b30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="129" y="153" fill="#234638" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">Equal digests</text>
+</svg><figcaption>四個不同輸入中，第 1 筆和第 3 筆得到同一個摘要。碰撞看的是任一對。</figcaption></figure>
+</section>
+<section id="birthday-nonuniform-sampling" data-reader-check>
+<h2 data-topic-terms="非均勻抽樣|生日問題|重複機率|nonuniform birthday problem">抽樣偏向某些類別時，為何更容易抽到重複值？</h2>
+<p>從固定的 <var>n</var> 個類別抽 <var>k</var> 次，每次允許抽回同一類，而且各次<strong>獨立、使用同一分布</strong>。只改變類別的機率，不改 <var>n</var> 或 <var>k</var>：均勻分布讓「至少重複一次」的機率最小。這裡的重複只指抽到相同類別。</p>
+<h3>把一高一低的機率往中間拉</h3>
+<ol>
+<li><strong>先寫出完全不重複的機率。</strong>假設 2 ≤ <var>k</var> ≤ <var>n</var>。每選出一組 <var>k</var> 個不同類別，把這些類別各自的機率相乘，就得到其中一種出現順序的機率；這是因為各次抽樣獨立。同一組不同類別有 <var>k</var>! 種順序。把每組的乘積加總後再乘 <var>k</var>!，就是完全不重複的機率。</li>
+<li><strong>只動兩個機率。</strong>如果權重還不均勻，必有一個機率 <var>u</var> &lt; 1/<var>n</var>，另一個 <var>v</var> &gt; 1/<var>n</var>。令 <var>δ</var> = min(1/<var>n</var> − <var>u</var>, <var>v</var> − 1/<var>n</var>)，將兩者改成 <var>u</var> + <var>δ</var>、<var>v</var> − <var>δ</var>。總機率不變，且至少有其中一個剛好變為 1/<var>n</var>。</li>
+<li><strong>分三種看乘積和。</strong>不含這兩個類別的組合完全不變。只含其中一個的組合成對出現：固定其他 <var>k</var> − 1 個類別，一個組合乘 <var>u</var>、另一個乘 <var>v</var>，合在一起只看 <var>u</var> + <var>v</var>，也不變。兩類都包含時，其他因素不變且非負，而兩個權重的乘積增加了 <var>δ</var>(<var>v</var> − <var>u</var> − <var>δ</var>) ≥ 0，因為 <var>δ</var> ≤ <var>v</var> − <var>u</var>。所以「完全不重複」的機率不會下降。</li>
+<li><strong>有限步到達均勻。</strong>每次至少多一個機率到 1/<var>n</var>，之後只挑還不相等的兩項，已經到位的不再動。最後所有機率都一樣，此時完全不重複的機率不小於原本；取補事件就得到重複機率在均勻時最小。</li>
+</ol>
+<p>如果只抽一次，不可能重複；如果抽的次數比類別還多，一定重複。這兩個邊界不需要調整權重。不獨立時，上面的機率乘積就不成立；只有每次看起來均勻，並不足以套用。</p>
+<h3>算例｜三次抽樣，三個類別</h3>
+<p>權重取 1/2、1/3、1/6。要完全不重複，就必須三類各出現一次，有 6 種順序，因此機率是 6 × 1/2 × 1/3 × 1/6 = 1/6；重複機率是 5/6。若把最高的 1/2 移 1/6 給最低的 1/6，就得到三類各 1/3。此時完全不重複的機率是 6 × (1/3)<sup>3</sup> = 2/9，重複機率降為 7/9。</p>
+<div class="lesson-check"><p><strong>自查｜挑一個權重拉平，重複機率怎麼變？</strong>從三個類別獨立抽三次，各次權重同為 1/2、1/4、1/4。把第一類的 1/12 調給第二類，其餘不變。請分別算調整前、後完全不重複的機率與至少重複一次的機率，再與三類都均勻比較。不必使用近似值。</p>
+<details class="note"><summary>核對答案</summary><p>調整前完全不重複的機率是 6 × 1/2 × 1/4 × 1/4 = 3/16，重複機率為 13/16。調整後權重是 5/12、1/3、1/4，完全不重複的機率是 6 × 5/12 × 1/3 × 1/4 = 5/24，重複機率為 19/24。若全均勻，則重複機率是 7/9。因此 13/16 &gt; 19/24 &gt; 7/9；把一高一低往中間拉，結果向均勻情況靠近。</p></details></div>
+<p class="source-note" data-teaching-source="birthday-nonuniform-sampling">教材對照：Boneh 與 Shoup《A Graduate Course in Applied Cryptography》v0.6，<a href="https://crypto.stanford.edu/~dabo/cryptobook/BonehShoup_0_6.pdf#page=1115">附錄 B.1，Corollary B.2（印 1101／PDF 1115）</a>，<a href="https://crypto.stanford.edu/~dabo/cryptobook/BonehShoup_0_6.pdf#page=1117">調整權重的證明（印 1103／PDF 1117）</a>。本文改以不排序組合的乘積和展開，三類算例與自查為自編。</p>
+</section>
+
+<section id="fixed-target-preimage">
+<h2 data-topic-terms="固定目標原像">命中事先指定的摘要</h2>
+<p>固定一個目標摘要後，每次試新的輸入只有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>N</mi></mrow><annotation encoding="application/x-tex">1/N</annotation></semantics></math> 的機率命中。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> 次中至少中一次的機率為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mn>1</mn><mi>/</mi><mi>N</mi><msup><mo form="postfix" stretchy="false">)</mo><mi>q</mi></msup></mrow><annotation encoding="application/x-tex">1-(1-1/N)^q</annotation></semantics></math>，至多為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mi>/</mi><mi>N</mi></mrow><annotation encoding="application/x-tex">q/N</annotation></semantics></math>。抽 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> 次時，命中機率至少為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><msup><mi>e</mi><mrow><mi>−</mi><mn>1</mn></mrow></msup></mrow><annotation encoding="application/x-tex">1-e^{-1}</annotation></semantics></math>。任意碰撞要比較所有配對，固定目標每次只有一個可比值，試到固定成功機率所需的抽樣數分別約為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mi>N</mi></msqrt><annotation encoding="application/x-tex">\sqrt N</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>。</p>
+<p>這兩個量級描述理想模型。具體雜湊若有可利用的結構，實際安全性可能不同，摘要長度和這個推導都不足以替實作給出安全證明。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜抽樣數加倍會怎樣？</h2>
+<p>若輸入依然互異，抽樣數從 4 筆加到 8 筆，固定目標多了多少個比較機會？任意碰撞多了多少對？</p>
+<details class="note"><summary>核對答案</summary><p>固定目標從 4 次比較增為 8 次，多 4 次。任意碰撞由 6 對增為 28 對，多 22 對。這些比較次數可用在上界，碰撞事件之間未必獨立。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Boneh–Shoup《A Graduate Course in Applied Cryptography》§8.3 與附錄 B.1，本地 PDF 第 309–311、1115 頁。八值算例與圖為自編。 <a href="https://crypto.stanford.edu/~dabo/cryptobook/">Boneh–Shoup 參考書</a></p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/hashing-and-key-derivation/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/hashes-and-message-authentication/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/sha2-sha3-and-shake/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

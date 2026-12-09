@@ -1,0 +1,37 @@
+Lab 03 原生交叉報表
+
+下載 buffer_coverage_closure.sv
+https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/coverage-closure/buffer_coverage_closure.sv
+
+工具使用 Verilator 5.054 和同版 verilator_coverage。
+以下指令在原始碼所在目錄逐組執行。5.048 會略過原生交叉覆蓋。
+
+先用原始檔比較四拍補測前後
+
+verilator --binary --timing --coverage-user -Werror-COVERIGN \
+  -DENABLE_NATIVE_CROSS --top-module tb buffer_coverage_closure.sv
+./obj_dir/Vtb +SKIP_TARGET +verilator+coverage+file+before.dat
+./obj_dir/Vtb +verilator+coverage+file+after.dat
+
+verilator_coverage --filter-type covergroup --annotate report-before \
+  --annotate-all --annotate-points --annotate-min 1 before.dat
+verilator_coverage --filter-type covergroup --annotate report-after \
+  --annotate-all --annotate-points --annotate-min 1 after.dat
+grep -E 'point:.*wait_by_end' \
+  report-before/buffer_coverage_closure.sv report-after/buffer_coverage_closure.sv
+
+只看 wait_by_end 四格。wait_reset 從 0 到 1，其餘三格為 12、0、10。
+至少命中一次就達門檻。原生交叉從 2/4 到 3/4，具名計畫從 3/4 到 4/4。
+
+再驗證自己排好的刺激
+
+把自己的 observe 呼叫加到 if (target_case) 區塊內的第 29 拍後，再執行：
+
+verilator --binary --timing --coverage-user -Werror-COVERIGN \
+  -DENABLE_NATIVE_CROSS --top-module tb --Mdir obj_no_wait buffer_coverage_closure.sv
+./obj_no_wait/Vtb +verilator+coverage+file+no-wait-reset.dat
+verilator_coverage --filter-type covergroup --annotate report-no-wait \
+  --annotate-all --annotate-points --annotate-min 1 no-wait-reset.dat
+grep -E 'point:.*wait_by_end' report-no-wait/buffer_coverage_closure.sv
+
+與 report-after 比較，新報表只有 no_wait_reset 從 0 到 1。

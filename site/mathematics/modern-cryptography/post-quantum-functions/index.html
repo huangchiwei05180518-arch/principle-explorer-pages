@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>後量子遷移，換掉的是哪一項功能？｜原理探索所</title><meta name="description" content="按輸入與輸出辨認 ML-KEM、ML-DSA 和 SLH-DSA。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/post-quantum-standards/">後量子標準導讀</a></p>
+<h1>後量子遷移，換掉的是哪一項功能？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/previews/post-quantum-functions.svg" width="650" height="166" alt="按輸入與輸出辨認 ML-KEM、ML-DSA 和 SLH-DSA。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">課程網站的一次安全連線，需要建立共享材料，也需要證明正在與誰通訊。這兩件事由不同介面負責，因此判讀後量子標準時，先看它替代哪個角色。三份 NIST 標準的縮寫相近，但交付的資料並不相同。</p></header>
+<section id="nist-functions">
+<h2 data-topic-terms="ML-KEM|ML-DSA|SLH-DSA">從輸入和輸出辨認角色</h2>
+<div class="table-scroll"><table aria-label="按輸入與輸出辨認 ML-KEM、ML-DSA 和 SLH-DSA。" data-reading-table="standard">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr>
+<th scope="col">標準</th>
+<th scope="col">角色</th>
+<th scope="col">最重要的輸出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">FIPS 203 ML-KEM</th>
+<td>金鑰封裝</td>
+<td>封裝方取得封裝密文與共享祕密，解封裝方用私鑰取得對應共享祕密</td>
+</tr>
+<tr>
+<th scope="row">FIPS 204 ML-DSA</th>
+<td>數位簽章</td>
+<td>用簽署私鑰對訊息生成簽章，驗證公鑰核對簽章</td>
+</tr>
+<tr>
+<th scope="row">FIPS 205 SLH-DSA</th>
+<td>數位簽章</td>
+<td>同樣輸出可公開驗證的簽章，使用不同的數學依據</td>
+</tr>
+</tbody>
+</table></div>
+<p>ML-KEM 與 ML-DSA 採模組格相關的設計。SLH-DSA 是無狀態雜湊式簽章。即使兩份標準都可以生成公私鑰，也要看下一步 API 是交出封裝密文，還是交出訊息簽章。簽章可支援來源驗證，並不產生保護之後資料的共享祕密。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 133" role="img" aria-label="ML-KEM / ML-DSA / SLH-DSA" data-lesson-diagram>
+<rect x="12.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="60.0" y="40" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">ML-KEM</text>
+<text x="60.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">Key</text>
+<text x="60.0" y="85" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">establishment</text>
+<rect x="124.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="172.0" y="40" fill="#a34b30" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">ML-DSA</text>
+<text x="172.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">Signature</text>
+<rect x="236.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="284.0" y="40" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">SLH-DSA</text>
+<text x="284.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">Signature</text>
+</svg><figcaption>按輸入與輸出辨認 ML-KEM、ML-DSA 和 SLH-DSA。</figcaption></figure>
+</section>
+<section id="primitive-and-protocol">
+<h2>原語的標準只回答它自己的問題</h2>
+<p>正式 FIPS 文件定義演算法與參數。要知道它如何在握手中使用，還要查握手所用的規範。舉例來說，使用某種後量子 KEM 建立共享材料，並不自動更換用於憑證或身分認證的簽章。要驗的欄位不同，證據也應指向不同文件。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜一份資料想做兩種事</h2>
+<p>既要讓兩端建立共享材料，也要讓所有學生驗證一個公開公告。把兩項需求配到標準。哪兩項可作為簽章選項？</p>
+<details class="note"><summary>核對答案</summary><p>共享材料的封裝屬 FIPS 203 的 ML-KEM。公告公開驗簽屬 FIPS 204 的 ML-DSA 或 FIPS 205 的 SLH-DSA。實際使用還要看協定與信任配置，不能從這張表決定裝置支援。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p><a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203</a> · <a href="https://csrc.nist.gov/pubs/fips/204/final">FIPS 204</a> · <a href="https://csrc.nist.gov/pubs/fips/205/final">FIPS 205</a>。</p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/post-quantum-standards/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/quantum-threat-and-cryptographic-assumptions/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/pq-parameter-sets-and-lwe/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

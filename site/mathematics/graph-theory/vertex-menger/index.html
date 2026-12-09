@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>共用中庭時，怎麼讓每個地點只通過一條路？｜原理探索所</title><meta name="description" content="把 C 拆成 C 的入口和出口，兩邊由容量 1 的門相連。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-theory/figures.css"></head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/graph-theory/">圖論</a> / <a href="/principle-explorer-pages/mathematics/graph-theory/disjoint-paths/">不相交路徑與 Menger 定理</a></p>
+<h1>共用中庭時，怎麼讓每個地點只通過一條路？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/graph-theory/previews/vertex-menger.svg" width="620" height="190" alt="把 C 拆成 C 的入口和出口，兩邊由容量 1 的門相連。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">從校門 A 到展館 E，封路和關中庭的答案不同。點版 Menger
+定理看的是內點。對有限無向圖中相異且不相鄰的端點，最小內點割大小，等於最多內點不相交路徑的條數。要沿用上篇的流量工具，先把容量限制移到頂點。</p></header>
+<section id="vertex-splitting">
+<h2 data-topic-terms="拆點|vertex splitting">拆成入口、出口與一扇門</h2>
+<p>對每個非端點
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>，拆成入口
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><annotation encoding="application/x-tex">v_{\mathrm{in}}</annotation></semantics></math>
+與出口
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">v_{\mathrm{out}}</annotation></semantics></math>，兩者之間加一條容量
+1 的弧。每條原步道仍可雙向走，分別從某點出口接到鄰點入口，容量都給
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>M</mi><mo>=</mo><mo form="prefix" stretchy="false">|</mo><mi>V</mi><mo form="prefix" stretchy="false">|</mo></mrow><annotation encoding="application/x-tex">M=|V|</annotation></semantics></math>。源、匯不拆點，源不收進弧、匯不放出弧，因為簡單路徑不用走回起點或離開終點。</p>
+<p>原圖每條簡單路徑轉成網路路徑時，每經過一個非端點都要通過它那扇容量 1
+的門。反過來，整數流分解出的簡單源匯路徑投回原圖，也依序走過原步道。每個內點必經自己的門，因此兩條路不會共用它。任一組內點不相交路徑都可送出等量的流，所以最大流值就是最多路徑條數。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 210" role="img" aria-label="把 C 拆成 C 的入口和出口，兩邊由容量 1 的門相連。" data-lesson-diagram>
+<polyline points="35.00,113.00 114.00,113.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="214.00,113.00 297.00,113.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="114.00,113.00 214.00,113.00" fill="none" stroke="#a34b30" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="35" cy="113" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="35" y="117" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">A</text>
+<circle cx="114" cy="113" r="18" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="114" y="117" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">C in</text>
+<circle cx="214" cy="113" r="18" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="214" y="117" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">C out</text>
+<circle cx="297" cy="113" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="297" y="117" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">E</text>
+<path d="M84 108 L92 113 L84 118Z" fill="#789386"/>
+<path d="M184 108 L192 113 L184 118Z" fill="#a34b30"/>
+<path d="M273 108 L281 113 L273 118Z" fill="#789386"/>
+<text x="164" y="64" fill="#a34b30" font-family="system-ui,sans-serif" font-size="17" text-anchor="middle">Capacity 1</text>
+<text x="164" y="158" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">One example route</text>
+</svg><figcaption>把 C 拆成 C 的入口和出口，兩邊由容量 1 的門相連。</figcaption></figure>
+</section>
+<section id="vertex-cut">
+<h2 data-topic-terms="點版 Menger|vertex Menger">低容量割只能切門</h2>
+<p>端點不相鄰，任何源匯路徑都要通過至少一扇門。切掉全部門便可斷開，成本至多
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">|</mo><mi>V</mi><mo form="prefix" stretchy="false">|</mo><mi>−</mi><mn>2</mn><mo>&lt;</mo><mi>M</mi></mrow><annotation encoding="application/x-tex">|V|-2&lt;M</annotation></semantics></math>。因此最小割不會包含任何一條昂貴的步道弧，只會切容量
+1
+的門。把切到的門換回原頂點，會得到一組內點割，否則原圖仍有一路可轉成未切斷的網路路徑。</p>
+<p>反過來，任一組原圖內點割，切掉它們對應的門就會斷開網路。由斷開之後的可達集合取界線，得到容量至多為這組門數的割。於是最小割容量和最小內點割相同，最後套用最大流最小割定理。</p>
+<p>校園例只需切 C
+的門，便同時截斷兩條邊不相交路。這就是兩種備援數目不同的原因。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜把終點改成和 A 相鄰的 B</h2>
+<p>現在 A 和 B 之間已有直接步道 AB。只刪非端點可不可以隔開
+A、B？原本點版敘述的哪個前提失效？</p>
+<details class="note"><summary>核對答案</summary><p>不行。AB 的兩端都不准刪，步道也不在可刪項目裡，所以 AB
+保持可走。點版要求端點不相鄰，才能保證內點割存在。這個限制與邊版不同，因為在邊版可以直接封
+AB。</p></details>
+</section>
+<section id="square-proper-paths"><h2 data-topic-terms="圖的平方|距離邊標記|proper path">延伸｜有兩條路，兩條都能交替走嗎？</h2>
+<p>圖的平方 G<sup>2</sup> 保留 G 的頂點，將在原圖相距 1 或 2 步的相異頂點連起來，邊上標原圖距離。若路徑上每兩條相接的邊標記不同，就叫交替路徑（proper path）。這是對走過的路加限制，不要求全圖做成合法邊著色。</p>
+<p>在連通的原圖中，對相異端點 u、v 取一條最短路。每三步切成「一步、兩步」；剛好切完時就停止，末尾剩一步時接標記 1。若末尾剩兩步，就把所有三步組反過來切成「兩步、一步」，最後接標記 2。原最短路的每一小段也都最短，否則替換該段就能讓原路更短。所以小段的標記確實等於切出的長度，縮短後的路徑也不會重複頂點。</p>
+<p><strong>算例。</strong> 原圖只有 A、B、C、D、E、F 依序相連。從 A 到 F 最短為五步，分成 2、1、2；平方圖中就走 A→C→D→F。對照原圖可逐一數出 A 到 C 有兩步、C 到 D 有一步、D 到 F 有兩步。</p>
+<p><strong>反例。</strong>原圖只有 A—B—C。平方圖另有一條標記 2 的 AC，所以 A 到 C 可直接走，也可走 A→B→C。兩條路的內部頂點互不重疊；但間接路的標記是 1、1，不交替。因此普通不相交路徑的保證不能直接搬到交替路徑。</p>
+<details class="reading-check"><summary>自查｜A→B→D→F 是交替路嗎？</summary><p>不是。六點算例中三條邊都存在，但標記是 1、2、2，後兩條同標記。能走不等於能交替走。</p></details>
+<p>教材來源：<a href="https://lib.ysu.am/open_books/413940.pdf#page=128">Chartrand 與 Zhang，<i>A First Course in Graph Theory</i> §5.5，第 5.40 題</a>。算例與自查為本站自編。</p></section>
+<section id="cube-proper-paths"><h2>圖的立方：兩條只共用端點的交替路徑</h2>
+<p>原圖 <i>G</i> 連通且直徑至少 3。圖的立方 <i>G</i><sup>3</sup> 把原圖距離為 1、2 或 3 的相異點相連，並以該距離標記這條邊。若相鄰邊的標記都不同，就是一條交替路徑。任取相異的 <i>u</i>、<i>v</i>，以下構造兩條只共用端點的交替路徑。</p>
+<h3>原圖距離至少 3：用最短路的索引分流</h3>
+<p>取一條從 <i>u</i> 到 <i>v</i> 的最短路，把點依序編成 0 到 <i>n</i>。其中任一子段也是原圖的最短路；在立方圖裡跳過幾格，邊就標幾。第一條路暫取除以 4 餘 0 或 1 的內點，第二條路暫取餘 2 或 3 的內點，兩條都從 0 到 <i>n</i>。第一條內部交替跳 1、3；第二條從 2 開始，然後交替跳 1、3。</p>
+<p>只剩尾端要接好。當 <i>n</i> 除以 4 餘 0，第二條略去 <i>n</i>−1；餘 2 則第一條略去 <i>n</i>−1。依餘數 0、1、2、3，兩條路的最後一步分別是 (3, 2)、(1, 2)、(2, 3)、(2, 1)；對照各自的內部跳法，都和前一步不同（若這是第一步，不需比較）。<i>n</i>＝4 單獨走 0→1→4 與 0→3→4。修剪只會移除內點，不會讓兩條路共用內點。</p>
+<p>例如 <i>n</i>＝8，第一條 0→1→4→5→8 的標記為 1、3、1、3；第二條略去 7，走 0→2→3→6→8，標記為 2、1、3、2。內點分別是 {1, 4, 5} 與 {2, 3, 6}。</p>
+<h3>原圖距離只有 1 或 2：用直徑找繞路</h3>
+<p>第一條就是直達邊。若有一個外部點只鄰接 <i>u</i>、<i>v</i> 其中之一，第二條經過這個點，兩步分別為 1 和 2 或 3，次序可以反過來。若沒有這樣的點，交換兩個端點不改變原圖的邊，因此每個外部點到兩端的距離相同，記作 <i>r</i>。</p>
+<ul>
+<li>若有 <i>r</i>≥3，從 <i>u</i> 往該點取最短路的前三步，依序遇到 <i>x</i><sub>1</sub>、<i>x</i><sub>2</sub>、<i>x</i><sub>3</sub>。改走 <i>u</i>→<i>x</i><sub>1</sub>→<i>x</i><sub>3</sub>→<i>v</i>，標記為 1、2、3。</li>
+<li>若所有外部點的 <i>r</i>≤2，由直徑至少 3，取距離至少 3 的一對 <i>a</i>、<i>b</i>。兩人都不是端點，且不能都與端點距離 1。若其中一個 <i>r</i>＝1、另一個 <i>r</i>＝2，從距離 1 的點先走，中間一跳恰為 3，三步是 1、3、2。</li>
+<li>若 <i>a</i>、<i>b</i> 的 <i>r</i> 都是 2，令 <i>z</i> 在 <i>u</i> 到 <i>a</i> 的兩步最短路中間，故 <i>r</i>(<i>z</i>)＝1。<i>b</i> 到 <i>z</i> 至少 2（否則 <i>a</i> 到 <i>b</i> 至多 2），至多 3（可經 <i>u</i>）。若為 3，走 <i>u</i>→<i>z</i>→<i>b</i>→<i>v</i>，標記 1、3、2；若為 2，<i>a</i> 到 <i>b</i> 便恰為 3，走 <i>u</i>→<i>a</i>→<i>b</i>→<i>z</i>→<i>v</i>，標記 2、3、2、1。</li>
+</ul>
+<p>上述繞路的內點均相異，且直達路沒有內點，所以兩條只共用端點。</p>
+<h3>為什麼不能保證三條？</h3>
+<p>原圖取四點路徑 A→B→C→D（邊無向），端點選 B、D。直達的標記為 2，經 A 的兩步標記是 1、3。若要三條，除了直達邊，另外兩條必須各用一個不同內點，因為只剩 A、C 可用。經 C 的路是 1、1，不交替，所以沒有第三條。</p>
+<details class="note" data-reading-details><summary>自查｜距離改為 10，哪條須略去最後一個內點？</summary><p>第一條略去 9，否則最後兩跳 8→9→10 都標 1。修正後走 0→1→4→5→8→10，標記 1、3、1、3、2；另一條 0→2→3→6→7→10，標記 2、1、3、1、3，兩條的內點仍不重疊。</p></details>
+<p>教材：<a href="https://lib.ysu.am/open_books/413940.pdf#page=128">Chartrand 與 Zhang，<i>A First Course in Graph Theory</i> §5.5，第 5.41 題</a>（印刷 p.118／PDF p.128）。本文的構造、八格算例及自查為本站推導。</p></section>
+<section id="menger-all-endpoints">
+<h2 data-topic-terms="全圖點連通度|相鄰端點|Whitney vertex connectivity">把每一對端點都算進來：全圖的點連通度</h2>
+<p>在至少有兩個頂點的有限簡單無向圖中，對 k≥2，<strong>全圖是 k 點連通</strong>等價於：任取兩個不同頂點，都能找到至少 k 條不同的路，任兩條只共用端點。k 點連通表示圖至少有 k+1 點，且刪掉不到 k 點仍連通。前面只對<strong>不相鄰</strong>端點談點割；相鄰端點要把直達邊另外處理。</p>
+<h3>由全圖連通度保證每對端點</h3>
+<p>若 u、v 不相鄰，能分開兩點的任何點集都會打斷全圖，所以至少有 k 點。固定端點的點版 Menger 便給 k 條路。</p>
+<p>若 u、v 相鄰，先只刪邊 uv，暫不刪兩端。假設能在新圖用至多 k−2 個其他頂點 S 分開 u、v。原圖刪去 S 後依然連通，且再去掉 uv 才使 u、v 分開，因此兩側正由 uv 這一條邊相接。兩側若都有其他頂點，再刪 u 就會分開剩餘兩側，只用了至多 k−1 點，矛盾。若一側只有 u（或 v），該點在原圖最多只連到對端和 S 裏的點，度數至多 k−1，也矛盾：刪掉這些鄰點會留下孤立頂點與至少一個別的頂點。</p>
+<p>所以在去掉 uv 的圖，分開 u、v 至少要 k−1 點。對這個不相鄰的端點對用 Menger，得到 k−1 條路；再加回只含邊 uv 的直接路，就有 k 條。</p>
+<h3>反過來：為什麼必須是每一對？</h3>
+<p>假如每一對都有 k 條內點互不相交的路，先固定一對。至少 k−1 條並非直達，每條各需一個不同內點，所以圖至少有 k+1 點。刪去不到 k 點若能打斷全圖，就在不同連通分量各取一點作端點。原先的 k 條路每條至少碰到一個被刪點，而且不能碰同一個被刪點，因此不到 k 點刪不完這些路，矛盾。</p>
+<h3>算到底｜四點只缺 C–D</h3>
+<p>A、B、C、D 四點中，除 C–D 以外全部有邊。A、B 間有 A–B、A–C–B、A–D–B 三條路；但 C、D 間只有 C–A–D 與 C–B–D 這兩條可同時維持內點不重複，因為刪 A、B 就會分開 C、D。刪任意一點仍連通：刪 A 或 B 時另一點仍連到其餘兩點；刪 C 或 D 時其餘三點成三角形。因此全圖點連通度是 2，而非 A、B 這對端點的 3。</p>
+<h3>自查｜若補上 C–D，原點割還有效嗎？</h3>
+<p>試著判斷刪掉 A、B 是否還能分開 C、D，並用同一個判準求新圖的點連通度。</p>
+<details class="note"><summary>核對答案</summary><p>不再有效，刪 A、B 後還有 C–D 直達邊。每一對都有直接路，以及經另外兩點各繞一次的路，故至少 3 點連通；四點圖至多 3 點連通，所以是 3。不能把補邊前的分離集合照搬到補邊後。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>全圖判準依 Chartrand–Zhang《A First Course in Graph Theory》2012，§5.4 定理 5.17；相鄰情形的刪邊論證在此展開，四點算例為本站改編。<a href="https://books.google.com/books?id=zA_CAgAAQBAJ">教材書目</a>。</p><p>Chartrand 與 Zhang《A First Course in Graph
+Theory》§5.4，PDF pp.157–164，定理
+5.16。拆點用上篇的整數最大流與最小割，校園圖為本站例。</p><p><a href="/principle-explorer-pages/mathematics/graph-theory/disjoint-paths/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/graph-theory/edge-menger/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/graph-theory/augmenting-paths/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

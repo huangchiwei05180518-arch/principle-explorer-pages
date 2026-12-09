@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>用同一電路做 DC 與暫態量測｜原理探索所</title>
+<meta name="description" content="只改輸出負載，從同一個 50% 電壓門檻量出兩個方向的延遲。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/digital-integrated-circuits/lesson.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>用同一電路做 DC 與暫態量測</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/inverter-delay.svg" width="520" height="152" alt="同一輸出邊緣在負載較重時較晚抵達半電源電壓。" fetchpriority="high" decoding="async">
+  <a class="article-cover-link" href="#measure-delay">看波形量測</a>
+</div>
+<!-- article-cover:end -->
+<p class="lead">同一顆反相器，直流分析可以回答「輸入固定在這個電壓，輸出最後會停在哪裡」。暫態分析回答「輸入切換之後，輸出多久才到達一半電壓」。沿用上一節的電路，這次讓輸入送進一個脈波，只改輸出端的負載電容。</p>
+<section id="measure-delay">
+<h2 data-topic-terms="暫態延遲|tPHL|tPLH|propagation delay">在 Lab 裡量兩次</h2>
+<ol>
+<li>開啟反相器 Lab，固定電源 1.8 V、溫度 25 °C、PMOS／NMOS 寬度 2／1 μm，以及輸入上升和下降時間 80 ps。先把輸出負載設為 20 fF。</li>
+<li>在暫態波形讀輸入與輸出的 50% 交點。整組實驗用 1.8/2=0.9 V 當門檻。A 上升配 Y 下降，兩個時間相減是 t<sub>PHL</sub>。A 下降配 Y 上升，時間差是 t<sub>PLH</sub>。</li>
+<li>把負載改成 80 fF，再讀同一組量測。若要自己算，下載兩次的波形 CSV。對每個交點找出夾住 0.9 V 的兩筆資料，在兩點之間線性插值。</li>
+</ol>
+<p><a href="/principle-explorer-pages/courses/labs/cmos/">開啟 CMOS 反相器實驗</a></p>
+<figure id="measured-delay" class="dic-measured" data-reader-visual>
+<img src="/principle-explorer-pages/digital-integrated-circuits/measurements/transient.png" width="1447" height="662" alt="左圖是輸出下降，右圖是輸出上升。兩圖中 80 fF 的輸出都比 20 fF 晚到達 0.9 V。" data-lesson-source-image>
+<figcaption>兩次量測的輸入完全相同，灰線重疊。每個圓點是波形越過 0.9 V 的時刻。 <a href="/principle-explorer-pages/digital-integrated-circuits/measurements/transient.png">開啟原尺寸圖</a></figcaption>
+</figure>
+<p>沿著 0.9 V 的水平虛線讀圖。每一小圖先找灰色輸入線的交點，再往右找兩種負載各自的輸出交點。哪一個點離輸入較遠，那個負載的傳播延遲就較長。</p>
+<div class="table-scroll"><table data-reading-table="standard" aria-label="輸出下降延遲">
+<thead>
+<tr>
+<th scope="col">負載</th>
+<th scope="col">A 上穿（ns）</th>
+<th scope="col">Y 下穿（ns）</th>
+<th scope="col">t<sub>PHL</sub>（ps）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">20 fF</th>
+<td>1.0400</td>
+<td>1.0913</td>
+<td>51.3</td>
+</tr>
+<tr>
+<th scope="row">80 fF</th>
+<td>1.0400</td>
+<td>1.1843</td>
+<td>144.3</td>
+</tr>
+</tbody>
+</table>
+</div><div class="table-scroll"><table data-reading-table="standard" aria-label="輸出上升延遲">
+<thead>
+<tr>
+<th scope="col">負載</th>
+<th scope="col">A 下穿（ns）</th>
+<th scope="col">Y 上穿（ns）</th>
+<th scope="col">t<sub>PLH</sub>（ps）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">20 fF</th>
+<td>4.1200</td>
+<td>4.1713</td>
+<td>51.3</td>
+</tr>
+<tr>
+<th scope="row">80 fF</th>
+<td>4.1200</td>
+<td>4.2644</td>
+<td>144.4</td>
+</tr>
+</tbody>
+</table>
+</div><p>例如 20 fF 的下降延遲約為 (1.0913-1.0400) ns=51.3 ps。用下載的波形重算，四個結果四捨五入到 0.1 ps 後都和 Lab 的顯示一致。</p>
+<p>也可下載兩次已匯出的波形照步驟重算。</p>
+<p><a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-U1-measurements.zip" download>下載原始波形、網表與重算腳本（ZIP）</a></p>
+</section>
+<section id="load-and-delay">
+<h2 data-topic-terms="負載電容|Cload">負載變大，為什麼輸出走得比較慢？</h2>
+<p>輸出要跨過同樣的電壓差 Δ V，電容越大，要搬動的電荷 Δ Q=CΔ V 越多。這次負載增加到四倍，兩個方向的延遲約增加到 2.8 倍。電晶體電流會隨 A 和 Y 變化，這個比例只描述本次的兩組設定。</p>
+<p>上一節的 V<sub>M</sub> 由 DC 曲線的 Y=A 交點決定。這一節的 0.9 V 由供應電壓的一半定義，用來對波形計時。兩個數值在這個模型中接近，計算方法各自獨立。這一組延遲來自 Lab 的通用 Level 1 模型，數值適用於這份模型與條件。</p>
+</section>
+<section id="self-check" data-reader-check>
+<h2>自我檢查</h2>
+<p>80 fF 時，A 下穿 0.9 V 是 4.1200 ns，Y 上穿是 4.2644 ns。這是哪一種延遲？差了多少時間？</p>
+<details><summary>看解答</summary><p>這筆是上升延遲 t<sub>PLH</sub>，約 144.4 ps。延遲名稱中的 LH 指輸出 Y 從低到高。</p>
+</details>
+</section>
+<section id="references"><h2>延伸閱讀</h2><p><a href="https://pages.hmc.edu/harris/cmosvlsi/4e/lect/lect5.pdf">延伸閱讀：CMOS VLSI Design 第 5 講，Transient Response 與延遲</a></p>
+</section>
+
+<nav aria-label="下一單元"><a href="/principle-explorer-pages/digital-integrated-circuits/process-layout/">下一單元：CMOS 製程與設計規則</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

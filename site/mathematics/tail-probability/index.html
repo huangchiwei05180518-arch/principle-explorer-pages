@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全機率定律與尾端機率｜原理探索所</title>
+<meta name="description" content="區分大於和大於等於的右尾機率，用全機率定律合成精確值，再用 Markov 不等式求只有平均時的上界。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/random-variables/style.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main">
+<header><p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/discrete-math/">離散數學</a> / <a href="/principle-explorer-pages/mathematics/units/probability/">機率入門</a></p>
+<h1 data-search-alias="平均和變異數相同，哪一副牌比較容易超時？">全機率定律與尾端機率</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/lesson-tail-probability.svg" width="640" height="262" alt="右尾機率把門檻 t 上及更大的離散取值的機率加起來，標色的棒包含門檻本身。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead"><strong>右尾機率</strong>是隨機變數落在門檻右側的機率；門檻本身算不算，要看用的是 ≥ 還是 &gt;。知道完整分布，或知道各組的比重和組內機率，就能算出精確值；若只知道非負變數的平均，<strong>Markov 不等式</strong>只能保證一個上界。</p>
+<p class="tail-meta">先備：會用<a href="/principle-explorer-pages/mathematics/conditional-expectation/#renormalize">條件分布</a>與<a href="/principle-explorer-pages/mathematics/conditional-expectation/#total-expectation">全期望定律</a>分組加權。正文約 6–9 分鐘，手算和練習另計。精確計算先用有限分布，Markov 的上界不要求取值有限。</p></header>
+
+<section id="tail"><h2 tabindex="-1" data-topic-terms="尾端機率|右尾機率|tail probability|upper tail|超時機率">定義｜門檻本身算不算？</h2>
+<p>設 <i>X</i> 是離散隨機變數，<i>a</i> 是門檻。「至少 <i>a</i>」是 <i>X</i> ≥ <i>a</i>，應把所有取值不小於 <i>a</i> 的機率加起來；「大於 <i>a</i>」是 <i>X</i> &gt; <i>a</i>，不計 <i>X</i> = <i>a</i> 的機率。兩者恰好差 <i>P</i>(<i>X</i> = <i>a</i>)。</p>
+<p>若只知道<a href="/principle-explorer-pages/mathematics/random-variables/#pmf-cdf">累積分布</a> <i>F</i>(<i>a</i>) = <i>P</i>(<i>X</i> ≤ <i>a</i>)，則 <i>P</i>(<i>X</i> &gt; <i>a</i>) = 1 − <i>F</i>(<i>a</i>)，因為這兩個事件互補。要算「至少」，還要把剛好等於門檻的機率加回來。</p>
+<p><strong>短例｜公平骰。</strong>令 <i>D</i> 為一次擲出的點數，1 到 6 各為 1/6。「至少 5」包含 5 和 6，所以 <i>P</i>(<i>D</i> ≥ 5) = 2/6；「大於 5」只剩下 6，所以 <i>P</i>(<i>D</i> &gt; 5) = 1/6。</p>
+<details class="note probability-answer"><summary>選讀：平均與變異數相同，右尾仍可能不同</summary><p>兩點分布 2、4 各占 1/2；三點分布 1、3、5 分別占 1/8、3/4、1/8。兩者都以 3 為中心，變異數分別是 1 和 4 × (1/8＋1/8) = 1，但在「至少為 4」這個門檻，機率分別是 1/2 和 1/8。只知道前兩個統計量，還不知道有多少機率落在門檻的那一側。</p></details>
+</section>
+
+<section id="partition"><h2 tabindex="-1" data-topic-terms="全機率定律|全機率公式|全機率法則|全概率公式|law of total probability">全機率定律：先分組，再依組的比重合起來</h2>
+<p>設 <i>A</i> 是要算的事件，例如 <i>X</i> ≥ <i>a</i>。把所有可能結果分成互不重疊的組 <i>B</i><sub><i>j</i></sub>，每個結果恰好屬於一組。那麼 <i>A</i> 就是各組交集 <i>A</i> ∩ <i>B</i><sub><i>j</i></sub> 合起來的事件；這些交集彼此不重疊，所以能把機率相加：</p>
+<div class="eq tail-steps"><p><i>P</i>(<i>A</i>) = ∑<sub><i>j</i></sub> <i>P</i>(<i>A</i> ∩ <i>B</i><sub><i>j</i></sub>)</p><p>= ∑<sub><i>j</i></sub> <i>P</i>(<i>B</i><sub><i>j</i></sub>) · <i>P</i>(<i>A</i> | <i>B</i><sub><i>j</i></sub>)。</p></div>
+<p>第二行只加總有正機率的組。條件機率把交集的機率除以組的機率；現在乘回同一組的比重，就回到全體中這個交集的貢獻。零機率組的交集也為零，直接省略，不除以零。各正機率組的比重加起來等於 1；不必假設事件 <i>A</i> 與各組獨立。</p>
+<p><strong>沿用同一顆骰子。</strong>分成 1–3 和 4–6，兩組各占 1/2。已知落在第一組時，「至少 5」的機率是 0；落在第二組時是 2/3。乘回比重得到 1/2 × 0 ＋ 1/2 × 2/3 = <strong>1/3</strong>，與直接數 5、6 一樣。2/3 只是第二組內的機率，不是全體的機率。</p>
+</section>
+
+<section id="indicator"><h2 tabindex="-1" data-topic-terms="指示變數的期望|indicator expectation|事件機率與期望">指示變數：把事件機率當成 0、1 的平均</h2>
+<p>用 <i>I</i><sub>A</sub> 記錄事件 <i>A</i> 是否發生：發生記 1，否則記 0。於是 <i>E</i>[<i>I</i><sub>A</sub>] = 1 · <i>P</i>(<i>A</i>) ＋ 0 · <i>P</i>(不發生) = <i>P</i>(<i>A</i>)。已知某個正機率的組 <i>B</i><sub><i>j</i></sub> 時，同樣有 <i>E</i>[<i>I</i><sub>A</sub> | <i>B</i><sub><i>j</i></sub>] = <i>P</i>(<i>A</i> | <i>B</i><sub><i>j</i></sub>)。</p>
+<p>對 <i>I</i><sub>A</sub> 使用<a href="/principle-explorer-pages/mathematics/conditional-expectation/#total-expectation">全期望定律</a>，也會得到上一節的全機率定律。兩種做法都先在組內求平均，再乘回組的比重；直接平均 <i>X</i> 得到的是取值的平均，平均 <i>I</i><sub>A</sub> 才得到事件的機率。</p>
+</section>
+
+<section id="markov-bound">
+<h2 tabindex="-1" data-topic-terms="Markov 不等式|馬可夫不等式|尾端上界">Markov 不等式：只知道平均時的上界</h2>
+<p>若 <i>X</i> 非負、<i>E</i>[<i>X</i>] 有限，而且門檻 <i>a</i> &gt; 0，則：</p>
+<div class="reader-math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML" aria-label="X 至少為 a 的機率不大於 X 的期望除以 a"><mrow><mi>P</mi><mo>(</mo><mi>X</mi><mo>≥</mo><mi>a</mi><mo>)</mo><mo>≤</mo><mfrac><mrow><mi>E</mi><mo>[</mo><mi>X</mi><mo>]</mo></mrow><mi>a</mi></mfrac></mrow></math></div>
+<p><strong>推導。</strong>令 <i>A</i> = {<i>X</i> ≥ <i>a</i>}。對每一個結果，若 <i>A</i> 發生，<i>X</i> ≥ <i>a</i> = <i>aI</i><sub>A</sub>；若 <i>A</i> 不發生，<i>X</i> ≥ 0 = <i>aI</i><sub>A</sub>。所以逐點都有 <i>X</i> ≥ <i>aI</i><sub>A</sub>。兩邊取期望，不等號方向不變，得到 <i>E</i>[<i>X</i>] ≥ <i>aP</i>(<i>A</i>)；再除以正的 <i>a</i>。</p>
+<p>右式若大於 1，就只取上界 1。因為「大於」的事件是「至少」的子集，同一數值也界住 <i>P</i>(<i>X</i> &gt; <i>a</i>)，但兩個事件的精確機率仍可不同。若 <i>E</i>[<i>X</i>] &gt; 0，門檻設成平均的 <i>c</i> 倍（<i>c</i> ≥ 1），上界是 1/<i>c</i>。若非負變數的平均為零，它以機率 1 等於零，任何正門檻的右尾機率都是零；不能改用門檻 <i>a</i> = 0 來除。</p>
+<h3>知道取值的下界或上界：先造出非負變數</h3>
+<p>若已知 <i>X</i> ≥ <i>L</i> 且 <i>a</i> &gt; <i>L</i>，改看非負的 <i>X</i> − <i>L</i>。事件 <i>X</i> ≥ <i>a</i> 與 <i>X</i> − <i>L</i> ≥ <i>a</i> − <i>L</i> 等價；新的門檻是正的，所以：</p>
+<div class="reader-math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML" aria-label="平移後的右尾上界"><mrow><mi>P</mi><mo>(</mo><mi>X</mi><mo>≥</mo><mi>a</mi><mo>)</mo><mo>≤</mo><mfrac><mrow><mi>E</mi><mo>[</mo><mi>X</mi><mo>]</mo><mo>−</mo><mi>L</mi></mrow><mrow><mi>a</mi><mo>−</mo><mi>L</mi></mrow></mfrac></mrow></math></div>
+<p>若已知 <i>X</i> ≤ <i>U</i>，要求左尾 <i>P</i>(<i>X</i> ≤ <i>b</i>) 且 <i>b</i> &lt; <i>U</i>，就改看 <i>U</i> − <i>X</i> ≥ <i>U</i> − <i>b</i>。套用同一不等式，得到上界 (<i>U</i> − <i>E</i>[<i>X</i>])／(<i>U</i> − <i>b</i>)。右尾和左尾的上界都可以與 1 取較小值。</p>
+<h3>上界能達到，但不一定接近真值</h3>
+<p>基本不等式若要取等號，<i>X</i> 與 <i>aI</i><sub>A</sub> 的差額必須以機率 1 等於零：到達門檻時 <i>X</i> 必須正好是 <i>a</i>，沒到達時必須為 0。平移版的對應取值是 <i>a</i> 與 <i>L</i>。</p>
+<p>只知道下界 <i>L</i> 和平均 μ 時，上界已不能一概縮小。若 <i>L</i> ≤ μ ≤ <i>a</i>，讓 <i>X</i> 只取 <i>L</i> 與 <i>a</i>，將機率 (μ − <i>L</i>)／(<i>a</i> − <i>L</i>) 放在 <i>a</i>。這樣平均正是 μ，且落在 <i>a</i> 的機率就等於右尾上界。若 μ &gt; <i>a</i>，常數 <i>X</i> = μ 就會使右尾機率為 1。這是「至少」的最佳通用界，並不表示每個分布都會取到等號；例如 μ = <i>a</i> 且 <i>X</i> 恆等於 <i>a</i> 時，「至少」的機率為 1，「大於」卻為 0。</p>
+<p><strong>用同一顆骰子比較。</strong>其平均是 7/2。只用非負，<i>P</i>(<i>D</i> ≥ 5) 的上界是 7/10；再用 <i>D</i> ≥ 1，界降為 (7/2 − 1)／(5 − 1) = <strong>5/8</strong>。兩者都是上界，但真值仍是 <strong>1/3</strong>。</p>
+<details class="note probability-answer">
+<summary>選讀｜用絕對值的 k 次矩估尾端</summary>
+<p>即使 <i>X</i> 可能為負，取絕對值後仍是非負量。設 <i>k</i> 是正整數、<i>a</i> &gt; 0，而且第 <i>k</i> 次絕對矩，也就是 <i>E</i>[|<i>X</i>|<sup><i>k</i></sup>] 有限。因為在非負數上取 <i>k</i> 次方不改變大小順序，|<i>X</i>| ≥ <i>a</i> 與 |<i>X</i>|<sup><i>k</i></sup> ≥ <i>a</i><sup><i>k</i></sup> 是同一事件。對非負的 |<i>X</i>|<sup><i>k</i></sup> 和正門檻 <i>a</i><sup><i>k</i></sup> 使用 Markov，就有：</p>
+<div class="reader-math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML" aria-label="X 的絕對值至少為 a 的機率，不大於 X 的絕對值的 k 次矩除以 a 的 k 次方"><mrow><mi>P</mi><mo>(</mo><mo>|</mo><mi>X</mi><mo>|</mo><mo>≥</mo><mi>a</mi><mo>)</mo><mo>≤</mo><mfrac><mrow><mi>E</mi><mo>[</mo><msup><mrow><mo>|</mo><mi>X</mi><mo>|</mo></mrow><mi>k</mi></msup><mo>]</mo></mrow><msup><mi>a</mi><mi>k</mi></msup></mfrac></mrow></math></div>
+<p>右式超過 1 時可截在 1。若具有有限平均和有限變異數，且要估離平均的距離，把 <i>X</i> 換成 <i>X</i> − <i>E</i>[<i>X</i>] 並取 <i>k</i> = 2，分子就是變異數，得到切比雪夫不等式。</p>
+</details>
+<h3 id="standard-deviation-tail" tabindex="-1" data-topic-terms="切比雪夫不等式|標準差倍數|Chebyshev standard deviations">離平均幾個標準差，機率最多有多大？</h3>
+<p>設 <i>X</i> 的平均為 <i>μ</i>，標準差 <i>σ</i> 有限且大於 0。把平方偏差 (<i>X</i> − <i>μ</i>)² 當成非負量，以 (<i>cσ</i>)² 為正門檻套用 Markov，其中 <i>c</i> &gt; 0。平方偏差的平均是 <i>σ</i>²，除以門檻後，得到 <i>P</i>(|<i>X</i> − <i>μ</i>| ≥ <i>cσ</i>) ≤ 1/<i>c</i>²。例如離平均至少 2 個標準差的機率至多 1/4。</p>
+<p>若 <i>σ</i> = 0，<i>X</i> 以機率 1 等於平均。任何<strong>正</strong>距離門檻的尾端機率都是 0；用 <i>cσ</i> 則會把門檻變成 0，事件「至少離平均 0」的機率是 1。</p>
+</section>
+
+<section id="practice"><h2 tabindex="-1">自查｜改門檻，或改已知條件</h2>
+<article class="tail-practice" data-prose-estimate="exclude">
+<p>還是同一顆公平骰。若已知 <i>D</i> ≥ 3，要算「大於 5」的機率。用原先的 1–3、4–6 兩組，先找出新的組比重，再合回去。這頁不儲存答案。</p>
+<details class="note probability-answer"><summary>核對：縮小範圍後要重算組比重</summary><p>只剩 3、4、5、6 四個等機率結果，兩組的新比重是 1/4、3/4。「大於 5」只包含 6：第一組不可能，第二組機率 1/3。因此條件機率為 1/4 × 0 ＋ 3/4 × 1/3 = <strong>1/4</strong>。若回到原來沒有條件的分布，分母才是 6。</p></details>
+</article>
+<details class="note probability-answer"><summary>核對另一個界線：平均為零，能直接套 Markov 嗎？</summary><p>要看變數是否非負。若只知道 <i>X</i> ≥ −10 且 <i>E</i>[<i>X</i>] = 0，不能把平均 0 直接除以 5，因為未達門檻的結果可能為負。先平移到 <i>X</i> ＋ 10，正門檻變成 15，得到 <i>P</i>(<i>X</i> ≥ 5) ≤ 10/15 = <strong>2/3</strong>。令 <i>X</i> 以 2/3 的機率取 5、以 1/3 的機率取 −10，便看得見平均為零，右尾卻不為零。</p></details>
+</section>
+
+<section id="reading"><h2 tabindex="-1">回讀與數學依據</h2>
+<p>先把門檻的不等號寫對。知道完整分布時，直接加上符合的機率；拿到的是分組資料時，把每組內的機率乘回組的比重；若只有平均及取值的下界，則用 Markov 求上界，不把它當成真值。</p>
+<p>若還知道變異數且它有限，想估「離平均至少某個正距離」的機率，可以把 Markov 不等式用在平方偏差上；這就是同時控制左右兩尾的<a href="/principle-explorer-pages/mathematics/statistics/weak-law-of-large-numbers/#chebyshev-bound">切比雪夫不等式</a>。</p>
+<details class="note probability-answer"><summary>教材與例題來源</summary>
+<ul class="source-list">
+<li><a href="https://ocw.mit.edu/courses/17-810-game-theory-spring-2021/mit17_810s21_lec6.pdf#page=18">MIT 17.810／17.811，第 6 講第 18 張（PDF 第 18 頁）</a>：把事件拆成和各互斥組的交集，再換成條件機率。</li>
+<li><a href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/9a8b47aba47d109d8a68115aad3282bb_MIT6_041SCF13_quiz02_revi.pdf#page=4">MIT 6.041SC，第二次小考複習講義，第 13 張（PDF 第 4 頁）</a>：有限分組下的全期望；本篇以指示變數取代其一般的平均量。</li>
+<li><a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/6ad0342f836f80c219470870db432c18_ln14.pdf#page=10">MIT 6.042J，第 14 週 §§6–6.2（PDF 第 10–12 頁）</a>：定理 6.1 的指示變數推導、上界的鬆緊、已知取值上下界時的平移。</li>
+<li><a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/6ad0342f836f80c219470870db432c18_ln14.pdf#page=12">MIT 6.042J，第 14 週 §7 引理 7.1（PDF 第 12 頁）</a>：將 Markov 用在絕對值的正整數次方。</li>
+<li><a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/6ad0342f836f80c219470870db432c18_ln14.pdf#page=15">MIT 6.042J，第 14 週 §7.2 推論 7.6（PDF 第 15 頁）</a>：以標準差表示切比雪夫上界，本篇明列正標準差的條件。</li>
+<li><a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/452c02d740b20a47a2e486ca6aec22ce_cp14w.pdf">MIT 6.042J，第 14 週週三課堂題 1、2</a>：構造達界；負值與平移自查改寫自題 2(b)。</li>
+</ul>
+<p>公平骰沿用第 9 篇的設定，右尾與分組計算、同平均與變異數的小反例是本站編寫。</p></details>
+<p>接續閱讀 <a href="/principle-explorer-pages/mathematics/total-variance/">全變異數定律</a>或<a href="/principle-explorer-pages/mathematics/probability/tail-bounds-and-limits/">尾端界、大數法則與常態近似</a>。</p>
+<nav class="probability-nav" aria-label="機率入門篇目導覽"><a href="/principle-explorer-pages/mathematics/conditional-expectation/">上一篇：條件期望與全期望定律</a><a href="/principle-explorer-pages/mathematics/units/probability/#article-directory">回文章目錄</a><a href="/principle-explorer-pages/mathematics/units/counting/#extension">回到有限計數延伸入口</a></nav>
+</section>
+<p><a href="/principle-explorer-pages/mathematics/conditional-probability/#bayes">回讀：用全機率加總證據的機率，再用貝氏定理反推來源</a></p>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

@@ -1,0 +1,6 @@
+# Version snapshot verified from official PyPI. Project requires Python >=3.11.
+# Exact versions, not a hash-verified cross-platform binary lock.
+Django==5.2.19
+asgiref==3.13.0
+sqlparse==0.6.1
+tzdata==2026.6; sys_platform == "win32"

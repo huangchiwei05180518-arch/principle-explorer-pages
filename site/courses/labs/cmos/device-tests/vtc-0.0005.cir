@@ -1,0 +1,12 @@
+CMOS inverter teaching model
+Vdd VDD 0 1.8
+Vin A 0 DC 0
+MP Y A VDD VDD PDEV L=0.18u W=2u
+MN Y A 0 0 NDEV L=0.18u W=1u
+Cload Y 0 20f
+.model PDEV PMOS (LEVEL=1 VTO=-0.45 KP=55u LAMBDA=.04)
+.model NDEV NMOS (LEVEL=1 VTO=.45 KP=110u LAMBDA=.04)
+.temp 25
+.dc Vin 0 1.8 0.0005
+.save v(a) v(y)
+.end

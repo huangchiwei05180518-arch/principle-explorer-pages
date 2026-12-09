@@ -1,0 +1,83 @@
+.schedule-empty {display:none}
+@media (min-width:1024px) and (min-height:620px) {
+ html,body {height:100%;overflow:hidden}
+ .schedule-app {height:100dvh; max-width:1760px; box-sizing:border-box; padding:.8rem clamp(12px,1.3vw,24px); display:grid; grid-template-rows:auto minmax(0,1fr); gap:.7rem}
+ .schedule-head {display:grid; grid-template-columns:auto 1fr; gap:.22rem .9rem; align-items:center}
+ .schedule-head h1 {margin:0; font-size:clamp(1.45rem,2.15vw,2.05rem); line-height:1.18}
+ .schedule-head nav {border-right:1px solid #c0ccc4; padding-right:.9rem; font-size:.88rem}
+ .schedule-head p {grid-column:2; margin:0; font-size:.88rem; color:#48615a}
+ .schedule-bench {display:grid; grid-template-columns:minmax(408px,42%) minmax(0,1fr); min-height:0; gap:.65rem}
+ .schedule-bench .panel {margin:0; min-height:0; min-width:0; padding:.64rem .7rem}
+ .schedule-inputs, #project, .schedule-output {display:flex; flex-direction:column; min-height:0; min-width:0}
+ .schedule-inputs {overflow:auto}
+ #project {flex:1}
+ #project>.row, .schedule-presets {margin:0 0 .35rem; gap:.35rem .6rem}
+ #project>.row:last-child {margin:.48rem 0 0}
+ .schedule-presets button, #project>.row button, #project>.row select, #project>.row input, .schedule-output button {font-size:.86rem; min-height:31px; padding:.17rem .38rem}
+ #hu-options .muted {font-size:.78rem}
+ #operations-scroll {max-height:none; min-height:74px; flex:1; scrollbar-width:thin; border-block:1px solid #d7e0d8}
+ #operations-scroll table {table-layout:fixed; min-width:100%; font-size:.83rem}
+ #operations-scroll :is(th,td) {padding:.13rem .18rem; white-space:nowrap}
+ #operations-scroll :is(input,button,select) {width:100%; min-width:0; min-height:27px; padding:.1rem .23rem}
+ #operations-scroll th:nth-child(1) {width:15%}
+ #operations-scroll th:nth-child(2) {width:18%}
+ #operations-scroll th:nth-child(3), #operations-scroll th:nth-child(4) {width:20%}
+ #operations-scroll th:nth-child(5) {width:16%}
+ #operations-scroll th:nth-child(6) {width:11%}
+ .schedule-inputs .status {flex:none; margin:.33rem 0 0; min-height:1.3em; font-size:.85rem}
+ .schedule-output {gap:.2rem}
+ .schedule-output .panel:not([hidden]) {display:flex; flex:1; flex-direction:column}
+ .schedule-output .schedule-empty:not([hidden]) {display:none}
+ .schedule-output:not(:has(#results:not([hidden]),#windows:not([hidden]),#hu-panel:not([hidden]))) .schedule-empty:not([hidden]) {display:flex; justify-content:center; align-items:center; text-align:center; color:#48615a}
+ .schedule-output h2 {margin:0 0 .24rem; font-size:1.1rem}
+ .schedule-output p {margin:.14rem 0; font-size:.88rem}
+ .schedule-output .row {gap:.38rem .6rem}
+ #hu-scope {margin:0 0 .34rem}
+ #hu-result {max-height:23%; overflow:auto; margin:.24rem 0; border-block:1px solid #d7e0d8}
+ #hu-result p {margin:.06rem 0; font-size:.81rem}
+ #hu-graph {display:grid; flex:1; min-height:0; overflow:hidden; place-items:center}
+ #hu-graph svg {display:block; width:100%; height:100%; min-height:0}
+ #hu-node-note {min-height:1.4em}
+ #windows .row {margin-top:.3rem}
+ #window-charts {flex:1; min-height:0; margin:.24rem 0}
+ #window-charts>div {max-height:none; min-width:0; min-height:0; overflow:hidden; display:grid; place-items:center}
+ #window-charts svg {min-width:0; min-height:0; width:100%; height:100%}
+ #window-info {max-height:4em; overflow:auto}
+ #results>.table-scroll {min-height:0; flex:1; margin:.18rem 0 .45rem}
+ #share-status:empty {display:none}
+ #share-fallback:not([hidden]) {display:flex; gap:.35rem; align-items:center}
+ #share-fallback input {flex:1; min-width:0}
+}
+
+#force-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+#force-charts>div,#force-load{min-width:0;border:1px solid #bdcdc3;overflow:hidden;display:grid;place-items:center}
+#force-charts svg,#force-load svg{display:block;width:100%;height:auto}
+#force-panel .force-controls,#force-panel .force-exports{gap:.28rem .45rem}
+#force-changes{font-size:.85rem}
+#force-changes-list{margin:.15rem 0 .35rem}
+@media(max-width:720px){#force-charts{grid-template-columns:1fr}}
+@media(min-width:1024px) and (min-height:620px){
+ .schedule-output:not(:has(#results:not([hidden]),#windows:not([hidden]),#hu-panel:not([hidden]),#force-panel:not([hidden]),#ilp-panel:not([hidden]))) .schedule-empty:not([hidden]){display:flex}
+ .schedule-output:has(#force-panel:not([hidden])) .schedule-empty:not([hidden]){display:none}
+ #force-charts,#force-load{flex:1;min-height:0;margin:.25rem 0}
+ #force-charts>div{min-height:0}
+ #force-charts svg,#force-load svg{min-height:0;height:100%}
+ #force-summary{font-size:.84rem}
+ #force-changes-list{max-height:min(14vh,105px);overflow:auto}
+ .force-exports{margin-top:.22rem}
+}
+
+#force-window-delta{display:flex;flex-wrap:wrap;gap:.25rem .45rem;margin:.24rem 0;font-size:.83rem;line-height:1.35}
+#force-window-delta>*{padding:.2rem .43rem;border:1px solid #dec1ac;border-radius:.35rem;background:#fbecde;color:#71351c}
+
+#ilp-chart{min-height:0;display:grid;place-items:center}#ilp-chart svg{display:block;width:100%;height:auto;max-height:50vh}#ilp-vars table{font-size:.86rem}#ilp-vars caption{text-align:left;font-weight:650;margin:.3rem 0}#ilp-vars p{font-size:.86rem}
+#ilp-status{font-weight:750;color:#15594c}#ilp-status[data-result="infeasible"]{color:#913b26}#ilp-status[data-result="unknown"]{color:#6f571b}
+@media(min-width:1024px) and (min-height:620px){
+ .schedule-output:has(#ilp-panel:not([hidden])) .schedule-empty:not([hidden]){display:none}
+ #ilp-chart,#ilp-vars{flex:1;min-height:0;margin:.25rem 0}
+ #ilp-chart{overflow:hidden}#ilp-chart svg{height:100%;max-height:none;min-height:0}
+ #ilp-vars{overflow:auto}
+ .ilp-exports{margin-top:.22rem}
+}
+
+#window-charts.binding-chart {grid-template-columns:minmax(0,1fr)}

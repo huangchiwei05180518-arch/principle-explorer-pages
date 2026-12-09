@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>逐位進位與群組進位｜原理探索所</title>
+<meta name="description" content="逐位進位與群組進位">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>逐位進位與群組進位</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/carry-lookahead-cover.svg" width="520" height="152" alt="逐位進位經過四級，群組進位用各位的產生與傳遞條件計算末端進位。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">四位元加法器每一位接 A、B 和前一位的進位。第 i 位先算 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>i</mi></msub><mo>=</mo><msub><mi>a</mi><mi>i</mi></msub><msub><mi>b</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">g_i=a_i b_i</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>i</mi></msub><mo>=</mo><msub><mi>a</mi><mi>i</mi></msub><mo>⊕</mo><msub><mi>b</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">p_i=a_i\oplus b_i</annotation></semantics></math>，分別表示本位產生進位，以及本位把輸入進位傳下去。下一位收到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>g</mi><mi>i</mi></msub><mo>+</mo><msub><mi>p</mi><mi>i</mi></msub><msub><mi>c</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">c_{i+1}=g_i+p_i c_i</annotation></semantics></math>，和位元為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>i</mi></msub><mo>⊕</mo><msub><mi>c</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">p_i\oplus c_i</annotation></semantics></math>。式中的「＋」表示 OR。</p>
+<section id="full-adder-cmos" class="level2">
+<h2>一位元全加器怎麼接成 CMOS？</h2>
+<p>逐位進位加法器串的是一位元全加器。每級讀 A、B 和輸入進位 C<sub>in</sub>。三個輸入至少有兩個是 1 時，進位 <strong>C<sub>out</sub> = AB + C<sub>in</sub>(A + B)</strong> 為 1。式中的乘積是 AND，＋是 OR。</p>
+<p>先看圖的下半部。兩條 NMOS 支路並聯。一條要 A、B 同時為 1，另一條要 C<sub>in</sub> 為 1，且 A、B 至少一個為 1。任一條接通，中間節點 Z 就被拉到 GND，經反相器得到 C<sub>out</sub> = 1。兩條都斷開時，互補 PMOS 把 Z 拉到 VDD。講義把 C<sub>in</sub> 控制的這顆 NMOS 放在 Z 旁。當 A、B 已先建立通路，晚到的 C<sub>in</sub> 只需打開最靠近 Z 的開關。實際延遲還取決於電晶體尺寸、內部電容與輸出負載。</p>
+<figure><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/b2-full-adder-carry.svg" alt="輸入 101 時，由 Z 沿 Cin 和 A 的串聯 NMOS 到地，反相後 Cout 為 1。" width="390" height="324" loading="lazy"><figcaption>輸入 101 時，沿 Z 往下會依序經過 C<sub>in</sub> 與 A，再接到 GND。</figcaption></figure>
+<p>Z 同時接到和位網路。當恰有一個輸入是 1，或三個全為 1，和位才是 1。恰有一個 1 等於「沒有進位且至少一位為 1」，所以 <strong>S = Z(A + B + C<sub>in</sub>) + ABC<sub>in</sub></strong>。這兩項對應和位圖下半部的兩條 NMOS 支路。沿用輸入 101，第一條被 Z = 0 截斷，第二條被 B = 0 截斷。互補 PMOS 便把反相和位拉高，反相後 S = 0。</p>
+<figure><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/b2-full-adder-sum.svg" alt="輸入 101 時，進位圖的 Z 為零，和位圖的上拉 PMOS 導通，反相後 S 為零。" width="390" height="378" loading="lazy"><figcaption>同一組 101。前圖的 Z = 0 讓和位網路有一路可接到 VDD。</figcaption></figure>
+<p>到 Lab 把 101 改成 100，先猜 Z、C<sub>out</sub> 和 S，再沿兩張圖找拉高或拉低的路。範例以 28 顆 MOS 和 1.8 V 教學模型求 ngspice 的直流工作點。這些電壓能檢查穩態邏輯，延遲需另做暫態量測。</p>
+<p><a href="/principle-explorer-pages/courses/labs/cmos/?experiment=full-adder&amp;b2Bits=101&amp;b2View=carry">在 CMOS 工作區操作一位元全加器</a> · <a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-B2-full-adder.zip">下載接線、網表、原始電壓與可重開設定</a></p>
+</section>
+<section id="同一筆輸入走兩條路" class="level2">
+<h2>同一筆輸入走兩條路</h2>
+<p>取 A＝1111、B＝0000。每位都是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p_i=1</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">g_i=0</annotation></semantics></math>。若最低位的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mn>0</mn></msub><annotation encoding="application/x-tex">c_0</annotation></semantics></math> 從 0 變 1，逐位加法器要依序得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mn>1</mn></msub><mo>,</mo><msub><mi>c</mi><mn>2</mn></msub><mo>,</mo><msub><mi>c</mi><mn>3</mn></msub><mo>,</mo><msub><mi>c</mi><mn>4</mn></msub></mrow><annotation encoding="application/x-tex">c_1,c_2,c_3,c_4</annotation></semantics></math>。穩定後，結果從 01111 變成 10000。</p>
+<p>群組的傳遞條件是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><msub><mi>p</mi><mn>3</mn></msub><msub><mi>p</mi><mn>2</mn></msub><msub><mi>p</mi><mn>1</mn></msub><msub><mi>p</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">P=p_3p_2p_1p_0</annotation></semantics></math>。把各位可能產生進位的位置展開，得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><msub><mi>g</mi><mn>3</mn></msub><mo>+</mo><msub><mi>p</mi><mn>3</mn></msub><msub><mi>g</mi><mn>2</mn></msub><mo>+</mo><msub><mi>p</mi><mn>3</mn></msub><msub><mi>p</mi><mn>2</mn></msub><msub><mi>g</mi><mn>1</mn></msub><mo>+</mo><msub><mi>p</mi><mn>3</mn></msub><msub><mi>p</mi><mn>2</mn></msub><msub><mi>p</mi><mn>1</mn></msub><msub><mi>g</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">G=g_3+p_3g_2+p_3p_2g_1+p_3p_2p_1g_0</annotation></semantics></math>，於是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mn>4</mn></msub><mo>=</mo><mi>G</mi><mo>+</mo><mi>P</mi><msub><mi>c</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">c_4=G+Pc_0</annotation></semantics></math>。這筆輸入的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">P=1</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">G=0</annotation></semantics></math>，因此 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mn>4</mn></msub><annotation encoding="application/x-tex">c_4</annotation></semantics></math> 可由群組式直接使用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mn>0</mn></msub><annotation encoding="application/x-tex">c_0</annotation></semantics></math>。同樣展開較短的前綴，可以求 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mn>1</mn></msub><annotation encoding="application/x-tex">c_1</annotation></semantics></math> 到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mn>3</mn></msub><annotation encoding="application/x-tex">c_3</annotation></semantics></math>，再各自算和位元。</p>
+<p>這裡比較的是邏輯相依性。展開能移除逐位等待，但可能增加輸入腳數、扇出和連線。要比較實際速度，需在同一套庫、負載和約束下合成，再看時序報告。</p>
+<p><b>自我檢查</b>　若第 2 位 A、B 都是 0，從第 0 位傳來的進位能通過第 2 位嗎？不能，因為第 2 位的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mn>2</mn></msub><annotation encoding="application/x-tex">g_2</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mn>2</mn></msub><annotation encoding="application/x-tex">p_2</annotation></semantics></math> 都為 0，使 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mn>3</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">c_3=0</annotation></semantics></math>。</p>
+<p>教材對照採周世傑 B2 PDF 第 1–2 頁（圖 10.4(b) 的進位與和位網路）、第 11–13 頁。</p>
+</section>
+
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/arithmetic-datapath/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/carry-architecture-tradeoffs/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

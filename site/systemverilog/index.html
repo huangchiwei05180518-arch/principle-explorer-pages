@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SystemVerilog 設計與驗證｜原理探索所</title>
+<meta name="description" content="從暫存器的波形開始，接著寫 RTL、追蹤握手，最後組成封包交換器的驗證環境。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+<link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+</head>
+<body class="unit-index course-index sv-course"><main class="unit-page course-portal" data-course-portal="systemverilog">
+<header class="unit-intro" data-course-hero>
+  <div class="course-hero-copy">
+    <h1>SystemVerilog <span>設計與驗證</span></h1>
+    <p class="unit-summary">從暫存器波形讀懂時序，再用 RTL 與測試台追蹤握手、停等和封包比對。</p>
+    <p class="unit-count">5 個單元 · 19 篇課文</p>
+    <nav class="directory-actions" aria-label="課程操作"><a href="/principle-explorer-pages/systemverilog/lessons/modules-and-waves/#worked-check" class="unit-link">看波形，試答一題</a><a href="#unit-directory" class="unit-link">單元目錄</a></nav>
+    <a class="course-resume" data-course-resume hidden href="#unit-directory">
+      <span class="course-resume-label">繼續閱讀</span>
+      <strong data-resume-title></strong>
+      <span data-resume-section></span>
+    </a>
+  </div>
+  <figure class="course-preview course-preview--wave">
+  <figcaption>啟動一次，輸出怎麼變？</figcaption>
+  <p class="course-preview-note">三態控制器在上升緣更新後的紀錄</p>
+  <table class="hardware-wave" aria-label="四個上升緣更新後的狀態與輸出">
+    <thead><tr><th scope="col">訊號</th><th scope="col">重設</th><th scope="col">啟動</th><th scope="col">下一拍</th><th scope="col">再下一拍</th></tr></thead>
+    <tbody>
+      <tr><th scope="row"><code>state</code></th><td><code>IDLE</code></td><td class="hardware-wave-state"><code>WORK</code></td><td class="hardware-wave-state"><code>REPORT</code></td><td><code>IDLE</code></td></tr>
+      <tr class="hardware-wave-busy"><th scope="row"><code>busy</code></th><td data-level="low"><span>0</span></td><td data-level="high" data-edge="rise"><span>1</span></td><td data-level="low" data-edge="fall"><span>0</span></td><td data-level="low"><span>0</span></td></tr>
+      <tr class="hardware-wave-done"><th scope="row"><code>done</code></th><td data-level="low"><span>0</span></td><td data-level="low"><span>0</span></td><td data-level="high" data-edge="rise"><span>1</span></td><td data-level="low" data-edge="fall"><span>0</span></td></tr>
+    </tbody>
+  </table>
+  <a class="course-preview-link" href="/principle-explorer-pages/systemverilog/lessons/sequential-fsm/#controller-by-edge">看狀態機如何更新</a>
+</figure>
+</header>
+<section class="unit-section unit-directory" id="unit-directory"><h2>單元目錄</h2>
+<p id="lab-directory">各篇的「選做實作」附下載、指令和核對結果，讀完正文就能在原頁操作。</p>
+<p class="sv-course-entry-note">第一次讀波形，從<a href="/principle-explorer-pages/systemverilog/units/first-design/">讀懂第一個設計</a>開始。已會讀 Verilog 模組、向量與上升緣，可直接進<a href="/principle-explorer-pages/systemverilog/units/rtl/">用 SystemVerilog 寫 RTL</a>。</p>
+<section class="course-stage" id="sv-intro" aria-labelledby="sv-intro-title">
+<div class="course-stage-copy">
+<h3 id="sv-intro-title" data-toc-omit><a href="/principle-explorer-pages/systemverilog/units/first-design/">讀懂第一個設計</a></h3>
+<p>沿著時脈、輸入與輸出讀懂一個暫存器，跑出第一份波形。</p>
+</div>
+<div class="course-stage-body">
+<ol data-directory="articles" data-stage-start="1" start="1" aria-labelledby="sv-intro-title">
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/modules-and-waves/"><span class="directory-number">01</span><span class="directory-copy"><strong>模組、測試台與波形</strong></span></a></li>
+</ol>
+</div>
+</section><section class="course-stage" id="sv-rtl" aria-labelledby="sv-rtl-title">
+<div class="course-stage-copy">
+<h3 id="sv-rtl-title" data-toc-omit><a href="/principle-explorer-pages/systemverilog/units/rtl/">用 SystemVerilog 寫 RTL</a></h3>
+<p>把三態控制器從規格表寫成 RTL，再用測試定位 <code>busy</code> 提早變動的那一拍。</p>
+<p>六篇正文閱讀約 25–45 分鐘（不含選做實作）。</p>
+</div>
+<div class="course-stage-body">
+<details class="sv-stage-directory"><summary><span class="sv-stage-closed">展開</span><span class="sv-stage-open">收合</span> 6 篇課文</summary>
+<ol data-directory="articles" data-stage-start="2" start="2" aria-labelledby="sv-rtl-title">
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/numbers-and-operators/"><span class="directory-number">02</span><span class="directory-copy"><strong>數值、位寬與運算</strong></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/arrays-and-types/"><span class="directory-number">03</span><span class="directory-copy"><strong>陣列與自訂型別</strong></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/routines-and-scope/"><span class="directory-number">04</span><span class="directory-copy"><strong>函式、工作與名稱範圍</strong></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/combinational/"><span class="directory-number">05</span><span class="directory-copy"><strong>組合邏輯與分支</strong></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/sequential-fsm/"><span class="directory-number">06</span><span class="directory-copy"><strong>時序邏輯與有限狀態機</strong></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/directed-sampling/"><span class="directory-number">07</span><span class="directory-copy"><strong>定向測試與取樣</strong></span></a></li>
+</ol>
+</details>
+</div>
+</section><section class="course-stage" id="sv-flow" aria-labelledby="sv-flow-title">
+<div class="course-stage-copy">
+<h3 id="sv-flow-title" data-toc-omit><a href="/principle-explorer-pages/systemverilog/units/data-flow/">驗證跨拍的資料流</a></h3>
+<p>追蹤緩衝器何時收進、何時交付，用比對、斷言與覆蓋找出漏測的情境。</p>
+</div>
+<div class="course-stage-body">
+<details class="sv-stage-directory"><summary><span class="sv-stage-closed">展開</span><span class="sv-stage-open">收合</span> 4 篇課文</summary>
+<ol data-directory="articles" data-stage-start="8" start="8" aria-labelledby="sv-flow-title">
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/pipeline-scoreboard/"><span class="directory-number">08</span><span class="directory-copy"><strong>多拍輸出與 Scoreboard</strong></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/ready-valid-buffer/"><span class="directory-number">09</span><span class="directory-copy"><strong>Ready/Valid 與緩衝器</strong></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/sva/"><span class="directory-number">10</span><span class="directory-copy"><strong>SVA 斷言與時序規格</strong></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/functional-coverage/"><span class="directory-number">11</span><span class="directory-copy"><strong>功能覆蓋與補測</strong></span></a></li>
+</ol>
+</details>
+</div>
+</section><section class="course-stage" id="sv-testbench" aria-labelledby="sv-testbench-title">
+<div class="course-stage-copy">
+<h3 id="sv-testbench-title" data-toc-omit><a href="/principle-explorer-pages/systemverilog/units/testbench/">組成可重用的測試台</a></h3>
+<p>組出能重播的測試台。預計送 9 卻交出 8 時，能循著紀錄找到第一個不符的地方。</p>
+</div>
+<div class="course-stage-body">
+<details class="sv-stage-directory"><summary><span class="sv-stage-closed">展開</span><span class="sv-stage-open">收合</span> 4 篇課文</summary>
+<ol data-directory="articles" data-stage-start="12" start="12" aria-labelledby="sv-testbench-title">
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/objects-and-transactions/"><span class="directory-number">12</span><span class="directory-copy"><strong>類別、物件與交易快照</strong></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/constrained-random/"><span class="directory-number">13</span><span class="directory-copy"><strong>約束式隨機刺激</strong></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/concurrent-handoff/"><span class="directory-number">14</span><span class="directory-copy"><strong>並行程序與交易交接</strong></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/interface-testbench/"><span class="directory-number">15</span><span class="directory-copy"><strong>介面與測試台分工</strong></span></a></li>
+</ol>
+</details>
+</div>
+</section>
+<section class="course-stage" id="sv-packet-switch" aria-labelledby="sv-packet-switch-title">
+<div class="course-stage-copy">
+<h3 id="sv-packet-switch-title" data-toc-omit><a href="/principle-explorer-pages/systemverilog/units/packet-switch/">驗證一進二出封包交換器</a></h3>
+<p>追一包資料走到正確出口，找出停等、錯埠、錯資料與漏送在哪裡留下證據。</p>
+</div>
+<div class="course-stage-body">
+<details class="sv-stage-directory"><summary><span class="sv-stage-closed">展開</span><span class="sv-stage-open">收合</span> 4 篇課文</summary>
+<ol data-directory="articles" data-stage-start="16" start="16" aria-labelledby="sv-packet-switch-title">
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/packet-model/"><span class="directory-number">16</span><span class="directory-copy"><strong>封包、約束繼承與快照</strong></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/packet-routing/"><span class="directory-number">17</span><span class="directory-copy"><strong>封包交換器與停等</strong></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/packet-scoreboard/"><span class="directory-number">18</span><span class="directory-copy"><strong>多埠監看與封包比對</strong></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/packet-environment/"><span class="directory-number">19</span><span class="directory-copy"><strong>驗證環境與測試收尾</strong></span></a></li>
+</ol>
+</details>
+</div>
+</section></section>
+<section class="unit-section unit-guide" id="sv-to-uvm"><h2>從封包專案接到 UVM</h2>
+<p>在<a href="/principle-explorer-pages/systemverilog/lessons/packet-environment/#packet-drain">第 19 篇完成封包比對</a>後，可帶著同一個問題進 UVM。入口收下最後一筆之後，要看到哪些證據才能結束測試？</p>
+<p><a href="/principle-explorer-pages/uvm/#course-guide">先用同拍收送題自評</a>，接著<a href="/principle-explorer-pages/systemverilog/uvm-completion/#trace">追最後一筆的三個上升緣</a>。</p>
+</section>
+<footer class="unit-footer"><a href="/principle-explorer-pages/courses/#domain-cs" class="unit-link">返回資工課程</a><a href="/principle-explorer-pages/uvm/#course-guide" class="unit-link">接續 UVM 驗證實務</a></footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

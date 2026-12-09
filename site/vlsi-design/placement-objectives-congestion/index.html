@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>擺放的目標函數與擁塞：線長相同，為什麼仍可能塞車？｜原理探索所</title>
+<meta name="description" content="擺放器選擇一個可以反覆評估的成本，再另外處理站點、密度與繞線需求。在同一個網表上，換成本模型就可能選到不同座標。即使座標的總 HPWL 降低，繞線通道的供應也可能完全沒增加。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="擺放目標|Congestion|通道容量|Overflow">擺放的目標函數與擁塞：線長相同，為什麼仍可能塞車？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-design/previews/placement-objectives-congestion.svg" width="520" height="140" alt="擺放的目標函數與擁塞：線長相同，為什麼仍可能塞車？" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">擺放器選擇一個可以反覆評估的成本，再另外處理站點、密度與繞線需求。在同一個網表上，換成本模型就可能選到不同座標。即使座標的總 HPWL 降低，繞線通道的供應也可能完全沒增加。</p>
+<section id="objectives"><h2>把 A 的一維子問題寫出來</h2>
+<p>工作台的 A 連到 IN 與 D。為了只比較線長模型，暫把 IN、D 固定於 x=0 與 x=7，並令三者 y=3。現在只找 A 的 x，先允許連續座標，兩條網路權重相同。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="把 A 的一維子問題寫出來"><table data-reading-table="standard" aria-label="把 A 的一維子問題寫出來">
+<thead>
+<tr>
+<th scope="col">成本</th>
+<th scope="col">0 ≤ x ≤ 7 時的式子</th>
+<th scope="col">最小位置</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>線性曼哈頓距離</td>
+<td>x+(7−x)=7</td>
+<td>整段 [0,7]</td>
+</tr>
+<tr>
+<td>平方距離</td>
+<td>x²+(7−x)²=2(x−3.5)²+24.5</td>
+<td>x=3.5</td>
+</tr>
+</tbody>
+</table></div>
+<p>線性式在兩端之間不分高下。平方式偏好把長距離拆得較平均。多個元件時，可對每條兩點連接寫 w[(xᵢ−xⱼ)²+(yᵢ−yⱼ)²]，加起來再求解。這個連續模型本身沒有站點與不重疊的限制，會出現分數座標或元件聚集。全域擺放常另外加入散布步驟，再交給合法化。</p>
+</section>
+<section id="overflow"><h2>在同一張板上數通道需求</h2>
+<p>預設板的 x=5 除 (5,3) 外都阻擋。只要一條網路從左側走向右側，就得經過 (4,3)→(5,3)→(6,3)。A–D、B–OUT1、C–OUT2 各需要走一次。兩條邊的需求都至少為 3。</p>
+<p>若每條邊的容量是 1，單邊溢出為 max(0, 3−1)=2，光這兩條邊就貢獻至少 4 的總溢出。把 B 移到 (2,1) 可以把 HPWL 降一格，但 B 仍要穿過同一個通道。若加寬通道或移過足夠多的端點，需求與供應的比值才可能改變。這也是為什麼全域擺放會把線長、密度和擁塞視為不同訊號。</p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>只把穿牆兩邊的容量從 1 改為 2，至少還溢出多少？</p><details><summary>看解答</summary><p>各至少 1，合計至少 2，其他邊另算。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>L06《Placement 1》PDF 第 65–67、77–78、119–124 頁。用工作台預設網表與通道手算。</p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-design/global-placement-hpwl/">上一篇</a> <a href="/principle-explorer-pages/vlsi-design/placement/">返回單元</a> <a href="/principle-explorer-pages/vlsi-design/placement-legalization/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

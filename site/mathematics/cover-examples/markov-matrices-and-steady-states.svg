@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<title>Starting at 0 and 1, both trajectories approach the fixed point 2/3 under the update a ↦ a/4 + 1/2.</title>
+<defs>
+<marker id="tip0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#17695f" stroke-width="2"/></marker>
+<marker id="tip1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#9a5728" stroke-width="2"/></marker>
+<marker id="tip2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#ad4c4b" stroke-width="2"/></marker>
+</defs>
+<rect x="0.00" y="0.00" width="640.00" height="262.00" fill="#edf4ef" stroke="none" stroke-width="2"/>
+<text x="46.00" y="33.00" text-anchor="middle" font-size="26" fill="#4d675d" font-weight="620">aₖ</text>
+<text x="575.00" y="230.00" text-anchor="middle" font-size="23" fill="#4d675d" font-weight="620">k</text>
+<path d="M102.00 45.00L102.00 195.00" fill="none" stroke="#c8d9d1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="102.00" y="231.00" text-anchor="middle" font-size="22" fill="#4d675d" font-weight="620">0</text>
+<path d="M191.00 45.00L191.00 195.00" fill="none" stroke="#c8d9d1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="191.00" y="231.00" text-anchor="middle" font-size="22" fill="#4d675d" font-weight="620">1</text>
+<path d="M280.00 45.00L280.00 195.00" fill="none" stroke="#c8d9d1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="280.00" y="231.00" text-anchor="middle" font-size="22" fill="#4d675d" font-weight="620">2</text>
+<path d="M369.00 45.00L369.00 195.00" fill="none" stroke="#c8d9d1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="369.00" y="231.00" text-anchor="middle" font-size="22" fill="#4d675d" font-weight="620">3</text>
+<path d="M458.00 45.00L458.00 195.00" fill="none" stroke="#c8d9d1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="458.00" y="231.00" text-anchor="middle" font-size="22" fill="#4d675d" font-weight="620">4</text>
+<path d="M547.00 45.00L547.00 195.00" fill="none" stroke="#c8d9d1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="547.00" y="231.00" text-anchor="middle" font-size="22" fill="#4d675d" font-weight="620">5</text>
+<path d="M96.00 93.67L555.00 93.67" fill="none" stroke="#4d675d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/>
+<text x="588.00" y="101.67" text-anchor="middle" font-size="23" fill="#4d675d" font-weight="620">2/3</text>
+<text x="63.00" y="201.00" text-anchor="middle" font-size="22" fill="#4d675d" font-weight="620">0</text>
+<text x="63.00" y="52.00" text-anchor="middle" font-size="22" fill="#4d675d" font-weight="620">1</text>
+<path d="M102.00 193.00 L191.00 118.50 L280.00 99.88 L369.00 95.22 L458.00 94.05 L547.00 93.76" fill="none" stroke="#17695f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="102.00" cy="193.00" r="5" fill="#17695f" stroke="none" stroke-width="2"/>
+<circle cx="191.00" cy="118.50" r="5" fill="#17695f" stroke="none" stroke-width="2"/>
+<circle cx="280.00" cy="99.88" r="5" fill="#17695f" stroke="none" stroke-width="2"/>
+<circle cx="369.00" cy="95.22" r="5" fill="#17695f" stroke="none" stroke-width="2"/>
+<circle cx="458.00" cy="94.05" r="5" fill="#17695f" stroke="none" stroke-width="2"/>
+<circle cx="547.00" cy="93.76" r="5" fill="#17695f" stroke="none" stroke-width="2"/>
+<path d="M102.00 44.00 L191.00 81.25 L280.00 90.56 L369.00 92.89 L458.00 93.47 L547.00 93.62" fill="none" stroke="#9a5728" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="102.00" cy="44.00" r="5" fill="#9a5728" stroke="none" stroke-width="2"/>
+<circle cx="191.00" cy="81.25" r="5" fill="#9a5728" stroke="none" stroke-width="2"/>
+<circle cx="280.00" cy="90.56" r="5" fill="#9a5728" stroke="none" stroke-width="2"/>
+<circle cx="369.00" cy="92.89" r="5" fill="#9a5728" stroke="none" stroke-width="2"/>
+<circle cx="458.00" cy="93.47" r="5" fill="#9a5728" stroke="none" stroke-width="2"/>
+<circle cx="547.00" cy="93.62" r="5" fill="#9a5728" stroke="none" stroke-width="2"/>
+</svg>

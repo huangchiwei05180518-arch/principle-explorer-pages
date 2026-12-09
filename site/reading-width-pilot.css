@@ -1,0 +1,28 @@
+/* Three-article pilot only. Reading measure is the default; wide content opts in. */
+body.reading-width-pilot main{--pilot-measure:var(--course-measure,48rem);box-sizing:border-box;max-width:var(--course-frame,72rem);margin-inline:auto;min-width:0}
+body.reading-width-pilot.course-reader main > :not(section),
+body.reading-width-pilot.course-reader main > section > *,
+body.reading-width-pilot.course-reader main > header > *{
+ box-sizing:border-box;max-inline-size:var(--pilot-measure);margin-inline:auto;min-width:0;
+}
+/* A bordered explanatory block shares the prose column's outside edges. */
+body.reading-width-pilot.course-reader main > section > :is(.example,.formula,aside,details,article,pre,figure){inline-size:100%;}
+body.reading-width-pilot.course-reader main > header{inline-size:100%;}
+body.reading-width-pilot.course-reader main > section > .pilot-wide{max-inline-size:100%;inline-size:100%;margin-inline:auto;}
+/* Keep long source lines inside their code frame rather than widening the page. */
+body.reading-width-pilot main pre{box-sizing:border-box;max-inline-size:100%;white-space:pre;overflow-wrap:normal;overflow-x:auto;overscroll-behavior-inline:contain;}
+body.reading-width-pilot main pre code{white-space:inherit;overflow-wrap:normal;}
+body.reading-width-pilot main :is(textarea,iframe){box-sizing:border-box;max-inline-size:100%;}
+/* Short text remains aligned inside wide visual areas without changing controls. */
+body.reading-width-pilot main .pilot-wide > :is(h2,h3,p,figcaption){max-inline-size:var(--pilot-measure);margin-inline:auto;}
+@media(max-width:720px){body.reading-width-pilot.course-reader main > section > figure{margin-inline:0;}body.reading-width-pilot main pre{font-size:.875rem;}}
+
+/* Pilot refinement: workspace controls share the editor edges; prose stays measured. */
+body.reading-width-pilot main .pilot-workspace > :is(label,textarea,iframe,.actions,#feedback,p){display:block;inline-size:100%;max-inline-size:100%;margin-inline:0;}
+body.reading-width-pilot main .pilot-workspace > .actions{display:flex;}
+body.reading-width-pilot main .pilot-workspace > #editor-help{max-inline-size:var(--pilot-measure);margin-inline:auto;}
+body.reading-width-pilot main .count-groups{grid-template-columns:repeat(3,minmax(0,1fr));}
+body.reading-width-pilot main #ws-construction figcaption{max-inline-size:34rem;margin-inline:auto;}
+@media(max-width:720px){body.reading-width-pilot main .count-groups{grid-template-columns:repeat(2,minmax(0,1fr));}}
+@media(max-width:480px){body.reading-width-pilot main .count-groups{grid-template-columns:1fr;}}
+body.reading-width-pilot main .pilot-workspace > *{box-sizing:border-box;}

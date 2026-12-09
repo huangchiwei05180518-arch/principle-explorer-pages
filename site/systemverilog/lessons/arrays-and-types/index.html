@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>陣列與自訂型別｜原理探索所</title>
+<meta name="description" content="從陣列宣告分開看兩件事：名稱前的打包範圍決定每筆的位元，名稱後的非打包範圍決定有幾筆。先用八筆八位元的 samples 練習，再換成四筆十二位元的 readings。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+<link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<style>
+
+.sv-shape figure{display:flex;flex-direction:column;margin:1rem 0}.sv-shape figure>.figure-actions{order:2;align-self:flex-end;margin:.4rem 0 0}.sv-shape figure svg{display:block;width:100%;height:auto;max-width:36rem;margin-inline:auto;font-family:system-ui,sans-serif}
+.sv-shape .shape-diagram text{font-size:16px;fill:#193c37}.sv-shape .shape-diagram .group-title{font-size:17px;font-weight:700}.sv-shape .shape-diagram .cell{fill:#eff7f0;stroke:#588274;stroke-width:1.2}.sv-shape .shape-diagram .chosen{fill:#d7eaf6;stroke:#23496a;stroke-width:2.6}.sv-shape .shape-diagram .ink{font-weight:700}
+.sv-shape figcaption{color:#415d53;font-size:.98rem}.sv-shape p.result{background:#eef5ee;border-left:3px solid #286652;padding:.55rem .75rem}
+.sv-shape pre{box-sizing:border-box;max-width:100%;overflow:auto;padding:.7rem .8rem;margin:.35rem 0 .75rem;background:#f1f5f2;border:1px solid #c3d2ca;border-radius:.4rem;white-space:pre;line-height:1.55;font-size:.86rem}.sv-shape pre code{overflow-wrap:normal}
+.sv-shape table{width:100%;border-collapse:collapse}.sv-shape :is(th,td){text-align:left;border-bottom:1px solid #c3d2ca;padding:.42rem .55rem}.sv-shape .bit-table th:nth-child(2),.sv-shape .bit-table td:nth-child(2){white-space:nowrap}.sv-shape caption{text-align:left;margin-bottom:.35rem;color:#415d53;font-size:.92rem}.sv-shape details{margin:.9rem 0}.sv-shape summary{cursor:pointer}.sv-shape :is(pre,summary):focus-visible{outline:3px solid #92541e;outline-offset:2px}
+@media(max-width:43rem){.sv-shape :is(th,td){padding:.35rem .3rem;font-size:.86rem}.sv-shape .run-output{white-space:pre-wrap;overflow-wrap:anywhere}.sv-shape .run-output code{overflow-wrap:anywhere}}
+@media print{.sv-shape pre{white-space:pre-wrap}}
+
+</style></head>
+<body class="bond"><main class="bond-page sv-foundation sv-merged" data-article-body>
+<header data-sv-next="把剛學會的取位元操作放進函式，再由測試台核對結果。"><p class="eyebrow ui-eyebrow"><a href="/principle-explorer-pages/systemverilog/units/rtl/">用 SystemVerilog 寫 RTL</a></p>
+<h1 data-search-alias="SystemVerilog packed unpacked array 打包陣列 非打包陣列|SystemVerilog typedef enum 自訂型別 型別別名 列舉 枚舉 狀態 編碼 解碼|SystemVerilog packed struct union 硬式打包聯集 結構 位元欄位 封包">陣列與自訂型別</h1>
+<p class="lede">從陣列宣告分開看兩件事：名稱前的打包範圍決定每筆的位元，名稱後的非打包範圍決定有幾筆。先用八筆八位元的 samples 練習，再換成四筆十二位元的 readings。</p></header>
+<p class="sv-lesson-goal"><strong>這課要會</strong> 能從宣告拆出索引、位元寬度與欄位配置，並選擇適當的型別。</p>
+<section id="topic-1"><h2>先選一筆，再選那一筆的位元</h2>
+<p>名稱前後的方括號回答的是兩件事。先找哪一筆，再問該筆中的哪幾位。</p>
+<div class="sv-shape">
+<section id="packed-unpacked-shape" data-topic-terms="打包向量 非打包陣列 packed unpacked" data-toc-omit=""><h3>先讀宣告：兩個下標怎麼選？</h3>
+<p>先看這一筆就好。<code>samples[3]</code> 取出整筆八位元資料，<code>samples[3][5]</code> 才從裡面取第 5 位元。圖中的第一個粗框選樣本，第二個粗框選位元。</p><pre tabindex="0" aria-label="一個打包向量與八個樣本的宣告" data-language="systemverilog"><code>logic [7:0] word;
+logic [7:0] samples [0:7];</code></pre>
+<figure><svg class="shape-diagram" viewbox="0 0 370 184" role="img" aria-labelledby="packed-unpacked-sample-diagram-title packed-unpacked-sample-diagram-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="packed-unpacked-sample-diagram-title">從八筆樣本先選索引 3，再取其中的位元 5</title>
+<desc id="packed-unpacked-sample-diagram-desc">上排樣本索引依序 0 至 7，高亮 3。樣本 3 存了十進位 166。下排自左至右列位元索引 7 至 0，對應 1、0、1、0、0、1、1、0；高亮索引 5，值是 1。</desc>
+<defs><marker id="packed-unpacked-sample-index-arrow" markerwidth="6" markerheight="6" refx="5" refy="3" orient="auto" markerunits="userSpaceOnUse"><path d="M0 0L6 3L0 6Z" fill="#23496a"></path></marker></defs>
+<text class="group-title" x="16" y="25">先選一筆：樣本索引</text>
+<g>
+<rect class="cell" x="16" y="38" width="35" height="32" rx="4"></rect><rect class="cell" x="59" y="38" width="35" height="32" rx="4"></rect><rect class="cell" x="102" y="38" width="35" height="32" rx="4"></rect><rect class="chosen" x="145" y="38" width="35" height="32" rx="4"></rect><rect class="cell" x="188" y="38" width="35" height="32" rx="4"></rect><rect class="cell" x="231" y="38" width="35" height="32" rx="4"></rect><rect class="cell" x="274" y="38" width="35" height="32" rx="4"></rect><rect class="cell" x="317" y="38" width="35" height="32" rx="4"></rect>
+<g text-anchor="middle"><text x="33.5" y="60">0</text><text x="76.5" y="60">1</text><text x="119.5" y="60">2</text><text class="ink" x="162.5" y="60">3</text><text x="205.5" y="60">4</text><text x="248.5" y="60">5</text><text x="291.5" y="60">6</text><text x="334.5" y="60">7</text></g>
+</g>
+<path d="M162.5 74V91" stroke="#23496a" stroke-width="2" fill="none" marker-end="url(#packed-unpacked-sample-index-arrow)"></path>
+<text class="group-title" x="16" y="112">再選一位：樣本 3 存了 166</text>
+<g text-anchor="middle"><text x="33.5" y="139">7</text><text x="76.5" y="139">6</text><text class="ink" x="119.5" y="139">5</text><text x="162.5" y="139">4</text><text x="205.5" y="139">3</text><text x="248.5" y="139">2</text><text x="291.5" y="139">1</text><text x="334.5" y="139">0</text></g>
+<rect class="cell" x="16" y="147" width="35" height="29" rx="3"></rect><rect class="cell" x="59" y="147" width="35" height="29" rx="3"></rect><rect class="chosen" x="102" y="147" width="35" height="29" rx="3"></rect><rect class="cell" x="145" y="147" width="35" height="29" rx="3"></rect><rect class="cell" x="188" y="147" width="35" height="29" rx="3"></rect><rect class="cell" x="231" y="147" width="35" height="29" rx="3"></rect><rect class="cell" x="274" y="147" width="35" height="29" rx="3"></rect><rect class="cell" x="317" y="147" width="35" height="29" rx="3"></rect>
+<g text-anchor="middle"><text x="33.5" y="167">1</text><text x="76.5" y="167">0</text><text class="ink" x="119.5" y="167">1</text><text x="162.5" y="167">0</text><text x="205.5" y="167">0</text><text x="248.5" y="167">1</text><text x="291.5" y="167">1</text><text x="334.5" y="167">0</text></g>
+</svg><figcaption>粗框標出兩次選取。上排的數字是樣本索引，不是樣本內容；下排的小框才是樣本 3 的八個位元。</figcaption></figure>
+<p class="result"><strong>先用 3 選樣本，再用 5 選該樣本的位元。</strong>圖裡樣本 3 存的是十進位 166（寫成八位元就是 <code>1010_0110</code>），所以 <code>samples[3][5]</code> 是 <code>1</code>。</p>
+<p>這一節沿用<a class="foundation-prior" href="/principle-explorer-pages/systemverilog/lessons/numbers-and-operators/#topic-1">上一課的四態 <code>logic</code> 與位寬</a>。這裡多一個樣本索引，用來選要讀哪一筆。</p>
+<ul>
+<li><strong>名稱前的 <code>[7:0]</code> 是每筆的位元範圍。</strong><code>word</code> 是一筆打包（packed）的 8-bit 向量。這裡左端是最高有效位元 7，右端是最低有效位元 0；整筆可當作一個八位元值來賦值。</li>
+<li><strong>名稱後的 <code>[0:7]</code> 是樣本的索引範圍。</strong><code>samples</code> 是固定大小的非打包（unpacked）陣列，索引 0 到 7，總共八筆。每筆的型別仍是前面的 <code>logic [7:0]</code>。</li>
+</ul>
+<p>打包或非打包看<strong>方括號在名稱哪邊</strong>，不是看數字往上或往下排。圖是資料的讀法，不是在畫硬體記憶體的實際配置。</p>
+</section>
+<section id="packed-unpacked-read" data-sv-worked="看位元索引例題" data-topic-terms="整筆讀寫 位元選取" data-toc-omit=""><h3>用八位元資料讀出一個位元</h3>
+<p>在 <code>logic [7:0] samples [0:7]</code> 中，<code>samples[3]</code> 可複製整筆 166，<code>samples[3][5]</code> 只讀位元 5；原例規格是索引 3 存十進位 166、索引 5 存 20，對調後會從讀到 1 變成 0。</p>
+
+<p class="sv-inline-exercise-run"><a href="#packed-unpacked-files">實跑兩種索引位置的比較</a></p>
+</section>
+<details data-reading-details><summary>再練一題：讀 12 位元資料</summary><section id="packed-unpacked-transfer" data-topic-terms="packed unpacked 打包向量 非打包陣列 12 位元 截斷" data-toc-omit=""><h3>把同一種寫法用在 12 位元資料</h3>
+<p>把剛才的八位元樣本換成十二位元，練習分辨「讀錯一筆」和「接收變數放不下整筆」。</p>
+<h3>1｜先把兩個寬度都寫清楚</h3>
+<p><code>readings</code> 的前半是 <code>[11:0]</code>，每筆 12 個位元；後半是 <code>[0:3]</code>，有四格。接住整筆資料的 <code>word12</code> 也要能裝 12 個位元。</p>
+<pre tabindex="0" aria-label="宣告一筆十二位元值和四筆陣列" data-language="systemverilog"><code>logic [11:0] word12;
+logic [11:0] readings [0:3];
+logic read_bit12;</code></pre>
+<h3>2｜只寫兩格，給兩個下標對調的機會</h3>
+<p>四格裡，本例只寫索引 2 與 3，其餘兩格不讀、不假設是 0。<code>12'd2056</code> 表示 12 位元的十進位 2056。</p>
+<pre tabindex="0" aria-label="寫入十二位元的資料並讀出" data-language="systemverilog"><code>readings[2] = 12'd2056;
+readings[3] = 12'd2;
+word12 = readings[2];
+read_bit12 = readings[2][3];</code></pre>
+<h3 id="packed-unpacked-readings-table">3｜先選一筆，再選那筆的位元</h3>
+<p><code>readings[2]</code> 就是一整筆，可以複製給 <code>word12</code>。加上第二個下標才取位元；例如 <code>[2][3]</code> 的 2 選樣本，3 選那筆的位元。取一段也同理：<code>readings[2][11:8]</code> 只取同一筆的高四位，不是取四筆資料。</p>
+<div class="table-scroll"><table class="bit-table" data-reading-table="standard"><caption>起點：樣本索引 2 存 2056（<code>1000_0000_1000</code>），索引 3 存 2（<code>0000_0000_0010</code>）。每筆位元索引從左至右是 11 到 0。</caption><thead><tr><th scope="col">讀哪一項</th><th scope="col">預期</th><th scope="col">怎麼判斷</th></tr></thead><tbody>
+<tr><th scope="row"><code>readings[2]</code></th><td>2056</td><td>整筆 12 位元。</td></tr>
+<tr><th scope="row"><code>readings[2][3]</code></th><td>1</td><td>索引 2 的位元 3 是 1。</td></tr>
+<tr><th scope="row"><code>readings[3][2]</code></th><td>0</td><td>索引 3 的位元 2 是 0。</td></tr>
+<tr><th scope="row"><code>readings[2][11]</code></th><td>1</td><td>索引 2 的最高位還在。</td></tr>
+</tbody></table></div>
+<h3>4｜檢查兩種編譯器未必會拒絕的錯</h3>
+<p>先把讀位元那行的 <code>[2][3]</code> 誤改成 <code>[3][2]</code>。這兩次都沒越界，卻讀了不同的位元；測試應從預期 1 抓到實際 0。</p>
+<p>再回到原檔，只把接收整筆資料的 <code>word12</code> 改成八位元。目的端只有八位時，會捨掉高四位：<strong>2056（<code>1000_0000_1000</code>）只剩 <code>0000_1000</code>（十進位 8）</strong>。來源陣列還是 12 位元，所以另讀 <code>readings[2][11]</code> 仍是 1。光檢查來源最高位，不會發現接收太窄；整筆比較也要做。</p>
+<p><strong>兩個對照的預期結果：</strong>只交換下標，應報「預期 1，讀到 0」；只縮窄接收變數，應報「預期 2056，讀到 8」。原版才會印出上方兩行 PASS。</p>
+</section>
+</details></div>
+</section>
+<section id="topic-2"><h2>替資料的型別和值命名</h2>
+<p>會讀位元後，可以把重複的型別取名，或進一步限制程式使用有意義的具名值。</p>
+<div class="sv-foundation">
+<section id="named-types-alias" data-toc-omit=""><h3 data-topic-terms="typedef|型別別名">先把重複宣告的型別取一個名字</h3>
+<p>這裡的原始指令編碼是兩位元的四態值。可以把 <code>logic [1:0]</code> 命名為 <code>code_t</code>，之後用同一個名稱宣告變數。</p>
+<pre tabindex="0" aria-label="型別名稱與兩個變數的宣告" data-language="systemverilog"><code>typedef logic [1:0] code_t;
+code_t raw, previous_raw;</code></pre>
+<p>第一行定義型別名稱，第二行才宣告兩個各有自己儲存內容的變數。尾綴 <code>_t</code> 是常見命名慣例。因為 <code>code_t</code> 是向量型別的別名，<code>raw</code> 可以帶進 <code>11</code> 或 <code>1x</code>。</p>
+</section>
+<section id="named-types-enum" data-toc-omit=""><h3 data-topic-terms="enum|列舉|基底型別|列舉強制轉型|enum static cast">再為規格定義的三個指令命名</h3>
+<pre tabindex="0" aria-label="宣告指令列舉型別" data-language="systemverilog"><code>typedef enum logic [1:0] {
+  HOLD  = 2'b00,
+  READ  = 2'b01,
+  WRITE = 2'b10
+} command_t;
+
+command_t command;</code></pre>
+<p><code>enum</code> 列出具名值。<code>logic [1:0]</code> 是基底型別，指定本例用兩位元編碼並保留四態。<code>command_t</code> 是整個列舉型別的名稱，<code>command</code> 才是儲存已解碼指令的變數。程式內可以寫 <code>command = READ;</code>。即使 <code>2'b01</code> 與 <code>READ</code> 的位元相同，直接把向量常值或不同型別的變數指派給列舉變數，仍須做合法的轉換或解碼。</p>
+<p>強制轉型 <code>command_t'(2'b11)</code> 會把 <code>11</code> 放進列舉變數。這份規格只替 <code>00</code>、<code>01</code> 和 <code>10</code> 命名。收到外部位元時，先依<a href="#named-types-decode">指令解碼表</a>判斷是否有對應指令，再按規格處理非法值。</p>
+<details class="reading-check">
+<summary>已知編碼是 01，兩行都能直接賦值嗎？</summary>
+<p><code>command = READ;</code> 可以，因為 <code>READ</code> 屬於 <code>command_t</code>。<code>command = 2'b01;</code> 的位元雖然相同，右側仍是向量常值，需要明確轉換。收到原始向量時，可以用下一節的解碼規則將它對應到具名值。</p>
+</details>
+</section>
+<details data-reading-details><summary>選讀｜把外部位元解成列舉指令</summary>
+<section id="named-types-decode" data-toc-omit=""><h3 data-topic-terms="指令解碼|未定義編碼">用規格決定外部輸入如何成為指令</h3>
+<table class="sv-lesson-table" data-reading-table="standard"><caption>本例的指令解碼表</caption><thead><tr><th scope="col">收到的位元</th><th scope="col">解碼後</th><th scope="col">動作</th></tr></thead><tbody>
+<tr><th scope="row"><code>00</code></th><td><code>HOLD</code></td><td>本拍不發出讀寫</td></tr>
+<tr><th scope="row"><code>01</code></th><td><code>READ</code></td><td>讀取</td></tr>
+<tr><th scope="row"><code>10</code></th><td><code>WRITE</code></td><td>寫入</td></tr>
+<tr><th scope="row">其他</th><td><code>HOLD</code></td><td>本拍不發出讀寫</td></tr>
+</tbody></table>
+<p>用一般的 <code>case (raw)</code> 逐一比對三個確定位元的編碼。若收到 <code>11</code> 或 <code>1x</code>，三個分支都不相符，就走 <code>default</code>。這裡選擇 <code>HOLD</code> 作為規格中的預設動作。若規格另要求報錯，需另送出錯誤旗標。</p>
+
+<p class="sv-inline-exercise-run"><a href="#named-types-files">實跑指令解碼及非法輸入</a></p>
+</section>
+</details>
+</div>
+</section>
+<section id="topic-3"><h2>把有名字的欄位組成一個字</h2>
+<p>用剛學過的型別命名方式建立一筆結構，再從欄位順序驗算整筆位元。</p>
+<div class="sv-foundation">
+<section id="packed-records-record-layout" data-toc-omit=""><h3 data-topic-terms="struct packed|打包結構|位元欄位">讓一筆紀錄裡的各欄位有名字</h3>
+<p>現在換成一筆有三個欄位的量測紀錄：有效旗標、通道與數值。這一組用 <code>reading_t</code> 命名各欄，前面 <code>readings</code> 則是未拆欄位的 12 位元練習。</p>
+<p>前面用陣列放多筆同類型的樣本。現在組織的是<strong>同一筆</strong>量測，三個欄位有不同寬度和用途。</p>
+<pre tabindex="0" aria-label="三個具名欄位組成的打包結構" data-language="systemverilog"><code>typedef struct packed {
+  logic       valid;
+  logic [2:0] channel;
+  logic [7:0] sample;
+} reading_t;
+
+reading_t reading;</code></pre>
+<p><code>struct packed</code> 把欄位緊接成一個向量，先宣告的欄位放在高位。這裡從 12 位的最高位開始排，總寬是 1 + 3 + 8 = 12 位。用 <code>reading.channel</code> 可以直接取三位元的通道編號。</p>
+<figure class="sv-timing-figure">
+<figcaption><strong>由高位到低位拼成 12 位元</strong><span><code>valid=1</code>、<code>channel=3</code>、<code>sample=8'hA6</code></span></figcaption>
+<dl class="sv-timing-panel sv-packed-word">
+<div><dt><code>valid</code><span>位元 11</span></dt><dd><code>1</code></dd></div>
+<div><dt><code>channel</code><span>位元 10–8</span></dt><dd><code>011</code></dd></div>
+<div><dt><code>sample</code><span>位元 7–0</span></dt><dd><code>1010_0110</code></dd></div>
+</dl>
+</figure>
+<p>接起來是 <code>1011_1010_0110</code>，十六進位是 <code>BA6</code>。若只寫 <code>struct</code>，宣告的是非打包結構。要推得圖中這種固定的位元位置，需使用 <code>packed</code>。</p>
+</section>
+<details data-reading-details><summary>選讀｜用 union 給同一組位元兩種讀法</summary>
+<section id="packed-records-union-view" data-toc-omit=""><h3 data-topic-terms="union packed|打包聯集">需要兩種讀法時，讓欄位和向量共用一份位元</h3>
+<pre tabindex="0" aria-label="同一份十二位元的兩種讀法" data-language="systemverilog"><code>typedef union packed {
+  reading_t    fields;
+  logic [11:0] bits;
+} reading_view_t;
+
+reading_view_t view;</code></pre>
+<p>這個宣告使用傳統的硬式、無標籤打包聯集。兩個成員都是 12 位，存放在同一份 12 位元儲存空間中。寫完 <code>view.fields</code> 後，可用 <code>view.bits</code> 看到整個字；寫入 <code>view.bits[7:0] = 8'h3C;</code> 後，從 <code>view.fields.sample</code> 讀到的也會是 <code>3C</code>。高四位仍為 <code>B</code>。</p>
+</section>
+</details>
+<details data-reading-details><summary>選讀｜欄位順序如何影響接線</summary>
+<section id="packed-records-field-order" data-toc-omit=""><h3>欄位名稱都能用，為什麼外部讀值還是會錯？</h3>
+<p>若把 <code>channel</code> 宣告移到 <code>valid</code> 前，透過欄位名稱填入的值都一樣。高四位的次序卻從 <code>1｜011</code> 變成 <code>011｜1</code>。接收端照原本的 12 位元格式解讀，就會在索引 11 讀到 0。用位元編碼當作測試的獨立預期，才能抓到這種欄位順序改錯。</p>
+
+<p class="sv-inline-exercise-run"><a href="#packed-records-files">實跑欄位排列與位元對照</a></p>
+</section>
+</details>
+</div>
+</section>
+<section id="worked-check"><h2>手算與自我檢查</h2>
+<p>若 readings 是由四筆 12 位元紀錄組成，怎麼讀索引 1 那筆的通道？若有效位是 1、通道是 3、數值為 A6，整筆是多少？</p><details class="reading-check"><summary>核對推理</summary><p>先選 readings[1]，再用 readings[1].channel 取欄位。欄位按 1、3、8 位排列，依序是 1、011、1010_0110，整筆為十六進位 BA6。</p></details>
+</section>
+<p>到<a href="/principle-explorer-pages/systemverilog/lessons/routines-and-scope/#alu-shared-types">下一篇的 ALU 範例</a>，用三位元的列舉值選擇八種運算，再用打包結構把操作碼和兩筆八位元輸入組成一筆指令。</p>
+<details data-reading-details>
+<summary>選做實作｜核對 ALU 指令與結果的欄位</summary>
+<section id="alu-types-run" data-sv-unit-practice data-toc-omit>
+<h3>核對 ALU 指令與結果的欄位</h3>
+<p>下載<a href="/principle-explorer-pages/systemverilog/labs/fsm/alu/sv-lab02-alu.zip" download>同一份 ALU 實作包</a>，在解壓縮的目錄用 Icarus Verilog 12.0 執行。已經開始的話，沿用自己手上的 <code>alu8_exercise.sv</code>。</p>
+<p>打開 <code>alu8_pkg.sv</code>，先用型別算位寬。指令從高位到低位依序是 3 位的 <code>opcode</code>、8 位的 <code>a</code>、8 位的 <code>b</code>。結果則由最高位的 <code>clipped</code> 和 8 位的 <code>result</code> 組成。</p>
+<pre tabindex="0" aria-label="核對實作使用的 packed 欄位" data-language="bash"><code>iverilog -g2012 -s alu8_tb -o alu.vvp alu8_pkg.sv alu8_exercise.sv alu8_tb.sv
+vvp alu.vvp +FORMAT_ONLY</code></pre>
+<p>應看到 <code>PASS: instruction=19 bits, response=9 bits, a=200, b=100</code>。接下來的檢查直接用 <code>AVG</code> 和欄位名稱描述指令。</p>
+<details data-reading-details><summary>延伸練習與其他程式</summary>
+<details id="packed-unpacked-files" data-reading-details="">
+<summary>打包向量與非打包陣列：一筆八位元，還是八筆樣本？</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/packed-unpacked/sample_index.sv" download>下載 sample_index.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>iverilog -g2012 -s tb -o lesson.vvp sample_index.sv
+vvp lesson.vvp</code></pre>
+</details>
+<details id="named-types-files" data-reading-details="">
+<summary>列舉型別：外部輸入 11 會在哪裡被處理？</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+
+<p>預測同一組位元 <code>2'b11</code> 走過解碼器會得到什麼。若把它直接賦值給 <code>enum</code> 變數，會在哪一步失敗？</p>
+<p><a href="/principle-explorer-pages/systemverilog/named-types/command_types.sv" download>下載 command_types.sv</a>。先執行正常版，再用 <code>-DBYPASS_ENUM</code> 開啟直接賦值那一行。</p>
+<pre tabindex="0" aria-label="執行正常解碼並檢查直接賦值的編譯結果" data-language="bash"><code>iverilog -g2012 -s tb -o command.vvp command_types.sv
+vvp command.vvp
+
+iverilog -g2012 -s tb -DBYPASS_ENUM -o bad.vvp command_types.sv</code></pre>
+<details><summary>核對解碼輸出與編譯結果</summary>
+<p>正常版印出 <code>raw=11 command=00</code>。<code>case</code> 的 <code>default</code> 將未定義的輸入解成 <code>HOLD</code>。開啟直接賦值後，Icarus 在編譯時回報 <code>explicit cast</code>，因為給列舉變數的右側是位元值。</p>
+</details>
+</details>
+<details id="packed-records-files" data-reading-details="">
+<summary>打包結構與聯集｜struct packed 與 union packed</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/packed-records/reading_record.sv" download>下載 reading_record.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>iverilog -g2012 -s tb -o record.vvp reading_record.sv
+vvp record.vvp
+
+iverilog -g2012 -s tb -DSWAP_FIELDS -o swapped.vvp reading_record.sv
+vvp swapped.vvp</code></pre>
+</details>
+</details>
+</section>
+</details>
+<section id="resources"><h2>教材與參考</h2>
+<ul><li><a href="https://link.springer.com/book/10.1007/978-1-4614-0715-7">Spear 與 Tumbush，《SystemVerilog for Verification》第 3 版</a></li><li><a href="https://www.accellera.org/downloads/ieee">IEEE 1800-2023</a></li><li><a href="https://standards.ieee.org/ieee/1800/7743/">IEEE 1800-2023</a></li></ul>
+</section>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body></html>

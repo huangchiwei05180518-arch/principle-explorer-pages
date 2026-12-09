@@ -1,0 +1,46 @@
+aside,.lab{background:#e5eee2;border-left:4px solid #416553;padding:18px;margin:20px 0}figure{margin:20px 0}figure img{width:100%;height:auto}pre{overflow:auto}button,select{font:inherit;min-height:44px;max-width:100%;padding:10px;margin:6px 0}select{display:block}#state{font-weight:600;overflow-wrap:anywhere}:focus-visible{outline:3px solid #ad5428;outline-offset:3px}
+
+#route .request-flow {
+  margin-block: 1.25rem;
+}
+
+.request-steps {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: .75rem;
+  margin: 0 0 .7rem;
+  padding: .9rem 1rem .9rem 2rem;
+  background: #e5eee2;
+  color: #193f39;
+  font-family: system-ui, sans-serif;
+  line-height: 1.4;
+}
+
+.request-steps li {
+  position: relative;
+  margin-inline-start: .45rem;
+  padding: .5rem .35rem;
+  border-top: 2px solid #416553;
+}
+
+.request-steps li::marker {
+  font-weight: 700;
+}
+
+.request-steps small {
+  display: block;
+  font-size: .8rem;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 650px) {
+  .request-steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .25rem;
+  }
+
+  .request-steps li {
+    padding-block: .25rem;
+    border-top: 0;
+  }
+}

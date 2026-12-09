@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>現代密碼學｜原理探索所</title><meta name="description" content="從一則課程公告和私下通知開始，理解保密、認證與金鑰交換，再用公開標準和測試資料驗證。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+<link rel="stylesheet" href="/principle-explorer-pages/courses/entry.css">
+</head>
+<body class="unit-index course-index" data-atlas-domain="domain-math">
+<main class="unit-page course-portal" data-course-portal="modern-cryptography">
+<header class="unit-intro" data-course-hero>
+<div class="course-hero-copy">
+<h1>現代密碼學</h1><p class="unit-summary">從一則課程公告和私下通知開始，理解保密、認證與金鑰交換，再用公開標準和測試資料驗證。</p><p class="unit-count">15 個單元 · 48 篇正課＋6 篇選修</p>
+<nav class="directory-actions" aria-label="課程操作"><a class="unit-link" href="/principle-explorer-pages/mathematics/modern-cryptography/correctness-and-security-goals/">讀第一篇</a><a class="unit-link" href="#unit-list">單元目錄</a></nav>
+<a class="course-resume" data-course-resume hidden href="#unit-list"><span class="course-resume-label">繼續閱讀</span><strong data-resume-title></strong><span data-resume-section></span></a>
+</div>
+<figure class="course-preview">
+<img src="/principle-explorer-pages/mathematics/modern-cryptography/previews/portal.svg" width="650" height="166" style="display:block;width:100%;height:auto" alt="比較公告、私下成績和作業回執的安全需求。">
+<figcaption>公告可以公開。成績需要保密。回執還要對應這次提交。</figcaption>
+<a class="course-preview-link" href="/principle-explorer-pages/mathematics/modern-cryptography/correctness-and-security-goals/#security-goals">比較三種通知</a>
+</figure>
+</header>
+<section class="unit-section unit-directory" id="unit-list"><h2>單元目錄</h2>
+<p class="directory-time-note">單元時間按正文文字量粗估，約以每分鐘 225 個中文字當量計算，不含選讀、逐步推導、程式操作與練習。</p>
+<ol id="curriculum-directory" data-directory="units" aria-label="單元目錄">
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/modern-cryptography/security-and-secrecy/"><span class="directory-number">01</span><span class="directory-copy"><strong>安全目標與完美保密</strong><span class="directory-note">用課程通知區分加密正確性與安全，再用兩位元看完美保密。</span></span><span class="directory-meta"><span class="directory-count">3 篇</span><span class="directory-estimate">正文 約 5–15 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/modern-cryptography/computational-security/"><span class="directory-number">02</span><span class="directory-copy"><strong>計算安全與偽隨機產生器</strong><span class="directory-note">從可忽略量與區分實驗，走到一次性遮罩的混合證明。</span></span><span class="directory-meta"><span class="directory-count">3 篇</span><span class="directory-estimate">正文 約 5–15 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/modern-cryptography/symmetric-encryption/"><span class="directory-number">03</span><span class="directory-copy"><strong>PRF、PRP 與對稱加密</strong><span class="directory-note">辨認鍵控規則與排列，再看多次加密時的模式條件。</span></span><span class="directory-meta"><span class="directory-count">5 篇</span><span class="directory-estimate">正文 約 10–25 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/modern-cryptography/hashing-and-key-derivation/"><span class="directory-number">04</span><span class="directory-copy"><strong>雜湊、MAC 與 HKDF</strong><span class="directory-note">用一份作業辨認摘要、認證標籤和用途分離。</span></span><span class="directory-meta"><span class="directory-count">7 篇</span><span class="directory-estimate">正文 約 15–30 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/modern-cryptography/authenticated-encryption/"><span class="directory-number">05</span><span class="directory-copy"><strong>認證加密與關聯資料</strong><span class="directory-note">分辨公開欄位、受驗欄位、驗證失敗與防重播。</span></span><span class="directory-meta"><span class="directory-count">4 篇</span><span class="directory-estimate">正文 約 10–20 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/modern-cryptography/public-key-and-key-establishment/"><span class="directory-number">06</span><span class="directory-copy"><strong>數論、公鑰與金鑰建立</strong><span class="directory-note">先驗共享值是否相同，再比較加密、協議與封裝。</span></span><span class="directory-meta"><span class="directory-count">9 篇</span><span class="directory-estimate">正文 約 15–30 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/modern-cryptography/signatures-and-trust/"><span class="directory-number">07</span><span class="directory-copy"><strong>數位簽章與公鑰信任</strong><span class="directory-note">把公開驗簽、憑證路徑與服務名稱分開檢查。</span></span><span class="directory-meta"><span class="directory-count">6 篇</span><span class="directory-estimate">正文 約 10–20 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/modern-cryptography/tls-handshake-and-keys/"><span class="directory-number">08</span><span class="directory-copy"><strong>TLS 1.3 與金鑰生命週期</strong><span class="directory-note">在公開跡線上找握手、流量方向、認證與早期資料。</span></span><span class="directory-meta"><span class="directory-count">5 篇</span><span class="directory-estimate">正文 約 10–20 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/modern-cryptography/post-quantum-standards/"><span class="directory-number">09</span><span class="directory-copy"><strong>後量子標準導讀</strong><span class="directory-note">分辨金鑰封裝、簽章和混合握手所需的不同證據。</span></span><span class="directory-meta"><span class="directory-count">4 篇</span><span class="directory-estimate">正文 約 5–15 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/modern-cryptography/capstone/"><span class="directory-number">10</span><span class="directory-copy"><strong>綜合驗收</strong><span class="directory-note">重建公開握手流程，交一圖、一表及一筆可重跑的測試。</span></span><span class="directory-meta"><span class="directory-count">2 篇</span><span class="directory-estimate">正文 約 5–10 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/modern-cryptography/one-way-functions/"><span class="directory-number">選修</span><span class="directory-copy"><strong>單向函數與歸約</strong><span class="directory-note">進階選修。分開正向可計算、平均情況難度與歸約的箭頭。</span></span><span class="directory-meta"><span class="directory-count">1 篇</span><span class="directory-estimate">正文 約 5–10 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/modern-cryptography/lattices-and-lwe/"><span class="directory-number">選修</span><span class="directory-copy"><strong>格與 LWE 的數學</strong><span class="directory-note">進階選修。以小型代入算式理解模方程及中心化誤差。</span></span><span class="directory-meta"><span class="directory-count">1 篇</span><span class="directory-estimate">正文 約 5–15 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/modern-cryptography/zero-knowledge/"><span class="directory-number">選修</span><span class="directory-copy"><strong>零知識與簡潔論證</strong><span class="directory-note">進階選修。把陳述、見證、零知識、簡潔與知識性逐一對齊。</span></span><span class="directory-meta"><span class="directory-count">1 篇</span><span class="directory-estimate">正文 約 5–10 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/modern-cryptography/private-computation/"><span class="directory-number">選修</span><span class="directory-copy"><strong>同態加密與多方計算</strong><span class="directory-note">進階選修。用同一個求和比較密文求值與多方輸出。</span></span><span class="directory-meta"><span class="directory-count">1 篇</span><span class="directory-estimate">正文 約 5–10 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/modern-cryptography/threshold-secret-sharing/"><span class="directory-number">選修</span><span class="directory-copy"><strong>門檻秘密分享</strong><span class="directory-note">進階選修。用同一組五份額算出秘密，再證兩份為何無法區分候選秘密。</span></span><span class="directory-meta"><span class="directory-count">2 篇</span><span class="directory-estimate">正文 約 5 分鐘內</span></span></a></li>
+</ol>
+</section>
+<section class="unit-section unit-guide" id="prerequisites"><h2>先備</h2>
+<p>前兩篇可從二進位和 XOR 開始。條件機率與獨立可回讀<a href="/principle-explorer-pages/mathematics/probability/">機率</a>，公鑰篇再用<a href="/principle-explorer-pages/mathematics/number-theory/">模算術</a>。標為「選修」的五個單元不列入正課。</p>
+</section>
+<footer class="unit-footer"><a class="unit-link" href="/principle-explorer-pages/courses/#domain-math">返回數學課程總覽</a></footer>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>什麼叫正確，什麼叫保密？｜原理探索所</title><meta name="description" content="分清能還原、內容保密、完整性與來源認證。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/security-and-secrecy/">安全目標與完美保密</a></p>
+<h1>什麼叫正確，什麼叫保密？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/previews/correctness-and-security-goals.svg" width="650" height="166" alt="分清能還原、內容保密、完整性與來源認證。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">同一個課程平台可能寄出三種通知：公開公告、只有當事學生可看的成績，以及確認作業已收件的回執。公開公告不怕別人看，但學生要知道日期沒有被改，確實由課程團隊發出。私下成績要多保護一件事：只有授權的人能讀到內容。</p></header>
+<section id="security-goals">
+<h2 data-topic-terms="保密性|confidentiality">一次傳遞，可以有幾個不同的要求</h2>
+<p><strong>保密性</strong>問內容會不會被無權的人讀到。<strong>完整性</strong>問收件方能否發現內容被改動。<strong>來源認證</strong>問訊息是否真的來自預期的發件方。若要確認正在與誰通訊，還要做通訊方的身分確認。能確認一份訊息是某位老師發出的，並不只靠訊息中自稱「我是老師」。</p>
+<p>例如，公告可公開閱讀，保密性未必有必要，但還是要辨認開課日期和發件來源。收件回執除了內容完整、來源可信，也需要把這次提交和對應的回執連在一起，免得把上次的回執誤當成這次。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 133" role="img" aria-label="Plaintext / Ciphertext / Recovered text" data-lesson-diagram>
+<rect x="12.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="60.0" y="40" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Plaintext</text>
+<text x="60.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">Original</text>
+<rect x="124.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="172.0" y="40" fill="#a34b30" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Ciphertext</text>
+<text x="172.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">Encode</text>
+<rect x="236.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="284.0" y="40" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Recovered</text>
+<text x="284.0" y="54" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">text</text>
+<text x="284.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">Decode</text>
+<polyline points="110.00,56.00 122.00,56.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="118.00,52.00 122.00,56.00 118.00,60.00" fill="none" stroke="#2c7261" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="222.00,56.00 234.00,56.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="230.00,52.00 234.00,56.00 230.00,60.00" fill="none" stroke="#2c7261" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg><figcaption>分清能還原、內容保密、完整性與來源認證。</figcaption></figure>
+</section>
+<section id="correct-decoding">
+<h2 data-topic-terms="加密正確性|encryption correctness">能還原，是加密介面的正確性</h2>
+<p>先看共享金鑰的加密介面。金鑰空間 <var>𝒦</var> 收錄所有合法金鑰，明文空間 <var>ℳ</var> 收錄所有合法原文，密文空間 <var>𝒞</var> 收錄合法的加密輸出。在下一篇的有限模型中，固定金鑰和明文就決定密文，固定金鑰和密文也就決定解密結果。Gen 按方案的規則從金鑰空間抽取金鑰 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>。Enc 取金鑰和明文 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> 產生密文 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>。Dec 讓收件方用同一金鑰把 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math> 還原成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>。這裡只要求正常輸入的正確性：對每把可能生成的有效金鑰與每個合法明文，正常加密所可能產生的密文都能還原。 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">Dec</mi><mo>⁡</mo></mrow><mi>k</mi></msub><mo form="prefix" stretchy="false">(</mo><msub><mrow><mi mathvariant="normal">Enc</mi><mo>⁡</mo></mrow><mi>k</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>m</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>m</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\operatorname{Dec}_k(\operatorname{Enc}_k(m))=m .
+</annotation></semantics></math></p>
+<p>用教材的記號，加密介面為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo>:</mo><mi mathvariant="script">𝒦</mi><mo>×</mo><mi mathvariant="script">ℳ</mi><mo>→</mo><mi mathvariant="script">𝒞</mi></mrow><annotation encoding="application/x-tex">E:\mathcal K\times\mathcal M\to\mathcal C</annotation></semantics></math>，解密介面為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo>:</mo><mi mathvariant="script">𝒦</mi><mo>×</mo><mi mathvariant="script">𝒞</mi><mo>→</mo><mi mathvariant="script">ℳ</mi></mrow><annotation encoding="application/x-tex">D:\mathcal K\times\mathcal C\to\mathcal M</annotation></semantics></math>。前式的輸入是金鑰與明文，後式的輸入是金鑰與密文。</p>
+<p>如果 Enc 只是照抄明文，Dec 也照抄輸入，這條等式照樣成立。收件者拿得到原文，旁觀者也看得到。要判斷保密性，得另外定義旁觀者能看到什麼，以及看完能多推知多少。</p>
+<p>這個例子只在說明正確性和保密性的分別。完整性與來源認證也各有自己的驗收方式，從加解密能互相還原，推不出其中任何一項。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜三種通知最在意什麼？</h2>
+<p>分別想一個課程公告、私下成績、作業收件通知的例子。說出內容完整和確認來源各在回答什麼問題。再說明「學生能讀到通知」能不能用來判定保密。</p>
+<details class="note"><summary>核對答案</summary><p>公告可以公開，但要驗日期等內容未被改動，且由預期的課程團隊發出。私下成績還要確認只有有權查看的人能讀。回執要核對內容與來源，並和當前提交配對。完整性問「資料是不是原來那份」，來源認證問「原來那份由誰發出」。學生讀得到只驗到了正常傳遞或還原，是否有未授權者也能讀，要另外查。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Bellare 與 Rogaway《Introduction to Modern Cryptography》§§1.1–1.4（PDF pp.7–20）；Boneh 與 Shoup《A Graduate Course in Applied Cryptography》§2.1.1（PDF pp.20–22）。 <a href="https://crypto.stanford.edu/~dabo/cryptobook/">Boneh–Shoup 參考書</a></p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/security-and-secrecy/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/one-time-pad-perfect-secrecy/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

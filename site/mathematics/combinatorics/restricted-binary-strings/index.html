@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>固定個數的受限字串｜原理探索所</title>
+<meta name="description" content="六格放三個 1，每兩個 1 之間至少隔一格。一眼能看出 100101 合格。要數完所有排法，可以先抽掉兩個必留的 0，再用熟悉的組合數。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/combinatorics/figures.css">
+</head>
+<body class="reading-width-pilot">
+<main data-article-body id="main">
+<header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/combinatorics/">組合數學</a> / <a href="/principle-explorer-pages/mathematics/combinatorics/restricted-strings-and-paths/">受限字串與格點路徑</a></p>
+<h1>固定個數的受限字串</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/combinatorics/previews/slots.svg" width="650" height="160" alt="六格中的第 1、4、6 格亮起，對應到壓縮後四格中的第 1、3、4 格。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">六格放三個 1，每兩個 1 之間至少隔一格。一眼能看出 100101 合格。要數完所有排法，可以先抽掉兩個必留的 0，再用熟悉的組合數。</p>
+</header>
+
+<section id="six-slots">
+<h2 data-topic-terms="受限字串|固定個數|非相鄰選取|restricted binary strings|nonadjacent selection">六格挑三格，選中的格子不能相鄰</h2>
+<p>把六格由左到右編成 1 到 6。選中的格子寫 1，其餘寫 0。只限制恰有三個 1 時，從六格挑三格有 C(6, 3)＝20 種。現在多加一個條件，兩格若相鄰，就不能同時寫 1。這六格排成一列，所以第 1 格、第 6 格可以一起選。</p>
+<p>拿 <code>100101</code> 來試。第 1、4、6 格選中。前兩個 1 後面各拿掉一個必留的 0，也就是原來的第 2、5 格。還剩 <code>1011</code>，選中的格子改編為 1、3、4。壓縮後的兩個 1 可以相鄰，因為稍後會把空格補回來。</p>
+<figure id="reader-visual" class="comb-figure" data-reader-visual>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 324 224" role="img" aria-label="六格 100101 選中位置 1、4、6。移除第一個和第二個 1 後各一個 0，箭頭連到四格 1011 的位置 1、3、4。" data-lesson-diagram>
+<g transform="translate(0 6)">
+<text x="162" y="17" fill="#244238" font-size="17" font-weight="600" font-family="system-ui,sans-serif" text-anchor="middle">Original slots</text>
+<rect x="39" y="43" width="37" height="37" fill="#d8eee3" stroke="#22604c" stroke-width="1.5"/><text x="57.5" y="68.53" fill="#183b31" font-size="18" font-weight="600" font-family="system-ui,sans-serif" text-anchor="middle">1</text>
+<rect x="81" y="43" width="37" height="37" fill="none" stroke="#a1b3a8" stroke-width="1.5"/><text x="99.5" y="68.53" fill="#4d675b" font-size="18" font-weight="600" font-family="system-ui,sans-serif" text-anchor="middle">0</text>
+<rect x="123" y="43" width="37" height="37" fill="none" stroke="#a1b3a8" stroke-width="1.5"/><text x="141.5" y="68.53" fill="#4d675b" font-size="18" font-weight="600" font-family="system-ui,sans-serif" text-anchor="middle">0</text>
+<rect x="165" y="43" width="37" height="37" fill="#d8eee3" stroke="#22604c" stroke-width="1.5"/><text x="183.5" y="68.53" fill="#183b31" font-size="18" font-weight="600" font-family="system-ui,sans-serif" text-anchor="middle">1</text>
+<rect x="207" y="43" width="37" height="37" fill="none" stroke="#a1b3a8" stroke-width="1.5"/><text x="225.5" y="68.53" fill="#4d675b" font-size="18" font-weight="600" font-family="system-ui,sans-serif" text-anchor="middle">0</text>
+<rect x="249" y="43" width="37" height="37" fill="#d8eee3" stroke="#22604c" stroke-width="1.5"/><text x="267.5" y="68.53" fill="#183b31" font-size="18" font-weight="600" font-family="system-ui,sans-serif" text-anchor="middle">1</text>
+<text x="57.5" y="37" fill="#4d675b" font-size="13" font-weight="600" font-family="system-ui,sans-serif" text-anchor="middle">1</text>
+<text x="183.5" y="37" fill="#4d675b" font-size="13" font-weight="600" font-family="system-ui,sans-serif" text-anchor="middle">4</text>
+<text x="267.5" y="37" fill="#4d675b" font-size="13" font-weight="600" font-family="system-ui,sans-serif" text-anchor="middle">6</text>
+<line x1="57.5" y1="82" x2="57.5" y2="125" stroke="#2d6958" stroke-width="1.8" /><path d="M53.5 121l4 5 4-5" fill="none" stroke="#2d6958" stroke-width="1.8"/>
+<line x1="183.5" y1="82" x2="141.5" y2="125" stroke="#2d6958" stroke-width="1.8" /><path d="M137.5 121l4 5 4-5" fill="none" stroke="#2d6958" stroke-width="1.8"/>
+<line x1="267.5" y1="82" x2="183.5" y2="125" stroke="#2d6958" stroke-width="1.8" /><path d="M179.5 121l4 5 4-5" fill="none" stroke="#2d6958" stroke-width="1.8"/>
+<line x1="91" y1="54" x2="108" y2="69" stroke="#975039" stroke-width="2.6" />
+<line x1="217" y1="54" x2="234" y2="69" stroke="#975039" stroke-width="2.6" />
+<rect x="39" y="130" width="37" height="37" fill="#d8eee3" stroke="#22604c" stroke-width="1.5"/><text x="57.5" y="155.53" fill="#183b31" font-size="18" font-weight="600" font-family="system-ui,sans-serif" text-anchor="middle">1</text>
+<rect x="81" y="130" width="37" height="37" fill="none" stroke="#a1b3a8" stroke-width="1.5"/><text x="99.5" y="155.53" fill="#4d675b" font-size="18" font-weight="600" font-family="system-ui,sans-serif" text-anchor="middle">0</text>
+<rect x="123" y="130" width="37" height="37" fill="#d8eee3" stroke="#22604c" stroke-width="1.5"/><text x="141.5" y="155.53" fill="#183b31" font-size="18" font-weight="600" font-family="system-ui,sans-serif" text-anchor="middle">1</text>
+<rect x="165" y="130" width="37" height="37" fill="#d8eee3" stroke="#22604c" stroke-width="1.5"/><text x="183.5" y="155.53" fill="#183b31" font-size="18" font-weight="600" font-family="system-ui,sans-serif" text-anchor="middle">1</text>
+<text x="57.5" y="183" fill="#4d675b" font-size="13" font-weight="600" font-family="system-ui,sans-serif" text-anchor="middle">1</text>
+<text x="141.5" y="183" fill="#4d675b" font-size="13" font-weight="600" font-family="system-ui,sans-serif" text-anchor="middle">3</text>
+<text x="183.5" y="183" fill="#4d675b" font-size="13" font-weight="600" font-family="system-ui,sans-serif" text-anchor="middle">4</text>
+<text x="162" y="206" fill="#244238" font-size="17" font-weight="600" font-family="system-ui,sans-serif" text-anchor="middle">Compressed slots</text>
+</g>
+</svg>
+<figcaption>斜線劃掉指定的 0，三支箭頭追蹤原本的 1 在哪裡重新編號。從四格還原六格時，在前兩個 1 後各插回一個 0。</figcaption>
+</figure>
+</section>
+
+<section id="gap-compression">
+<h2 data-topic-terms="間距壓縮|壓縮雙射|可逆對應|gap compression|compression bijection">每個位置扣掉它左邊拿走的格數</h2>
+<p>若長度是 <i>n</i>、有 <i>k</i> ≥ 1 個 1，把選中的位置依序記成 <i>p</i><sub>1</sub>, …, <i>p</i><sub>k</sub>。連續選中的兩個位置至少差 2，所以前 <i>k</i>−1 個 1 後面都有一格 0 可以各自刪去。第 <i>i</i> 個 1 左移 <i>i</i>−1 格，新位置是 <i>q</i><sub>i</sub>＝<i>p</i><sub>i</sub>−(<i>i</i>−1)。六格例子算出 (1, 4−1, 6−2)＝(1, 3, 4)。</p>
+<p>壓縮後的第一個位置至少是 1，最後一個位置至多是 <i>n</i>−<i>k</i>＋1。兩個連續的 <i>q</i> 之差比兩個原位置之差少 1，仍至少差 1。於是壓縮後就是從 1 到 <i>n</i>−<i>k</i>＋1 選出 <i>k</i> 個不同位置。</p>
+<p>反過來，給任意這樣的 <i>k</i> 個位置，先由小到大排列，再令 <i>p</i><sub>i</sub>＝<i>q</i><sub>i</sub>＋(<i>i</i>−1)。第一格至少是 1，最後一格至多是 <i>n</i>，兩個連續的位置之差又至少是 2。扣了多少就加回多少，所以每個普通選法恰好對應一個合格字串。這就是一個<a href="/principle-explorer-pages/mathematics/counting/#bijection">雙射</a>。</p>
+</section>
+
+<section id="count-with-gaps">
+<h2 data-topic-terms="間隔計數|字串邊界|binomial count">六格的四種排法與邊界</h2>
+<p>六格拿掉兩格後，只需從四格挑三格，得到 C(4, 3)＝4。把四種選法各還原一次，可以核對原來的字串。</p>
+<ul>
+<li>(1, 2, 3) → (1, 3, 5) → <code>101010</code></li>
+<li>(1, 2, 4) → (1, 3, 6) → <code>101001</code></li>
+<li>(1, 3, 4) → (1, 4, 6) → <code>100101</code></li>
+<li>(2, 3, 4) → (2, 4, 6) → <code>010101</code></li>
+</ul>
+<p>一般地，對整數 <i>n</i> ≥ 0、<i>k</i> ≥ 1，至少需要 <i>k</i> 個 1 和 <i>k</i>−1 個隔開它們的 0。若 <i>n</i> ≥ 2<i>k</i>−1，總數就是 C(<i>n</i>−<i>k</i>＋1, <i>k</i>)。格子更少時沒有合格字串。<i>k</i>＝0 時只有全 0 的一種排法，<i>n</i>＝0 時它就是空字串。</p>
+<p>這篇的限制只需看相鄰兩格。下一篇把相同的 0、1 當成走路指令，改成每走一步都要檢查到目前為止的累計。</p>
+</section>
+
+<section id="practice" data-reader-check>
+<h2>自查｜七格和四格各能怎麼選？</h2>
+<p>七格恰放三個 1，兩個 1 不能相鄰。有幾種？把選中的第 2、4、7 格壓縮後再還原，說明為何每一種壓縮選法都能還原成唯一的原字串。若只剩四格，還能放三個 1 嗎？</p>
+<details class="note"><summary>核對壓縮與計數</summary>
+<p>七格扣掉兩個必留的 0 後，從五格挑三格，共 C(5, 3)＝10 種。位置 (2, 4, 7) 扣掉 (0, 1, 2) 得 (2, 3, 5)，再逐項加回便還原。對任一壓縮選法，加回後的間距至少是 2，而原來選了哪些位置也由這次加法唯一決定。四格無法同時容納三個 1 和兩個必留的 0，所以有 0 種。</p>
+</details>
+</section>
+
+<footer>
+<h2>來源與回讀</h2>
+<p>六格的四種位置與 Waterloo MATH 239 講義 <i>Introduction to Combinatorics</i>（2016 年 8 月 18 日）§2.2 題 2.2.1、印刷頁 36–38 核對。講義從間距與生成函數著手，本篇把間距改寫成逐項壓縮。可回讀<a href="/principle-explorer-pages/mathematics/permutations/#unordered">〈排列與組合〉的組合數</a>。</p>
+<p><a href="/principle-explorer-pages/mathematics/combinatorics/restricted-strings-and-paths/#article-directory">回單元文章目錄</a></p>
+<noscript><p><a href="/principle-explorer-pages/mathematics/combinatorics/lattice-path-reflection/">下一篇：第一次越界與 Catalan 數</a></p></noscript>
+</footer>
+
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

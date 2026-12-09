@@ -1,0 +1,9 @@
+export const distance=(a,b)=>Math.hypot(...a.map((v,i)=>v-b[i]));
+export const sites={tetra:{name:'四面體孔',center:[.25,.25,.25],neighbors:[[0,0,0],[0,.5,.5],[.5,0,.5],[.5,.5,0]],count:8,perHost:2,ratio:Math.sqrt(1.5)-1},octa:{name:'八面體孔',center:[.5,.5,.5],neighbors:[[0,.5,.5],[1,.5,.5],[.5,0,.5],[.5,1,.5],[.5,.5,0],[.5,.5,1]],count:4,perHost:1,ratio:Math.sqrt(2)-1}};
+export function occupancy(kind,n,f){if(!sites[kind]||!Number.isFinite(n)||n<=0||!Number.isFinite(f)||f<0||f>1)throw new RangeError('輸入超出範圍');return{holes:n*sites[kind].perHost,filled:n*sites[kind].perHost*f,empty:n*sites[kind].perHost*(1-f),guestPerHost:sites[kind].perHost*f};}
+export function geometry(kind){if(!sites[kind])throw new RangeError('未知孔型');const s=sites[kind];return{...s,distances:s.neighbors.map(p=>distance(p,s.center)),hostRadius:Math.sqrt(2)/4};}
+export function edgePairs(points){const ds=[];for(let i=0;i<points.length;i++)for(let j=i+1;j<points.length;j++)ds.push([i,j,distance(points[i],points[j])]);const d=Math.min(...ds.map(x=>x[2]));return ds.filter(x=>Math.abs(x[2]-d)<1e-9);}
+// Conventional FCC cell, fractional coordinates. These are positions, not filled atoms.
+export function conventionalHoles(kind){if(kind==='tetra')return[.25,.75].flatMap(x=>[.25,.75].flatMap(y=>[.25,.75].map(z=>({p:[x,y,z],weight:1,where:'內部'}))));if(kind!=='octa')throw new RangeError('未知孔型');const edges=[];for(let axis=0;axis<3;axis++)for(const u of[0,1])for(const v of[0,1]){const p=[0,0,0];p[axis]=.5;p[(axis+1)%3]=u;p[(axis+2)%3]=v;edges.push({p,weight:.25,where:'邊中點'});}return[{p:[.5,.5,.5],weight:1,where:'中心'},...edges];}
+export function cubeEdges(origin=[0,0,0]){const vs=[0,1].flatMap(x=>[0,1].flatMap(y=>[0,1].map(z=>[x+origin[0],y+origin[1],z+origin[2]])));const pairs=[];for(let i=0;i<vs.length;i++)for(let j=i+1;j<vs.length;j++)if(Math.abs(distance(vs[i],vs[j])-1)<1e-10)pairs.push([vs[i],vs[j]]);return pairs;}
+export const sharedEdgeCells=[[-1,-1,0],[-1,0,0],[0,-1,0],[0,0,0]];

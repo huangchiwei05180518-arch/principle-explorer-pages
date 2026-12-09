@@ -1,0 +1,31 @@
+#process-steps > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+#process-steps .step-figure-controls {
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+}
+#process-steps .step-figure-panels {
+  margin-block: .35rem 0;
+}
+#process-steps .step-figure-panels > li {
+  padding-inline: 0;
+}
+#process-steps .step-figure-controls button[aria-disabled="true"] {
+  opacity: .55;
+  cursor: default;
+}
+@media (min-width: 800px) {
+  body.course-unified main #process-steps.is-step-figure {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    gap: .45rem 1rem;
+    align-items: center;
+  }
+  #process-steps.is-step-figure > figcaption {
+    grid-column: 1 / -1;
+  }
+}

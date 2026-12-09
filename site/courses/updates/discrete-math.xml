@@ -1,0 +1,250 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+  <channel>
+    <title>原理探索所 · 離散數學</title>
+    <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/courses/updates/</link>
+    <description>原理探索所新上架的文章與 Lab</description>
+    <language>zh-TW</language>
+    <atom:link href="https://gpt-course-crystal-lab.nchuee.chatgpt.site/courses/updates/discrete-math.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Hamilton 路徑與迴路：刪點後怎麼判斷無解？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/graph-hamilton-paths/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/graph-hamilton-paths/</guid>
+      <category>離散數學</category>
+      <description>離散數學 · 文章</description>
+      <pubDate>Sun, 29 Nov 2026 03:36:57 +0000</pubDate>
+    </item>
+    <item>
+      <title>真值表與等價反例</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/labs/discrete-math/truth-table-counterexamples/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/labs/discrete-math/truth-table-counterexamples/</guid>
+      <category>離散數學</category>
+      <description>離散數學 · Lab</description>
+      <pubDate>Fri, 27 Nov 2026 19:50:47 +0000</pubDate>
+    </item>
+    <item>
+      <title>一筆畫的連通與度數實驗</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/labs/discrete-math/euler-trail-design/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/labs/discrete-math/euler-trail-design/</guid>
+      <category>離散數學</category>
+      <description>離散數學 · Lab</description>
+      <pubDate>Fri, 27 Nov 2026 19:50:47 +0000</pubDate>
+    </item>
+    <item>
+      <title>量詞與否定</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/logic/quantifiers/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/logic/quantifiers/</guid>
+      <category>離散數學</category>
+      <description>離散數學 · 文章</description>
+      <pubDate>Fri, 27 Nov 2026 08:56:35 +0800</pubDate>
+    </item>
+    <item>
+      <title>命題與條件句</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/logic/propositions/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/logic/propositions/</guid>
+      <category>離散數學</category>
+      <description>離散數學 · 文章</description>
+      <pubDate>Fri, 27 Nov 2026 08:56:35 +0800</pubDate>
+    </item>
+    <item>
+      <title>證明方法</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/logic/proof-methods/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/logic/proof-methods/</guid>
+      <category>離散數學</category>
+      <description>離散數學 · 文章</description>
+      <pubDate>Fri, 27 Nov 2026 08:56:35 +0800</pubDate>
+    </item>
+    <item>
+      <title>數學歸納法</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/logic/induction/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/logic/induction/</guid>
+      <category>離散數學</category>
+      <description>離散數學 · 文章</description>
+      <pubDate>Fri, 27 Nov 2026 08:56:35 +0800</pubDate>
+    </item>
+    <item>
+      <title>階乘取對數與 Stirling 近似</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/factorial-stirling/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/factorial-stirling/</guid>
+      <category>離散數學</category>
+      <description>離散數學 · 文章</description>
+      <pubDate>Thu, 26 Nov 2026 15:20:26 +0800</pubDate>
+    </item>
+    <item>
+      <title>等比級數與加權和：先算有限和，再取極限</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/geometric-series/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/geometric-series/</guid>
+      <category>離散數學</category>
+      <description>離散數學 · 文章</description>
+      <pubDate>Thu, 26 Nov 2026 14:42:55 +0800</pubDate>
+    </item>
+    <item>
+      <title>穩定配對：延遲接受法與阻擋配對</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stable-matching/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stable-matching/</guid>
+      <category>離散數學</category>
+      <description>離散數學 · 文章</description>
+      <pubDate>Thu, 26 Nov 2026 13:42:09 +0800</pubDate>
+    </item>
+    <item>
+      <title>調和和的積分估計與有限雙重求和</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/sums-growth/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/sums-growth/</guid>
+      <category>離散數學</category>
+      <description>離散數學 · 文章</description>
+      <pubDate>Thu, 26 Nov 2026 02:10:26 +0800</pubDate>
+    </item>
+    <item>
+      <title>狀態機：可達性、不變量與終止</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/state-machines/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/state-machines/</guid>
+      <category>離散數學</category>
+      <description>離散數學 · 文章</description>
+      <pubDate>Thu, 26 Nov 2026 01:55:30 +0800</pubDate>
+    </item>
+    <item>
+      <title>有向無環圖與排程</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/graph-dag-scheduling/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/graph-dag-scheduling/</guid>
+      <category>離散數學</category>
+      <description>離散數學 · 文章</description>
+      <pubDate>Wed, 25 Nov 2026 13:15:49 +0800</pubDate>
+    </item>
+    <item>
+      <title>二分圖匹配與霍爾定理</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/graph-matching/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/graph-matching/</guid>
+      <category>離散數學</category>
+      <description>離散數學 · 文章</description>
+      <pubDate>Wed, 25 Nov 2026 08:30:31 +0800</pubDate>
+    </item>
+    <item>
+      <title>歐拉路徑與歐拉迴路</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/graph-euler-trails/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/graph-euler-trails/</guid>
+      <category>離散數學</category>
+      <description>離散數學 · 文章</description>
+      <pubDate>Wed, 25 Nov 2026 08:30:31 +0800</pubDate>
+    </item>
+    <item>
+      <title>圖著色：怎麼證明顏色已經最少？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/graph-coloring/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/graph-coloring/</guid>
+      <category>離散數學</category>
+      <description>離散數學 · 文章</description>
+      <pubDate>Wed, 25 Nov 2026 08:30:31 +0800</pubDate>
+    </item>
+    <item>
+      <title>全機率定律與尾端機率</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/tail-probability/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/tail-probability/</guid>
+      <category>離散數學</category>
+      <description>離散數學 · 文章</description>
+      <pubDate>Sat, 21 Nov 2026 14:16:50 +0800</pubDate>
+    </item>
+    <item>
+      <title>條件期望與全期望定律</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/conditional-expectation/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/conditional-expectation/</guid>
+      <category>離散數學</category>
+      <description>離散數學 · 文章</description>
+      <pubDate>Sat, 21 Nov 2026 13:16:21 +0800</pubDate>
+    </item>
+    <item>
+      <title>皮爾森相關係數</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/correlation/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/correlation/</guid>
+      <category>離散數學</category>
+      <description>離散數學 · 文章</description>
+      <pubDate>Sat, 21 Nov 2026 12:19:42 +0800</pubDate>
+    </item>
+    <item>
+      <title>共變異數與總和的變異數</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/covariance/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/covariance/</guid>
+      <category>離散數學</category>
+      <description>離散數學 · 文章</description>
+      <pubDate>Sat, 21 Nov 2026 11:15:35 +0800</pubDate>
+    </item>
+    <item>
+      <title>變異數與標準差</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/variance/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/variance/</guid>
+      <category>離散數學</category>
+      <description>離散數學 · 文章</description>
+      <pubDate>Sat, 21 Nov 2026 11:01:26 +0800</pubDate>
+    </item>
+    <item>
+      <title>離散隨機變數的期望值與線性性</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/expectation/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/expectation/</guid>
+      <category>離散數學</category>
+      <description>離散數學 · 文章</description>
+      <pubDate>Sat, 21 Nov 2026 10:31:29 +0800</pubDate>
+    </item>
+    <item>
+      <title>離散隨機變數與機率分布</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/random-variables/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/random-variables/</guid>
+      <category>離散數學</category>
+      <description>離散數學 · 文章</description>
+      <pubDate>Fri, 20 Nov 2026 11:13:57 +0800</pubDate>
+    </item>
+    <item>
+      <title>獨立事件與互斥事件</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/independent-events/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/independent-events/</guid>
+      <category>離散數學</category>
+      <description>離散數學 · 文章</description>
+      <pubDate>Fri, 20 Nov 2026 11:13:57 +0800</pubDate>
+    </item>
+    <item>
+      <title>條件機率</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/conditional-probability/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/conditional-probability/</guid>
+      <category>離散數學</category>
+      <description>離散數學 · 文章</description>
+      <pubDate>Fri, 20 Nov 2026 04:50:15 +0800</pubDate>
+    </item>
+    <item>
+      <title>有限樣本空間與等可能機率</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/finite-probability/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/finite-probability/</guid>
+      <category>離散數學</category>
+      <description>離散數學 · 文章</description>
+      <pubDate>Fri, 20 Nov 2026 04:34:53 +0800</pubDate>
+    </item>
+    <item>
+      <title>重複選取與隔板雙射</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stars-bars/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stars-bars/</guid>
+      <category>離散數學</category>
+      <description>離散數學 · 文章</description>
+      <pubDate>Thu, 19 Nov 2026 21:31:54 +0800</pubDate>
+    </item>
+    <item>
+      <title>集合運算與集合相等的證明</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/sets/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/sets/</guid>
+      <category>離散數學</category>
+      <description>離散數學 · 文章</description>
+      <pubDate>Thu, 19 Nov 2026 21:31:54 +0800</pubDate>
+    </item>
+    <item>
+      <title>二階線性齊次遞迴與特徵方程</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/second-order/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/second-order/</guid>
+      <category>離散數學</category>
+      <description>離散數學 · 文章</description>
+      <pubDate>Thu, 19 Nov 2026 21:31:54 +0800</pubDate>
+    </item>
+    <item>
+      <title>等價關係、等價類與集合分割</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/relations/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/relations/</guid>
+      <category>離散數學</category>
+      <description>離散數學 · 文章</description>
+      <pubDate>Thu, 19 Nov 2026 21:31:54 +0800</pubDate>
+    </item>
+  </channel>
+</rss>

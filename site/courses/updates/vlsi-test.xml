@@ -1,0 +1,234 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+  <channel>
+    <title>原理探索所 · VLSI 測試與可測試性設計</title>
+    <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/courses/updates/</link>
+    <description>原理探索所新上架的文章與 Lab</description>
+    <language>zh-TW</language>
+    <atom:link href="https://gpt-course-crystal-lab.nchuee.chatgpt.site/courses/updates/vlsi-test.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>綜合診斷：在固定故障清單下比較覆蓋、時間與殘餘風險</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/vlsi-test-capstone/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/vlsi-test-capstone/</guid>
+      <category>VLSI 測試與可測試性設計</category>
+      <description>VLSI 測試與可測試性設計 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 08:31:01 +0000</pubDate>
+    </item>
+    <item>
+      <title>測試壓縮與未知值：保留覆蓋率，查哪些觀測被遮住</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/test-compression-and-unknowns/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/test-compression-and-unknowns/</guid>
+      <category>VLSI 測試與可測試性設計</category>
+      <description>VLSI 測試與可測試性設計 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 08:31:01 +0000</pubDate>
+    </item>
+    <item>
+      <title>RAM 故障模型：區分卡死、轉換失敗與鄰位耦合</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/ram-fault-models/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/ram-fault-models/</guid>
+      <category>VLSI 測試與可測試性設計</category>
+      <description>VLSI 測試與可測試性設計 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 08:31:01 +0000</pubDate>
+    </item>
+    <item>
+      <title>MISR 簽章：逐拍壓縮多路輸出，重現一組混疊</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/misr-signatures-and-aliasing/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/misr-signatures-and-aliasing/</guid>
+      <category>VLSI 測試與可測試性設計</category>
+      <description>VLSI 測試與可測試性設計 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 08:31:01 +0000</pubDate>
+    </item>
+    <item>
+      <title>MBIST：把 March 操作接到位址、讀寫與失敗記錄</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/mbist-controller-and-diagnostics/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/mbist-controller-and-diagnostics/</guid>
+      <category>VLSI 測試與可測試性設計</category>
+      <description>VLSI 測試與可測試性設計 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 08:31:01 +0000</pubDate>
+    </item>
+    <item>
+      <title>March 記憶體測試：讀懂位址方向，找出第一個失敗操作</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/march-memory-testing/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/march-memory-testing/</guid>
+      <category>VLSI 測試與可測試性設計</category>
+      <description>VLSI 測試與可測試性設計 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 08:31:01 +0000</pubDate>
+    </item>
+    <item>
+      <title>LFSR 測試樣式產生：從回授算週期，從想要的位元反推種子</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/lfsr-pattern-generation/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/lfsr-pattern-generation/</guid>
+      <category>VLSI 測試與可測試性設計</category>
+      <description>VLSI 測試與可測試性設計 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 08:31:01 +0000</pubDate>
+    </item>
+    <item>
+      <title>功能測試與結構測試：先說清楚每組向量證明什麼</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/functional-structural-testing/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/functional-structural-testing/</guid>
+      <category>VLSI 測試與可測試性設計</category>
+      <description>VLSI 測試與可測試性設計 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 08:31:01 +0000</pubDate>
+    </item>
+    <item>
+      <title>缺陷導向測試：從卡死覆蓋率走到時序與功耗限制</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/defect-oriented-timing-power/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/defect-oriented-timing-power/</guid>
+      <category>VLSI 測試與可測試性設計</category>
+      <description>VLSI 測試與可測試性設計 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 08:31:01 +0000</pubDate>
+    </item>
+    <item>
+      <title>Scan 測試時序：逐拍追蹤 Shift、Capture 和 Unload</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/scan-shift-capture-unload/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/scan-shift-capture-unload/</guid>
+      <category>VLSI 測試與可測試性設計</category>
+      <description>VLSI 測試與可測試性設計 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 08:14:51 +0000</pubDate>
+    </item>
+    <item>
+      <title>MUXed-D Scan：讓 ATPG 讀寫正反器狀態</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/scan-flop-and-atpg/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/scan-flop-and-atpg/</guid>
+      <category>VLSI 測試與可測試性設計</category>
+      <description>VLSI 測試與可測試性設計 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 08:14:51 +0000</pubDate>
+    </item>
+    <item>
+      <title>邊界掃描與 TAP：從晶片接腳驗證板級連線</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/boundary-scan-and-tap/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/boundary-scan-and-tap/</guid>
+      <category>VLSI 測試與可測試性設計</category>
+      <description>VLSI 測試與可測試性設計 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 08:14:51 +0000</pubDate>
+    </item>
+    <item>
+      <title>延遲測試：以兩個向量啟動轉換，按時脈取樣</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/transition-delay-testing/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/transition-delay-testing/</guid>
+      <category>VLSI 測試與可測試性設計</category>
+      <description>VLSI 測試與可測試性設計 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 08:00:24 +0000</pubDate>
+    </item>
+    <item>
+      <title>時序 ATPG：展開時間框架，先求可到達的初態</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/sequential-atpg-time-frames/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/sequential-atpg-time-frames/</guid>
+      <category>VLSI 測試與可測試性設計</category>
+      <description>VLSI 測試與可測試性設計 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 08:00:24 +0000</pubDate>
+    </item>
+    <item>
+      <title>故障診斷：用失敗位元比對故障字典</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/fault-dictionary-diagnosis/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/fault-dictionary-diagnosis/</guid>
+      <category>VLSI 測試與可測試性設計</category>
+      <description>VLSI 測試與可測試性設計 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 08:00:24 +0000</pubDate>
+    </item>
+    <item>
+      <title>SCOAP：控制一個值、觀察一個值，各有多難？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/scoap/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/scoap/</guid>
+      <category>VLSI 測試與可測試性設計</category>
+      <description>VLSI 測試與可測試性設計 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 07:42:52 +0000</pubDate>
+    </item>
+    <item>
+      <title>SAT ATPG：把「有一個輸出不同」寫成約束</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/sat-atpg/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/sat-atpg/</guid>
+      <category>VLSI 測試與可測試性設計</category>
+      <description>VLSI 測試與可測試性設計 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 07:42:52 +0000</pubDate>
+    </item>
+    <item>
+      <title>激發與傳播：在多工器上求出能看見故障的向量</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/fault-activation-propagation/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/fault-activation-propagation/</guid>
+      <category>VLSI 測試與可測試性設計</category>
+      <description>VLSI 測試與可測試性設計 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 07:42:52 +0000</pubDate>
+    </item>
+    <item>
+      <title>D-algebra 與 PODEM：從故障目標反推輸入</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/d-algebra-podem/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/d-algebra-podem/</guid>
+      <category>VLSI 測試與可測試性設計</category>
+      <description>VLSI 測試與可測試性設計 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 07:42:52 +0000</pubDate>
+    </item>
+    <item>
+      <title>故障模擬：從逐次重算到故障丟棄</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/fault-simulation-dropping/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/fault-simulation-dropping/</guid>
+      <category>VLSI 測試與可測試性設計</category>
+      <description>VLSI 測試與可測試性設計 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 07:07:47 +0000</pubDate>
+    </item>
+    <item>
+      <title>等價與支配：哪些故障可從 ATPG 清單縮減？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/fault-equivalence-dominance/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/fault-equivalence-dominance/</guid>
+      <category>VLSI 測試與可測試性設計</category>
+      <description>VLSI 測試與可測試性設計 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 07:07:47 +0000</pubDate>
+    </item>
+    <item>
+      <title>偵測矩陣與故障覆蓋率：每一欄怎麼填？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/fault-detection-coverage/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/fault-detection-coverage/</guid>
+      <category>VLSI 測試與可測試性設計</category>
+      <description>VLSI 測試與可測試性設計 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 07:07:47 +0000</pubDate>
+    </item>
+    <item>
+      <title>三值邏輯模擬：同一組輸入怎麼從閘走到輸出？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/three-valued-simulation/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/three-valued-simulation/</guid>
+      <category>VLSI 測試與可測試性設計</category>
+      <description>VLSI 測試與可測試性設計 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 06:22:19 +0000</pubDate>
+    </item>
+    <item>
+      <title>良率、漏測與出貨 DPM 為什麼各用不同分母</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/quality/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/quality/</guid>
+      <category>VLSI 測試與可測試性設計</category>
+      <description>VLSI 測試與可測試性設計 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 06:22:19 +0000</pubDate>
+    </item>
+    <item>
+      <title>製造測試要在哪裡判定一顆晶片能出貨</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/production-test/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/production-test/</guid>
+      <category>VLSI 測試與可測試性設計</category>
+      <description>VLSI 測試與可測試性設計 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 06:22:19 +0000</pubDate>
+    </item>
+    <item>
+      <title>故障模型：卡在線幹和只卡在分支，輸出差在哪裡？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/fault-models/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/fault-models/</guid>
+      <category>VLSI 測試與可測試性設計</category>
+      <description>VLSI 測試與可測試性設計 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 06:22:19 +0000</pubDate>
+    </item>
+    <item>
+      <title>事件驅動模擬：一條短脈衝會在哪個時刻被取樣？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/event-driven-strobe/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/event-driven-strobe/</guid>
+      <category>VLSI 測試與可測試性設計</category>
+      <description>VLSI 測試與可測試性設計 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 06:22:19 +0000</pubDate>
+    </item>
+    <item>
+      <title>追加一道測試值不值得，把同一批的成本攤開</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/economics/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/vlsi-test/economics/</guid>
+      <category>VLSI 測試與可測試性設計</category>
+      <description>VLSI 測試與可測試性設計 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 06:22:19 +0000</pubDate>
+    </item>
+  </channel>
+</rss>

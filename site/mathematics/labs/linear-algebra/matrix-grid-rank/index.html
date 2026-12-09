@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>線性映射下的方格與秩｜原理探索所</title>
+  <meta name="description" content="換一個矩陣，看看方格會保有面積、壓成線段，還是縮到原點。">
+  <link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+  <link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+  <link rel="stylesheet" href="/principle-explorer-pages/mathematics/labs/lab.css">
+</head>
+<body class="unit-index" data-atlas-domain="domain-math">
+<main class="unit-page math-lab" id="main" data-math-lab="matrix-grid-rank" data-math-lab-course="linear-algebra" data-math-lab-unit="/principle-explorer-pages/mathematics/units/linear-maps-and-bases-unit/">
+<header class="unit-intro">
+  <h1>線性映射下的方格與秩</h1>
+
+</header>
+<section class="unit-section" id="experiment">
+  <h2 class="lab-accessible-heading">動手試</h2>
+  <div class="lab-view-tabs" role="tablist" aria-label="比較方格變換" data-lab-views hidden>
+  <button type="button" id="lab-tab-interactive" role="tab" aria-selected="true" aria-controls="lab-view-interactive">互動版</button>
+  <button type="button" id="lab-tab-manim" role="tab" aria-selected="false" aria-controls="lab-view-manim" tabindex="-1">Manim 動畫</button>
+</div>
+<div id="lab-view-interactive" role="tabpanel" aria-labelledby="lab-tab-interactive" tabindex="0">
+  <p data-lab-loading>正在載入實驗。</p>
+<noscript><p>開啟 JavaScript 即可調整矩陣並觀察方格變形。</p></noscript>
+<div class="lab-matrix-workspace" data-lab-workspace hidden>
+  <div class="lab-matrix-inputs">
+    <fieldset class="lab-matrix-fields">
+      <legend>矩陣 A</legend>
+      <div class="lab-matrix-entries" data-lab-settings></div>
+    </fieldset>
+    <div class="lab-matrix-actions">
+      <label class="lab-accessible-heading" for="lab-matrix-preset">矩陣範例</label>
+      <select id="lab-matrix-preset" data-lab-preset-menu><option disabled>自訂矩陣</option></select>
+      <button type="button" data-lab-reset>重設</button>
+    </div>
+  </div>
+  <div class="lab-matrix-plot lab-visual" data-lab-visual></div>
+  <p class="lab-matrix-result" data-lab-outcome role="status" aria-atomic="true"></p>
+</div>
+<details class="lab-matrix-details" data-lab-details><summary>為什麼會這樣？</summary>
+  <p data-lab-reason></p>
+  <div class="lab-comparison" data-lab-comparison hidden><p>上一次<span data-lab-previous></span></p></div>
+  <div data-lab-output></div>
+</details>
+  <noscript><p><a href="matrix-rank-manimgl.mp4">開啟 Manim 動畫</a></p></noscript>
+</div>
+<div id="lab-view-manim" role="tabpanel" aria-labelledby="lab-tab-manim" hidden>
+  <video class="lab-manim-video" controls playsinline preload="none" width="1920" height="1080" poster="matrix-rank-manimgl.webp" aria-label="方格與秩的 Manim 動畫" aria-describedby="lab-manim-description">
+    <source src="matrix-rank-manimgl.mp4" type="video/mp4">
+    <a href="matrix-rank-manimgl.mp4">開啟 Manim 動畫</a>
+  </video>
+  <p class="lab-accessible-heading" id="lab-manim-description">13 秒無聲動畫。方格先剪切成有面積的平行四邊形，秩為 2。接著壓成線段，秩為 1。最後縮到原點，秩為 0。</p>
+</div>
+</section>
+<section class="unit-section lab-interpretation" id="interpretation">
+  <h2>看完圖，再想一想</h2>
+  <p>兩個案例的行列式都是零。怎麼分辨方格會壓成線段還是原點？</p>
+  <details><summary>看解釋</summary><p>看矩陣還有沒有非零欄。有一欄非零就能留下線段，兩欄都為零才會縮到原點。</p></details>
+  <details><summary>回顧用到的觀念</summary>
+    <div class="lab-lead"><p>矩陣的第一欄告訴你向右走一格會到哪裡，第二欄告訴你往上走一格會到哪裡。其他格點用這兩步的組合就能找到。</p>
+<p>兩欄提供幾個獨立方向，秩就是幾。單位方格變換後的面積等於行列式的絕對值。</p></div>
+    <ol class="lab-instructions"><li>在矩陣範例選「兩欄成倍數」，找找方格原來的直角去了哪裡。</li><li>再選「四項皆零」，比較變換後各剩幾個方向。</li></ol>
+  </details>
+</section>
+
+<section class="unit-section" id="references">
+  <h2>回到課文與教材</h2>
+  <ul class="lab-reading-links"><li><a href="/principle-explorer-pages/mathematics/linear-algebra/linear-maps-kernel-image/#rank-nullity">線性映射的像與秩</a></li><li><a href="/principle-explorer-pages/mathematics/linear-algebra/matrix-representations-change-of-basis/#basis-images">從基底向量讀矩陣的各欄</a></li></ul>
+  <ul class="lab-reading-links"><li>參考線性映射如何保留向量組合及線段關係。 Gilbert Strang《Introduction to Linear Algebra》第 5 版 §8.1，頁 401–403</li><li>參考平行四邊形面積與行列式。矩陣組合與變形格線為本站自編。 Gilbert Strang《Introduction to Linear Algebra》第 5 版 §5.3，頁 273、277–278</li><li>參考把矩陣視為整個輸入空間的映射。 <a href="https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/pages/positive-definite-matrices-and-applications/linear-transformations-and-their-matrices/">MIT 18.06SC｜Linear Transformations and Their Matrices</a></li></ul>
+</section>
+<footer class="unit-footer lab-footer"><a class="unit-link" href="/principle-explorer-pages/mathematics/units/linear-maps-and-bases-unit/#unit-labs">回對應單元</a><a class="unit-link" href="/principle-explorer-pages/mathematics/linear-algebra/#math-labs">本課其他 Lab</a><a class="unit-link" href="/principle-explorer-pages/mathematics/labs/">六門數學 Lab</a></footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/mathematics/labs/lab.mjs" type="module"></script>
+</body></html>

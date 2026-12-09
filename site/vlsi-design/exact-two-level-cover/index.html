@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>二層精確化簡：從質涵項表找到最小覆蓋｜原理探索所</title>
+<meta name="description" content="當輸出要實作成積項的和（SOP），每個積項覆蓋真值表的一組輸入。二層精確化簡先列出可用的最大積項，再選出一組能蓋住所有必須為 1 的輸入。以下先最小化積項數，再以文字數處理同分。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="質涵項|Petrick|ON OFF DC|最小覆蓋">二層精確化簡：從質涵項表找到最小覆蓋</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-design/previews/exact-two-level-cover.svg" width="520" height="140" alt="從五個質涵項裡挑出可覆蓋規格的兩項。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">當輸出要實作成積項的和（SOP），每個積項覆蓋真值表的一組輸入。二層精確化簡先列出可用的最大積項，再選出一組能蓋住所有必須為 1 的輸入。以下先最小化積項數，再以文字數處理同分。</p>
+<section id="on-off-dc"><h2>指定哪些輸出需要保證</h2>
+<p>延用 F=A′C+AB，用二進位 ABC 對應列號 0 到 7。假設外部在 B=C=0 時不觀測輸出，規格就能分成三組：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="課文對照表"><table data-reading-table="standard" aria-label="指定哪些輸出需要保證">
+<thead>
+<tr>
+<th scope="col">集合</th>
+<th scope="col">列號</th>
+<th scope="col">要求</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ON</td>
+<td>1、3、6、7</td>
+<td>輸出 1</td>
+</tr>
+<tr>
+<td>OFF</td>
+<td>2、5</td>
+<td>輸出 0</td>
+</tr>
+<tr>
+<td>DC</td>
+<td>0、4</td>
+<td>輸出可為 0 或 1</td>
+</tr>
+</tbody>
+</table></div>
+<p>立方體（cube）用 <code>0</code>、<code>1</code>、<code>-</code> 表示各變數固定為 0、固定為 1、自由取值。例如 <code>0-1</code> 代表 A′C，蓋住第 1、3 列。把第 0、1 列合成 <code>00-</code> 時，第 0 列屬於 DC，所以合併合法。每個積項都須避開 OFF。</p>
+</section>
+<section id="petrick"><h2>對照質涵項表</h2>
+<p>若再刪掉任一固定變數就會碰到 OFF，這個積項是質涵項（prime implicant）。從 ON 與 DC 的最小項開始，把自由位置相同、只差一個固定位的兩個立方體合併。合併項把該位改成 <code>-</code>，再放到下一輪比較。每輪保留無法繼續合併的項。若一個立方體能放寬某一位，原項和翻轉該位的另一半就會在那一輪配對，所以這個程序能找全質涵項。</p>
+<p>任一合法積項都能逐步放寬成質涵項，期間仍避開 OFF，項數和文字數也都不會增加。因此搜尋最小覆蓋時，只需考慮質涵項。</p>
+<p>把第 0、1、3、4、6、7 列寫成三位元，按 1 的個數分組。從左往右比相鄰兩組，只記下差一位的配對。例如 <code>000</code> 和 <code>001</code> 只差 C，所以合成 <code>00-</code>。同一輪其餘配對如下。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="第一輪立方體合併"><table data-reading-table="standard" aria-label="第一輪立方體合併">
+<thead>
+<tr>
+<th scope="col">相鄰組的 1 個數</th>
+<th scope="col">配對 → 合併結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">0 與 1</th>
+<td><code>000</code>、<code>001</code> → <code>00-</code>。 <code>000</code>、<code>100</code> → <code>-00</code>。</td>
+</tr>
+<tr>
+<th scope="row">1 與 2</th>
+<td><code>001</code>、<code>011</code> → <code>0-1</code>。 <code>100</code>、<code>110</code> → <code>1-0</code>。</td>
+</tr>
+<tr>
+<th scope="row">2 與 3</th>
+<td><code>011</code>、<code>111</code> → <code>-11</code>。 <code>110</code>、<code>111</code> → <code>11-</code>。</td>
+</tr>
+</tbody>
+</table></div>
+<p>第二輪只拿自由位置相同的項比較。例如 <code>00-</code> 和 <code>11-</code> 的末位都自由，但前兩位都不同，所以不能合。其餘兩對也都差兩位。六項因此都是質涵項，其中 <code>-00</code> 只覆蓋 DC 的第 0、4 列，選覆蓋時劃掉它。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="課文對照表"><table data-reading-table="standard" aria-label="對照質涵項表">
+<thead>
+<tr>
+<th scope="col">質涵項</th>
+<th scope="col">立方體</th>
+<th scope="col">1</th>
+<th scope="col">3</th>
+<th scope="col">6</th>
+<th scope="col">7</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>α</td>
+<td><code>0-1</code></td>
+<td>✓</td>
+<td>✓</td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>β</td>
+<td><code>11-</code></td>
+<td></td>
+<td></td>
+<td>✓</td>
+<td>✓</td>
+</tr>
+<tr>
+<td>γ</td>
+<td><code>-11</code></td>
+<td></td>
+<td>✓</td>
+<td></td>
+<td>✓</td>
+</tr>
+<tr>
+<td>δ</td>
+<td><code>00-</code></td>
+<td>✓</td>
+<td></td>
+<td></td>
+<td></td>
+</tr>
+<tr>
+<td>ε</td>
+<td><code>1-0</code></td>
+<td></td>
+<td></td>
+<td>✓</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>每欄都有兩個選項，所以沒有必選的質涵項。Petrick 法把每一欄寫成「至少選一個」的式子，再相乘。這裡的加號代表任選，乘法代表同時選用。</p>
+<p><strong>(α+δ)(α+γ)(β+ε)(β+γ)</strong></p>
+<p>先把前兩欄相乘。展開得到 <strong>αα + αγ + αδ + δγ</strong>。用 αα=α，接著用吸收律 P+PQ=P，讓單獨的 α 吸收含 α 的兩個乘積，剩下 <strong>α + δγ</strong>。後兩欄同理，<strong>ββ + βγ + βε + εγ</strong> 化成 <strong>β + εγ</strong>。</p>
+<p>最後把 <strong>(α + δγ)(β + εγ)</strong> 展開成 <strong>αβ + αεγ + βδγ + δεγ²</strong>。用 γ²=γ 合併最後一項的重複選項。所得四組都沒有包含另一組的全部選項，因此不能再吸收。</p>
+<p><strong>αβ+αεγ+βδγ+δεγ</strong></p>
+<p>第一組只用兩個積項，得到 A′C+AB，共四個文字。其餘三組各需三個積項。同一張表也說明「無法再刪」和「全域最少」是兩種判準。</p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>從 δεγ 分別刪掉一項，會漏哪些列？</p><details><summary>看解答</summary><p>從 δεγ 刪掉 γ，會漏第 3、7 列。刪掉 δ 會漏第 1 列，刪掉 ε 會漏第 6 列。因此它已無冗餘，仍比 αβ 多一個積項。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>台科 CS5140，L14《Two-level Logic Optimization 1》PDF 第 3–6、19–28、30–34 頁。覆蓋規格與算例為自製。</p><p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=lecture-logic&amp;logic=cover">重做講義的質涵項表與 Petrick 覆蓋</a></p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-design/robdd/">上一篇</a> <a href="/principle-explorer-pages/vlsi-design/logic-optimization/">返回單元</a> <a href="/principle-explorer-pages/vlsi-design/espresso/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script><script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body></html>

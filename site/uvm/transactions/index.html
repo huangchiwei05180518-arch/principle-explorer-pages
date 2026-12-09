@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UVM 交易與回應｜從送出要求到取得結果｜原理探索所</title>
+<meta name="description" content="追一筆資料 9，區分 sequence 送出要求、driver 完成入口握手、scoreboard 核對出口。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+<link rel="stylesheet" href="/principle-explorer-pages/uvm/assets/diagrams.css">
+</head><body class="bond" data-atlas-domain="domain-cs"><main class="bond-page sv-uvm sv-merged" data-article-body>
+<header><p class="eyebrow ui-eyebrow"><a href="/principle-explorer-pages/uvm/stimulus/#article-directory">交易、虛擬序列與驗證環境</a></p>
+<h1 data-search-alias="sequence item uvm_sequence_item start_item finish_item item_done response set_id_info get_response 交易仲裁">UVM 交易與回應｜從送出要求到取得結果</h1><p class="lede">追一筆資料 9，區分 sequence 送出要求、driver 完成入口握手、scoreboard 核對出口。</p></header>
+<p class="sv-lesson-goal"><strong>這課要會</strong> 能用一筆交易說明 start_item、finish_item、item_done 與 get_response 的責任，並確認回應對到原請求。</p><section id="lifecycle"><h2>先看一筆資料 9 經過哪三個時點</h2>
+<p>上一單元的緩衝器可能先接到資料，隔幾拍才交付。這裡把資料 9 裝成一個 <code>uvm_sequence_item</code>。一個 item 描述一次操作所要帶的資訊，例如資料內容。driver 仍要將它變成實際介面上的 <code>valid</code> 與 <code>data</code>。</p>
+<p>Sequencer 是 Driver 的取件端。若同時有多個 Sequence 請求發送，Sequencer 也負責決定先服務哪一個。</p>
+<figure id="transaction-flow" class="uvm-figure" aria-labelledby="transaction-flow-title">
+  <div class="uvm-figure-body">
+    <strong class="uvm-figure-title" id="transaction-flow-title">追蹤資料 9：送件、入口回應、出口交付</strong>
+<ol class="uvm-sequence" role="list">
+      <li class="uvm-node"><span class="uvm-overline">Sequence → Sequencer</span><strong>取得發送機會</strong><span><code>start_item(req)</code> 等到允許發送。接著填入 <code>req.data = 9</code>。</span></li>
+      <li class="uvm-node"><span class="uvm-overline">Sequencer → Driver</span><strong>交出請求，等待完成</strong><span>Sequence 呼叫 <code>finish_item(req)</code>。Driver 以 <code>get_next_item()</code> 取件，把 9 送上入口。</span></li>
+      <li class="uvm-node uvm-node--focus"><span class="uvm-overline">Driver → 原 Sequence</span><strong>確認入口收下 9</strong><span>入口握手後，Driver 呼叫 <code>item_done(rsp)</code>。<code>finish_item()</code> 返回，Sequence 用 <code>get_response()</code> 取得 <code>accepted=1</code>。</span></li>
+      <li class="uvm-node uvm-node--observe"><span class="uvm-overline">出口 → Monitor → Scoreboard</span><strong>緩衝器稍後交出 9</strong><span>等下游握手，Scoreboard 才拿實際交付的值核對。</span></li>
+    </ol>
+  </div>
+  <figcaption>沿著同一筆 9 往下讀。第三步確認入口收件，第四步才能核對出口資料。本圖走正常收件路徑，重設取消會走不同的回應結果。</figcaption>
+</figure>
+<p>圖中最容易混淆的是第三步。Driver 可定義何時回報完成，本課約定在入口握手或重設取消時回報。等到這一步，Sequence 才會從 <code>finish_item()</code> 返回。</p></section>
+<section id="uvm-item-constraints">
+<h2>交易資料項：規格約束與延遲分類</h2>
+<p>送交易之前，先決定一筆交易可以長什麼樣子。把位址、資料和等待週期放進同一個 <code>uvm_sequence_item</code>，sequence 能產生它，driver 能把它轉成訊號；檢查或覆蓋率也能用交易欄位描述觀察到的情況。</p>
+<h3 id="uvm-item-spec">先用基底類別定義合法交易</h3>
+<p>先查介面規格，再把需要隨機產生的欄位標成 <code>rand</code>，把合法範圍寫進各自命名的 constraint。例如以下教學匯流排的位址範圍是 0 到 <code>0x1FFF</code>，資料範圍是 0 到 <code>0x0FFF</code>。</p>
+<pre><code>class bus_item extends uvm_sequence_item;
+  rand int unsigned address, payload, wait_cycles;
+  constraint legal_address { address inside {[0:8191]}; }
+  constraint legal_payload { payload inside {[0:4095]}; }
+  `uvm_object_utils_begin(bus_item)
+    `uvm_field_int(address, UVM_ALL_ON)
+    `uvm_field_int(payload, UVM_ALL_ON)
+    `uvm_field_int(wait_cycles, UVM_ALL_ON)
+  `uvm_object_utils_end
+  function new(string name = "bus_item");
+    super.new(name);
+  endfunction
+endclass</code></pre>
+<p>外層 object utils 巨集註冊 factory 型別，內層 field 巨集才是列出哪些欄位參與自動列印、複製、比較等操作；它們不負責隨機化或決定合法範圍。若有不同的比較或編碼需求，再實作相應的 <code>do_*</code> 方法，不需要每個方法都自寫。這是 UVM 類別片段，假設已匯入 <code>uvm_pkg</code> 並載入巨集。</p>
+<h3 id="uvm-item-layered">派生項目：在原規格上再加限制</h3>
+<pre><code>class aligned_bus_item extends bus_item;
+  constraint word_alignment { address[1:0] == 0; }
+  `uvm_object_utils(aligned_bus_item)
+  function new(string name = "aligned_bus_item");
+    super.new(name);
+  endfunction
+endclass</code></pre>
+<p>不同名稱的約束一起生效，所以派生項目的位址既要在原範圍內，也要是 4 的倍數。若派生類別使用與基底相同的約束名稱，則覆寫該區塊，而不是把兩個區塊取交集。把合法位址、對齊、流量分布分開命名，才能只調整一項；<code>protected</code>／<code>local</code> 成員也會限制外部的 inline constraint 能否直接引用它。</p>
+<p>例如 <code>0x1FFC</code> 在範圍內又對齊；<code>0x2000</code> 雖然對齊，但超出上限。若要由測試替換 factory 建立的型別，接 <a href="/principle-explorer-pages/systemverilog/uvm-factory/#creation">create 與 new 的差別</a>。</p>
+<h3 id="uvm-item-knobs">延遲分類：先抽想測的情境</h3>
+<p>只隨機抽週期數，值很多的範圍容易壓過「連續送兩筆」這種只對應一個值的情境。可以加一個列舉型的控制欄位（knob），把 0、短等待、長等待分開。測試能指定類別或調整權重；做覆蓋率時，若資料來自 monitor，應用實際觀察到的間隔分類，而不是把要求的類別當成已達成。</p>
+<pre><code>// 放在 bus_item 的派生類別內，沿用繼承的 wait_cycles
+typedef enum {BACK_TO_BACK, SHORT_WAIT, LONG_WAIT} wait_kind_e;
+rand wait_kind_e wait_kind;
+constraint wait_bucket {
+  solve wait_kind before wait_cycles;
+  wait_kind dist {BACK_TO_BACK := 2, SHORT_WAIT := 1, LONG_WAIT := 1};
+  if (wait_kind == BACK_TO_BACK) wait_cycles == 0;
+  else if (wait_kind == SHORT_WAIT) wait_cycles inside {[1:3]};
+  else wait_cycles inside {[4:9]};
+}</code></pre>
+<p>在三類都可行且沒有其他改變類別權重的條件時，先按 2:1:1 選類別，所以零等待占一半；不是把十個週期值等機率抽一次，也不是每連續四筆必有兩筆零等待。<code>solve … before …</code> 控制抽樣順序，不改變哪些組合符合約束。條件無解時，檢查 <code>randomize()</code> 的失敗結果，不把原有欄位內容當成新交易送出。</p>
+<div class="sv-worked-check" id="check-uvm-item-constraints">
+<p><strong>試一題：</strong> 以上述基底及衍生類別為準：（1）用 <code>aligned_bus_item</code> 求解 <code>address == 'h1FFD</code>；（2）用同一衍生類別求解 <code>address == 'h2004</code>；（3）另外使用等待分類的片段，同時指定 <code>wait_kind == SHORT_WAIT</code> 與 <code>wait_cycles == 4</code>。其他欄位沒有額外限制。三次各可否求解？每次說出是哪些限制決定結果。</p>
+<details><summary>展開解答</summary><p>三次都無解。（1）<code>0x1FFD</code> 未越界，但不是 4 的倍數；（2）<code>0x2004</code> 對齊，但超出基底的上限；（3）短等待只允許 1 到 3 拍，4 拍屬於長等待，抽樣順序或權重都不能把非法組合變成合法。</p></details>
+</div>
+<p>教材對照：<a href="https://accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=35">Accellera《UVM 1.2 User’s Guide》§§3.1–3.1.2，印刷第 29–31 頁</a>。程式與數值為按原理改寫的教學片段，未執行 SystemVerilog 模擬。</p>
+</section>
+<section id="uvm-sequence-class">
+<h2>自訂 UVM Sequence：同一套交易流程可以換一種刺激</h2>
+<p>自訂 Sequence 是一個類別：<code>body()</code> 描述要產生幾筆交易、每筆如何填值。把這個流程封裝起來，Test 就能重用它，而不必改 Driver。以下沿用<a href="#lifecycle">先取得送出資格、再送出項目</a>的流程。</p>
+<p>用 <code>uvm_sequence#(simple_item)</code> 指定請求型別；未指定第二個參數時，回應型別也預設為 <code>simple_item</code>。這只是型別設定，不表示 Driver 自動有回應。下例由 Test 在啟動前設定 <code>count</code>，並假設它是正整數。每次迴圈都建立一個新的 <code>simple_item</code>，所以 <code>req</code> 指向新物件，不是把同一個物件連續送出。</p>
+<pre><code>class burst_seq extends uvm_sequence #(simple_item);
+  `uvm_object_utils(burst_seq)
+  int unsigned count = 1;
+
+  function new(string name = "burst_seq");
+    super.new(name);
+  endfunction
+
+  virtual task body();
+    repeat (count) begin
+      req = simple_item::type_id::create("req");
+      start_item(req);
+      if (!req.randomize())
+        `uvm_fatal("BAD_ITEM", "Cannot randomize simple_item")
+      finish_item(req);
+    end
+  endtask
+endclass</code></pre>
+<p>這裡假設 <code>simple_item</code> 也已註冊 Factory。<code>uvm_object_utils</code> 註冊的是 Sequence 的型別，讓 Test 可經 Factory 建它；不會替它呼叫 <code>start()</code>，也不會自動隨機化 <code>count</code>。教材原例把 <code>count</code> 宣告為帶約束的隨機欄位，這裡則讓 Test 明確給值，避免把 Sequence 參數與每筆交易的隨機欄位混在一起。</p>
+<p>這個 <code>body()</code> 沒用到自訂 Sequencer 的專屬成員，因此可以在交易型別相容的一般 <code>uvm_sequencer</code> 上執行。若某個 Sequence 真的要從 Sequencer 讀取專屬欄位或方法，才需要經型別檢查的轉型，或使用 <code>uvm_declare_p_sequencer</code> 宣告對應的專用參照；用該巨集時，傳入不相容的 Sequencer 會在設定參照時報錯。它不是每個 Sequence 都要寫的固定欄位。</p>
+<div id="check-uvm-sequence-class" data-reader-check>
+<h3>自查｜有設定數量，還沒啟動會怎樣？</h3>
+<p>Test 透過 Factory 建好這個 <code>burst_seq</code>，直接設定 <code>count=3</code>。先不呼叫 <code>start()</code>，然後才把它啟動在交易型別相容的一般 Sequencer 上。假設每筆隨機化與握手都成功。啟動前、執行完後各送出幾筆？是否一定要換成自訂 Sequencer 並補上 <code>p_sequencer</code>？</p>
+<details><summary>核對送出數量與 Sequencer 條件</summary><p>啟動前是 0 筆，因為建立及設定物件沒有執行 <code>body()</code>。執行完後是 3 筆，每次迴圈建立並送出一筆新項目。一般 Sequencer 已提供所需的取送流程，所以不用加自訂 Sequencer 或 <code>p_sequencer</code>。</p></details>
+</div>
+<p>教材依據：<a href="https://accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=50">Accellera《UVM 1.2 User’s Guide》§3.10–3.10.1，印刷第 44–45 頁</a>。程式片段與自查為改寫，未進行 SystemVerilog 模擬。</p>
+</section>
+
+<section id="uvm-sequence-callback-order">
+<h2>UVM 序列回呼：送一筆資料，與啟動子序列有什麼不同？</h2>
+<p>從 <a href="#lifecycle">先取得送出資格、再交出項目</a> 接下去。回呼是框架在指定時點自動呼叫的方法。<code>pre_do</code>、<code>mid_do</code>、<code>post_do</code> 屬於<strong>正在送出項目、或啟動子序列的那條序列</strong>。<code>pre_body</code>、<code>post_body</code> 則屬於<strong>正在執行自己的 body 的序列</strong>，不是每筆項目各跑一次。</p>
+<figure data-reader-visual>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 820 360" role="img" aria-label="項目：Driver 發出取件請求，授權後 pre_do(1)，依方式隨機化，mid_do、送出、等 item_done、post_do。子序列：pre_start、父序列 pre_do(0) 與 mid_do、子序列進入 UVM_BODY 並執行 body、轉成 UVM_ENDED、父序列 post_do、子序列 post_start。" style="display:block;max-width:100%;height:auto;background:#fff">
+<rect x="1" y="1" width="818" height="358" rx="10" fill="#f7fafc" stroke="#506875"/>
+<path d="M415 16V343" stroke="#506875" stroke-dasharray="4 4"/>
+<g font-family="system-ui,sans-serif" font-size="17" fill="#183245">
+<text x="26" y="34" font-weight="bold">圖 15｜送出一筆項目（pull）</text>
+<text x="26" y="70">1　Driver 呼叫 get_next_item() 要求取件</text>
+<text x="26" y="108">2　Sequencer 仲裁，授予一個序列 grant</text>
+<text x="26" y="146">3　本序列 pre_do(1)</text>
+<text x="26" y="184">4　uvm_do 通常隨機化；手動流程可自行選擇</text>
+<text x="26" y="222">5　本序列 mid_do(item)，再送項目給 Driver</text>
+<text x="26" y="260">6　等 Driver 回報 item_done()</text>
+<text x="26" y="298">7　本序列 post_do(item)</text>
+<text x="438" y="34" font-weight="bold">圖 16｜父序列以 uvm_do 啟動子序列</text>
+<text x="438" y="70">1　子序列 pre_start()</text>
+<text x="438" y="108">2　父序列 pre_do(0)、mid_do(child)</text>
+<text x="438" y="146">3　子序列進入 UVM_BODY，執行 body()</text>
+<text x="438" y="184">4　body() 返回，子序列進入 UVM_ENDED</text>
+<text x="438" y="222">5　父序列 post_do(child)</text>
+<text x="438" y="260">6　子序列 post_start()</text>
+<text x="438" y="298">省略子序列 pre_body()／post_body()</text>
+<text x="438" y="332">不因啟動子序列本身而等待項目授權</text>
+</g></svg>
+<figcaption>依圖 15、16 重製的兩條流程。左圖自 Driver 要求取件起算，假設已有序列等待仲裁；項目一定在 <code>mid_do</code> 之後才送出。右圖自子序列的 <code>start()</code> 起算，不畫巨集先前的建立與選擇性隨機化；以 Accellera 2020.3.1 的 <code>UVM_BODY</code>／<code>UVM_ENDED</code> 狀態表示原圖的執行邊界，並標出原圖未畫的 <code>pre_start()</code>、<code>post_start()</code>。兩欄各自依序閱讀，不是同拍對照。</figcaption>
+</figure>
+<p><strong>項目走仲裁。</strong>手動呼叫 <code>start_item(item)</code> 時，Sequencer 授權以後框架才對呼叫者執行 <code>pre_do(1)</code>；返回後，使用者可在不插入時間或 delta delay 的情況下隨機化。<code>finish_item(item)</code> 先呼叫同一序列的 <code>mid_do(item)</code>，再送出，等到 Driver 通知完成後，才呼叫 <code>post_do(item)</code>。一般 <code>uvm_do(item)</code> 把建立、授權後隨機化、送出包成一次呼叫；手動的 <code>start_item</code>／<code>finish_item</code> 不會替你隨機化。</p>
+<p><strong>子序列的啟動不走項目仲裁。</strong><code>uvm_do(child)</code> 建立子序列，若啟用隨機化便先隨機化子序列，然後以呼叫者為父序列、用 <code>call_pre_post=0</code> 啟動。父序列於子序列 <code>body()</code> 前後仍收到圖中的回呼，子序列的 <code>pre_body()</code>／<code>post_body()</code> 則被略過。這不是說所有子序列都略過這兩個方法：手動呼叫 <code>child.start(sqr, this)</code> 時，最後一個參數預設是 1，所以它們仍會執行（分別在父序列 <code>pre_do(0)</code> 之前、<code>post_do(child)</code> 之後）；<code>start()</code> 本身不自動隨機化子序列。子序列在 <code>body()</code> 裏自己發出的項目仍照左圖仲裁。</p>
+<div id="check-uvm-sequence-callback-order" data-reader-check>
+<h3>自查｜子序列的 pre_body 不見了，項目的 pre_do 也會不見嗎？</h3>
+<p>父序列 P 用 <code>uvm_do(child)</code> 執行 C。C 的 <code>body()</code> 裏只送出一筆項目 X，寫法是 <code>start_item(X)</code>、明確隨機化 X、<code>finish_item(X)</code>。假設一切正常結束。請依序列出 <code>P.pre_do</code>、<code>C.pre_do</code>、<code>C.post_do</code>、<code>P.post_do</code> 的實際引數；C 的 <code>pre_body()</code> 會執行嗎？如果只把 P 改成手動 <code>C.start(sqr, this)</code>，這個 <code>pre_body()</code> 的結果會如何？</p>
+<details><summary>核對回呼順序和所屬序列</summary><p><code>P.pre_do(0)</code> → <code>C.pre_do(1)</code>（X 獲授權後）→ <code>C.post_do(X)</code>（Driver 通知完成後）→ <code>P.post_do(C)</code>。巨集略過 C 的 <code>pre_body()</code>，但不影響 C 送項目時自己的回呼。改為預設參數的手動 <code>start()</code> 而且仍傳 P 為父序列時，C 的 <code>pre_body()</code> 會執行，且在 <code>P.pre_do(0)</code> 前。</p></details>
+</div>
+<p>教材依據：<a href="https://accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=52">Accellera UVM 1.2 User’s Guide §3.10.2.1–3.10.2.2.1，印刷第 46–48 頁，圖 15／16</a>；回呼與巨集細節核對 <a href="https://github.com/accellera-official/uvm-core/blob/2020.3.1/src/seq/uvm_sequence_base.svh">sequence base</a> 及 <a href="https://github.com/accellera-official/uvm-core/blob/2020.3.1/src/macros/uvm_sequence_defines.svh">sequence macros</a>。未執行 SystemVerilog 模擬。</p>
+</section>
+
+<section id="uvm-inline-constraints">
+<h2>送出交易時加條件：Inline Constraints</h2>
+<p>前面的 <code>bus_item</code> 已經定義所有交易都要遵守的合法範圍。如果這次只想測地址 16、下次要測地址 20，可以在送出時追加條件，不必建兩種交易類別。追加條件和原本的類別約束一起求解，不會取代它。</p>
+<p>下例是 <code>uvm_sequence #(bus_item)</code> 的 <code>body()</code> 片段。<code>req</code> 是繼承的交易變數；每次呼叫都經 Factory 建一個新物件，再交給這個變數。按專案所用的 UVM 版本，選其中一段：</p>
+<pre><code>// UVM 1.2
+`uvm_do_with(req, { address == 16; payload == 3; })
+`uvm_do_with(req, { address == 20; payload == 7; })
+
+// Accellera 2020.3.1，-1 表示沿用預設優先順序
+`uvm_do(req, get_sequencer(), -1, { address == 16; payload == 3; })
+`uvm_do(req, get_sequencer(), -1, { address == 20; payload == 7; })</code></pre>
+<p>送交易時，<code>start_item()</code> 要先取得許可，再隨機化，最後才 <code>finish_item()</code>。在 Accellera 2020.3.1，若巨集求解失敗，項目路徑會報 <code>RNDFLD</code> 警告，但還是呼叫 <code>finish_item()</code>；不要把警告當成跳過這筆交易。若要讓失敗直接中止測試，可沿用前節的明寫流程：</p>
+<pre><code>req = bus_item::type_id::create("req", null, get_full_name());
+start_item(req);
+if (!req.randomize() with { address == 16; payload == 3; })
+  `uvm_fatal("BAD_ITEM", "No legal transaction matches this test")
+finish_item(req);</code></pre>
+<p>這裡依一般的 fatal 設定結束測試，不是在取得許可之後，用 <code>return</code> 把本次送出流程擱著。</p>
+<aside class="callout" data-reader-check><p><strong>自查。</strong>使用同一個 <code>req</code> 變數，前一筆限制 <code>address == 32</code>，下一筆限制 <code>address == 36</code>。假設其他條件都合法，第二筆會不會還受 32 限制？若改成 9000，而類別只允許 0–8191，又會發生什麼事？</p><details><summary>核對條件及錯誤流程</summary><p>第二筆可用 36。巨集另建交易，這次條件只作用在這次求解，不帶上 32。若改成 9000，會和類別約束衝突而求解失敗；2020.3.1 的巨集報警告後仍到 <code>finish_item()</code>，上面明寫版則以 fatal 結束測試。</p></details></aside>
+<p>教材：<a href="https://accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=54">Accellera UVM 1.2 User’s Guide §3.10.2.2.2，印刷第 48 頁</a>；<a href="https://github.com/accellera-official/uvm-core/blob/2020.3.1/src/macros/uvm_sequence_defines.svh">Accellera 2020.3.1 的巨集原始碼</a>。這裡只示範交易項目，不把條件當成子序列之後各筆交易的約束。示例未執行 SystemVerilog 模擬。</p>
+<section id="uvm-fixed-field"><h3>固定一個欄位，仍讓其他欄位隨機化</h3>
+<p>若只是要指定交易的地址，可以先讓 <code>address</code> 不參與重抽，再直接填值。<code>rand_mode(0)</code> 不會替欄位賦值，也不會關掉約束。求解時，這個地址會以已填入的值接受合法性檢查，仍可求解其他開啟隨機化的欄位，例如 <code>payload</code>。</p>
+<pre><code>// 在 uvm_sequence #(bus_item) 的 body() 中，沒有另設 Factory override
+req = bus_item::type_id::create("req", null, get_full_name());
+req.address.rand_mode(0);
+req.address = 16;
+start_item(req);
+if (!req.randomize()) begin
+  &#96;uvm_fatal("BAD_ITEM", "Fixed address violates item constraints")
+end
+finish_item(req);</code></pre>
+<p>地址會保持 16，<code>payload</code> 仍可在合法範圍內求解，不保證每次都不同。若下一筆重用同一個交易物件，又想讓地址參與重抽，先呼叫 <code>req.address.rand_mode(1)</code>。上例沿用預設設定讓 fatal 結束測試，不會在取得送出許可後只用 <code>return</code> 略過這筆。</p>
+<aside class="callout" data-reader-check><p><strong>自查。</strong>假設 <code>bus_item</code> 的地址只允許 0–8191，其他條件沒有衝突。把上段指定的地址改成 8192，求解器會改成合法地址、照常送出，還是求解失敗？若改回合法地址，是否還能隨機化 <code>payload</code>？</p><details><summary>核對欄位與約束</summary><p>8192 不能被重抽，也不符合仍然有效的地址約束，所以求解失敗；上例在正常 fatal 設定下中止測試。地址改回合法值後，<code>payload</code> 仍是可由求解器決定的欄位。</p></details></aside>
+<p>改寫自 <a href="https://accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=54">Accellera UVM 1.2 User’s Guide §3.10.2.2.2，印刷第 48 頁</a>；欄位的隨機化模式見 <a href="https://fpga.mit.edu/6205/_static/F25/documentation/1800-2017.pdf#page=533">IEEE 1800-2017 §18.8</a>。示例改用交易物件的 <code>randomize()</code>，並顯式檢查回傳結果；未執行 SystemVerilog 模擬。</p></section>
+</section>
+
+<section id="uvm-inline-subsequence">
+<h2>為子序列加條件，不等於限制它送出的每筆交易</h2>
+<p>父序列可以在啟動子序列前，先給<strong>子序列本身</strong>的欄位加條件。例如子序列有 <code>rand int unsigned count = 1;</code>，其 <code>body()</code> 會重複 <code>count</code> 次，每次另建並隨機化一筆 <code>bus_item</code>。可從父序列把這次的 <code>count</code> 固定為 3，依版本擇一：</p>
+<pre><code>// 子序列 child 的宣告省略；以下在父序列的 body() 中
+// UVM 1.2
+&#96;uvm_do_with(child, { count == 3; })
+
+// Accellera 2020.3.1
+&#96;uvm_do(child, get_sequencer(), -1, { count == 3; })</code></pre>
+<p>允許子序列隨機化時，巨集把這條件與 <code>child</code> 的類別約束一起求解；求解成功才可預期 3 筆。啟動之後，<code>child.body()</code> 另建的三筆交易仍各自遵守交易的約束；例如要固定每筆 <code>address</code>，應在子序列送出各筆交易時另外寫條件。</p>
+<p>若已建好一個子序列、也已把它綁到相容的 Sequencer，又只想用它原來的設定，在 Accellera 2020.3.1 可對該實例呼叫 <code>set_randomize_enabled(0)</code>，再用 <code>uvm_rand_send</code> 送出這個<strong>既有實例</strong>。巨集會略過子序列的隨機化，但仍啟動它的 <code>body()</code>；不會關掉 <code>body()</code> 裡對個別交易做的隨機化。不要用會重建實例的 <code>uvm_do</code> 驗證這個開關。</p>
+<aside class="callout" data-reader-check><p><strong>自查。</strong>父序列用 <code>uvm_create</code> 建好兩個已綁到相容 Sequencer 的子序列實例，<code>count</code> 都從 1 開始，原有約束容許 <code>count == 3</code>。父序列用 <code>uvm_rand_send</code> 送出它們，各加 <code>count == 3</code>；第一個允許隨機化且求解成功，第二個已關閉子序列自身的隨機化。分別會送幾筆？能只由這個條件知道每筆交易的地址嗎？</p><details><summary>核對兩種送出結果</summary><p>第一個送 3 筆；第二個略過求解，保留 <code>count = 1</code>，仍啟動並送 1 筆。兩個情況都不能由 <code>count</code> 推出交易地址，因為交易另行求解。</p></details></aside>
+<p>教材：<a href="https://accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=54">Accellera UVM 1.2 User’s Guide §3.10.2.2.2，印刷第 48 頁</a>；隨機化開關核對 Accellera 2020.3.1 的 <a href="https://github.com/accellera-official/uvm-core/blob/2020.3.1/src/macros/uvm_sequence_defines.svh">序列巨集</a>與<a href="https://github.com/accellera-official/uvm-core/blob/2020.3.1/src/seq/uvm_sequence_base.svh">序列基類</a>。片段未執行 SystemVerilog 模擬。</p>
+</section>
+
+<section id="uvm-default-sequence">
+<h2>UVM Default Sequence：讓指定的 Sequencer 在指定階段啟動</h2>
+<p>手動用 <code>seq.start(sqr)</code> 時，程式直接選定何時執行。<code>default_sequence</code> 則是先在設定庫指定「哪個 Sequencer、哪個 phase、要跑哪個 Sequence」，由框架在該 phase 啟動時查找。僅建立 Sequencer 不會自動產生交易；沒有配到設定，也不會因此啟動。這裏只示範啟動機制，不改本站 Lab 的執行方式。</p>
+<p>假設 Test 下的 Sequencer 路徑是 <code>env.src.sqr</code>。Test 在 <code>build_phase</code> 寫設定，讓該 Sequencer 在 <code>main_phase</code> 啟動時查到它。<code>main_phase</code> 是查詢路徑的最後一節；設定名稱才是 <code>default_sequence</code>，不是替 Sequencer 新增一個同名成員。以下兩種寫法擇一。</p>
+<pre><code>// 方式一：交給 Sequencer 一個型別，啟動時才由 Factory 建新物件。
+uvm_config_db#(uvm_object_wrapper)::set(
+  this, "env.src.sqr.main_phase", "default_sequence",
+  burst_seq::type_id::get());
+
+// 方式二：交給 Sequencer 一個先建好的實例。
+burst = burst_seq::type_id::create("burst");
+burst.count = 3;
+burst.set_randomize_enabled(0); // Accellera 2020.3.1：不重抽 Sequence 本身
+uvm_config_db#(uvm_sequence_base)::set(
+  this, "env.src.sqr.main_phase", "default_sequence", burst);</code></pre>
+<p>第二段假設 <code>burst</code> 已宣告為 <code>burst_seq</code>。UVM 1.2 指南寫的是：型別交由 Sequencer 建立並隨機化，已建立的實例不會被 Sequencer 再隨機化。<strong>本站參考的 Accellera 2020.3.1 實作不同</strong>：它在兩條路徑取得 Sequence 後，都會檢查是否啟用隨機化；有啟用才會嘗試隨機化，失敗則不啟動。在這個例子，關閉設定會略過框架對 Sequence 本身的隨機化，不會關掉 <code>body()</code> 裏明確呼叫的 <code>item.randomize()</code>。本例 <code>count</code> 不是 <code>rand</code>；若改成 <code>rand</code> 參數，更要確認哪些值會被重抽。</p>
+<p><strong>自動啟動不等於自動延長 phase。</strong>這個實作會設定 Sequence 的 <code>starting_phase</code>，但不會替 Sequence 一律打開自動 objection。若同一 phase 已有合適的 objection 持有者，不必重複開；若一條有限長的 Sequence 要自行保住該 phase，可在啟動前設定 <code>set_automatic_phase_objection(1)</code>，前提是它確實知道起始 phase。這會在執行前後代為提出與撤回 objection；不可用它包住永遠不會返回的 <code>body()</code>。phase 結束時這個實作可停止尚未完成的預設序列。比對器還要等最後資料時，仍應按<a href="/principle-explorer-pages/uvm/environment-phases/#finish">測試何時可以結束</a>的條件決定 objection 的範圍。</p>
+<div id="check-uvm-default-sequence" data-reader-check>
+<h3>自查｜已設定實例，為什麼這個階段沒跑？</h3>
+<p>在 Accellera 2020.3.1 中，Test 只把一個已建立的實例寫到 <code>env.sink.sqr.reset_phase</code> 的 <code>default_sequence</code>。它關閉了 Sequence 的自動隨機化，但沒有開自動 objection；不存在其他預設設定或手動 <code>start()</code>。當 <code>env.sink.sqr</code> 進入 <code>main_phase</code> 時，會因為此設定啟動嗎？進入 <code>reset_phase</code> 時，會使用哪個物件、會不會重抽 Sequence？單靠此設定能否保證它跑完整條有限序列？</p>
+<details><summary>核對目標階段、物件與 phase 時間</summary><p><code>main_phase</code> 不會因這筆設定啟動。進入 <code>reset_phase</code> 時才配到指定路徑，使用原來的實例，不需再由 Factory 建一個；自動隨機化已關，所以不重抽 Sequence。只靠這筆設定不保證 phase 留到它執行完；需要有合適的 objection 保住執行時間。</p></details>
+</div>
+<p>教材依據：<a href="https://accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=54">Accellera UVM 1.2 User’s Guide §3.10.3，印刷第 48–49 頁</a>；版本差異核對 <a href="https://github.com/accellera-official/uvm-core/blob/2020.3.1/src/seq/uvm_sequencer_base.svh#L1303-L1401">Sequencer 啟動及停止</a>、<a href="https://github.com/accellera-official/uvm-core/blob/2020.3.1/src/seq/uvm_sequence_base.svh#L340-L387">Sequence 起訖流程</a>。此例未執行 SystemVerilog 模擬。</p>
+</section>
+<section id="uvm-transaction-factory-scope">
+<h2>用 Factory 只換某一個 Sequencer 的交易</h2>
+<p>若整個測試都要改用新交易型別，可以用型別覆寫；若只想更換一處，就用<a href="/principle-explorer-pages/systemverilog/uvm-factory/#scope">實例覆寫</a>。Factory 比對的是<strong>發出建立請求當下的路徑</strong>，不是項目之後被哪個 Driver 取走。</p>
+<p>假設 <code>aligned_item</code> 繼承 <code>simple_item</code>，兩者都已註冊 Factory。測試裏有 <code>env.src.sqr</code> 與 <code>env.sink.sqr</code>。在建立項目前先登記規則，例如在 Test 的 <code>build_phase</code>：</p>
+<pre><code>uvm_factory f = uvm_factory::get();
+f.set_inst_override_by_type(
+  simple_item::get_type(), aligned_item::get_type(),
+  "uvm_test_top.env.src.sqr.*");</code></pre>
+<p>在已啟動的頂層 Sequence <code>burst</code> 的 <code>body()</code> 裏，把 Sequence 的路徑交給 Factory，再照原本流程送出這筆項目：</p>
+<pre><code>req = simple_item::type_id::create("req", null, get_full_name());</code></pre>
+<p>在 <code>src.sqr</code> 執行時，Factory 比對 <code>uvm_test_top.env.src.sqr.burst.req</code>，因而建立 <code>aligned_item</code>；在 <code>sink.sqr</code> 執行則不匹配，仍建立 <code>simple_item</code>。兩邊都可用原本的 <code>simple_item</code> 參照，因為替代型別繼承它。若只寫 <code>create("req")</code>，沒有提供父元件或 context，這筆請求只有 <code>req</code>，不會命中上面的路徑；稍後呼叫 <code>start_item(req)</code> 不會再建立一次。</p>
+<p>替換 Sequence 的道理也一樣：它必須由 Factory 建立，派生 Sequence 要與原有參照相容。若 Test 先在自己的 context 建立好 Sequence，再把它傳去某個 Sequencer，後來的 <code>start()</code> 不會用 Sequencer 的路徑重新比對覆寫。要用路徑限制替換範圍，先確認實際的建立點。</p>
+<aside class="callout" id="check-uvm-transaction-factory-scope" data-reader-check><p><strong>自查。</strong>只有一條實例覆寫：原型 <code>simple_item</code>、替代型別 <code>aligned_item</code>、路徑 <code>uvm_test_top.env.sink.sqr.burst.req</code>。頂層 Sequence <code>burst</code> 已在 <code>sink.sqr</code> 啟動。比較 <code>create("req")</code> 和 <code>create("req", null, get_full_name())</code>：各拿哪條路徑去比對、會建立哪種物件？如果另設型別覆寫，卻用 <code>new("req")</code> 直接建立原型，會被換掉嗎？</p><details><summary>核對建立路徑與實際型別</summary><p>第一種只有 <code>req</code>，不命中，建立 <code>simple_item</code>。第二種比對完整路徑，命中並建立 <code>aligned_item</code>。直接 <code>new</code> 不經 Factory，即使有型別覆寫也不會套用。</p></details></aside>
+<p>教材：<a href="https://accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=55">Accellera UVM 1.2 User’s Guide §3.10.4，印刷第 49–50 頁</a>；另對照 Accellera 2020.3.1 <a href="https://github.com/accellera-official/uvm-core/blob/2020.3.1/src/base/uvm_registry.svh#L217-L227">物件建立 context</a>與<a href="https://github.com/accellera-official/uvm-core/blob/2020.3.1/src/seq/uvm_sequence_item.svh#L262-L284">Sequence 路徑</a>。示例為改寫，未執行 SystemVerilog 模擬。</p>
+</section>
+
+
+<section id="uvm-bench-agent-paths">
+<h2>Driver 送訊號，Monitor 從訊號還原交易</h2>
+<p><a href="#uvm-item-constraints">交易資料項那一節</a>先定好交易能帶哪些值。接下來順著同一筆交易看：Sequencer 把交易交給 Driver，Driver 依介面協定把資料送給 DUT。Monitor 不跟 Driver 要一份副本來當證據；它從 DUT 介面觀察訊號，再重組成交易交給分析端。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/courses/labs/uvm-bench-agent-paths/uvm-fig10-paths.native.svg" alt="Sequencer 將交易交給 Driver。Driver 透過 vi 驅動 DUT；Monitor 經另一個 vi 觀察 DUT，並把重組的交易交給分析端。"><figcaption>圖 10 重繪：三個元件分開畫，沿箭頭查看交易和訊號往哪裡走。<a href="/principle-explorer-pages/courses/labs/uvm-bench-agent-paths/?view=bench">重開圖 10 並匯出</a>。</figcaption></figure>
+<p>兩條線都標 <code>vi</code>（虛擬介面），但責任不同：Driver 用自己的參照驅動，Monitor 用自己的參照取樣。兩個參照可以指向同一個實際介面，不代表 DUT 需要兩套獨立的實體線路。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/courses/labs/uvm-bench-agent-paths/uvm-fig11-paths.native.svg" alt="Agent 將 Sequencer、Driver 和 Monitor 包在一起。兩條 vi 仍連到 DUT；Agent 內標有 Config 與分析分支，另有一條監看分析路徑跨出 Agent 邊界。"><figcaption>圖 11 重繪：Agent 內含 Config 與分析分支，也能把監看交易交給外部分析端；介面級驗證元件可以整組重用。<a href="/principle-explorer-pages/courses/labs/uvm-bench-agent-paths/?view=agent">重開圖 11 並匯出</a>。</figcaption></figure>
+<p><strong>實作對照：</strong> 圖上 Sequencer → Driver 表示交易往哪裡送；程式寫 <code>drv.seq_item_port.connect(sqr.seq_item_export)</code> 是把 Driver 的取件端接到 Sequencer 的提供端，不是說交易由 Driver 送回去。分析端收到的是 Monitor 的觀測資料，不是 Driver 原本的要求。</p>
+<div data-reader-check><h3>自查</h3><p>Driver 要送出 9，但 DUT 介面這一拍實際交出的值是 6。分析端要核對這次實際交付，應從哪條路取得 6？包成 Agent 後，Monitor 是否要改成從 Driver 取樣？</p>
+<details><summary>核對兩條路徑</summary><p>分析端從 DUT 介面 → Monitor → Analysis 取得 6；Driver 原本要送的 9 不能當作實際觀測結果。封裝成 Agent 後，Monitor 仍從 DUT 介面取樣，只是重組後的交易經 Agent 的分析端點送出。</p></details>
+</div>
+<p>主教材：<a href="https://accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=38">Accellera《UVM 1.2 User’s Guide》§3.2，印刷第 32–33 頁，圖 10–11</a>。實作對照沿用單格緩衝器，並非原圖中的程式碼；這是架構模型，未執行 SystemVerilog 模擬。</p>
+</section>
+
+<section id="response"><h2>如何把完成回應交回原本的 sequence？</h2>
+<p>資料與控制序列都在執行時，一筆回應要回到送出要求的序列。driver 建立獨立的回應物件，執行 <code>rsp.set_id_info(req)</code>，讓回應帶上原請求的 sequence ID 與 transaction ID。再把它傳給 <code>item_done(rsp)</code>。sequence 在 <code>finish_item</code> 返回後可用 <code>get_response</code> 取這筆回應。</p>
+<pre tabindex="0" aria-label="送出要求並取得回應" data-language="systemverilog"><code>start_item(req);
+req.data = 9;
+finish_item(req);
+get_response(rsp);</code></pre>
+<p>上面的 <code>9</code> 是要送的數值。回應中的 <code>accepted</code> 表示入口是否接收，並不代表出口的 9 已交出。sequence 與 driver 對 <code>get_next_item</code> 和 <code>item_done</code> 必須一一配對。需要進階管線式 driver 時，先區分「已取件」「請求已完成」以及「之後才回資料」的協定。</p>
+<div id="uvm-req-rsp-types">
+<h3>請求與回應可以用不同型別</h3>
+<p>同一筆交易的請求可能只要提供位址，回應卻要帶讀回的資料與狀態。<code>REQ</code> 是送出的請求型別；<code>RSP</code> 是交回的回應型別。寫 <code>uvm_sequencer#(read_req)</code> 時，省略的第二個參數不是「不回應」，而是預設和第一個相同，所以等同 <code>uvm_sequencer#(read_req, read_req)</code>。型別相同也不等於請求和回應必須是同一個物件。</p>
+<p>如果採用另一個回應類別 <code>read_result</code>，就把同一組型別寫在這條路徑的三個角色上。以下只列型別骨架，假設兩個交易類別都已定義並繼承 <code>uvm_sequence_item</code>，不包含可執行的建構及傳送程式。</p>
+<pre><code>typedef uvm_sequencer #(read_req, read_result) read_sqr_t;
+// Driver 的基底：uvm_driver   #(read_req, read_result)
+// Sequence 的基底：uvm_sequence #(read_req, read_result)</code></pre>
+<p>Driver 的 <code>seq_item_port</code> 與 Sequencer 的 <code>seq_item_export</code> 都使用這對型別。若只改 Sequencer 的第二個參數，Driver 的埠還是預設 <code>(read_req, read_req)</code>，兩端就無法用這條型別化的 <code>connect()</code> 接起來，即使 Driver 暫時沒回傳東西也一樣。Sequence 不直接接這兩個埠；它的兩個參數決定送出的請求和 <code>get_response()</code> 要收的型別。不要把 Sequence 的回應型別問題誤看成接線錯誤。</p>
+<p>反過來，型別都對，回應仍可能沒帶對原請求的 ID。兩個問題分開查：先看物件型別能不能經過這條路，再看<a href="#response-matching">回應應回到哪個 sequence、對到哪筆請求</a>。<code>set_id_info(req)</code> 複製識別資訊，不會把回應轉型。</p>
+<div class="sv-worked-check" id="check-uvm-req-rsp-types">
+<p><strong>試一題：</strong>一條讀取路徑的 Sequencer 已宣告為 <code>uvm_sequencer#(fetch_cmd, fetch_status)</code>；兩個名字是不同的交易類別。Driver 仍繼承 <code>uvm_driver#(fetch_cmd)</code>；Sequence 已繼承 <code>uvm_sequence#(fetch_cmd, fetch_status)</code>。Driver 不打算在第一輪送回應，所以只呼叫不帶參數的 <code>item_done()</code>。這樣 Driver 和 Sequencer 的取件口可以接嗎？寫出最小的型別修正。修正後，若第二輪真的交回一個 <code>fetch_status</code>，型別吻合是否就能保證送回原請求？</p>
+<details><summary>展開解答</summary><p>接不上。Driver 省略第二個參數時就是 <code>(fetch_cmd, fetch_cmd)</code>，跟 Sequencer 的 <code>(fetch_cmd, fetch_status)</code> 不同；第一輪不用回應不會改變埠型別。Driver 改繼承 <code>uvm_driver#(fetch_cmd, fetch_status)</code> 即可使這對型別一致；Sequence 已一致，不必改。第二輪即使型別正確，仍需把回應的 sequence ID 和 transaction ID 對到原請求，例如交回前用 <code>rsp.set_id_info(req)</code>。</p></details>
+</div>
+<p>教材：<a href="https://accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=41">Accellera《UVM 1.2 User’s Guide》§3.4，印 p35</a>；端點與回應沿用同版參考實作。此為型別判讀，未執行 SystemVerilog 模擬。</p>
+</div>
+<h3 id="response-matching">同一個 sequence 有兩個回應，要拿哪一個？</h3>
+<p><strong>兩種 ID 分工不同。</strong> Sequence ID 決定回到哪一個 sequence；transaction ID 則讓這個 sequence 找到那筆請求的回應。Driver 用 <code>rsp.set_id_info(req)</code> 從原請求複製兩個 ID，不能只靠資料數值辨認請求。</p>
+<p>把回應佇列想成該 sequence 的收件匣。假設同一收件匣目前從先到後已有兩筆：ID <code>17</code>（已收件）、ID <code>23</code>（已取消）。先呼叫 <code>get_response(rsp, 23)</code>，就取出 ID 23；再呼叫 <code>get_response(rsp)</code>，才取出仍在前面的 ID 17。沒帶 ID 拿的是下一筆已收到的回應，不會根據程式現在想核對哪筆來猜。指定的 ID 尚未到時，呼叫會等待該 ID。</p>
+<p>這裡直接給出已到的佇列，練習怎麼取回應；前面的入門程式仍是一送一收，沒有改成流水線式 driver。</p>
+<p>如果想替每筆請求抽不同資料，可以在取得發送機會後加入 <code>randomize()</code>，檢查求解成功再交件。入門實作採固定資料 2、9，讓排程問題可以用同一條紀錄重現。</p></section><section id="uvm-pipelined-item-handshake">
+<h2>可以先取下一筆，再回上一筆嗎？</h2>
+<p>可以，但要先結束上一筆在 <strong>Sequencer 與 Driver 之間的取件握手</strong>。Driver 呼叫 <code>get_next_item(req)</code> 取得一筆請求，這筆握手要配一次 <code>item_done()</code>；不能不收尾就再呼叫一次 <code>get_next_item()</code>。這個限制不等於 DUT 一次只能處理一筆。</p>
+<p>假設匯流排允許多筆讀取同時在途，而且在第一筆資料回來之前，第二筆請求已就緒。Driver 可以在協定允許交接時，用不帶回應的 <code>item_done()</code> 結束第一筆取件握手，讓第二筆進來；第一筆資料稍後才用 <code>seq_item_port.put_response(rsp)</code> 送回。前者沒有送回應，後者也不替第二筆結束握手。</p>
+<table>
+<thead><tr><th scope="col">事件</th><th scope="col">Driver 的動作</th><th scope="col">這一步代表什麼</th></tr></thead>
+<tbody>
+<tr><td>取到讀取 A</td><td><code>get_next_item(reqA)</code></td><td>第一筆握手還沒結束。</td></tr>
+<tr><td>A 的命令已交接，資料還沒回來</td><td>保留 A 的配對資訊，再呼叫 <code>item_done()</code></td><td>可以取下一筆；A 的資料仍在等。</td></tr>
+<tr><td>取到讀取 B</td><td><code>get_next_item(reqB)</code></td><td>這是新的握手，不會改掉 A 的回應歸屬。</td></tr>
+<tr><td>A 的資料回來</td><td>將資料填入 A 的回應物件，呼叫 <code>put_response(rspA)</code></td><td>回應仍攜帶 A 的 sequence ID 與 transaction ID；B 要另外收尾。</td></tr>
+</tbody>
+</table>
+<p>例如，在釋放 A 的握手前先建立 <code>rspA</code> 並呼叫 <code>rspA.set_id_info(reqA)</code>，保存待填資料的回應物件。不要等 B 已取進來，才從目前的 <code>req</code> 複製 ID。表格只示範取件、收尾和回應的分工，不假定第二筆一定會提早就緒，也不是完整的管線 Driver。</p>
+<div id="check-uvm-pipelined-item-handshake" data-reader-check>
+<h3>自查｜放行下一筆，不等於送出回應</h3>
+<p>同一個 sequence 依序送出兩筆讀取，transaction ID 分別是 42、57。Driver 已取到 42。Driver 想在 42 的資料回來前接手 57；匯流排准許兩筆在途，而且 57 已準備好。取 57 前要對 42 呼叫什麼？42 的資料回來時，回應應帶哪一個 transaction ID？這份回應可以順便收掉 57 的取件握手嗎？</p>
+<details><summary>核對取件與延後的回應</summary><p>在取 57 前，先對 42 的取件呼叫一次不帶回應的 <code>item_done()</code>。42 的回應後到，仍須帶原請求的 transaction ID 42，連同原 sequence ID 一起送回。呼叫 <code>put_response(rsp42)</code> 不會替 57 結束取件握手；57 之後仍要另外呼叫 <code>item_done()</code>。</p></details>
+</div>
+<p class="figure-note">主教材：<a href="https://accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=43">Accellera《UVM 1.2 User’s Guide》§§3.5.3–3.5.4，印刷第 37 頁</a>。表格與練習是依指南改寫的時序示意，未執行 SystemVerilog 模擬。</p>
+</section>
+
+<section id="uvm-tlm-driver-get-peek">
+<h2>TLM driver：用 get 或 peek 決定何時放行下一筆</h2>
+<p>Driver 拿到要求，不代表 DUT 已做完。若希望一拿到這筆就完成與 sequencer 的交接，用 <code>get()</code>；若希望先處理，再完成這次交接，先用 <code>peek()</code>，處理完才用 <code>get()</code>。</p>
+<table>
+<thead><tr><th scope="col">呼叫方式</th><th scope="col">什麼時候放行下一筆？</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>get(req)</code> → 處理 <code>req</code></th><td><code>get()</code> 取走要求，同時完成這筆交接；不必等 driver 處理完。</td></tr>
+<tr><th scope="row"><code>peek(req)</code> → 處理 <code>req</code> → <code>get(req)</code></th><td><code>peek()</code> 讓 driver 看見要求，但這筆仍在 sequencer 內等待取走；最後的 <code>get()</code> 取走同一筆，不是下一筆，也不用再處理一次。</td></tr>
+</tbody>
+</table>
+<p>例如第一筆是 T12。若 driver 要先等 DUT 確認接收，便可以 <code>peek(req)</code> 先看到 T12，在等待期間不完成交接，等 DUT 確認後再 <code>get(req)</code> 取走 T12。下一次取件才有機會拿到別筆。兩個方法都可能等候可用的要求；<code>peek()</code> 不是用來測試「現在有沒有要求」的非阻塞方法。</p>
+<p><code>uvm_driver</code> 內建的 <code>seq_item_port</code> 支援這些交易層（TLM）操作。其他不繼承 <code>uvm_driver</code> 的元件，只要用相容的 TLM port 接到 sequencer，也能以這套方式取件。需要回覆時，先用 <code>rsp.set_id_info(req)</code> 對上要求的兩種 ID，再用 <code>seq_item_port.put(rsp)</code> 送回；也可走相容的回應 analysis port。<code>put()</code> 送的是回覆，不替 <code>peek()</code> 取走要求；反過來，<code>get()</code> 已完成交接，不可再對同一筆補呼叫 <code>item_done()</code>。</p>
+<div id="check-uvm-tlm-driver-get-peek" data-reader-check>
+<h3>自查｜回覆送出後，原要求還在嗎？</h3>
+<p>同一個 sequencer 只有一個取件者。它先 <code>peek(req)</code> 看到 transaction ID 56，隨後 driver 送出 ID 正確的 <code>put(rsp)</code>，中間沒有 <code>get()</code>、<code>item_done()</code> 或重設。另一筆 ID 81 已在等待取得服務。再呼叫一次 <code>peek(req)</code> 會看到 56 還是 81？接著呼叫 <code>get(req)</code> 會取走哪一筆，還需要再呼叫 <code>item_done()</code> 嗎？</p>
+<details><summary>核對取件與回覆的分工</summary><p>第二次 <code>peek()</code> 仍看到 56。<code>put()</code> 只送出對 56 的回覆，沒有把 56 從待取的位置移除。接著 <code>get()</code> 取走 56 並完成這筆交接，不需也不可對它再呼叫 <code>item_done()</code>。81 必須等後續取件。</p></details>
+</div>
+<p>教材依據：<a href="https://accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=44">Accellera《UVM 1.2 User’s Guide》§3.5.5，印刷第 38 頁</a>；取件及回應的操作語意另核對同版 <a href="https://verificationacademy.com/verification-methodology-reference/uvm/docs_1.2/html/files/tlm1/uvm_sqr_ifs-svh.html"><code>uvm_sqr_if_base</code> 類別參考</a>。例子與自查為自編，未執行 SystemVerilog 模擬。</p>
+</section>
+<section id="uvm-monitor-checks-coverage">
+<h2>UVM Monitor：關掉檢查或覆蓋率，還會回報交易嗎？</h2>
+<p><a href="#uvm-bench-agent-paths">前面已看過</a>，Monitor 從 DUT 的虛擬介面取樣，不用 Driver 當初想送的資料代替實際訊號。現在把取樣後的三件事拆開：<strong>查協定、記覆蓋率、送出觀測紀錄</strong>。前兩項可以各自關閉；只要仍觀測到有效交易，就要照常送出紀錄。</p>
+<table>
+<thead><tr><th scope="col">工作</th><th scope="col">判斷依據與作用</th></tr></thead>
+<tbody>
+<tr><th scope="row">協定檢查 <code>checks_enable</code></th><td>核對介面的規則。例如 Ready/Valid 停等時，來源必須維持 <code>valid</code> 和資料不變。檢查器需要看得到停等拍，不能只看成交的交易。</td></tr>
+<tr><th scope="row">覆蓋率 <code>coverage_enable</code></th><td>記錄指定情境有沒有被測到，例如「曾經停等的交易最後完成握手」。有命中只表示情境出現，不代表資料正確。</td></tr>
+<tr><th scope="row">分析埠 <code>item_collected_port</code></th><td>把 Monitor 從匯流排重組出的交易送給訂閱者。比對器（Scoreboard）可以另行核對資料與次序，不把跨筆比對塞進 Monitor。</td></tr>
+</tbody>
+</table>
+<p>例如在 Ready/Valid 介面上，先看到 <code>valid=1、ready=0、data=7</code>，下一個上升緣為 <code>valid=1、ready=1、data=7</code>。第一拍停等，不是成交；第二拍才送出資料為 7 的觀測紀錄。若覆蓋率開著，此例可命中「停等後成交」；若關掉覆蓋率，仍會送出 7。若需將觀測到的回應對回某筆請求，可以用請求識別碼配對，但不能用請求裡的預期資料覆寫腳位取樣值。</p>
+<p>教材範例在收集到交易後，依開關決定要不要執行基本檢查、觸發覆蓋取樣事件，再使用分析埠送出交易。若想在針腳介面與抽象模型間重用分析端，可以讓取樣器先送出同型紀錄，把覆蓋率或比對交給獨立的分析訂閱者。跨拍的 SystemVerilog concurrent assertion 可放在 <code>interface</code>，不是寫在 Monitor 類別本身；Monitor 仍可用自己的取樣紀錄做程序式檢查。</p>
+<div id="check-uvm-monitor-checks-coverage" data-reader-check>
+<h3>自查｜成交了，但停等中的資料變了</h3>
+<p>沒有重設，每個上升緣依序讀到 <code>(valid, ready, data)=(1,0,4)</code>、<code>(1,0,5)</code>、<code>(1,1,5)</code>。依上表規則，協定檢查開著、覆蓋率關閉，這個教學例在發出協定錯誤後會繼續取樣。哪一拍先違規？分析埠在哪一拍送出哪個值？這次會不會記錄「停等後成交」的覆蓋命中？</p>
+<details><summary>核對違規、成交與覆蓋率</summary><p>第二拍先違規：前一拍還在停等，資料卻由 4 改成 5。第三拍 <code>valid=ready=1</code> 才成交，分析埠送出實際觀測的 5，不用預期值遮掉錯誤。覆蓋率已關，不記錄命中。</p></details>
+</div>
+<p>教材依據：<a href="https://accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=44">Accellera《UVM 1.2 User’s Guide》§3.6，印刷第 38–40 頁</a>。表格、Ready/Valid 範例與自查為自編，沒有執行 SystemVerilog 模擬。</p>
+</section>
+<section id="uvm-monitor-switch-config">
+<h2>UVM Monitor 設定：只關掉指定一個 Monitor 的檢查</h2>
+<p><a href="#uvm-monitor-checks-coverage">前一節</a>把檢查、覆蓋取樣、送出交易分開了。現在要從 Test 只改其中一個 Monitor。用 <a href="/principle-explorer-pages/systemverilog/uvm-config/#address">config DB 的位址規則</a>：<code>set</code> 指定元件路徑和欄位名稱，Monitor 的 <code>get</code> 要用相同的型別與欄位名稱。沒配到設定，就保留該 Monitor 的預設值。</p>
+<p>假設 Test 的兩個子路徑是 <code>env.a0.monitor</code>、<code>env.a1.monitor</code>；兩個 Monitor 都預設檢查與覆蓋率為開。下面只關 <code>a0</code> 的協定檢查。Test 應在目標 Monitor 讀設定前先寫入，這裡用 Test 的 <code>build_phase</code>。兩段是不同類別中的片段：</p>
+<pre><code>// Test 的 build_phase（this 是 Test）
+uvm_config_db#(bit)::set(this, "env.a0.monitor", "checks_enable", 0);
+
+// Monitor 的 build_phase（this 是 Monitor）
+bit configured;
+if (uvm_config_db#(bit)::get(this, "", "checks_enable", configured))
+  checks_enable = configured;</code></pre>
+<p><code>set</code> 的路徑相對於 Test；<code>get</code> 的空路徑指當下的 Monitor。只指定 <code>a0</code>，所以 <code>a1</code> 沒有讀到這一筆；只寫 <code>checks_enable</code>，所以覆蓋取樣仍照原設定。寫入不會直接修改一個類別變數，要由 Monitor 讀取並套用。教材以整數設定與欄位自動套用示範；此處改用兩端配對的 <code>uvm_config_db#(bit)</code> 與明確 <code>get</code>，不可拿這裡的 <code>bit</code> 寫入去配教材的整數讀法。要讓 <code>coverage_enable</code> 也能由外部調整，同樣需要讀取那個獨立欄位。</p>
+<div id="check-uvm-monitor-switch-config" data-reader-check>
+<h3>自查｜設定寫進去了，為什麼兩邊都還在檢查？</h3>
+<p>沿用上例的 Monitor 讀法和初值。這次 Test 沒有寫入上例那筆，而是寫 <code>uvm_config_db#(int)::set(this, "env.a1.monitor", "checks_enable", 0);</code>，沒有其他設定。兩個 Monitor 各觀測到一筆正常成交。請指出每個 Monitor 的檢查、覆蓋率與回報是否仍運作，並改一處呼叫，讓設定只對 <code>a1</code> 生效。</p>
+<details><summary>核對目標、欄位與型別</summary><p>兩邊都照常檢查、做覆蓋取樣並回報交易。<code>a0</code> 不是設定目標；<code>a1</code> 路徑與欄位吻合，但 <code>#(int)</code> 與它的 <code>#(bit)</code> 不是同一型別。把 Test 寫入那行的 <code>#(int)</code> 改成 <code>#(bit)</code>，就只有 <code>a1</code> 關掉檢查；其覆蓋率取樣與交易回報仍照常。</p></details>
+</div>
+<p>教材依據：<a href="https://accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=45">Accellera《UVM 1.2 User’s Guide》§3.6，印刷第 39–40 頁</a>。本節程式片段和自查為自編，未執行 SystemVerilog 模擬。</p>
+</section>
+
+<section id="uvm-interface-assert-assume">
+<h2>介面斷言：用 assert 檢查 DUT，用 assume 約束環境</h2>
+<p><a href="/principle-explorer-pages/uvm/transactions/#uvm-monitor-checks-coverage">Monitor</a> 能在重組交易後檢查欄位，但介面的規則可以直接看腳位，不必等交易收完。這裡只看重設結束後的上升緣：DUT 輸出有效位址時，位址的每一位都必須是 0 或 1。</p>
+<p>先分清楚誰驅動訊號：DUT 驅動 <code>addr_valid</code> 和四態 <code>logic [3:0] addr</code>；驗證環境驅動 <code>env_read</code> 和 <code>env_write</code>，約定兩者不會同時為 1。用 <code>assert property</code> 檢查 DUT 的責任，用 <code>assume property</code> 表達環境的約定。</p>
+<pre><code>// interface 片段；rst_n 在重設時為 0。
+a_addr_known: assert property (
+  @(posedge clk) disable iff (!rst_n)
+    addr_valid |-&gt; !$isunknown(addr)
+);
+
+a_env_one_command: assume property (
+  @(posedge clk) disable iff (!rst_n)
+    !(env_read &amp;&amp; env_write)
+);</code></pre>
+<p>此處 <a href="/principle-explorer-pages/systemverilog/lessons/sva/#sampled-values-history"><code>|-&gt;</code></a> 讓單拍前提和要求在同一個上升緣檢查。<a href="/principle-explorer-pages/systemverilog/lessons/numbers-and-operators/#width-four-state-unknown"><code>$isunknown</code></a> 在任一位為 <code>X</code>（未知）或 <code>Z</code>（高阻態）時為真；若 <code>addr_valid=0</code>，這條斷言不要求位址已知。</p>
+<p>在一般模擬中，啟用的 <code>assume property</code> 會像斷言一樣檢查並可回報違規，不會替 Driver 改正腳位；在形式驗證中，它限制待分析的環境行為，違反假設的軌跡不納入證明。若把 DUT 的位址規則改寫成 <code>assume</code>，可能直接排除本來應找出的錯誤。以下位址題以四態模擬的取樣規則推演，不假設形式工具對未知值的表示與四態模擬相同。</p>
+<div id="check-uvm-interface-assert-assume" data-reader-check>
+<h3>自查｜哪一拍是 DUT 違規，哪一拍是環境沒守約？</h3>
+<p>三個上升緣均已離開重設，且兩條性質的檢查都啟用。在四態模擬中，哪一拍違反 DUT 的位址規則？哪一拍違反環境約定，因此在採用該假設的形式驗證中，其環境行為不允許？</p>
+<table>
+<thead><tr><th scope="col">拍次</th><th scope="col"><code>addr_valid</code></th><th scope="col"><code>addr</code></th><th scope="col"><code>env_read</code></th><th scope="col"><code>env_write</code></th></tr></thead>
+<tbody>
+<tr><th scope="row">第 1 拍</th><td>0</td><td><code>xxxx</code></td><td>0</td><td>0</td></tr>
+<tr><th scope="row">第 2 拍</th><td>1</td><td><code>10z1</code></td><td>1</td><td>0</td></tr>
+<tr><th scope="row">第 3 拍</th><td>1</td><td><code>0011</code></td><td>1</td><td>1</td></tr>
+</tbody>
+</table>
+<details><summary>核對兩種責任</summary><p>第 1 拍沒有有效位址，不觸發位址要求。第 2 拍環境有守約，但有效位址含 <code>Z</code>，DUT 位址斷言失敗。第 3 拍位址已知，只違反環境約定；模擬可能回報假設違規，但不會把兩個訊號改成合法的值。</p></details>
+</div>
+<p>教材：<a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=60">Accellera《UVM 1.2 User’s Guide》§3.12.2，印刷第 54 頁</a>。介面斷言與環境假設沿用教材原則；訊號與自查為自編，未執行 SystemVerilog 模擬或形式驗證。</p>
+</section>
+<section id="uvm-interface-check-control">
+<h2>關掉 Monitor 的檢查，為什麼介面還會報錯？</h2>
+<p><a href="#uvm-monitor-switch-config">前面設定的</a> <code>checks_enable</code> 是 Monitor 的欄位。它決定是否呼叫程序式檢查，不會自動改到 <code>interface</code> 裡的 <a href="#uvm-interface-assert-assume">位址斷言</a>。如果要個別控制這條斷言，就讓它讀介面自己的旗標。</p>
+<pre><code>// 介面內：替原有的 a_addr_known 加上開關
+bit addr_check_enable = 1;
+a_addr_known: assert property (
+  @(posedge clk) disable iff (!rst_n || !addr_check_enable)
+    addr_valid |-&gt; !$isunknown(addr)
+);</code></pre>
+<p>這個例子只在測試開始前設定開關，取樣期間保持不變。若要停用，設定程式須透過指向那個介面實例的虛擬介面控制代碼寫入 <code>vif.addr_check_enable = 0</code>；只在 <code>config_db</code> 寫入 Monitor 的 <code>checks_enable</code> 不會有這個效果。這個旗標只控制 <code>a_addr_known</code>，不會關掉環境的 <code>assume</code>、覆蓋取樣，或分析埠回報。</p>
+<div id="check-uvm-interface-check-control" data-reader-check>
+<h3>自查｜計算兩條檢查路徑是否啟用</h3>
+<p>A、B 是兩個不同的介面實例，各有自己的 Monitor 和位址斷言。兩個開關原本都為 1。開始測試前，只把 A 的介面旗標 <code>addr_check_enable</code> 改為 0，只把 B 的 Monitor 欄位 <code>checks_enable</code> 改為 0。重設結束後，兩邊在同一個上升緣都取樣到有效位址 <code>10x1</code>。哪一邊的位址斷言會失敗？哪一個 Monitor 的程序式檢查仍啟用？</p>
+<details><summary>核對兩個開關的作用</summary><p>B 的位址斷言會失敗：它讀的是仍為 1 的介面旗標。A 的位址斷言停用，但 A 的 Monitor 程序式檢查仍啟用；B 停用的只有 Monitor 程序式檢查。題目未指定程序式檢查的內容，不能據此推斷 A 的 Monitor 是否也會報位址錯誤。</p></details>
+</div>
+<p>教材：<a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=60">Accellera《UVM 1.2 User’s Guide》§3.12.2–3.12.3，印刷第 54 頁</a>。介面旗標與自查是自編的說明片段，未執行 SystemVerilog 模擬。</p>
+</section>
+<section id="worked-check"><h2>手算與自我檢查</h2><p>入口先收下 9，下游還沒準備好。此時 driver 可以回應 accepted=1 嗎？</p><details><summary>核對自己的判斷</summary><p>可以，因為本課的 accepted 只表示入口握手。等到出口實際握手，scoreboard 才能核對交付是否正確。</p></details><h3>再練一次：先取指定請求的回應</h3>
+<p>同一個 sequence 的回應佇列從先到後是：ID <code>42</code>（<code>accepted=1</code>）、ID <code>31</code>（<code>accepted=0</code>）。它要先取得 ID 31，再讀取剩下一筆。請寫出兩次 <code>get_response</code> 呼叫，並說出每次取得的 ID 和 <code>accepted</code>。如果第一個呼叫沒有寫 ID，會拿到哪一筆？</p>
+<details><summary>核對回應與取件順序</summary><ol><li><code>get_response(rsp, 31)</code> 取出 ID 31，<code>accepted=0</code>。ID 42 還留在佇列。</li><li><code>get_response(rsp)</code> 取出 ID 42，<code>accepted=1</code>。</li></ol><p>第一次不寫 ID，會先拿最早到的 ID 42，不能把它的收件結果當成 ID 31 的結果。<code>accepted=1</code> 仍只表示入口接收，不證明出口已交付。</p></details>
+</section><section id="apply"><h2>動手驗證</h2><p>到<a href="/principle-explorer-pages/uvm/stimulus-lab/">Lab 02｜協調兩路序列，核對同拍進出</a>觀察實際紀錄。</p></section><section id="resources"><h2>教材與參考</h2><ul><li><a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf">Accellera《UVM 1.2 User’s Guide》</a>，§3.5、§3.10.2，圖 12、圖 15。</li><li><a href="https://www.accellera.org/images/downloads/standards/uvm/UVM_Class_Reference_Manual_1.2.pdf#page=438">Accellera《UVM 1.2 Class Reference》</a>，<code>uvm_sequence::get_response</code>，印刷頁 429–430（PDF 第 438–439 頁）。</li><li><a href="https://verificationacademy.com/cookbook/">Verification Academy《UVM Cookbook》</a>。附檔版對應 Sequences/Items、Driver/Sequence API，頁 193、206 起。</li><li>本課例程以 <a href="https://github.com/accellera-official/uvm-core/tree/2020.3.1">Accellera UVM 2020.3.1 參考實作</a>驗證。</li></ul></section><noscript><p><a href="/principle-explorer-pages/uvm/stimulus/#article-directory">返回 UVM 文章目錄</a></p></noscript>
+</main><script defer src="/principle-explorer-pages/course-ui.js"></script><script defer src="/principle-explorer-pages/course-tools.js"></script><script defer src="/principle-explorer-pages/courses/code-blocks.js"></script></body></html>

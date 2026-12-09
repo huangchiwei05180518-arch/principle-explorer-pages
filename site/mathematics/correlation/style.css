@@ -1,0 +1,18 @@
+main .correlation-meta{color:#486154;font-size:.94rem}
+.correlation-table :is(th,td){font-variant-numeric:tabular-nums;line-height:1.6}
+.correlation-proof p{margin:.35rem 0}
+.correlation-figure{margin:1.15rem 0}
+.correlation-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem}
+.correlation-chart{min-width:0;padding:.55rem .5rem;background:#fffdf8;border:1px solid #bacfc2;border-radius:.4rem}
+.correlation-chart h3{margin:.2rem 0 .45rem;text-align:center;font-size:1rem}
+.correlation-chart svg{display:block;width:100%;height:auto;color:#264e40;fill:currentColor;font:12px system-ui,sans-serif}
+.correlation-chart .chart-grid{fill:none;stroke:#cedcd2;stroke-width:1}
+.correlation-chart .chart-axis{fill:none;stroke:#52705e;stroke-width:1.5}
+.correlation-chart .chart-guide{fill:none;stroke:#a35b3a;stroke-width:1.5;stroke-dasharray:5 4}
+.correlation-chart .chart-mark{fill:#23685a;stroke:white;stroke-width:1.2}
+.correlation-figure figcaption{margin:.58rem 0 0;color:#38584d;font-size:.94rem;line-height:1.55}
+.correlation-list{padding-inline-start:1.5rem}
+.correlation-list li+li{margin-block-start:.6rem}
+.correlation-practice{border-block-start:1px solid #bdcdbf;padding-block-start:.2rem}
+.correlation-practice details{box-sizing:border-box;width:100%;margin:.65rem 0}
+@media(max-width:600px){.correlation-charts{grid-template-columns:1fr}}

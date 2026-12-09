@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MOSFET 怎麼當開關｜原理探索所</title>
+<meta name="description" content="沿著上拉、下拉支路，看輸出為什麼走到相反的電位。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>MOSFET 怎麼當開關</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/mosfet-switch.svg" width="520" height="214" alt="兩張 CMOS 反相器電路圖。A 為 0 時 PMOS 導通，Y 為 1。A 為 1 時 NMOS 導通，Y 為 0。" fetchpriority="high" decoding="async">
+  <a class="article-cover-link" href="#switch-paths">看導通路徑</a>
+</div>
+<!-- article-cover:end -->
+<p class="lead">反相器只做一件事。輸入 A 是低電位，輸出 Y 就是高電位。輸入變高，輸出就變低。要從電路看懂這件事，可以先問：現在是哪一顆電晶體把 Y 接向電源？</p>
+<section id="switch-paths">
+<h2 data-topic-terms="MOSFET|NMOS|PMOS|上拉|下拉|VGS|VSG|CMOS 結構">找出輸出的兩條路</h2>
+<p>先看下面兩張同一電路的接線圖。上方 PMOS 的源極（Source）和基體（Body）接到 V<sub>DD</sub>。下方 NMOS 的源極和基體接地。兩顆的閘極（Gate）接同一個輸入 A，汲極（Drain）在中間相連，那一點就是輸出 Y。負載電容也接在 Y 和地之間。</p>
+<figure id="inverter-a0" data-reader-visual>
+<img src="/principle-explorer-pages/digital-integrated-circuits/measurements/u1-inverter-a0.svg" width="216" height="231" alt="A 為低。上方 P1 導通，VDD 經 P1 接到 Y；下方 N1 截止。兩管的閘極都接 A。" />
+<figcaption>A＝0（0 V）：從 VDD 經上方的 P1 追到右側 Y；下方的 N1 截止。</figcaption>
+</figure>
+<figure id="inverter-a1" data-reader-visual>
+<img src="/principle-explorer-pages/digital-integrated-circuits/measurements/u1-inverter-a1.svg" width="216" height="231" alt="A 為高。下方 N1 導通，Y 經 N1 接到 GND；上方 P1 截止。兩管的閘極都接 A。" />
+<figcaption>A＝1（1.8 V）：從 Y 經下方的 N1 追到 GND；上方的 P1 截止。</figcaption>
+</figure>
+<p>左側的分岔把 A 接到兩個閘極；右側 Y 是兩顆電晶體汲極相接的位置。A 控制哪邊導通，但不直接向 Y 供電。這兩張是 CMOS Lab 匯出的靜態接線圖，不是暫態模擬。圖上省略基體接線與負載電容；<a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-U1-measurements.zip" download>課程的 SPICE 網表</a>仍包含這兩項。</p>
+<p>兩顆收到相同的閘極電壓，但源極電位不同。這個電路的 NMOS 要看 V<sub>GS,n</sub>=A-0，PMOS 要看 V<sub>SG,p</sub>=V<sub>DD</sub>-A。以 Lab 的模型為例，這兩個偏壓各自超過約 0.45 V，就會形成對應的導通通道。</p>
+<div class="table-scroll"><table data-reading-table="standard" aria-label="輸入、偏壓與穩態輸出">
+<thead>
+<tr>
+<th scope="col">輸入 A</th>
+<th scope="col">NMOS 的 V<sub>GS</sub></th>
+<th scope="col">PMOS 的 V<sub>SG</sub></th>
+<th scope="col">輸出最後靠近</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">0 V</th>
+<td>0 V，截止</td>
+<td>1.8 V，可導通</td>
+<td>1.8 V，經 PMOS 充電</td>
+</tr>
+<tr>
+<th scope="row">1.8 V</th>
+<td>1.8 V，可導通</td>
+<td>0 V，截止</td>
+<td>0 V，經 NMOS 放電</td>
+</tr>
+</tbody>
+</table>
+</div><p>在 Lab 分別選 A=0、A=1，沿著畫面亮起的支路從 Y 追到電源或地。記號 A=1 代表邏輯高，本實驗的電壓是 1.8 V。同一份模型的 DC 資料也量到這兩個端點。A=0 V 時 Y 約為 1.800 V，A=1.8 V 時 Y 約為 0.000 V。<a href="/principle-explorer-pages/courses/labs/cmos/">開啟 CMOS 反相器實驗</a></p>
+
+</section>
+<section id="between-rails">
+<h2>輸入停在中間會怎樣？</h2>
+<p>把 A 暫時停在 0.9 V。此時兩顆的控制偏壓都約為 0.9 V，兩條通道都可能導通。Y 的穩態由上拉和下拉的電流平衡決定。下一篇先算兩條支路的電流，接著再用直流掃描看輸出從高轉低的整段曲線。</p>
+<p>理想開關足以判斷兩個邏輯端點。估計中間電壓與切換速度時，則需要電晶體的電流模型與負載電容。輸出變高時，PMOS 要向電容送入電荷。輸出變低時，NMOS 把電荷排向地。</p>
+</section>
+<section id="self-check" data-reader-check>
+<h2>自我檢查</h2>
+<p>若 A 從 0 V 升到 1.8 V，原本儲存在負載電容的電荷從哪一條支路流走？用 V<sub>GS,n</sub> 和 V<sub>SG,p</sub> 各驗算一次。</p>
+<p>換一個條件：仍取 V<sub>DD</sub>＝1.8 V，兩管的臨界電壓大小都是 0.45 V。若 Y 原本接近 0 V，輸入 A 最後停在 0.20 V，請先算兩管的控制偏壓，再指出電容開始從哪條路充電。供應電荷的是 A 還是 V<sub>DD</sub>？</p>
+<details><summary>看解答</summary><p>第一題是 NMOS 支路。輸入到達 1.8 V 時，V<sub>GS,n</sub>=1.8 V，V<sub>SG,p</sub>=0 V，Y 最後靠近地。</p>
+<p>第二題：V<sub>GS,n</sub>＝0.20 V，小於 0.45 V，NMOS 截止。V<sub>SG,p</sub>＝1.8−0.20＝1.60 V，大於 0.45 V，PMOS 導通。因為 Y 起初低於 V<sub>DD</sub>，電荷由 V<sub>DD</sub> 經 P1 流向 Y 的負載電容；A 只控制閘極，不是 Y 的充電來源。</p>
+</details>
+</section>
+<section id="references"><h2>教材對照與延伸閱讀</h2><p>主教材：周世傑《數位積體電路》A2 第 6 頁，§2.4 圖 1.11(a)；第 2 頁的基體端點說明對應正文所述接線。</p><p><a href="https://pages.hmc.edu/harris/cmosvlsi/4e/lect/lect5.pdf">延伸閱讀：CMOS VLSI Design 第 5 講，DC Response 與電晶體工作區</a></p>
+</section>
+
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

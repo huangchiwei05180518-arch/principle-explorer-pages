@@ -1,0 +1,54 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>最大公因數與輾轉相除法｜原理探索所</title><meta name="description" content="從兩條紙帶的等長切法發現共同因數：先試量尺，再親手填餘數鏈，證明輾轉相除為什麼保留所有共同因數、又為什麼一定會停。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"><style>.lab input[type=text]{min-height:44px;width:6rem;max-width:100%;box-sizing:border-box;padding:.35rem .6rem;border:1px solid #789b86;border-radius:.35rem}.lab button:disabled{color:#4a6056;background:#e2e9de;cursor:default}.lab .radio{align-items:stretch}.lab .radio label{font-weight:550}.trace{padding-inline-start:1.5rem}.trace:empty{display:none}</style></head>
+<body class="reading-width-pilot"><main data-article-body id="main">
+<header><p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/number-theory/">數論</a> / <a href="/principle-explorer-pages/mathematics/units/divisibility/">整除與最大公因數</a> / 第一篇</p><h1 data-search-alias="換成餘數，為什麼最大公因數不變？">最大公因數與輾轉相除法</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/article-covers/gcd.svg" width="520" height="152" alt="原長 84 的帶子切出兩段 30，剩下一段 24。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">要找最大公因數，不必先列出全部因數。先證明改用餘數為什麼不會改變共同因數，再說明輾轉相除法一定會停在哪裡。</p></header>
+<aside><strong>這一篇從整數開始。</strong>只需要會乘法及除法的商和餘數。若讀過<a href="/principle-explorer-pages/mathematics/partial-orders/#bounds">偏序裡的共同下界</a>，先前是從一組已知的因數辨認最大公因數；現在要找一個不必把因數全列出來、而且能證明正確的算法。已會算餘數的人，可以先到<a href="#lab">逐步求餘數</a>，再做<a href="#practice">為什麼不能任選要保留的數</a>。</aside>
+
+<section id="divide"><h2 data-topic-terms="最大公因數|最大公約數|gcd|greatest common divisor">整除與最大公因數</h2>
+<p>對正整數 d 與整數 n，若存在整數 k 使 n = dk，就寫 <strong>d ∣ n</strong>，讀作「d 整除 n」。左邊是因數，右邊是倍數；這個符號不是求商。</p><p>a、b 的<strong>最大公因數</strong> gcd(a,b)，是同時整除兩數的最大正整數。先假設 a、b 非負而且不都是 0。共同正因數至少有 1，且不大於任何為正的輸入，所以最大值存在。</p></section>
+
+
+
+<section id="same-set"><h2>改用餘數，為什麼共同因數不變？</h2>
+<p>若 b &gt; 0，由帶餘除法，唯一寫成 a = qb + r，q 是整數而 0 ≤ r &lt; b。取不超過 a 的最大倍數 qb；若餘數仍有 b 那麼大，就還可以多取一個 b。相鄰倍數差 b，因此在所要求的範圍內沒有兩個不同的商。</p><p><strong>兩方向都要證明：</strong>若正整數 d 同時整除 a、b，就整除 a − qb = r；若 d 同時整除 b、r，就整除 qb + r = a。因此 (a,b) 與 (b,r) 擁有相同的共同正因數集合，取最大就得 <strong>gcd(a,b) = gcd(b,r)</strong>。</p></section>
+
+<section id="algorithm"><h2 data-topic-terms="輾轉相除法|歐幾里得演算法|Euclidean algorithm">輾轉相除法為何會停？</h2>
+<p>凡第二個數 b &gt; 0，就把 (a,b) 換成 (b,r)，重做同一件事。這叫<strong>歐幾里得演算法（Euclidean algorithm）</strong>，也叫<strong>輾轉相除法</strong>。每步保留原答案；而下一步的第二個數 r 嚴格小於原本的 b，又不會小於 0。從一個非負整數出發，不可能無限次嚴格下降，所以一定到 0。</p>
+<p>停在 (t,0) 時 t &gt; 0。每個正整數 d 都整除 0，因為 0 = d × 0；所以這一對的共同正因數，正好就是 t 的正因數，其中最大的是 t。<strong>零是停止訊號，不是答案，也不需要做除以零的運算。</strong></p>
+<ol><li>84 = 2 × 30 + 24：改查 (30,24)。</li><li>30 = 1 × 24 + 6：改查 (24,6)。</li><li>24 = 4 × 6 + 0：停在 (6,0)，取 6。</li></ol>
+<p>驗算 6 整除 84、30，只能證明它是共同因數。它是最大的理由，是每步保留了完整的共同因數集合。</p></section>
+
+
+
+<section id="bounds"><h2>零、負數與輸入順序</h2>
+<p>一正一零就取正數。若第一個數比第二個小，首步的商為 0，等於交換順序；若兩個正數相等，首步餘數便為 0。負數先取絕對值，因為 d ∣ n 等價於 d ∣ −n。</p><p>兩數都為 0 時，每個正整數都是共同因數，沒有最大的正因數。若另外約定 gcd(0,0) = 0，那是額外的定義，本篇不使用。</p></section>
+<section id="ribbons"><h2>選讀圖解：同一題的兩條紙帶</h2><details class="note"><summary>展開紙帶圖和量尺</summary>
+<figure class="map"><!-- stamp:parts --><svg data-lesson-diagram xmlns="http://www.w3.org/2000/svg" role="img" aria-label="84 公分切成 30、30、24 三段；留下最後一段 24 及另一條 30。" viewBox="0 0 336 103"><text x="22" y="22" font-family="system-ui,sans-serif" fill="#294c40" font-size="15" font-weight="600">Original: 84 cm</text><rect x="22" y="34" width="103.5" height="33" fill="#cadfce" stroke="#466050" stroke-width="1.7"/><text x="62.75" y="56" font-family="system-ui,sans-serif" fill="#294c40" font-size="15" font-weight="700">30</text><rect x="125.5" y="34" width="103.5" height="33" fill="#cadfce" stroke="#466050" stroke-width="1.7"/><text x="166.25" y="56" font-family="system-ui,sans-serif" fill="#294c40" font-size="15" font-weight="700">30</text><rect x="229" y="34" width="82.80000000000001" height="33" fill="#f0cd96" stroke="#466050" stroke-width="1.7"/><text x="259.4" y="56" font-family="system-ui,sans-serif" fill="#294c40" font-size="15" font-weight="700">24</text><text x="22" y="91" font-family="system-ui,sans-serif" fill="#294c40" font-size="13" font-weight="600">Two 30 cm pieces and a 24 cm remainder</text></svg><figcaption>沿 84 公分的長帶連放兩段 30，剩下 24。另一條原長 30 的紙帶仍然保留。這是重新比較兩對數，不是改變訂單上的長度。</figcaption></figure>
+<p>同一把尺要同時正好量盡兩條才算可行。「原來」查 84 和 30；「改後」查 30 和 24。先猜哪一對可行再核對，尤其注意只量盡其中一條的情況。</p>
+<div class="lab">
+<div id="fit-ui" hidden><label for="gauge">選每一小段的長度</label> <select id="gauge"><option value="6">6 公分</option><option value="10">10 公分</option><option value="12">12 公分</option><option value="7">7 公分</option></select>
+<div id="measure" class="map-slot" tabindex="-1" style="scroll-margin-top:5rem"></div><p class="key">上、中、下三條依序為 84、30、24 公分，等比例，左端對齊。作答後，直線標出每個完整小段；有剩料會另外畫框並列出餘數。</p>
+<form id="fit-form"><fieldset><legend>用所選的尺，哪一對長度都能不剩料？</legend><div class="radio"><label><input type="radio" name="fit" value="both">原來、改後都可行</label><label><input type="radio" name="fit" value="before">只有原來可行</label><label><input type="radio" name="fit" value="after">只有改後可行</label><label><input type="radio" name="fit" value="neither">兩對都不行</label></div></fieldset>
+<div class="actions"><button>核對這把尺</button><button type="button" class="secondary" id="fresh-fit">重選判斷</button></div></form><p id="fit-note" role="status"></p><a id="fit-return" href="#measure" hidden>回看切線與餘數</a></div>
+<div id="plain-bars" class="map-slot"><!-- stamp:plain --><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="三條帶長 84、30、24 公分，各條從同一起點畫，尚未放上量尺。" viewBox="0 0 326 208"><rect width="326" height="208" rx="10" fill="#f8f7ef"/><text x="42" y="41" font-family="system-ui,sans-serif" fill="#294c40" font-size="13" font-weight="600">長帶 · 84 cm</text><rect x="42" y="54" width="243.60" height="16" rx="2" fill="#d6e9dd" stroke="#375d4d" stroke-width="1.5"/><text x="42" y="99" font-family="system-ui,sans-serif" fill="#294c40" font-size="13" font-weight="600">短帶（保留） · 30 cm</text><rect x="42" y="112" width="87.00" height="16" rx="2" fill="#d6e9dd" stroke="#375d4d" stroke-width="1.5"/><text x="42" y="157" font-family="system-ui,sans-serif" fill="#294c40" font-size="13" font-weight="600">扣掉兩段短帶後 · 24 cm</text><rect x="42" y="170" width="69.60" height="16" rx="2" fill="#d6e9dd" stroke="#375d4d" stroke-width="1.5"/></svg></div>
+<details class="note"><summary>紙筆量尺：先試 6、10、12、7，再核對</summary><p>把三列寫成 84、30、24，在每列旁寫各自除以同一尺長的餘數。6 的三個餘數都是 0，原來與改後都可行。10 的餘數依序是 4、0、4：短帶能整分，另兩條不能。12 的餘數是 0、6、0：長帶與剩下的 24 都能整分，保留的 30 卻不能。7 的餘數是 0、2、3，仍然兩對都失敗。</p></details></div>
+<p>有限次試剪只能驗這幾把尺。上面的雙向推導才說明所有共同因數都保留。</p></details></section>
+<section id="lab"><h2>選讀練習：逐步求餘數</h2><details class="note"><summary>展開輾轉相除練習</summary>
+<p>先試 35 和 8；畫面會給商，請你算餘數再前進。可以改題，也可以退一步檢查自己在哪裡換錯。若第一個數比第二個小，不必另外排序，試算第一個商會是多少。</p>
+<div class="lab"><div id="chain-ui" hidden><label for="pair">題組</label> <select id="pair"><option value="0">84 與 30（剪帶例）</option><option value="1" selected>35 與 8</option><option value="2">18 與 54（較小的數在前）</option><option value="3">45 與 15（恰好整除）</option><option value="4">17 與 0</option><option value="5">0 與 0（檢查範圍）</option></select>
+<ol id="trace" class="trace" aria-label="已完成的除法"></ol><p id="prompt" class="eq" tabindex="-1" aria-live="polite"></p><form id="chain-form"><label for="remainder">方框內的餘數</label> <input type="text" id="remainder" inputmode="numeric" autocomplete="off" size="4"><button>記下餘數，前進一步</button></form>
+<div class="actions"><button type="button" class="secondary" id="undo">退一步</button><button type="button" class="secondary" id="fresh-chain">重新開始本題</button></div><p id="chain-note" role="status"></p></div>
+<details class="note"><summary>紙筆演算：先寫 35 和 8 的每一步，再核對</summary><p>35 = 4 × 8 + 3，留下 (8,3)；8 = 2 × 3 + 2，留下 (3,2)；3 = 1 × 2 + 1，留下 (2,1)；2 = 2 × 1 + 0，停在 (1,0)。因此 35 與 8 的最大公因數是 1，只能剪成一公分的共同小段。這種只有 1 是共同正因數的兩數，也叫<strong>互質</strong>；兩數本身不必都是質數。</p></details></div></details></section>
+
+<section id="practice"><h2>練習：交出切法，也交出不能更長的理由</h2>
+<article><h3>可以丟掉除數，只留下被除數和餘數嗎？</h3><p>有人從 42 = 2 × 15 + 12 改查 (42,12)，而不是 (15,12)。用一把具體的尺判斷兩份共同因數清單是否相同。</p>
+<details class="note"><summary>核對答案</summary><p>6 可量盡 42 和 12，卻不能量盡 15。改查 (42,12) 偷添了一把原來不可用的尺。正確是 (42,15) → (15,12) → (12,3) → (3,0)，答案 3；查錯的那一對卻會得到 6。證明使用 a = qb+r 時，替換後必須保留 b，而不是任選一個舊數。</p></details></article></section>
+<footer><h2>來源與回讀</h2><p>教材主線：<a href="https://math.gordon.edu/ntic/ntic/ntic.html">Crisman《Number Theory》</a> §1.2.3、§2.1.1–2.1.2、§§2.2–2.3（整除、帶餘除法、最大公因數及輾轉相除）。</p><p>補充：MIT 6.042J/18.062J（Fall 2005），<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/99bdcf03b1cd4507047f1a6eea37dbd9_ln6.pdf">Week 6《Introduction to Number Theory》</a>：§1（印刷第 1–2 頁）定義整除；§3（第 6–8 頁）給出最大公因數性質、餘數替換與歐幾里得算法。<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/1cdf781ed2253bb7cb415100a17e04a2_cp6wsol.pdf">同週週三課堂題解附錄</a>（第 4–5 頁）可對照普通算法，之後才再追蹤係數。本篇以紙帶重建「共同因數集合相同」，例題、圖與操作均自編；不預設會質因數分解。</p><p><a href="/principle-explorer-pages/mathematics/number-theory/">回數論課程</a> · <a href="/principle-explorer-pages/mathematics/partial-orders/#bounds">回讀：整除偏序的上下界</a> · <a href="/principle-explorer-pages/mathematics/number-theory/bezout/">下一篇：貝祖等式與輾轉相除法的回代</a></p></footer>
+</main><script type="module" src="app.mjs"></script><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

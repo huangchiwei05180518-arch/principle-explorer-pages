@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>保密和驗完整性，怎麼放進同一個介面？｜原理探索所</title><meta name="description" content="在同一份提交裡辨認明文、關聯資料及標籤。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/authenticated-encryption/">認證加密與關聯資料</a></p>
+<h1>保密和驗完整性，怎麼放進同一個介面？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/previews/authenticated-encryption-and-aad.svg" width="650" height="166" alt="在同一份提交裡辨認明文、關聯資料及標籤。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">作業內容需要保密，系統卻要在讀取內容前，辨認這份資料屬於哪次提交。若提交編號讓傳遞系統直接看到，還能在接收時驗證這個編號沒有被改過嗎？帶關聯資料的認證加密（AEAD）把這兩種欄位放進同一次驗證。</p></header>
+<section id="aead-interface">
+<h2 data-topic-terms="認證加密|authenticated encryption|AEAD">哪些欄位可見，哪些欄位被保護？</h2>
+<p>加密用共享金鑰、nonce、明文和關聯資料（AAD）產生密文與標籤。明文的內容被隱藏，AAD 可直接傳送。兩者仍受同一份驗證保護：解密時要交回正確的金鑰、nonce、AAD 以及密文和標籤，驗證成功才交出明文。</p>
+<div class="table-scroll"><table aria-label="在同一份提交裡辨認明文、關聯資料及標籤。" data-reading-table="standard">
+<thead>
+<tr>
+<th scope="col">欄位</th>
+<th scope="col">在這次提交的用途</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">明文</th>
+<td>作業內容</td>
+</tr>
+<tr>
+<th scope="row">AAD</th>
+<td>供接收端讀取的作業編號與提交欄位</td>
+</tr>
+<tr>
+<th scope="row">nonce</th>
+<td>這次加密的參數，須遵循所用方案的每鍵條件</td>
+</tr>
+<tr>
+<th scope="row">密文與標籤</th>
+<td>用於還原與驗證，部分函式庫將兩者連在一起回傳</td>
+</tr>
+</tbody>
+</table></div>
+<p>AAD 需要在雙方按同一規則編碼。單傳「同一個意義」不夠，驗證拿到的是實際位元組。nonce 不必是祕密，但同一把金鑰下如何提供 nonce 由方案規定。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 133" role="img" aria-label="Plaintext + AAD / AEAD / Ciphertext + tag" data-lesson-diagram>
+<rect x="12.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="60.0" y="40" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Plaintext +</text>
+<text x="60.0" y="54" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">AAD</text>
+<text x="60.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">AAD stays</text>
+<text x="60.0" y="85" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">visible</text>
+<rect x="124.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="172.0" y="40" fill="#a34b30" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">AEAD</text>
+<text x="172.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">Uses nonce</text>
+<rect x="236.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="284.0" y="40" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Ciphertext +</text>
+<text x="284.0" y="54" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">tag</text>
+<text x="284.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">Verify together</text>
+<polyline points="110.00,56.00 122.00,56.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="118.00,52.00 122.00,56.00 118.00,60.00" fill="none" stroke="#2c7261" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="222.00,56.00 234.00,56.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="230.00,52.00 234.00,56.00 230.00,60.00" fill="none" stroke="#2c7261" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg><figcaption>在同一份提交裡辨認明文、關聯資料及標籤。</figcaption></figure>
+</section>
+<section id="what-verification-means">
+<h2 data-topic-terms="關聯資料|associated data|AAD">一個驗證結果可以回答到哪裡？</h2>
+<p>認證加密同時追求內容保密及密文完整性。因為 AAD 也進入認證，收件方可用同一個結果確認資料與欄位的組合是否符合原本受保護的內容。標籤通過不等於一份第三方可驗的個人簽名。若多個受信任方共用同一把金鑰，標籤驗證無法單靠金鑰區分是哪一方產生。</p>
+<p>在 nonce 型 AEAD 的完整性實驗中，判斷是否為新候選時要看整組（含標籤的密文、AAD、nonce）。教材要求加密查詢在同把金鑰下各用不同的 nonce。只要整組先前沒出現卻通過驗證，就符合勝利條件。nonce 可公開，送端的管理方式和接收端防重播由各自的規則處理。<a href="../aead-verify-before-release/#replay-state">看兩種標準的 nonce 條件</a>。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜提交編號要讓接收系統先看</h2>
+<p>把「作業內容」、「作業編號」、「可由傳遞系統讀取但也要檢查未被改動」放到正確的欄位。驗過標籤能不能作為任意第三方查到發件人身分的證據？</p>
+<details class="note"><summary>核對答案</summary><p>作業內容放明文保護成密文。編號放 AAD，可在傳遞中讀取，且是驗證的一部分。共享金鑰的標籤不能當作第三方可驗的發件人身分證據。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Boneh 與 Shoup《A Graduate Course in Applied Cryptography》§9.5，本地 PDF 第 393–396 頁；<a href="https://www.rfc-editor.org/rfc/rfc8439.html#section-2.8">RFC 8439 §2.8</a>。</p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/authenticated-encryption/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/encrypt-then-mac/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/aead-verify-before-release/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

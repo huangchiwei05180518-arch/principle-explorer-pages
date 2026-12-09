@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<rect width="640" height="262" fill="#10232d"/>
+<text x="88.00" y="85.00" font-size="22" text-anchor="middle" font-weight="650" fill="#b1c7c8">Original</text>
+<path d="M166.00 76.00L578.00 76.00" stroke="#2c4857" stroke-width="3" stroke-linecap="round"/>
+<circle cx="241.00" cy="76.00" r="18" fill="#1c4a49" stroke="#7ae1c7" stroke-width="2"/>
+<text x="241.00" y="84.00" font-size="23" text-anchor="middle" font-weight="650" fill="#7ae1c7">1</text>
+<circle cx="329.00" cy="76.00" r="18" fill="#554335" stroke="#f7cb8c" stroke-width="2"/>
+<text x="329.00" y="84.00" font-size="23" text-anchor="middle" font-weight="650" fill="#f7cb8c">2</text>
+<circle cx="417.00" cy="76.00" r="18" fill="#1c4a49" stroke="#7ae1c7" stroke-width="2"/>
+<text x="417.00" y="84.00" font-size="23" text-anchor="middle" font-weight="650" fill="#7ae1c7">3</text>
+<circle cx="505.00" cy="76.00" r="18" fill="#554335" stroke="#f7cb8c" stroke-width="2"/>
+<text x="505.00" y="84.00" font-size="23" text-anchor="middle" font-weight="650" fill="#f7cb8c">4</text>
+<text x="88.00" y="185.00" font-size="22" text-anchor="middle" font-weight="650" fill="#b1c7c8">Shuffle</text>
+<path d="M166.00 176.00L578.00 176.00" stroke="#2c4857" stroke-width="3" stroke-linecap="round"/>
+<circle cx="241.00" cy="176.00" r="18" fill="#554335" stroke="#f7cb8c" stroke-width="2"/>
+<text x="241.00" y="184.00" font-size="23" text-anchor="middle" font-weight="650" fill="#f7cb8c">1</text>
+<circle cx="329.00" cy="176.00" r="18" fill="#1c4a49" stroke="#7ae1c7" stroke-width="2"/>
+<text x="329.00" y="184.00" font-size="23" text-anchor="middle" font-weight="650" fill="#7ae1c7">2</text>
+<circle cx="417.00" cy="176.00" r="18" fill="#554335" stroke="#f7cb8c" stroke-width="2"/>
+<text x="417.00" y="184.00" font-size="23" text-anchor="middle" font-weight="650" fill="#f7cb8c">3</text>
+<circle cx="505.00" cy="176.00" r="18" fill="#1c4a49" stroke="#7ae1c7" stroke-width="2"/>
+<text x="505.00" y="184.00" font-size="23" text-anchor="middle" font-weight="650" fill="#7ae1c7">4</text>
+<text x="371.00" y="239.00" font-size="25" text-anchor="middle" font-weight="650" fill="#b1c7c8">Ranks stay fixed</text>
+</svg>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>佩爾方程：從最小正解生成所有正解｜原理探索所</title><meta name="description" content="從 3²−2×2²＝1 出發，用共軛與乘法生成佩爾方程的正整數解，再證明所有正解都來自最小解。"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head>
+<body><a class="skip" href="#main">跳至本文內容</a><header><a class="brand" href="/principle-explorer-pages/courses/">原理探索所</a><a href="/principle-explorer-pages/mathematics/units/divisibility/#extension">文章目錄</a></header>
+<main data-article-body id="main">
+<section class="hero"><div class="eyebrow">數論 / 整除與最大公因數 / 選讀</div><h1 data-search-alias="佩爾方程|佩爾方程式|Pell equation|Pell's equation">佩爾方程：從最小正解生成所有正解</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/number-theory-pell-equation.svg" width="520" height="152" alt="九格正方形的面積，等於兩個四格正方形加上一格，對應佩爾方程的解 x＝3、y＝2。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">3²−2×2²＝1。把 3＋2√2 平方，得到 17＋12√2，而 17²−2×12² 還是 1。這個乘法可以一直做下去。本篇先算出它如何保住右邊的 1，再反過來證明，每一組正整數解都能從最小正解出發得到。</p>
+</section>
+
+<section id="pell-definition"><h2 data-topic-terms="佩爾方程定義|Pell equation definition">先分清平方參數與非平方參數</h2>
+<p>固定一個正整數 <i>D</i>，要找正整數 <i>x</i>、<i>y</i> 滿足 <i>x</i>²−<i>Dy</i>²＝1。若 <i>D</i>＝<i>d</i>²，左邊可寫成 (<i>x</i>−<i>dy</i>)(<i>x</i>＋<i>dy</i>)。兩個整數的乘積為 1，只能同為 1 或同為 −1，兩者相減就得 <i>y</i>＝0。因此要找正解，必須取非平方的 <i>D</i>。以下的佩爾方程採這個條件，(<i>x</i>, <i>y</i>)＝(1, 0) 稱為平凡解。</p>
+<p>取 <i>D</i>＝2。<i>y</i>＝1 時 <i>x</i>²＝3，<i>y</i>＝2 則得 <i>x</i>²＝9，所以最小的正 <i>y</i> 對應 (3, 2)。在所有正解裡，<i>y</i> 愈大，<i>x</i>＝√(1＋<i>Dy</i>²) 也愈大。後面說「最小解」，都按這個順序比較。</p>
+</section>
+
+<section id="pell-multiplication"><h2 data-topic-terms="佩爾乘法公式|共軛與範數|Pell composition">把一組解變成下一組</h2>
+<p>固定 <i>D</i> 後，把一對係數寫作 <i>z</i>＝<i>x</i>＋<i>y</i>√<i>D</i>，把根號前的符號反過來得到它的<strong>共軛</strong> <i>z</i>̄＝<i>x</i>−<i>y</i>√<i>D</i>。兩者相乘，得到<strong>範數</strong> <i>N</i>(<i>z</i>)＝<i>x</i>²−<i>Dy</i>²。乘法與取共軛的先後可以交換，所以 <i>N</i>(<i>zw</i>)＝<i>N</i>(<i>z</i>)<i>N</i>(<i>w</i>)。兩組範數都是 1，乘起來仍是 1。</p>
+<p>要計算，只需展開乘積，再分別收集有、無 √<i>D</i> 的係數。對 <i>D</i>＝2，每次乘上 3＋2√2 得到</p>
+<p class="eq">新 <i>x</i>＝3<i>x</i>＋4<i>y</i>，新 <i>y</i>＝2<i>x</i>＋3<i>y</i>。</p>
+<p>從 (3, 2) 得到 (17, 12)，再做一次便得 (99, 70)。想走回上一組也可以：因為 (3＋2√2)(3−2√2)＝1，改乘 3−2√2，就把 (17, 12) 還原成 (51−48, 36−34)＝(3, 2)。這個逆向操作仍只用整數係數。</p>
+<details data-reading-details id="negative-norm-check"><summary>自查｜找到範數 −1 的數，怎麼得到範數 1？</summary><p>以 <i>D</i>＝17 為例，4²−17×1²＝−1。將 4＋√17 平方，得 33＋8√17。因範數相乘，結果的範數為 (−1)²＝1，回查 33²−17×8²＝1。</p></details>
+</section>
+
+<section id="pell-all-solutions"><h2 data-topic-terms="佩爾方程通解|最小正解|基本解|Pell fundamental solution">為什麼最小解能生成全部正解？</h2>
+<p>假設已找到最小正解，把它寫作 ε＝<i>a</i>＋<i>b</i>√<i>D</i>。它大於 1，倒數又是整數係數的 <i>a</i>−<i>b</i>√<i>D</i>。所有 ε 的正整數次冪都對應正解。現在任取一組正解 α＝<i>x</i>＋<i>y</i>√<i>D</i>，選整數 <i>k</i>≥1 使 ε<sup><i>k</i></sup>≤α＜ε<sup><i>k</i>＋1</sup>。這做得到，因為 α≥ε，且 ε 的正整數次冪會一直增大。</p>
+<p>把 α 除以 ε<sup><i>k</i></sup>，得到 1≤β＜ε。這等於反覆乘 ε 的倒數，所以 β 仍可寫成整數係數 <i>r</i>＋<i>s</i>√<i>D</i>，且範數為 1。它的共軛等於 1/β。若 β＞1，把兩者相加、相減可知</p>
+<p class="eq">2<i>r</i>＝β＋1/β＞0，2<i>s</i>√<i>D</i>＝β−1/β＞0。</p>
+<p>於是 β 對應另一組正解，卻小於 ε，違反最小性。只剩 β＝1，所以 α＝ε<sup><i>k</i></sup>。由於正解的 <i>x</i> 與 <i>y</i> 同步增加，按 α 排序和按 <i>y</i> 排序一致。以 <i>D</i>＝2 而言，全部正解正是 (3＋2√2) 的正整數次冪給出的係數。</p>
+<details data-reading-details id="pell-completeness-check"><summary>自查｜若找到 (17, 12)，可以把它當起點列出全部嗎？</summary><p>它對應 ε²。一直乘它會得到 ε²、ε⁴、ε⁶ 等，只能列出偶數次冪，連最小解 (3, 2) 都不會出現。證明裡需要的是最小正解。</p></details>
+</section>
+
+<section id="pell-existence"><h2 data-topic-terms="佩爾方程有解|佩爾存在性|Pell existence pigeonhole">每個非平方的 D 都一定有正解嗎？</h2>
+<p>有。上節用最小正解來生成其餘正解，所以還需要證明第一組確實存在。做法是先用鴿籠原理找很多靠近 √<i>D</i> 的分數，再選兩組範數及餘數都相同的係數來相除。</p>
+<details id="pell-existence-proof" data-reading-details><summary>展開證明｜從近似值找到一組精確解</summary>
+<p>任取正整數 <i>Q</i>。把 [0, 1) 分成 <i>Q</i> 段等長的半開區間，放入 0、√<i>D</i>、2√<i>D</i>、…、<i>Q</i>√<i>D</i> 的小數部分。必有兩個落在同一段。兩個原數相減，就有整數 <i>x</i> 和 1≤<i>y</i>≤<i>Q</i>，使 |<i>x</i>−<i>y</i>√<i>D</i>|＜1/<i>Q</i>。由於 <i>D</i> 非平方，這個差不為零；把 <i>Q</i> 一直增大，就不能只用有限組 (<i>x</i>, <i>y</i>) 滿足此界。</p>
+<p>對這些正整數對，令 <i>z</i>＝<i>x</i>＋<i>y</i>√<i>D</i>。因 <i>z</i>＜2<i>Q</i>√<i>D</i>＋1，範數的絕對值小於 2√<i>D</i>＋1。範數是非零整數，只有有限種，所以有無限多組共用同一個範數 <i>K</i>。再依 <i>x</i>、<i>y</i> 對 |<i>K</i>| 的兩個餘數分組，從同組挑 <i>z</i>₂＞<i>z</i>₁＞0。</p>
+<p>商 <i>z</i>₂/<i>z</i>₁ 等於 <i>z</i>₂ 乘上 <i>z</i>₁ 的共軛後再除以 <i>K</i>。分子兩個係數是 <i>x</i>₂<i>x</i>₁−<i>Dy</i>₂<i>y</i>₁ 及 <i>y</i>₂<i>x</i>₁−<i>x</i>₂<i>y</i>₁。因兩組係數分別同餘於模 |<i>K</i>|，第一個係數同餘於 <i>x</i>₁²−<i>Dy</i>₁²＝<i>K</i>，第二個同餘於 0，所以除得盡。商的範數是 <i>K</i>/<i>K</i>＝1，且商大於 1。像上節那樣與倒數相加、相減，可知兩個整數係數都是正的，得到一組正解。</p>
+</details>
+</section>
+
+<section id="sources"><h2>教材與回讀</h2>
+<p>合成公式與範數 −1 的自查對照 <a href="https://math.gordon.edu/ntic/ntic/section-algebraic-points.html">Crisman §15.6.3</a>。正解的存在性及最小解的生成方式可參考 <a href="https://public.websites.umich.edu/hlm/math475/pell.pdf">University of Michigan Math 475〈Pell’s Equation〉</a>。</p>
+<p><a href="../pythagorean-triples/">回讀畢氏三元組</a> · <a href="/principle-explorer-pages/mathematics/pigeonhole/">回讀鴿籠原理</a> · <a href="/principle-explorer-pages/mathematics/units/divisibility/#extension">返回單元選讀</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

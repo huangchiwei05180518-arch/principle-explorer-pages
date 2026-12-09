@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四人分到三組，怎麼扣掉沒開成的組？｜原理探索所</title><meta name="description" content="扣掉空組，數出四人分到三個具名非空組的 36 種分法。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/combinatorics/">組合數學</a> / <a href="/principle-explorer-pages/mathematics/combinatorics/inclusion-exclusion/">容斥、錯排與滿射</a></p>
+<h1>四人分到三組，怎麼扣掉沒開成的組？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/combinatorics/previews/surjections-by-missing-labels.svg" width="650" height="166" alt="扣掉空組，數出四人分到三個具名非空組的 36 種分法。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">把 A、B、C、D 分到 Red、Blue、Gold 三組。每人選一組，每組至少要有一人。先允許空組，再用和錯排一樣的容斥，扣掉沒開成的組。</p></header>
+<section id="missing-labels">
+<h2 data-topic-terms="空組容斥|surjection counting">這次把標記貼在組名上</h2>
+<p>每人原先都有三個選擇，四人的分配共有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>3</mn><mn>4</mn></msup><mo>=</mo><mn>81</mn></mrow><annotation encoding="application/x-tex">3^4=81</annotation></semantics></math> 種。若某組沒有人，就在分配結果上貼那個組名的標記。沒有標記代表每個組名都至少被選到一次。把分組看成從人到組名的函數，這就是<strong>滿射</strong>。</p>
+<p>指定 Gold 缺席時，每人都只能選 Red 或 Blue，四人仍可獨立選，所以有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>4</mn></msup><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">2^4=16</annotation></semantics></math> 種。指定 Gold 和 Blue 都缺席時，只剩 Red 可選，有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>1</mn><mn>4</mn></msup><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1^4=1</annotation></semantics></math> 種。Red 和 Blue 的選擇不需要預先保證各有人，這些重疊正由下一輪修正。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 144" role="img" aria-label="Only Red and Blue remain when Gold is empty." data-lesson-diagram>
+<text x="59" y="55" fill="#a34b30" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">Gold empty</text>
+<text x="58" y="78" fill="#2c7261" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Two choices</text>
+<text x="160" y="36" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">A</text>
+<text x="184" y="36" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">B</text>
+<text x="208" y="36" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">C</text>
+<text x="232" y="36" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">D</text>
+<polyline points="160.00,43.00 169.00,76.00" fill="none" stroke="#9aaa98" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="184.00,43.00 169.00,76.00" fill="none" stroke="#9aaa98" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="208.00,43.00 169.00,76.00" fill="none" stroke="#9aaa98" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="232.00,43.00 169.00,76.00" fill="none" stroke="#9aaa98" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="160.00,43.00 232.00,76.00" fill="none" stroke="#2c7261" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="184.00,43.00 232.00,76.00" fill="none" stroke="#2c7261" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="208.00,43.00 232.00,76.00" fill="none" stroke="#2c7261" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="232.00,43.00 232.00,76.00" fill="none" stroke="#2c7261" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="169" y="97" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">Red</text>
+<text x="232" y="97" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">Blue</text>
+<text x="185" y="120" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">2 × 2 × 2 × 2 = 16</text>
+</svg><figcaption>指定 Gold 缺席後，四個人各有兩個選擇，共 16 種。</figcaption></figure>
+</section>
+<section id="four-people">
+<h2 data-topic-terms="非空分組|occupied groups">容斥算完，再直接分一次</h2>
+<p>三個單一缺席事件、三組雙重缺席事件，最後是三組同時缺席。四人一定要各選一組，所以最後一項是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>0</mn><mn>4</mn></msup><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">0^4=0</annotation></semantics></math>。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>3</mn><mn>4</mn></msup><mo>−</mo><mn>3</mn><mo>⋅</mo><msup><mn>2</mn><mn>4</mn></msup><mo>+</mo><mn>3</mn><mo>⋅</mo><msup><mn>1</mn><mn>4</mn></msup><mo>−</mo><msup><mn>0</mn><mn>4</mn></msup><mo>=</mo><mn>36</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">3^4-3\cdot 2^4+3\cdot 1^4-0^4=36.</annotation></semantics></math></p>
+<p>還有一路可以算。三組都非空，組大小只能是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2,1,1</annotation></semantics></math>。從四人選共組的兩位有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo form="prefix" stretchy="true">(</mo><mfrac linethickness="0"><mn>4</mn><mn>2</mn></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">\binom42=6</annotation></semantics></math> 種。這一對和另兩個單人組再分配三個名稱有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>!</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">3!=6</annotation></semantics></math> 種，仍得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>36</mn><annotation encoding="application/x-tex">36</annotation></semantics></math>。日後撤掉組名，這六種標名方式會合併成同一種分割。</p>
+</section>
+<section id="surjection-count">
+<h2 data-topic-terms="滿射計數">一般的缺席公式</h2>
+<p>對 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n\ge1</annotation></semantics></math> 個有標號的人和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">m\ge1</annotation></semantics></math> 個不同組名，指定 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 組缺席後，每人剩 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>−</mo><mi>j</mi></mrow><annotation encoding="application/x-tex">m-j</annotation></semantics></math> 種選擇。因此滿射數為</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow><mi>m</mi></munderover><mo form="prefix" stretchy="false">(</mo><mi>−</mi><mn>1</mn><msup><mo form="postfix" stretchy="false">)</mo><mi>j</mi></msup><mrow><mo form="prefix" stretchy="true">(</mo><mfrac linethickness="0"><mi>m</mi><mi>j</mi></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>m</mi><mo>−</mo><mi>j</mi><msup><mo form="postfix" stretchy="false">)</mo><mi>n</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">\sum_{j=0}^m (-1)^j\binom mj(m-j)^n.</annotation></semantics></math></p>
+<p>和上一課的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mi>n</mi><mo>−</mo><mi>k</mi><mo form="postfix" stretchy="false">)</mo><mi>!</mi></mrow><annotation encoding="application/x-tex">(n-k)!</annotation></semantics></math> 比較：名牌每張用一次，已固定的名牌要移走。組名可以重用，未被指定缺席的組名對每個人都可選。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜只剩兩組</h2>
+<p>五位不同的人要分到 Red、Blue、Gold。先允許空組。指定 Red 無人，Blue 和 Gold 各自可空，有幾種分配？若改成三組都要有人，有幾種？</p>
+<details class="note"><summary>核對答案</summary><p>Red 缺席有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>5</mn></msup><mo>=</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">2^5=32</annotation></semantics></math> 種。原題有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>3</mn><mn>5</mn></msup><mo>−</mo><mn>3</mn><mo>⋅</mo><msup><mn>2</mn><mn>5</mn></msup><mo>+</mo><mn>3</mn><mo>⋅</mo><msup><mn>1</mn><mn>5</mn></msup><mo>=</mo><mn>150</mn></mrow><annotation encoding="application/x-tex">3^5-3\cdot2^5+3\cdot1^5=150</annotation></semantics></math> 種。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p><a href="https://www.appliedcombinatorics.org/book/s_inclusion-exclusion_surjections.html">Keller–Trotter §7.3 Enumerating Surjections</a>，本地 PDF 第 169 頁起。<a href="https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/counting/#mapping-bounds">從函數看滿射</a>。</p><p><a href="/principle-explorer-pages/mathematics/combinatorics/inclusion-exclusion/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/combinatorics/derangements-by-violations/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/combinatorics/binary-strings-generating-function/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

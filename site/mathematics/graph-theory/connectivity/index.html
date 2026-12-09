@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>點割、邊割與連通度｜原理探索所</title>
+<meta name="description" content="連通度問的是，最少刪多少個頂點或多少條邊才能切斷一張圖。找出一個切斷的方法，只證明刪這麼多就夠。還要證明刪得更少時一定切不開，才能確定最小值。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-theory/figures.css">
+</head>
+<body class="reading-width-pilot">
+<main data-article-body id="main">
+<header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/graph-theory/">圖論</a> / <a href="/principle-explorer-pages/mathematics/graph-theory/cuts-and-connectivity/">割點與連通度</a></p>
+<h1>點割、邊割與連通度</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/graph-theory/previews/connectivity.svg" width="650" height="160" alt="同一座校園，刪除中庭 C 就能分開兩側。只刪邊時，封掉 AB、AC 兩條路可以隔離 A。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">連通度問的是，最少刪多少個頂點或多少條邊才能切斷一張圖。找出一個切斷的方法，只證明刪這麼多就夠。還要證明刪得更少時一定切不開，才能確定最小值。</p>
+</header>
+
+<section id="cuts">
+<h2 data-topic-terms="點割|頂點割|邊割|vertex cut|edge cut|vertex connectivity|edge connectivity">點割關閉地點，邊割只封步道</h2>
+<p>本篇先假設 <i>G</i> 是至少有兩點的有限簡單無向連通圖。任意兩點之間都能沿邊走到。刪點要拿掉該點及所有相接邊，刪邊則保留全部頂點。</p>
+<p><strong>點割</strong>是刪掉後使剩餘圖不連通的頂點集合。刪後要有至少兩個非空分量。最小點割的大小叫<strong>頂點連通度</strong>，記為 κ(<i>G</i>)。完全圖 <i>K<sub>n</sub></i> 中，任意兩點都直接相接，留下至少兩點時仍連通，所以沒有這種點割。慣例取 κ(<i>K<sub>n</sub></i>)＝<i>n</i>−1，也就是最少要刪到只剩一點。合起來，求 κ 時可問最少刪幾點會使圖不連通或只剩一點。</p>
+<p><strong>邊割</strong>是刪掉後使圖不連通的邊集合。最小邊割的大小叫<strong>邊連通度</strong>，記為 λ(<i>G</i>)。至少有兩點的圖若原本就不連通，兩種連通度都記為 0，代表零次刪除已經不連通。</p>
+</section>
+<section id="campus-bounds">
+<h2 data-topic-terms="連通度上界下界|κ λ|connectivity bounds">校園的頂點連通度是 1，邊連通度是 2</h2>
+<p>校園仍是 A、B、C、D、E，六條步道 AB、AC、BC、CD、CE、DE。兩種刪法各從完整的校園開始。</p>
+<figure id="reader-visual" class="gt-figure gt-comparison" data-reader-visual><div class="gt-panels">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 135" data-lesson-diagram role="img" aria-label="移除 C 與它相接的四條邊之後，AB 與 DE 分開。"><text x="165" y="17" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16" font-weight="700" fill="#193e31">Remove C</text><line x1="28" y1="106" x2="82" y2="35" stroke="#77867c" stroke-width="3" stroke-linecap="round" /><line x1="28" y1="106" x2="143" y2="106" stroke="#ada497" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 5"/><line x1="82" y1="35" x2="143" y2="106" stroke="#ada497" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 5"/><line x1="143" y1="106" x2="225" y2="35" stroke="#ada497" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 5"/><line x1="143" y1="106" x2="302" y2="106" stroke="#ada497" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 5"/><line x1="225" y1="35" x2="302" y2="106" stroke="#77867c" stroke-width="3" stroke-linecap="round" /><circle cx="28" cy="106" r="13" stroke="#245d4b" fill="#fffdf7" stroke-width="2.1"/><text x="28" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">A</text><circle cx="82" cy="35" r="13" stroke="#245d4b" fill="#fffdf7" stroke-width="2.1"/><text x="82" y="40" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">B</text><circle cx="143" cy="106" r="13" stroke="#964a32" fill="#fffdf7" stroke-width="2.1" stroke-dasharray="3 2"/><text x="143" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#964a32">C</text><line x1="135" y1="113" x2="151" y2="99" stroke="#964a32" stroke-width="2" stroke-linecap="round" /><circle cx="225" cy="35" r="13" stroke="#245d4b" fill="#fffdf7" stroke-width="2.1"/><text x="225" y="40" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">D</text><circle cx="302" cy="106" r="13" stroke="#245d4b" fill="#fffdf7" stroke-width="2.1"/><text x="302" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">E</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 135" data-lesson-diagram role="img" aria-label="封 AB 與 AC 之後，A 是孤立點，其他四點仍在同一分量。"><text x="165" y="17" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16" font-weight="700" fill="#193e31">Close AB and AC</text><line x1="28" y1="106" x2="82" y2="35" stroke="#964a32" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 5"/><line x1="28" y1="106" x2="143" y2="106" stroke="#964a32" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 5"/><line x1="82" y1="35" x2="143" y2="106" stroke="#77867c" stroke-width="3" stroke-linecap="round" /><line x1="143" y1="106" x2="225" y2="35" stroke="#77867c" stroke-width="3" stroke-linecap="round" /><line x1="143" y1="106" x2="302" y2="106" stroke="#77867c" stroke-width="3" stroke-linecap="round" /><line x1="225" y1="35" x2="302" y2="106" stroke="#77867c" stroke-width="3" stroke-linecap="round" /><circle cx="55" cy="70.5" r="9" stroke="none" fill="#faf6ed" /><path d="M51 66.5l8 8m0-8l-8 8" stroke="#964a32" stroke-width="2.2" fill="none"/><circle cx="85.5" cy="106" r="9" stroke="none" fill="#faf6ed" /><path d="M81.5 102l8 8m0-8l-8 8" stroke="#964a32" stroke-width="2.2" fill="none"/><circle cx="28" cy="106" r="13" stroke="#245d4b" fill="#fffdf7" stroke-width="2.1"/><text x="28" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">A</text><circle cx="82" cy="35" r="13" stroke="#245d4b" fill="#fffdf7" stroke-width="2.1"/><text x="82" y="40" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">B</text><circle cx="143" cy="106" r="13" stroke="#245d4b" fill="#fffdf7" stroke-width="2.1"/><text x="143" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">C</text><circle cx="225" cy="35" r="13" stroke="#245d4b" fill="#fffdf7" stroke-width="2.1"/><text x="225" y="40" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">D</text><circle cx="302" cy="106" r="13" stroke="#245d4b" fill="#fffdf7" stroke-width="2.1"/><text x="302" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">E</text></svg>
+</div><figcaption>「Remove C」拿掉 C 及相接邊。「Close AB and AC」保留所有頂點，只封掉兩條步道。兩圖各從完整校園開始。</figcaption></figure>
+<ul>
+<li><strong>頂點連通度 κ＝1。</strong> 不關閉任何地點時五點連通，得 κ ≥ 1。關閉 C 後，只剩 AB 和 DE 兩個分量，所以 {C} 是大小 1 的點割，得 κ ≤ 1。</li>
+<li><strong>邊連通度 λ＝2。</strong> 每條邊都在一個三角形上。無論封哪一條，原先經過那條邊的路都可以改走同一個三角形的另外兩條，得 λ ≥ 2。同時封 AB、AC，A 就被孤立，得 λ ≤ 2。</li>
+</ul>
+<p>上界附一組實際刪法，下界要管到所有更小的刪法。單封 CD 仍互通，只能說 CD 本身不是橋。三角形的繞路理由一次排除六種單封的可能。</p>
+</section>
+<section id="degree-bound">
+<h2 data-topic-terms="Whitney 不等式|Whitney inequality|minimum degree|κ ≤ λ ≤ δ">為什麼 κ ≤ λ ≤ δ？</h2>
+<p>記 δ(<i>G</i>) 為圖中最小的頂點度數，度數是接到該點的邊數。挑一個度數為 δ 的點，封掉接到它的所有邊就會把它孤立，因此 λ ≤ δ。</p>
+<p>再取大小為 λ 的一個邊割 <i>F</i>。從 <i>G</i> − <i>F</i> 選一個分量作為 <i>X</i>，其餘頂點作為 <i>Y</i>。原圖所有跨 <i>X</i>、<i>Y</i> 的邊都已在 <i>F</i> 裡，所以跨邊至多 λ 條。接著分兩種情況。</p>
+<ol>
+<li>若能跨兩側選到原本不相鄰的 <i>x</i> ∈ <i>X</i>、<i>y</i> ∈ <i>Y</i>，就對每條跨邊選一個端點刪掉，避開 <i>x</i> 和 <i>y</i>。由於 <i>xy</i> 不是邊，每條跨邊都選得到。至多刪 λ 個點，就能切斷所有跨邊，留下互不連通的 <i>x</i> 和 <i>y</i>。</li>
+<li>若兩側任選一對點都相鄰，令兩側點數為 <i>a</i>、<i>b</i>，則跨邊有 <i>ab</i> 條。由 (<i>a</i>−1)(<i>b</i>−1) ≥ 0，得 λ ≥ <i>ab</i> ≥ <i>a</i>＋<i>b</i>−1。刪到只剩一點也只用 <i>a</i>＋<i>b</i>−1 次，所以 κ ≤ λ。</li>
+</ol>
+<p>因此有限簡單無向連通圖中，κ ≤ λ ≤ δ。校園最小度數是 2，這個界容得下 κ＝1、λ＝2。</p>
+</section>
+<section id="graph-power-connectivity" data-topic-terms="圖的冪|圖的平方|圖的冪與點割|graph power connectivity">
+<h2>圖的冪：為什麼少於 <var>k</var> 個刪點切不斷？</h2>
+<p><strong>圖的 <var>k</var> 次冪</strong> <var>G</var><sup><var>k</var></sup> 沿用原圖 <var>G</var> 的頂點，把原圖中最短距離不超過 <var>k</var> 的相異頂點連成邊。若 <var>G</var> 連通、有 <var>n</var> 個頂點，且 2 ≤ <var>k</var> &lt; <var>n</var>，那麼 <var>G</var><sup><var>k</var></sup> 至少是 <var>k</var>-連通的。重點是先在原圖量距離並建好冪圖，<strong>之後</strong>才刪點，不是刪了原圖再重算距離。</p>
+<p><strong>證明。</strong>任意刪去少於 <var>k</var> 個點，再挑兩個留下的點 <var>u</var>、<var>v</var>。在<strong>未刪點的原圖</strong>中取一條從 <var>u</var> 到 <var>v</var> 的簡單路徑，沿路只記下留下的點。任兩個相鄰記下的點之間，原路經過的中間點全在刪除名單。原路沒有重複點，中間便最多有 <var>k</var> − 1 個刪點，原路這段最多長 <var>k</var> 條邊。這兩個留下的點之間因此早就有一條冪圖的邊，刪點時不會失去這條邊。把各段接起來，任意兩個留下的點仍相連，證明了下界。</p>
+<h3>例題：五點路徑的平方</h3>
+<p>原圖是 A—B—C—D—E。先作平方圖，再刪 B 時，原路 A—B—C—D—E 剩下 A、C、D、E；原路各段的步數是 2、1、1，故平方圖中仍有 A—C—D—E。證明保證任刪一點都連通。若同時刪 B、C，A 在平方圖的兩個鄰點都消失，D、E 卻仍留著，A 被隔離。因此這張平方圖的頂點連通度<strong>剛好是 2</strong>；一般定理只保證至少是 2，不是每張平方圖都相等。</p>
+<details class="reading-check"><summary>自查｜原圖只剩一段時，冪圖仍能跳過嗎？</summary><p>六點路徑 A—B—C—D—E—F，先作三次冪，再刪去 C、D。A 到 F 可怎麼走？這張冪圖的頂點連通度是多少？</p><p><strong>核對：</strong>A—B—E—F，三段的原圖距離是 1、3、1。下界為 3。若改刪 B、C、D，A 的全部三個鄰點都消失，E、F 還在，因此上界也是 3。若先在原圖刪 C、D，再作冪，B 和 E 已在不同分量，不會長出 B—E；兩種刪法不能對調。</p></details>
+<p>主教材：<a href="https://lib.ysu.am/open_books/413940.pdf">Chartrand 與 Zhang，<i>A First Course in Graph Theory</i> §5.5</a>，第 5.39 題。例題與自查為本站自編。若還要求走法上的邊標記交替，另見<a href="/principle-explorer-pages/mathematics/graph-theory/vertex-menger/#square-proper-paths">平方圖的交替路徑</a>。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>單元自查｜換成四圈，兩個最小值還不同嗎？</h2>
+<p>在完整校園圖上，找出割點（刪掉後使分量變多的頂點）和兩個區塊（無法再擴大的無割點連通子圖），再各交一份證據，證明 κ＝1、λ＝2。另一張圖是獨立的四圈，只有 AB、BC、CD、DA。它有幾個區塊？各給一組能切斷的點割與邊割，再說明為什麼刪得更少時切不開。</p>
+<figure id="transfer-figures" class="gt-figure gt-comparison" data-reader-visual><div class="gt-panels">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 135" data-lesson-diagram role="img" aria-label="完整校園的兩個三角形共用 C。"><text x="165" y="17" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16" font-weight="700" fill="#193e31">Campus</text><line x1="28" y1="106" x2="82" y2="35" stroke="#77867c" stroke-width="3" stroke-linecap="round" /><line x1="28" y1="106" x2="143" y2="106" stroke="#77867c" stroke-width="3" stroke-linecap="round" /><line x1="82" y1="35" x2="143" y2="106" stroke="#77867c" stroke-width="3" stroke-linecap="round" /><line x1="143" y1="106" x2="225" y2="35" stroke="#77867c" stroke-width="3" stroke-linecap="round" /><line x1="143" y1="106" x2="302" y2="106" stroke="#77867c" stroke-width="3" stroke-linecap="round" /><line x1="225" y1="35" x2="302" y2="106" stroke="#77867c" stroke-width="3" stroke-linecap="round" /><circle cx="28" cy="106" r="13" stroke="#245d4b" fill="#fffdf7" stroke-width="2.1"/><text x="28" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">A</text><circle cx="82" cy="35" r="13" stroke="#245d4b" fill="#fffdf7" stroke-width="2.1"/><text x="82" y="40" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">B</text><circle cx="143" cy="106" r="13" stroke="#245d4b" fill="#fffdf7" stroke-width="2.1"/><text x="143" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">C</text><circle cx="225" cy="35" r="13" stroke="#245d4b" fill="#fffdf7" stroke-width="2.1"/><text x="225" y="40" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">D</text><circle cx="302" cy="106" r="13" stroke="#245d4b" fill="#fffdf7" stroke-width="2.1"/><text x="302" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">E</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 135" data-lesson-diagram role="img" aria-label="四圈由 A、B、C、D 依序繞回 A，沒有對角邊。"><text x="165" y="17" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16" font-weight="700" fill="#193e31">Four-cycle</text><line x1="105" y1="38" x2="225" y2="38" stroke="#77867c" stroke-width="3" stroke-linecap="round" /><line x1="225" y1="38" x2="225" y2="105" stroke="#77867c" stroke-width="3" stroke-linecap="round" /><line x1="225" y1="105" x2="105" y2="105" stroke="#77867c" stroke-width="3" stroke-linecap="round" /><line x1="105" y1="38" x2="105" y2="105" stroke="#77867c" stroke-width="3" stroke-linecap="round" /><circle cx="105" cy="38" r="13" stroke="#245d4b" fill="#fffdf7" stroke-width="2.1"/><text x="105" y="43" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">A</text><circle cx="225" cy="38" r="13" stroke="#245d4b" fill="#fffdf7" stroke-width="2.1"/><text x="225" y="43" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">B</text><circle cx="225" cy="105" r="13" stroke="#245d4b" fill="#fffdf7" stroke-width="2.1"/><text x="225" y="110" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">C</text><circle cx="105" cy="105" r="13" stroke="#245d4b" fill="#fffdf7" stroke-width="2.1"/><text x="105" y="110" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">D</text></svg>
+</div><figcaption>兩張圖各自判斷。四圈圖只有四條邊，對角頂點沒有直接連線。</figcaption></figure>
+<details class="note"><summary>核對兩張圖的證據</summary>
+<p><strong>校園。</strong> 兩個區塊是 ABC、CDE，共用的 C 是唯一割點。{C} 把原本連通的校園切開。{AB,AC} 隔離 A，而任何單邊都在三角形上、有替代路徑。</p>
+<p><strong>四圈。</strong> 刪掉任一點都留下連通的三點路徑，所以整個四圈是單一區塊，也沒有割點。刪除對角 A、C 後，B、D 各自孤立，故 κ＝2。刪任一條邊都留下連通的四點路徑，同時刪 AB、DA 可隔離 A，故 λ＝2。</p></details>
+</section>
+
+<footer>
+<h2>來源與回讀</h2>
+<p><a href="https://store.doverpublications.com/products/9780486483689">Chartrand 與 Zhang，<i>A First Course in Graph Theory</i> §5.3</a> 的點割、邊割、完全圖慣例與 Whitney 不等式。校園沿用<a href="/principle-explorer-pages/mathematics/graph-bridges/#edge-connectivity">〈圖的橋與迴路〉</a>，四圈證據題為本站自編。</p>
+<p><a href="/principle-explorer-pages/mathematics/graph-theory/cuts-and-connectivity/#article-directory">回單元文章目錄</a></p>
+<noscript><p><a href="/principle-explorer-pages/mathematics/graph-theory/blocks/">上一篇：區塊與割點</a></p></noscript>
+</footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

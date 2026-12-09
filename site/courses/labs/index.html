@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>實驗平台｜原理探索所</title>
+  <meta name="description" content="從工程與數學的實驗入口開始，操作電路、驗證情境或數學模型。">
+  <link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+  <link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+  <link rel="stylesheet" href="/principle-explorer-pages/courses/labs/platform.css">
+</head>
+<body class="unit-index">
+  <main class="unit-page experiment-platform" id="main">
+    <header class="unit-intro">
+      <a href="/principle-explorer-pages/courses/">回課程總覽</a>
+      <h1>實驗平台</h1>
+      <nav class="directory-actions" aria-label="實驗領域">
+        <a class="unit-link" href="#engineering">工程</a>
+        <a class="unit-link" href="#mathematics">數學</a>
+      </nav>
+    </header>
+    <section class="unit-section" id="engineering" aria-labelledby="engineering-title">
+      <h2 id="engineering-title">工程</h2>
+      <ul class="experiment-list">
+        <li id="circuit-workbench">
+          <h3><a href="/principle-explorer-pages/courses/labs/circuit/">電路工作台</a></h3>
+          <p>自己組電路或載入範本，以同一份接線跑 CMOS 波形、看網表與超邊、做 ATPG。</p>
+        </li>
+        <li>
+          <h3><a href="/principle-explorer-pages/courses/labs/workspace/">工程實驗工作區</a></h3>
+          <p>從全站工作區按課程切換實驗。</p>
+        </li>
+        <li id="u2-resource-scheduling">
+          <h3>VLSI 設計自動化</h3>
+          <p><a href="/principle-explorer-pages/courses/labs/circuit/?lesson=u1-full-adder&amp;tool=net&amp;net=p">U1 網表與超邊（電路工作台）</a> ·
+            <a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=kernels">U3 找出共同子式</a></p>
+          <p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=u2">U2 資源受限排程</a> ·
+            <a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=u2&amp;units=1&amp;op=C">從 C 開始比較</a> · <a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=binding-control">U2 綁定與控制時序</a></p>
+          <p><a href="/principle-explorer-pages/courses/labs/circuit/?tool=cad&amp;example=placement-grid">U6 元件合法化</a> · <a href="/principle-explorer-pages/courses/labs/circuit/?tool=cad&amp;example=routing-grid">U7 繞線容量與溢出</a> · <a href="/principle-explorer-pages/courses/labs/circuit/?tool=cad&amp;example=flow-report">U8 實體報告與回歸</a></p>
+        </li>
+        <li id="vlsi-test-atpg">
+          <h3>VLSI 測試與可測試性設計</h3>
+          <p><a href="/principle-explorer-pages/courses/labs/circuit/?lesson=atpg-mux-branch&amp;tool=test">U4 組合 ATPG 回溯</a> · <a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-test&amp;lab=timing-test">U5 時間框架與延遲測試</a> · <a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-test&amp;lab=scan">U6 Scan 與邊界掃描</a></p>
+          <p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-test&amp;lab=bist">U7 LFSR、MISR 與壓縮</a> · <a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-test&amp;lab=memory">U8 March 記憶體測試</a> · <a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-test&amp;lab=test-summary">U9 綜合測試報告</a></p>
+        </li>
+        <li id="digital-ic-workspace">
+          <h3>數位積體電路</h3>
+          <p><a href="/principle-explorer-pages/courses/labs/workspace/?course=digital-ic&amp;lab=u4">U4 組合電路</a> · <a href="/principle-explorer-pages/courses/labs/workspace/?course=digital-ic&amp;lab=u6">U6 實體設計報告</a> · <a href="/principle-explorer-pages/courses/labs/workspace/?course=digital-ic&amp;lab=u7">U7 加減器與壓縮器</a> · <a href="/principle-explorer-pages/courses/labs/workspace/?course=digital-ic&amp;lab=b5">B5 陣列乘法器</a></p>
+        </li>
+        <li id="cmos-inverter">
+          <h3><a href="/principle-explorer-pages/courses/labs/cmos/">CMOS 電路實驗</a></h3>
+          <p>同頁對照反相器的波形、電路、版圖與製程剖面，也可切換到效能估算、組合電路、暫存器時序與 6T、8T SRAM。</p>
+          <p><a href="/principle-explorer-pages/courses/labs/cmos/?experiment=coupling">A4 效能估算</a> · <a href="/principle-explorer-pages/courses/labs/cmos/?experiment=pseudo">A5 組合電路</a> · <a href="/principle-explorer-pages/courses/labs/cmos/?experiment=dff">A6 暫存器時序</a> · <a href="/principle-explorer-pages/courses/labs/cmos/?experiment=sram">B4 6T SRAM</a> · <a href="/principle-explorer-pages/courses/labs/cmos/?experiment=sram-8t">B4 8T SRAM 讀埠</a> · <a href="/principle-explorer-pages/courses/labs/cmos/?experiment=sram-sense">B4 SRAM 感測放大器</a> · <a href="/principle-explorer-pages/digital-integrated-circuits/inverter/">反相器量測資料</a></p>
+        </li>
+        <li>
+          <h3>UVM 驗證實務</h3>
+          <ul class="experiment-links">
+            <li><a href="/principle-explorer-pages/uvm/capstone/">替換監看器並驗證測試收尾</a></li>
+            <li><a href="/principle-explorer-pages/uvm/stimulus-lab/">協調兩路序列，核對同拍進出</a></li>
+            <li><a href="/principle-explorer-pages/uvm/validation-lab/">收斂三情境回歸與驗證 RAL 鏡像</a></li>
+          </ul>
+        </li>
+      </ul>
+    </section>
+    <section class="unit-section" id="mathematics" aria-labelledby="mathematics-title">
+      <h2 id="mathematics-title">數學</h2>
+      <ul class="experiment-list">
+        <li>
+          <h3><a href="/principle-explorer-pages/mathematics/labs/">數學 Lab</a></h3>
+          <p>改變一個條件，觀察矩陣、機率、編碼等結果如何變化。</p>
+        </li>
+      </ul>
+    </section>
+  </main>
+  <script src="/principle-explorer-pages/course-ui.js" defer></script>
+</body>
+</html>

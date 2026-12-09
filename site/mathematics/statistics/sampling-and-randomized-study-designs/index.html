@@ -1,0 +1,33 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>機率抽樣、隨機分派與區集設計｜原理探索所</title><meta name="description" content="母體加權、漏列、因果比較、區集與重複量測的單位。"><link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="/principle-explorer-pages/mathematics/number-theory/lesson-signposts.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head><body class="reading-width-pilot"><main data-article-body id="main"><header><p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/statistics/">統計</a> / <a href="/principle-explorer-pages/mathematics/units/statistical-exploration-and-design-unit/">資料探索與研究設計</a> / 選修第 3 篇</p><h1>機率抽樣、隨機分派與區集設計</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/statistics-sampling-and-randomized-study-designs-cover.svg" width="640" height="262" alt="先從母體隨機抽出樣本，再把抽到的樣本隨機分組。兩次隨機化各自回答不同問題。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">抽樣決定哪些單位被觀察，分派決定已入組的單位接受何種處理。機率抽樣讓研究者能依抽樣機制推向目標母體，隨機分派則讓處理組和對照組可在相同受試群中比較。設計時先定義觀察和分派的單位，估計的變異才有正確尺度。</p></header>
+<section id="probability-sampling"><h2 data-topic-terms="機率抽樣|分層抽樣|群集抽樣|stratified sampling">抽樣架構與分層估計</h2>
+<p>抽樣架構用名冊或抽樣規則指定能被選中的單位。簡單隨機不放回抽樣讓固定大小的每個子集機率相等。分層抽樣則先把母體切成互不重疊的層，再在每層分別抽取。若第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math> 層的母體大小為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mi>h</mi></msub><annotation encoding="application/x-tex">N_h</annotation></semantics></math>，在該層等機率抽得樣本平均 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mi>h</mi></msub><annotation encoding="application/x-tex">\bar y_h</annotation></semantics></math>，整體平均可估為</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>μ</mi><mo accent="true">̂</mo></mover><mo>=</mo><munder><mo>∑</mo><mi>h</mi></munder><mfrac><msub><mi>N</mi><mi>h</mi></msub><mi>N</mi></mfrac><msub><mover><mi>y</mi><mo accent="true">‾</mo></mover><mi>h</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\widehat\mu=\sum_h\frac{N_h}{N}\bar y_h .
+</annotation></semantics></math></p>
+<p>因每層樣本平均對自身母體平均無偏，照母體占比加權便得到整體無偏。若直接合併樣本求平均，權重變成各層在樣本的占比，超額抽樣的一層會被放大。群集抽樣會抽取全班或整個工作小組，同一群集的反應往往相依，分析時要反映群集層級，尤其不能把同組人數當成相同數目的獨立重複。</p>
+<p>抽樣架構漏掉的人、拒答者或自願入樣者，都可能在結果上與其他人不同。樣本增加常能降低隨機誤差，分母改大也無法修正系統性的漏列。量測本身也要區分重複量測是否一致，以及量到的特徵是否對應問題。</p>
+</section>
+<section id="random-assignment"><h2 data-topic-terms="隨機分派|random assignment|因果推論">隨機分派何時支持因果比較？</h2>
+<p>在固定研究對象中，每人原則上有兩個潛在結果 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><msub><mi>Y</mi><mi>i</mi></msub><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">Y_i(1),Y_i(0)</annotation></semantics></math>。實際只能觀察被分派條件的結果。若完全隨機分派並固定兩組大小，兩組樣本分別是潛在處理結果與潛在對照結果的等機率子集。於是組間觀察平均差的分派期望，等於這批人的平均處理效果。這個論證要求處理定義清楚，其他受試者的分派不影響個人結果，且分析對應實際分派規則。</p>
+<p>觀察性研究若由受試者自己選擇處理，原本影響結果的條件也可能影響選擇。例如依病情強度決定治療時，兩組原本就可能有不同的恢復率。比較觀察平均仍能報告關聯，因果解釋需額外設計或可說明的識別條件。隨機分派對這批人有說服力，推廣到更廣母體則需抽樣架構和情境支持。</p>
+</section>
+<section id="blocks-and-repeated-observations"><h2 data-topic-terms="區集設計|block design|重複量測">區集配對與重複量測</h2>
+<p>若在分派前知道某條件影響反應，可以先依它分成區集，在每個區集內再隨機分派。這使比較在較相近條件下進行。兩條件由同一人都接受時，差值可扣除個人固定基準，但要預先安排順序，避免練習、疲勞或前一處理殘留效果和條件混在一起。</p>
+<p>一個因子是研究中被比較的條件變數，各設定稱水準。因子設計同時安排兩個因子的各種水準組合，因此可以比較某因子的效果是否因另一因子的水準而異。哪個層級被獨立分派，就在哪個層級計算重複。整班一起分派處理時，學生是量測單位，班級才是分派單位。</p>
+</section>
+<section id="practice" data-reader-check><h2>自查｜分層比例與樣本比例</h2>
+<p>母體十人中有八人屬甲層、兩人屬乙層。兩層皆抽兩人，樣本平均各為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>10</mn><annotation encoding="application/x-tex">10</annotation></semantics></math> 與 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>20</mn><annotation encoding="application/x-tex">20</annotation></semantics></math>。如何估計整體平均？</p>
+<details class="reading-check">
+<summary>展開解答</summary>
+<p>按母體層大小估為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.8</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>10</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>0.2</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>20</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">0.8(10)+0.2(20)=12</annotation></semantics></math>。兩層各抽一樣多，因此直接合併四筆會給 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>15</mn><annotation encoding="application/x-tex">15</annotation></semantics></math>，等於把兩層視為各占一半，估的是另一種加權平均。</p>
+</details>
+</section>
+<section id="sources"><h2>教材與銜接</h2>
+<p>Lane《Introduction to Statistics》Ch.6 pp.225–230、231–245 對應量測、抽樣偏差、實驗與因果，Ch.15 pp.518–520 對應受試者間與受試者內因子。分層加權以及分派期望的表述為本站整理。<a href="https://www.onlinestatbook.com/Online_Statistics_Education.pdf#page=231">教材 PDF</a></p>
+</section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

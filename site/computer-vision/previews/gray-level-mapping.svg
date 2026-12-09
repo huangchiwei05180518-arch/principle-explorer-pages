@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="152" viewBox="0 0 520 152">
+<style>:root {
+  --cv-font: system-ui, sans-serif;
+  --cv-ink: #20352e;
+  --cv-muted: #465e55;
+  --cv-line: #687e74;
+  --cv-paper: #fbf8f1;
+  --cv-on-dark: #fffdf6;
+  --cv-on-light: #101819;
+  --cv-clear: transparent;
+  --cv-pixel: #f2eee6;
+  --cv-slate: #e1e8e8;
+  --cv-signal: #a8d9c1;
+  --cv-accent: #216954;
+  --cv-alternate: #d4c9e6;
+  --cv-violet: #694685;
+  --cv-warm: #f4d1a6;
+  --cv-ochre: #905014;
+  --cv-blue: #345f83;
+  --cv-ice: #c7deef;
+  --cv-rose: #edd8e8;
+}
+text{font:650 23px var(--cv-font);text-anchor:middle;fill:var(--cv-ink)}</style>
+<rect x="77.5" y="10.5" width="33" height="33" fill="rgb(89,89,89)" stroke="var(--cv-paper)" /><rect x="110.5" y="10.5" width="33" height="33" fill="rgb(105,105,105)" stroke="var(--cv-paper)" /><rect x="143.5" y="10.5" width="33" height="33" fill="rgb(105,105,105)" stroke="var(--cv-paper)" /><rect x="77.5" y="43.5" width="33" height="33" fill="rgb(89,89,89)" stroke="var(--cv-paper)" /><rect x="110.5" y="43.5" width="33" height="33" fill="rgb(128,128,128)" stroke="var(--cv-paper)" /><rect x="143.5" y="43.5" width="33" height="33" fill="rgb(145,145,145)" stroke="var(--cv-paper)" /><rect x="77.5" y="76.5" width="33" height="33" fill="rgb(105,105,105)" stroke="var(--cv-paper)" /><rect x="110.5" y="76.5" width="33" height="33" fill="rgb(145,145,145)" stroke="var(--cv-paper)" /><rect x="143.5" y="76.5" width="33" height="33" fill="rgb(145,145,145)" stroke="var(--cv-paper)" /><path d="M234 59h52m-12-12 12 12-12 12" fill="none" stroke="var(--cv-ink)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="343.5" y="10.5" width="33" height="33" fill="rgb(0,0,0)" stroke="var(--cv-paper)" /><rect x="376.5" y="10.5" width="33" height="33" fill="rgb(73,73,73)" stroke="var(--cv-paper)" /><rect x="409.5" y="10.5" width="33" height="33" fill="rgb(73,73,73)" stroke="var(--cv-paper)" /><rect x="343.5" y="43.5" width="33" height="33" fill="rgb(0,0,0)" stroke="var(--cv-paper)" /><rect x="376.5" y="43.5" width="33" height="33" fill="rgb(178,178,178)" stroke="var(--cv-paper)" /><rect x="409.5" y="43.5" width="33" height="33" fill="rgb(255,255,255)" stroke="var(--cv-paper)" /><rect x="343.5" y="76.5" width="33" height="33" fill="rgb(73,73,73)" stroke="var(--cv-paper)" /><rect x="376.5" y="76.5" width="33" height="33" fill="rgb(255,255,255)" stroke="var(--cv-paper)" /><rect x="409.5" y="76.5" width="33" height="33" fill="rgb(255,255,255)" stroke="var(--cv-paper)" /><text x="127" y="142">Low contrast</text><text x="393" y="142">Stretched</text>
+</svg>

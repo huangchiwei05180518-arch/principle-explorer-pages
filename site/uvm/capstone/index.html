@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UVM Lab 01｜替換監看器並驗證測試收尾｜原理探索所</title>
+<meta name="description" content="沿用單格緩衝器，實際驗證 Factory 替換的範圍，以及非同步比對在最後一筆的完成條件。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"><link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css"><link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css"></head>
+<body class="bond"><main class="bond-page sv-practice" data-hardware-family="uvm">
+<header><p class="eyebrow ui-eyebrow"><a href="/principle-explorer-pages/uvm/">UVM 驗證實務</a> / 實作</p>
+<h1>UVM Lab 01｜替換監看器並驗證測試收尾</h1>
+<p class="lede">同一個緩衝器依序交出 2 和 9。用兩組可執行的測試，證明只有指定的監看器被替換，並確認最後一筆真的比完才結束。</p></header>
+<aside class="lab-start-card" aria-labelledby="lab-start-title">
+<h2 id="lab-start-title">開始實作</h2>
+<p><strong>先備工具</strong> <span data-lab-tools>Linux 的 Bash、Verilator 5.048、C++ 編譯器、Make、UVM 2020.3.1</span></p>
+<p><strong>第一輪要看到</strong> <span data-lab-expected>入門範例應看到 <code>[RESULT] PASS: accepted=2 delivered=2 guard=1</code>，並確認 UVM 錯誤與致命錯誤都是 0。</span></p>
+<nav class="hardware-quick-links" aria-label="開始實作">
+<a href="uvm-lab01-factory-drain.zip" data-lab-bundle download>下載實作包（ZIP）</a>
+<a href="#setup" data-lab-command-link>第一組指令</a>
+<a href="#run" data-lab-check-link>核對結果</a>
+<a href="/principle-explorer-pages/uvm/#foundations">回入門課文</a>
+</nav>
+<p><a href="#duplicate-output">核對最後一筆是否多送</a></p>
+</aside>
+
+
+<section id="setup"><h2>下載與執行</h2>
+<p>若是第一次跑，可先下載<a id="uvm-completion-run-example" href="/principle-explorer-pages/systemverilog/uvm-completion/buffer_uvm_completion.sv" download>入門範例 buffer_uvm_completion.sv</a>，確認看到 <code>[RESULT] PASS: accepted=2 delivered=2 guard=1</code>，且 <code>UVM_ERROR</code>、<code>UVM_FATAL</code> 都是 0。</p>
+<p>以下是一個共用環境，三個範例都適用。若電腦已經有 UVM 2020.3.1，直接把 <code>uvm_src</code> 指到含 <code>uvm_pkg.sv</code> 的 <code>src</code> 資料夾。原教材在 Linux 使用 Verilator 5.048。</p>
+<details open><summary>設定 UVM 與編譯方法</summary><pre data-language="bash" aria-label="取得 UVM 2020.3.1" data-lab-setup><code>git clone --depth 1 --branch 2020.3.1 https://github.com/accellera-official/uvm-core.git uvm-2020.3.1
+uvm_src="$PWD/uvm-2020.3.1/src"</code></pre>
+<p>將下載的入門範例放在目前資料夾，執行下一段。接著做實作一或二時，把第一行分別改成 <code>buffer_uvm_factory.sv</code> 或 <code>buffer_uvm_analysis_fifo.sv</code> 再執行。每個範例會放在自己的編譯資料夾。需要 Verilator、C++ 編譯器和 Make。</p><pre data-language="bash" aria-label="編譯與執行入門範例" data-lab-start><code>source_file=buffer_uvm_completion.sv
+build_dir="obj_${source_file%.sv}"
+verilator --cc --main --exe --timing -Wno-fatal --top-module tb \
+  --output-groups 20 --Mdir "$build_dir" "+incdir+$uvm_src" +define+UVM_NO_DPI \
+  "$uvm_src/uvm_pkg.sv" "$source_file" &amp;&amp;
+make -C "$build_dir" -f Vtb.mk -j2 OPT_FAST=-O0 OPT_SLOW=-O0 OPT_GLOBAL=-O0 &amp;&amp;
+"$build_dir/Vtb"</code></pre>
+<p><a href="https://github.com/accellera-official/uvm-core/tree/2020.3.1">Accellera UVM 2020.3.1 原始碼</a></p></details></section>
+<section id="reuse"><h2>畫出要沿用的兩條路</h2>
+<p>先回看 <a href="/principle-explorer-pages/systemverilog/lessons/interface-testbench/#project-components">SystemVerilog 結課的測試台分工</a>。交易從 sequence 經 sequencer 到 driver，握手後才回報取件完成。監看器把觀察送進 analysis port，計分板從這邊核對 DUT。畫出這兩條路，標出哪裡是實際握手、哪裡是比對結果。</p>
+<p>兩個練習沿用相同的單格緩衝器和資料。之後修改驗證端設定時，DUT 和既定交易維持相同，方便找出差異來自哪裡。</p>
+</section>
+<section id="duplicate-output"><h2>入門對照｜同一筆 9 再交一次</h2>
+<p>帶上 <a href="/principle-explorer-pages/systemverilog/lessons/ready-valid-buffer/#buffer-check">SystemVerilog 第 09 篇的逐拍紀錄</a>。兩套測試台的刺激起點不同，對照時先找相同的握手順序，再看各自的時間。</p>
+<div class="table-scroll"><table data-reading-table="standard" data-reading-rows="兩個 Lab 的最後三個上升緣">
+<caption>從同拍收送走到排空後的觀察</caption>
+<thead><tr><th scope="col">SV Lab 04</th><th scope="col">UVM Lab 01</th><th scope="col">正常版證據</th></tr></thead>
+<tbody>
+<tr><th scope="row">第 5 拍</th><td>65 ns</td><td>出口交 2、入口收 9，待交只剩 9。</td></tr>
+<tr><th scope="row">第 6 拍</th><td>75 ns</td><td>出口交 9，待交清空。</td></tr>
+<tr><th scope="row">第 7 拍</th><td>85 ns</td><td>下游就緒，出口無有效資料，印出 <code>GUARD</code> 的 <code>quiet=1</code>。</td></tr>
+</tbody></table></div>
+<p>先依<a href="#setup">入門範例的指令</a>編譯並跑正常版。保留同一個可執行檔，加入 <code>+DUPLICATE_LAST</code> 再跑一次。這個選項會在只出不進時保留緩衝器的有效位元。</p>
+<pre tabindex="0" data-language="bash" aria-label="執行最後一筆多送的故障對照"><code>./obj_buffer_uvm_completion/Vtb +DUPLICATE_LAST</code></pre>
+<p>先在紀錄找到 75 ns 的交付，把 9 從待交清單劃掉。接著記下第一個 <code>LEDGER</code> 錯誤的時間、出口值，以及該拍的 <code>GUARD</code> 結果。</p>
+<details><summary>核對第一個 UVM 錯誤</summary><p>85 ns 首先出現 <code>[LEDGER] 85 ns unexpected output 9</code>，同一拍的 <code>GUARD</code> 顯示 <code>quiet=0</code>。若 75 ns 交完就停，測試會錯過下一個上升緣的額外交付。繼續讀<a href="/principle-explorer-pages/systemverilog/uvm-completion/#objection">收尾條件如何控制 objection</a>。</p></details>
+</section>
+<section id="factory"><h2>實作一｜只替換被動端的監看器</h2>
+<p>正常版在交易前確認只換了 tap；改錯路徑後先看 <code>FACTORY_SCOPE</code>。</p><p>下載 <a class="unit-link" href="/principle-explorer-pages/systemverilog/uvm-factory/buffer_uvm_factory.sv" download>buffer_uvm_factory.sv</a>。先找到主動 agent <code>source</code> 和被動 agent <code>tap</code>，再確認要替換的監看器位於 <code>tap.mon</code>。</p>
+<ol><li>預測預設 <code>DEMO_INSTANCE</code> 會替換誰。跑模擬，對照兩個監看器的實際型別、停等計數和緩衝器進出筆數。</li>
+<li>將 <code>SELECTED_CASE</code> 改為 <code>DEMO_WRONG_PATH</code>。找出是哪個檢查先報錯，並解釋為什麼這時不需要等到波形上出現交易。</li></ol>
+<details><summary>核對替換範圍與故障線索</summary>
+<p>正常版的 <code>source.mon</code> 維持 <code>buffer_monitor</code>，<code>tap.mon</code> 變成 <code>stall_monitor</code>，數到兩次等待。緩衝器仍進 2 筆、出 2 筆。錯誤版把規則寫給 <code>tap.monitor</code>，型別檢查以 <code>FACTORY_SCOPE</code> 結束。</p>
+</details>
+</section>
+<section id="stage-4"><h2>實作二｜等最後一筆核對完成</h2>
+<p>正常版等第二筆比完；提前結束先看 <code>ANALYSIS_DRAIN</code>，再核對手上還在處理幾筆。</p><p>下載 <a class="unit-link" href="/principle-explorer-pages/systemverilog/uvm-analysis-fifo/buffer_uvm_analysis_fifo.sv" download>buffer_uvm_analysis_fifo.sv</a>。監看器已發布最後一筆資料，消費端已從 FIFO 取走，手上還在比對。請先寫下撤掉 objection 的條件，再用這兩組設定檢查。</p>
+<table data-reading-table="standard"><caption>用同一組輸入比較何時撤回 objection</caption><thead><tr><th scope="col">組別</th><th scope="col">要記下的證據</th></tr></thead><tbody>
+<tr><th scope="row"><code>END_ON_EMPTY=0</code></th><td>記下最後一筆的發布、取出和核對時間。確認另有一次空槽觀察。</td></tr>
+<tr><th scope="row"><code>END_ON_EMPTY=1</code></th><td>找出第一個錯誤標籤。寫下 FIFO 裡的筆數，以及手上是否還有待核對的交易。</td></tr>
+</tbody></table>
+<details><summary>核對兩種收尾的結果</summary><p>正常版在 75 ns 發布最後一筆，85 ns 取出，90 ns 比完，並印出 <code>PASS: both outputs checked and guard quiet</code>。提前結束版在 85 ns 已發布與已取各 2 筆、已比 1 筆。FIFO 內有 0 筆，但消費端還有 1 筆在手上，<code>check_phase</code> 會報 <code>ANALYSIS_DRAIN</code>。</p></details>
+</section>
+<section id="run"><h2>編譯與驗收方式</h2>
+<p>兩個實作都沿用<a href="#setup">上方的編譯設定</a>。改完程式中的故障模式後，重新編譯再執行。</p><p>兩個正式實作各交正常及故障紀錄。若有做入門對照，再附上同一個收尾上升緣的兩組結果。每份紀錄寫下設定、預期結果與最早的成功或故障訊息。正常版須找到 <code>PASS</code> 且 <code>UVM_ERROR</code>、<code>UVM_FATAL</code> 都是 0。</p>
+<div class="table-scroll"><table data-lab-results data-reading-table="standard" data-reading-rows="實作驗收對照表">
+<caption>實作驗收對照表</caption>
+<thead><tr><th scope="col">情境</th><th scope="col">應看到的證據</th><th scope="col">卡住時回讀</th></tr></thead><tbody>
+<tr><th scope="row">入門 · 最後一筆多送</th><td>正常版在 85 ns 看到 <code>quiet=1</code>。故障版在同一緣先看到 <code>LEDGER</code> 指出額外交付 9。</td><td><a href="/principle-explorer-pages/systemverilog/lessons/ready-valid-buffer/#buffer-check">回看 SV 的握手紀錄</a></td></tr>
+<tr><th scope="row">Factory · 正常與故障</th><td>只替換 <code>tap.mon</code>。錯誤路徑的版本應先報 <code>FACTORY_SCOPE</code>。</td><td><a href="/principle-explorer-pages/systemverilog/uvm-factory/#scope">實例覆寫的路徑範圍</a></td></tr>
+<tr><th scope="row">Analysis FIFO · 正常與故障</th><td>正常版等最後一筆比完才收尾。提前結束版報 <code>ANALYSIS_DRAIN</code>，此時 FIFO 已空而消費端仍在工作。</td><td><a href="/principle-explorer-pages/systemverilog/uvm-analysis-fifo/#counts">何時可以撤掉 objection</a></td></tr>
+</tbody></table></div>
+<p>完成兩項對照後，<a href="/principle-explorer-pages/uvm/stimulus/#article-directory">接著學交易回應與多路序列</a>，或<a href="/principle-explorer-pages/uvm/#unit-directory">回 UVM 單元目錄</a>。</p>
+</section>
+<section id="reference-examples"><h2>參考程式與加做題</h2>
+<p>先完成本次實作，再按需要展開其他課文的範例檔與指令。</p><details data-reading-details><summary>展開本單元的參考程式</summary>
+<article id="uvm-agent-work">
+<h3>UVM 主動與被動代理</h3><ul><li><a href="/principle-explorer-pages/systemverilog/uvm-agent/buffer_uvm_agent.sv" download>下載 buffer_uvm_agent.sv</a></li></ul><p><a href="#setup">沿用本頁的編譯設定</a>，將 <code>source_file</code> 改為此範例檔名。</p><section id="uvm-agent-practice"><h4>練習：改成兩個用途都訂同一份快照</h4>
+<p>維持 <code>source</code> 主動、<code>tap</code> 被動，也維持同一份 <code>bus</code>。如果把獨立計數器 <code>audit</code> 的來源從 <code>tap</code> 改成 <code>source</code>，讓 <code>source</code> 同時送給交易帳和計數器，預期兩組進／出數會變嗎？這樣還能證明什麼，不能證明什麼？作答不保存。</p>
+<details><summary>核對分送與重算的差異</summary><p>都仍是進 2、出 2，因為兩個用途各收到一份，不是同一個交易帳收到兩份。但計數器現在讀的是主動端，所以通過只證明同一個監看器可以分送兩個用途，不能證明 <code>tap</code> 的觀測也接通。要驗被動端，就像原版那樣保留它的獨立觀測路徑。</p></details>
+</section><span id="uvm-agent-program"></span>
+</article>
+<article id="uvm-analysis-fifo-work">
+<h3>UVM 分析 FIFO 與消費完成</h3><ul><li><a href="/principle-explorer-pages/systemverilog/uvm-analysis-fifo/buffer_uvm_analysis_fifo.sv" download>下載 buffer_uvm_analysis_fifo.sv</a></li></ul><p><a href="#setup">沿用本頁的編譯設定</a>，將 <code>source_file</code> 改為此範例檔名。</p><section id="uvm-analysis-fifo-practice"><h4>練習：第二筆再晚 10 ns 才取</h4>
+<p>維持正確版、不改硬體。第一筆仍在 70 ns 比完，但把消費端下一次提取前的等待從 15 ns 加到 25 ns；每筆取出後仍需 5 ns 才比完。第二筆什麼時候離開 FIFO？原本的完成條件要改嗎？作答不保存。</p>
+<details><summary>核對取出、比完與硬體觀察</summary><p>輸出 9 仍在 75 ns 發布，硬體空槽仍在 85 ns 看到。第二筆要到 95 ns 才取出，100 ns 比完，早於 120 ns 上限。完成條件不用改，它看的是消費端是否回報已比完，不是原先的 90 ns。</p></details>
+</section><span id="uvm-analysis-fifo-program"></span>
+</article>
+<article id="uvm-completion-work">
+<h3>最小 UVM 與測試收尾</h3><ul><li><a href="/principle-explorer-pages/systemverilog/uvm-completion/buffer_uvm_completion.sv" download>下載 buffer_uvm_completion.sv</a></li></ul><p><a href="#setup">沿用本頁的編譯設定</a>，將 <code>source_file</code> 改為此範例檔名。</p><section id="uvm-completion-practice"><h4>練習：下游晚三拍，哪裡必須改？</h4>
+<p>如果下游不是 60 ns，而是 90 ns 才就緒，之後仍持續就緒，其他刺激維持：35 ns 已進 2，入口 9 已在等待。請預測序列返回、出口交 9、空槽觀察各在哪一拍。若改成「等到原本的 85 ns 就結束」，會漏掉哪些證據？作答不保存。</p>
+<details><summary>核對新時點與不需改動的條件</summary><p>95 ns 出口交 2、入口收 9，序列返回；105 ns 出口才交 9；115 ns 觀察空槽，仍在 120 ns 的上限前。若在 85 ns 結束，這三項都沒觀察到，當時只進 1、出 0。<code>wait (sb.guard_seen)</code> 不必改，因為條件跟著兩次實際交付，不跟著先算好的奈秒數。</p></details>
+</section><span id="uvm-completion-program"></span>
+</article>
+<article id="uvm-config-work">
+<h3>UVM 設定與介面綁定</h3><ul><li><a href="/principle-explorer-pages/systemverilog/uvm-config/buffer_uvm_config.sv" download>下載 buffer_uvm_config.sv</a></li></ul><p><a href="#setup">沿用本頁的編譯設定</a>，將 <code>source_file</code> 改為此範例檔名。</p><section id="uvm-config-practice"><h4>練習：監看器改名，哪一行要跟著改？</h4>
+<p>在 <code>uvm_test_top</code> 這個測試裡，仍用變數 <code>mon</code> 保存監看器，但把建構從 <code>new("mon", this)</code> 改為 <code>new("tap", this)</code>。上層的介面仍叫 <code>bus</code>，且接到原 DUT。要改的是上層設定的元件路徑、欄位名稱，還是傳入的值？作答不保存。</p>
+<details><summary>核對改名後的目標</summary><p>只把上層給監看器的路徑換成 <code>"uvm_test_top.tap"</code>。型別、欄位 <code>"bus"</code> 與上層實體介面都不變；監看器仍用 <code>this, ""</code> 查自己，不必硬寫新路徑。留下原路徑時，錯誤應指出現在找不到設定的是 <code>uvm_test_top.tap</code>，與 SystemVerilog 變數仍叫 <code>mon</code> 無關。</p></details>
+</section><span id="uvm-config-program"></span>
+</article>
+<article id="uvm-factory-work">
+<h3>UVM Factory 與覆寫範圍</h3><ul><li><a href="/principle-explorer-pages/systemverilog/uvm-factory/buffer_uvm_factory.sv" download>下載 buffer_uvm_factory.sv</a></li></ul><p><a href="#setup">沿用本頁的編譯設定</a>，將 <code>source_file</code> 改為此範例檔名。</p><section id="uvm-factory-practice"><h4>練習：現在只想讓主動端增加觀察</h4>
+<p>保留 <code>DEMO_INSTANCE</code>，兩端也都保留 <code>type_id::create("mon", this)</code>。這次只想讓主動端 <code>source.mon</code> 變成 <code>stall_monitor</code>。要改哪一條規則？如果觀測型別的檢查仍要求只有被動端改，為什麼即使硬體交易沒有問題，測試還是會停？作答不保存。</p>
+<details><summary>核對覆寫與預期範圍</summary><p>把目標路徑改成 <code>"uvm_test_top.source.mon"</code>，兩個型別參數不變。此時應驗證主動端是 <code>stall_monitor</code>、被動端是 <code>buffer_monitor</code>。只改規則但沿用舊的型別預期，測試將在交易前發現不符；那是元件選擇的失敗，不是 DUT 資料錯。不要用型別覆寫來修，否則會多換一個監看器。</p></details>
+</section><span id="uvm-factory-program"></span>
+</article>
+</details>
+</section></main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script><script src="/principle-explorer-pages/courses/code-blocks.js" defer></script></body></html>

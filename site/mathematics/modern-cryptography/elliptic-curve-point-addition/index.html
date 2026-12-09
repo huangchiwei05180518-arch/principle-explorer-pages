@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>橢圓曲線點加法：斜率與座標都在有限域內算｜原理探索所</title><meta name="description" content="用有限域的弦切公式重算兩次倍點。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/public-key-and-key-establishment/">數論、公鑰與金鑰建立</a></p>
+<h1>橢圓曲線點加法：斜率與座標都在有限域內算</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/covers/elliptic-curve-point-addition.svg" width="650" height="166" alt="用有限域的弦切公式重算兩次倍點。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead"><strong>橢圓曲線點加法</strong>接受兩個曲線點，輸出另一個曲線點或無窮遠點。在質數域 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="double-struck">𝔽</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\mathbb F_p</annotation></semantics></math>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>&gt;</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">p&gt;3</annotation></semantics></math>）考慮 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>y</mi><mn>2</mn></msup><mo>=</mo><msup><mi>x</mi><mn>3</mn></msup><mo>+</mo><mi>a</mi><mi>x</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">y^2=x^3+ax+b</annotation></semantics></math>，並要求 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><msup><mi>a</mi><mn>3</mn></msup><mo>+</mo><mn>27</mn><msup><mi>b</mi><mn>2</mn></msup><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">4a^3+27b^2\ne0</annotation></semantics></math>，使曲線沒有奇點。所有座標、斜率及除法都在域內計算。</p></header>
+<section id="modular-square-root-count" data-reader-check>
+<h2 data-topic-terms="平方剩餘|模平方根|quadratic residue">模平方根：固定橫座標，可能有幾個縱座標？</h2>
+<p>在模奇質數 <var>p</var> 下，若非零餘數 <var>a</var> 可寫成某個餘數 <var>y</var> 的平方，即 <var>y</var><sup>2</sup> ≡ <var>a</var>，就稱 <var>a</var> 是非零平方剩餘。這是對「是否有解」的分類，不是說 <var>a</var> 在普通整數裡也有整數平方根。套進曲線方程時，固定橫座標後，右式只是一個固定餘數；要找縱座標，就是問這個餘數有幾個模平方根。</p>
+<h3>非零餘數為什麼不是無解，就是恰有兩解？</h3>
+<ol>
+<li><strong>有一根就有另一根。</strong>若 <var>y</var><sup>2</sup> ≡ <var>a</var>，那麼 (−<var>y</var>)<sup>2</sup> ≡ <var>a</var>。當 <var>a</var> 非零時，<var>y</var> 也非零。若兩根相同，便有 2<var>y</var> ≡ 0；因 <var>p</var> 是奇質數，2 在模 <var>p</var> 下可消去，這會推出 <var>y</var> ≡ 0，矛盾。</li>
+<li><strong>不可能再有第三根。</strong>若 <var>z</var> 也是根，相減就得 (<var>z</var> − <var>y</var>)(<var>z</var> + <var>y</var>) ≡ 0。質數 <var>p</var> 整除乘積，就至少整除一個因數。因此 <var>z</var> ≡ <var>y</var> 或 <var>z</var> ≡ −<var>y</var>，已包含所有可能。</li>
+<li><strong>右式為 0 時要另算。</strong>若 <var>y</var><sup>2</sup> ≡ 0，質數 <var>p</var> 必定整除 <var>y</var>，故只有 <var>y</var> ≡ 0 一根。在曲線上，這就是縱座標為 0 的點，不是「沒有這個點」。</li>
+</ol>
+<h3>教材例｜模 7 時，2 與 3 都不是整數平方，結果卻不同</h3>
+<p>非零的候選縱座標可以配成三對：1 與 6 的平方都餘 1，2 與 5 的平方都餘 4，3 與 4 的平方都餘 2。以最後一對為例，3<sup>2</sup> = 9、4<sup>2</sup> = 16，除以 7 都餘 2。因此右式餘 2 時有縱座標 3、4；右式餘 3 時一個都沒有。這三對已窮盡所有非零候選，0 的平方也不會餘 3。</p>
+<p><strong>質數條件不能省。</strong>例如模 8 時，1、3、5、7 的平方都餘 1，有四個根。這不違反上面的證明：8 雖然整除 (3 − 1)(3 + 1)，卻不整除其中任何一個因數。</p>
+<div class="lesson-check"><p><strong>自查｜三種右式各有幾個縱座標？</strong>在模 11 下，分別解 <var>y</var><sup>2</sup> ≡ 5、<var>y</var><sup>2</sup> ≡ 2、<var>y</var><sup>2</sup> ≡ 0。請用 1 到 5 的平方加上正負配對，找出全部縱座標；若無解，說明為什麼沒有漏算另一半。</p>
+<details class="note"><summary>核對答案</summary><p>1、2、3、4、5 平方後取模 11，依序得 1、4、9、5、3。非零餘數的另一半正好是這五個的相反數，平方值不變。因此餘 5 的根是 4 與 −4 ≡ 7；餘 2 不在平方清單中，所以無解；餘 0 只有 0 一根。</p></details></div>
+<p class="source-note" data-teaching-source="modular-square-root-count">教材對照：Boneh 與 Shoup《A Graduate Course in Applied Cryptography》v0.6，<a href="https://crypto.stanford.edu/~dabo/cryptobook/BonehShoup_0_6.pdf#page=1111">附錄 A.2.3，第 1–3 點（印 1097／PDF 1111）</a>。模 7 的比較沿用教材，補齊餘數配對；零與合數邊界、模 11 自查為本文補寫。</p>
+</section>
+
+<section id="euler-criterion-square-residues" data-reader-check>
+<h2 data-topic-terms="歐拉判準|平方剩餘|Euler criterion">歐拉判準：不先找平方根，怎麼知道平方根存在？</h2>
+<p>設 <var>p</var> 是奇質數，<var>a</var> 是模 <var>p</var> 的非零餘數，且 <var>m</var> = (<var>p</var> − 1)/2。歐拉判準說：若 <var>a</var> 是平方剩餘，則 <var>a</var><sup><var>m</var></sup> ≡ 1；若不是，則 <var>a</var><sup><var>m</var></sup> ≡ −1。這區分的是「有沒有平方根」，不會直接給出平方根的值。<var>a</var> ≡ 0 要另外處理，它有一根。</p>
+<h3>先證明恰有一半是平方，再比較次方的結果</h3>
+<ol>
+<li><strong>數出平方值。</strong>從 <var>p</var> − 1 個非零餘數各取一次平方。上一節證明，每個出現的平方值恰有兩個原像，就是互為相反數的兩個根。因此不重複的平方值恰有 <var>m</var> 個。</li>
+<li><strong>每個平方值都給 1。</strong>若 <var>a</var> ≡ <var>y</var><sup>2</sup>，則 <var>a</var><sup><var>m</var></sup> ≡ <var>y</var><sup>2<var>m</var></sup> = <var>y</var><sup><var>p</var>−1</sup> ≡ 1（費馬小定理，因為 <var>y</var> 非零）。這已找到 <var>m</var> 個使 <var>X</var><sup><var>m</var></sup> − 1 等於 0 的值。</li>
+<li><strong>給 1 的不會再多一個。</strong>在模質數的域裡，次數為 <var>d</var> 的非零多項式最多有 <var>d</var> 個不同根：找到一根 <var>b</var> 就可用多項式除法提出 (<var>X</var> − <var>b</var>)；任何與 <var>b</var> 不同的根都只能是剩餘商式的根，因為判斷其代入值時可消去非零因子。商式少一次，反覆下去就得到上限。套到 <var>X</var><sup><var>m</var></sup> − 1，前一步找到的 <var>m</var> 個根已用完上限，所以只有平方剩餘給 1。</li>
+<li><strong>剩下的都給 −1。</strong>對任何非零 <var>a</var>，(<var>a</var><sup><var>m</var></sup>)<sup>2</sup> ≡ <var>a</var><sup><var>p</var>−1</sup> ≡ 1，因此 <var>a</var><sup><var>m</var></sup> 只能是 1 或 −1（也可把平方減 1 因式分解）。既然非平方剩餘不能給 1，就一定給 −1。</li>
+</ol>
+<h3>教材例｜用新判準重看模 7 的兩個值</h3>
+<p>這次不先枚舉根。模 7 時 <var>m</var> = 3。2<sup>3</sup> = 8 ≡ 1，因此 2 是平方剩餘；3<sup>3</sup> = 27 ≡ 6 ≡ −1，因此 3 不是平方剩餘。和上一節相同，但這次只判斷是否有解，沒有找出 2 的兩個根。</p>
+<div class="lesson-check"><p><strong>自查｜同一個次方，兩個餘數會得出相同判斷嗎？</strong>在模 13 下，請算出判準的指數，再分別用「先算平方、再算立方、最後把立方結果平方」判斷 5 和 10 是不是平方剩餘。不必找根，請寫出各自最後的餘數，並說明這個餘數為何足以判斷。</p>
+<details class="note"><summary>核對答案</summary><p>指數是 (13 − 1)/2 = 6。5<sup>2</sup> ≡ 12，乘 5 得 5<sup>3</sup> ≡ 8，平方後得 5<sup>6</sup> ≡ 12 ≡ −1，所以 5 不是平方剩餘。10<sup>2</sup> ≡ 9，乘 10 得 10<sup>3</sup> ≡ 12，平方後得 10<sup>6</sup> ≡ 1，所以 10 是平方剩餘。模數是奇質數而兩個輸入都非零，符合判準條件。</p></details></div>
+<p class="source-note" data-teaching-source="euler-criterion-square-residues">教材對照：Boneh 與 Shoup《A Graduate Course in Applied Cryptography》v0.6，<a href="https://crypto.stanford.edu/~dabo/cryptobook/BonehShoup_0_6.pdf#page=1111">附錄 A.2.3，第 4、9 點（印 1097–1098／PDF 1111–1112）</a>。模 7 算例依原書；用上一節的配對與多項式根數上限補出完整證明，模 13 自查為自編。</p>
+</section>
+
+<section id="point-identity-and-inverse">
+<h2 data-topic-terms="橢圓曲線反點">先確認無窮遠點與反元素</h2>
+<p>把滿足方程的座標和額外的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒪</mi><annotation encoding="application/x-tex">\mathcal O</annotation></semantics></math> 收在一起。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒪</mi><annotation encoding="application/x-tex">\mathcal O</annotation></semantics></math> 是加法單位元。點 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P=(x,y)</annotation></semantics></math> 的反元素是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>P</mi><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>−</mi><mi>y</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">-P=(x,-y)</annotation></semantics></math>，兩者相加給 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒪</mi><annotation encoding="application/x-tex">\mathcal O</annotation></semantics></math>。因此同一個橫座標的反向點直接走這條規則。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y=0</annotation></semantics></math> 的點等於自己的反元素，倍加也是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒪</mi><annotation encoding="application/x-tex">\mathcal O</annotation></semantics></math>。</p>
+
+</section>
+<section id="elliptic-nonsingularity-condition" data-reader-check>
+<h2 data-topic-terms="非奇異|判別式|重根|elliptic nonsingularity">橢圓曲線的非奇異條件：為什麼要檢查 4<var>a</var><sup>3</sup> + 27<var>b</var><sup>2</sup>？</h2>
+<p>固定質數 <var>p</var> &gt; 3，所有係數取模 <var>p</var>。短 Weierstrass 形式的曲線 <var>y</var><sup>2</sup> = <var>x</var><sup>3</sup> + <var>ax</var> + <var>b</var> 要先通過非奇異條件：4<var>a</var><sup>3</sup> + 27<var>b</var><sup>2</sup> ≠ 0。這個式子不是點加法的分母；它要排除的是曲線本身有某個點，連一次項所給的切線條件都全部消失。</p>
+<h3>先把奇異點改寫成三次式的重根</h3>
+<p>把方程移到一側寫成 <var>F</var>(<var>x</var>, <var>y</var>) = <var>y</var><sup>2</sup> − <var>x</var><sup>3</sup> − <var>ax</var> − <var>b</var>。在曲線上的某點，若兩方向的形式偏導數都為 0，就稱該點奇異。兩個偏導數是 −(3<var>x</var><sup>2</sup> + <var>a</var>) 與 2<var>y</var>；因 2 不為 0，奇異點必是 (<var>r</var>, 0)。它需要同時滿足：</p>
+<ul>
+<li>在曲線上：<var>r</var><sup>3</sup> + <var>ar</var> + <var>b</var> = 0。</li>
+<li>橫向一次項也消失：3<var>r</var><sup>2</sup> + <var>a</var> = 0。</li>
+</ul>
+<p>也就是三次式 <var>g</var>(<var>x</var>) = <var>x</var><sup>3</sup> + <var>ax</var> + <var>b</var> 與其導數在同一點等於 0。因為把 <var>x</var> 寫成 <var>r</var> + <var>h</var> 後展開，常數項是 <var>g</var>(<var>r</var>)、一次項係數是 <var>g</var>′(<var>r</var>)；兩者同為 0 時，整式含因子 <var>h</var><sup>2</sup>，即 (<var>x</var> − <var>r</var>)<sup>2</sup>。</p>
+<h3>為什麼恰好等價於那個係數式為 0？</h3>
+<ol>
+<li><strong>有重根 ⇒ 係數式為 0。</strong>第二個式子給 <var>a</var> = −3<var>r</var><sup>2</sup>，代回第一個式子得 <var>b</var> = 2<var>r</var><sup>3</sup>。因此 4<var>a</var><sup>3</sup> + 27<var>b</var><sup>2</sup> = −108<var>r</var><sup>6</sup> + 108<var>r</var><sup>6</sup> = 0。</li>
+<li><strong>係數式為 0 ⇒ 可以找回重根。</strong>若 <var>a</var> = 0，就有 <var>b</var> = 0，取 <var>r</var> = 0。若 <var>a</var> ≠ 0，令 <var>r</var> = −3<var>b</var>/(2<var>a</var>)。由 27<var>b</var><sup>2</sup> = −4<var>a</var><sup>3</sup> 得 <var>r</var><sup>2</sup> = 9<var>b</var><sup>2</sup>/(4<var>a</var><sup>2</sup>) = −<var>a</var>/3，且 2<var>r</var><sup>3</sup> = −2<var>ar</var>/3 = <var>b</var>。所以剛才兩個方程都成立。這一步使用 2、3 與非零 <var>a</var> 的反元素，因此限定 <var>p</var> &gt; 3。</li>
+</ol>
+<p>無窮遠點本身不會新增奇異點：把方程按三次補齊，得 <var>Y</var><sup>2</sup><var>Z</var> − <var>X</var><sup>3</sup> − <var>aXZ</var><sup>2</sup> − <var>bZ</var><sup>3</sup> = 0。令 <var>Z</var> = 0，式子迫使 <var>X</var> = 0，留下唯一的無窮遠點 [0:1:0]；在此點，對 <var>Z</var> 的偏導數是 1，不為 0。接下來的點加法因而只用通過檢查的曲線。</p>
+<h3>算例｜模 7 改一個係數，重根就消失</h3>
+<p>取 <var>a</var> = −3、<var>b</var> = 2。因 4(−3)<sup>3</sup> + 27 × 2<sup>2</sup> = 0，應有重根；直接寫成 (<var>x</var> − 1)<sup>2</sup>(<var>x</var> + 2)，確定奇異點是 (1, 0)。若只把 <var>b</var> 改為 1，係數式變成 −108 + 27 = −81 ≡ 3（模 7），就沒有奇異點。</p>
+<div class="lesson-check"><p><strong>自查｜判別式為 0 之後，能指出是哪一點嗎？</strong>在模 11 下，先取 <var>a</var> = 10、<var>b</var> = 5。請算 4<var>a</var><sup>3</sup> + 27<var>b</var><sup>2</sup> 的餘數；若是 0，找出奇異點，並代入曲線與兩個偏導數檢查。再判斷只把 <var>b</var> 改為 4 時有沒有奇異點。</p>
+<details class="note"><summary>核對答案</summary><p>因 <var>a</var> ≡ −1，第一組的係數式是 −4 + 675 = 671 ≡ 0。取 <var>r</var> = −15/20 ≡ 7/9 ≡ 7 × 5 ≡ 2。點 (2, 0) 的右式是 8 + 20 + 5 = 33 ≡ 0；橫向偏導數是 −(12 + 10) ≡ 0，縱向偏導數是 2 × 0 = 0。改 <var>b</var> = 4 時，係數式 −4 + 432 = 428 ≡ 10，不再有奇異點。</p></details></div>
+<p class="source-note" data-teaching-source="elliptic-nonsingularity-condition">教材對照：Boneh 與 Shoup《A Graduate Course in Applied Cryptography》v0.6，<a href="https://crypto.stanford.edu/~dabo/cryptobook/BonehShoup_0_6.pdf#page=633">§15.2，Definition 15.1、式 (15.3)（印 617／PDF 633）</a>。此處展開重根條件的雙向證明，模 7 與模 11 為自編。</p>
+</section>
+
+<section id="elliptic-addition-law">
+<h2 data-topic-terms="橢圓曲線點加法|elliptic curve point addition">從交點的橫座標推出加法式</h2>
+<p>若兩點的橫座標不同，斜率取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mo form="prefix" stretchy="false">(</mo><msub><mi>y</mi><mn>2</mn></msub><mo>−</mo><msub><mi>y</mi><mn>1</mn></msub><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>x</mi><mn>2</mn></msub><mo>−</mo><msub><mi>x</mi><mn>1</mn></msub><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">s=(y_2-y_1)/(x_2-x_1)</annotation></semantics></math>。若兩點相同且 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>1</mn></msub><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">y_1\ne0</annotation></semantics></math>，取切線斜率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mn>3</mn><msubsup><mi>x</mi><mn>1</mn><mn>2</mn></msubsup><mo>+</mo><mi>a</mi><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mo form="prefix" stretchy="false">(</mo><mn>2</mn><msub><mi>y</mi><mn>1</mn></msub><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">s=(3x_1^2+a)/(2y_1)</annotation></semantics></math>。將線 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mi>s</mi><mi>x</mi><mo>+</mo><mi>c</mi></mrow><annotation encoding="application/x-tex">y=sx+c</annotation></semantics></math> 代回曲線，得到</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mn>3</mn></msup><mo>−</mo><msup><mi>s</mi><mn>2</mn></msup><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><mo form="prefix" stretchy="false">(</mo><mi>a</mi><mo>−</mo><mn>2</mn><mi>s</mi><mi>c</mi><mo form="postfix" stretchy="false">)</mo><mi>x</mi><mo>+</mo><mi>b</mi><mo>−</mo><msup><mi>c</mi><mn>2</mn></msup><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+x^3-s^2x^2+(a-2sc)x+b-c^2=0.
+</annotation></semantics></math></p>
+<p>二次係數為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msup><mi>s</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">-s^2</annotation></semantics></math>，所以三個交點的橫座標和為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>s</mi><mn>2</mn></msup><annotation encoding="application/x-tex">s^2</annotation></semantics></math>，切點按重根計。先取第三交點，再改變它的縱座標符號：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>3</mn></msub><mo>=</mo><msup><mi>s</mi><mn>2</mn></msup><mo>−</mo><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><msub><mi>x</mi><mn>2</mn></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>y</mi><mn>3</mn></msub><mo>=</mo><mi>s</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>−</mo><msub><mi>x</mi><mn>3</mn></msub><mo form="postfix" stretchy="false">)</mo><mo>−</mo><msub><mi>y</mi><mn>1</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+x_3=s^2-x_1-x_2,\qquad y_3=s(x_1-x_3)-y_1.
+</annotation></semantics></math></p>
+<p>這些規則形成交換群，結合律是橢圓曲線群的定理。有限域的點是離散的，弦切敘述在這裡指代入方程的代數步驟。</p>
+</section>
+<section id="elliptic-tangent-multiplicity" data-reader-check>
+<h2 data-topic-terms="橢圓曲線切線|倍加|交點重數|tangent multiplicity">點倍加：為什麼切點要算兩次，甚至可能算三次？</h2>
+<p>前面的點加法公式說，做 <var>P</var> + <var>P</var> 時要取切線，交點 <var>P</var> 要按重數計算。有限域的點沒有可沿著曲線滑動的「附近」，所以這裡不用極限找切線，而是直接看：把直線代進方程後，為什麼會得到重根？以下只看模質數 <var>p</var> &gt; 3 且已通過非奇異檢查的曲線。</p>
+<h3>把式子移到切點附近的座標，再看一次項</h3>
+<p>設 <var>P</var> = (<var>u</var>, <var>v</var>)。用 <var>h</var> 表示橫座標相對於 <var>u</var> 的差：一條過 <var>P</var>、斜率為 <var>s</var> 的非垂直直線可以寫成 <var>x</var> = <var>u</var> + <var>h</var>、<var>y</var> = <var>v</var> + <var>sh</var>。代進 <var>x</var><sup>3</sup> + <var>ax</var> + <var>b</var> − <var>y</var><sup>2</sup>，展開並用 <var>P</var> 在曲線上的條件消去常數項，剩下：</p>
+<p>(3<var>u</var><sup>2</sup> + <var>a</var> − 2<var>vs</var>)<var>h</var> + (3<var>u</var> − <var>s</var><sup>2</sup>)<var>h</var><sup>2</sup> + <var>h</var><sup>3</sup>。</p>
+<ol>
+<li><strong>選出切線。</strong>常數項已是 0，表示 <var>h</var> = 0 是一根。讓一次項也等於 0，就會至少有 <var>h</var><sup>2</sup> 這個因子，代表 <var>P</var> 至少算兩次。若 <var>v</var> ≠ 0，唯一可選的斜率是 <var>s</var> = (3<var>u</var><sup>2</sup> + <var>a</var>)/(2<var>v</var>)。</li>
+<li><strong>兩重或三重。</strong>選好 <var>s</var> 後，代入式為 <var>h</var><sup>2</sup>(<var>h</var> + 3<var>u</var> − <var>s</var><sup>2</sup>)。第三個交點在 <var>h</var> = <var>s</var><sup>2</sup> − 3<var>u</var>；若這也是 0，第三次仍是同一點。此時 <var>2P</var> 是切點取反，即 −<var>P</var>，所以 <var>3P</var> = 𝒪。</li>
+<li><strong>若 <var>v</var> = 0，不能套非垂直公式。</strong>非奇異條件保證 3<var>u</var><sup>2</sup> + <var>a</var> ≠ 0，所以不論選多少斜率都不能消掉一次項。改看垂直線 <var>x</var> = <var>u</var>，代入後得到 <var>y</var><sup>2</sup> = 0，點 (<var>u</var>, 0) 在垂直線上重複兩次。依點加法那一支，<var>P</var> = −<var>P</var>，因此 <var>2P</var> = 𝒪。</li>
+</ol>
+<h3>算例｜在模 7 的曲線上，水平切線也能有三重交點</h3>
+<p>考慮 <var>y</var><sup>2</sup> = <var>x</var><sup>3</sup> + 1。判別條件的左式 27 ≡ 6，確實非零。取 <var>P</var> = (0, 1)，切線斜率是 0，故切線為 <var>y</var> = 1。代入後恰為 <var>x</var><sup>3</sup> = 0，所以三個交點都在同一處。<var>2P</var> = (0, −1) ≡ (0, 6)，<var>3P</var> = 𝒪。三重交點不是奇異點：這裡的偏導數 2<var>y</var> = 2 仍非零。</p>
+<div class="lesson-check"><p><strong>自查｜同一條曲線，兩個點用的是哪一支？</strong>仍用模 7 的 <var>y</var><sup>2</sup> = <var>x</var><sup>3</sup> + 1。對 <var>P</var> = (2, 3)，請先算切線斜率，再用 <var>h</var> 的三次式找第三個交點並求 <var>2P</var>。對 <var>Q</var> = (3, 0)，請說明為什麼切線不是水平線、並求 <var>2Q</var>。</p>
+<details class="note"><summary>核對答案</summary><p><var>P</var> 的斜率為 12/6 ≡ 5 × 6 ≡ 2。代入式是 <var>h</var><sup>2</sup>(<var>h</var> + 6 − 4) = <var>h</var><sup>2</sup>(<var>h</var> + 2)。第三根 <var>h</var> ≡ −2，交點為 (0, 3 − 4) ≡ (0, 6)，取反得 <var>2P</var> = (0, 1)。對 <var>Q</var>，縱座標是 0，但 3 × 3<sup>2</sup> ≡ 6 非零，所以任何非垂直直線都無法消去一次項；切線是 <var>x</var> = 3，且 <var>Q</var> = −<var>Q</var>，得 <var>2Q</var> = 𝒪。</p></details></div>
+<p class="source-note" data-teaching-source="elliptic-tangent-multiplicity">教材對照：Boneh 與 Shoup《A Graduate Course in Applied Cryptography》v0.6，<a href="https://crypto.stanford.edu/~dabo/cryptobook/BonehShoup_0_6.pdf#page=634">§15.2 The addition law（印 618／PDF 634）</a>。斜率和相反點分支依教材；用代入式說明切點重數、三重與垂直兩種邊界，模 7 例題為本文自編。</p>
+</section>
+
+<section id="curve-mod17-example">
+<h2 data-topic-terms="模 17 曲線算例">在模 17 上算出 2P 和 3P</h2>
+<p>取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mi>b</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">a=b=2</annotation></semantics></math>。非奇異檢查值 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><msup><mi>a</mi><mn>3</mn></msup><mo>+</mo><mn>27</mn><msup><mi>b</mi><mn>2</mn></msup><mo>≡</mo><mn>4</mn><mrow><mspace width="0.222em"></mspace><mo form="prefix" stretchy="false">(</mo><mrow><mi mathvariant="normal">mod</mi><mo>⁡</mo></mrow><mspace width="0.222em"></mspace><mn>17</mn><mo form="postfix" stretchy="false">)</mo></mrow></mrow><annotation encoding="application/x-tex">4a^3+27b^2\equiv4\pmod{17}</annotation></semantics></math>。點 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mn>5</mn><mo>,</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P=(5,1)</annotation></semantics></math> 滿足曲線方程。倍加時斜率由 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>77</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">77/2</annotation></semantics></math> 得到 13，因模 17 中 2 的乘法反元素是 9。代入得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>P</mi><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mn>6</mn><mo>,</mo><mn>3</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">2P=(6,3)</annotation></semantics></math>。</p>
+<p>接著算 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>+</mo><mn>2</mn><mi>P</mi></mrow><annotation encoding="application/x-tex">P+2P</annotation></semantics></math>。斜率為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>3</mn><mo>−</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mo form="prefix" stretchy="false">(</mo><mn>6</mn><mo>−</mo><mn>5</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">(3-1)/(6-5)=2</annotation></semantics></math>，得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>3</mn></msub><mo>=</mo><mn>4</mn><mo>−</mo><mn>5</mn><mo>−</mo><mn>6</mn><mo>≡</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">x_3=4-5-6\equiv10</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>y</mi><mn>3</mn></msub><mo>=</mo><mn>2</mn><mo form="prefix" stretchy="false">(</mo><mn>5</mn><mo>−</mo><mn>10</mn><mo form="postfix" stretchy="false">)</mo><mo>−</mo><mn>1</mn><mo>≡</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">y_3=2(5-10)-1\equiv6</annotation></semantics></math>，所以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>P</mi><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mn>10</mn><mo>,</mo><mn>6</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">3P=(10,6)</annotation></semantics></math>。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 230" role="img" aria-label="Eighteen finite points on the curve modulo seventeen. P, twice P and three times P are highlighted." data-lesson-diagram>
+<polyline points="45.00,21.00 45.00,201.00 310.00,201.00" fill="none" stroke="#789386" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="322" y="219" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">x</text>
+<text x="45" y="14" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">y</text>
+<polyline points="45.00,201.00 45.00,205.00" fill="none" stroke="#789386" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="41.00,201.00 45.00,201.00" fill="none" stroke="#789386" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="45" y="219" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">0</text>
+<text x="28" y="205" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">0</text>
+<polyline points="109.00,201.00 109.00,205.00" fill="none" stroke="#789386" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="41.00,157.00 45.00,157.00" fill="none" stroke="#789386" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="109" y="219" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">4</text>
+<text x="28" y="161" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">4</text>
+<polyline points="173.00,201.00 173.00,205.00" fill="none" stroke="#789386" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="41.00,113.00 45.00,113.00" fill="none" stroke="#789386" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="173" y="219" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">8</text>
+<text x="28" y="117" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">8</text>
+<polyline points="237.00,201.00 237.00,205.00" fill="none" stroke="#789386" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="41.00,69.00 45.00,69.00" fill="none" stroke="#789386" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="237" y="219" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">12</text>
+<text x="28" y="73" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">12</text>
+<polyline points="301.00,201.00 301.00,205.00" fill="none" stroke="#789386" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="41.00,25.00 45.00,25.00" fill="none" stroke="#789386" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="301" y="219" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">16</text>
+<text x="28" y="29" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">16</text>
+<circle cx="45" cy="135" r="3.5" fill="#2c7261"/>
+<circle cx="45" cy="80" r="3.5" fill="#2c7261"/>
+<circle cx="93" cy="190" r="3.5" fill="#2c7261"/>
+<circle cx="93" cy="25" r="3.5" fill="#2c7261"/>
+<circle cx="125" cy="190" r="6" fill="#a34b30"/>
+<text x="143" y="185" fill="#a34b30" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">P</text>
+<circle cx="125" cy="25" r="3.5" fill="#2c7261"/>
+<circle cx="141" cy="168" r="6" fill="#a34b30"/>
+<text x="159" y="163" fill="#a34b30" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">2P</text>
+<circle cx="141" cy="47" r="3.5" fill="#2c7261"/>
+<circle cx="157" cy="135" r="3.5" fill="#2c7261"/>
+<circle cx="157" cy="80" r="3.5" fill="#2c7261"/>
+<circle cx="189" cy="190" r="3.5" fill="#2c7261"/>
+<circle cx="189" cy="25" r="3.5" fill="#2c7261"/>
+<circle cx="205" cy="135" r="6" fill="#a34b30"/>
+<text x="223" y="130" fill="#a34b30" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">3P</text>
+<circle cx="205" cy="80" r="3.5" fill="#2c7261"/>
+<circle cx="253" cy="124" r="3.5" fill="#2c7261"/>
+<circle cx="253" cy="91" r="3.5" fill="#2c7261"/>
+<circle cx="301" cy="157" r="3.5" fill="#2c7261"/>
+<circle cx="301" cy="58" r="3.5" fill="#2c7261"/>
+</svg><figcaption>橘色標出的 P、2P、3P 都是同一條模 17 曲線上的點。有限域座標逐點計算。</figcaption></figure>
+</section>
+<section id="montgomery-weierstrass-coordinate-change" data-reader-check>
+<h2 data-topic-terms="Montgomery 曲線|Weierstrass 形式|座標變換|橢圓曲線">方程不同，何以描述同一組曲線點？</h2>
+<p>短 Weierstrass 形式 <var>y</var><sup>2</sup> = <var>x</var><sup>3</sup> + <var>ax</var> + <var>b</var> 沒有二次項。Montgomery 形式 <var>Bv</var><sup>2</sup> = <var>u</var><sup>3</sup> + <var>Au</var><sup>2</sup> + <var>u</var> 卻通常有。兩式未必是兩條不同的曲線：如果能雙向換座標，兩組點就能一一配回。以下只在模質數 <var>p</var> &gt; 3 下算，並假設 <var>B</var> ≠ 0、<var>A</var><sup>2</sup> ≠ 4。</p>
+<h3>先平移消二次項，再縮放使首項係數為 1</h3>
+<ol>
+<li><strong>找出該平移多少。</strong>令 <var>u</var> = <var>w</var> − <var>A</var>/3。展開 <var>u</var><sup>3</sup> 和 <var>Au</var><sup>2</sup> 後，<var>w</var><sup>2</sup> 的係數分別是 −<var>A</var> 和 <var>A</var>，正好抵消。收集剩下的項，右邊等於 <var>w</var><sup>3</sup> + (1 − <var>A</var><sup>2</sup>/3)<var>w</var> + 2<var>A</var><sup>3</sup>/27 − <var>A</var>/3。</li>
+<li><strong>把兩側的立方倍數約掉。</strong>取 <var>w</var> = <var>Bx</var>、<var>v</var> = <var>By</var>，左側即 <var>B</var><sup>3</sup><var>y</var><sup>2</sup>。右側的首項也有 <var>B</var><sup>3</sup>，兩側除以它，得到短式，係數是 <var>a</var> = (3 − <var>A</var><sup>2</sup>)/(3<var>B</var><sup>2</sup>)、<var>b</var> = (2<var>A</var><sup>3</sup> − 9<var>A</var>)/(27<var>B</var><sup>3</sup>)。</li>
+<li><strong>把點換回原來的座標。</strong>從 (<var>u</var>, <var>v</var>) 到 (<var>x</var>, <var>y</var>) 用 <var>x</var> = (<var>u</var> + <var>A</var>/3)/<var>B</var>、<var>y</var> = <var>v</var>/<var>B</var>；反向用 <var>u</var> = <var>Bx</var> − <var>A</var>/3、<var>v</var> = <var>By</var>。每一步都可逆，因此不只是把式子改寫得像，原式的每個點都恰有一個對應點，補入齊次座標後，這個變換固定無窮遠方向（令座標 <var>Z</var> = 0 時，橫、縱方向同乘 <var>B</var>），因此兩式的無窮遠點也彼此對應。</li>
+</ol>
+<p>把上面的兩個新係數代入非奇異檢查式，可化簡為 4<var>a</var><sup>3</sup> + 27<var>b</var><sup>2</sup> = (4 − <var>A</var><sup>2</sup>)/<var>B</var><sup>6</sup>。所以 <var>B</var> = 0 時不能做縮放；而 <var>A</var><sup>2</sup> = 4 時就算 <var>B</var> 非零，換出的短式仍有奇異點。這裡只證明從指定形式可換成短式，不表示任意短式都能反過來改成某條 Montgomery 形式。</p>
+<h3>算例｜模 7 時，把 (3, 3) 換過去再換回來</h3>
+<p>取 <var>A</var> = 1、<var>B</var> = 2。原式是 2<var>v</var><sup>2</sup> = <var>u</var><sup>3</sup> + <var>u</var><sup>2</sup> + <var>u</var>。點 (3, 3) 左邊 18 ≡ 4，右邊 39 ≡ 4。新係數 <var>a</var> = 2/12 ≡ 2/5 ≡ 6，<var>b</var> 的分子 −7 ≡ 0，因此新式是 <var>y</var><sup>2</sup> = <var>x</var><sup>3</sup> + 6<var>x</var>。</p>
+<p>因 1/3 ≡ 5，換點得到 <var>x</var> = (3 + 5)/2 ≡ 4、<var>y</var> = 3/2 ≡ 5。新式兩側為 25 與 64 + 24，皆餘 4。反向算 2 × 4 − 5 ≡ 3、2 × 5 ≡ 3，回到 (3, 3)。</p>
+<div class="lesson-check"><p><strong>自查｜換了模數與係數，對應點還是能換回來嗎？</strong>在模 11 下取 <var>A</var> = 3、<var>B</var> = 2。先求換成短 Weierstrass 形式的新係數，再把原式的點 (<var>u</var>, <var>v</var>) = (3, 1) 換成 (<var>x</var>, <var>y</var>)。請直接代入新式檢查，並用反向等式換回原點。</p>
+<details class="note"><summary>核對答案</summary><p><var>a</var> = −6/12 ≡ 5，<var>b</var> = 27/216 ≡ 5/7 ≡ 7。因 <var>A</var>/3 = 1，得到 <var>x</var> = (3 + 1)/2 ≡ 2，<var>y</var> = 1/2 ≡ 6。代入得左邊 36 ≡ 3，右邊 8 + 10 + 7 = 25 ≡ 3。反向算 <var>u</var> = 2 × 2 − 1 = 3、<var>v</var> = 2 × 6 ≡ 1，故換回 (3, 1)。</p></details></div>
+<p class="source-note" data-teaching-source="montgomery-weierstrass-coordinate-change">教材對照：Boneh 與 Shoup《A Graduate Course in Applied Cryptography》v0.6，<a href="https://crypto.stanford.edu/~dabo/cryptobook/BonehShoup_0_6.pdf#page=635">§15.2.1 Montgomery curves（印 619／PDF 635）</a>。依教材的變換式展開係數，補出變換可逆性與條件；模 7、模 11 例題自編。</p>
+</section>
+
+<section id="montgomery-point-count-divisible-by-four" data-reader-check>
+<h2 data-topic-terms="Montgomery 曲線|點群的階|四階點|二階點">Montgomery 曲線的點數，為什麼一定是 4 的倍數？</h2>
+<p>在模質數 <var>p</var> &gt; 3 下，考慮非奇異的 Montgomery 形式 <var>Bv</var><sup>2</sup> = <var>u</var><sup>3</sup> + <var>Au</var><sup>2</sup> + <var>u</var>（<var>B</var> ≠ 0、<var>A</var><sup>2</sup> ≠ 4）。包含無窮遠點 𝒪 在內，點群的大小必是 4 的倍數。不過理由不一定是「有一個四階點」：還有另一種可能，是找到四個點組成一個子群，其中每個非單位點都只要加兩次就回到 𝒪。</p>
+<h3>情形一：<var>u</var> = 1 或 −1 處能找到點</h3>
+<p>把 <var>u</var> 分別取 1、−1，縱座標的平方就分別是 (<var>A</var> + 2)/<var>B</var>、(<var>A</var> − 2)/<var>B</var>。兩數都非零。若其中一個是平方，取一個相應的點 <var>P</var> = (<var>u</var><sub>0</sub>, <var>v</var><sub>0</sub>)，其中 <var>u</var><sub>0</sub> = 1 或 −1，且 <var>v</var><sub>0</sub> ≠ 0。</p>
+<p>連起 <var>P</var> 和 <var>T</var> = (0, 0) 的直線是 <var>v</var> = (<var>v</var><sub>0</sub>/<var>u</var><sub>0</sub>)<var>u</var>。由 <var>u</var><sub>0</sub><sup>2</sup> = 1 以及 <var>P</var> 在曲線上，代入後左側成為 (<var>A</var> + 2<var>u</var><sub>0</sub>)<var>u</var><sup>2</sup>。移項並整理成 <var>u</var>(<var>u</var> − <var>u</var><sub>0</sub>)<sup>2</sup> = 0。也就是該線在 <var>P</var> 處算兩次，另一個交點正是 <var>T</var>。取反不改變 <var>T</var>，故 <var>2P</var> = <var>T</var>。<var>T</var> 等於自己的反點且不是 𝒪，於是 <var>4P</var> = 𝒪 但 <var>2P</var> ≠ 𝒪，所以 <var>P</var> 的階是 4。</p>
+<h3>情形二：兩個值都不是平方</h3>
+<p>依歐拉判準，兩個非平方值各提升到 (<var>p</var> − 1)/2 次方，都等於 −1；其積的同一次方則等於 1，所以乘積是平方。兩個值的乘積是 (<var>A</var><sup>2</sup> − 4)/<var>B</var><sup>2</sup>，乘回平方 <var>B</var><sup>2</sup>，可知 <var>A</var><sup>2</sup> − 4 是非零平方。</p>
+<p>因此令 <var>v</var> = 0 後，除 <var>u</var> = 0 外，<var>u</var><sup>2</sup> + <var>Au</var> + 1 = 0 還有兩個不同的非零根（完成平方後用非零判別式的兩根）。取其中一個點 <var>U</var>，則 <var>T</var> 與 <var>U</var> 都是二階點。點群可交換，所以 𝒪、<var>T</var>、<var>U</var>、<var>T</var> + <var>U</var> 四點封閉且彼此不同：例如 <var>T</var> + <var>U</var> 若等於 𝒪 就會得到 <var>T</var> = <var>U</var>；若等於 <var>T</var> 或 <var>U</var>，另一點就會是 𝒪。這四點因此組成一個子群。</p>
+<p>兩種情形都找到一個四元素子群。它的平移集合大小都等於 4，且重疊就是同一組，因此拉格朗日定理給出 4 整除點群大小。</p>
+<h3>算例｜模 7，<var>A</var> = 1、<var>B</var> = 2</h3>
+<p>模 7 的非零平方是 1、2、4。(<var>A</var> + 2)/<var>B</var> ≡ 5，(<var>A</var> − 2)/<var>B</var> ≡ 3，兩個都不是平方，應走第二種證法。二次式 <var>u</var><sup>2</sup> + <var>u</var> + 1 有兩根 2、4，因為代入後分別為 7、21。原曲線上的 (0, 0)、(2, 0)、(4, 0) 都是二階點，與 𝒪 合成四元素子群；即使沒有用到四階點，也能得出點群大小是 4 的倍數。</p>
+<div class="lesson-check"><p><strong>自查｜這次能找到一個四階點嗎？</strong>改用模 7 的 <var>v</var><sup>2</sup> = <var>u</var><sup>3</sup> + <var>u</var>。先確認 (1, 3) 在曲線上，再把通過它與原點的直線代入，寫出交點多項式的分解。用分解判斷這個點的兩倍、並說明它的階。</p>
+<details class="note"><summary>核對答案</summary><p>點 (1, 3) 左側為 9 ≡ 2，右側為 1 + 1 = 2。直線是 <var>v</var> = 3<var>u</var>；移項得 <var>u</var><sup>3</sup> − 2<var>u</var><sup>2</sup> + <var>u</var> = <var>u</var>(<var>u</var> − 1)<sup>2</sup> = 0。重根 <var>u</var> = 1 是切點，第三個交點是 (0, 0)，取反後仍是 (0, 0)，所以兩倍不是 𝒪。原點加自己是 𝒪，因此 (1, 3) 的階是 4。</p></details></div>
+<p class="source-note" data-teaching-source="montgomery-point-count-divisible-by-four">教材對照：Boneh 與 Shoup《A Graduate Course in Applied Cryptography》v0.6，<a href="https://crypto.stanford.edu/~dabo/cryptobook/BonehShoup_0_6.pdf#page=635">§15.2.1 Montgomery curves（印 619／PDF 635）</a>。教材列出點數必為 4 的倍數；兩種情形的證明利用前文的切線重數、平方判準與子群，兩個小域算例為自編。</p>
+</section>
+
+<section id="edwards-identity-inverse-order-four" data-reader-check>
+<h2 data-topic-terms="Edwards 曲線|單位點|反點|四階點|Edwards curve">Edwards 形式：為什麼單位點是 (0, 1)？</h2>
+<p>方程 <var>x</var><sup>2</sup> + <var>y</var><sup>2</sup> = 1 + <var>dx</var><sup>2</sup><var>y</var><sup>2</sup> 是 Edwards 形式。它和短 Weierstrass 形式用的是不同座標：兩種寫法的單位點與取反方式不一樣。以下只在奇質數的域內，並取 <var>d</var> 為<strong>非零的非平方餘數</strong>，使下述加法對每對域內點都能使用。</p>
+<h3>從加法公式直接檢查單位點、反點與四階點</h3>
+<p>設兩點為 (<var>x</var><sub>1</sub>, <var>y</var><sub>1</sub>)、(<var>x</var><sub>2</sub>, <var>y</var><sub>2</sub>)，先記 <var>z</var> = <var>dx</var><sub>1</sub><var>x</var><sub>2</sub><var>y</var><sub>1</sub><var>y</var><sub>2</sub>。加法的兩個座標分別是：</p>
+<ul>
+<li>橫座標：(<var>x</var><sub>1</sub><var>y</var><sub>2</sub> + <var>x</var><sub>2</sub><var>y</var><sub>1</sub>)/(1 + <var>z</var>)。</li>
+<li>縱座標：(<var>y</var><sub>1</sub><var>y</var><sub>2</sub> − <var>x</var><sub>1</sub><var>x</var><sub>2</sub>)/(1 − <var>z</var>)。</li>
+</ul>
+<p>在這個非平方假設下，完整性定理保證 1 + <var>z</var> 和 1 − <var>z</var> 都非零，可在域內做除法。教材的 <var>d</var> ≠ 0、1 是曲線形式的條件；在此使用的非平方條件則是讓同一組公式可用於所有點對的充分條件。</p>
+<ol>
+<li><strong>單位點是 (0, 1)。</strong>此點滿足原方程。當第二點取它時，<var>z</var> = 0，兩個分子各剩第一點的原座標，所以加上它不改變任何點。</li>
+<li><strong>取反是改橫座標符號。</strong>第一點取 (<var>x</var>, <var>y</var>)，第二點取 (−<var>x</var>, <var>y</var>)。橫座標的分子消為 0；縱座標的分子變成 <var>x</var><sup>2</sup> + <var>y</var><sup>2</sup>，分母變成 1 + <var>dx</var><sup>2</sup><var>y</var><sup>2</sup>。兩者依原方程相等，因此縱座標是 1，結果正是單位點。</li>
+<li><strong>點 (1, 0) 恰好是四階。</strong>它加自己時，兩個分母都是 1，得到 (0, −1)。這不是單位點，但再把 (0, −1) 加自己就得到 (0, 1)。因此 (1, 0) 是四次才回到單位點；(−1, 0) 是它的反點，也有四階。由拉格朗日定理，點群的大小一定是 4 的倍數，但不一定等於 4。</li>
+</ol>
+<h3>算例｜兩個不是軸上的點，也能加到四階點</h3>
+<p>在模 11 取 <var>d</var> = 2，非零平方餘數為 1、3、4、5、9，所以 2 非平方。點 (3, 4) 與 (4, 3) 各使方程左右餘 3：左側 9 + 16，右側 1 + 2 × 9 × 16。加這兩點時，<var>z</var> = 2 × 3 × 4 × 4 × 3 ≡ 2；橫座標是 (9 + 16)/3 ≡ 1，縱座標是 (12 − 12)/(−1) = 0。兩點的和是 (1, 0)，即剛才算出的四階點。</p>
+<div class="lesson-check"><p><strong>自查｜換掉一個縱座標後，和會跑到哪裡？</strong>仍在模 11、<var>d</var> = 2 的 Edwards 形式中，取 <var>P</var> = (3, 7)、<var>Q</var> = (4, 3)。請先寫出 <var>z</var> 與兩個分母的餘數，再算出 <var>P</var> + <var>Q</var>。最後寫出 <var>Q</var> 的反點並驗算，說明它和短 Weierstrass 形式取反時改動的座標有何不同。</p>
+<details class="note"><summary>核對答案</summary><p><var>z</var> = 2 × 3 × 7 × 4 × 3 ≡ 9，兩分母是 10 與 −8 ≡ 3。橫座標為 (9 + 28)/10 ≡ 4 × 10 ≡ 7；縱座標為 (21 − 12)/3 ≡ 9 × 4 ≡ 3。故和為 (7, 3)。<var>Q</var> 的反點是 (7, 3)，因 7 ≡ −4；相加時橫分子 4 × 3 + 7 × 3 ≡ 0，縱分子與分母相等，結果是 (0, 1)。此形式改橫座標符號，短 Weierstrass 形式則改縱座標。</p></details></div>
+<p class="source-note" data-teaching-source="edwards-identity-inverse-order-four">教材對照：Boneh 與 Shoup《A Graduate Course in Applied Cryptography》v0.6，<a href="https://crypto.stanford.edu/~dabo/cryptobook/BonehShoup_0_6.pdf#page=635">§15.2.1 Edwards curves（印 619／PDF 635）</a>的加法、單位點、反點與四階點；分母不為零的充分條件依 Bernstein–Lange，<a href="https://eprint.iacr.org/2007/286.pdf#page=6">Theorem 3.3（PDF 6）</a>。兩個小域算例為自編。</p>
+</section>
+
+<section id="practice" data-reader-check>
+<h2>自查｜遇到相同橫座標</h2>
+<p>把 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>5</mn><mo>,</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(5,1)</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>5</mn><mo>,</mo><mn>16</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(5,16)</annotation></semantics></math> 相加，該用哪條規則？</p>
+<details class="note"><summary>核對答案</summary><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>16</mn><mo>=</mo><mi>−</mi><mn>1</mn><mrow><mspace width="0.222em"></mspace><mo form="prefix" stretchy="false">(</mo><mrow><mi mathvariant="normal">mod</mi><mo>⁡</mo></mrow><mspace width="0.222em"></mspace><mn>17</mn><mo form="postfix" stretchy="false">)</mo></mrow></mrow><annotation encoding="application/x-tex">16=-1\pmod{17}</annotation></semantics></math>，所以這是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>+</mo><mo form="prefix" stretchy="false">(</mo><mi>−</mi><mi>P</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi mathvariant="script">𝒪</mi></mrow><annotation encoding="application/x-tex">P+(-P)=\mathcal O</annotation></semantics></math>。斜率的分母會是零，正好由直線方向所對應的反元素規則處理。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Boneh–Shoup《A Graduate Course in Applied Cryptography》v0.6 §15.1–15.2，本地 PDF 第 631–635 頁。同一條模 17 曲線與基點見 Paar–Pelzl《Understanding Cryptography》§9.2 例 9.5–9.6，本地 PDF 第 259–261 頁。本文把倍點拆成可逐步手算的模運算。<a href="/principle-explorer-pages/mathematics/number-theory/inverse/#one">回讀模逆元</a>。</p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/public-key-and-key-establishment/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/chosen-ciphertext-security-and-oaep/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/elliptic-curve-diffie-hellman-shared-point/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

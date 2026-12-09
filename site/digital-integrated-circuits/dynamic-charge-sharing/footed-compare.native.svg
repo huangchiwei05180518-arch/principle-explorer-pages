@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 350" role="img" aria-label="有底部開關與無底部開關的動態閘，同一輸入 A，只有左圖的下拉路需要時脈開啟"><rect width="640" height="350" fill="#fffdf7"/><style>path,.gate-bubble{stroke:#395e55;stroke-width:2.7;fill:none;stroke-linecap:round;stroke-linejoin:round}text{font:18px system-ui,sans-serif;fill:#263d38}</style><text x="175" y="28" text-anchor="middle" font-size="20" font-weight="700">有底部開關</text><text x="175" y="58" text-anchor="middle">VDD</text><path d="M175 65v19m0 32v40m0 32v36" class="" fill="none"/><g class="mos-device" data-device="MPfoot" data-type="p" data-state="off" transform="translate(175 100)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g><path d="M123 100h-13" class="" fill="none"/><text x="104" y="104" text-anchor="end">φ</text><g class="mos-device" data-device="MNfoot" data-type="n" data-state="off" transform="translate(175 172)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><path d="M137 172h-13" class="" fill="none"/><text x="118" y="176" text-anchor="end">A</text><path d="M175 140h65" class="" fill="none"/><text x="245" y="144" >Y有</text><circle cx="175" cy="140" r="4" fill="#395e55"/><g class="mos-device" data-device="MFfoot" data-type="n" data-state="off" transform="translate(175 240)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><path d="M137 240h-13" class="" fill="none"/><text x="118" y="244" text-anchor="end">φ</text><path d="M175 256v65" class="" fill="none"/><path d="M162 321h26m-21 7h16m-12 6h8" class="" fill="none"/><text x="489" y="28" text-anchor="middle" font-size="20" font-weight="700">無底部開關</text><text x="489" y="58" text-anchor="middle">VDD</text><path d="M489 65v19m0 32v40m0 32v133" class="" fill="none"/><g class="mos-device" data-device="MPopen" data-type="p" data-state="off" transform="translate(489 100)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g><path d="M437 100h-13" class="" fill="none"/><text x="418" y="104" text-anchor="end">φ</text><g class="mos-device" data-device="MNopen" data-type="n" data-state="off" transform="translate(489 172)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><path d="M451 172h-13" class="" fill="none"/><text x="432" y="176" text-anchor="end">A</text><path d="M489 140h65" class="" fill="none"/><text x="559" y="144" >Y無</text><circle cx="489" cy="140" r="4" fill="#395e55"/><path d="M476 321h26m-21 7h16m-12 6h8" class="" fill="none"/></svg>

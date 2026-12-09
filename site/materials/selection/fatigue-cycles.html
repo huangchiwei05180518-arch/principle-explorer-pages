@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>金屬疲勞與 S–N 曲線｜原理探索所</title>
+<meta name="description" content="從往復拉桿的兩種載重，分清應力範圍、振幅與平均應力。沿著一條教學用 S–N 曲線讀斷裂圈數，再辨認哪一筆試驗並沒有測到斷裂。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="../bonding/bond.css"><link rel="stylesheet" href="fatigue-cycles.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head><body class="bond"><main class="bond-page fatigue" data-article-body>
+<header><p class="eyebrow"><a href="./">材料性質與選材</a> / 第五篇</p>
+<h1 data-search-alias="每次都彈回來，金屬怎麼還會斷？">金屬疲勞與 S–N 曲線</h1>
+<p class="lede">金屬疲勞發生在反覆載重下。即使卸載後整體尺寸看不出變化，損傷仍可能累積，裂紋也可能逐步長大。一部往復機用金屬拉桿帶動滑台。技師先把新拉桿拉到工作時的最大拉力，再慢慢放開。桿上兩道刻線的距離恢復原值，至少在量尺上看不出差異。如果機器每天都這樣來回，這次量測能保證拉桿不會斷嗎？</p>
+<p><a href="stiffness-yield.html#unload">卸載試驗</a>看的是放手後還剩多少變形；<a href="tensile-toughness.html#area">拉伸至斷裂的試驗</a>看的是從頭拉到斷用了多少功。要回答拉桿的問題，我們得多記一個量：載重來回了幾次。</p></header>
+
+<section id="cycle"><h2>同樣拉著不放，鬆緊的幅度可以不同</h2>
+<p>想像試驗機夾住同批拉桿材料製成的試片。用拉力除以試片的原截面積，得到<strong>名目應力</strong>，單位 MPa；拉伸取正值。為了讓不同大小的拉力容易比較，下面都以應力記錄。數值是教學假設，不對應特定牌號。</p>
+<p>先看實線 A：找到第一個谷底，沿線走過峰頂，回到下一個谷底。這是一個完整<strong>循環</strong>，不是兩個。再打開 B 的紀錄，看兩條線是中心高度不同，還是上下擺動的幅度不同。</p>
+<figure class="fg-plate fg-cycles">
+<label class="fg-toggle"><input type="checkbox" id="show-b" aria-controls="trace-b key-b"><span>疊上 B 的應力紀錄</span></label>
+<svg viewBox="0 0 318 222" role="img" aria-labelledby="wave-title wave-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="wave-title">試片的應力隨時間來回兩次</title><desc id="wave-desc">A 在 0、2、4 秒是 20 MPa，在 1、3 秒是 180 MPa。勾選疊圖時顯示 B：谷底 40、峰頂 160 MPa，時間相同。點線是兩者共同的中線 100 MPa。</desc>
+<text x="9" y="21">名目應力 σ（MPa）</text>
+<path class="fg-grid" d="M45 46H292 M45 158H292"/><path class="fg-mid" d="M45 102H292"/>
+<path class="fg-axes" d="M45 33V172H292 M45 172v5 M103 172v5 M161 172v5 M219 172v5 M277 172v5"/>
+<g text-anchor="end"><text x="39" y="51">180</text><text x="39" y="107">100</text><text x="39" y="163">20</text></g>
+<g text-anchor="middle"><text x="45" y="194">0</text><text x="103" y="194">1</text><text x="161" y="194">2</text><text x="219" y="194">3</text><text x="277" y="194">4</text><text x="162" y="217">時間 t（秒）</text></g>
+<polyline id="trace-a" class="fg-trace" points="45,158 103,46 161,158 219,46 277,158"/>
+<polyline id="trace-b" class="fg-optional fg-compare" points="45,144 103,60 161,144 219,60 277,144"/>
+</svg>
+<figcaption><span class="fg-key fg-a">實線 A：20 至 180 MPa。</span> <span class="fg-optional fg-key fg-b" id="key-b">虛線 B：40 至 160 MPa。</span> 點線為中線；曲線全在零以上，最低點仍在受拉。</figcaption></figure>
+<details><summary>核對：180、160、80 MPa 各指 A 的哪一段？</summary>
+<p><strong>180 MPa 是峰值。</strong>從谷底 20 到峰頂 180，相差 160 MPa，這是<strong>應力範圍</strong>。兩端的中點是 100 MPa，稱為這個循環的<strong>平均應力</strong>。中點到峰頂只有 80 MPa，這才是<strong>應力振幅</strong>。</p>
+<p>B 的中點也在 100 MPa，但谷底到峰頂只差 120 MPa，振幅是 60 MPa。把兩條曲線壓在一起看，中線沒動，峰和谷卻都向中線靠近。</p></details>
+<p class="eq">平均應力 σ<sub>m</sub> =（最大應力＋最小應力）/ 2<br>應力振幅 σ<sub>a</sub> =（最大應力－最小應力）/ 2</p>
+<p>對這兩條上下對稱的紀錄，只要知道中線與振幅，就能還原峰與谷：A 是 100 ± 80 MPa，B 是 100 ± 60 MPa。先保留你的預測：若每次都換一支新試片做實驗，哪一組通常會比較早斷？</p>
+<h3 id="stress-ratio" data-topic-terms="應力比|應力比 R|全反覆載重|stress ratio|fully reversed loading">用應力比讀出循環落在哪個範圍</h3>
+<p>試驗單有時用<strong>應力比 R = σ<sub>min</sub>/σ<sub>max</sub></strong>記錄同一個循環（最大應力須非零）。沿用上圖，A 從 20 到 180 MPa，R = 20/180 = 1/9；B 從 40 到 160 MPa，R = 40/160 = 1/4。兩組的平均應力都是 100 MPa，應力比卻不同。</p>
+<p>例如 −80 到 +80 MPa 的循環，振幅同樣是 80 MPa，但 R = −1，是對稱的全反覆拉壓，平均應力為零。下方 S–N 圖的各組試驗固定平均應力為 100 MPa，所以要用那張圖讀值，先核對平均應力和其餘試驗條件。</p>
+</section>
+
+<section id="crack"><h2>刻線回到原位，不表示裂紋也消失了</h2>
+<p>假設這批試片單次拉伸的降伏強度是 300 MPa。A 的最高名目應力只有 180 MPa，整段試片的變形以彈性為主。不過，刻線量到的是一整段的平均伸長；金屬表面的一小群晶粒若在反覆受力時發生局部滑移，微小的永久錯動不一定會在量尺上顯現。表面微痕附近也可能集中應力，逐漸形成裂紋。</p>
+<p>試著把視線轉到垂直於拉力的一個截面。比較同一支帶有表面裂紋的試片在兩個時刻的截面：外框有沒有變？哪個時刻還能跨過裂紋面傳遞拉力的完整金屬較少？</p>
+<figure class="fg-plate"><svg viewBox="0 0 318 135" role="img" aria-labelledby="crack-title crack-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="crack-title">同一截面，裂紋由表面向內擴展的兩個時刻</title><desc id="crack-desc">兩幅矩形外框相同，從上緣進入金屬的斜線區由淺變深、變寬；這是已分開的面積。其餘淺色區是仍連續的金屬。</desc>
+<defs><pattern id="crack-hatch" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#f4debe"/><path d="M-1 1l3 -3M0 6l6 -6M5 7l3 -3" stroke="#9a5428" stroke-width="1.6"/></pattern></defs>
+<g text-anchor="middle"><text x="82" y="22">較早</text><text x="235" y="22">較晚</text></g>
+<rect class="fg-metal" x="14" y="37" width="135" height="80" rx="2"/><rect class="fg-metal" x="168" y="37" width="135" height="80" rx="2"/>
+<path class="fg-surface" d="M65 37H98C95 52 67 52 65 37Z"/><path class="fg-surface" d="M184 37H287C280 92 194 92 184 37Z"/>
+</svg><figcaption>斜線區是裂紋面已分開的部分，淺色區是仍相連的金屬。兩圖只示意先後，不按比例，也不是把每一次循環畫成一條線。</figcaption></figure>
+<p>裂紋不會因卸掉拉力就重新接合。經過許多次循環，若條件足以讓裂紋擴展，裂紋尖端會往前移，剩下的完整截面就變小。到了某次峰值，同樣的力已足以使試片快速斷裂。最後那一下不必比第一下更重：變的是試片內部，而不是機器突然多施了力。這種在反覆載重下逐步形成損傷、可能走向斷裂的現象，就是<strong>疲勞</strong>（fatigue）。</p></section>
+
+<section id="stress-life"><h2>用許多支試片，換一張壽命圖</h2>
+<p>每支試片從頭到尾只用一種振幅，計數器記它<strong>斷裂時</strong>的循環數。要換振幅，就取另一支同批、同尺寸、同表面處理的新試片。各組都採相同的軸向三角波、頻率與室溫空氣，平均應力固定為 100 MPa。這樣才是在比較振幅，而不是把振幅與其他條件一起換掉。</p>
+<p>這張圖把<strong>振幅 S</strong> 放在縱軸，把<strong>斷裂循環數 N<sub>f</sub></strong> 放在橫軸，所以叫 <strong>S–N 圖</strong>。橫軸每向右一格都是十倍，不是加一個固定圈數。先從 A 的 80 MPa 水平走到實線，再向下讀；改從 B 的 60 MPa 出發。哪一個落點更靠右？同一高度的兩個黑點又透露了什麼？</p>
+<figure class="fg-plate fg-sn"><span class="fg-tag">教學示意・非實測資料</span>
+<svg viewBox="0 0 318 222" role="img" aria-labelledby="sn-title sn-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="sn-title">固定平均應力 100 MPa 下的示意 S–N 圖</title>
+<desc id="sn-desc">代表趨勢連接振幅 80 MPa 與一萬次、60 MPa 與十萬次、40 MPa 與一百萬次。60 MPa 的兩個示意斷裂點為七萬次和十四萬次。30 MPa 的向右空心記號表示試片在一百萬次停測時未斷。</desc>
+<text x="9" y="22">應力振幅 S（MPa）</text>
+<path class="fg-grid" d="M43 42H290 M43 90H290 M43 138H290 M43 162H290 M43 42V178 M163 42V178 M283 42V178"/>
+<path class="fg-axes" d="M36 33V178H306 M43 178v4 M163 178v4 M283 178v4"/>
+<g text-anchor="end"><text x="31" y="47">80</text><text x="31" y="95">60</text><text x="31" y="143">40</text><text x="31" y="167">30</text></g>
+<g text-anchor="middle"><text x="43" y="198">10⁴</text><text x="163" y="198">10⁵</text><text x="283" y="198">10⁶</text><text x="162" y="218">循環數 N（次，對數刻度）</text></g>
+<polyline id="sn-trend" class="fg-trace" points="43,42 163,90 283,138"/>
+<circle class="fg-dot" cx="144.412" cy="90" r="4.1"/><circle class="fg-dot" cx="180.535" cy="90" r="4.1"/>
+<g class="fg-run"><circle cx="283" cy="162" r="3.8"/><path d="M287 162H301m-5 -5l5 5 -5 5"/></g></svg>
+<figcaption><strong>實線</strong>是自訂的代表趨勢，不是設計下限；<strong>實心點</strong>是兩支試片的虛構斷裂紀錄；<strong>空心圓加右箭頭</strong>是另一支試片停測時還沒斷。箭頭的長度不表示多撐了多少次。</figcaption></figure>
+<details open><summary>讀出 A、B 的壽命與停測記號</summary>
+<p>A 的振幅 80 MPa 對到 10⁴，約一萬次；B 的 60 MPa 對到 10⁵，約十萬次。B 的代表壽命是 A 的十倍。這是<strong>這條線上這兩點</strong>的比較，不是振幅每少 20 MPa，任何金屬的壽命都會變十倍。</p>
+<p>在 60 MPa，兩個實心點分別是七萬與十四萬次。同批試片也有微小差異，斷裂圈數會分散。不要把十萬次當成每一支的倒數計時。趨勢線把不同試驗連在一起，<strong>不是一支試片隨時間逐步降低振幅的軌跡</strong>。</p>
+<p>30 MPa 的記號說的是「做到一百萬次，這支還沒斷」（run-out），不是「恰好一百萬次斷裂」。所以這筆資料既不能給出斷裂圈數，也不能證明以後永遠不斷。</p></details></section>
+
+<section id="practice"><h2>換你讀：振幅相同的兩張試驗單</h2>
+<p>甲單寫「50 至 150 MPa」，乙單寫「0 至 100 MPa」。兩組用前圖同批新試片，其餘試驗設定也相同。若把振幅當成唯一條件，兩單會讀出同一個答案。先算兩組的中線與振幅，決定哪一單能用前圖。能用的那一單，代表壽命在哪兩個刻度之間？</p>
+<details><summary>提示：先查能不能用，再去找交點</summary><p>看兩個端點相差多少，再看兩端的中點有沒有落在 100 MPa。只有符合這張圖試驗條件的那張單，才需要沿圖讀值。</p></details>
+<details><summary>核對完整解法：兩個相同振幅，只有一個能讀</summary>
+<p>甲：振幅 (150 − 50)/2 = 50 MPa，平均 (150 + 50)/2 = 100 MPa。乙：振幅 (100 − 0)/2 也是 50 MPa，平均卻是 50 MPa。<strong>只有甲</strong>能沿這張趨勢線讀值；乙需要平均應力相符的資料，不能借用甲的答案。</p>
+<p>甲的 50 MPa 介於 60 與 40 MPa 之間，所以圖上的代表壽命在<strong>十萬至一百萬次之間</strong>。要再讀細一點：這一段示意線是直的，50 MPa 的交點剛好落在橫軸兩刻度的正中間。橫軸按十倍分格，一半距離代表乘上 √10，所以讀值約為 10⁵ × √10 ≈ <strong>32 萬次</strong>，不是把十萬與一百萬直接平均得到的 55 萬次。這仍是讀圖估值，不是單支試片的保證值。</p></details></section>
+
+<section id="limits"><h2>拿回機器旁，還少了哪些證據？</h2>
+<p>若有人只拿出一次拉伸試驗，說「最大應力低於降伏，所以不用再問壽命」，你現在可以指出缺的是反覆載重的證據。反過來，若現場拉桿帶有螺紋、處於潮濕環境，或機器的負載忽大忽小，也不能直接照抄這張光滑試片、固定振幅的示意圖。</p>
+<p>有些材料在某些試驗條件與量測範圍內，S–N 曲線會趨於平坦，會討論<strong>疲勞限</strong>；另一些並沒有清楚的平台。這張圖只畫到一百萬次。光把線延長並不會增加證據：我們既不能斷言更低振幅必定在幾次後斷，也不能保證某個振幅以下必定不斷。對這根拉桿，恰當的結論是：<strong>一次卸載回復，證明不了循環壽命。</strong></p>
+<p>想對照教材，可讀 MIT David Roylance 的<a href="https://ocw.mit.edu/courses/3-11-mechanics-of-materials-fall-1999/f678e01017186c53d45845ad93c07938_MIT3_11F99_fatigue.pdf">〈Fatigue〉</a>圖 1、4 至 6，分別看裂紋起始、S–N 資料分散和平均應力。<a href="https://store.astm.org/standards/e466">ASTM E466 的公開適用範圍</a>說明為何要控制試片表面、幾何與載重條件，不能把試片試驗直接當作整機驗證。本文所有圖與數字均為自行設計的教學示意。</p>
+<p><a href="#practice">疲勞自測：比較兩張試驗單</a></p>
+<noscript><p><a href="notch-crack.html">下一篇：應力集中、裂紋與斷裂韌性</a><br><a href="check/">回顧前三案：伸長、間隙與熱彎曲</a></p></noscript>
+<p><a href="tensile-toughness.html">上一篇：一次拉到斷，能量怎麼讀？</a><br><a href="./">回到材料性質與選材</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

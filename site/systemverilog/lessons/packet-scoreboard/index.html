@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>多埠監看與封包比對｜原理探索所</title>
+<meta name="description" content="出口 0 收到 21、34，資料值全對，卻是送錯了出口。怎麼讓測試台在比對時也核對路由？">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+<link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/packet-switch/course.css">
+</head>
+<body class="bond"><main class="bond-page sv-foundation sv-merged sv-packet" data-article-body>
+<header data-sv-next="接起產生、驅動、監看與比對，等最後一包核對完成再結束。"><p class="eyebrow ui-eyebrow"><a href="/principle-explorer-pages/systemverilog/units/packet-switch/">驗證一進二出封包交換器</a></p>
+<h1 data-search-alias="packet scoreboard 封包比對|多埠監看 multiport monitor|packet reassembly 封包重組|wrong port 送錯出口">多埠監看與封包比對</h1>
+<p class="lede">出口 0 收到 21、34，資料值全對，卻是送錯了出口。怎麼讓測試台在比對時也核對路由？</p></header>
+<p class="sv-lesson-goal"><strong>這課要會</strong> 對三條介面的握手各自重組封包，依入口的目的埠建立預期，在實際出口核對整包。</p>
+
+<section id="packet-monitors">
+<h2 data-topic-terms="封包重組|packet monitor|多埠監看">每條連線各自重組封包</h2>
+<p>交換器有一個入口和兩個出口。每條線只在時脈上升緣的 <code>valid=1</code> 且 <code>ready=1</code> 時交接一個 8 位元字節。第一個字節是首部，最高位選出口，低七位給後續資料拍數。這一包先送首部 130，再依序送 21、34，目的埠是 1。</p>
+<p>測試台為入口、出口 0、出口 1 各建一個介面和監看器。監看器用 <code>virtual packet_link.observer</code> 參照對應介面；這個 <code>observer</code> 視角只能讀 <code>clk</code> 和 <code>sampled</code>，三個監看器各自重組封包。</p>
+<p>頂層在上升緣保存本拍的握手訊號。監看器等 1 ns 才讀 <code>sampled</code>，讀的仍是上升緣的快照，不是當下的即時訊號。有握手才把字節交給 <code>assembler</code>。它先記首部，再收滿資料才回傳封包。因此 <code>capture()</code> 在沒有握手、或已收字節但沒組完時，都回傳 <code>null</code>。</p>
+<pre tabindex="0" data-language="systemverilog" aria-label="監看器只收錄已握手的字節"><code>function packet capture();
+  if (vif.sampled.valid &amp;&amp; vif.sampled.ready)
+    return assembler.accept(packet_byte_t'(vif.sampled.data));
+  return null;
+endfunction</code></pre>
+</section>
+
+<section id="packet-ledger" data-sv-worked="看封包怎麼入帳與核銷">
+<h2 data-topic-terms="每埠預期佇列|packet scoreboard|封包比對">入口的完整封包先進對應的預期佇列</h2>
+<p>T1 是重設解除後的第一個上升緣。入口在 T3 收滿資料 21、34，從首部解出目的埠 1。比對器（scoreboard）就把這份實際接收的封包放進出口 1 的預期佇列。此時出口 1 才剛交出 21，還欠最後一拍。</p>
+<figure class="packet-figure" aria-labelledby="ledger-caption">
+  <div class="packet-input"><strong>入口在 T3 收到完整包</strong><span>目的埠 1 · 長度 2 · 資料 21、34</span></div>
+  <div class="packet-lanes">
+    <div class="packet-lane"><strong>出口 0</strong><p>T3 至 T5，預期佇列維持空白。</p></div>
+    <div class="packet-lane pkt-selected"><strong>出口 1</strong><p>T3 時預期佇列登記整包，監看器只收到首部 130 和資料 21。</p><p>T4 時 34 已提出，出口停等。</p><p>T5 時出口收下 34，監看器組完一包，交給比對器核對並核銷。</p></div>
+  </div>
+  <figcaption id="ledger-caption">只追通往出口 1 的第一包。T1 是重設解除後的第一個上升緣，數值為十進位。入口重組完成才登記預期，出口重組完成才比對。</figcaption>
+</figure>
+<p>出口收滿一包後，先把監看器所接的出口編號與收到的 <code>actual.dst</code> 核對。兩者一致才讀該出口佇列最早的一包，核對長度和各字節，相符後再移除。入口與出口同一上升緣都完成封包時，測試台固定先登記入口，再處理兩個出口。</p>
+</section>
+
+<section id="packet-route-check">
+<h2 data-topic-terms="wrong port|ROUTE_FAIL|路由錯誤">資料相同也要核對出口編號</h2>
+<p>故障版只在測試台對調兩個出口的 <code>data</code>、<code>valid</code> 和回傳的 <code>ready</code>，不改 DUT 的選路。測試台的出口 0 監看器會組出 130、21、34。首部宣告目的埠 1，監看器所接的出口編號卻是 0；先核對這兩個值，不必先動預期佇列。</p>
+<pre tabindex="0" data-language="systemverilog" aria-label="核對監看器的出口編號與封包目的埠"><code>if (actual.dst != bit'(port))
+  $fatal(1, "ROUTE_FAIL tick=%0d port=%0d expected_port=%0d", tick, port, actual.dst);</code></pre>
+<p><code>port</code> 由呼叫者依監看器所接的出口編號傳入。<code>bit'(port)</code> 把已知為 0 或 1 的出口索引轉成一位元，和首部的目的埠用同一種寬度比較。資料另做逐字節核對，以便報出第一個不符的位置。</p>
+</section>
+
+<section id="worked-check"><h2>自我檢查</h2>
+<p>入口已替出口 1 登記首部 130、資料 21 和 34。這次出口 1 重組出首部 130，長度仍是 2，但資料變成 21 和 35。依序判斷出口編號、長度和資料各會得到什麼結果。這包會從預期佇列移除嗎？</p>
+<details class="reading-check"><summary>核對推理</summary><p>首部的目的埠 1 與實際出口 1 相符，因此讀取出口 1 的隊首來核對。長度 2 和第一個資料 21 都相符，第二個資料預期 34 卻收到 35，報 <code>DATA_FAIL</code>。比對未完成，這包仍留在預期佇列。</p></details>
+</section>
+
+<details data-reading-details><summary>選做實作｜重現資料正確但走錯出口</summary>
+<section id="packet-scoreboard-run" data-sv-unit-practice data-toc-omit>
+<h3>看比對報告使用哪個出口</h3>
+<p>下載 <a href="/principle-explorer-pages/systemverilog/packet-switch/packet_switch.sv" download>交換器 RTL</a>和 <a href="/principle-explorer-pages/systemverilog/packet-switch/packet_switch_tb.sv" download>共用測試台</a>，把兩檔放在同一資料夾。使用支援 C++20 的編譯器、make，以及命令列可執行的 Z3。本例原用 Verilator 5.032，現行檔案已用 5.054 搭配 Z3 4.13.3 複驗。</p>
+<pre tabindex="0" aria-label="編譯封包交換器與共用測試台" data-language="bash"><code>verilator --binary --timing --assert -j 2 --top-module packet_switch_tb packet_switch.sv packet_switch_tb.sv</code></pre>
+<pre tabindex="0" aria-label="執行正常版與出口對調版" data-language="bash"><code>./obj_dir/Vpacket_switch_tb +TRACE
+./obj_dir/Vpacket_switch_tb +TRACE +FAULT=wrong_port</code></pre>
+<p>正常版在 T5 由出口 1 核銷第一包，之後出口 0 也核銷一包。故障版對調時，測試台的出口 0 一直就緒，所以第一包比正常情況早一拍組完。先找 T4 的出口欄，再找報錯。</p>
+<pre tabindex="0" aria-label="出口對調時的預期證據" data-language="text"><code>TRACE tick=4 in=take(2) out0=take(34) out1=idle
+ROUTE_FAIL tick=4 port=0 expected_port=1</code></pre>
+<p>模擬會以非零狀態停止。讀 <code>port=0</code> 確認哪一個監看器收到完整封包，再讀 <code>expected_port=1</code> 確認首部宣告。這樣可以先查出口連線。</p>
+</section>
+</details>
+
+<section id="resources"><h2>教材與參考</h2>
+<ul><li>Chris Spear、Greg Tumbush，《SystemVerilog for Verification》第 3 版。元件分工見 <a href="https://link.springer.com/chapter/10.1007/978-1-4614-0715-7_1">§§1.10.2–1.10.5</a>，多介面監看見 <a href="https://link.springer.com/chapter/10.1007/978-1-4614-0715-7_10">§10.1.2</a>。本篇的封包、連線故障與比對程式為自製案例。</li></ul>
+</section>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body></html>

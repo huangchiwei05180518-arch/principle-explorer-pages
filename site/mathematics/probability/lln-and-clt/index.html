@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>樣本比例會集中，放大後為什麼還有波動？｜原理探索所</title><meta name="description" content="比較固定誤差的集中與標準差尺度的常態波動。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/probability/">機率</a> / <a href="/principle-explorer-pages/mathematics/probability/tail-bounds-and-limits/">尾端界、大數法則與常態近似</a></p>
+<h1>樣本比例會集中，放大後為什麼還有波動？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/probability/previews/lln-and-clt.svg" width="650" height="166" alt="比較固定誤差的集中與標準差尺度的常態波動。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">每一段量測若越過門檻就記 1，否則記 0。假設各段相互獨立，而且越界機率都是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">p=0.2</annotation></semantics></math>。100 段的比例通常比 25 段穩定。大數法則解釋比例為什麼靠近 0.2，中央極限定理則算出在縮小的尺度上還有多少波動。</p></header>
+<section id="fixed-error">
+<h2 data-topic-terms="固定偏差的機率界">先固定誤差門檻，讓樣本數變大</h2>
+<p>令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mi>i</mi></msub><annotation encoding="application/x-tex">X_i</annotation></semantics></math> 為第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 段紀錄，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>X</mi><mo accent="true">‾</mo></mover><mi>n</mi></msub><mo>=</mo><mo form="prefix" stretchy="false">(</mo><msub><mi>X</mi><mn>1</mn></msub><mo>+</mo><mi>⋯</mi><mo>+</mo><msub><mi>X</mi><mi>n</mi></msub><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">\bar X_n=(X_1+\cdots+X_n)/n</annotation></semantics></math>。單段平均是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>，變異數 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">p(1-p)</annotation></semantics></math>。獨立使總和的變異數相加，再除以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>n</mi><mn>2</mn></msup><annotation encoding="application/x-tex">n^2</annotation></semantics></math>，得到</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo form="prefix" stretchy="false">[</mo><msub><mover><mi>X</mi><mo accent="true">‾</mo></mover><mi>n</mi></msub><mo form="postfix" stretchy="false">]</mo><mo>=</mo><mi>p</mi><mo>,</mo><mspace width="2.0em"></mspace><mrow><mi mathvariant="normal">Var</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><msub><mover><mi>X</mi><mo accent="true">‾</mo></mover><mi>n</mi></msub><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>p</mi><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo form="postfix" stretchy="false">)</mo></mrow><mi>n</mi></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">E[\bar X_n]=p,\qquad \operatorname{Var}(\bar X_n)=\frac{p(1-p)}{n}.</annotation></semantics></math></p>
+<p>對任何固定的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\varepsilon&gt;0</annotation></semantics></math>，Chebyshev 不等式給</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mo form="prefix" stretchy="false">|</mo><msub><mover><mi>X</mi><mo accent="true">‾</mo></mover><mi>n</mi></msub><mo>−</mo><mi>p</mi><mo form="prefix" stretchy="false">|</mo><mo>≥</mo><mi>ε</mi><mo form="postfix" stretchy="false">)</mo><mo>≤</mo><mfrac><mrow><mi>p</mi><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo form="postfix" stretchy="false">)</mo></mrow><mrow><mi>n</mi><msup><mi>ε</mi><mn>2</mn></msup></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex"> P(|\bar X_n-p|\ge\varepsilon)\le\frac{p(1-p)}{n\varepsilon^2}.</annotation></semantics></math></p>
+<p>右側趨近 0，這證明了此例的<strong>弱大數法則</strong>。例如容許偏差 0.1，100 段的界是 0.16，400 段降到 0.04。這些是上界，實際機率可以小得多。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 153" role="img" aria-label="Same mean, less spread" data-lesson-diagram>
+<text x="59" y="52" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">100 samples</text>
+<text x="59" y="98" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">400 samples</text>
+<text x="213" y="129" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">0.20</text>
+<polyline points="213.00,19.00 213.00,118.00" fill="none" stroke="#234638" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="131.00,48.00 295.00,48.00" fill="none" stroke="#2c7261" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="172.00,94.00 254.00,94.00" fill="none" stroke="#a34b30" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="213" cy="48" r="5" fill="#2c7261"/>
+<circle cx="213" cy="94" r="5" fill="#a34b30"/>
+<text x="213" y="143" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Sample proportion</text>
+</svg><figcaption>線段是平均 0.20 左右各兩個標準差。100 段對應 0.12–0.28，400 段對應 0.16–0.24。</figcaption></figure>
+</section>
+<section id="clt-shape-and-tail">
+<h2 data-topic-terms="中央極限定理|常態近似|有限樣本|對稱分布|偏斜分布|尾端機率">常態近似要多少筆？還要看分布形狀和門檻</h2>
+<p>中央極限定理說：如果每筆資料獨立同分布，且共同變異數有限、非零，標準化總和 <var>Zₙ</var>＝(<var>Sₙ</var>−<var>nμ</var>)/(σ√<var>n</var>) 在<strong>固定的標準化門檻</strong> <var>z</var> 上滿足 <var>P</var>(<var>Zₙ</var> &gt; <var>z</var>) → 1−Φ(<var>z</var>)。它沒有指定有限樣本的誤差。對同一個 <var>n</var>、同一平均與變異數，分布的形狀與門檻離平均有多遠，仍可能使近似表現不同。尤其當尾端機率本來就小，絕對誤差即使不大，相對誤差也可能很大。</p>
+<h3>算例｜同樣八筆、平均 0、變異數 1，哪個尾端更難估？</h3>
+<p>比較兩種量測，每種都各取八筆互相獨立的資料。模型 A：<var>Xᵢ</var> 均勻於 [−√3, √3]，以 0 為中心對稱，變異數 (2√3)²/12＝1。模型 B：<var>Xᵢ</var>＝<var>Eᵢ</var>−1，<var>Eᵢ</var> 是率為 1 的指數變數，平移後平均 0、變異數 1，但仍右偏。兩種模型都用 <var>Z₈</var>＝<var>S₈</var>/√8，因此常態近似都給同一個右尾 1−Φ(<var>z</var>)。</p>
+<ul>
+<li><strong>模型 A：</strong>把每筆換成單位均勻變數 <var>Uᵢ</var>＝(<var>Xᵢ</var>＋√3)/(2√3)。由總和對稱性，可把 <var>P</var>(<var>Z₈</var> &gt; <var>z</var>) 轉成 <var>P</var>(Σ<var>Uᵢ</var> &lt; <var>x</var>)，其中 <var>x</var>＝4−<var>z</var>√8/(2√3)。在 <var>z</var>＝0 時，左右各一半；<var>z</var>＝2 時，<var>x</var>≈2.3670。用上節的單位均勻總和公式，這一尾等於 [<var>x</var>⁸−8(<var>x</var>−1)⁸＋28(<var>x</var>−2)⁸]/8!≈0.022019。</li>
+<li><strong>模型 B：</strong>門檻改寫成 Σ<var>Eᵢ</var> &gt; <var>t</var>＝8＋<var>z</var>√8。對 <var>s</var>≥0，<var>m</var> 個此類指數變數相加的密度是 <var>e</var><sup>−<var>s</var></sup><var>s</var><sup><var>m</var>−1</sup>/(<var>m</var>−1)!。第一項密度就是 <var>e</var><sup>−<var>s</var></sup>；再和一筆獨立指數做摺積，積分內的兩個指數相乘恆等於 <var>e</var><sup>−<var>s</var></sup>，其餘積分將從 0 到 <var>s</var> 的冪次多升一階。以分部積分把密度由 <var>t</var> 積到無窮，就得八筆的右尾 <var>e</var><sup>−<var>t</var></sup>∑<sub><var>k</var>=0</sub><sup>7</sup><var>t</var><sup><var>k</var></sup>/<var>k</var>!。用 <var>t</var>＝8 和 <var>t</var>＝8＋2√8 分別得到 0.452961 和 0.038125。</li>
+</ul>
+<table>
+<caption>固定八筆：各列都是 <var>P</var>(<var>Z₈</var> &gt; <var>z</var>)</caption>
+<thead><tr><th scope="col">門檻 <var>z</var></th><th scope="col">常態</th><th scope="col">均勻精確</th><th scope="col">指數精確</th></tr></thead>
+<tbody><tr><th scope="row">0</th><td>0.500000</td><td>0.500000</td><td>0.452961</td></tr><tr><th scope="row">2</th><td>0.022750</td><td>0.022019</td><td>0.038125</td></tr></tbody>
+</table>
+<p>在 <var>z</var>＝0，模型 A 和常態相等，是因為兩者在中心左右對稱，不是因為模型 A 的總和已經是常態。對模型 B，<var>z</var>＝2 的絕對誤差約 0.015375，比 <var>z</var>＝0 的 0.047039 還小；但相對於真正的右尾機率，誤差反而由約 10% 增至 40%。不能把「中央附近通常較可靠」當作每個門檻的絕對誤差排序。超出模型 A 的可能範圍時，精確尾端甚至為 0，常態卻仍會給正值。判斷夠不夠準之前，先弄清楚要估的是哪個機率。</p>
+<article class="practice-card" id="clt-finite-support-check"><h3>自查｜同一門檻會不會在兩種模型都不可能？</h3>
+<p><strong>改成每種只取三筆</strong>，分布和獨立條件不變。用 <var>Z₃</var>＝<var>S₃</var>/√3；比較嚴格右尾 <var>P</var>(<var>Z₃</var> &gt; 3)。先不用查表，判斷模型 A、模型 B、標準常態的右尾各是零還是正，再算模型 B 的精確值。若要比數字，標準常態在 3 的右尾約 0.001350。</p>
+<details><summary>看解答</summary><p><strong>均勻模型的右尾是 0。</strong>三筆各自最多 √3，所以 <var>Z₃</var> ≤ 3。指數的取值沒有上界，精確機率為正。把事件改寫成 Σ<var>Eᵢ</var> &gt; <var>t</var>，其中 <var>t</var>＝3＋3√3，再用三筆的密度積右尾，得到 <var>e</var><sup>−<var>t</var></sup>(1＋<var>t</var>＋<var>t</var>²/2)≈0.011796。標準常態也給正的右尾，但無法辨識模型 A 的上界；對模型 B，所給的正值也不代表數值夠準。</p></details>
+</article>
+<p class="micro">教材對照：Bertsekas 與 Tsitsiklis，<a href="https://www.mit.edu/~dimitrib/probbook.html"><i>Introduction to Probability</i> 第 2 版</a> §5.4，印刷第 277 頁（例 5.11 後、二項近似前），比較均勻與指數總和以及門檻位置對有限樣本近似的影響；本節的參數、精確對照與自查為本站自編。</p>
+</section>
+<section id="shrinking-scale">
+<h2 data-topic-terms="CLT 的尺度">讓門檻跟著標準差縮小</h2>
+<p>比例的標準差是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.4</mn><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow><annotation encoding="application/x-tex">0.4/\sqrt n</annotation></semantics></math>。改以這個尺度衡量波動，令</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Z</mi><mi>n</mi></msub><mo>=</mo><mfrac><mrow><msub><mover><mi>X</mi><mo accent="true">‾</mo></mover><mi>n</mi></msub><mo>−</mo><mi>p</mi></mrow><mrow><mn>0.4</mn><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">Z_n=\frac{\bar X_n-p}{0.4/\sqrt n}.</annotation></semantics></math></p>
+<p>獨立同分布、有限且非零變異數的條件下，中央極限定理指出，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>Z</mi><mi>n</mi></msub><mo>≤</mo><mi>z</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(Z_n\le z)</annotation></semantics></math> 對固定 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math> 趨近標準常態的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Φ</mi><mo form="prefix" stretchy="false">(</mo><mi>z</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\Phi(z)</annotation></semantics></math>。例如取大約兩個標準差，比例在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>±</mo><mn>0.8</mn><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow><annotation encoding="application/x-tex">p\pm 0.8/\sqrt n</annotation></semantics></math> 之內的機率趨近 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Φ</mi><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mo form="postfix" stretchy="false">)</mo><mo>−</mo><mi mathvariant="normal">Φ</mi><mo form="prefix" stretchy="false">(</mo><mi>−</mi><mn>2</mn><mo form="postfix" stretchy="false">)</mo><mo>≈</mo><mn>0.9545</mn></mrow><annotation encoding="application/x-tex">\Phi(2)-\Phi(-2)\approx0.9545</annotation></semantics></math>。這個區間隨 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 縮窄，與上一節固定容許誤差是兩個不同問題。</p>
+<p>回到這一篇的 100 次試驗。樣本成功比例介於 0.12 和 0.28 且包含兩端，等同成功總數是 12 到 28。下面把這個有限樣本的機率算完。</p>
+<h3 id="binomial-continuity-correction">算到底：有限樣本的常態近似與精確值</h3>
+<p>令 <var>S</var> 是 100 次獨立試驗中成功的總數，每次成功率 <var>p</var>＝0.2。每次的 0、1 指示變數期望為 0.2，變異數為 0.2×0.8＝0.16。相加後，<var>S</var> 的平均是 20，變異數是 16，標準差是 4。</p>
+<p>把整數視為一格一格：12 這一格從 11.5 到 12.5，28 這一格從 27.5 到 28.5。要把 12 到 28 的<strong>整格</strong>都算進去，就用連續區間 11.5 到 28.5。標準化得到：</p>
+<ul>
+<li>下界：(11.5 − 20)/4＝−2.125。</li>
+<li>上界：(28.5 − 20)/4＝2.125。</li>
+</ul>
+<p>讀標準常態累積機率，Φ(−2.125)≈0.0168、Φ(2.125)≈0.9832。上界累積值減下界累積值，<strong>近似機率約為 0.9664</strong>。若要精確值，直接把 <var>k</var>＝12、13、…、28 的二項機率「從 100 次選 <var>k</var> 次」×0.2<sup><var>k</var></sup>×0.8<sup>100−<var>k</var></sup> 加總，得到<strong>約 0.9674</strong>。這裡 0.9674 是精確方法的四捨五入結果。</p>
+<p>上節的 <strong>0.9545</strong> 是標準化界限固定為 −2 和 2 時，樣本數趨近無限的結果，不是 n＝100 的上述兩個值。連續性修正是有限樣本的近似，不保證誤差大小；成功或失敗的預期次數很少時，優先用精確二項計算。若 <var>p</var>＝0 或 1，標準差為零，不能標準化，直接按確定的成功次數判定。</p>
+<article id="binomial-continuity-correction-check" data-reader-check>
+<h3 data-toc-omit>自查｜警報只在成功「超過 28 次」時觸發</h3>
+<p>做 100 次彼此獨立的試驗，每次成功率都是 0.2。比較警報門檻「超過 28 次」與「至少 28 次」：各自寫出觸發警報的最小整數成功次數、連續性修正後的下界，以及常態近似的警報機率。</p>
+<details class="note"><summary>核對答案</summary>
+<p><strong>核對：</strong>超過 28 次是從 29 開始，近似用 28.5 作下界，取右尾 1 − Φ(2.125)≈0.0168。至少 28 次是從 28 開始，要把 28 這一格納入，改用 27.5 作下界：1 − Φ((27.5 − 20)/4)≈0.0304。差別在是否包含 28 次這個計數值，不是連續曲線的端點取等號。</p>
+</details>
+</article>
+<p>半格修正對照 <a href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/e2d51b7d3f67afbc118dbb3478276ec5_MIT6_041SCF13_L20.pdf#page=2">MIT 6.041SC 第 20 講，第 2 頁</a>；CLT 對照 <a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/d973b10c2587781f86ca4f2aff49098f_MITRES_6_012S18_Textbook.pdf#page=41">Bertsekas 與 Tsitsiklis 原教材摘要 §5.4</a>。數值依本站既有算例重算，自查為本站自編。</p>
+</section>
+<section id="continuous-sum-cutoff">
+<h2 data-topic-terms="中央極限定理|連續總和|恰好完成|半格修正|標準化">連續總和的門檻：算機率的是總耗時，不是件數</h2>
+<p>令 <var>Xᵢ</var> 為彼此獨立、同分布的連續量，平均為 μ，變異數為 σ²（有限且大於 0）。總和 <var>Sₙ</var> 的平均是 <var>nμ</var>，標準差是 σ√<var>n</var>。取固定門檻 <var>c</var>，以 <var>z</var>＝(<var>c</var>−<var>nμ</var>)/(σ√<var>n</var>) 標準化。中央極限定理給左尾 P(<var>Sₙ</var> ≤ <var>c</var>) ≈ Φ(<var>z</var>)，右尾 P(<var>Sₙ</var> &gt; <var>c</var>) ≈ 1−Φ(<var>z</var>)；Φ 是標準常態的累積機率。連續分布在單點沒有機率質量，<strong>兩個尾讀的是同一個門檻，不用加減半格</strong>。</p>
+<h3>重量超標：從總重讀右尾</h3>
+<p>100 件貨物的重量獨立且各均勻分布於 [5, 50] 磅。單件均值 (5+50)/2＝27.5 磅，變異數 45²/12＝168.75 平方磅。總重的均值是 2,750，標準差 √(100×168.75) ≈ 129.904 磅。超過 3,000 磅的事件是 <var>S₁₀₀</var> &gt; 3000，故 <var>z</var> ≈ 1.92450，所求是右尾約 <strong>0.02715</strong>。課本把 <var>z</var> 先四捨五入成 1.92 查表，因此得到約 0.0274。</p>
+<h3>期限內至少完成 100 件：從總耗時讀左尾</h3>
+<p>機器從時間 0 開始連續處理，一次一件、不空等。每件耗時獨立且均勻分布於 [1, 5]，在截止時刻恰好做完也算完成。<var>N(t)</var> 是截至時間 <var>t</var> 的完成件數。前 100 件的總耗時就是第 100 件的完成時刻，因此 <strong>{<var>N(320)</var> ≥ 100}＝{<var>S₁₀₀</var> ≤ 320}</strong>。反過來，未滿 100 件就是總耗時超過 320，同樣在 320 分開。</p>
+<p>單件平均 3、變異數 4²/12＝4/3；總耗時平均 300、標準差 √(100×4/3) ≈ 11.547。故 <var>z</var>≈1.73205，及時完成的機率取左尾 <strong>約 0.95837</strong>，未達件數的機率取右尾約 0.04163。件數 <var>N(t)</var> 雖是整數，這裡套常態近似的是連續總和 <var>S₁₀₀</var>，所以不能把 320 改成 320.5。門檻若在支撐範圍外，例如期限少於 100，則用原模型直接判為 0，不使用常態尾。</p>
+<details><summary>核對｜有限樣本的精確值</summary>
+<p>若 <var>Xᵢ</var> 均勻於 [<var>a</var>, <var>b</var>]，設 <var>Uᵢ</var>＝(<var>Xᵢ</var>−<var>a</var>)/(<var>b</var>−<var>a</var>)，則各 <var>Uᵢ</var> 均勻於 [0,1]。把門檻換為 <var>x</var>＝(<var>c</var>−<var>na</var>)/(<var>b</var>−<var>a</var>)，需要的是單位立方體裡滿足 Σ<var>Uᵢ</var> ≤ <var>x</var> 的體積。先取非負正交域內的單純形體積 <var>xⁿ</var>/<var>n</var>!，再用容斥扣除超過 1 的座標：指定 <var>k</var> 個越界座標，各平移 1，剩下的門檻就是 <var>x</var>−<var>k</var>。因此把 <var>k</var> 從 0 加到 ⌊<var>x</var>⌋，各項為 (−1)<sup>k</sup> C(<var>n</var>,<var>k</var>)(<var>x</var>−<var>k</var>)<sup>n</sup>/<var>n</var>!。這是均勻總和的精確分布（Irwin–Hall），此式取 0 ≤ <var>x</var> ≤ <var>n</var>。</p>
+<p>重量例取 <var>x</var>＝500/9，精確右尾約 0.027103264；耗時例取 <var>x</var>＝55，精確左尾約 0.958367695。由於和式各項正負交錯，這兩個值先用有理數計算再轉成小數。常態近似的精度會隨題目而變，兩個數字相近不是一般的有限樣本保證。</p>
+</details>
+<article class="practice-card"><h3>自查｜整數件數會使時間門檻移半格嗎？</h3>
+<p>同一台機器改成每件耗時獨立且均勻於 [1, 5]，時間 0 開始連續加工，一次一件。截止時恰好完成也算。<strong>截止時間改為 5</strong>：寫出「至少完成兩件」的總耗時事件，再用兩個獨立單位均勻變數的圖形面積算精確機率。要不要把時間改成 5.5？</p>
+<details><summary>看解答</summary><p><strong>精確機率是 9/32。</strong>事件是 <var>X₁</var>+<var>X₂</var> ≤ 5。令 <var>Uᵢ</var>＝(<var>Xᵢ</var>−1)/4，得 <var>U₁</var>+<var>U₂</var> ≤ 3/4。單位正方形內，事件是兩直角邊各 3/4 的三角形，面積 (3/4)²/2＝9/32。不移半格；改成 5.5 會變成另一個截止事件，面積是 (7/8)²/2＝49/128。恰好等於 5 的邊界面積是 0。</p></details></article>
+<p class="micro">教材對照：Bertsekas 與 Tsitsiklis，<i>Introduction to Probability</i> 第 2 版 §5.4，例 5.9–5.10，印刷第 275–276 頁／PDF 第 284–285 頁（<a href="https://web.mit.edu/dimitrib/OldFiles/www/probbook.html">作者書目頁</a>）；<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/d973b10c2587781f86ca4f2aff49098f_MITRES_6_012S18_Textbook.pdf#page=41">MIT 正式教材摘要，第 41 頁</a>。精確核對及兩件的自查為本站補充。</p>
+</section>
+<section id="polling-clt-vs-guarantee">
+<h2 data-topic-terms="民調樣本數|常態近似|切比雪夫保證|二項精確計算">民調要抽多少人？先分清估計與保證</h2>
+<p>設每次獨立抽到支持者的機率都是 <var>p</var>，用 <var>X</var><sub><var>i</var></sub> 記第 <var>i</var> 次的 0 或 1 回答，<var>S</var><sub><var>n</var></sub> 是支持人數，<var>M</var><sub><var>n</var></sub>＝<var>S</var><sub><var>n</var></sub>/<var>n</var> 是樣本比例。想讓誤差<strong>達到或超過</strong> 0.01 的機率不高於 0.05，該抽多少次？以下兩種算法使用同一個事件，但回答的問題不同。</p>
+<h3>用中央極限定理規劃：約 9,604 次</h3>
+<p>當 0 &lt; <var>p</var> &lt; 1 時，<var>S</var><sub><var>n</var></sub> 的平均是 <var>np</var>，變異數是 <var>np</var>(1−<var>p</var>)，所以 <var>M</var><sub><var>n</var></sub> 的標準差是 √[<var>p</var>(1−<var>p</var>)/<var>n</var>]。除以這個標準差後，誤差 0.01 對應到標準化門檻 0.01√<var>n</var>/√[<var>p</var>(1−<var>p</var>)]。在 <var>p</var> 不知道時，用 <var>p</var>(1−<var>p</var>)＝1/4−(<var>p</var>−1/2)² ≤ 1/4，所以門檻至少是 0.02√<var>n</var>。</p>
+<p>換成標準常態來估計時，兩端總面積是 2[1−Φ(門檻)]，門檻越大，面積越小。把 0.02√<var>n</var> 設為至少 1.96，得 <var>n</var> ≥ (1.96/0.02)²＝<strong>9,604</strong>。<strong>門檻的不等式是精確的，換成常態才是近似。</strong> 因此 9,604 是規劃數，不是統一保證所有 <var>p</var> 的有限樣本上界。<var>p</var>＝0 或 1 時答案恆定、錯誤率為 0，不必做標準化。</p>
+<h3>反查 9,604：用原本的整數事件驗算</h3>
+<p>仍抽 9,604 次，試 <var>p</var>＝0.4998。左門檻 <var>n</var>(<var>p</var>−0.01)＝4704.0392，右門檻 <var>n</var>(<var>p</var>＋0.01)＝4896.1192。支持人數只能是整數，左尾向下取整，右尾向上取整，所以超出允許誤差的事件是 <var>S</var><sub><var>n</var></sub> ≤ 4704 或 <var>S</var><sub><var>n</var></sub> ≥ 4897。</p>
+<figure class="diagram-card">
+<svg role="img" viewBox="0 0 340 153" width="100%" style="display:block;max-width:460px;height:auto;margin:auto" aria-labelledby="polling-tails-title">
+<title id="polling-tails-title">兩端示意，非比例尺：左端包含 4704 及之前，右端包含 4897 及之後。中間 4705 至 4896 不算失敗。</title>
+<g fill="none" stroke-width="4" stroke-linecap="round"><path stroke="#923f28" d="M20 52H79m182 0h59"/><path stroke="#738a86" d="M79 52H261" stroke-dasharray="3 5"/></g>
+<g fill="#923f28"><circle cx="79" cy="52" r="5"/><circle cx="261" cy="52" r="5"/></g>
+<g fill="#192f2d" font-size="15" text-anchor="middle" font-family="system-ui,sans-serif">
+<text x="70" y="26">左尾 ≤ 4704</text><text x="270" y="26">右尾 ≥ 4897</text><text x="79" y="81">4704</text><text x="261" y="81">4897</text><text x="170" y="108">4705 到 4896 不計</text><text x="170" y="135">支持人數（非比例尺）</text>
+</g></svg>
+<figcaption>講義用格點區分二項事件與連續端點；這裡只畫兩個尾端。實心點表示 4704 和 4897 都要算入失敗事件，不靠顏色判讀。</figcaption>
+</figure>
+<p>用二項分布，以 1 減去中間的機率：1−Σ<sub><var>k</var>＝4705…4896</sub> C(9604,<var>k</var>) (0.4998)<sup><var>k</var></sup>(0.5002)<sup>9604−<var>k</var></sup> ≈ <strong>0.050094</strong>。這一個 <var>p</var> 就已超過 0.05；不必先找出使尾機率最大的 <var>p</var>，便能否定「9,604 次對所有 <var>p</var> 保證合格」。</p>
+<h3>改用切比雪夫：50,000 次是充分條件</h3>
+<p>不把分布換成常態，直接用 Var(<var>M</var><sub><var>n</var></sub>)＝<var>p</var>(1−<var>p</var>)/<var>n</var>。切比雪夫不等式給 P(|<var>M</var><sub><var>n</var></sub>−<var>p</var>| ≥ 0.01) ≤ <var>p</var>(1−<var>p</var>)/(<var>n</var>·0.01²) ≤ 2500/<var>n</var>。只要 2500/<var>n</var> ≤ 0.05，即 <var>n</var> ≥ <strong>50,000</strong>，在上述抽樣模型內就對所有 <var>p</var> 成立。這是保守的充分條件，不是證明 50,000 次最少；也不補救抽樣偏差或回答不獨立。</p>
+<h3>自查｜放寬容許誤差和錯誤率</h3>
+<p>仍是獨立同分布的 0/1 抽樣，<var>p</var> 未知。若誤差達到或超過 0.02 的機率希望不高於 0.10，用常態的雙尾門檻 1.645 估算，要抽多少次？再用切比雪夫算出一個可保證的次數。請標明哪個是估計、哪個是充分條件。</p>
+<details class="reading-check"><summary>核對解答</summary><p>按最大標準差估計，門檻 0.04√<var>n</var> ≥ 1.645，所以 <var>n</var> ≥ (1.645/0.04)² ≈ 1691.27，整數規劃取 <strong>1,692 次</strong>。切比雪夫上界為 (1/4)/(<var>n</var>·0.02²)＝625/<var>n</var>，要求它不超過 0.10，取 <strong>6,250 次</strong> 就有保證，但不能據此稱作最小值。</p></details>
+<p>教材：<a href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/e2d51b7d3f67afbc118dbb3478276ec5_MIT6_041SCF13_L20.pdf#page=1">MIT 6.041SC Fall 2013 第 20 講，印／PDF pp.1–2</a> 的民調與二項格點；承接本課第 19 講的切比雪夫規劃。二項反查、數線及自查為本站補充。</p>
+</section>
+<section id="weak-and-strong">
+<h2 data-topic-terms="弱與強大數法則">弱與強各保證什麼？</h2>
+<p>弱大數法則說，先固定容許偏差，再讓樣本數增加，超出偏差的機率會趨近零。強大數法則則把一整串紀錄視為一條樣本路徑，說幾乎每條路徑的比例最後都收斂到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>。本例的獨立同分布 Bernoulli 紀錄符合強大數法則，但第一節的 Chebyshev 計算只證明了弱版本。</p>
+</section>
+<section id="sample-minimum-almost-sure">
+<h2 data-topic-terms="樣本最小值|幾乎必然收斂|機率收斂">樣本最小值為什麼幾乎必然趨近 0？</h2>
+<p>令 <var>X</var><sub>1</sub>、<var>X</var><sub>2</sub>、… 為獨立的 [0, 1] 均勻樣本，<var>Y</var><sub>n</sub> 是前 <var>n</var> 筆的最小值。要證明「幾乎必然趨近 0」，不能只看第 <var>n</var> 步超出門檻的機率；要看沿<strong>同一次無限抽樣</strong>得到的整條最小值序列。這裡不是對平均值套強大數法則，而是利用最小值的單調性。</p>
+<ol>
+<li>同一條路徑再加一筆，只會使最小值變小或不變。因為最小值至少是 0，所以每條路徑都有極限 <var>Y</var>，也就是這條路徑上所有 <var>X</var><sub>i</sub> 的下確界。</li>
+<li>任取門檻 0 &lt; ε &lt; 1。前 <var>n</var> 筆的最小值至少是 ε，當且僅當這 <var>n</var> 筆都至少是 ε。單筆通過的機率為 1 − ε，獨立使機率相乘，故 <var>P</var>(<var>Y</var><sub>n</sub> ≥ ε) = (1 − ε)<sup><var>n</var></sup>。這已證明對固定門檻的機率收斂；ε ≥ 1 時該機率本來就是 0。</li>
+<li>若極限 <var>Y</var> ≥ ε，則每一步的最小值都 ≥ ε。因此對<strong>所有</strong> <var>n</var>，<var>P</var>(<var>Y</var> ≥ ε) ≤ (1 − ε)<sup><var>n</var></sup>。右側趨近 0，所以沒有正機率的路徑會永遠卡在這道門檻以上。</li>
+<li>剩下要處理的事件是 <var>Y</var> &gt; 0。任何正數都至少等於某個 1/<var>k</var>（取整數 <var>k</var> ≥ 2），所以 <var>Y</var> &gt; 0 是這一列門檻事件的聯集。每項為零、項數可數，故聯集也為零，即 <strong><var>P</var>(<var>Y</var> = 0) = 1</strong>。</li>
+</ol>
+<p><strong>算例｜誤差門檻 1/4。</strong> 連抽四筆，最小值仍至少為 1/4 的機率是 (3/4)<sup>4</sup> = 81/256；八筆是 (3/4)<sup>8</sup> = 6561/65536。兩者是不同抽樣長度的固定門檻機率；整條無限路徑的結論來自上面的單調性與取極限，而不是外推這兩個數值。即使每一筆恰好等於 0 的機率都為 0，最小值仍能趨近 0。</p>
+<article id="sample-minimum-repeated-check" data-reader-check>
+<h3 data-toc-omit>自查｜如果每次都重複第一筆，還會趨近 0 嗎？</h3>
+<p>只抽一次均勻分布於 [0, 1] 的 <var>U</var>，所有樣本 <var>X</var><sub>i</sub> 都設為同一個 <var>U</var>。令 <var>Y</var><sub>n</sub> 為前 <var>n</var> 筆的最小值。對任意整數 <var>n</var> ≥ 1，求 <var>P</var>(<var>Y</var><sub>n</sub> ≥ 1/4)，判斷 <var>Y</var><sub>n</sub> 是否幾乎必然趨近 0，並說明上面哪一步推理不再適用。</p>
+<details class="note"><summary>核對答案</summary>
+<p>仍有每個 <var>X</var><sub>i</sub> 的單筆分布相同，也仍有單調性，但不再獨立。<var>Y</var><sub>n</sub> = <var>U</var>，所以<strong>門檻機率永遠是 3/4</strong>（以 1/4 為門檻），且 <var>P</var>(lim <var>Y</var><sub>n</sub> = 0) = 0。失效的是把各筆機率相乘，而不是最小值有極限這一步。</p>
+</details>
+</article>
+<p><small>教材對照：Bertsekas、Tsitsiklis《Introduction to Probability》2e，§5.3 例 5.6 與 §5.5 例 5.14（印刷 p.281–282）。<a href="https://web.mit.edu/dimitrib/OldFiles/www/probbook.html">作者書頁</a>；<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/d973b10c2587781f86ca4f2aff49098f_MITRES_6_012S18_Textbook.pdf#page=42">作者摘編 §5.5（幾乎必然收斂）</a>。證明沿教材的單調性與門檻思路重寫；門檻數值和相依自查為本站自編。</small></p>
+</section>
+<section id="convergence-probability-vs-expectation" data-reader-depth="core">
+<h2 data-topic-terms="依機率收斂|期望值收斂|罕見極端值|大數法則">依機率收斂，期望值不一定跟著收斂</h2>
+<p>依機率收斂到常數 <var>a</var>，是指對每個<strong>先固定</strong>的 ε &gt; 0，<var>P</var>(|<var>Y</var><sub>n</sub> − <var>a</var>| &gt; ε) → 0。這個機率只數「越界的機率有多少」，不看「一旦越界，離 <var>a</var> 有多遠」。期望值卻要把每個可能的值乘上其機率；因此即使每個 <var>Y</var><sub>n</sub> 的期望都有限，也不能把取期望與取極限直接交換。</p>
+<h3>教材例｜越來越少出現，卻越來越大的尖峰</h3>
+<p>對整數 <var>n</var> ≥ 1，令 <var>Y</var><sub>n</sub> 以機率 1 − 1/<var>n</var> 取 0，以機率 1/<var>n</var> 取 <var>n</var><sup>2</sup>。圖的縱軸是機率，右邊短柱的高度並不是它對期望值的貢獻。</p>
+<figure aria-labelledby="rare-spike-figure-caption">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 154" width="344" height="154" style="display:block;max-width:100%;height:auto;margin:auto" role="img" aria-labelledby="rare-spike-svg-title rare-spike-svg-desc">
+<title id="rare-spike-svg-title">教材中兩點機率質量的重繪</title>
+<desc id="rare-spike-svg-desc">橫軸是取值，縱軸是機率。零點的柱高為 1 減 1 除以 n；右端 n 平方的柱高為 1 除以 n。示例柱高採 n 等於五。</desc>
+<g font-family="system-ui,sans-serif" font-size="16" fill="#243640">
+<text x="12" y="22">機率</text>
+<path d="M48 21V115H319 M44 28L48 21L52 28 M312 111L319 115L312 119" stroke="#4a6370" stroke-width="1.5" fill="none"/>
+<path d="M100 115V43 M279 115V97" stroke="#176d66" stroke-width="4"/>
+<circle cx="100" cy="43" r="4" fill="#176d66"/><circle cx="279" cy="97" r="4" fill="#176d66"/>
+<text x="113" y="48">1 − 1/n</text>
+<text x="270" y="89" text-anchor="end">1/n</text>
+<text x="100" y="137" text-anchor="middle">0</text>
+<text x="279" y="137" text-anchor="middle">n²</text>
+<text x="337" y="104" text-anchor="end">取值</text>
+</g>
+</svg>
+<figcaption id="rare-spike-figure-caption">按 MIT 講義的兩點分布重繪；柱高以 <var>n</var>＝5 為例，橫軸只標兩個可能取值。當 <var>n</var> 增加，右柱變矮，位置卻往更大的數值移。</figcaption>
+</figure>
+<ol>
+<li><strong>先算越界機率。</strong> 任取固定 ε &gt; 0。當 <var>n</var><sup>2</sup> &gt; ε，只有尖峰這一點會越界，所以 <var>P</var>(|<var>Y</var><sub>n</sub>| &gt; ε)＝1/<var>n</var> → 0。故 <var>Y</var><sub>n</sub> 依機率收斂到 0。</li>
+<li><strong>再算期望。</strong> <var>E</var>[<var>Y</var><sub>n</sub>]＝0 × (1 − 1/<var>n</var>) ＋ <var>n</var><sup>2</sup> × (1/<var>n</var>)＝<var>n</var>，反而趨近無窮大。尖峰變少的速度，抵不過尖峰變大的速度。</li>
+</ol>
+<p><strong>什麼額外條件才足夠？</strong> 例如，若所有 <var>n</var> 都有同一個有限上界 |<var>Y</var><sub>n</sub> − <var>a</var>| ≤ <var>M</var>（除機率為 0 的例外），就能把期望拆成門檻內外：門檻內的貢獻至多 ε，門檻外至多 <var>M</var> × <var>P</var>(|<var>Y</var><sub>n</sub> − <var>a</var>| &gt; ε)。先讓 <var>n</var> 增加，第二項趨近 0；再讓 ε 任意小，便有 <var>E</var>[|<var>Y</var><sub>n</sub> − <var>a</var>|] → 0，因此 <var>E</var>[<var>Y</var><sub>n</sub>] → <var>a</var>。教材尖峰沒有這個共同上界；「每一項期望有限」不是代替條件。</p>
+<article id="rare-spike-expectation-check" class="lesson-check" data-reader-check>
+<h3 data-toc-omit>自查｜同樣罕見的偏差，平均值會一起回來嗎？</h3>
+<p>對整數 <var>n</var> ≥ 1，儀器甲、乙各以機率 3/(<var>n</var>＋3) 回報特殊讀值，其他時候皆回報 2。特殊時，甲回報 2＋<var>n</var>，乙回報 2＋√<var>n</var>。分別對每個固定 ε &gt; 0 找出充分大的 <var>n</var> 時距離 2 超過 ε 的機率，判斷兩者是否依機率收斂到 2，再求各自期望值的極限。哪一項能分辨甲、乙？</p>
+<details class="note"><summary>展開解答</summary>
+<p>取 <var>n</var> 大到 <var>n</var> 和 √<var>n</var> 都大於 ε，兩者的越界機率就同為 3/(<var>n</var>＋3) → 0，所以兩者都依機率收斂到 2。</p>
+<p>把固定基準 2 與特殊時加上的量分開。甲的期望為 2＋3<var>n</var>/(<var>n</var>＋3) → <strong>5</strong>；乙的期望為 2＋3√<var>n</var>/(<var>n</var>＋3) → <strong>2</strong>，因為 0 ≤ 3√<var>n</var>/(<var>n</var>＋3) ≤ 3/√<var>n</var>。同樣的越界機率辨不出這個差別；不同的是尖峰高度乘上尖峰機率後的極限。乙的可能偏差也沒有共同有限上界，所以前述上界條件是充分條件，不是必要條件。</p>
+</details>
+</article>
+<p class="source-note">主教材：MIT RES.6-012 <a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/d39c57e82b51b495f67aa61cbc29d054_MITRES_6_012S18_L18.pdf#page=11">Lecture 18，第 11–12 頁</a>，<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/c02b521bd40ccd2c09550ce3a9883824_l9y2Kv8VHw.pdf#page=1">L18.7 講解</a>。教材兩點圖重繪，固定上界的推論與自查為本站補充。</p>
+</section>
+<section id="pointwise-probability-vs-path" data-reader-depth="core">
+<h2 data-topic-terms="依機率收斂|幾乎必然收斂|樣本路徑|almost sure convergence">依機率收斂不保證每條樣本路徑收斂</h2>
+<p>對隨機序列 <var>Z</var><sub>n</sub>，依機率收斂到 0 是說：固定任意誤差 <var>ε</var> &gt; 0，在單一時刻 <var>n</var> 超出誤差的機率會趨近 0。幾乎必然收斂到 0 則是先固定同一條樣本路徑；除了一組機率為 0 的路徑，對任何 <var>ε</var> &gt; 0，沿途只會超出誤差有限次。可以把這兩個問題寫成「第 <var>n</var> 格會不會超出」與「從第 <var>n</var> 格起還有沒有任何一格超出」。</p>
+<p>後者的事件 <var>A</var><sub>n</sub> 隨 <var>n</var> 增加只會縮小，其交集正是超出誤差無限次的事件。所以 <var>P</var>(<var>A</var><sub>n</sub>) 趨近這個交集的機率；若對每個門檻 1/<var>j</var>（<var>j</var> 為正整數）此極限皆為 0，取可數個零機率例外的聯集，便得到幾乎必然收斂。由於「第 <var>n</var> 格超出」包含在 <var>A</var><sub>n</sub> 中，幾乎必然收斂必然推出依機率收斂，方向不能倒過來。</p>
+<h3>同樣的亮燈機率，整晚的結果卻不同</h3>
+<p>只抽一次 <var>U</var>，均勻落在 [0, 1)，所有時刻共用這個值。把格號切成 1、2–3、4–7、8–15、…；第 <var>k</var> 區塊（<var>k</var> ≥ 0）從 2<sup><var>k</var></sup> 開始，有 2<sup><var>k</var></sup> 格。</p>
+<ul>
+<li><strong>燈 X：每區塊選一格亮。</strong> 把 [0, 1) 切成 2<sup><var>k</var></sup> 個等長小區間。<var>U</var> 落在第 <var>r</var> 個小區間（從 0 編號），就讓區塊的第 <var>r</var> 格亮。換言之，格號 <var>n</var>＝2<sup><var>k</var></sup>＋<var>r</var>，亮燈當且僅當 <var>U</var> 落在 [<var>r</var>/2<sup><var>k</var></sup>, (<var>r</var>＋1)/2<sup><var>k</var></sup>)。每一格亮的機率恰是 2<sup>−<var>k</var></sup>，但每區塊必亮一格；每個有至少兩格的區塊也必有暗格，所以每條路徑都不收斂。</li>
+<li><strong>燈 Y：每區塊只看同一個區間。</strong> 若 <var>U</var> &lt; 2<sup>−<var>k</var></sup>，該區塊全部亮，否則全部暗。每一格亮的機率仍是 2<sup>−<var>k</var></sup>，但任一固定 <var>U</var> &gt; 0 最終大於門檻，從此一直暗。只有 <var>U</var>＝0 永遠亮，而這個單點的機率為 0。</li>
+</ul>
+<p>因此兩燈都依機率收斂到 0，但只有 Y 幾乎必然收斂到 0。對 0 &lt; <var>ε</var> &lt; 1，超出門檻就是亮燈。從第 8 格起，問任一未來格是否會亮：X 必有之後區塊的亮格，機率是 1；Y 的後續門檻由 1/8 不斷縮小，這些事件的聯集就是 <var>U</var> &lt; 1/8，機率只有 1/8。單格機率沒變，變的是每格的事件如何落在同一條路徑上。</p>
+<h3>自查｜只看第 13 格，還是沿同一條路徑往後看？</h3>
+<p>分別找兩燈第 13 格會亮的 <var>U</var> 區間。若實際抽到 <var>U</var>＝3/16，那在第 8–15 格各亮在哪裡？</p>
+<details class="note"><summary>核對同機率、不同路徑的答案</summary><p>第 13 格在 8–15 區塊，<var>k</var>＝3，格內索引 <var>r</var>＝5。X 要 <var>U</var> ∈ [5/8, 6/8)，Y 要 <var>U</var> ∈ [0, 1/8)：兩段等長但不是同一事件。若 <var>U</var>＝3/16，落在 X 的 [1/8, 2/8)，所以 <strong>只有第 9 格亮</strong>；Y 從第 8 格起都暗，因為 3/16 ＞ 1/8，往後門檻只會更小。</p></details>
+<p class="note">定義對照 Bertsekas–Tsitsiklis《Introduction to Probability》2e <a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/d973b10c2587781f86ca4f2aff49098f_MITRES_6_012S18_Textbook.pdf#page=40">作者摘編 §5.3（印 39／PDF 40）</a>；路徑尾端事件對照 <a href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/10625dc0942f47c4ddc004b3dbba11d5_MIT6_436JF18_lec18.pdf#page=1">MIT 6.436J 第 18 講命題 1(iii)（印／PDF 1–2）</a>。亮燈配對與自查為本站自編。</p>
+</section>
+<section id="slln-fourth-moment-proof">
+<h2 data-topic-terms="強大數法則|四階動差|Markov 不等式|可加總的越界機率">用四階動差證強大數法則：把越界機率加起來</h2>
+<p>要證樣本平均幾乎必然收斂，光知道「第 <var>n</var> 次越界的機率趨近 0」不夠。若能證明對每個固定誤差 ε &gt; 0，從很晚的第 <var>m</var> 次起到無窮遠、<strong>任一次</strong>越界的機率也隨 <var>m</var> 變大而趨近 0，就能控制整條樣本路徑。有限四階動差讓我們算出這種界。這是強大數法則的一個充分條件下的證明，不是定理的最弱條件。</p>
+<h3>先看展開四次方後，哪些項不會消失</h3>
+<p>設 <var>Xᵢ</var> 彼此獨立且同分布，E[<var>Xᵢ</var>⁴] 有限，因此 μ＝E[<var>Xᵢ</var>] 有限。令 <var>Yᵢ</var>＝<var>Xᵢ</var>−μ、<var>Sₙ</var>＝∑<var>Yᵢ</var>；中心化後 E[<var>Yᵢ</var>]＝0，四階動差 <var>M₄</var>＝E[<var>Yᵢ</var>⁴] 仍有限（|<var>x</var>−μ|⁴ ≤ 8(|<var>x</var>|⁴＋|μ|⁴)）。寫 σ²＝E[<var>Yᵢ</var>²]，則 σ⁴ ≤ <var>M₄</var>，因為 <var>Yᵢ</var>² 的變異數非負。</p>
+<p>把 <var>Sₙ</var>⁴ 視為四個括號的乘積，每項各從四個括號選一個索引。只要某個索引僅出現一次，獨立性就能把該項期望分出 E[<var>Yᵢ</var>]＝0。例如 <var>Yᵢ</var>³<var>Yⱼ</var>（<var>i</var>≠<var>j</var>）也消失，不需要假設分布對稱。</p>
+<ul>
+<li><strong>四次同索引：</strong>有 <var>n</var> 項，每項期望是 <var>M₄</var>。</li>
+<li><strong>兩個索引各取兩次：</strong>先選一對不同索引，有 <var>n</var>(<var>n</var>−1)/2 對。每對挑出哪兩個括號給較小索引，共 6 排；每項期望是 σ²·σ²。</li>
+</ul>
+<p>因此 E[<var>Sₙ</var>⁴]＝<var>nM₄</var>＋3<var>n</var>(<var>n</var>−1)σ⁴ ≤ 3<var>n</var>²<var>M₄</var>。</p>
+<h3>從單次上界，推到整條路徑</h3>
+<ol>
+<li>對非負量 (<var>Sₙ</var>/<var>n</var>)⁴ 用 Markov 不等式：令 <var>Aₙ</var>＝{|<var>Sₙ</var>/<var>n</var>| ≥ ε}，得 <var>P</var>(<var>Aₙ</var>) ≤ 3<var>M₄</var>/(ε⁴<var>n</var>²)。</li>
+<li>對 <var>m</var> ≥ 2，用聯集界把 <var>m</var> 起的越界機率加起來。由 ∑<sub><var>n</var>≥<var>m</var></sub> 1/<var>n</var>² ≤ 1/(<var>m</var>−1)，<var>m</var> 起還有任一次越界的機率至多 3<var>M₄</var>/[ε⁴(<var>m</var>−1)]。這一步不要求 <var>Aₙ</var> 間獨立；它們用了重疊的前 <var>n</var> 筆樣本。</li>
+<li>若越界無限多次，無論 <var>m</var> 多大，<var>m</var> 起一定還有一次越界。但上界隨 <var>m</var> → ∞ 趨 0，所以無限多次越界的機率為 0。讓 ε 依次取 1、1/2、1/3、…；可數個零機率例外的聯集仍是零機率。在這個聯集外，任何給定的誤差都有一天起不再超過，故 <var>Sₙ</var>/<var>n</var> → 0，樣本平均收斂到 μ。</li>
+</ol>
+<p>若只用二階動差算單次 Chebyshev 上界，通常得到常數/<var>n</var>，這些上界加總發散；<strong>是這條證明路線不夠，不是強大數法則失效。</strong> 下節另說明只要一階絕對動差有限，就已有強大數法則。</p>
+<h3>算例｜用公平硬幣核對兩種上界</h3>
+<p>每次獨立擲公平硬幣，正面記 1、反面記 0。中心化後每項是 ±1/2，故 σ²＝1/4、<var>M₄</var>＝1/16。代入精確公式得 E[(<var>Sₙ</var>/<var>n</var>)⁴]＝(3<var>n</var>−2)/(16<var>n</var>³)。取 <var>n</var>＝8、ε＝1/4，Markov 界為 (22/8192)/(1/256)＝11/16。若直接數正面數，越界恰是正面至多 2 次或至少 6 次，精確值 2(1＋8＋28)/256＝37/128。至於完全不同的問題「從第 101 次起還會不會有任何一次越界」，前述尾和界給 3(1/16)/[(1/4)⁴·100]＝0.48，不是精確機率，也不是第 101 次單獨越界的機率。</p>
+<article class="practice-card" id="slln-fourth-dependence-check"><h3>自查｜邊際分布一樣，還能使用這個證明嗎？</h3>
+<p><strong>只擲一次公平硬幣</strong>，把同一結果複製成每次的 <var>Xᵢ</var>（正面＝1、反面＝0）。每筆的平均仍是 1/2、中心化後四階動差仍是 1/16。求任意 <var>n</var> 的 E[(<var>Sₙ</var>/<var>n</var>)⁴]，並判斷每條路徑的樣本平均是否收斂到 1/2。指出原證明在哪一步不能照用。</p>
+<details><summary>看解答</summary><p><strong>四階動差始終是 1/16。</strong>所有 <var>Yᵢ</var> 都等於同一個 ±1/2，故 <var>Sₙ</var>/<var>n</var> 也是該值。樣本平均恆為 0 或恆為 1，從不收斂到 1/2。單次出現的索引不能分出獨立的期望，例如 <var>i</var>≠<var>j</var> 時 E[<var>Yᵢ</var>³<var>Yⱼ</var>]＝1/16，並沒有消失。</p></details>
+</article>
+<p class="micro">教材對照：Bertsekas 與 Tsitsiklis，<a href="https://www.mit.edu/~dimitrib/probbook.html"><i>Introduction to Probability</i> 第 2 版</a> §5.5 印刷第 280 頁、章末第 18 題印刷第 294 頁。教材以四階動差和可加總性證明；此處用 Markov 和聯集界寫出尾端控制，硬幣算例與相依自查為本站自編。</p>
+</section>
+<section id="slln-integrability">
+<h2 data-topic-terms="強大數法則|一階絕對動差|無限變異數|Borel-Cantelli">強大數法則需要有限變異數嗎？</h2>
+<p>令 <var>X</var><sub>1</sub>, <var>X</var><sub>2</sub>, … 獨立同分布，<var>S</var><sub>n</sub> 是前 <var>n</var> 筆的總和，<var>M</var><sub>n</sub> = <var>S</var><sub>n</sub>/<var>n</var> 是樣本平均。<strong>強大數法則的條件是 E[|<var>X</var><sub>1</sub>|] 有限，不是變異數有限。</strong> 在此條件下，<var>M</var><sub>n</sub> 沿幾乎每一條抽樣路徑收斂到共同平均 μ = E[<var>X</var><sub>1</sub>]。這就是作者摘要 §5.5 的結論；「有限平均」要正負兩側都能分別取期望，不能拿對稱的正負無限大相消。反過來，在獨立同分布下，若樣本平均幾乎必然收斂到有限值，E[|<var>X</var><sub>1</sub>|] 也必須有限。</p>
+<h3>為什麼收斂到有限值就需要一階絕對動差？</h3>
+<p>先看同一條路徑。若 <var>M</var><sub>n</sub> 收斂到有限值，前後兩個平均會走向同一處。由 <var>X</var><sub>n</sub> = <var>S</var><sub>n</sub> − <var>S</var><sub>n−1</sub>，得到：</p>
+<p class="formula"><var>X</var><sub>n</sub>/<var>n</var> = <var>M</var><sub>n</sub> − (1 − 1/<var>n</var>)<var>M</var><sub>n−1</sub> → 0。</p>
+<p>因此事件 <var>A</var><sub>n</sub> = {|<var>X</var><sub>n</sub>| &gt; <var>n</var>} 在這條路徑只能發生有限次。由於各次抽樣獨立，這些事件也獨立。若它們的機率總和發散，從任一固定第 <var>m</var> 筆往後「一次都不發生」的機率一定是 0：先對第 <var>m</var> 到第 <var>k</var> 筆把不發生的機率相乘，再用每項 1 − <var>p</var> ≤ e<sup>−<var>p</var></sup>，讓 <var>k</var> 趨向無窮。對所有起點 <var>m</var> 取可數聯集，便知「只發生有限次」的機率也為 0。這是第二 Borel–Cantelli 引理在這裡的用法。</p>
+<p>若樣本平均有有限的幾乎必然極限，依上段，機率和便必須收斂。再用同分布把每項換成 P(|<var>X</var><sub>1</sub>| &gt; <var>n</var>)。尾機率隨門檻遞減：在每段 [<var>n</var>, <var>n</var>+1] 上，尾機率不超過左端高度，第一段 [0,1] 的面積至多為 1。因此：</p>
+<p class="formula">E[|<var>X</var><sub>1</sub>|] = ∫<sub>0</sub><sup>∞</sup> P(|<var>X</var><sub>1</sub>| &gt; <var>t</var>) d<var>t</var> ≤ 1 + ∑<sub><var>n</var>≥1</sub> P(|<var>X</var><sub>1</sub>| &gt; <var>n</var>) &lt; ∞。</p>
+<p>這證明的是<strong>必要性</strong>。反方向使用強大數法則本身，不能用本篇前段的切比雪夫有限變異數證明代替；一般充分性證明見下方講義。</p>
+<h3>算例｜變異數無限，樣本平均仍收斂</h3>
+<p>每次獨立抽取非負讀數 <var>X</var>，對 <var>k</var> = 1, 2, …，以機率 3/4<sup><var>k</var></sup> 取值 2<sup><var>k</var></sup>。機率總和是 3 × [(1/4)/(1−1/4)] = 1。一階絕對動差的第 <var>k</var> 項是 2<sup><var>k</var></sup> × 3/4<sup><var>k</var></sup> = 3/2<sup><var>k</var></sup>，加總為 3；二階動差的每一項卻都是 4<sup><var>k</var></sup> × 3/4<sup><var>k</var></sup> = 3，總和發散。所以變異數無限，但樣本平均仍幾乎必然收斂到 3。本篇標準化用的有限變異數版中央極限定理不能照套；平均收斂不等於有同樣的常態波動尺度。</p>
+<h3>自查｜更常抽到大值，只看取值沒變夠嗎？</h3>
+<p>只把機率改成 P(<var>X</var> = 2<sup><var>k</var></sup>) = 1/2<sup><var>k</var></sup>（<var>k</var> ≥ 1），仍獨立抽樣。樣本平均可能有有限的路徑極限嗎？若要進一步判斷它會不會趨向正無窮，可以只累加不超過 2<sup><var>j</var></sup> 的讀數嗎？</p>
+<details class="note"><summary>核對推理與答案</summary><p>新機率加總為 1，但每一項對 E[<var>X</var>] 的貢獻都是 1，所以<strong>一階動差發散</strong>。上面的獨立大讀數論證排除有限極限。再固定正整數 <var>j</var>，把大於 2<sup><var>j</var></sup> 的讀數記成零。截斷後變數仍獨立同分布、期望為 <var>j</var>，其樣本平均幾乎必然收斂到 <var>j</var>；原讀數非負，原平均至少和截斷平均一樣大。把每個整數 <var>j</var> 的機率 1 事件取可數交集，原平均的下極限在同一條路徑上大於等於所有 <var>j</var>，因此原平均幾乎必然趨向正無窮。這一步用了<strong>非負</strong>，不能擅自推到正負都有重尾的分布。</p></details>
+<p>教材：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/d973b10c2587781f86ca4f2aff49098f_MITRES_6_012S18_Textbook.pdf#page=42">Bertsekas／Tsitsiklis 作者摘要 §5.5（摘要印刷 41／PDF 第 42 頁；所對原書 §5.5 起於印刷 280）</a>陳述強大數與路徑收斂；<a href="https://ocw.mit.edu/courses/6-436j-fundamentals-of-probability-fall-2018/10625dc0942f47c4ddc004b3dbba11d5_MIT6_436JF18_lec18.pdf#page=2">MIT 6.436J（2018 秋）第 18 講定理 1（印／PDF 第 2–3 頁）</a>明列一階絕對動差條件，說明必要性及充分性的截斷思路。兩個重尾分布是本站自編例。</p>
+</section>
+
+<section id="practice" data-reader-check>
+<h2>自查｜樣本數乘四</h2>
+<p>從 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>100</mn></mrow><annotation encoding="application/x-tex">n=100</annotation></semantics></math> 增為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>400</mn></mrow><annotation encoding="application/x-tex">n=400</annotation></semantics></math>。固定偏差 0.1 的 Chebyshev 界變成原本的幾倍？比例的標準差又變成多少？</p>
+<details class="note"><summary>核對答案</summary><p>上界按 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">1/n</annotation></semantics></math> 變成四分之一。標準差按 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msqrt><mi>n</mi></msqrt></mrow><annotation encoding="application/x-tex">1/\sqrt n</annotation></semantics></math> 變成一半，從 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.04</mn><annotation encoding="application/x-tex">0.04</annotation></semantics></math> 變成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.02</mn><annotation encoding="application/x-tex">0.02</annotation></semantics></math>。前者控制超出固定誤差的機率，後者描述波動尺度。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Bertsekas 與 Tsitsiklis，Introduction to Probability 第 2 版 §§5.1–5.5，本地 PDF 第 274–290 頁。<a href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/pages/unit-iv/">MIT 6.041SC 大數法則與推論</a>。</p><p><a href="/principle-explorer-pages/mathematics/probability/tail-bounds-and-limits/#article-directory">回單元文章目錄</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

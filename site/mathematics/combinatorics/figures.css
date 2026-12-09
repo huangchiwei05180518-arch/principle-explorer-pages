@@ -1,0 +1,26 @@
+.comb-figure {
+  margin-block: 1rem 1.35rem;
+}
+
+.comb-figure svg {
+  display: block;
+  width: 100%;
+  max-width: 24rem;
+  height: auto;
+  margin-inline: auto;
+}
+
+.comb-panels {
+  display: grid;
+  gap: .5rem;
+}
+
+.comb-figure figcaption {
+  padding-top: .4rem;
+}
+
+@media (min-width: 37rem) {
+  .comb-panels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

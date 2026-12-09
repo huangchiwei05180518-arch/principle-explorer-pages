@@ -1,0 +1,16 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UVM 圖 7｜階層式 TLM 接線</title><style>
+body{margin:0;color:#17463c;background:#f4f7f4;font:17px system-ui,sans-serif}main{max-width:900px;margin:auto;padding:24px 18px}a{color:inherit}h1{margin:15px 0 6px}p{line-height:1.55;margin:9px 0}svg{width:100%;height:auto;display:block}article{border:1px solid #b8cbc3;border-radius:12px;background:#fffdf8;padding:12px 15px;margin:14px 0}nav{display:flex;gap:7px;flex-wrap:wrap}.tool,button,select{display:inline-block;border:1px solid #668d80;border-radius:6px;padding:7px 12px;background:#fffdf8;color:#17463c;font:inherit;cursor:pointer}button[aria-pressed=true]{background:#17463c;color:white}fieldset{border:0;padding:0;margin:12px 0}#trace{overflow-wrap:anywhere}code{font-size:.94em}
+</style></head><body><main>
+<a href="/principle-explorer-pages/systemverilog/uvm-agent/#tlm-hierarchy">返回課文</a>
+<h1>圖 7｜階層式 TLM 接線</h1>
+<p>點 A–F 看哪個端點提出呼叫、哪個端點提供方法，以及交易資料往哪裡走。相接端點的交易型別要相同，提供端也要涵蓋呼叫所需的方法；在同層線 D 可另外比較提供端只有 put() 時，兩種呼叫端能不能接上。</p>
+<nav id="steps" aria-label="選接線"><button data-edge="">總覽</button></nav>
+<fieldset><label><input type="checkbox" id="type">對照：將選中線的目標型別改為 <code>other_trans</code></label></fieldset>
+<fieldset id="method-controls" hidden><label for="methods">D 的方法對照（提供端固定只提供 put）：</label>
+<select id="methods"><option value="">原圖接線</option><option value="blocking">呼叫端只要求 put</option><option value="full">呼叫端要求 put、try_put、can_put</option></select></fieldset>
+<article id="graph" aria-label="TLM 接線圖"></article>
+<article id="trace" aria-live="polite"></article>
+<a id="export" class="tool" download>下載 SVG</a>
+<p>依 Accellera UVM 1.2 原圖重製；固定案例只示意端點、型別與方法相容條件，未執行 SystemVerilog 編譯或模擬。</p>
+<script type="module" src="./run.mjs"></script>
+</main></body></html>

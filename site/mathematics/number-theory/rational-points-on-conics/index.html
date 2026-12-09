@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>單位圓上的有理點與畢氏三元組｜原理探索所</title><meta name="description" content="從單位圓上的已知點出發，用有理斜率找出所有有理交點，再還原整數邊直角三角形。"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"><link rel="stylesheet" href="./conics.css"></head>
+<body><a class="skip" href="#main">跳至本文內容</a><header><a class="brand" href="/principle-explorer-pages/courses/">原理探索所</a><a href="/principle-explorer-pages/mathematics/units/divisibility/#extension">文章目錄</a></header>
+<main data-article-body id="main">
+<section class="hero"><div class="eyebrow">數論 / 整除與最大公因數 / 選讀</div><h1 data-search-alias="圓的有理點|有理斜率|單位圓參數化|rational points on a circle|rational conics">單位圓上的有理點與畢氏三元組</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/number-theory-rational-conics.svg" width="520" height="152" alt="把單位圓上坐標為五分之三、五分之四的點還原成兩股 3 和 4、斜邊 5 的直角三角形。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">在單位圓上固定一點 A＝(−1, 0)。穿過 A 的直線只要斜率是有理數，另一個交點的兩個座標也都是有理數。斜率取 1/2，會走到 (3/5, 4/5)，把分母乘回去就看見熟悉的 3、4、5。</p>
+</section>
+
+<section id="rational-slope"><h2 data-topic-terms="有理斜率|有理點互動|rational slope">把直線轉一點，看 Q 跑到哪裡</h2>
+<div class="conics-workbench" data-article-width="workspace">
+  <figure>
+    <svg data-lesson-diagram width="400" height="222" viewBox="0 0 400 222" xmlns="http://www.w3.org/2000/svg" role="img" lang="en" aria-labelledby="conics-title conics-desc">
+      <title id="conics-title">A secant through A on the unit circle</title>
+      <desc id="conics-desc">The line of slope one half passes through A at negative one, zero and Q at three fifths, four fifths.</desc>
+      <defs><clipPath id="conics-clip"><rect x="10" y="8" width="380" height="198"/></clipPath></defs>
+      <path d="M12 108H388M200 10V206" stroke="#80978d" stroke-width="1.3"/>
+      <circle cx="200" cy="108" r="78" fill="none" stroke="#216954" stroke-width="2.6"/>
+      <line id="conics-line" x1="-190" y1="264" x2="434" y2="-48" stroke="#985014" stroke-width="2.8" clip-path="url(#conics-clip)"/>
+      <circle cx="122" cy="108" r="5" fill="#16382f"/>
+      <circle id="conics-dot" cx="246.8" cy="45.6" r="5" fill="#985014"/>
+      <g fill="#20352e" font-family="system-ui,sans-serif" font-size="18">
+        <text x="103" y="132">A</text><text id="conics-q" x="257" y="42">Q</text><text x="375" y="131">x</text><text x="212" y="23">y</text>
+      </g>
+    </svg>
+  </figure>
+  <div class="conics-controls">
+    <label for="conics-slope">斜率 <i>t</i></label>
+    <select id="conics-slope" disabled>
+      <option value="-2,1">−2</option><option value="-1,1">−1</option><option value="-1,2">−1/2</option>
+      <option value="0,1">0</option><option value="1,2" selected>1/2</option><option value="1,1">1</option>
+      <option value="2,1">2</option><option value="vertical">鉛直切線</option>
+    </select>
+    <output id="conics-readout" for="conics-slope" aria-live="polite">Q＝(3/5, 4/5)</output>
+    <noscript><p>圖上保留斜率 1/2 的例子。</p></noscript>
+  </div>
+</div>
+<p>先把斜率改成 −1/2，看 Q 的哪一個座標變號。再選鉛直切線，它只碰到 A。下面的公式會把這兩個情況一起交代清楚。</p>
+</section>
+
+<section id="circle-parametrization"><h2 data-topic-terms="單位圓有理參數化|單位圓有理點|rational parametrization">從一條直線列出所有交點</h2>
+<p>過 A、斜率為 <i>t</i> 的直線是 <i>y</i>＝<i>t</i>(<i>x</i>＋1)。代入 <i>x</i>²＋<i>y</i>²＝1，移項後提出 <i>x</i>＋1。</p>
+<p class="eq">(<i>x</i>＋1)[(<i>x</i>−1)＋<i>t</i>²(<i>x</i>＋1)]＝0。</p>
+<p>第一個因數回到已知點 A。令第二個因數為零，再代回直線方程，就得到 Q 的座標。</p>
+<p class="eq"><i>x</i>＝(1−<i>t</i>²)/(1＋<i>t</i>²)，<i>y</i>＝2<i>t</i>/(1＋<i>t</i>²)。</p>
+<p>分母 1＋<i>t</i>² 始終大於零，所以有理 <i>t</i> 會給兩個有理座標。反過來，圓上任一有理點 (<i>x</i>, <i>y</i>) 若不同於 A，必有 <i>x</i>≠−1，因此斜率 <i>t</i>＝<i>y</i>/(<i>x</i>＋1) 是有理數，且唯一。這就列齊了 A 以外的有理點。鉛直線 <i>x</i>＝−1 只交於 A，所以 A 單獨補入。</p>
+</section>
+
+<section id="recover-triples"><h2 data-topic-terms="有理點還原畢氏三元組|rational point to Pythagorean triple">乘回分母，就看到三元組</h2>
+<p>第一象限的點有 0＜<i>t</i>＜1。把 <i>t</i> 寫成最簡分數 <i>n/m</i>，其中 <i>m</i>＞<i>n</i>＞0。把座標公式的分子、分母都乘上 <i>m</i>²，得到分母 <i>m</i>²＋<i>n</i>²，兩個分別對應的分子是 <i>m</i>²−<i>n</i>² 與 2<i>mn</i>。把兩個座標都乘回分母，便還原<a href="../pythagorean-triples/#euclid-formula">畢氏三元組公式</a>。若 <i>m</i>、<i>n</i> 一奇一偶，公式給本原三元組。若兩者都是奇數，先約掉公因數。</p>
+<details data-reading-details id="conics-check"><summary>自查｜斜率 1/3，會直接得到本原三元組嗎？</summary><p>取 <i>m</i>＝3、<i>n</i>＝1，三個數是 (8, 6, 10)。約掉 2 就得到 (4, 3, 5)。這次有理點是 (4/5, 3/5)，恰是最初例子交換兩個座標。</p></details>
+</section>
+
+<section id="no-rational-point"><h2 data-topic-terms="沒有有理點|圓的模 3 阻礙|conic without rational points">如果連起點都找不到呢？</h2>
+<p>再看 <i>x</i>²＋<i>y</i>²＝15。假設它有有理點，通分為 (<i>a/c</i>, <i>b/c</i>)，其中 <i>c</i>＞0，且三個整數沒有大於 1 的共同因數。清掉分母後，<i>a</i>²＋<i>b</i>²＝15<i>c</i>²。</p>
+<p>平方數模 3 只有 0、1。兩個平方和要同餘於零，兩項都得為零，所以 3 整除 <i>a</i>、<i>b</i>。於是左邊被 9 整除，推出 3 也整除 <i>c</i>，與三數已約成沒有共同因數矛盾。這個圓有實數點，但沒有任何有理點。先找得到一個有理起點，才有可能用前面的斜率方法。</p>
+</section>
+
+<section id="sources"><h2>教材與回讀</h2><p>參考 Karl-Dieter Crisman <a href="https://math.gordon.edu/ntic/ntic/section-rational-conics.html">§15.1〈Rational Points on Conics〉</a>。本篇固定左端點來得到畢氏三元組的熟悉順序。半徑 √15 的反例採模 3 的推導。</p><p><a href="../pythagorean-triples/">回讀整數邊直角三角形</a> · <a href="../congruence/#modular-obstruction">回讀模數判準</a> · <a href="/principle-explorer-pages/mathematics/units/divisibility/#extension">返回單元選讀</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script><script src="./conics.js" defer></script></body></html>

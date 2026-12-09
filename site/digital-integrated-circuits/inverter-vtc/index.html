@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>從反相器的 VTC 讀雜訊容限｜原理探索所</title>
+<meta name="description" content="從轉移曲線的兩個斜率 −1 點，算出下一級還能容忍的電壓偏差。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/digital-integrated-circuits/lesson.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>從反相器的 VTC 讀雜訊容限</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/inverter-vtc.svg" width="520" height="152" alt="兩個高低輸入狀態之間，輸出從高切換到低。" fetchpriority="high" decoding="async">
+  <a class="article-cover-link" href="#transfer-curve">看轉移曲線</a>
+</div>
+<!-- article-cover:end -->
+<p class="lead">上一節只看輸入恰好在 0 V 或 1.8 V。實際連接兩級邏輯時，前級送出的低電位可能被抬高，高電位也可能在路上掉一些。把下一級反相器的輸入從低慢慢掃到高，就能用轉移曲線估計還剩多少電壓餘裕。</p>
+<section id="transfer-curve">
+<h2 data-topic-terms="VTC|DC sweep|轉移曲線|切換點|VIL|VIH">橫軸是輸入電壓</h2>
+<p>固定 V<sub>DD</sub>=1.8 V、25 °C、NMOS 寬 1 μm、PMOS 寬 2 μm。對每個固定的輸入 A，先求直流穩態的 Y，再把這些點連成電壓轉移曲線（VTC）。圖上每個點都是一次直流解。曲線兩端平坦的地方，輸入變一點，輸出只跟著變一點。中間陡峭的區間，輸出對輸入最敏感。</p>
+<figure id="measured-vtc" class="dic-measured" data-reader-visual>
+<img src="/principle-explorer-pages/digital-integrated-circuits/measurements/a2-vtc-lab.svg" width="407" height="205" alt="直流轉移曲線。輸出從 1.8 V 降到接近 0 V。兩個橘點是斜率 −1 的位置，灰點是輸入等於輸出的位置。" data-lesson-source-image>
+<figcaption>掃描 3,601 個輸入電壓得到的轉移曲線。橘點標出輸入界線，灰點標出切換點。 <a href="/principle-explorer-pages/digital-integrated-circuits/measurements/a2-vtc-lab.svg">開啟原尺寸圖</a></figcaption>
+</figure>
+<p>橘點是斜率 dY/dA=-1 的兩點。先沿曲線看橘點在橫軸上的位置，再看同一點的縱軸高度。灰色對角線用來找灰點 V<sub>M</sub>，在那裡剛好 Y=A。</p>
+<div class="table-scroll"><table data-reading-table="standard" aria-label="轉移曲線讀值">
+<thead>
+<tr>
+<th scope="col">從圖讀哪裡</th>
+<th scope="col">左側橘點</th>
+<th scope="col">右側橘點</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">橫軸，輸入界線</th>
+<td>V<sub>IL</sub>=0.7799 V，低輸入上界</td>
+<td>V<sub>IH</sub>=1.0195 V，高輸入下界</td>
+</tr>
+<tr>
+<th scope="row">縱軸，對應的輸出界線</th>
+<td>V<sub>OH</sub>=1.6883 V，高輸出下界</td>
+<td>V<sub>OL</sub>=0.1117 V，低輸出上界</td>
+</tr>
+</tbody>
+</table>
+</div><p>在這條單調下降的 VTC 上，輸入低於或等於 V<sub>IL</sub> 時，最差的高輸出是 Y(V<sub>IL</sub>)。輸入高於或等於 V<sub>IH</sub> 時，最差的低輸出是 Y(V<sub>IH</sub>)。灰點 V<sub>M</sub>≈ 0.8997 V 則標記切換點。</p>
+</section>
+<section id="vtc-device-regions" class="level2">
+<h2>沿同一條曲線判斷兩顆電晶體的工作區</h2>
+<p>曲線上的每一點都給了輸入 A 和輸出 Y。以源極為基準，NMOS 的閘源、汲源電壓分別是 A、Y；PMOS 的源閘、源汲電壓分別是 1.8−A、1.8−Y。先看閘源電壓的大小有沒有超過 0.45 V：沒超過視為截止。導通時，將汲源電壓大小與過驅電壓（閘源電壓大小減去臨界電壓）比較；汲源電壓大於或等於過驅電壓屬飽和區，小於則屬三極區。</p>
+<div class="table-scroll"><table>
+<caption>沿用圖上的直流掃描，從左到右選五個代表點；電壓四捨五入到 0.001 V。</caption>
+<thead><tr><th scope="col">A（V）</th><th scope="col">Y（V）</th><th scope="col">NMOS</th><th scope="col">PMOS</th></tr></thead>
+<tbody>
+<tr><th scope="row">0.300</th><td>1.800</td><td>截止</td><td>三極區</td></tr>
+<tr><th scope="row">0.700</th><td>1.747</td><td>飽和</td><td>三極區</td></tr>
+<tr><th scope="row">0.900</th><td>0.869</td><td>飽和</td><td>飽和</td></tr>
+<tr><th scope="row">1.100</th><td>0.053</td><td>三極區</td><td>飽和</td></tr>
+<tr><th scope="row">1.500</th><td>0.000</td><td>三極區</td><td>截止</td></tr>
+</tbody></table></div>
+<p>拿 A＝0.700 V 驗一次：NMOS 的過驅電壓是 0.250 V，汲源電壓約 1.747 V，屬飽和區。PMOS 的源閘電壓是 1.100 V，過驅電壓是 0.650 V，源汲電壓只有約 0.053 V，屬三極區。這是用工作點判區，不是把半電源電壓當通用分界；圖上斜率 −1 定出的邏輯輸入界線是另一個判準。</p>
+</section>
+<section id="noise-margins">
+<h2 data-topic-terms="noise margin|NML|NMH|靜態雜訊容限">兩級反相器之間能容許多少偏差？</h2>
+<p>想像前一級的輸出接到下一級的輸入，兩級採相同的模型。前一級即使只送出最差的高電位 1.6883 V，下一級只要收到至少 1.0195 V，就仍會當成高電位。低電位也可以用同樣的方式比。</p>
+<ul>
+<li>低電位還能往上偏約 <strong>0.668 V</strong>。NM<sub>L</sub>=V<sub>IL</sub>-V<sub>OL</sub>。</li>
+<li>高電位還能往下偏約 <strong>0.669 V</strong>。NM<sub>H</sub>=V<sub>OH</sub>-V<sub>IH</sub>。</li>
+</ul>
+<p>這是同一模型、同一個直流條件下的靜態餘裕。介於 V<sub>IL</sub> 與 V<sub>IH</sub> 的輸入超出這裡保證的邏輯電位範圍。</p>
+</section>
+<section id="repeat-dc">
+<h2 data-topic-terms="ngspice|直流掃描">核對這張圖</h2>
+<p>圖的輸入以 0.5 mV 為步長從 0 掃到 1.8 V，共求解 3,601 個直流工作點。相鄰取樣先估計斜率，再在斜率跨過 −1 的兩側內插，得到 VIL 與 VIH。改用 1 mV 步長重新求解，表中電壓與容限的差異皆小於 1 mV；這是在檢查數值對掃描步長是否敏感，不是製程誤差。</p>
+<details class="evidence-links"><summary>選做｜重跑與下載</summary><p><a href="/principle-explorer-pages/courses/labs/cmos/?experiment=vtc&amp;dcStep=0.0005">在 CMOS Lab 執行直流掃描</a> · <a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-U1-U4-live-measurements.zip">下載可重開的掃描與圖</a></p><p><a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-U1-measurements.zip" download>下載原始波形、網表與重算腳本（ZIP）</a></p></details>
+</section>
+<section id="self-check" data-reader-check>
+<h2>自我檢查</h2>
+<p>若前一級送出最差的低電位 0.1117 V，連線上再疊加 0.70 V 的直流偏差，下一級還能保證讀成低嗎？</p>
+<details><summary>看解答</summary><p>把收到的 0.8117 V 和低輸入上界 0.7799 V 比一次。0.8117 V 已超過上界。</p>
+</details>
+</section>
+<section id="vtc-region-check" data-reader-check>
+<h2>自查｜電晶體在哪一區？這個輸入保證是高嗎？</h2>
+<p>同一掃描的另一點 A＝0.950 V、Y＝0.213 V，電源仍是 1.8 V，兩管的臨界電壓大小都是 0.45 V。請先判斷 NMOS 和 PMOS 的工作區，再用圖下方表格的 V<sub>IH</sub> 判斷這個輸入是否已達保證讀成高的條件。</p>
+<details><summary>核對兩種判準</summary><p>NMOS 的過驅電壓 0.950−0.450＝0.500 V，汲源電壓 0.213 V 較小，屬三極區。PMOS 的源閘電壓是 0.850 V，過驅電壓 0.400 V，源汲電壓 1.587 V 較大，屬飽和區。輸入 0.950 V 還低於 V<sub>IH</sub>＝1.0195 V，不能保證讀成高。兩種結果沒有矛盾：前者是在判元件的工作區，後者是在判整級的邏輯輸入範圍。</p></details>
+</section>
+<section id="references"><h2>延伸閱讀</h2><p>主教材：周世傑《數位積體電路》A2 §2.6.1，第 13–14 頁，圖 2.26 與五個工作區；上表是本站原有 CMOS Lab 掃描的代表點，不是原圖讀值。</p><p><a href="https://pages.hmc.edu/harris/cmosvlsi/4e/lect/lect5.pdf">延伸閱讀：CMOS VLSI Design 第 5 講，DC Transfer Curve 與 Noise Margins</a></p>
+</section>
+
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

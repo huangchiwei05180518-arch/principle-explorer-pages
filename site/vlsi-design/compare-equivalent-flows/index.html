@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同規格比較：從功能契約到可交付的實體結果｜原理探索所</title>
+<meta name="description" content="比較兩種實作時，先固定對外契約，再讓工具用相同條件量測。以 U1 的四位元註冊加法器為例，組合端計算兩個四位元無號輸入相加，結果保留五位元。輸入在發出邊緣之後進入組合邏輯，下一個擷取邊緣更新結果。若各版本的延遲拍數、reset 或溢位寬度不同，就不能用同一個測試契約判成等價。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="功能等價|Implementation comparison|Carry logic|Slack">同規格比較：從功能契約到可交付的實體結果</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-design/previews/compare-equivalent-flows.svg" width="520" height="140" alt="同規格比較：從功能契約到可交付的實體結果" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">比較兩種實作時，先固定對外契約，再讓工具用相同條件量測。以 U1 的四位元註冊加法器為例，組合端計算兩個四位元無號輸入相加，結果保留五位元。輸入在發出邊緣之後進入組合邏輯，下一個擷取邊緣更新結果。若各版本的延遲拍數、reset 或溢位寬度不同，就不能用同一個測試契約判成等價。</p>
+<section id="equivalent-carry"><h2>先證明算出同一組位元</h2>
+<p>令 pᵢ=Aᵢ XOR Bᵢ，gᵢ=Aᵢ AND Bᵢ，初始進位 c₀=0。逐級進位由 cᵢ₊₁=gᵢ OR (pᵢ AND cᵢ) 給出，和位為 sᵢ=pᵢ XOR cᵢ。若用分組方式先算進位，可把最低兩位的進位展成 c₂=g₁ OR (p₁g₀) OR (p₁p₀c₀)。對更高位重複代入同一遞迴，最後仍用同一組 cᵢ 產生和位。把 c₄ 接到第五位。這給出兩份組合邏輯導出相同輸出的理由。</p>
+<p>這個例只有 256 組二進位輸入，可窮舉兩個實作的五位元和與算術式 A+B 是否一致。實際測試還要經過 reset 再比較逐拍輸出，並確認擷取拍相同。較大或含長期狀態的設計，可用形式等價檢查，驗證模型中的輸入限制與初始條件也要相符。</p>
+</section>
+<section id="controlled-reports"><h2>固定模型後讀同一階段的報告</h2>
+<p>下面是一組自製的比較報告。它們代表在同一 250 ps 週期、相同標準元件庫、角落、負載和固定外框下，完成詳細繞線後的同一測試。兩份報告都列同一套 setup、hold、連通性與幾何檢查。先看硬限制，再比較成本。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="固定模型後讀同一階段的報告"><table data-reading-table="standard" aria-label="固定模型後讀同一階段的報告">
+<thead>
+<tr>
+<th scope="col">項目</th>
+<th style="text-align:right" scope="col">A：逐級進位</th>
+<th style="text-align:right" scope="col">B：分組進位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>二進位功能檢查</td>
+<td style="text-align:right">256/256</td>
+<td style="text-align:right">256/256</td>
+</tr>
+<tr>
+<td>最差 setup slack</td>
+<td style="text-align:right">−18 ps</td>
+<td style="text-align:right">+5 ps</td>
+</tr>
+<tr>
+<td>最差 hold slack</td>
+<td style="text-align:right">+12 ps</td>
+<td style="text-align:right">−7 ps</td>
+</tr>
+<tr>
+<td>佈局元件面積</td>
+<td style="text-align:right">94 格</td>
+<td style="text-align:right">107 格</td>
+</tr>
+<tr>
+<td>全域通道總溢出</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>細部開路、短路、間距違規</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>A 的 hold 有正餘裕，setup 尚差 18 ps。B 的 setup 通過，hold 還差 7 ps。兩個版本都尚不可交付，面積差因而不決定結論。面積是已放元件占用，整個外框在此例固定，因此不要把 107 格解讀成晶片尺寸變大。全域容量與細部幾何／連通分開查；全域溢出 0 只能說走廊模型可容納已分配的需求。</p>
+<p>使用實際工具時，也要鎖定網表與約束版本、時脈與路徑例外，以及報告是在綜合後、擺放後還是寄生抽取後生成。只要更換一個關鍵條件，就要重跑另一個版本，才能把差異歸因到實作。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 396 213" role="img" aria-label="分組進位版本的 setup slack 是 +5 ps，hold slack 是 −7 ps。數值來自教學用報告。" width="396" height="213" data-lesson-diagram=""><title>Grouped · synthetic report</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="12" y="23" font-size="18" font-weight="bold">Grouped · synthetic report</text><text x="13" y="99" font-size="16">Setup slack</text><rect x="231" y="80" width="20" height="23" fill="#065e54"/><text x="258" y="97" font-size="16" font-weight="bold" text-anchor="start">+5 ps</text><text x="13" y="152" font-size="16">Hold slack</text><rect x="203" y="133" width="28" height="23" fill="#a24928"/><text x="196" y="150" font-size="16" font-weight="bold" text-anchor="end">-7 ps</text><path d="M231 54V170" fill="none" stroke="#66776e" stroke-width="1.65" stroke-dasharray="4 3"/><text x="231" y="51" text-anchor="middle">0</text><text x="13" y="195" font-size="16">Cell area 107 grid units</text></g></svg><figcaption>分組進位版本的 setup slack 是 +5 ps，hold slack 是 −7 ps。數值來自教學用報告。</figcaption></figure>
+<p><a href="/principle-explorer-pages/courses/labs/circuit/?tool=cad&amp;example=flow-report&amp;mode=compare&amp;alt=1">在工作台重現這一步</a></p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>若面積最多 110 格且時序全須通過，可以直接選 B 嗎？</p><details><summary>看解答</summary><p>不能。B 符合面積和 setup，但 hold 為 −7 ps。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>台科 CS5140，L01《Introduction》PDF 第 48、50、53 頁，L06《Placement 1》第 101–103 頁，L03《Clock and Power Routings》第 3–4 頁。功能契約延續本站 U1，報告與數字為教學用自製資料。</p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-design/clock-power-routing/">上一篇</a> <a href="/principle-explorer-pages/vlsi-design/cross-stage-diagnostics/">返回單元</a> <a href="/principle-explorer-pages/vlsi-design/physical-report-debugging/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

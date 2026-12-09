@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>有底部開關的動態閘尺寸｜數位積體電路</title>
+<style>body{margin:0;background:#f6f7f2;color:#25413b;font:16px system-ui,sans-serif}main{max-width:1060px;margin:auto;padding:16px}h1{font-size:1.55rem;margin:.35em 0}p{margin:.45em 0}section{background:#fffdf7;border:1px solid #d5ded8;border-radius:12px;padding:12px}nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:.65em 0}a{color:#285a4c}button,select{font:inherit;padding:6px}svg{display:block;width:100%;height:auto;max-height:62vh}table{border-collapse:collapse}td,th{padding:4px 10px;text-align:right;border-bottom:1px solid #d5ded8}</style>
+<script src="../schematic.js"></script>
+<main><a href="/principle-explorer-pages/digital-integrated-circuits/dynamic-charge-sharing/#a5-footed-gate-sizing">返回課文</a>
+<h1>有底部開關的動態閘尺寸</h1>
+<p>周世傑 A5 第 5-7 頁圖 9.25。標在電晶體旁的數字是相對寬度，不是製程尺寸。φ 同時接到預充 PMOS 與底部 NMOS。</p>
+<section id="schematic" aria-label="三種動態閘接線"></section>
+<nav><a id="all-svg">匯出三圖 SVG</a><label>檢視 <select id="gate"><option value="inv">INV</option><option value="nand">NAND2</option><option value="nor">NOR2</option></select></label><a id="one-svg">匯出所選圖</a><a id="deck">匯出所選網表</a><button id="run" type="button">驗證預充／評估</button></nav>
+<p id="readout"></p><p id="status" role="status"></p>
+<table id="values" hidden><thead><tr><th>A</th><th>B（INV 不接）</th><th>預充 Y (V)</th><th>評估 Y (V)</th></tr></thead><tbody></tbody></table>
+<p>模擬用示意的 LEVEL=1 參數、相同通道長度與輸出負載，只驗證輸出狀態，不用來宣稱製程或延遲相同。</p>
+</main><script type="module" src="./run.mjs"></script></html>

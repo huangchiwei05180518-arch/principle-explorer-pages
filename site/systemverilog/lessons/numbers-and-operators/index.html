@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>數值、位寬與運算｜原理探索所</title>
+<meta name="description" content="兩個八位元輸入的平均值放得進八位元。為什麼 200 和 100 的平均值卻可能被算成 22？">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+<link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="bond"><main class="bond-page sv-foundation sv-merged" data-article-body>
+<header data-sv-next="把多筆固定寬度的資料排成陣列，分清哪個索引選資料、哪個索引選位元。"><p class="eyebrow ui-eyebrow"><a href="/principle-explorer-pages/systemverilog/units/rtl/">用 SystemVerilog 寫 RTL</a></p>
+<h1 data-search-alias="SystemVerilog 位寬 signed unsigned 符號延伸 截斷 2-state 4-state X Z equality|SystemVerilog expression width carry signed unsigned casting reduction bitwise 運算式 位寬 進位 有號比較 型別轉換 位元歸約">數值、位寬與運算</h1>
+<p class="lede">兩個八位元輸入的平均值放得進八位元。為什麼 200 和 100 的平均值卻可能被算成 22？</p></header>
+<p class="sv-lesson-goal"><strong>這課要會</strong> 能從宣告追到運算結果，找出在哪一步擴寬或截斷。</p>
+<section id="topic-2"><h2>從運算元一路算到接收端</h2>
+<p>把型別和寬度帶進算式。逐步區分表達式如何計算、結果如何存放。</p>
+<div class="sv-foundation">
+<section id="rtl-expressions-carry" data-sv-worked="看進位例題" data-toc-omit><h3 data-topic-terms="進位|運算位寬|concat">在加法前保留進位的位置</h3>
+<p><code>logic [7:0]</code> 宣告一個八位元無號向量，最大值是 255。<code>8'd200</code> 表示以八位元寫十進位 200。輸入 200、100 本身都放得下，相加得到的 300 則要九位元。若加法先截成八位，只留下 44，除以 2 就會得到 22。</p>
+<pre tabindex="0" aria-label="在平均運算前擴寬兩個輸入" data-language="systemverilog"><code>logic [7:0] a, b, average;
+logic [8:0] sum;
+
+assign sum = {1'b0, a} + {1'b0, b};
+assign average = sum[8:1];</code></pre>
+<p>大括號把左邊的一個 0 接到各輸入前面。兩邊都變成九位再相加，因此存下 <code>1_0010_1100</code>，也就是 300。<code>sum[8:1]</code> 取出第 8 到第 1 位，對無號數相當於除以 2 並向下取整，結果為 150。</p>
+<p class="key-note">直接寫 <code>sum = a + b;</code> 時，九位元的賦值目標也會讓這個加法用九位計算。若把加法包進大括號，如 <code>sum = {1'b0, a + b};</code>，裡面的加法先用八位計算，最後才接上 0。需要進位時，把位寬補在加法兩邊，程式更容易核對。</p>
+</section>
+<details data-reading-details><summary>選讀｜有號數和無號數怎麼比較</summary>
+<section id="rtl-expressions-signed-compare" data-toc-omit=""><h3 data-topic-terms="unsigned|混合有號比較">比較兩個值之前，先統一解讀方式</h3>
+<p><code>s</code> 是有號四位元，<code>1111</code> 代表 −1。<code>u</code> 是無號四位元，<code>0001</code> 代表 1。直接寫 <code>s &lt; u</code> 時，本例的兩個運算元按無號比較，所以比的是 15 和 1，結果是 0。</p>
+<pre tabindex="0" aria-label="在相同寬度下做有號比較" data-language="systemverilog"><code>logic signed [4:0] signed_s, signed_u;
+
+signed_s = s;
+signed_u = $signed({1'b0, u});
+signed_lt = signed_s &lt; signed_u;</code></pre>
+<p>把 <code>s</code> 符號延伸成 <code>11111</code>。把 <code>u</code> 左補 0，再用 <code>$signed</code> 把這五位解讀為有號，得到正數 1。兩個比較運算元都是五位元有號，<code>−1 &lt; 1</code> 才得到 1。直接對四位元的無號數做 <code>$signed</code> 只會改變解讀，像 <code>4'b1111</code> 會被當成 −1。</p>
+</section>
+</details>
+<details data-reading-details><summary>選讀｜位元、邏輯與歸約運算</summary>
+<section id="rtl-expressions-bit-operators" data-toc-omit=""><h3 data-topic-terms="位元與|邏輯與|歸約運算|reduction">先看輸出是一組位元，還是一個判斷</h3>
+<p>令 <code>a=1010</code>、<code>b=1100</code>，則每一位的遮罩與整組條件有不同的用途。</p>
+<table class="sv-lesson-table" data-reading-table="standard"><caption>同一組輸入的三種判讀</caption><thead><tr><th scope="col">運算式</th><th scope="col">得到</th><th scope="col">所問的問題</th></tr></thead><tbody>
+<tr><th scope="row"><code>a &amp; b</code></th><td><code>1000</code></td><td>哪些位置兩邊都是 1？</td></tr>
+<tr><th scope="row"><code>|(a &amp; b)</code></th><td><code>1</code></td><td>遮罩結果裡，至少有一位是 1 嗎？</td></tr>
+<tr><th scope="row"><code>a &amp;&amp; b</code></th><td><code>1</code></td><td>這兩組值是否各自都非零？</td></tr>
+</tbody></table>
+<p>若改成 <code>a=1000</code>、<code>b=0100</code>，兩邊仍非零，卻沒有共同為 1 的位元。所以要檢查有沒有重疊，用歸約後的遮罩結果。</p>
+
+<p class="sv-inline-exercise-run"><a href="#rtl-expressions-files">重跑進位、有號比較和位元遮罩</a></p>
+</section>
+</details>
+</div>
+</section>
+<section id="worked-check"><h2>手算與自我檢查</h2>
+<p id="carry-short-check">若寫成 <code>sum = {1'b0, a + b};</code>，輸入仍為 200、100。哪一步丟掉進位？<code>average</code> 會讀到多少？</p>
+<details><summary>核對推理</summary><p><code>a + b</code> 在大括號裡只算八位，存成 44 之後才補 0。<code>average</code> 因此讀到 22。把兩個運算元各補寬再加，就能保留 300 並算出 150。</p></details>
+</section>
+<details data-reading-details><summary>選讀｜數值表示、符號延伸與四態比較</summary>
+<section id="topic-1"><h2>先固定寬度、解讀方式和狀態</h2>
+<p>先把同一個數寫成位元，再問它會用幾位存、有沒有符號、能不能帶 X 或 Z。</p>
+<div class="">
+<section id="width-four-state-width" data-toc-omit=""><h3 data-topic-terms="位寬|符號延伸|signed">先看數值是怎麼寫的</h3>
+<p>在 <code>4'b1110</code> 裡，<code>4</code> 代表四位元，<code>b</code> 代表二進位，右邊是位元內容。<code>8'h3e</code> 則是八位元十六進位。先知道表示法，才能判斷賦值後哪些位元會被保留。</p>
+<p><code>logic [3:0]</code> 預設以無號解讀。<code>logic signed [3:0]</code> 以二的補數解讀，最高位的權重是 −8，所以 <code>1110</code> 代表 −8 + 4 + 2 = −2。</p>
+<table class="sv-lesson-table" data-reading-table="standard"><caption>本例的三次直接賦值</caption><thead><tr><th scope="col">來源</th><th scope="col">存入之後</th><th scope="col">原因</th></tr></thead><tbody>
+<tr><th scope="row">四位元無號 <code>1110</code></th><td>八位元 <code>0000_1110</code></td><td>左側補 0，值是 14。</td></tr>
+<tr><th scope="row">四位元有號 <code>1110</code></th><td>八位元 <code>1111_1110</code></td><td>複製最左側的符號位，值仍是 −2。</td></tr>
+<tr><th scope="row">八位元 <code>0011_1110</code></th><td>四位元 <code>1110</code></td><td>目的地較窄，只留下低四位元。</td></tr>
+</tbody></table>
+<p>這張表處理單一來源的賦值。混合有號和無號的運算式還要檢查各運算元及整個運算式的型別。</p>
+</section>
+<section id="width-four-state-unknown" data-toc-omit=""><h3 data-topic-terms="四態邏輯|isunknown">比較時遇到 X 和 Z</h3>
+<p><code>logic</code> 可記錄 <code>0</code>、<code>1</code>、<code>X</code>（未知）和 <code>Z</code>（高阻態）。<code>bit</code> 只有 <code>0</code> 和 <code>1</code>。要觀察尚未初始化的值或未驅動的線，請保留四態資料。</p>
+<p>把 <code>10x1</code> 和 <code>1001</code> 比較，<code>==</code> 無法判定兩者相等，結果為 <code>x</code>。<code>===</code> 逐位連同 X、Z 一起比，兩組位元不同，結果為 <code>0</code>。<code>$isunknown(sample)</code> 則回答有沒有至少一位是 X 或 Z。</p>
+<p><code>!=</code> 和 <code>!==</code> 分別是不等版本。對同一組位元，<code>!=</code> 也可能得到 <code>X</code>，而 <code>!==</code> 會得到 <code>1</code>。用在 <code>if</code> 裡時，只有條件為真才會執行分支。</p>
+<p>範例先印出延伸和截斷的位元，再印出 <code>== x  === 0  unknown=1</code>。請用四態模擬器核對這一段。</p>
+<p class="sv-inline-exercise-run"><a href="#width-four-state-files">重跑四態比較與位元延伸</a></p>
+</section>
+</div>
+</section>
+</details>
+<details data-reading-details>
+<summary>選做實作｜先讓 ALU 的平均值通過</summary>
+<section id="alu-average-run" data-sv-unit-practice data-toc-omit>
+<h3>先讓 ALU 的平均值通過</h3>
+<p>下載<a href="/principle-explorer-pages/systemverilog/labs/fsm/alu/sv-lab02-alu.zip" download>同一份 ALU 實作包</a>，在解壓縮的目錄用 Icarus Verilog 12.0 執行。已經開始的話，沿用自己手上的 <code>alu8_exercise.sv</code>。</p>
+<p>在 <code>alu8_exercise.sv</code> 找 <code>sum</code> 的 TODO。把兩個 8 位元輸入各補一個 0 後相加。<code>AVG</code> 已用 <code>sum[8:1]</code> 讀取平均值，這一步可專注觀察進位。</p>
+<pre tabindex="0" aria-label="只重跑平均值的兩筆測例" data-language="bash"><code>iverilog -g2012 -s alu8_tb -o alu.vvp alu8_pkg.sv alu8_exercise.sv alu8_tb.sv
+vvp alu.vvp +AVERAGE_ONLY</code></pre>
+<p>200 與 100 的結果應為 150，輸出以十六進位印出 <code>96</code>。兩筆平均值應一起通過。保留這份 RTL，下一篇核對它收到的欄位。</p>
+<details><summary>核對九位元相加</summary><pre tabindex="0" aria-label="保留平均運算的進位" data-language="systemverilog"><code>wire [8:0] sum = {1'b0, a} + {1'b0, b};</code></pre></details>
+<details data-reading-details><summary>延伸練習與其他程式</summary>
+<details id="width-four-state-files" data-reading-details="">
+<summary>位寬、正負號與四態值</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/width-four-state/width_four_state.sv" download>下載 width_four_state.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>iverilog -g2012 -s tb -o lesson.vvp width_four_state.sv
+vvp lesson.vvp</code></pre>
+</details>
+<details id="rtl-expressions-files" data-reading-details="">
+<summary>RTL 運算式：進位、正負號與位元運算</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/rtl-expressions/rtl_expressions.sv" download>下載 rtl_expressions.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>iverilog -g2012 -s tb -o lesson.vvp rtl_expressions.sv
+vvp lesson.vvp</code></pre>
+</details>
+</details>
+</section>
+</details>
+<section id="resources"><h2>教材與參考</h2>
+<ul><li><a href="https://standards.ieee.org/ieee/1800/7743/">IEEE 1800-2023</a></li></ul>
+</section>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body></html>

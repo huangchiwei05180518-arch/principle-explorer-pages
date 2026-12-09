@@ -1,0 +1,14 @@
+Pass gate comparison
+VDD VDD 0 1.8
+Vin D 0 PULSE(0 1.8 1n 80p 80p 3n 7n)
+MN1 Yn VDD D 0 NDEV W=1u L=.18u
+MN2 Yt VDD D 0 NDEV W=1u L=.18u
+MP2 Yt 0 D VDD PDEV W=2u L=.18u
+Cn Yn 0 20f
+Ct Yt 0 20f
+.model NDEV NMOS (LEVEL=1 VTO=.45 KP=110u LAMBDA=.04)
+.model PDEV PMOS (LEVEL=1 VTO=-.45 KP=55u LAMBDA=.04)
+.temp 25
+.tran 5p 7n 0 5p
+.save v(d) v(yn) v(yt)
+.end

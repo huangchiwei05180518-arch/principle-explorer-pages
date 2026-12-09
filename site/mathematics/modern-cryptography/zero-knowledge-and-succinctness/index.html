@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>證明可以不公開見證嗎？｜原理探索所</title><meta name="description" content="先用拼版定義見證，再辨認一份證明可滿足哪些性質。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/zero-knowledge/">零知識與簡潔論證</a></p>
+<h1>證明可以不公開見證嗎？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/previews/zero-knowledge-and-succinctness.svg" width="650" height="166" alt="先用拼版定義見證，再辨認一份證明可滿足哪些性質。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">驗證者應該接受真的陳述、拒絕假的陳述。零知識還要求他看到的資料能在沒有見證時模擬出來。這篇用同一組三輪訊息比較模擬和見證提取，最後再看證明的長度能告訴我們什麼。</p></header>
+<section id="statement-and-witness">
+<h2 data-topic-terms="零知識|zero knowledge">先標出陳述、見證與對應關係</h2>
+<p>以拼版遊戲為例，公開的是棋盤和是否合法的規則。見證是一組完整拼法。驗證規則能檢查一個給定拼法是否覆蓋指定格子、是否有重疊。這是陳述與見證的關係。它只是定義什麼算正確的答案，尚未指定一個零知識協定。</p>
+<p>把公開輸入記作 <var>x</var>，見證記作 <var>w</var>。寫 <var>R</var>(<var>x</var>, <var>w</var>) = 1 表示見證通過規則檢查。只要存在一份通過的見證，「這個棋盤有解」就是真陳述。互動證明讓證明者與驗證者依次傳訊，最後由驗證者決定接受或拒絕。</p>
+<ul>
+<li><strong>完備性。</strong>每個真陳述用有效見證依規則證明時，誠實驗證者應以高機率接受。</li>
+<li><strong>健全性。</strong>對每個假陳述，即使證明者偏離規則，誠實驗證者接受的機率也必須很低。這個界限要寫清楚涵蓋哪些證明者。</li>
+<li><strong>零知識。</strong>對每個模型允許的驗證者策略，都要有一個有效率的模擬器。對真陳述，模擬器只用公開輸入和模型允許的輔助輸入，就要產生與真實觀察相同或在指定意義下不可區分的分布。驗證者的觀察包含自己的隨機性與收到的訊息。</li>
+</ul>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 133" role="img" aria-label="Statement / Proof / Verification" data-lesson-diagram>
+<rect x="12.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="60.0" y="40" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Statement</text>
+<text x="60.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">Public puzzle</text>
+<rect x="124.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="172.0" y="40" fill="#a34b30" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Proof</text>
+<text x="172.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">Claim of a</text>
+<text x="172.0" y="85" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">witness</text>
+<rect x="236.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="284.0" y="40" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Verification</text>
+<text x="284.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">Check conditions</text>
+<polyline points="110.00,56.00 122.00,56.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="118.00,52.00 122.00,56.00 118.00,60.00" fill="none" stroke="#2c7261" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="222.00,56.00 234.00,56.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="230.00,52.00 234.00,56.00 230.00,60.00" fill="none" stroke="#2c7261" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg><figcaption>先用拼版定義見證，再辨認一份證明可滿足哪些性質。</figcaption></figure>
+</section>
+<section id="separate-properties">
+<h2 data-topic-terms="簡潔論證|succinct argument">短和知道，檢查的是另外的量</h2>
+<p>簡潔性要看證明長度與驗證成本和計算大小的關係。知識性問的是，當證明者讓驗證者接受的機率以不可忽略的差距超過指定門檻，能否依模型規定存取這個證明者，並有效提取一份通過關係檢查的見證。這個門檻叫知識誤差，容許靠猜測偶爾通過的情況。單看一份證明很短，無法判定它是否零知識，也無法判定它有知識性。每項物件和安全判準都要回到它的定義與假設。</p>
+</section>
+<section id="sigma-transcript">
+<h2 data-topic-terms="Sigma 協定|Schnorr|誠實驗證者零知識|特殊健全性|Fiat–Shamir">Σ 協定如何模擬與提取</h2>
+<p>Σ 協定的三輪依序是承諾、挑戰、回應。以 Schnorr 為例，公開陳述是循環群中的元素 <var>y</var>，見證是使 <var>y</var> = <var>g</var><sup><var>w</var></sup> 成立的指數 <var>w</var>。<var>g</var> 生成階為質數 <var>q</var> 的群。指數在模 <var>q</var> 下運算。除以非零數時，改乘它的逆元。</p>
+<ol>
+<li>證明者從 0 到 <var>q</var> − 1 均勻抽取 <var>r</var>，先送承諾 <var>t</var> = <var>g</var><sup><var>r</var></sup>。</li>
+<li>誠實驗證者從挑戰集合 <var>C</var> 均勻抽取 <var>c</var>，再送給證明者。<var>C</var> 的元素都是模 <var>q</var> 的餘數。</li>
+<li>證明者回傳 <var>z</var> = <var>r</var> + <var>cw</var>。驗證者檢查 <var>g</var><sup><var>z</var></sup> = <var>ty</var><sup><var>c</var></sup>。正確回應會通過，因為 <var>g</var><sup><var>r</var> + <var>cw</var></sup> = <var>g</var><sup><var>r</var></sup>(<var>g</var><sup><var>w</var></sup>)<sup><var>c</var></sup>。</li>
+</ol>
+<p><strong>模擬一份。</strong>給定挑戰 <var>c</var>，模擬器均勻選 <var>z</var>，再用公開值反算 <var>t</var> = <var>g</var><sup><var>z</var></sup>(<var>y</var><sup><var>c</var></sup>)<sup>−1</sup>。真實對話中，固定 <var>c</var> 後，均勻的 <var>r</var> 加上常數 <var>cw</var> 仍均勻，而且 <var>t</var> 也由同一式決定。因此挑戰照誠實規則抽取時，兩種方法得到的整份紀錄同分布。這說明特殊誠實驗證者零知識，保證範圍是依規則抽取挑戰的驗證者。</p>
+<p><strong>從兩份提取。</strong>同一陳述與同一承諾下，若兩個不同挑戰 <var>c</var>、<var>c′</var> 都得到通過的回應，把兩條驗證式相除即可消去 <var>t</var>，得到 <var>g</var><sup><var>z</var> − <var>z′</var></sup> = <var>y</var><sup><var>c</var> − <var>c′</var></sup>。因為 <var>q</var> 是質數，非零的 <var>c</var> − <var>c′</var> 有逆元，故見證為 <var>w</var> = (<var>z</var> − <var>z′</var>)(<var>c</var> − <var>c′</var>)<sup>−1</sup>。這項從兩份合格紀錄取回見證的性質叫特殊健全性。</p>
+<p>取模 23 的乘法群中由 2 生成的階 11 子群，公開值 <var>y</var> = 8。手算可驗兩份通過的紀錄 (<var>t</var>, <var>c</var>, <var>z</var>) 分別為 (16, 2, 10) 與 (16, 5, 8)。模 11 下 2 − 5 ≡ 8，8 的逆元為 7，提取值就是 2 × 7 ≡ 3。確實有 2<sup>3</sup> ≡ 8（模 23）。</p>
+<p>Fiat–Shamir 轉換用陳述與承諾作雜湊輸入，輸出挑戰集合 <var>C</var> 裡的一個值。證明發出承諾與回應，驗證者重算挑戰後檢查等式。在隨機預言機模型中，新輸入得到獨立、均勻的挑戰，重複輸入則得到同一值。模型下，原協定的健全性可用來證明非互動健全性。要得到教材定義的非互動零知識，原協定須有特殊誠實驗證者零知識，而且承諾須不可預測，也就是誠實承諾等於任一預先指定值的機率可忽略。上面的手算群只有 11 種承諾，每種機率是 1/11。其他互動證明能否這樣轉換，要分別核對條件。</p>
+</section>
+<section id="snark-properties">
+<h2 data-topic-terms="SNARK|zk-SNARK|非互動論證|知識健全性">SNARK 的四個條件</h2>
+<p>SNARK 是簡潔、非互動的知識論證。公開電路 <var>C</var> 和公開輸入 <var>x</var> 定出要驗的關係，證明者持有讓 <var>C</var>(<var>x</var>, <var>w</var>) = 1 的見證 <var>w</var>。</p>
+<ul>
+<li><strong>簡潔（succinct）。</strong>證明長度與驗證成本相對於原計算要夠小，精確的增長條件依定義而定，驗證通常仍有讀取公開輸入的成本。</li>
+<li><strong>非互動（non-interactive）。</strong>約定所需的公開參數後，證明者送出一份證明，驗證者便能判定。參數怎麼產生由方案指定。</li>
+<li><strong>論證（argument）。</strong>健全性限制算力有效率的作弊者，依賴方案所列的假設。</li>
+<li><strong>知識（of knowledge）。</strong>若某證明者能達到定義要求的接受機率，模型中應能從它提取見證。</li>
+</ul>
+<p>zk-SNARK 另要求零知識，也就是驗證者看到的資料可以在沒有見證時模擬。證明只有一頁，最多說明這份證明的篇幅。讀者仍要查方案是否有零知識保證及它的適用模型。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜證明只用一頁</h2>
+<p>若一份證明很短，你能直接說它不洩露拼法，或產生者一定知道拼法嗎？</p>
+<p>仍用 <var>y</var> = 8。模擬器先拿到挑戰 2，再抽到回應 10。它能算出哪個承諾？把這份紀錄和相同的紀錄放在一起，能用上面的公式提取嗎？</p>
+<details class="note"><summary>核對答案</summary><p>篇幅只告訴你證明有多長。零知識要看模擬條件，知識性要看能否依定義提取見證及其假設。</p><p>承諾是 2<sup>10</sup> 除以 8<sup>2</sup>，在模 23 下等於 16。兩份相同紀錄的挑戰差是 0，模 11 下沒有逆元，無法套用提取式。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>互動證明與驗證者觀察改寫自 <a href="https://65610.csail.mit.edu/2026/lec/l11-zk.pdf">MIT 6.5610 L11 第 3–5 頁</a>。Σ 協定與 Fiat–Shamir 改寫自 <a href="https://crypto.stanford.edu/~dabo/cryptobook/">Boneh–Shoup §§19.1、19.4.1–2、20.1、20.3.2–5</a>，小群算例為自編。簡潔論證另可回讀 <a href="https://65610.csail.mit.edu/2026/lec/l19-snarks.pdf">MIT 6.5610 L19 第 1–3 頁（講義草稿）</a> · <a href="https://eprint.iacr.org/2016/260">Groth 2016</a>。</p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/zero-knowledge/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/lattices-and-lwe-notation/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/homomorphic-computation-and-mpc/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

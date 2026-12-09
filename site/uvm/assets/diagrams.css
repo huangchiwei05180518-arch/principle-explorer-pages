@@ -1,0 +1,199 @@
+.uvm-figure {
+  --diagram-line: #8ba59a;
+  --diagram-ink: #173b34;
+  --diagram-paper: #fcfdf9;
+  --diagram-wash: #eff5ef;
+  --diagram-accent: #286553;
+  display: block;
+  margin-block: 1.45rem 1.6rem;
+  margin-inline: 0;
+  color: var(--diagram-ink);
+}
+.uvm-figure .uvm-figure-body {
+  min-inline-size: 0;
+  padding: clamp(.7rem, 3vw, 1.25rem);
+  border: 1px solid #b9c9be;
+  border-radius: .75rem;
+  background: var(--diagram-wash);
+  font-size: .96rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+.uvm-figure .uvm-figure-title {
+  display: block;
+  margin-block-end: .9rem;
+  padding-block-end: .55rem;
+  border-block-end: 1px solid #c4d2c8;
+  font-size: 1.07rem;
+  line-height: 1.4;
+}
+.uvm-figure figcaption {
+  margin-block-start: .6rem;
+  color: #3d584d;
+  font-size: .92rem;
+  line-height: 1.58;
+}
+.uvm-figure :is(.uvm-steps, .uvm-sequence) {
+  display: grid;
+  gap: 1.2rem;
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  counter-reset: figure-step;
+}
+.uvm-figure .uvm-steps {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.uvm-figure :is(.uvm-node, .uvm-hub) {
+  position: relative;
+  display: grid;
+  align-content: start;
+  gap: .25rem;
+  min-inline-size: 0;
+  margin: 0;
+  padding: .65rem .7rem;
+  border: 1px solid var(--diagram-line);
+  border-radius: .5rem;
+  background: var(--diagram-paper);
+}
+.uvm-figure .uvm-node--focus {
+  border-color: #9f753f;
+  background: #fff3df;
+}
+.uvm-figure .uvm-node--observe {
+  border-color: #809ba5;
+  background: #edf5f7;
+}
+.uvm-figure .uvm-overline {
+  color: #31584c;
+  font-size: .85rem;
+  font-weight: 700;
+}
+.uvm-figure .uvm-value {
+  font-size: 1.33rem;
+}
+.uvm-figure .uvm-tally {
+  display: block;
+  margin-block-start: .38rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+.uvm-figure .uvm-sequence {
+  gap: .85rem;
+}
+.uvm-figure .uvm-sequence .uvm-node {
+  counter-increment: figure-step;
+  padding-inline-start: 2.55rem;
+}
+.uvm-figure .uvm-sequence .uvm-node::before {
+  position: absolute;
+  inset-block-start: .65rem;
+  inset-inline-start: .65rem;
+  display: grid;
+  place-items: center;
+  inline-size: 1.4rem;
+  block-size: 1.4rem;
+  border-radius: 50%;
+  background: var(--diagram-accent);
+  color: white;
+  font-size: .82rem;
+  font-weight: 700;
+  content: counter(figure-step);
+}
+.uvm-figure .uvm-sequence .uvm-node:not(:last-child)::after {
+  position: absolute;
+  inset-inline-start: 1.32rem;
+  inset-block-start: 100%;
+  block-size: calc(.85rem + 2px);
+  border-inline-start: 2px solid var(--diagram-line);
+  content: '';
+}
+.uvm-figure .uvm-steps .uvm-node:not(:last-child)::after {
+  position: absolute;
+  inset-inline-start: calc(100% + .28rem);
+  inset-block-start: calc(50% - .25rem);
+  inline-size: .42rem;
+  block-size: .42rem;
+  border-block-start: 2px solid var(--diagram-accent);
+  border-inline-end: 2px solid var(--diagram-accent);
+  transform: rotate(45deg);
+  content: '';
+}
+.uvm-figure .uvm-hub {
+  text-align: center;
+}
+.uvm-figure .uvm-hub--result {
+  border-color: var(--diagram-accent);
+  background: #e0eee4;
+}
+.uvm-figure .uvm-branches {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .7rem;
+  padding-block-start: 1.25rem;
+}
+.uvm-figure .uvm-branches:has(+ .uvm-hub) {
+  padding-block-end: 1.25rem;
+}
+.uvm-figure .uvm-branches::before,
+.uvm-figure .uvm-branches:has(+ .uvm-hub)::after {
+  position: absolute;
+  inset-inline: 25% 25%;
+  inset-block-start: .6rem;
+  block-size: .65rem;
+  border: 2px solid var(--diagram-line);
+  border-block-end: 0;
+  border-radius: .32rem .32rem 0 0;
+  content: '';
+}
+.uvm-figure .uvm-branches:has(+ .uvm-hub)::after {
+  inset-block: auto .6rem;
+  transform: rotate(180deg);
+}
+.uvm-figure .uvm-hub:has(+ .uvm-branches)::after,
+.uvm-figure .uvm-branches + .uvm-hub::before {
+  position: absolute;
+  inset-inline-start: calc(50% - 1px);
+  inset-block-start: 100%;
+  block-size: calc(.6rem + 2px);
+  border-inline-start: 2px solid var(--diagram-line);
+  content: '';
+}
+.uvm-figure .uvm-branches + .uvm-hub::before {
+  inset-block-start: auto;
+  inset-block-end: 100%;
+}
+.uvm-figure .uvm-link {
+  position: relative;
+  padding: .9rem .35rem 1.1rem;
+  color: #31584c;
+  font-size: .88rem;
+  text-align: center;
+}
+.uvm-figure .uvm-link::after {
+  position: absolute;
+  inset-inline-start: calc(50% - .22rem);
+  inset-block-end: .38rem;
+  inline-size: .44rem;
+  block-size: .44rem;
+  border-block-end: 2px solid var(--diagram-accent);
+  border-inline-end: 2px solid var(--diagram-accent);
+  transform: rotate(45deg);
+  content: '';
+}
+@media (max-width: 36rem) {
+  .uvm-figure .uvm-steps {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .9rem;
+  }
+  .uvm-figure .uvm-steps .uvm-node:not(:last-child)::after {
+    inset-inline-start: calc(50% - .23rem);
+    inset-block-start: calc(100% + .15rem);
+    transform: rotate(135deg);
+  }
+}
+@media (max-width: 24rem) {
+  .uvm-figure .uvm-branches { gap: .45rem; }
+  .uvm-figure :is(.uvm-branches .uvm-node, .uvm-hub) { padding-inline: .5rem; }
+}

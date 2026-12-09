@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 756 390" role="img" aria-label="N/P/N 簡化接線，X1 直接控制第 2 級，X2 直接控制第 3 級。" font-family="system-ui,sans-serif" font-size="16" fill="#244d45"><rect width="756" height="390" fill="#fbfdf9"/><style>.device path,.gate-bubble,.wire{stroke:#244d45;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.gate-bubble{fill:#fbfdf9}.device path{fill:none}</style><rect x="8" y="8" width="238" height="331" rx="8" fill="#f0f7f2"/><rect x="254" y="8" width="238" height="331" rx="8" fill="#f0f7f2"/><rect x="500" y="8" width="248" height="331" rx="8" fill="#f0f7f2"/><text x="125" y="30" text-anchor="middle" font-weight="700">1 · N 級</text><text x="148" y="64" text-anchor="middle">VDD</text><path d="M148 69V96" data-net="vdd" fill="none" class="wire"/><g class="device" data-d="x1" data-g="phi" data-s="vdd"><g class="mos-device" data-device="MPre1" data-type="p" data-state="off" transform="translate(148 112)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g></g><path d="M58 112H96" data-net="phi" fill="none" class="wire"/><text x="53" y="117" text-anchor="end">φ</text><path d="M148 128V178" data-net="x1" fill="none" class="wire"/><g class="device" data-d="x1" data-g="a" data-s="z1"><g class="mos-device" data-device="MNLogic1" data-type="n" data-state="off" transform="translate(148 194)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g></g><path d="M72 194H110" data-net="a" fill="none" class="wire"/><text x="67" y="199" text-anchor="end">A</text><path d="M148 210V262" data-net="z1" fill="none" class="wire"/><g class="device" data-d="z1" data-g="phi" data-s="0"><g class="mos-device" data-device="MNFoot1" data-type="n" data-state="off" transform="translate(148 278)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g></g><path d="M72 278H110" data-net="phi" fill="none" class="wire"/><text x="67" y="283" text-anchor="end">φ</text><path d="M148 294V314m-10 0h20m-16 5h12m-8 5h4" data-net="0" fill="none" class="wire"/><circle cx="148" cy="150" r="3.5" fill="#244d45"/><path d="M148 150h28" data-net="x1" fill="none" class="wire"/><text x="164" y="141" >X1</text><text x="371" y="30" text-anchor="middle" font-weight="700">2 · P 級</text><text x="394" y="64" text-anchor="middle">VDD</text><path d="M394 69V96" data-net="vdd" fill="none" class="wire"/><g class="device" data-d="z2" data-g="phib" data-s="vdd"><g class="mos-device" data-device="MPHead2" data-type="p" data-state="off" transform="translate(394 112)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g></g><path d="M304 112H342" data-net="phib" fill="none" class="wire"/><text x="299" y="117" text-anchor="end">φ̅</text><path d="M394 128V178" data-net="z2" fill="none" class="wire"/><g class="device" data-d="x2" data-g="x1" data-s="z2"><g class="mos-device" data-device="MPLogic2" data-type="p" data-state="off" transform="translate(394 194)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g></g><path d="M324 194H342" data-net="x1" fill="none" class="wire"/><path d="M394 210V262" data-net="x2" fill="none" class="wire"/><g class="device" data-d="x2" data-g="phib" data-s="0"><g class="mos-device" data-device="MDis2" data-type="n" data-state="off" transform="translate(394 278)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g></g><path d="M318 278H356" data-net="phib" fill="none" class="wire"/><text x="313" y="283" text-anchor="end">φ̅</text><path d="M394 294V314m-10 0h20m-16 5h12m-8 5h4" data-net="0" fill="none" class="wire"/><circle cx="394" cy="244" r="3.5" fill="#244d45"/><path d="M394 244h28" data-net="x2" fill="none" class="wire"/><text x="410" y="235" >X2</text><text x="617" y="30" text-anchor="middle" font-weight="700">3 · N 級</text><text x="640" y="64" text-anchor="middle">VDD</text><path d="M640 69V96" data-net="vdd" fill="none" class="wire"/><g class="device" data-d="x3" data-g="phi" data-s="vdd"><g class="mos-device" data-device="MPre3" data-type="p" data-state="off" transform="translate(640 112)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g></g><path d="M550 112H588" data-net="phi" fill="none" class="wire"/><text x="545" y="117" text-anchor="end">φ</text><path d="M640 128V178" data-net="x3" fill="none" class="wire"/><g class="device" data-d="x3" data-g="x2" data-s="z3"><g class="mos-device" data-device="MNLogic3" data-type="n" data-state="off" transform="translate(640 194)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g></g><path d="M570 194H602" data-net="x2" fill="none" class="wire"/><path d="M640 210V262" data-net="z3" fill="none" class="wire"/><g class="device" data-d="z3" data-g="phi" data-s="0"><g class="mos-device" data-device="MNFoot3" data-type="n" data-state="off" transform="translate(640 278)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g></g><path d="M564 278H602" data-net="phi" fill="none" class="wire"/><text x="559" y="283" text-anchor="end">φ</text><path d="M640 294V314m-10 0h20m-16 5h12m-8 5h4" data-net="0" fill="none" class="wire"/><circle cx="640" cy="150" r="3.5" fill="#244d45"/><path d="M640 150h28" data-net="x3" fill="none" class="wire"/><text x="656" y="141" >X3</text><path d="M176 150H270V194H324" data-net="x1" fill="none" class="wire"/><path d="M422 244H516V194H570" data-net="x2" fill="none" class="wire"/><text x="378" y="367" text-anchor="middle">每級以一顆電晶體代表講義的邏輯網路；φ̅ 是 φ 的反相。</text></svg>

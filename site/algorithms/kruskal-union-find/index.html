@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kruskal 與並查集：最便宜的邊何時要跳過？｜原理探索所</title>
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/algorithms/directed-graph-lessons.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head>
+<body><header><a href="/principle-explorer-pages/courses/">原理探索所</a> / 資工 / <a href="/principle-explorer-pages/algorithms/foundations/">演算法</a></header><main id="main" data-article-body>
+<h1 id="kruskal-title" data-search-alias="Kruskal、並查集、互斥集合、Union-Find、disjoint set、DSU">Kruskal 與並查集：最便宜的邊何時要跳過？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/algorithms/kruskal-union-find/cover.svg" width="595" height="242" alt="A、B、C 已由 A–B、B–C 接成一組，所以跳過 A–C。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+
+<p>A–B 和 B–C 剛被選進去。第三便宜的 A–C 雖然只要 5，卻會把已接通的 A 和 C 再連一次。Kruskal 按邊的權重從小到大掃，只有兩端還沒連通時，才把那條邊加入。 <a href="#skip-cycle">看為什麼跳過 A–C</a></p>
+
+<section id="trace"><h2>用一張表走完四個點</h2>
+<figure id="skip-cycle" data-reader-visual><img src="skip-cycle.svg" width="540" height="196" loading="lazy" decoding="async" alt="A–B 和 B–C 已連成一條路。再接虛線 A–C 會形成三點的環，D 還未接上。"><figcaption>讀到表格第三列時，沿青線走一次 A–B–C。再加橘色虛線 A–C 就會繞回起點。</figcaption></figure>
+<div class="table-scroll"><table data-reading-table="standard"><caption>Kruskal 每一步的分組</caption><thead><tr><th scope="col">候選邊</th><th scope="col">判斷</th><th scope="col">目前分組</th></tr></thead><tbody>
+<tr><th scope="row">A–B · 2</th><td>加入</td><td>AB、C、D</td></tr>
+<tr><th scope="row">B–C · 4</th><td>加入</td><td>ABC、D</td></tr>
+<tr><th scope="row">A–C · 5</th><td>跳過</td><td>ABC、D</td></tr>
+<tr><th scope="row">C–D · 7</th><td>加入</td><td>ABCD</td></tr>
+</tbody></table>
+</div><p>此時已連成一組，後面的 B–D 和 A–D 都只會成環。當演算法接受一條邊，可以取它其中一端目前所在的連通分量作切割的一側。已選邊不跨這個切割。若有 <em>更輕</em>的邊跨這個切割，它早已被掃過。它當時若被接受，兩端現在會同組；若被跳過，兩端當時就同組，現在也還是同組。兩種都和它現在跨割矛盾。所以目前接受的邊是最輕跨割邊，可以用前一篇的交換論證保證選擇安全。</p>
+</section>
+<section id="sets"><h2>並查集只記「誰和誰同一組」</h2>
+<p>每個頂點一開始各自成組。<code>find</code> 沿父指標找組的代表。兩端代表相同，表示已有一條路把它們接起來。代表不同，就把較小一組的代表掛到較大組的代表下面，再更新組大小。</p>
+<p>程式在往上找代表時，順手把節點指向祖父節點，縮短下一次要走的路。這些父指標只是追蹤分組，實際挑中的圖邊另存在 <code>chosen</code>。</p>
+</section>
+<section id="python"><h2>Python 實作</h2>
+<p>輸入為頂點數 <code>n</code>，頂點編號從 0 到 <code>n-1</code>。每條邊用 <code>(權重, 端點一, 端點二)</code>。課文例子的結果是 A–B、B–C、C–D，權重 13。</p>
+<pre tabindex="0" aria-label="Python Kruskal 實作" data-language="python"><code>def kruskal(n, edges):
+    """edges contains (weight, u, v); vertices are 0 through n - 1."""
+    parent = list(range(n))
+    size = [1] * n
+
+    def find(u):
+        while parent[u] != u:
+            parent[u] = parent[parent[u]]
+            u = parent[u]
+        return u
+
+    chosen = []
+    for weight, u, v in sorted(edges):
+        root_u, root_v = find(u), find(v)
+        if root_u == root_v:
+            continue
+        if size[root_u] &lt; size[root_v]:
+            root_u, root_v = root_v, root_u
+        parent[root_v] = root_u
+        size[root_u] += size[root_v]
+        chosen.append((weight, u, v))
+    return chosen, sum(weight for weight, _, _ in chosen)
+</code></pre>
+<h3 id="kruskal-total-cost">把排序、查組與初始化合在一起算</h3>
+<p>沿用<a href="/principle-explorer-pages/algorithms/correctness/#cost">第一單元的成本模型</a>。設 V≥1 為頂點數、E 為原邊數。這份程式先建立 <code>parent</code> 和 <code>size</code>，花 Θ(V)；排序最壞花 O(E log(E＋1))。掃過每一條邊都呼叫 <code>find</code> 兩次，只有兩端不同組時才接合兩個代表。按大小合併搭配父指標縮短，整串並查集操作攤銷花 O(E α(V))，其中 α 是成長極慢的反 Ackermann 函數。攤銷是把整串操作一起計算，不是說每次查找都同樣快。</p>
+<p>因此總時間上界是 <strong>O(V＋E log(E＋1)＋E α(V))</strong>。即使暫不計父指標縮短，每次較小的組掛到較大的組，較小組的每個點所屬的組至少加倍，所以任何點的深度最多 O(log V)；縮短父指標只會減少深度。連通且 V≥2 時，有 V≤E＋1，排序與查組合起來的上界可寫成 O(E log(E＋1))。若不連通，程式仍回傳各分量的最小生成森林，孤立點不出現在邊清單；E＝0 時沒有邊可掃，但初始化仍要 Θ(V)。程式保留排序後的邊與分組資料，額外空間為 O(V＋E)。</p>
+<div id="check-kruskal-total-cost" data-reader-check>
+<h4>自查｜只有三條邊，還需要看頂點數嗎？</h4>
+<p>有 V≥3 個頂點。只有 A、B、C 之間有邊：A–B 權重 1、B–C 權重 2、A–C 權重 4；其餘頂點都是孤立點。沿用上面的程式，不修改迴圈。它會呼叫幾次 <code>find</code>、挑哪幾條邊？如果再把這三條邊都刪掉，<code>find</code> 呼叫次數與初始化成本各是多少？</p>
+<details><summary>核對查找次數、森林與初始化</summary>
+<p>掃三條邊，每條都查兩個代表，共呼叫 <code>find</code> 六次。先收 A–B、B–C；因 A、C 已同組，跳過 A–C。刪掉全部邊後，<code>find</code> 呼叫零次，回傳空的邊清單與總權重 0。但兩個長度 V 的分組陣列仍會建立，初始化仍是 Θ(V)。</p>
+</details>
+</div>
+<p class="figure-note">總成本對照 <a href="https://www.cs.cmu.edu/~15210/notes/boruvka.pdf#page=5">CMU 15-210〈MSTs: Borůvka’s Algorithm〉§3.1，第 5 頁</a>與 <a href="https://algs4.cs.princeton.edu/43mst/">Princeton Algorithms §4.3</a>。講義的常見界以連通圖為例；本例另保留程式處理不連通圖時的初始化。</p>
+</section>
+<section id="check-kruskal" data-reader-check=""><h2>自查｜已看過的邊，之後還要回頭看嗎？</h2>
+<p>A–C 因為兩端同組而跳過。後面選了 C–D，A–C 有沒有可能重新變成可選？</p>
+<details><summary>查看解答</summary><p>不會。並查集在這裡只會合併，不會拆組。既然 A 和 C 已同組，後面加邊也不會將它們分開。</p></details>
+<p><a href="kruskal.py" download>下載 Python 程式</a> · </p>
+</section><section id="sources"><h2>教材對照</h2><p>CMU 15-210《MSTs: Borůvka’s Algorithm》與 Princeton COS423《04DemoMST》。可再看<a href="https://algs4.cs.princeton.edu/lectures/keynote/43MinimumSpanningTrees.pdf">Princeton Algorithms 4e §4.3</a>。四點圖、練習與 Python 範例為本站自編。</p></section><noscript><nav aria-label="課程導覽"><a href="/principle-explorer-pages/algorithms/minimum-spanning-tree/">上一篇 · 最小生成樹</a> · <a href="/principle-explorer-pages/algorithms/prim-minimum-spanning-tree/">下一篇 · Prim 演算法</a> · <a href="/principle-explorer-pages/algorithms/units/minimum-spanning-trees/#article-directory">回單元目錄</a></nav></noscript></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/courses/code-blocks.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

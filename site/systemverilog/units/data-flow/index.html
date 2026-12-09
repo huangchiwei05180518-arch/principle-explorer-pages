@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>驗證跨拍的資料流｜原理探索所</title>
+<meta name="description" content="依規格追蹤多筆資料，再用比對、斷言與覆蓋找出缺口。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+<link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+</head>
+<body class="unit-index course-index sv-course"><main class="unit-page unit-roadmap">
+<header class="unit-intro"><h1>驗證跨拍的資料流</h1>
+<p class="unit-summary">依規格追蹤多筆資料，再用比對、斷言與覆蓋找出缺口。</p>
+<p class="unit-count">4 篇文章</p>
+<details class="unit-prerequisites"><summary>先備與學習目標</summary>
+<p class="sv-outcome"><strong>先備</strong> 能從<a href="/principle-explorer-pages/systemverilog/units/rtl/#article-directory">同步 RTL 的波形</a>讀出上升緣前後的值。<br><strong>學完能做</strong> 為單格緩衝器分別檢查資料順序、停等持穩與測試情境。</p>
+</details>
+</header>
+<section class="unit-section unit-directory"><h2 id="article-directory">文章目錄</h2>
+<ol id="curriculum-directory" data-directory="articles" aria-label="文章目錄">
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/pipeline-scoreboard/"><span class="directory-number">01</span><span class="directory-copy"><strong>多拍輸出與 Scoreboard</strong><span class="directory-note">從固定延遲的輸出開始，用待交紀錄配對預期資料。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/ready-valid-buffer/"><span class="directory-number">02</span><span class="directory-copy"><strong>Ready/Valid 與緩衝器</strong><span class="directory-note">在同一個上升緣記下入口與出口，推算還欠哪些資料。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/sva/"><span class="directory-number">03</span><span class="directory-copy"><strong>SVA 斷言與時序規格</strong><span class="directory-note">寫出跨拍的持穩條件，觀察違反規格的第一個上升緣。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/functional-coverage/"><span class="directory-number">04</span><span class="directory-copy"><strong>功能覆蓋與補測</strong><span class="directory-note">對照規格列出待測情境，補上回歸沒有觸發的案例。</span></span></a></li>
+</ol>
+<a class="curriculum-next" href="/principle-explorer-pages/systemverilog/units/testbench/"><span>下一單元</span><strong>組成可重用的測試台</strong></a>
+</section>
+<footer class="unit-footer"><noscript><a class="unit-link" href="/principle-explorer-pages/systemverilog/#unit-directory">回 SystemVerilog 課程</a></noscript></footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>讓相鄰節點在新座標上靠近｜原理探索所</title><meta name="description" content="用二次型與 Rayleigh 商導出四點路徑的 Fiedler 座標。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/linear-algebra/">線性代數</a> / <a href="/principle-explorer-pages/mathematics/units/linear-algebra-models-unit/">矩陣模型與線性規劃</a> / 選修第 2 篇</p>
+<h1>讓相鄰節點在新座標上靠近</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/linear-spectral-embedding-fiedler.svg" width="650" height="185" alt="用二次型與 Rayleigh 商導出四點路徑的 Fiedler 座標。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">四個節點排成一條路
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>–</mi><mn>2</mn><mi>–</mi><mn>3</mn><mi>–</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1–2–3–4</annotation></semantics></math>。現在給每個節點一個新座標，希望有邊連在一起的兩點排得近。問題在於，如果四個座標都取零，每條邊距離都成了零，圖上也看不出節點的相對位置。譜嵌入要在保留整體尺度的情況下找一組平滑座標。</p></header>
+<section id="graph-energy">
+<h2 data-topic-terms="圖譜嵌入|spectral embedding">固定中心與尺度，再壓低相鄰差異</h2>
+<p>沿用圖拉普拉斯
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><msup><mi>B</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>B</mi></mrow><annotation encoding="application/x-tex">L=B^\mathsf{T}B</annotation></semantics></math>，其中關聯矩陣
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+為每條邊任取一個方向。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">Bx</annotation></semantics></math>
+的每一格是那條邊兩端的座標差，所以
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>L</mi><mi>x</mi><mo>=</mo><msup><mrow><mo form="prefix" stretchy="true">‖</mo><mi>B</mi><mi>x</mi><mo form="postfix" stretchy="true">‖</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">x^\mathsf{T}Lx=\lVert Bx\rVert^2</annotation></semantics></math>
+就是所有邊差的平方和。若邊有正權重，可將每列乘上權重的平方根，使平方和每項按該權重計算。</p>
+<p>令各座標相加為零，把中心放在原點。再令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo form="prefix" stretchy="true">‖</mo><mi>x</mi><mo form="postfix" stretchy="true">‖</mo></mrow><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\lVert x\rVert=1</annotation></semantics></math>，避免直接把全圖縮成一點。這時等價於在與常數向量正交的非零方向中，最小化
+Rayleigh 商
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>L</mi><mi>x</mi><mi>/</mi><mo form="prefix" stretchy="false">(</mo><msup><mi>x</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">x^\mathsf{T}Lx/(x^\mathsf{T}x)</annotation></semantics></math>。分母固定整體尺度，分子才用來比較各個方向的平滑度。
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mi mathvariant="normal">min</mi><mrow><msup><mi>x</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mn mathvariant="bold">𝟏</mn><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="0.222em"></mspace><mrow><mo form="prefix" stretchy="true">‖</mo><mi>x</mi><mo form="postfix" stretchy="true">‖</mo></mrow><mo>=</mo><mn>1</mn></mrow></munder><msup><mi>x</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>L</mi><mi>x</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\min_{x^\mathsf{T}\mathbf{1}=0,\ \lVert x\rVert=1} x^\mathsf{T}Lx.
+</annotation></semantics></math></p>
+</section>
+<section id="rayleigh-quotient">
+<h2 data-topic-terms="Rayleigh 商|Rayleigh quotient">把能量拆到特徵方向</h2>
+<p>實對稱的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+有一組單位正交特徵向量
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>v</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">v_1,\ldots,v_n</annotation></semantics></math>，把對應特徵值從小到大排列。若圖連通且邊權重為正，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>L</mi><mi>x</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x^\mathsf{T}Lx=0</annotation></semantics></math>
+迫使每條邊兩端座標相同，沿路傳下去就全相同。因此零特徵空間只有常數方向，可取
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mn>1</mn></msub><annotation encoding="application/x-tex">v_1</annotation></semantics></math>
+為歸一化的全 1 向量。</p>
+<p>任何合法的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+都可沿其餘方向分解。若第
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
+個係數為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mi>j</mi></msub><annotation encoding="application/x-tex">c_j</annotation></semantics></math>，則
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>2</mn></mrow><mi>n</mi></msubsup><msubsup><mi>c</mi><mi>j</mi><mn>2</mn></msubsup><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\sum_{j=2}^n c_j^2=1</annotation></semantics></math>，能量為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>2</mn></mrow><mi>n</mi></msubsup><msub><mi>λ</mi><mi>j</mi></msub><msubsup><mi>c</mi><mi>j</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\sum_{j=2}^n \lambda_jc_j^2</annotation></semantics></math>。這是用非負權重做的平均，最小不可能低於
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\lambda_2</annotation></semantics></math>。選
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><msub><mi>v</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">x=v_2</annotation></semantics></math>
+就達到它。對應第二小特徵值的方向叫 Fiedler 向量。當
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>λ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\lambda_2</annotation></semantics></math>
+重複時，同一特徵空間中的任何單位向量都能達到最低能量。</p>
+</section>
+<section id="fiedler-coordinate">
+<h2 data-topic-terms="Fiedler 向量|Fiedler vector">四點路徑的新座標</h2>
+<p>四點路徑的端點度數是 1，中間兩點度數是
+2。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+的對角依序為 1、2、2、1，相鄰位置的非對角為 −1。沿翻轉對稱的方向
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>a</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(a,b,b,a)</annotation></semantics></math>，只需解二維系統，得到特徵值
+0、2。沿翻轉反對稱的方向
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo>,</mo><mi>−</mi><mi>b</mi><mo>,</mo><mi>−</mi><mi>a</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(a,b,-b,-a)</annotation></semantics></math>，第一、二列分別是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>−</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a-b</annotation></semantics></math>
+和
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>a</mi><mo>+</mo><mn>3</mn><mi>b</mi></mrow><annotation encoding="application/x-tex">-a+3b</annotation></semantics></math>。因此特徵值為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>−</mo><msqrt><mn>2</mn></msqrt></mrow><annotation encoding="application/x-tex">2-\sqrt2</annotation></semantics></math>
+和
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><msqrt><mn>2</mn></msqrt></mrow><annotation encoding="application/x-tex">2+\sqrt2</annotation></semantics></math>。</p>
+<p>取較小的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>−</mo><msqrt><mn>2</mn></msqrt></mrow><annotation encoding="application/x-tex">2-\sqrt2</annotation></semantics></math>，第一列的特徵方程給出
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>+</mo><msqrt><mn>2</mn></msqrt><mo form="postfix" stretchy="false">)</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a=(1+\sqrt2)b</annotation></semantics></math>。令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">b=1</annotation></semantics></math>，方向就是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>+</mo><msqrt><mn>2</mn></msqrt><mo>,</mo><mn>1</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo>−</mo><msqrt><mn>2</mn></msqrt><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(1+\sqrt2,1,-1,-1-\sqrt2)</annotation></semantics></math>。它的分量相加為零。除以自身長度後，邊差平方和正好是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>−</mo><msqrt><mn>2</mn></msqrt></mrow><annotation encoding="application/x-tex">2-\sqrt2</annotation></semantics></math>。沿一維座標畫出來，兩端最遠，三條原邊接成一條平滑的線。
+下圖整支向量一併反號，使座標從左到右與頂點編號同向；反號保留邊長與能量。</p>
+<figure id="reader-visual" data-reader-visual>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 185" role="img" aria-label="四點按 Fiedler 座標排序，保留原路徑順序，中間邊在新數軸上較長。" data-lesson-diagram>
+<text x="160" y="19" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Original path</text>
+<polyline points="45.00,50.00 122.00,50.00 199.00,50.00 276.00,50.00" fill="none" stroke="#2c7261" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="45" cy="50" r="5" fill="#2c7261"/>
+<circle cx="122" cy="50" r="5" fill="#2c7261"/>
+<circle cx="199" cy="50" r="5" fill="#2c7261"/>
+<circle cx="276" cy="50" r="5" fill="#2c7261"/>
+<text x="160" y="90" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Fiedler coordinate</text>
+<polyline points="45.02,123.00 112.37,123.00 207.63,123.00 274.98,123.00" fill="none" stroke="#a34b30" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="45.02245909087887" cy="123" r="5" fill="#a34b30"/>
+<circle cx="112.37474318713467" cy="123" r="5" fill="#a34b30"/>
+<circle cx="207.62525681286533" cy="123" r="5" fill="#a34b30"/>
+<circle cx="274.9775409091211" cy="123" r="5" fill="#a34b30"/>
+<text x="45.02245909087887" y="145" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">1</text>
+<text x="112.37474318713467" y="145" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">2</text>
+<text x="207.62525681286533" y="145" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">3</text>
+<text x="274.9775409091211" y="145" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">4</text>
+</svg>
+<figcaption>四點按 Fiedler 座標排序，保留原路徑順序，中間邊在新數軸上較長。</figcaption>
+</figure>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜把所有座標都翻號</h2>
+<p>如果算出的 Fiedler
+向量正好與上面相反，兩條結果的邊差、中心與能量有何差異？</p>
+<details class="note"><summary>核對答案</summary><p>邊差的符號反轉，平方值不變。中心仍是零，長度仍為
+1，所以能量不變。座標圖只是在原點兩側互換，這兩個解對同一道最小化問題等價。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Stanford EE263，2026 夏季，第 24 講
+pp.19–23。四點路徑的拆解為本站自編。 <a href="https://ee263.stanford.edu/lectures/26q3/original/24_laplacian.pdf#page=19">Stanford EE263 講義</a></p>
+<p><a href="/principle-explorer-pages/mathematics/linear-algebra/incidence-matrices-and-graph-laplacian/">回讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/linear-algebra/spectral-ordering-and-bisection/">讀下一篇</a> · <a href="/principle-explorer-pages/mathematics/units/linear-algebra-models-unit/">回單元目錄</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dilworth 定理與最少鏈分割｜原理探索所</title><meta name="description" content="用二分匹配和頂點覆蓋，證明最少鏈分割的條數等於最大反鏈大小。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/combinatorics/">組合數學</a> / <a href="/principle-explorer-pages/mathematics/combinatorics/posets-and-antichains/">偏序與反鏈</a></p>
+<h1>Dilworth 定理與最少鏈分割</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/combinatorics/covers/dilworth-chain-partition.svg" width="650" height="166" alt="用二分匹配和頂點覆蓋，證明最少鏈分割的條數等於最大反鏈大小。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead"><strong>Dilworth 定理</strong>指出，有限偏序集的寬度等於把所有點分成互不重疊的鏈所需的最少條數。寬度是最大反鏈的點數。一條鏈最多能覆蓋反鏈中的一點，所以任何鏈分割都至少需要那麼多條鏈。難的是證明這個下界一定能達到。</p></header>
+<section id="chain-matching">
+<h2 data-topic-terms="Dilworth 定理|Dilworth theorem">把接在同一條鏈上的兩點拿來配對</h2>
+<p>設偏序集有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 個點。每個點在左邊和右邊各複製一次。只要 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≺</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">x\prec y</annotation></semantics></math>，就畫一條二分邊，從左邊的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 連到右邊的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>。這裡用所有嚴格可比關係。Hasse 圖只畫覆蓋，為這個構造則要把經過好幾步才到得了的關係也算進去。</p>
+<p>把一個匹配中的每條邊 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi mathvariant="normal">L</mi></msub><msub><mi>y</mi><mi mathvariant="normal">R</mi></msub></mrow><annotation encoding="application/x-tex">x_{\mathrm L}y_{\mathrm R}</annotation></semantics></math> 讀成「在鏈裡讓 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> 接在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 後面」。左、右各只能被用一次，所以每個原點最多有一個後繼和一個前驅。每步都嚴格往上，無法繞回原點，這些連線便組成互不重疊的鏈，未連到的點各成一條鏈。若匹配有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> 條邊，分割就有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">n-m</annotation></semantics></math> 條鏈。</p>
+<p>反過來，若已把所有點分成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 條鏈，把每條鏈上相鄰的點接起來，會得到一個大小為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">n-k</annotation></semantics></math> 的匹配。因此最大匹配給出最少鏈數。</p>
+
+</section>
+<section id="antichain-from-cover">
+<h2 data-topic-terms="匹配與反鏈">從頂點覆蓋找同樣大的反鏈</h2>
+<p>用圖論的 <strong>Kőnig 定理</strong>。二分圖的最大匹配若有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> 條邊，便有一組大小為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> 的最小頂點覆蓋，也就是每條邊至少碰到集合中的一個端點。</p>
+<p>現在保留那些左右副本都沒有被選入覆蓋的原點。覆蓋選了 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> 個副本，最多排除 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> 個不同原點，至少留下 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">n-m</annotation></semantics></math> 個。留下的兩點若可比，它們在二分圖中的那條邊就沒有被覆蓋，矛盾。留下來的於是是一個反鏈。配合前面已有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">n-m</annotation></semantics></math> 條鏈的分割，寬度和最少鏈數便同為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">n-m</annotation></semantics></math>。</p>
+</section>
+<section id="chain-partition-example">
+<h2 data-topic-terms="Mirsky 定理|最少鏈分割">用六點同時認證上下界</h2>
+<p>沿用前一篇的六個集合。讓空集合接到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">{</mo><mn>1</mn><mo form="postfix" stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\{1\}</annotation></semantics></math>，再接 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo form="postfix" stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\{1,2\}</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo form="postfix" stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\{1,2,3\}</annotation></semantics></math>。三條連線在二分圖中形成大小 3 的匹配。其餘 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">{</mo><mn>2</mn><mo form="postfix" stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\{2\}</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">{</mo><mn>3</mn><mo form="postfix" stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\{3\}</annotation></semantics></math> 各成一條鏈，合計三條鏈。三個單元素集合又是一個大小 3 的反鏈。這兩份證據足以認證答案，不必列出所有可能的鏈和反鏈。</p>
+<p>也可走 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>⌀</mi><mo>≺</mo><mo form="prefix" stretchy="false">{</mo><mn>3</mn><mo form="postfix" stretchy="false">}</mo><mo>≺</mo><mo form="prefix" stretchy="false">{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo form="postfix" stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\varnothing\prec\{3\}\prec\{1,2,3\}</annotation></semantics></math>。已沒有可插入的點，所以這是極大鏈。它只有三點；剛才的四點鏈才有達到高度的最多點數，稱為最大鏈。</p>
+<p>反過來想：要把這些點分成最少的反鏈，答案是高度，不是寬度。<a href="#mirsky-minimal-layers">下文用逐輪移除極小點的方式實際分一次。</a></p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 188" role="img" aria-label="A matching of three edges connects the four points of one chain" data-lesson-diagram>
+<text x="62" y="18" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Left copy</text>
+<text x="280" y="18" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Right copy</text>
+<polyline points="100.00,45.00 242.00,95.00" fill="none" stroke="#789386" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="100.00,45.00 242.00,120.00" fill="none" stroke="#789386" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="100.00,45.00 242.00,145.00" fill="none" stroke="#789386" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="100.00,45.00 242.00,170.00" fill="none" stroke="#789386" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="100.00,70.00 242.00,170.00" fill="none" stroke="#789386" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="100.00,95.00 242.00,145.00" fill="none" stroke="#789386" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="100.00,95.00 242.00,170.00" fill="none" stroke="#789386" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="100.00,120.00 242.00,170.00" fill="none" stroke="#789386" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="100.00,45.00 242.00,70.00" fill="none" stroke="#2c7261" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="100.00,70.00 242.00,145.00" fill="none" stroke="#2c7261" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="100.00,145.00 242.00,170.00" fill="none" stroke="#2c7261" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="62" y="49" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">∅</text>
+<text x="280" y="49" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">∅</text>
+<circle cx="100" cy="45" r="3" fill="#2c7261"/>
+<circle cx="242" cy="45" r="3" fill="#789386"/>
+<text x="62" y="74" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">{1}</text>
+<text x="280" y="74" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">{1}</text>
+<circle cx="100" cy="70" r="3" fill="#2c7261"/>
+<circle cx="242" cy="70" r="3" fill="#2c7261"/>
+<text x="62" y="99" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">{2}</text>
+<text x="280" y="99" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">{2}</text>
+<circle cx="100" cy="95" r="3" fill="#789386"/>
+<circle cx="242" cy="95" r="3" fill="#789386"/>
+<text x="62" y="124" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">{3}</text>
+<text x="280" y="124" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">{3}</text>
+<circle cx="100" cy="120" r="3" fill="#789386"/>
+<circle cx="242" cy="120" r="3" fill="#789386"/>
+<text x="62" y="149" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">{1,2}</text>
+<text x="280" y="149" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">{1,2}</text>
+<circle cx="100" cy="145" r="3" fill="#2c7261"/>
+<circle cx="242" cy="145" r="3" fill="#2c7261"/>
+<text x="62" y="174" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">{1,2,3}</text>
+<text x="280" y="174" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">{1,2,3}</text>
+<circle cx="100" cy="170" r="3" fill="#789386"/>
+<circle cx="242" cy="170" r="3" fill="#2c7261"/>
+</svg><figcaption>圖中列出所有嚴格可比的配對，綠線標出選中的三條。連回原來的集合後，得到一條四點鏈和兩條單點鏈。</figcaption></figure>
+</section>
+<section id="dilworth-induction">
+<h2 data-topic-terms="Dilworth 歸納法|最大反鏈|上下集合">不用匹配：沿最大反鏈切開，再把鏈接回去</h2>
+<p>教材的另一種證法對有限偏序集的點數做強歸納。目標仍是以 <i>w</i> 條鏈分割全體，其中 <i>w</i> 是最大反鏈的大小；前面已證明不可能少於 <i>w</i> 條。空集需要零條鏈，單點需要一條。以下假設較小的偏序集都已證明。</p>
+<ol>
+<li><strong>先挑一條只含兩端點的鏈。</strong>取極大點 <i>x</i>，並在它下方（包含它自己）取極小點 <i>y</i>，所以 <i>y</i> ≤ <i>x</i>。令 <i>C</i> 為這兩點組成的鏈；若兩點相同，<i>C</i> 只有一點。刪除 <i>C</i> 後，寬度若降到 <i>w′</i> &lt; <i>w</i>，用歸納把剩下的點分成 <i>w′</i> 條鏈，再放回 <i>C</i>，至多用 <i>w</i> 條。由下界，可知恰好夠用。</li>
+<li><strong>寬度若沒降，就找一組沒碰到兩端點的最大反鏈。</strong>從剩下的點找一組大小仍為 <i>w</i> 的反鏈 <i>A</i>。把在 <i>A</i> 某點下方（含該點）的點收進 <i>D</i>；上方（含該點）的點收進 <i>U</i>。每個不在 <i>A</i> 的點，至少和 <i>A</i> 某點可比，否則可加入 <i>A</i>，違反最大性。又不能既在 <i>A</i> 某點下方、又在它或另一點上方：傳遞性會使兩個不同的反鏈點可比，或使這個點本身就在 <i>A</i>。所以 <i>D</i>、<i>U</i> 合起來是全體，只在 <i>A</i> 重疊。<i>y</i> 是極小點且不在 <i>A</i>，不可能在 <i>U</i>；同理極大點 <i>x</i> 不在 <i>D</i>。因此兩區都比原集合小。</li>
+<li><strong>按反鏈上的同一點接回去。</strong>兩區都含大小 <i>w</i> 的 <i>A</i>，寬度各為 <i>w</i>。用歸納各分成 <i>w</i> 條鏈。每條鏈至多含一個 <i>A</i> 的點，因此恰含一個。在 <i>D</i> 中，帶有 <i>a</i> 的鏈只能在 <i>a</i> 下方延伸：若其中某點嚴格在 <i>a</i> 上方，就同時在 <i>U</i>，但兩區交集只有反鏈 <i>A</i>。同理，<i>U</i> 中的配對鏈往上延伸。於 <i>a</i> 處合併，只算一次 <i>a</i>，得到一條鏈。對每個 <i>a</i> 都這樣接，便是全體的 <i>w</i> 條鏈分割。</li>
+</ol>
+<h3>例｜六點偏序如何在中間接起來</h3>
+<p>設有兩條鏈 <i>a</i> &lt; <i>c</i> &lt; <i>e</i>、<i>b</i> &lt; <i>d</i> &lt; <i>f</i>，另有覆蓋 <i>b</i> &lt; <i>c</i>；其餘關係僅由傳遞性得到。兩條鏈證明反鏈至多有兩點，互不可比的 <i>c</i>、<i>d</i> 證明寬度正好是 2。選 <i>C</i>＝{<i>a</i>, <i>e</i>}，刪掉後仍留有 <i>A</i>＝{<i>c</i>, <i>d</i>}，所以走第二種情況。</p>
+<figure id="dilworth-glue-figure" data-reader-visual>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 196" width="300" height="196" role="img" aria-labelledby="dilworth-glue-title dilworth-glue-desc" style="display:block;max-width:100%;height:auto">
+<title id="dilworth-glue-title">六點 Hasse 圖與反鏈接合</title>
+<desc id="dilworth-glue-desc">左鏈由下而上 a、c、e，右鏈 b、d、f。另有覆蓋邊 b 到 c。中間反鏈 c、d 同時屬於上區和下區；粗線標出接合後的兩條鏈。</desc>
+<rect x="12" y="10" width="276" height="100" rx="12" fill="#e8f1f9"/>
+<rect x="12" y="88" width="276" height="100" rx="12" fill="#eaf3e5"/>
+<rect x="12" y="88" width="276" height="22" fill="#fff1cb"/>
+<path d="M192 153L108 99" fill="none" stroke="#665746" stroke-width="2" stroke-dasharray="5 4"/>
+<path d="M108 46V153M192 46V153" fill="none" stroke="#234638" stroke-width="3"/>
+<g fill="#fff" stroke="#234638" stroke-width="2">
+<circle cx="108" cy="46" r="13"/><circle cx="192" cy="46" r="13"/><circle cx="108" cy="153" r="13"/><circle cx="192" cy="153" r="13"/>
+</g>
+<g fill="#fff" stroke="#805c29" stroke-width="2">
+<rect x="95" y="86" width="26" height="26" rx="4"/><rect x="179" y="86" width="26" height="26" rx="4"/>
+</g>
+<g fill="#22362d" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">
+<text x="108" y="52">e</text><text x="192" y="52">f</text><text x="108" y="105">c</text><text x="192" y="105">d</text><text x="108" y="159">a</text><text x="192" y="159">b</text>
+</g>
+<g fill="#22362d" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">
+<text x="48" y="49">上區 U</text><text x="48" y="104">反鏈 A</text><text x="48" y="157">下區 D</text>
+</g>
+</svg>
+<figcaption>下區的兩條鏈是 <i>a</i> &lt; <i>c</i>、<i>b</i> &lt; <i>d</i>；上區是 <i>c</i> &lt; <i>e</i>、<i>d</i> &lt; <i>f</i>。方框的兩點是接合位置。虛線是額外的覆蓋關係 <i>b</i> &lt; <i>c</i>，不必用在這次分割。</figcaption>
+</figure>
+<p>在 <i>c</i> 接起左邊兩段，在 <i>d</i> 接起右邊兩段，得到原全體的兩條鏈。若隨便把含 <i>c</i> 的下段接到含 <i>d</i> 的上段，兩個不可比的點會落進同一組，那組就不是鏈。</p>
+<details class="note"><summary>自查｜刪去兩端後，寬度一定不變嗎？</summary><p>一個偏序集只有 <i>p</i> &lt; <i>q</i> 和孤立點 <i>r</i>。取 <i>C</i>＝{<i>p</i>, <i>q</i>}。原來和刪除後的寬度各是多少？要走哪一個歸納分支？</p><p>原寬度是 2，例如反鏈 {<i>p</i>, <i>r</i>}，也可用 {<i>p</i>, <i>q</i>}、{<i>r</i>} 兩條鏈證明不會更大。刪除後只剩 <i>r</i>，寬度降到 1。走第一個分支，直接把鏈 <i>C</i> 放回即可；不用硬從剩下的點找大小為 2 的反鏈。</p></details>
+<p>對照 Keller–Trotter《Applied Combinatorics》2017 <a href="https://appliedcombinatorics.org/book-pdf/app-comb-2017.pdf#page=147">§6.3.1（PDF 第 147–148 頁）</a>的歸納法。六點例、圖和自查是本站自編，不是原書 17 點圖的重繪。</p>
+</section>
+<section id="mirsky-minimal-layers">
+<h2 data-topic-terms="Mirsky 定理|Dilworth 對偶|極小點剝除|反鏈分割">最少反鏈分割：逐輪取掉所有極小點</h2>
+<p><strong>反鏈分割</strong>把有限偏序集的每個點恰好分到一組，每組內任何兩點都不可比。最少組數等於高度（最大鏈的點數）。一條最大鏈每組最多放一點，給出下界；要真的分出這麼少的組，不必先找最大鏈。</p>
+<p>每一輪找出<strong>剩下的所有極小點</strong>作為一組，再一起移除。極小是下方沒有其他剩餘的點，不是「在所有點下方」；一輪可以有幾個極小點。它們互不可比，否則較高的點就不極小。重點是<strong>同一輪先取齊，再移除</strong>，剛因移除而成為極小的點，留到下一輪。</p>
+<p>為什麼剛好得到高度那麼多組？設 <i>d</i>(<i>x</i>) 是以 <i>x</i> 結束的最長鏈長，包含 <i>x</i> 自己。極小點的 <i>d</i> 為 1；否則 <i>d</i>(<i>x</i>) 等於下方點的最大鏈長加 1，因為把 <i>x</i> 加到最長的一條鏈後面就達到這個值，而任何以 <i>x</i> 結束的鏈都不能更長。若已有前 <i>r</i>−1 輪移除了所有 <i>d</i> 小於 <i>r</i> 的點，那麼 <i>d</i> 等於 <i>r</i> 的點已沒有剩餘的前驅；<i>d</i> 大於 <i>r</i> 的點則至少有一個 <i>d</i> 大於或等於 <i>r</i> 的前驅，還不能移除。從第 1 輪開始歸納，點的移除輪次就是它的 <i>d</i>。因此輪數等於高度，達到最大鏈給出的下界。空集則是 0 輪。</p>
+<h3>例｜同一張六點圖，改用反鏈分割</h3>
+<p>沿用前例的六個集合與包含關係。第一輪只取空集合；第二輪取三個單元素集合；第三輪只取 {1,2}，全集 {1,2,3} 仍在它上方；第四輪才取全集。圖中的 {3} 到全集雖只隔一條覆蓋邊，全集仍要等 <em>所有</em> 下方點都移除。四點鏈 ∅、{1}、{1,2}、{1,2,3} 證明不能壓成三輪。</p>
+<figure id="mirsky-peeling-figure" data-reader-visual>
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="217" viewBox="0 0 300 217" style="display:block;max-width:100%;height:auto" role="img" aria-labelledby="mirsky-fig-title mirsky-fig-desc">
+<title id="mirsky-fig-title">六點偏序中逐輪取走極小點</title>
+<desc id="mirsky-fig-desc">由下往上：第1輪空集，第2輪三個單元素集，第3輪一二，第4輪一二三。邊表示覆蓋。一二三雖高於第三個單元素集，也必須等一二移除。</desc>
+<g fill="#eef4f0"><rect x="8" y="9" width="284" height="41" rx="5"/><rect x="8" y="111" width="284" height="41" rx="5"/></g>
+<g stroke="#5f756b" fill="none" stroke-width="1.7"><path d="M140 175L95 145M155 175V145M170 175L223 145M95 120L141 95M155 120V95M155 65V45"/><path d="M222 119L175 44" stroke-dasharray="5 3"/></g>
+<g fill="#fff" stroke="#315445" stroke-width="1.6"><rect x="121" y="17" width="68" height="27" rx="7"/><rect x="127" y="68" width="56" height="27" rx="7"/><rect x="72" y="119" width="46" height="27" rx="7"/><rect x="132" y="119" width="46" height="27" rx="7"/><rect x="202" y="119" width="46" height="27" rx="7"/><rect x="132" y="173" width="46" height="27" rx="7"/></g>
+<g font-family="system-ui,sans-serif" font-size="15" fill="#17372b" text-anchor="middle"><text x="155" y="35">{1,2,3}</text><text x="155" y="86">{1,2}</text><text x="95" y="137">{1}</text><text x="155" y="137">{2}</text><text x="225" y="137">{3}</text><text x="155" y="191">∅</text><text x="37" y="35">第 4 輪</text><text x="37" y="86">第 3 輪</text><text x="37" y="137">第 2 輪</text><text x="37" y="191">第 1 輪</text></g>
+</svg>
+<figcaption>從下往上讀移除順序。線是原六點的覆蓋關係；虛線特別標出 {3} 與全集之間的覆蓋，說明覆蓋邊可以跨過一輪。每列是一個反鏈。</figcaption>
+</figure>
+<details class="note"><summary>自查｜刪點後，全集會提早嗎？</summary><p>先從原偏序刪掉 {1,2} 和 {3}，但保留其他點原有的包含關係。逐輪會取到哪些點？全集最早在哪一輪？</p><p>第 1 輪是 ∅；第 2 輪是 {1}、{2}；全集在第 3 輪。這次最大鏈有三點，例如 ∅、{1}、{1,2,3}。刪點不會取消其他點之間原有的包含關係：若只擦掉連到 {1,2} 和 {3} 的線，不重新畫出 {1}、{2} 到全集的覆蓋邊，就會錯把全集當成第 1 輪的極小點。</p></details>
+<p>對照 Keller–Trotter《Applied Combinatorics》2017 <a href="https://www.rellek.net/book-2017/app-comb-2017.pdf#page=146">§6.3，定理 6.18 與逐輪取極小點演算法（印刷頁 122–123／PDF 146–147）</a>。原書 Fig. 6.19 用 17 點示範分層；本圖用本篇原有六點重做同一讀法，刪點題是自編。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜加入第七點還能否用三條鏈</h2>
+<p>把 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">{</mo><mn>1</mn><mo>,</mo><mn>3</mn><mo form="postfix" stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\{1,3\}</annotation></semantics></math> 加入。找一個仍只用三條鏈的分割，並用一個反鏈證明不能只用兩條。</p>
+<details class="note"><summary>核對答案</summary><p>四點鏈保持原樣。把 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">{</mo><mn>3</mn><mo form="postfix" stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\{3\}</annotation></semantics></math> 跟 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">{</mo><mn>1</mn><mo>,</mo><mn>3</mn><mo form="postfix" stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\{1,3\}</annotation></semantics></math> 放在第二條鏈，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">{</mo><mn>2</mn><mo form="postfix" stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\{2\}</annotation></semantics></math> 單獨成第三條。三個單元素集合仍兩兩不可比，所以三條已是最少。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Keller–Trotter《Applied Combinatorics》2017，§§6.3–6.3.1，本地 PDF 第 146–148 頁。教材以歸納法證 Dilworth，本篇採二分匹配與 Kőnig 定理，反鏈分層依教材改寫。<a href="/principle-explorer-pages/mathematics/graph-theory/konig-vertex-cover/">回讀圖論〈Kőnig 定理〉</a> · <a href="/principle-explorer-pages/mathematics/graph-dag-scheduling/#parallel-layers">回讀最長鏈分層</a></p><p><a href="/principle-explorer-pages/mathematics/combinatorics/posets-and-antichains/#article-directory">回單元文章目錄</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

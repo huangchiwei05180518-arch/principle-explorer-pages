@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>動態節點為什麼會因電荷分享而下沉｜原理探索所</title>
+<meta name="description" content="計算動態節點與內部節點的電荷分享，再比較 keeper。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>動態節點為什麼會因電荷分享而下沉</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/dynamic-charge-sharing-cover.svg" width="520" height="152" alt="動態端 D 與內部端 X 由 NMOS 接通。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">預充時，PMOS 把動態節點 D 拉高。評估時，預充 PMOS 關閉，只有下拉樹形成完整路徑，D 才應被放電。現在把串聯樹的上方輸入 A 拉高，下方輸入 B 保持低。下拉樹還沒通到地，D 卻已經藉上方電晶體接到原本較低的內部節點 X。</p>
+<section id="terminal-connections"><h2>沿下拉路徑找 D 與 X</h2>
+<p>預充 PMOS 從 VDD 接到 D，由 CLK 控制。下拉路徑依序是 D、受 A 控制的 NMOS、X、受 B 控制的 NMOS、受 CLK 控制的底部 NMOS、GND。D 與 X 各有一顆對地電容。測試網表另有一顆 NMOS（Mreset），在預充時清除 X。</p>
+<figure class="figure-full-column" id="reader-visual"><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/a5-charge-sharing-schematic.svg" width="842" height="485" loading="lazy" alt="無 keeper 的模擬接線。D 和 X 分別接 15 fF、10 fF；A 控制 D 到 X，B 控制 X 往地。"><figcaption>評估時 CLK＝1、A＝1、B＝0。上方 NMOS 把 D 和 X 接通，下方 NMOS 仍隔開接地路徑，兩個電容才會重新分配電荷。 <a href="/principle-explorer-pages/digital-integrated-circuits/measurements/a5-charge-sharing-schematic.svg">開啟原尺寸圖</a></figcaption></figure>
+</section>
+<section id="a5-footed-unfooted">
+<h2>有無底部開關：輸入在預充時跳高會怎樣？</h2>
+<p>上方的 PMOS 在 φ＝0 時把輸出預充為高。周世傑 A5 圖 9.24 比較兩種下拉接法：有底部開關時，下方多一顆由 φ 控制的 NMOS；沒有時，下拉邏輯直接接地。以下用一顆由 A 控制的 NMOS 代替圖中一般的下拉邏輯，讓兩種接法只差底部開關。</p>
+<figure data-reader-visual><img src="footed-compare.native.svg" width="640" height="350" style="display:block;width:100%;max-width:640px;height:auto;margin:auto" alt="有底部開關的左圖，下拉路是輸出、A 控制的 NMOS、φ 控制的 NMOS、地；右圖沒有第二顆 NMOS。兩邊頂部 PMOS 都由 φ 控制。"><figcaption>接線由<a href="/principle-explorer-pages/courses/labs/cmos/footed-unfooted/">同一可重跑的實驗</a>匯出；兩側使用相同輸入、時脈與負載。</figcaption></figure>
+<p><strong>預充期間 φ＝0、A 突然變成 1：</strong>兩側的上方 PMOS 都導通。左側的底部 NMOS 仍關閉，A 打開也不能接地；右側沒有這個開關，A 一打開就形成 VDD → 上方 PMOS → A 控制的 NMOS → 地。上拉、下拉同時導通，因此供電電流增加，輸出也可能下降。輸出降多少由管強、負載和脈衝長度決定，不保證每個設計都讀成邏輯 0。</p>
+<p><strong>等到 φ＝1 再評估：</strong>上方 PMOS 關閉，左側底部 NMOS 導通。A 穩定為 1 時，兩側都能正常把輸出拉低。用這一段對照前面的突波：不是有底部開關就永遠不能下拉，而是由 φ 決定何時開放下拉。</p>
+<figure data-reader-visual><img src="footed-glitch.native.svg" width="640" height="305" style="display:block;width:100%;max-width:640px;height:auto;margin:auto" alt="約 2 ns 時 φ 為低而 A 為高，有底部開關輸出仍高，無底部開關輸出降低且供電電流上升；後續兩案都正常評估與重新預充。"><figcaption>同一網表的 ngspice 波形。這個教學模型在約 2 ns 取樣，左、右輸出約為 1.800 V 和 0.154 V，對應供電電流約 0 和 193 µA；不是原講義量測。</figcaption></figure>
+<div id="check-a5-footed-unfooted" data-reader-check>
+<h3>自查｜突波結束後，還能只靠電壓找出剛才的問題嗎？</h3>
+<p>φ 維持為 0，A 短暫為 1 後又回到 0。假設兩側後來都重新充高。若要確認突波期間哪側有 VDD 到地的導通路，只看最後的 Y 夠不夠？還要看哪一段訊號與哪個量？</p>
+<details><summary>核對判斷與量測</summary><p>不夠。最後兩側都回到高電位，看不出右側曾短暫上下拉同時導通。先對照 φ 低且 A 高的那段，再查兩側供電電流：右側無底部開關，在該段有導通電流；左側被底部開關切斷，不會有同樣的持續電流。</p></details>
+</div>
+<p class="figure-note">主教材：周世傑《A5 CMOS Circuit and Logic Design》印刷 5-7 頁（PDF 第 7 頁）圖 9.24。此處只對照有無底部開關，不是同頁圖 9.25 的尺寸與邏輯努力比較。</p>
+</section>
+<section id="a5-footed-gate-sizing">
+<h2>有底部開關的動態閘：怎麼選下拉尺寸？</h2>
+<p><a href="#a5-footed-unfooted">上一節</a>看的是底部開關能否在預充時切斷接地。圖 9.25 則比較三個都裝了底部開關的動態閘：反相器、二輸入 NAND 和二輸入 NOR。它們都先把 Y 預充為高，再在 φ＝1 時依輸入決定要不要放電。這裡的寬度 1、2、3 都是比例，不是實際製程尺寸。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/digital-integrated-circuits/dynamic-charge-sharing/a5-fig925-dynamic-gates.native.svg" alt="三個動態閘共用各自的時鐘控制預充 PMOS 與底部 NMOS；反相器一顆下拉，NAND 兩顆串聯，NOR 兩顆並聯後接同一顆底部開關。"><figcaption>三種有底部開關的動態閘，標示各顆電晶體的相對寬度。<a href="/principle-explorer-pages/courses/labs/cmos/footed-gate-sizing/?gate=nor">重開原電路並匯出</a>。</figcaption></figure>
+<p>先看最弱的一條導通下拉路徑。用電阻近似與寬度成反比的模型，沿串聯路徑把每顆的 1／寬度相加。反相器是 1/2＋1/2＝1；NAND 是 1/3＋1/3＋1/3＝1；NOR 只開一支時是 1/2＋1/2＝1。NOR 兩支都開會更強，所以不能用兩支都開的情況來代表最弱下拉。</p>
+<p>再用<a href="/principle-explorer-pages/digital-integrated-circuits/logical-effort/#section-1">邏輯努力的基準</a>比較。參考靜態反相器的輸入接 NMOS 1 和 PMOS 2，總寬為 3。<strong>每個資料輸入的邏輯努力 g<sub>d</sub></strong>看它自己驅動的閘極寬度，不把 φ 也算進來。<strong>輸出寄生 p<sub>d</sub></strong>在這個寬度近似中，只加那些直接接到 Y 的源汲極寬度，分母同樣是 3。</p>
+<table><caption>最弱下拉路徑與估算值</caption><thead><tr><th>閘</th><th>每個資料輸入 g<sub>d</sub></th><th>接到 Y 的尺寸 → p<sub>d</sub></th></tr></thead><tbody><tr><td>反相器</td><td>2/3</td><td>1＋2 → 3/3</td></tr><tr><td>NAND2</td><td>3/3</td><td>1＋3 → 4/3</td></tr><tr><td>NOR2</td><td>2/3</td><td>1＋2＋2 → 5/3</td></tr></tbody></table>
+<p>所以，即使最弱下拉路徑的電阻估算相同，輸入負擔和輸出寄生也不一定相同；也不能因此說實際上升、下降或傳播延遲都相同。工作台模擬只核對預充和評估後的高低狀態，不用這組教學尺寸推算真實製程延遲。</p>
+<div id="check-a5-footed-gate-sizing" data-reader-check>
+<h3>自查｜NOR 兩支都開，為什麼不能改表？</h3>
+<p>在同一個 NOR2，令 A＝B＝1、φ＝1。兩支資料 NMOS 的相對寬度各為 2，共用的底部 NMOS 寬度也是 2。若先把並聯等效電阻算出，再加底部開關，用上述 1／寬度近似，這一刻的下拉電阻相對值是多少？為什麼表中仍選單支導通作比較，p<sub>d</sub> 又為什麼不變？</p>
+<details><summary>核對並聯路徑和輸出寄生</summary><p>兩顆各為 1/2 的 NMOS 並聯，等效為 1/4，再加底部的 1/2，合為 3/4。最弱的正常下拉只開一支，仍是 1。寄生估算看哪些源汲極實際接在 Y，而不是這時哪些電晶體導通，所以仍為 (1＋2＋2)/3。</p></details>
+</div>
+<p class="figure-note">主教材：周世傑《A5 CMOS Circuit and Logic Design》印刷 5-7 頁（PDF 第 7 頁），圖 9.25。</p>
+</section>
+<section id="先從電荷算出下降幅度" class="level2">
+<h2>先從電荷算出下降幅度</h2>
+<p>令 D 的電容為 15 fF，預充到 1.8 V。X 的電容為 10 fF，用測試電路在預充時清到接近 0 V，評估前撤除清除。在忽略漏電、忽略外部注入且兩者最後能等電位的近似下，把兩個對地電容的初始電荷相加，再除以總電容，得到 <span class="math-inline">V<sub>final</sub>=(C<sub>D</sub>V<sub>D,0</sub>+C<sub>X</sub>V<sub>X,0</sub>)/(C<sub>D</sub>+C<sub>X</sub>)</span>。代入這組初始條件</p>
+<p>Vfinal＝(15×1.8＋10×0)/(15＋10)＝1.08 V。</p>
+<p>這例的 NMOS 閘極為 1.8 V。以固定臨界電壓 0.45 V 粗估，1.08 V 低於傳高的上限 1.35 V，兩端等電位的假設合理。若算出的電位已高到使 NMOS 停止導通，就必須重新檢查此近似。</p>
+</section>
+<section id="a5-weak-pullup-sharing">
+<h2>弱上拉能補一點電，但不能消除電荷分享</h2>
+<p>前面算出動態端一接上原本電壓低的內部節點，電位就會下沉。周世傑 A5 第 5-8 頁的圖另外加了一條很弱的上拉：長通道 PMOS 的閘接地，源極接 VDD。它不由時鐘關掉，也不從輸出回授；和下一節的回授 keeper 是不同接法。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/digital-integrated-circuits/dynamic-charge-sharing/weak-pullup-sharing.native.svg" alt="示意模型的接線和波形：弱上拉 PMOS 的閘接地。第二次評估時 A 上升而 B 仍低，Out 快速下沉，之後緩升，下一次預充恢復。"><figcaption>同一份教學網表的接線與波形。<a href="/principle-explorer-pages/courses/labs/cmos/weak-pullup-sharing/">重開並匯出</a>。圖上的時間、電壓和尺寸是教學設定，不是原講義提供的數值。</figcaption></figure>
+<p>順著第二次評估看：φ 已高，預充 PMOS 關閉；A 轉高，接通 Out 與內部節點；B 一直是低，往地的串聯路徑仍斷開。Out 先因電荷分到內部節點而下沉，不是因為完整的下拉路徑導通。弱上拉可慢慢補電，卻不能阻止當下的下沉。等 φ 轉低，較強的預充管打開，Out 才快速回到高電位。</p>
+<p>就算輸入不切換，動態節點在評估時也可能因漏電而丟失電荷。評估拉長，本來要保留的高電位更可能下滑；本應為低的輸入若偏離零，關閉支路還可能增加漏電。電源變動或外來擾動，也會縮小電壓和後級判讀門檻之間的距離。另一方面，沒有理想直流路徑不等於零耗電：放過電的節點要再充電，時鐘也要反覆充放它控制的閘極電容。</p>
+<div id="check-a5-weak-pullup-sharing" data-reader-check>
+<h3>自查｜A 不再轉高，Out 還可能下沉嗎？</h3>
+<p>把原例改成第二次評估時 A、B 都保持低，Out 起初已預充為高，內部節點起初仍低。不改兩顆 PMOS 的接法。這時還會出現「接上內部節點而突然下沉」嗎？沒有這一下沉，就能保證 Out 在一段很長的評估期始終維持預充的電壓嗎？</p>
+<details><summary>核對電荷分享和漏電的差別</summary><p>不會有原例的電荷分享下沉，因為 A 沒打開，Out 沒有接上低電位的內部節點。不過，未形成這條電荷分享路徑不等於沒有漏電或擾動；弱上拉能補一些電荷，但不能單靠這個判斷保證長時間的 Out 電壓完全不變。</p></details>
+</div>
+<p class="figure-note">主教材：周世傑《A5 CMOS Circuit and Logic Design》印刷 5-8 頁（PDF 第 8 頁）的原電路與同步波形。原示意的恢復時點以時鐘相對位置判讀，不以教學模型的 ns 數值代替。</p>
+</section>
+<section id="用小-pmos-補回電荷" class="level2">
+<h2>用小 PMOS 補回電荷</h2>
+<p>在同一電路比較兩種情況。第一種讓 D 浮接。第二種加 0.15 µm 的 PMOS keeper，由後級反相器輸出控制。D 為高時，反相器輸出低，keeper 打開；真正有完整下拉路徑時，下拉仍須在 keeper 競爭下把 D 拉低。</p>
+<figure class="figure-full-column" ><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/a5-charge-sharing-keeper-schematic.svg" width="842" height="485" loading="lazy" alt="同一接線新增 PMOS Mkeep：源端接 VDD，汲端接 D，閘極由反相器輸出 O 回授。"><figcaption>右側綠線由反相器輸出 O 接回 Mkeep 的閘極。D 高使 O 低，小 PMOS 將電荷補回 D；D 真正放低後，O 升高才使 Mkeep 關閉。 <a href="/principle-explorer-pages/digital-integrated-circuits/measurements/a5-charge-sharing-keeper-schematic.svg">開啟原尺寸圖</a></figcaption></figure>
+
+<div class="table-scroll"><table data-reading-table="standard" aria-label="不同電荷分享條件下的動態節點 D 電壓">
+<caption>加入 keeper 前後的動態節點電壓</caption>
+<thead>
+<tr>
+<th>條件</th>
+<th style="text-align: right;">1.9–4.9 ns 的最低 D</th>
+<th style="text-align: right;">4.8 ns 的 D</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>無 keeper</td>
+<td style="text-align: right;">1.080 V</td>
+<td style="text-align: right;">1.080 V</td>
+</tr>
+<tr>
+<td>加 keeper</td>
+<td style="text-align: right;">1.237 V</td>
+<td style="text-align: right;">1.799 V</td>
+</tr>
+</tbody>
+</table></div>
+<p>時鐘約在 1 ns 開始評估，A 約在 2 ns 上升，B 一直為低。這組暫態展示了 keeper 在 D 應維持高電位時如何補電荷。</p>
+<figure>
+<img src="/principle-explorer-pages/digital-integrated-circuits/previews/dynamic-charge-sharing-waveforms.svg" alt="無 keeper 時 D 停在約 1.08 V，有 keeper 時短暫下降後恢復。" />
+<figcaption aria-hidden="true">無 keeper 時 D 停在約 1.08 V，有 keeper 時短暫下降後恢復。</figcaption>
+</figure>
+<h3 id="keeper-discharge">該放電時，keeper 會拖多久？</h3>
+<p>沿用相同電路與 0.15 µm 的 keeper，讓 B 在 1.51 ns 跨過 0.9 V、先打開下方 NMOS。等 A 在 2.01 ns 跨過 0.9 V，完整下拉路徑才打通。此時 D 要下降，反相器輸出 O 要上升，轉而關掉 keeper。</p>
+<p>用 A 的 0.9 V 上升交越作起點。無 keeper 時，D 下降、O 上升各在 58.7 ps、96.5 ps 後跨過 0.9 V。加入 keeper 後是 67.8 ps、108.7 ps。後級輸出多花 12.2 ps；兩組在評估尚未結束的 4.8 ns 都達到 D ≤ 0.18 V、O ≥ 1.62 V。在這組 1.8 V 的 Level 1 教學模型中，keeper 讓切換稍慢，仍能完成放電。實際尺寸還要用目標延遲與不同製程角落驗證。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/previews/a5-keeper-discharge-wave.svg" width="420" height="228" alt="有 keeper 的 ngspice 放電波形，三個圓點依序標出 A 上升、D 下降及 O 上升跨過 0.9 V。"><figcaption>以 A 的交越當起點。D 先降過 0.9 V，O 隨後升過 0.9 V。這張圖放大三個交越點，B 較早的上升可在完整 CSV 裡找到。</figcaption></figure>
+<p><strong>自查</strong>　回到 B 維持低電位的情況。若要求 D 在 1.9–4.9 ns 內至少 1.20 V，哪一組在這次波形通過？加 keeper 的一組。判斷要看最低點，光看 4.8 ns 已回到高電位還不夠。</p>
+<details class="evidence-links"><summary>選做｜重跑與下載</summary><p>在同一時間軸對照兩組波形與交越延遲。<a href="/principle-explorer-pages/courses/labs/cmos/?experiment=sharing&amp;a5Case=share-floating-discharge">重開無 keeper</a> · <a href="/principle-explorer-pages/courses/labs/cmos/?experiment=sharing&amp;a5Case=share-keeper-discharge">重開有 keeper</a>。兩組都可下載網表、完整 CSV 和圖解。</p><p><a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-U4-a5-spice.zip" download>下載十組 SPICE 網表、原始資料和量測結果</a>。</p></details>
+<p>教材對照為交大周世傑 A5 PDF 第 7–8、12 頁及 <a href="https://pages.hmc.edu/harris/cmosvlsi/4e/lect/lect10.pdf">Weste／Harris〈Circuit Families〉第 20–21 頁</a>。</p>
+</section>
+
+
+<section id="a5-fig834-enhanced-keeper">
+<h2>把 keeper 分成兩顆：誰負責限流，誰接收回授？</h2>
+<p>圖 8.34 先畫一般的<a href="#keeper-discharge">輸出回授 keeper</a>：從 VDD 到動態節點 X 只有一顆窄而長的 PMOS，閘極接反相器的輸出 Y。X 高、Y 低時可以補電；X 真正放低、Y 升高後，這顆 PMOS 就關閉。但 Y 必須驅動這顆長通道元件的閘極。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/digital-integrated-circuits/dynamic-charge-sharing/a5-fig834-enhanced-keeper.native.svg" alt="左圖是 Y 控制的單顆長通道 PMOS；右圖從 VDD 經閘接地的上方 PMOS 到 K，再經 Y 控制的短 PMOS 到 X。"><figcaption>圖 8.34(a)、(b) 重製。右圖從 VDD 到 X 只有一條串聯支路，不是額外並聯一顆固定上拉。</figcaption></figure>
+<p>右圖把這兩件事分開：上方 PMOS 閘接地，採比最短通道長的設計，負責限制補電電流；下方 PMOS 才由 Y 控制，通道長度用最小值。Y 升高時，只要關掉下方就能切斷整條支路。這樣保留弱上拉和回授關斷，同時讓 Y 只需驅動較短的閘極；相同寬度下，這部分的閘面積較小，不代表全部負載按同一比例變小。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/digital-integrated-circuits/dynamic-charge-sharing/a5-fig834-enhanced-keeper-wave.native.svg" alt="兩種 keeper 使用相同的 A 與時鐘；A 低時 X 維持高，A 高後 X 降低、Y 上升；串聯型另可觀察兩顆 PMOS 之間的 K。"><figcaption>使用同一時鐘、輸入和負載的示意 SPICE 對照。K 只屬於串聯型，不是輸出。這不是講義量測；比較接法與負載來源，不借此保證每種電路都更快。</figcaption></figure>
+<p>在工作台可<a href="/principle-explorer-pages/courses/labs/cmos/enhanced-keeper/?case=single">聚焦單顆 keeper</a>或<a href="/principle-explorer-pages/courses/labs/cmos/enhanced-keeper/?case=series">聚焦串聯 keeper</a>，並查看同一組輸入下 X、Y 的變化。</p>
+<div id="check-a5-fig834-enhanced-keeper" data-reader-check="">
+<h3>自查｜縮短回授管，Y 的負載會怎樣？</h3>
+<p>假設兩種接法的 PMOS 寬度相同。左圖由 Y 控制的管長是 4 倍最小長度，右圖由 Y 控制的下管只用最小長度。只算這顆由 Y 驅動的管子，右圖的閘面積約為左圖的幾分之幾？能不能因此斷定 Y 的總負載也是同一比例？</p>
+<details><summary>核對 Y 實際接到的負載</summary><p>只看這顆 PMOS，寬度相同、長度變成四分之一，所以閘面積約是四分之一。不能把它直接當成 Y 的總負載比例：Y 仍有其他負載，實際電容也不只看面積。上方較長的管子閘接地，不是由 Y 驅動。</p></details>
+</div>
+<p class="figure-note">主教材：周世傑《A5 CMOS Circuit and Logic Design》，印刷頁 5-12（PDF 第 12 頁），圖 8.34；自查為自製。</p>
+</section>
+
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/combinational-cmos/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/domino-cascade/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

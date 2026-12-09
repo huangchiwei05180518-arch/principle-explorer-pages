@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>組成可重用的測試台｜原理探索所</title>
+<meta name="description" content="以物件保存交易，協調並行程序，讓產生、驅動、監看與比對各自負責一件事。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+<link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+</head>
+<body class="unit-index course-index sv-course"><main class="unit-page unit-roadmap">
+<header class="unit-intro"><h1>組成可重用的測試台</h1>
+<p class="unit-summary">以物件保存交易，協調並行程序，讓產生、驅動、監看與比對各自負責一件事。</p>
+<p class="unit-count">4 篇文章</p>
+<details class="unit-prerequisites"><summary>先備與學習目標</summary>
+<p class="sv-outcome"><strong>先備</strong> 認得時脈的上升緣。每篇會交代當次用到的緩衝器收送規則。<br><strong>學完能做</strong> 分開記錄計畫、入口握手與出口核對，從第一筆差異定位錯誤。</p>
+</details>
+</header>
+<section class="unit-section unit-directory"><h2 id="article-directory">文章目錄</h2>
+<ol id="curriculum-directory" data-directory="articles" aria-label="文章目錄">
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/objects-and-transactions/"><span class="directory-number">01</span><span class="directory-copy"><strong>類別、物件與交易快照</strong><span class="directory-note">用 handle 傳遞交易時，保留交接當下的值。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/constrained-random/"><span class="directory-number">02</span><span class="directory-copy"><strong>約束式隨機刺激</strong><span class="directory-note">用約束限制候選值，重跑相同種子時核對交易紀錄。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/concurrent-handoff/"><span class="directory-number">03</span><span class="directory-copy"><strong>並行程序與交易交接</strong><span class="directory-note">用 mailbox 交接交易，等最後一筆核對完成後才結束。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/interface-testbench/"><span class="directory-number">04</span><span class="directory-copy"><strong>介面與測試台分工</strong><span class="directory-note">讓驅動與監看共用一組訊號，再用三份紀錄定位故障。</span></span></a></li>
+</ol>
+<a class="curriculum-next" href="/principle-explorer-pages/systemverilog/units/packet-switch/#article-directory"><span>下一單元</span><strong>驗證一進二出封包交換器</strong></a>
+</section>
+<footer class="unit-footer"><noscript><a class="unit-link" href="/principle-explorer-pages/systemverilog/#unit-directory">回 SystemVerilog 課程</a></noscript></footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

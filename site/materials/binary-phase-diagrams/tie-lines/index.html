@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>讀二元相圖與繫線｜原理探索所</title>
+<meta name="description" content="固定溫度，分開讀整體成分、液相與固相成分。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/materials/mixture-equilibrium/figures.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="材料科學">
+<main id="main" data-article-body>
+<h1>讀二元相圖與繫線</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/article-covers/tie-lines.svg" width="520" height="152" alt="相圖上一條水平繫線連接固相與液相成分，整體成分在兩者之間。" fetchpriority="high" decoding="async">
+  <a class="article-cover-link" href="#free-energy-plot">看圖解</a>
+</div>
+<!-- article-cover:end -->
+<p><b>在固定壓力的溫度–組成相圖上，一個點給的是試片的溫度和整體組成；兩相區內的水平繫線，才給出各相自己的成分。</b> 先用整體點所在的區域判斷有哪些相，再從繫線端點讀出每個相含多少 B。</p>
+<section id="定義液相線與固相線隔開什麼" class="level2">
+<h2>定義｜液相線與固相線隔開什麼？</h2>
+<p>先看一張只有單一固溶體 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> 與液相 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math> 的二元平衡相圖。縱軸是溫度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>，橫軸是 B 的莫耳分率，壓力固定。圖上有三個相區：全液態 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>、全固態 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>，以及液、固共存的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>+</mo><mi>L</mi></mrow><annotation encoding="application/x-tex">\alpha+L</annotation></semantics></math>。</p>
+<ul>
+<li>液相線（liquidus）隔開 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math> 與 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>+</mo><mi>L</mi></mrow><annotation encoding="application/x-tex">\alpha+L</annotation></semantics></math>。在這張圖裡，固定整體組成從高溫往下冷卻，跨過液相線後才會有固相。</li>
+<li>固相線（solidus）隔開 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> 與 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>+</mo><mi>L</mi></mrow><annotation encoding="application/x-tex">\alpha+L</annotation></semantics></math>。沿同一條冷卻路徑跨過固相線後，材料才完全成為固相。</li>
+</ul>
+<p>線的名稱看它鄰接的<b>單相區</b>。不要只記液相線在繫線的哪一邊：其他材料圖上，兩個端點的左右順序不一定和這一張相同。</p>
+</section>
+<section id="來源每個固定溫度只留下一對接點" class="level2">
+<h2>來源｜每個固定溫度只留下一對接點</h2>
+<p>先固定某個溫度，在 Gibbs 自由能–組成圖上比較固相和液相的曲線。若穩定共切線同時接觸兩條曲線，它所接觸的兩個組成，就是該溫度的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>α</mi></msub><annotation encoding="application/x-tex">x_\alpha</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>L</mi></msub><annotation encoding="application/x-tex">x_L</annotation></semantics></math>。把接點的<b>組成</b>移到溫度–組成圖，兩點保留同一個溫度，所以落在同一條水平線上。</p>
+<p>再換幾個溫度重做。把各溫度的液相端點連起來，得到液相線；把固相端點連起來，得到固相線。這就是從「一個固定溫度的共切線」走到「一系列溫度的相圖」。注意兩條線的角色不同：自由能圖上的斜線可以是共切線；溫度–組成圖上的<b>繫線是水平的</b>，因為兩個共存相必須處在同一個溫度。</p>
+</section>
+<section id="算例同一塊試片為什麼會讀出三個組成" class="level2">
+<h2>算例｜同一塊試片，為什麼會讀出三個組成？</h2>
+<p>看圖上的整體 B 莫耳分率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>0</mn></msub><mo>=</mo><mn>0.45</mn></mrow><annotation encoding="application/x-tex">x_0=0.45</annotation></semantics></math>，溫度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1150</mn><mspace width="0.222em"></mspace><mi mathvariant="normal">K</mi></mrow><annotation encoding="application/x-tex">1150\ \mathrm K</annotation></semantics></math>。這個點落在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>+</mo><mi>L</mi></mrow><annotation encoding="application/x-tex">\alpha+L</annotation></semantics></math> 區。通過它畫一條水平繫線：</p>
+<figure id="free-energy-plot" data-reader-visual>
+<svg data-lesson-diagram xmlns="http://www.w3.org/2000/svg" width="400" height="244" viewBox="0 0 400 244" role="img" aria-labelledby="plot-title plot-desc"><title id="plot-title">Reading a tie line</title><desc id="plot-desc">At 1150 kelvin the solid, overall and liquid mole fractions are 0.30, 0.45 and 0.60.</desc><g font-family="system-ui,sans-serif" font-size="15" fill="var(--material-ink)"><polyline points="58.00,32.00 58.00,197.00 369.00,197.00" fill="none" stroke="var(--material-axis)" stroke-width="2.5"/><text x="58" y="23" >Temperature (K)</text><text x="369" y="234" text-anchor="end">Mole fraction B</text><polyline points="58.00,60.50 61.05,64.34 64.10,67.99 67.15,71.46 70.20,74.76 73.25,77.92 76.30,80.93 79.35,83.81 82.40,86.57 85.45,89.21 88.50,91.74 91.55,94.17 94.60,96.50 97.65,98.74 100.70,100.89 103.75,102.97 106.80,104.96 109.85,106.89 112.90,108.75 115.95,110.54 119.00,112.27 122.05,113.95 125.10,115.56 128.15,117.13 131.20,118.64 134.25,120.11 137.30,121.53 140.35,122.91 143.40,124.24 146.45,125.54 149.50,126.80 152.55,128.02 155.60,129.21 158.65,130.36 161.70,131.49 164.75,132.58 167.80,133.64 170.85,134.68 173.90,135.68 176.95,136.66 180.00,137.62 183.05,138.55 186.10,139.46 189.15,140.35 192.20,141.21 195.25,142.06 198.30,142.88 201.35,143.69 204.40,144.47 207.45,145.24 210.50,145.99 213.55,146.73 216.60,147.44 219.65,148.15 222.70,148.83 225.75,149.51 228.80,150.16 231.85,150.81 234.90,151.44 237.95,152.06 241.00,152.66 244.05,153.25 247.10,153.84 250.15,154.41 253.20,154.96 256.25,155.51 259.30,156.05 262.35,156.58 265.40,157.09 268.45,157.60 271.50,158.10 274.55,158.59 277.60,159.07 280.65,159.54 283.70,160.00 286.75,160.46 289.80,160.91 292.85,161.35 295.90,161.78 298.95,162.20 302.00,162.62 305.05,163.03 308.10,163.43 311.15,163.83 314.20,164.22 317.25,164.61 320.30,164.98 323.35,165.36 326.40,165.72 329.45,166.08 332.50,166.44 335.55,166.78 338.60,167.13 341.65,167.47 344.70,167.80 347.75,168.13 350.80,168.45 353.85,168.77 356.90,169.09 359.95,169.39 363.00,169.70" fill="none" stroke="var(--material-energy)" stroke-width="2.5"/><polyline points="58.00,60.50 61.05,61.62 64.10,62.75 67.15,63.87 70.20,64.99 73.25,66.12 76.30,67.24 79.35,68.36 82.40,69.48 85.45,70.60 88.50,71.72 91.55,72.83 94.60,73.95 97.65,75.07 100.70,76.18 103.75,77.30 106.80,78.41 109.85,79.53 112.90,80.64 115.95,81.75 119.00,82.87 122.05,83.98 125.10,85.09 128.15,86.20 131.20,87.31 134.25,88.42 137.30,89.52 140.35,90.63 143.40,91.74 146.45,92.84 149.50,93.95 152.55,95.05 155.60,96.16 158.65,97.26 161.70,98.36 164.75,99.46 167.80,100.57 170.85,101.67 173.90,102.77 176.95,103.87 180.00,104.96 183.05,106.06 186.10,107.16 189.15,108.26 192.20,109.35 195.25,110.45 198.30,111.54 201.35,112.64 204.40,113.73 207.45,114.82 210.50,115.91 213.55,117.01 216.60,118.10 219.65,119.19 222.70,120.28 225.75,121.37 228.80,122.45 231.85,123.54 234.90,124.63 237.95,125.71 241.00,126.80 244.05,127.88 247.10,128.97 250.15,130.05 253.20,131.14 256.25,132.22 259.30,133.30 262.35,134.38 265.40,135.46 268.45,136.54 271.50,137.62 274.55,138.70 277.60,139.78 280.65,140.85 283.70,141.93 286.75,143.01 289.80,144.08 292.85,145.16 295.90,146.23 298.95,147.30 302.00,148.38 305.05,149.45 308.10,150.52 311.15,151.59 314.20,152.66 317.25,153.73 320.30,154.80 323.35,155.87 326.40,156.94 329.45,158.00 332.50,159.07 335.55,160.14 338.60,161.20 341.65,162.27 344.70,163.33 347.75,164.39 350.80,165.46 353.85,166.52 356.90,167.58 359.95,168.64 363.00,169.70" fill="none" stroke="var(--material-phase)" stroke-width="2.5"/><polyline points="149.50,126.80 241.00,126.80" fill="none" stroke="var(--material-mix)" stroke-width="2.5"/><polyline points="195.25,42.00 195.25,192.00" fill="none" stroke="var(--material-mix)" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="149.50" cy="126.80" r="4.1" fill="var(--material-mix)"/><circle cx="195.25" cy="126.80" r="4.1" fill="var(--material-mix)"/><circle cx="241.00" cy="126.80" r="4.1" fill="var(--material-mix)"/><text x="4" y="131.8" >1150</text><text x="293" y="70" >L</text><text x="78" y="163" >α</text><text x="238" y="145" >α + L</text><text x="172" y="156" fill="var(--material-energy)">Solidus</text><text x="238" y="96" fill="var(--material-phase)">Liquidus</text><polyline points="149.50,197.00 149.50,202.00" fill="none" stroke="var(--material-axis)" stroke-width="2.5"/><text x="149.5" y="219" text-anchor="middle">0.30</text><polyline points="195.25,197.00 195.25,202.00" fill="none" stroke="var(--material-axis)" stroke-width="2.5"/><text x="195.25" y="219" text-anchor="middle">0.45</text><polyline points="241.00,197.00 241.00,202.00" fill="none" stroke="var(--material-axis)" stroke-width="2.5"/><text x="241.0" y="219" text-anchor="middle">0.60</text></g></svg>
+<figcaption>在 1150 K 的水平繫線上，固相成分是 0.30，液相成分是 0.60。沿橘色虛線冷卻時，整體成分保持在 0.45。</figcaption>
+</figure>
+
+<ul>
+<li>與<b>固相線</b>相交，讀得固溶體 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>α</mi></msub><mo>=</mo><mn>0.30</mn></mrow><annotation encoding="application/x-tex">x_\alpha=0.30</annotation></semantics></math>。</li>
+<li>與<b>液相線</b>相交，讀得液相 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>L</mi></msub><mo>=</mo><mn>0.60</mn></mrow><annotation encoding="application/x-tex">x_L=0.60</annotation></semantics></math>。</li>
+</ul>
+<p>所以整塊試片含 <b>45 mol% B</b>，不代表固體和液體都含 45 mol% B。繫線的兩端讀的是<b>各相成分</b>；整體點的位置還能告訴我們<b>各相量的比例</b>，要算比例才用前面學過的槓桿法。這兩步不要混在一起。</p>
+<p>另一個容易混淆的方向是<b>冷卻路徑</b>：封閉試片沒有增減 A 或 B，所以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>0</mn></msub><annotation encoding="application/x-tex">x_0</annotation></semantics></math> 固定。平衡冷卻時，整體點沿圖中的橘色虛線<b>往下</b>移動。進入兩相區後，每個新溫度都要重畫一條橫向繫線；兩端成分會隨溫度變，但整體組成不動。相圖讀的是平衡，不保證快冷的實物已達到這些組成。</p>
+</section>
+<section id="自查溫度不變只改整體組成" class="level2" data-reader-check>
+<h2>自查｜溫度不變，只改整體組成</h2>
+<p>在同一張圖上保持 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1150</mn><mspace width="0.222em"></mspace><mi mathvariant="normal">K</mi></mrow><annotation encoding="application/x-tex">1150\ \mathrm K</annotation></semantics></math>，改看整體 B 莫耳分率為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.55</mn><annotation encoding="application/x-tex">0.55</annotation></semantics></math> 的<b>另一塊試片</b>。它還有固、液兩相嗎？兩相成分會跟著改變嗎？</p>
+<details><summary>核對答案</summary>
+<p>解答：還在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.30</mn><annotation encoding="application/x-tex">0.30</annotation></semantics></math> 至 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.60</mn><annotation encoding="application/x-tex">0.60</annotation></semantics></math> 之間，所以仍是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>+</mo><mi>L</mi></mrow><annotation encoding="application/x-tex">\alpha+L</annotation></semantics></math>。它用的是同一條繫線，固相與液相的成分仍是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.30</mn><annotation encoding="application/x-tex">0.30</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.60</mn><annotation encoding="application/x-tex">0.60</annotation></semantics></math>。改的是兩相比例；整體點比原先更靠近液相端點，因此液相比例較大。</p>
+
+</details>
+<p><a href="/principle-explorer-pages/materials/binary-phase-diagrams/eutectic-and-peritectic/">共晶、包晶與相律</a></p>
+</section>
+<section id="教材與出處" class="level2">
+<h2>教材與出處</h2>
+<ul>
+<li>Howard DeVoe，<a href="https://upload.wikimedia.org/wikipedia/commons/7/7d/DeVoe%2C_Howard._%C2%ABThermodynamics_and_Chemistry%C2%BB.pdf">《Thermodynamics and Chemistry》</a>，2e v10，§§13.2.1–13.2.2，頁 425–427：二元相圖的繫線、液相線與固相線，及固定整體組成的冷卻路徑。原書的圖 13.1 有共晶點，本課改用只有一個固溶體的示意，先專注讀圖。</li>
+<li>Northwestern MSE Faculty，<a href="https://msecore.northwestern.edu/314/314text.pdf">《314: Thermodynamics of Materials》</a>，2025-01-11，§§15.4–15.5，頁 76–77；§16.3，頁 84，圖 16.8：從不同溫度的自由能接點得到連續固–液兩相區。</li>
+<li><a href="https://ocw.mit.edu/courses/3-020-thermodynamics-of-materials-spring-2021/">MIT 3.020《Thermodynamics of Materials》</a>，Lecture 22–24：自由能曲線與相圖的銜接，尤其 Lecture 23 的多個溫度繫線。圖與 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1150</mn><mspace width="0.222em"></mspace><mi mathvariant="normal">K</mi></mrow><annotation encoding="application/x-tex">1150\ \mathrm K</annotation></semantics></math> 讀圖題為自編理想模型，不是特定合金的實測相圖。</li>
+</ul>
+</section>
+
+<noscript><nav aria-label="課程導覽"><a href="/principle-explorer-pages/materials/phase-stability/binodal-and-spinodal/">上一篇</a> · <a href="/principle-explorer-pages/materials/binary-phase-diagrams/#article-directory">單元目錄</a></nav></noscript>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

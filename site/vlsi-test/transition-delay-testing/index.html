@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>延遲測試：以兩個向量啟動轉換，按時脈取樣｜原理探索所</title>
+<meta name="description" content="轉換故障測試先讓指定節點停在舊值，再用第二個向量要求它翻轉，最後在固定時刻採樣。慢升故障（slow-to-rise，STR）讓 0→1 的轉換來不及完成。慢降故障（slow-to-fall，STF）則延遲 1→0。測試要同時做到兩件事：讓指定節點確實翻轉，以及在取樣時還能從輸出分辨舊值和新值。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="Transition fault|Slow-to-rise|Launch Capture|延遲測試">延遲測試：以兩個向量啟動轉換，按時脈取樣</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-test/previews/transition-delay-testing.svg" width="520" height="140" alt="延遲測試：以兩個向量啟動轉換，按時脈取樣" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">轉換故障測試先讓指定節點停在舊值，再用第二個向量要求它翻轉，最後在固定時刻採樣。慢升故障（slow-to-rise，STR）讓 0→1 的轉換來不及完成。慢降故障（slow-to-fall，STF）則延遲 1→0。測試要同時做到兩件事：讓指定節點確實翻轉，以及在取樣時還能從輸出分辨舊值和新值。</p>
+<section id="two-vectors"><h2>先求第二個向量，再找起始值</h2>
+<p>令 Y=A AND B，要偵測 A 的慢升。把取樣時仍停在 0 的 A 暫時當成 SA0。第二向量 V2 必須能偵測這個卡死故障，故 V2=11，正常 Y=1，模型裡故障 Y=0。第一向量 V1 要把 A 設成 0，B 可取任意值；選 V1=01 可以讓 B 在整段轉換期間保持 1。V1=11、V2=11 也會滿足第二向量的 SA0 條件，但 A 沒有翻轉，不能測慢升。</p>
+<p>一般寫法是以 V2 讓正常節點得到新值，並能觀測節點維持舊值的結果；再用 V1 設定舊值。慢降用 V1 的 1 和 V2 偵測 SA1。帶正反器的實際測試還要檢查 V1 與 V2 可否由測試架構連續提供，例如擷取時鐘所需的下一個向量能否從前一個狀態產生。</p>
+</section>
+<section id="capture-window"><h2>用同一條時間線檢查是否真的來不及</h2>
+<p>設定 V1 已穩定，t=0 ns 發出 V2。假設正常的 A 於 1 ns 抵達 AND，故障的 A 於 4 ns 才抵達，AND 傳輸延遲為 1 ns，B 始終為 1。從啟動算起，正常 Y 在 2 ns 變 1，故障 Y 到 5 ns 才變 1。用下列時間手算，先假設理想取樣而且避開切換瞬間。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="用同一條時間線檢查是否真的來不及"><table data-reading-table="standard" aria-label="用同一條時間線檢查是否真的來不及">
+<thead>
+<tr>
+<th style="text-align:right" scope="col">取樣時刻</th>
+<th style="text-align:right" scope="col">正常 Y</th>
+<th style="text-align:right" scope="col">故障 Y</th>
+<th scope="col">判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1.5 ns</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td>正常路徑也還沒完成</td>
+</tr>
+<tr>
+<td style="text-align:right">3 ns</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+<td>這次能區分</td>
+</tr>
+<tr>
+<td style="text-align:right">5.5 ns</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td>故障路徑也已完成</td>
+</tr>
+</tbody>
+</table></div>
+<p>一般能區分的條件是正常訊號已穩定、故障訊號仍未到達，並留出捕捉 FF 的 setup／hold 與時脈不確定度。這個算例中的 1–5 ns 是自製時間，僅用於展示取樣視窗。轉換故障的大延遲模型可以用卡死模擬找 V2，但無法憑卡死模擬量出可偵測的最小實體延遲。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 396 228" role="img" aria-label="在 3 ns 取樣，正常 Y 已上升，故障 Y 仍為 0。這是理想延遲模型。" width="396" height="228" data-lesson-diagram=""><title>Launch and capture · 3 ns</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="12" y="23" font-size="18" font-weight="bold">Launch and capture · 3 ns</text><text x="12" y="60" font-size="15">A</text><path d="M92 63H376" fill="none" stroke="#c9d4cd" stroke-width="1.65"/><path d="M92 63H132.57142857142856v-16H376" fill="none" stroke="#4b6576" stroke-width="1.65" style="stroke-width:2.7"/><text x="12" y="96" font-size="15">B</text><path d="M92 99H376" fill="none" stroke="#c9d4cd" stroke-width="1.65"/><path d="M92 83H376" fill="none" stroke="#4b6576" stroke-width="1.65" style="stroke-width:2.7"/><text x="12" y="132" font-size="15">Y (good)</text><path d="M92 135H376" fill="none" stroke="#c9d4cd" stroke-width="1.65"/><path d="M92 135H173.14285714285714v-16H376" fill="none" stroke="#065e54" stroke-width="1.65" style="stroke-width:2.7"/><text x="12" y="168" font-size="15">Y (faulty)</text><path d="M92 171H376" fill="none" stroke="#c9d4cd" stroke-width="1.65"/><path d="M92 171H294.8571428571429v-16H376" fill="none" stroke="#a24928" stroke-width="1.65" style="stroke-width:2.7"/><path d="M213.71428571428572 36V178" fill="none" stroke="#89622f" stroke-width="1.65" stroke-dasharray="4 3"/><circle cx="213.71428571428572" cy="119" r="4" fill="#065e54" stroke="#fbf8f2"/><circle cx="213.71428571428572" cy="171" r="4" fill="#a24928" stroke="#fbf8f2"/><text x="92" y="197" text-anchor="middle">0</text><text x="132.57142857142856" y="197" text-anchor="middle">1</text><text x="173.14285714285714" y="197" text-anchor="middle">2</text><text x="213.71428571428572" y="197" text-anchor="middle">3</text><text x="254.28571428571428" y="197" text-anchor="middle">4</text><text x="294.8571428571429" y="197" text-anchor="middle">5</text><text x="335.42857142857144" y="197" text-anchor="middle">6</text><text x="376" y="197" text-anchor="middle">7</text><text x="220" y="221" text-anchor="middle">Time after launch (ns)</text></g></svg><figcaption>在 3 ns 取樣，正常 Y 已上升，故障 Y 仍為 0。這是理想延遲模型。</figcaption></figure>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-test&amp;lab=timing-test&amp;mode=delay&amp;capture=3">在工作台重現這一步</a></p>
+</section>
+<section id="path-sensitization"><h2>指定節點和指定路徑是兩種模型</h2>
+<p>轉換故障指定某節點與上升或下降方向，可以利用能將差異傳到輸出的任一合適路徑。路徑延遲故障指定一條連續閘鏈，以及沿該鏈傳播的轉換。沿鏈的旁路訊號若可能同時翻轉，只檢查 V2 值為非控制值，還不足以保證轉換於預期時刻傳過去。</p>
+<p>在本例中把 V1 改成 00，V2 仍是 11。若旁路 B 另有一段延遲、到 6 ns 才抵達，正常 A 在 1 ns 抵達也無法讓 Y 上升。兩份輸出在 3 ns 都是 0，原測試就分不出來。把 B 固定為 1 則排除了這種旁路遮蔽。這是單閘的穩健條件示範。一般閘鏈的穩健敏化要逐閘檢查轉換方向、非控制旁路值及可能的暫態。此處固定 B=1 是排除旁路暫態的一個充分條件。</p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>把取樣從 3 ns 延到 6 ns，仍能看出慢升嗎？</p><details><summary>看解答</summary><p>不能。故障 Y 在 5 ns 已變成 1，6 ns 兩份輸出相同。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>李建模《VLSI Test》9.2 PDF 第 2–9、11–13、15 頁，9.5 第 2–4、6 頁。邏輯例沿用講義單閘原型，取樣時間為自製示例。</p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-test/sequential-atpg-time-frames/">上一篇</a> <a href="/principle-explorer-pages/vlsi-test/sequential-delay-diagnosis/">返回單元</a> <a href="/principle-explorer-pages/vlsi-test/fault-dictionary-diagnosis/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

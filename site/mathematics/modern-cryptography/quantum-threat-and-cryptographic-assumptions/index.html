@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>量子威脅模型：分解、離散對數與對稱搜尋｜原理探索所</title><meta name="description" content="對照量子模型下的分解、離散對數與對稱搜尋。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/post-quantum-standards/">後量子標準導讀</a></p>
+<h1>量子威脅模型：分解、離散對數與對稱搜尋</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/covers/quantum-threat-and-cryptographic-assumptions.svg" width="650" height="166" alt="對照量子模型下的分解、離散對數與對稱搜尋。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">後量子密碼先問一個條件句：如果攻擊者有足夠大、能容錯執行長運算的量子電腦，原本認為困難的問題還困難嗎？Shor 演算法在這個模型下，能用相對於輸入位元數的多項式時間做整數分解，也能求離散對數。這會改變 RSA、Diffie–Hellman 與橢圓曲線簽章的安全前提。</p></header>
+<section id="quantum-model-and-public-keys">
+<h2 data-topic-terms="量子威脅模型|Shor|離散對數">從數學問題找到哪項功能受影響</h2>
+<div class="table-scroll"><table aria-label="對照量子模型下的分解、離散對數與對稱搜尋。" data-reading-table="standard">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr>
+<th scope="col">公開資料背後的問題</th>
+<th scope="col">受影響的功能</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">大整數分解</th>
+<td>RSA 的陷門依賴質因數難求。若能有效分解模數，RSA 加密與簽章都會失去這項安全前提。</td>
+</tr>
+<tr>
+<th scope="row">群上的離散對數</th>
+<td>DH／ECDH 的公開值由祕密指數或純量得來。若能從公開值有效解回它，共享材料的保密前提就失效。ECDSA 和 EdDSA 的公鑰也建立在曲線離散對數問題上。</td>
+</tr>
+</tbody>
+</table></div>
+<p>前面比較 DLP、CDH 和 DDH 時，看過能解 DLP 就能算共享值。在量子模型中，求解離散對數所需的時間大幅降低，影響採用這些群的整類協定。能否有足夠的容錯硬體、運算深度和時間來執行，則是另一項要用實測或資源估計回答的問題。模型的結果本身不能證明任何現有設備已經能處理實際參數。</p>
+
+</section>
+<section id="quantum-search-and-standards">
+<h2 data-topic-terms="Grover|量子搜尋">對稱搜尋有不同的變化</h2>
+<p>若把對稱金鑰想成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> 個候選中的無結構搜尋，假定理想查詢能辨認正確候選。經典方法要大約 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> 次量級的查詢，Grover 演算法在理想量子查詢模型中約需 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msqrt><mi>N</mi></msqrt><annotation encoding="application/x-tex">\sqrt N</annotation></semantics></math> 次量級，仍隨金鑰位元數呈指數成長。例如 128 位元形成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mn>128</mn></msup><annotation encoding="application/x-tex">2^{128}</annotation></semantics></math> 個候選，平方根是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mn>64</mn></msup><annotation encoding="application/x-tex">2^{64}</annotation></semantics></math>。這只比較理想查詢次數，實際量子門數、電路深度及可用設備要另計，也不能直接套到每一種雜湊或對稱安全性質。</p>
+<p>遷移時分開查三件事：哪些功能依賴分解或離散對數、需要保護多久，以及有哪些正式標準能接替相同功能。已定稿的後量子標準提供可互通的規格。標準的存在和部署中有沒有選用它，也要各自查證。</p>
+
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 151" role="img" aria-label="Shor changes the time complexity of factorization and discrete logs. Grover changes the query count for unstructured search." data-lesson-diagram>
+<text x="172" y="22" fill="#234638" font-family="system-ui,sans-serif" font-size="17" text-anchor="middle">In the quantum model</text>
+<text x="86" y="52" fill="#a34b30" font-family="system-ui,sans-serif" font-size="18" text-anchor="middle">Shor</text>
+<text x="86" y="79" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Factoring</text>
+<text x="86" y="99" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Discrete logarithms</text>
+<polyline points="15.00,112.00 157.00,112.00" fill="none" stroke="#2c7261" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="86" y="135" fill="#2c7261" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Polynomial time</text>
+<text x="258" y="52" fill="#a34b30" font-family="system-ui,sans-serif" font-size="18" text-anchor="middle">Grover</text>
+<text x="258" y="79" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Unstructured</text>
+<text x="258" y="99" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">key search</text>
+<polyline points="187.00,112.00 329.00,112.00" fill="none" stroke="#2c7261" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="258" y="135" fill="#2c7261" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Square-root queries</text>
+</svg><figcaption>左側說的是分解與離散對數的時間複雜度。右側說的是無結構搜尋的理想查詢次數。</figcaption></figure>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜長期資料使用 ECDH 與對稱加密</h2>
+<p>一條合成連線用 ECDH 建立會話材料，再用 128 位元對稱金鑰保護資料。若只改假設，讓未來的攻擊者可有效求原曲線的離散對數，先失去的是哪一層的保密前提？可以因此宣稱對稱金鑰搜尋也變成多項式時間嗎？如果有人說這條線已換成後量子封裝，該查哪兩類資料？</p>
+<details class="note"><summary>核對答案</summary><p>先失去的是由 ECDH 建立共享材料的安全前提。對稱搜尋的理想平方根加速仍是對候選空間的複雜度描述。它跟 ECDH 所依賴的群問題不同。封裝定義要回查正式標準，這條線實際選用的方案則要查協定欄位及當次協商的可信紀錄。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Boneh–Shoup《A Graduate Course in Applied Cryptography》v0.6 §16.5，本地 PDF 第 721–723 頁，為量子模型與整數分解、離散對數的對照。MIT 6.5610 2026 Lecture 6 是教學草稿，本地 PDF 首頁標示稿件狀態，第 7–8 頁補量子威脅與遷移背景。Grover 複雜度用 <a href="https://arxiv.org/abs/quant-ph/9605043">原始論文</a> 核對，128 位元比較為自編。<a href="/principle-explorer-pages/mathematics/modern-cryptography/diffie-hellman-three-problems/#dh-reduction-direction">回讀 DLP、CDH 和 DDH 的方向</a>。</p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/post-quantum-standards/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/tls-version-exchange-and-signature/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/post-quantum-functions/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

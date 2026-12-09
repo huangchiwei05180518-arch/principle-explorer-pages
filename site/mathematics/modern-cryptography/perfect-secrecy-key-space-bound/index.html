@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>完美保密的金鑰下界：為什麼金鑰至少要和明文一樣多？｜原理探索所</title><meta name="description" content="先把完美保密寫成相同分布，再固定一個密文推導有限金鑰下界。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/security-and-secrecy/">安全目標與完美保密</a></p>
+<h1>完美保密的金鑰下界：為什麼金鑰至少要和明文一樣多？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/covers/perfect-secrecy-key-space-bound.svg" width="650" height="166" alt="先把完美保密寫成相同分布，再固定一個密文推導有限金鑰下界。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">完美保密要求每個合法明文加密後都產生相同的密文分布。在有限且能正確解密的 Shannon 模型裡，觀察者看到一個可能出現的密文後，每個合法明文都必須仍有可能產生它。固定同一個密文，每把金鑰只會解出一個值。把這兩個條件合起來，金鑰的數目至少等於合法明文的數目。</p></header>
+<section id="ciphertext-distribution-and-prior">
+<h2 data-topic-terms="密文同分布|明文先驗">相同的密文分布，怎麼保住明文先驗</h2>
+<p>考慮有限的金鑰空間 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒦</mi><annotation encoding="application/x-tex">\mathcal K</annotation></semantics></math>、明文空間 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">ℳ</mi><annotation encoding="application/x-tex">\mathcal M</annotation></semantics></math> 與密文空間 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒞</mi><annotation encoding="application/x-tex">\mathcal C</annotation></semantics></math>。金鑰 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math> 均勻抽自 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒦</mi><annotation encoding="application/x-tex">\mathcal K</annotation></semantics></math>，獨立於明文。固定金鑰後，加密 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>E</mi><mi>k</mi></msub><annotation encoding="application/x-tex">E_k</annotation></semantics></math> 與解密 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>D</mi><mi>k</mi></msub><annotation encoding="application/x-tex">D_k</annotation></semantics></math> 都是確定的。正確性要求 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>k</mi></msub><mo form="prefix" stretchy="false">(</mo><msub><mi>E</mi><mi>k</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>m</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">D_k(E_k(m))=m</annotation></semantics></math> 對每把金鑰與每個合法明文成立。</p>
+<p>比較分布時，先指定某個明文 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>，只讓金鑰隨機，再記下輸出 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math> 的機率。完美保密就是對每個 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math>，這個機率對所有合法明文都一樣。有限情況下，每個輸出值的機率相同，便是整個輸出分布相同。共同機率記為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo form="prefix" stretchy="false">(</mo><mi>c</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">q(c)</annotation></semantics></math>。即使某個通知在真實情境很少發，仍可以在這個固定明文的實驗裡比較它。</p>
+<p>現在讓明文 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>M</mi><annotation encoding="application/x-tex">M</annotation></semantics></math> 依任意先驗分布抽取。對有正先驗機率的每個 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>，條件機率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>C</mi><mo>=</mo><mi>c</mi><mo>∣</mo><mi>M</mi><mo>=</mo><mi>m</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(C=c\mid M=m)</annotation></semantics></math> 都等於 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo form="prefix" stretchy="false">(</mo><mi>c</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">q(c)</annotation></semantics></math>。因此，將各明文依先驗加權後仍有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>C</mi><mo>=</mo><mi>c</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>q</mi><mo form="prefix" stretchy="false">(</mo><mi>c</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(C=c)=q(c)</annotation></semantics></math>。當 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo form="prefix" stretchy="false">(</mo><mi>c</mi><mo form="postfix" stretchy="false">)</mo><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">q(c)&gt;0</annotation></semantics></math>，貝氏定理分子和分母的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo form="prefix" stretchy="false">(</mo><mi>c</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">q(c)</annotation></semantics></math> 約去，得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo>=</mo><mi>m</mi><mo>∣</mo><mi>C</mi><mo>=</mo><mi>c</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>M</mi><mo>=</mo><mi>m</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(M=m\mid C=c)=P(M=m)</annotation></semantics></math>。先驗為零的明文也維持零。完全觀察不到的密文則毋須計算後驗。</p>
+<p>反過來，若對所有先驗、所有可能出現的密文，觀察後的分布都和先驗相同，就先選一個讓各明文都有正機率的先驗。對可能出現的密文，由貝氏定理得到每個 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>C</mi><mo>=</mo><mi>c</mi><mo>∣</mo><mi>M</mi><mo>=</mo><mi>m</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>C</mi><mo>=</mo><mi>c</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(C=c\mid M=m)=P(C=c)</annotation></semantics></math>。對完全觀察不到的密文，各條件機率皆為零。這就回到每個合法明文的密文分布相同。</p>
+
+</section>
+<section id="perfect-secrecy-prior-support">
+<h2 data-topic-terms="完美保密|先驗支集|滿支集|獨立性">為什麼一次檢查就可能夠？要看先驗是否涵蓋所有明文</h2>
+<p>完美保密比較的是<strong>所有合法明文</strong>的密文分布。若要改用「明文與密文是否獨立」來判定，不必換遍各種先驗：只要選一個讓每個合法明文都以正機率出現的先驗（稱為<strong>滿支集</strong>），並讓明文與金鑰獨立抽取。先驗不必均勻。</p>
+<p>把固定明文 <var>m</var> 時產生密文 <var>c</var> 的機率記為 <var>q</var>(<var>c</var> | <var>m</var>)。對先驗機率為正的 <var>m</var>，它就是條件機率 P(<var>C</var> = <var>c</var> | <var>M</var> = <var>m</var>)。金鑰與明文獨立，所以先抽到 <var>m</var> 再產生 <var>c</var> 的聯合機率是 P(<var>M</var> = <var>m</var>) × <var>q</var>(<var>c</var> | <var>m</var>)。</p>
+<ol>
+<li><strong>由獨立推回同分布：</strong>若 <var>M</var> 與 <var>C</var> 獨立，同一個聯合機率也等於 P(<var>M</var> = <var>m</var>) × P(<var>C</var> = <var>c</var>)。對先驗為正的 <var>m</var>，約去先驗便得到 <var>q</var>(<var>c</var> | <var>m</var>) = P(<var>C</var> = <var>c</var>)。這對所有 <var>c</var> 都成立，不需要除以密文的機率。</li>
+<li><strong>由同分布推出獨立：</strong>若先驗為正的各列有同一個密文分布，把各列按先驗加權平均，得到的邊際分布還是同一個。聯合機率於是等於兩個邊際的乘積；對先驗為零的明文，兩邊同樣都是零。</li>
+</ol>
+<p>所以固定一個先驗來驗，獨立<strong>當且僅當該先驗實際涵蓋的各列同分布</strong>。若每列都涵蓋，一次就能判定全域完美保密；有漏列時，結果不替那些列背書。這裡的「一次」指核對一個先驗下的完整機率模型，不是只抽樣一次。</p>
+<h3>例題｜第三則明文不出現，獨立性會漏掉哪一列？</h3>
+<p>在這個有限模型中，兩把金鑰都以 1/2 機率獨立抽取。每欄輸出互不相同，所以固定金鑰能正確還原。三則合法明文的先驗是 (1/3, 2/3, 0)：</p>
+<table><caption>固定明文及金鑰時的輸出；先驗按明文列給定</caption>
+<thead><tr><th scope="col">明文</th><th scope="col">金鑰 1</th><th scope="col">金鑰 2</th><th scope="col">先驗</th></tr></thead>
+<tbody><tr><th scope="row">一</th><td>甲</td><td>乙</td><td>1/3</td></tr><tr><th scope="row">二</th><td>乙</td><td>甲</td><td>2/3</td></tr><tr><th scope="row">三</th><td>丙</td><td>丙</td><td>0</td></tr></tbody></table>
+<p>一、二兩列都在甲、乙各放 1/2，故甲的邊際機率是 (1/3) × (1/2) + (2/3) × (1/2) = 1/2，乙也是 1/2；丙的邊際機率是 0。例如 P(<var>M</var> = 一 | <var>C</var> = 甲) = ((1/3) × (1/2)) ÷ (1/2) = 1/3。兩列同分布，這個先驗下確實獨立。但若直接固定明文三，丙必出；固定一或二，丙不出。三仍是合法明文，因此整個模型不完美保密。不能在原先驗下用 P(<var>C</var> = 丙 | <var>M</var> = 三) 來算這一列：條件事件的機率是零，只能回到表上固定輸入。</p>
+<article id="prior-support-self-check" class="practice-card">
+<h3>自查｜把漏掉的明文納入先驗</h3>
+<p>沿用上表，兩把金鑰仍均勻且與明文獨立。把一、二、三的先驗依序改為 (1/4, 1/4, 1/2)。請算甲的邊際機率、觀察到甲之後明文一的後驗機率，再判斷這次是否獨立。</p>
+<details class="note"><summary>核對答案</summary>
+<p>甲的邊際機率是 1/4。前兩列各貢獻 (1/4) × (1/2) = 1/8，第三列沒有貢獻。明文一與甲的聯合機率是 1/8，故後驗是 (1/8) ÷ (1/4) = 1/2，不等於先驗 1/4。因此這次不獨立；第三列進入先驗後，不再能以只看前兩列的結果代替全域判定。</p>
+</details></article>
+<p class="micro">主教材：Boneh–Shoup <a href="https://crypto.stanford.edu/~dabo/cryptobook/BonehShoup_0_6.pdf#page=27">v0.6 §2.1.2 定理 2.4</a>（印 11–12／PDF 27–28）。限定在先驗支集上的說法由定理證明的約分條件整理；輸出表與自查均為本站自編。</p>
+</section>
+<section id="perfect-secrecy-key-independence">
+<h2 data-topic-terms="完美保密|金鑰獨立性|條件機率|邊際機率">金鑰均勻還不夠：定理為什麼要假設獨立？</h2>
+<p>「整體來看每把金鑰一樣常用」是金鑰的<strong>邊際</strong>分布；「固定任一可能的明文，每把金鑰仍一樣常用」才是<strong>條件</strong>分布。在上一節的定理中，金鑰均勻且與明文獨立，因此第二句才由第一句推出。</p>
+<p>固定一則先驗機率為正的明文 <var>m</var>，再固定一個密文 <var>c</var>。把能讓 <var>m</var> 產生 <var>c</var> 的金鑰放入一組。因為固定金鑰與明文後，輸出就確定了，所以</p>
+<ol>
+<li>先在「明文為 <var>m</var>」這一列，把組內金鑰的<strong>條件</strong>機率 P(<var>K</var> = <var>k</var> | <var>M</var> = <var>m</var>) 加總，得到 P(<var>C</var> = <var>c</var> | <var>M</var> = <var>m</var>)。</li>
+<li>若 <var>K</var> 與 <var>M</var> 獨立，每個條件權重都能換成同一個邊際權重 P(<var>K</var> = <var>k</var>)。若金鑰又均勻，才可以直接用「組內金鑰數 ÷ 全部金鑰數」。</li>
+<li>若不獨立，仍可用第一步，但不能用第二步。要驗這次抽樣中的 <var>M</var> 與 <var>C</var> 是否獨立，就比較先驗為正的各列是否有同一個密文分布。先驗為零的列不能做條件化。</li>
+</ol>
+<h3>例題｜兩把金鑰各佔一半，為什麼兩列結果不同？</h3>
+<p>用兩個抽象標籤 0、1 做一張小表：明文 <var>M</var> 和金鑰 <var>K</var> 同標籤時輸出甲，不同時輸出乙。每把金鑰固定後，兩個明文分別輸出甲、乙，所以仍可正確還原。下表記的是每一對 (<var>M</var>, <var>K</var>) 的<strong>聯合機率</strong>：</p>
+<table><caption>同一欄相加看金鑰的邊際；同一列除以列總和看條件機率</caption>
+<thead><tr><th scope="col">明文</th><th scope="col">金鑰 0</th><th scope="col">金鑰 1</th><th scope="col">列總和</th></tr></thead>
+<tbody><tr><th scope="row">0</th><td>1/2</td><td>1/4</td><td>3/4</td></tr><tr><th scope="row">1</th><td>0</td><td>1/4</td><td>1/4</td></tr></tbody></table>
+<p>直加兩欄都得到 1/2。但固定明文 0，只有金鑰 0 產生甲，所以甲的條件機率是 (1/2) ÷ (3/4) = 2/3；固定明文 1，只有金鑰 1 產生甲，所以是 (1/4) ÷ (1/4) = 1。兩列不相同，因此這個抽樣下明文與密文不獨立。若改成以相同的明文先驗<strong>獨立</strong>抽取均勻金鑰，兩列的甲、乙才都各佔 1/2。變動的是抽樣方式，不是輸出規則。</p>
+<p><strong>適用界線：</strong>拿掉獨立假設，不代表明文與密文一定不獨立。例如在同一個表中，若對角兩格各為 3/8、非對角兩格各為 1/8，固定任一明文時甲都佔 (3/8) ÷ (1/2) = 3/4；即使 K 與 M 相關，這次的 M 與 C 仍獨立。這只說明特定分布的結果，不能代替按定義檢查整個模型。</p>
+<article id="key-independence-self-check" class="practice-card" data-reader-check>
+<h3>自查｜只重排聯合機率</h3>
+<p>沿用「標籤相同輸出甲，不同輸出乙」。把聯合機率改成明文 0 的一列是 (1/4, 1/2)，明文 1 的一列是 (1/4, 0)，各列都按金鑰 0、1 排列。請求兩把金鑰各自的邊際機率、兩列中甲的條件機率，再判斷明文與密文是否獨立。</p>
+<details class="note"><summary>核對答案</summary>
+<p>金鑰 0、1 的邊際機率仍各為 1/2。甲的條件機率分別是 1/3 和 0：明文 0 那列用 (1/4) ÷ (3/4)，明文 1 那列用 0 ÷ (1/4)。兩個明文都實際可能出現，且兩列不同，所以明文與密文不獨立。</p>
+</details></article>
+<p class="micro">主教材：Boneh–Shoup <a href="https://crypto.stanford.edu/~dabo/cryptobook/BonehShoup_0_6.pdf#page=27">v0.6 §2.1.2 定理 2.4 及前一段</a>（印 11–12／PDF 27–28）。由證明使用的金鑰與明文獨立性整理；聯合表及自查為本站自編。</p>
+</section>
+<section id="ciphertext-events">
+<h2 data-topic-terms="完美保密|密文事件|ciphertext predicate">檢查所有密文事件，等價於檢查每個密文</h2>
+<p>把一種觀察寫成密文空間的子集合 <i>A</i>。例如「結果落在標籤 0 或 1」就是事件 <i>C</i> ∈ {0, 1}。也可用只輸出 0 或 1 的判定函數 φ 表示：輸出 1 的那些密文正好組成 <i>A</i>。</p>
+<p>若每個密文 <i>c</i> 的機率都與明文無關，便把 <i>A</i> 內個別密文的機率相加：</p>
+<math display="block"><mrow><mi mathvariant="normal">P</mi><mo>(</mo><mi>C</mi><mo>∈</mo><mi>A</mi><mo>∣</mo><mi>M</mi><mo>=</mo><mi>m</mi><mo>)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>c</mi><mo>∈</mo><mi>A</mi></mrow></munder><mi>q</mi><mo>(</mo><mi>c</mi><mo>)</mo></mrow></math>
+<p>這也與 <i>m</i> 無關。反過來，若<strong>每一個</strong>事件的機率都與明文無關，任取只含一個密文的集合 <i>A</i> = {<i>c</i>}，就取回原本的逐一密文條件。這兩種寫法是同一個保密要求；只檢查一種事件並不夠。</p>
+<h3>同一個事件打平，不表示分布相同</h3>
+<p>用 0、1、2 當明文與密文標籤。均勻選四把不同標籤的金鑰，對應的位移量是 0、0、1、2；加密在模 3 下加上位移，解密依同一把金鑰減去位移。這確實能還原每個明文，但正確性與保密要分開驗。</p>
+<p>明文是 0 時，四把金鑰依序產生 0、0、1、2；明文是 1 時，依序產生 1、1、2、0。兩種明文下三種密文都可能出現，且「落在 {0, 1}」都是 3/4。但「密文恰為 0」在兩種明文下分別是 1/2 與 1/4，因此分布不同，不符合完美保密。</p>
+<p>教材：Boneh 與 Shoup，<a href="https://crypto.stanford.edu/~dabo/cryptobook/BonehShoup_0_6.pdf#page=26">《A Graduate Course in Applied Cryptography》v0.6 §2.1.2 定理 2.3</a>（印刷 pp.9–10、PDF pp.26–27）；三標籤算例為自編。</p>
+</section>
+<section id="fixed-ciphertext-key-bound">
+<h2 data-topic-terms="完美保密金鑰下界|Shannon 下界|Shannon's theorem">固定一個看得到的密文，再數能解出的明文</h2>
+<p>選定一組合法金鑰與明文，取它們加密所得的密文 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>c</mi><mo>⋆</mo></msup><annotation encoding="application/x-tex">c^\star</annotation></semantics></math>。因此，至少有一個明文能以正機率產生 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>c</mi><mo>⋆</mo></msup><annotation encoding="application/x-tex">c^\star</annotation></semantics></math>。若方案完美保密，每個合法明文也都必須能以同樣正的機率產生 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>c</mi><mo>⋆</mo></msup><annotation encoding="application/x-tex">c^\star</annotation></semantics></math>，所以每個明文至少對應到一把會產生這個密文的金鑰。</p>
+<p>現在固定 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>c</mi><mo>⋆</mo></msup><annotation encoding="application/x-tex">c^\star</annotation></semantics></math>，把每把金鑰各解密一次。若一把金鑰能把兩個不同明文都加密成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>c</mi><mo>⋆</mo></msup><annotation encoding="application/x-tex">c^\star</annotation></semantics></math>，同一次解密就要還原兩個值，違反正確性。因此不同明文所需的金鑰不能共用。由此數出</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">|</mo><mi mathvariant="script">𝒦</mi><mo form="prefix" stretchy="false">|</mo><mo>≥</mo><mo form="prefix" stretchy="false">|</mo><mi mathvariant="script">ℳ</mi><mo form="prefix" stretchy="false">|</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+|\mathcal K|\ge |\mathcal M|.
+</annotation></semantics></math></p>
+<p>兩位元一次性密碼本有四個明文與四把金鑰，剛好達到這個下界。下界只告訴我們至少需要多少把金鑰，仍要檢查任兩個合法明文是否產生相同的密文分布。下一單元的計算安全採另一項判準，要問有效率的觀察者能否辨認差異。有限模型的完美保密下界只適用於本篇的條件。</p>
+
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 174" role="img" aria-label="Fix one ciphertext. Key A allows message 1 and key B allows message 2. Neither key allows message 3." data-lesson-diagram>
+<text x="172" y="22" fill="#234638" font-family="system-ui,sans-serif" font-size="17" text-anchor="middle">Fix one observed ciphertext</text>
+<text x="64" y="50" fill="#2c7261" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Keys</text>
+<text x="270" y="50" fill="#2c7261" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Possible messages</text>
+<text x="64" y="77" fill="#234638" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">Key A</text>
+<polyline points="108.00,72.00 223.00,72.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="217.00,67.00 223.00,72.00 217.00,77.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="270" y="77" fill="#234638" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">Message 1</text>
+<text x="64" y="107" fill="#234638" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">Key B</text>
+<polyline points="108.00,102.00 223.00,102.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="217.00,97.00 223.00,102.00 217.00,107.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="270" y="107" fill="#234638" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">Message 2</text>
+<text x="270" y="138" fill="#a34b30" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">Message 3</text>
+<text x="270" y="157" fill="#a34b30" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">Ruled out</text>
+</svg><figcaption>固定同一密文的示意。兩把金鑰各只能解出一個值，第三則明文便被排除。</figcaption></figure>
+</section>
+<section id="equal-key-message-count">
+<h2 data-topic-terms="完美保密|金鑰計數|達到金鑰下界|密文支集">金鑰數剛好等於明文數時，密文會怎樣分布？</h2>
+<p>前面只證明金鑰至少要和明文一樣多。現在反過來問：在相同的有限模型中，若真的達到下界，還能讓某個可能出現的密文比其他密文常見嗎？答案是不能。不過，<strong>均勻的是可能出現的密文，不一定是事先列出的整個密文空間</strong>。</p>
+<h3>先把每個密文的機率換成金鑰個數</h3>
+<p>固定明文 <var>m</var> 和密文 <var>c</var>，把滿足 <var>E</var><sub><var>k</var></sub>(<var>m</var>)＝<var>c</var> 的金鑰個數記為 <var>N</var><sub><var>m</var>,<var>c</var></sub>。金鑰均勻抽取，且固定金鑰後加密結果確定，所以這個密文的條件機率就是 <var>N</var><sub><var>m</var>,<var>c</var></sub> 除以金鑰總數。分母對所有明文相同：若完美保密，固定 <var>c</var> 時各明文的計數必相等；反過來，若對每個 <var>c</var> 這些計數都相等，除以同一分母就得到相同的密文分布。這些共同計數可以隨 <var>c</var> 改變，不必一開始就假設密文均勻。</p>
+<h3>正確性為什麼把非零計數壓成 1？</h3>
+<ol>
+<li><strong>固定一個確實能出現的密文 <var>c</var>。</strong>至少有一個明文對它的計數為正；若完美保密，對每個明文共同的計數都是同一個正整數 <var>N</var><sub><var>c</var></sub>。</li>
+<li><strong>把這些金鑰按明文分組。</strong>同一把金鑰不可能把兩個不同的明文都送到 <var>c</var>，否則正確解密得同時還原兩個值。因此各組互不重疊；每組有 <var>N</var><sub><var>c</var></sub> 把，乘上明文總數不能超過金鑰總數。</li>
+<li><strong>套用金鑰數等於明文數。</strong>共同計數至多 1，把它和第一步的「至少 1」合起來，得到恰為 1。所以每個可達的密文機率都等於金鑰總數的倒數；機率加總為 1，故可達的密文個數也恰等於金鑰總數。不可達的密文共同計數為 0，不列入這個結論。</li>
+</ol>
+<p>反過來，若每個可達密文對每個明文都剛好出現在一把金鑰下、其餘符號永不出現，均勻抽金鑰後每個明文的密文分布就相同。因此這是可用來判定的條件；<strong>只有兩種數量相等，並不足以判定完美保密</strong>。</p>
+<h3>例題｜宣告了四個符號，不代表會出現四種密文</h3>
+<p>有三個明文、三把均勻且獨立抽取的金鑰，輸出字母可宣告為甲、乙、丙、丁。下表每格表示固定這個明文與這把金鑰時的輸出：</p>
+<table>
+<caption>抽象有限模型的輸出表</caption>
+<thead><tr><th scope="col">明文</th><th scope="col">金鑰 1</th><th scope="col">金鑰 2</th><th scope="col">金鑰 3</th></tr></thead>
+<tbody><tr><th scope="row">一</th><td>甲</td><td>乙</td><td>丙</td></tr><tr><th scope="row">二</th><td>乙</td><td>丙</td><td>甲</td></tr><tr><th scope="row">三</th><td>丙</td><td>甲</td><td>乙</td></tr></tbody>
+</table>
+<p>先直看每一欄：固定金鑰後三個輸出各不相同，因此對實際可能出現的輸出可唯一還原，符合正確性。再橫看每一列：固定明文時，甲、乙、丙各出現在一把金鑰下，丁從未出現。所以三個明文的輸出分布依序都是 (1/3, 1/3, 1/3, 0)。這符合完美保密，卻不是在四個宣告符號上各取 1/4。</p>
+<article id="equal-key-message-self-check" class="practice-card">
+<h3>自查｜密文均勻的範圍</h3>
+<p>某有限模型有四個合法明文、四把均勻抽取且與明文獨立的金鑰；固定金鑰後加密與解密都是確定的，且每次都能正確還原。宣告的密文符號有六個。若宣稱完美保密，固定任一明文，密文能否恰有三個等可能符號，其餘符號的機率為零？請用同一密文的金鑰計數及總機率說明。</p>
+<details class="note"><summary>核對答案</summary>
+<p><strong>恰有三個等可能符號不成立。</strong>固定任何可達密文，每個明文都至少有一把金鑰通到它；四個明文的金鑰組不可重疊，四把恰好用完，所以每個明文都只有一把金鑰通到它。固定明文時，每個可達符號的機率只能是 1/4。如果只有三個可達符號，機率總和只有 3/4，不可能。必有四個可達符號、兩個不可達符號；後者機率為零。</p>
+</details></article>
+<p class="micro">主教材：Boneh–Shoup <a href="https://crypto.stanford.edu/~dabo/cryptobook/BonehShoup_0_6.pdf#page=25">v0.6 §2.1.2 定理 2.1(ii)</a>（印 9／PDF 25）、<a href="https://crypto.stanford.edu/~dabo/cryptobook/BonehShoup_0_6.pdf#page=28">§2.1.3 定理 2.5</a>（印 12–13／PDF 28–29）。達到下界的情況由兩者推得，不是原書另列的定理；輸出表及自查為本站自編。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜五則通知，四把金鑰</h2>
+<p>學校允許五則不同的固定長度通知，金鑰均勻選自四把。加密與解密符合正確性。設旁觀者看到其中一個可能出現的密文。假如五則通知事先都可能發出，這個密文是否必須排除至少一則通知？把密文空間擴大能解決嗎？</p>
+<details class="note"><summary>核對答案</summary><p>對同一密文，四把金鑰最多解出四則通知。至少一則原本有可能的通知，看到這個密文後就被排除。擴大密文空間也不會增加這一個固定密文能解出的通知數，因此在同樣條件下無法達到完美保密。</p></details>
+<details class="reading-check">
+<summary>沿用四把金鑰，改看明文 0 和 2。「密文不是 1」的機率是否相同？這夠判定保密嗎？</summary>
+<p>明文 2 依序產生 2、2、0、1，與明文 0 的 0、0、1、2 相比，「密文不是 1」都佔三格，機率都是 3/4。但單看「密文是 2」，明文 0 時為 1/4，明文 2 時為 1/2。單一事件相同，只能說該事件沒看出兩者的區別，不能宣稱所有密文事件都相同。</p>
+</details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Boneh–Shoup《A Graduate Course in Applied Cryptography》v0.6 §2.1.2、§2.1.3，本地 PDF 第 23–29 頁。密文分布、貝氏條件和有限金鑰下界依定義 2.1、定理 2.1、2.4、2.5 改寫，五則通知與圖為自編。可回讀<a href="/principle-explorer-pages/mathematics/modern-cryptography/one-time-pad-perfect-secrecy/#two-bit-table">一次性密碼本的四列密文</a>與<a href="/principle-explorer-pages/mathematics/modern-cryptography/one-time-pad-perfect-secrecy/#perfect-secrecy">條件機率和完美保密</a>。</p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/security-and-secrecy/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/one-time-pad-perfect-secrecy/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/computational-indistinguishability/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

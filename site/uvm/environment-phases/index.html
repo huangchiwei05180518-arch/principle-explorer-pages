@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UVM 驗證環境與階段｜建立、接線與收尾｜原理探索所</title>
+<meta name="description" content="把兩個 sequencer、driver、monitor 與 scoreboard 收進可重用的環境，建立清楚的測試完成條件。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+<link rel="stylesheet" href="/principle-explorer-pages/uvm/assets/diagrams.css">
+</head><body class="bond" data-atlas-domain="domain-cs"><main class="bond-page sv-uvm sv-merged" data-article-body>
+<header><p class="eyebrow ui-eyebrow"><a href="/principle-explorer-pages/uvm/stimulus/#article-directory">交易、虛擬序列與驗證環境</a></p>
+<h1 data-search-alias="uvm_env uvm_test build_phase connect_phase run_phase check_phase report_phase objection timeout environment">UVM 驗證環境與階段｜建立、接線與收尾</h1><p class="lede">把兩個 sequencer、driver、monitor 與 scoreboard 收進可重用的環境，建立清楚的測試完成條件。</p></header>
+<p class="sv-lesson-goal"><strong>這課要會</strong> 能區分 env 和 test 的工作，判斷配置、接線、送刺激與逐項驗收應放在哪個 phase。</p><section id="environment"><h2>環境固定，三種測試只換刺激與預期</h2>
+<p>前五篇已分別組過 driver、monitor、代理和 scoreboard。下一步把常用接線放進 <code>uvm_env</code>。本課的 <code>course_env</code> 建立資料和控制兩路，再把監看輸出接到 scoreboard。<code>uvm_test</code> 依情境啟動序列，並設定本輪的驗收條件。</p>
+<div class="table-scroll"><table data-reading-table="standard"><caption>同一份環境可跑三種案例</caption><thead><tr><th scope="col">情境</th><th scope="col">真正要驗的事</th></tr></thead><tbody><tr><th scope="row">SMOKE</th><td>兩筆資料正常接收並交付。</td></tr><tr><th scope="row">REPLACE</th><td>緩衝器滿時可同拍交出舊值並收下新值。</td></tr><tr><th scope="row">CANCEL</th><td>有資料停等時重設，舊資料取消，下一筆仍可走完。</td></tr></tbody></table></div></section>
+<section id="phases"><h2>把工作放在建立、接線、執行、核對四個時點</h2>
+<figure id="phase-flow" class="uvm-figure" aria-labelledby="phase-flow-title">
+  <div class="uvm-figure-body">
+    <strong class="uvm-figure-title" id="phase-flow-title">同一份觀測紀錄，從建立元件到驗收</strong>
+<ol class="uvm-sequence" role="list">
+      <li class="uvm-node"><span class="uvm-overline"><code>build_phase</code></span><strong>建立元件</strong><span>取得介面參照，建立 Driver、Monitor、Sequencer 與 Scoreboard。</span></li>
+      <li class="uvm-node"><span class="uvm-overline"><code>connect_phase</code></span><strong>接好兩條路</strong><span>接上 Driver 的取件埠，以及 Monitor 到 Scoreboard 的分析埠。</span></li>
+      <li class="uvm-node uvm-node--focus"><span class="uvm-overline"><code>run_phase</code></span><strong>送出並觀測</strong><span>啟動虛擬序列。等待最後一筆交付，再觀察排空後的下一個上升緣。</span></li>
+      <li class="uvm-node uvm-node--observe"><span class="uvm-overline"><code>check_phase</code></span><strong>結算觀測結果</strong><span>核對進出、取消筆數、待交佇列及該情境要達到的覆蓋目標。</span></li>
+    </ol>
+  </div>
+  <figcaption>沿著 Monitor 的工作往下看。要等新的上升緣時，測試要留在 <code>run_phase</code>。進到 <code>check_phase</code> 就用已有的紀錄結算。</figcaption>
+</figure>
+<p>結帳時才發現佇列還有資料，就代表前面的收尾條件少等了一件事。<code>check_phase</code> 做的是檢查和報錯，時序上的等待要留在 task 階段。大型環境可以在 <code>report_phase</code> 統一整理結果。</p></section>
+<section id="uvm-env-topology">
+<h2>UVM Environment：用設定決定要建幾個 Agent</h2>
+<p><a href="/principle-explorer-pages/systemverilog/uvm-agent/#uvm-agent-config-object">Agent 的設定</a>決定單一 Agent 的子元件；<strong>環境設定</strong>則決定要建幾個 Agent，以及是否另建整條匯流排的 Monitor。同一個 <code>uvm_env</code> 類別可用在不同測試，不必為 1 個或 2 個主控各寫一套。</p>
+<figure data-reader-visual>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 502" role="img" aria-label="環境是設定與元件的容器：三個從屬代理、主控代理及匯流排監看器；共用匯流排接 DUT，監看器以分析埠送出。各代理內有 Driver、Monitor、Sequencer。" style="display:block;max-width:100%;height:auto;margin:auto;background:white;border-radius:10px"><defs><marker id="env14arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#31516a"/></marker></defs><rect x="12" y="18" width="676" height="411" rx="7" fill="#f8fafc" stroke="#31516a"/><text x="75" y="42" font-size="17" text-anchor="middle" fill="#192a36" font-family="system-ui,sans-serif">uvm_env</text><rect x="26" y="54" width="160" height="46" rx="7" fill="#fff1d7" stroke="#31516a"/><text x="106" y="74" font-size="17" text-anchor="middle" fill="#192a36" font-family="system-ui,sans-serif">環境設定</text><text x="106" y="92" font-size="15" text-anchor="middle" fill="#192a36" font-family="system-ui,sans-serif">數量、名稱、開關</text><text x="430" y="82" font-size="15" text-anchor="middle" fill="#192a36" font-family="system-ui,sans-serif">短箭頭：seq_item_port.connect(seq_item_export)</text><rect x="26" y="124" width="151" height="171" rx="7" fill="#f0f7fa" stroke="#31516a"/><text x="101" y="145" font-size="16" text-anchor="middle" fill="#192a36" font-family="system-ui,sans-serif">Master Agent</text><text x="101" y="167" font-size="14" text-anchor="middle" fill="#192a36" font-family="system-ui,sans-serif">代理設定／Sequence</text><rect x="38" y="178" width="127" height="27" rx="7" fill="#fff" stroke="#31516a"/><text x="101" y="197" font-size="15" text-anchor="middle" fill="#192a36" font-family="system-ui,sans-serif">Sequencer</text><rect x="38" y="214" width="127" height="27" rx="7" fill="#fff" stroke="#31516a"/><text x="101" y="233" font-size="15" text-anchor="middle" fill="#192a36" font-family="system-ui,sans-serif">Driver</text><rect x="38" y="250" width="127" height="27" rx="7" fill="#fff" stroke="#31516a"/><text x="101" y="269" font-size="15" text-anchor="middle" fill="#192a36" font-family="system-ui,sans-serif">Monitor</text><path d="M101 295L101 320" stroke="#31516a" stroke-width="2" fill="none"/><path d="M101 213L101 206" stroke="#31516a" stroke-width="2" fill="none" marker-end="url(#env14arrow)"/><rect x="191" y="124" width="151" height="171" rx="7" fill="#f0f7fa" stroke="#31516a"/><text x="266" y="145" font-size="16" text-anchor="middle" fill="#192a36" font-family="system-ui,sans-serif">Slave Agent 0</text><text x="266" y="167" font-size="14" text-anchor="middle" fill="#192a36" font-family="system-ui,sans-serif">代理設定／Sequence</text><rect x="203" y="178" width="127" height="27" rx="7" fill="#fff" stroke="#31516a"/><text x="266" y="197" font-size="15" text-anchor="middle" fill="#192a36" font-family="system-ui,sans-serif">Sequencer</text><rect x="203" y="214" width="127" height="27" rx="7" fill="#fff" stroke="#31516a"/><text x="266" y="233" font-size="15" text-anchor="middle" fill="#192a36" font-family="system-ui,sans-serif">Driver</text><rect x="203" y="250" width="127" height="27" rx="7" fill="#fff" stroke="#31516a"/><text x="266" y="269" font-size="15" text-anchor="middle" fill="#192a36" font-family="system-ui,sans-serif">Monitor</text><path d="M266 295L266 320" stroke="#31516a" stroke-width="2" fill="none"/><path d="M266 213L266 206" stroke="#31516a" stroke-width="2" fill="none" marker-end="url(#env14arrow)"/><rect x="356" y="124" width="151" height="171" rx="7" fill="#f0f7fa" stroke="#31516a"/><text x="431" y="145" font-size="16" text-anchor="middle" fill="#192a36" font-family="system-ui,sans-serif">Slave Agent 1</text><text x="431" y="167" font-size="14" text-anchor="middle" fill="#192a36" font-family="system-ui,sans-serif">代理設定／Sequence</text><rect x="368" y="178" width="127" height="27" rx="7" fill="#fff" stroke="#31516a"/><text x="431" y="197" font-size="15" text-anchor="middle" fill="#192a36" font-family="system-ui,sans-serif">Sequencer</text><rect x="368" y="214" width="127" height="27" rx="7" fill="#fff" stroke="#31516a"/><text x="431" y="233" font-size="15" text-anchor="middle" fill="#192a36" font-family="system-ui,sans-serif">Driver</text><rect x="368" y="250" width="127" height="27" rx="7" fill="#fff" stroke="#31516a"/><text x="431" y="269" font-size="15" text-anchor="middle" fill="#192a36" font-family="system-ui,sans-serif">Monitor</text><path d="M431 295L431 320" stroke="#31516a" stroke-width="2" fill="none"/><path d="M431 213L431 206" stroke="#31516a" stroke-width="2" fill="none" marker-end="url(#env14arrow)"/><rect x="521" y="124" width="151" height="171" rx="7" fill="#f0f7fa" stroke="#31516a"/><text x="596" y="145" font-size="16" text-anchor="middle" fill="#192a36" font-family="system-ui,sans-serif">Slave Agent 2</text><text x="596" y="167" font-size="14" text-anchor="middle" fill="#192a36" font-family="system-ui,sans-serif">代理設定／Sequence</text><rect x="533" y="178" width="127" height="27" rx="7" fill="#fff" stroke="#31516a"/><text x="596" y="197" font-size="15" text-anchor="middle" fill="#192a36" font-family="system-ui,sans-serif">Sequencer</text><rect x="533" y="214" width="127" height="27" rx="7" fill="#fff" stroke="#31516a"/><text x="596" y="233" font-size="15" text-anchor="middle" fill="#192a36" font-family="system-ui,sans-serif">Driver</text><rect x="533" y="250" width="127" height="27" rx="7" fill="#fff" stroke="#31516a"/><text x="596" y="269" font-size="15" text-anchor="middle" fill="#192a36" font-family="system-ui,sans-serif">Monitor</text><path d="M596 295L596 320" stroke="#31516a" stroke-width="2" fill="none"/><path d="M596 213L596 206" stroke="#31516a" stroke-width="2" fill="none" marker-end="url(#env14arrow)"/><path d="M38 320L663 320" stroke="#31516a" stroke-width="2" fill="none"/><text x="482" y="345" font-size="16" text-anchor="middle" fill="#192a36" font-family="system-ui,sans-serif">共用訊號匯流排</text><rect x="37" y="365" width="156" height="38" rx="7" fill="#fff1d7" stroke="#31516a"/><text x="115" y="388" font-size="15" text-anchor="middle" fill="#192a36" font-family="system-ui,sans-serif">匯流排 Monitor</text><path d="M115 320L115 365" stroke="#31516a" stroke-width="2" fill="none"/><path d="M193 384L501 384" stroke="#31516a" stroke-width="2" fill="none" marker-end="url(#env14arrow)" stroke-dasharray="5 4"/><text x="560" y="389" font-size="16" text-anchor="middle" fill="#192a36" font-family="system-ui,sans-serif">Analysis</text><path d="M605 320L605 438" stroke="#31516a" stroke-width="2" fill="none"/><rect x="556" y="438" width="98" height="46" rx="7" fill="#f0f7fa" stroke="#31516a"/><text x="605" y="467" font-size="17" text-anchor="middle" fill="#192a36" font-family="system-ui,sans-serif">DUT</text></svg><figcaption>依圖 14 重製：以一個主控和三個從屬代理為例。直線接到匯流排或 DUT，代表訊號路徑；Agent 內的短箭頭是 Driver 的 <code>seq_item_port</code> 接向 Sequencer 的 <code>seq_item_export</code>，不表示交易流向。虛線 Analysis 是送出觀測紀錄，不是 DUT 訊號。圖只畫出獨立匯流排 Monitor 的分析埠；各 Agent 的 Monitor 也可另外接分析訂閱端。各 Agent 可依自己的設定決定是否建立 Driver 和 Sequencer。</figcaption>
+</figure>
+<p>教材的 AHB 範例以 <code>num_masters</code> 決定主控數。先在 <code>build_phase</code> 取得數量，再分配陣列並逐一用 Factory 建立 Agent；<strong>分配陣列只會留出參照位置，不會建立 Agent</strong>。每個 Agent 需要不同的實例名，例如 <code>masters[0]</code>。下面用 <a href="/principle-explorer-pages/systemverilog/uvm-config/#address">型別相符的設定庫</a>明確讀值，原教材檢查主控數為零時報錯；本例改用較嚴的檢查，沒有讀到設定、或讀到小於 1 的整數都拒絕建構。</p>
+<pre><code>if (!uvm_config_db#(int)::get(this, "", "num_masters", num_masters)
+    || num_masters &lt; 1)
+  `uvm_fatal("NUM_MASTERS", "Set num_masters to a positive integer")
+masters = new[num_masters];
+foreach (masters[i]) begin
+  masters[i] = ahb_master_agent::type_id::create(
+    $sformatf("masters[%0d]", i), this);
+end</code></pre>
+<p>這個片段在環境的 <code>build_phase</code> 內（先呼叫 <code>super.build_phase(phase)</code>）。原範例用欄位自動設定，這裡以顯式讀取改寫；正整數是本例的規格，不是 UVM 禁止沒有主控的環境。圖中的從屬數與獨立 Monitor 是另外可設的項目，並非上面這段主控程式會一起建出來。若要接環境子元件之間的分析埠，放在共同父元件的 <code>connect_phase</code>，並先確認選用的元件存在。<a href="#phases">UVM 會自動呼叫各個 phase</a>，不用自己從上一個 phase 呼叫下一個。</p>
+<div id="check-uvm-env-topology" data-reader-check>
+<h3>自查｜環境有幾個主控？哪裡沒建立？</h3>
+<p>Test 把整數 <code>2</code> 寫到環境 <code>env</code> 的 <code>num_masters</code>。沒有 Factory override，兩個槽位的型別都是 <code>ahb_master_agent</code>。同一環境另依設定將獨立匯流排 Monitor 關掉。請指出，剛執行完 <code>new[num_masters]</code>、尚未進入迴圈時，已有幾個主控 Agent？執行完迴圈後有幾個、名稱為何？環境是否可以無條件連接那個獨立 Monitor 的分析埠？</p>
+<details><summary>核對陣列、實例名稱與接線</summary><p>陣列剛分配時有兩個空參照，還沒有主控 Agent。Factory 迴圈建立 <code>env.masters[0]</code>、<code>env.masters[1]</code> 兩個子元件（這裡以 <code>env</code> 為相對起點）。獨立 Monitor 沒建立，不能對它無條件接線；這不會自動關掉各 Agent 自己的 Monitor。</p></details>
+</div>
+<p>教材依據：<a href="https://accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=49">Accellera《UVM 1.2 User’s Guide》§3.9.1–3.9.2，印刷第 43–44 頁、圖 14</a>。方塊圖為元件關係示意，程式片段與自查為教學改寫；沒有進行 SystemVerilog 模擬。</p>
+<p>接著回到本篇的 FIFO 環境：元件建好並接線後，還要決定何時才算測完。</p>
+</section>
+
+<section id="finish"><h2>objection 放在哪裡？怎麼確定可以放掉？</h2>
+<p>本例由 test 提出一個 objection。序列返回只表示它安排的請求已完成。除了序列返回，還要等本輪應交付的筆數達標、待交佇列排空，然後多看一個上升緣的出口。這段空槽觀察用來確認本例排空後沒有重送。</p>
+<p>若 DUT 卡住，等候條件可能永遠不成立。因此範例有 500 ns 的模擬超時，會回報失敗。超時用途是指出沒有在期限內完成。正常案例以已觀測到的完成條件判定。</p></section><section id="uvm-sequence-explicit-objection">
+<h2>由 Sequence 管理 objection：先交給它正確的 phase</h2>
+<p>前面是由 Test 持有 objection，直到收到最後一筆結果。如果只有 Sequence 裡的一段工作需要自行保住 phase，可以由呼叫端把目前的 phase 交給它，再由 Sequence 在這段工作前後提出與撤回 objection。以下假設 phase 已由其他啟動工作保住，至少到 Sequence 提出自己的 objection；不要依賴一個尚未執行到的 raise 來阻止 phase 提早結束。</p>
+<pre><code>// 呼叫端的 main_phase(uvm_phase phase)，seq 和 sqr 已建立
+// 此例未開啟 Sequence 的自動 objection
+seq.set_starting_phase(phase);
+seq.start(sqr);
+
+// Sequence 的 body() 內
+uvm_phase p;
+bit ok;
+p = get_starting_phase();
+if (p == null) begin
+  &#96;uvm_fatal("NO_PHASE", "Pass starting phase before start()")
+  return;
+end
+p.raise_objection(this);
+run_critical_work(ok); // 示意：有限長的 task，完成或逾時都返回
+p.drop_objection(this);
+if (!ok) begin
+  &#96;uvm_error("SEQ_WORK", "Critical work did not finish")
+end</code></pre>
+<p><code>run_critical_work</code> 是自訂的 task，不是 UVM API。只要它有返回，不論成功或逾時，都先撤回同一個 <code>p</code>、同一個 <code>this</code> 提出的那份 objection。不要在提出後直接 <code>return</code>，也不要以為外部強制停止 Sequence 時，<code>body()</code> 的清理程式一定會跑到。如果還要等 Sequence 外的比對器完成，以前例由 Test 管理較合適。</p>
+<p>另一種方法是開啟 <code>set_automatic_phase_objection(1)</code>，讓框架持有整段 Sequence 的執行時間，不在 <code>body()</code> 又為同一份工作手動提出。它仍需知道起始 phase；以 Accellera 2020.3.1 為例，框架在 <code>pre_start()</code> 前提出、正常跑完 <code>post_start()</code> 後撤回。不要用自動模式包住不會結束的 Sequence。</p>
+<aside class="callout" data-reader-check><p><strong>自查。</strong>同一個 <code>main_phase</code> 裡，A Sequence 已獲得 phase、依上例持有一份 objection，工作逾時後回傳 <code>ok = 0</code>。同時 B 還持有另一份。A 會不會因失敗而遺留自己的 objection？A 返回後能不能只憑這件事就結束 <code>main_phase</code>？</p><details><summary>核對持有者與撤回順序</summary><p>A 的工作有返回，所以先撤回自己的 objection，再記錄錯誤，不遺留自己的那一份。B 那份仍有效，不能因 A 已返回就結束階段。</p></details></aside>
+<p>教材：<a href="https://accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=56">Accellera UVM 1.2 User’s Guide §3.11，印刷第 50–51 頁</a>；自動模式對照 <a href="https://github.com/accellera-official/uvm-core/blob/2020.3.1/src/seq/uvm_sequence_base.svh#L340-L387">Accellera 2020.3.1 Sequence 起訖程式</a>。示意未執行 SystemVerilog 模擬。</p></section>
+
+<section id="uvm-phase-ready-to-end"><h2>phase_ready_to_end：最後一筆交易還沒到，先別收尾</h2>
+<p>前面的例子由 Test 自己等比對器收完資料。若 Test 只掌握刺激何時送完，而比對器才知道最後一筆有沒有到，可由比對器在 <code>phase_ready_to_end()</code> 接手等待。這是階段準備結束時的回呼，不代表待比對資料一定已送達。</p>
+<p>假設比對器已有待比對的記帳，並在 <code>run_phase()</code> 保存傳入的 phase 為 <code>run_p</code>。<code>pending</code> 是剩餘待比對筆數，<code>timed_out</code> 由外部的限時監測更新，<code>holding</code> 初始為 0。只有目標階段尚有資料、尚未逾時，也還沒為此持有 objection 時，才補提一份。</p>
+<pre><code>function void phase_ready_to_end(uvm_phase phase);
+  if (phase != run_p || pending == 0 || timed_out || holding) return;
+  holding = 1;
+  phase.raise_objection(this);
+  fork
+    automatic uvm_phase held_phase = phase;
+    begin
+      wait (pending == 0 || timed_out);
+      if (pending != 0) begin
+        &#96;uvm_error("UNMATCHED", "Scoreboard still has pending items")
+      end
+      holding = 0;
+      held_phase.drop_objection(this);
+    end
+  join_none
+endfunction</code></pre>
+<p>回呼是 <code>function</code>，不能在其中同步等待。先提出 objection，再把等待交給另一個程序。框架可能再次呼叫回呼；已經收完或已逾時，就不再提出。比對器沒有待收資料時，不必為了保險多等固定時間。</p>
+<aside class="callout" data-reader-check><p><strong>自查。</strong>Test 撤回原本的 objection 時，比對器還有一筆待收，未逾時。回呼先做什麼？兩個週期後資料到齊，下次回呼還會提出嗎？如果資料始終沒到，直到逾時，如何收尾？假設錯誤回報不會立即終止測試。</p><details><summary>核對等待與撤回</summary><p>比對器先補提一份再等待。資料到齊時撤回，下次見 <code>pending == 0</code> 就不再提出。逾時仍未收到時，記錄未完成、撤回自己的那份；下次不重提，不能把限時當成已成功比對。</p></details></aside>
+<p>教材：<a href="https://accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=57">Accellera UVM 1.2 User’s Guide §3.11，印刷第 51 頁</a>；<a href="https://github.com/accellera-official/uvm-core/blob/2020.3.1/src/base/uvm_component.svh">Accellera 2020.3.1 Component 回呼</a>與<a href="https://github.com/accellera-official/uvm-core/blob/2020.3.1/src/base/uvm_task_phase.svh">Task phase 呼叫端</a>。示意未執行 SystemVerilog 模擬。</p></section>
+
+<section id="uvm-objection-drain-time"><h2>Drain time：本層歸零後，何時通知上一層？</h2>
+<p>前面用 <code>phase_ready_to_end()</code> 依照是否還有待比對交易，決定要不要繼續等。<strong>Drain time</strong> 則是在某一層的 objection 總數降到零後，先等一段固定時間，再把最後一次撤回往上傳。它不是用來證明交易已到齊，也不是整個測試的總計時器。</p>
+<pre><code>// 該元件的 run_phase(uvm_phase phase) 內，第一次歸零前設定
+phase.get_objection().set_drain_time(this, 5ns);</code></pre>
+<p>此處的 <code>this</code> 是要加等待的那一層；例如在 Env 設定，等的是 Env 加上其下層的總數歸零。若還有針對這一層的 <code>all_dropped()</code> 回呼，框架先等完 drain time，再執行這個可等待的 task；回呼返回後才把撤回向上傳。若需求是等時脈或事件，可以在回呼寫有限的等待，不要把固定時間猜成完成條件。</p>
+<p>若同一層或其下層在這段等待中又提出 objection，舊的等待會取消。以撤回一份、又提出一份為例，兩份互相抵銷，上層不會先看到歸零再看到一次新增。等新的那份也撤回，本層再次歸零，才重新開始等待。</p>
+<aside class="callout" data-reader-check><p><strong>自查。</strong>Env 的 drain time 是 5 ns。只有一個 Agent 持有一份：它在 10 ns 撤回，13 ns 又提出一份，17 ns 再撤回。Env 的 <code>all_dropped()</code> 每次被呼叫後花 2 ns 返回；假設其餘層沒有額外延遲。第一次等待有沒有把撤回傳到 Test？最後一次是在幾 ns 傳到 Test？</p><details><summary>核對時間與傳遞順序</summary><p>第一次原本要等到 15 ns，但在 13 ns 就被取消，所以沒有向 Test 傳遞撤回。第二次從 17 ns 開始等，到 22 ns 才執行 Env 的回呼；回呼在 24 ns 返回，這時撤回才傳到 Test。這只算傳到 Test 的時間，不主張所有 phase 都在這一刻結束。</p></details></aside>
+<p>教材：<a href="https://accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=57">Accellera UVM 1.2 User’s Guide §3.11，印刷第 51 頁</a>；<a href="https://github.com/accellera-official/uvm-core/blob/2020.3.1/src/base/uvm_objection.svh">Accellera 2020.3.1 Objection 原始碼</a>與<a href="https://github.com/accellera-official/uvm-core/blob/2020.3.1/src/base/uvm_phase.svh">Phase 原始碼（get_objection）</a>。時間例為流程推演，未執行 SystemVerilog 模擬。</p></section>
+
+<section id="worked-check"><h2>手算與自我檢查</h2><p>CANCEL 的 sequence 已返回，scoreboard 仍有一筆待交。可以在 check_phase 再等下一拍嗎？</p><details><summary>核對自己的判斷</summary><p>應在 run_phase 等到待交佇列排空，再撤下 objection。check_phase 驗證已完成的帳目，不能用它來等待新的握手。</p></details></section><section id="apply"><h2>動手驗證</h2><p>到<a href="/principle-explorer-pages/uvm/stimulus-lab/">Lab 02｜協調兩路序列，核對同拍進出</a>觀察實際紀錄。</p></section><section id="resources"><h2>教材與參考</h2><ul><li><a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf">Accellera《UVM 1.2 User’s Guide》</a>，§3.9、§3.11、§4.1–4.5。</li><li><a href="https://verificationacademy.com/cookbook/">Verification Academy《UVM Cookbook》</a>。附檔版對應 PostRunPhases、EndOfTest、Objections，頁 172、183 起。</li><li>本課例程以 <a href="https://github.com/accellera-official/uvm-core/tree/2020.3.1">Accellera UVM 2020.3.1 參考實作</a>驗證。</li></ul></section><noscript><p><a href="/principle-explorer-pages/uvm/stimulus/#article-directory">返回 UVM 文章目錄</a></p></noscript>
+</main><script defer src="/principle-explorer-pages/course-ui.js"></script><script defer src="/principle-explorer-pages/course-tools.js"></script></body></html>

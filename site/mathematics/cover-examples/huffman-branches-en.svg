@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="340" viewBox="0 0 640 340" font-family="system-ui, sans-serif">
+<title>A Huffman tree. The highlighted root-to-E path takes four right branches and spells 1111.</title>
+<rect width="640" height="340" fill="#edf4ef"/>
+<text x="258" y="32" fill="#193832" font-size="24" text-anchor="middle" font-weight="550">Root</text>
+<line x1="258" y1="49" x2="87" y2="108" stroke="#4d675d" stroke-width="3" stroke-linecap="round"/>
+<text x="168.5" y="74.5" fill="#4d675d" font-size="23" text-anchor="middle" font-weight="550">0</text>
+<line x1="258" y1="49" x2="338" y2="108" stroke="#9a5728" stroke-width="4" stroke-linecap="round"/>
+<text x="309.0" y="74.5" fill="#9a5728" font-size="23" text-anchor="middle" font-weight="550">1</text>
+<circle cx="258" cy="49" r="6" fill="#9a5728"/>
+<circle cx="87" cy="108" r="6" fill="#193832"/>
+<text x="87" y="137" fill="#193832" font-size="24" text-anchor="middle" font-weight="550">A</text>
+<line x1="338" y1="108" x2="164" y2="167" stroke="#4d675d" stroke-width="3" stroke-linecap="round"/>
+<text x="247.0" y="133.5" fill="#4d675d" font-size="23" text-anchor="middle" font-weight="550">0</text>
+<line x1="338" y1="108" x2="409" y2="167" stroke="#9a5728" stroke-width="4" stroke-linecap="round"/>
+<text x="384.5" y="133.5" fill="#9a5728" font-size="23" text-anchor="middle" font-weight="550">1</text>
+<circle cx="338" cy="108" r="6" fill="#9a5728"/>
+<circle cx="164" cy="167" r="6" fill="#193832"/>
+<text x="164" y="196" fill="#193832" font-size="24" text-anchor="middle" font-weight="550">B</text>
+<line x1="409" y1="167" x2="245" y2="226" stroke="#4d675d" stroke-width="3" stroke-linecap="round"/>
+<text x="323.0" y="192.5" fill="#4d675d" font-size="23" text-anchor="middle" font-weight="550">0</text>
+<line x1="409" y1="167" x2="475" y2="226" stroke="#9a5728" stroke-width="4" stroke-linecap="round"/>
+<text x="453.0" y="192.5" fill="#9a5728" font-size="23" text-anchor="middle" font-weight="550">1</text>
+<circle cx="409" cy="167" r="6" fill="#9a5728"/>
+<circle cx="245" cy="226" r="6" fill="#193832"/>
+<text x="245" y="255" fill="#193832" font-size="24" text-anchor="middle" font-weight="550">C</text>
+<line x1="475" y1="226" x2="326" y2="285" stroke="#4d675d" stroke-width="3" stroke-linecap="round"/>
+<text x="396.5" y="251.5" fill="#4d675d" font-size="23" text-anchor="middle" font-weight="550">0</text>
+<line x1="475" y1="226" x2="556" y2="285" stroke="#9a5728" stroke-width="4" stroke-linecap="round"/>
+<text x="526.5" y="251.5" fill="#9a5728" font-size="23" text-anchor="middle" font-weight="550">1</text>
+<circle cx="475" cy="226" r="6" fill="#9a5728"/>
+<circle cx="326" cy="285" r="6" fill="#193832"/>
+<text x="326" y="314" fill="#193832" font-size="24" text-anchor="middle" font-weight="550">D</text>
+<circle cx="556" cy="285" r="6" fill="#9a5728"/>
+<text x="556" y="314" fill="#9a5728" font-size="24" text-anchor="middle" font-weight="550">E</text>
+</svg>

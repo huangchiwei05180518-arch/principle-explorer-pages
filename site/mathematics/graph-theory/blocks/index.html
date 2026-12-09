@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>區塊與割點｜原理探索所</title>
+<meta name="description" content="區塊是圖中已經無法再擴大的連通子圖，而且它自己沒有割點。一條邊只屬於一個區塊，頂點卻可以被多個區塊共用。把共用的位置標出來，就能看見整張圖會在哪裡斷開。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-theory/figures.css">
+</head>
+<body class="reading-width-pilot">
+<main data-article-body id="main">
+<header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/graph-theory/">圖論</a> / <a href="/principle-explorer-pages/mathematics/graph-theory/cuts-and-connectivity/">割點與連通度</a></p>
+<h1>區塊與割點</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/graph-theory/previews/blocks.svg" width="650" height="160" alt="校園左、右兩個三角區塊各有自己的邊，只在頂點 C 接合。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">區塊是圖中已經無法再擴大的連通子圖，而且它自己沒有割點。一條邊只屬於一個區塊，頂點卻可以被多個區塊共用。把共用的位置標出來，就能看見整張圖會在哪裡斷開。</p>
+</header>
+
+<section id="block-definition">
+<h2 data-topic-terms="圖論區塊|圖的區塊|雙連通塊|block graph theory|biconnected component">區塊要在子圖內檢查，再看能不能擴大</h2>
+<p>在有限簡單無向圖中，<strong>連通子圖</strong>是由原圖的一部分頂點和邊組成，且其中任兩點仍可互達。若刪掉子圖某點和所有相接邊後，子圖的連通分量變多，那點就是<strong>該子圖</strong>的割點。</p>
+<p><strong>區塊</strong>（block）是沒有割點的連通子圖，在「子圖包含」的意義下是<strong>極大</strong>的。也就是說，原圖中找不到一個包含它、而且多了頂點或邊的連通子圖，仍然沒有割點。檢查的是能不能擴大手上這一塊。不同區塊可以有不同大小。</p>
+<p>看增建 CE 後的校園。三角形 ABC 和 CDE 各自刪去哪一角，另外兩角都仍有一條邊相連。把另一側的任一頂點接進某一個三角形時，跨到另一側的路都必須經 C。刪 C 就會把這個擴大的子圖分開。因此兩個三角形各自都是區塊，C 在各三角形內都不會是割點，在整張校園圖卻是割點。</p>
+<figure id="reader-visual" class="gt-figure gt-single" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 135" data-lesson-diagram role="img" aria-label="左側 ABC 用實線，右側 CDE 用雙線，兩個區塊共用 C。"><text x="102" y="20" text-anchor="middle" font-family="system-ui,sans-serif" font-size="17" font-weight="700" fill="#193e31">Block 1</text><text x="244" y="20" text-anchor="middle" font-family="system-ui,sans-serif" font-size="17" font-weight="700" fill="#805223">Block 2</text><line x1="28" y1="106" x2="82" y2="35" stroke="#245d4b" stroke-width="5" stroke-linecap="round" /><line x1="28" y1="106" x2="143" y2="106" stroke="#245d4b" stroke-width="5" stroke-linecap="round" /><line x1="82" y1="35" x2="143" y2="106" stroke="#245d4b" stroke-width="5" stroke-linecap="round" /><line x1="143" y1="106" x2="225" y2="35" stroke="#805223" stroke-width="5" stroke-linecap="round" /><line x1="143" y1="106" x2="225" y2="35" stroke="#faf6ed" stroke-width="1.1" stroke-linecap="round" /><line x1="143" y1="106" x2="302" y2="106" stroke="#805223" stroke-width="5" stroke-linecap="round" /><line x1="143" y1="106" x2="302" y2="106" stroke="#faf6ed" stroke-width="1.1" stroke-linecap="round" /><line x1="225" y1="35" x2="302" y2="106" stroke="#805223" stroke-width="5" stroke-linecap="round" /><line x1="225" y1="35" x2="302" y2="106" stroke="#faf6ed" stroke-width="1.1" stroke-linecap="round" /><circle cx="28" cy="106" r="13" stroke="#245d4b" fill="#fffdf7" stroke-width="2.1"/><text x="28" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">A</text><circle cx="82" cy="35" r="13" stroke="#245d4b" fill="#fffdf7" stroke-width="2.1"/><text x="82" y="40" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">B</text><circle cx="143" cy="106" r="18" stroke="#245d4b" fill="none" stroke-width="1.4"/><circle cx="143" cy="106" r="13" stroke="#245d4b" fill="#fffdf7" stroke-width="2.1"/><text x="143" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">C</text><circle cx="225" cy="35" r="13" stroke="#245d4b" fill="#fffdf7" stroke-width="2.1"/><text x="225" y="40" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">D</text><circle cx="302" cy="106" r="13" stroke="#245d4b" fill="#fffdf7" stroke-width="2.1"/><text x="302" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">E</text></svg><figcaption>左側三角形用實線，右側三角形用雙線。雙圈標出的 C 同時屬於兩塊。</figcaption></figure>
+</section>
+<section id="block-structure">
+<h2 data-topic-terms="區塊與割點|block-cut structure|block intersection">同一條邊為什麼只會屬於一個區塊？</h2>
+<p>每條邊連同它的兩個端點，本身就是一個沒有割點的連通子圖。從這條邊往外擴大，有限圖中總能找到包含它的極大者。若兩個區塊共用至少兩個頂點，刪掉它們聯集的任一點後，各自的剩餘部分仍連通，也還共用至少一個點。因此聯集同樣連通且沒有割點，與兩塊各自的極大性矛盾。於是不同區塊最多共用一點，也就不能共用邊。</p>
+<p>若兩塊共用一點 <i>v</i>，假設刪 <i>v</i> 後仍能從這塊走到另一塊。在不經 <i>v</i> 的走法中，取兩塊間最短的一條路，使路的內部頂點都在兩塊之外。把它和兩塊合在一起。刪 <i>v</i> 時，這條路仍接住兩塊。刪其他點時，兩塊仍透過 <i>v</i> 連通，這條路留下的每一段也仍至少有一端接到其中一塊。這樣就擴出了更大的無割點子圖，違反極大性。因此 <i>v</i> 是原圖的割點。</p>
+<p>反過來，若 <i>v</i> 是原圖的割點，在刪掉 <i>v</i> 後被拆開的兩個分量裡各選一個原先與它相鄰的點。這兩條接 <i>v</i> 的邊必分屬兩個區塊，因為包含兩條邊的子圖一刪 <i>v</i> 就會分開。所以一個頂點是割點，恰好在它屬於至少兩個區塊時。</p>
+</section>
+<section id="bridge-blocks">
+<h2 data-topic-terms="橋是區塊|bridge block|孤立點區塊">橋和孤立點也能各自成塊</h2>
+<p>一條橋的兩端在刪除這條邊後分屬不同分量。若把這條橋所成的兩點子圖連通地擴大，至少有一側會多出一個點。刪除橋在那一側的端點，該側剩下的點便到不了另一端。因此橋連同它的兩端本身就是一個區塊。孤立點自己成一塊，因為沒有邊可把它連到別處。</p>
+</section>
+<section id="cycle-edge-blocks">
+<h2 data-topic-terms="同圈等價類|區塊|cycle equivalence|block decomposition">同圈等價類：用邊找出區塊</h2>
+<p>在有限簡單無向圖中，把同一條邊，或落在同一條<strong>簡單圈</strong>上的兩條邊，視為同一類。這個關係確實能把邊分成互不重疊的類：<strong>每類的邊連同端點，恰好是一個有邊的區塊</strong>。橋各自成一類；孤立點沒有邊，要另外列。</p>
+<h3>為什麼可以用一條共用邊接起兩個圈？</h3>
+<p>若 e＝f 或 f＝g，另一組的關係便直接給出結論，不必假設有圈。其餘情況，設圈 C 含 e、f，圈 C′ 含 f、g；要找一個同時含 e、g 的簡單圈。若 e 已在 C′，或 g 已在 C，就用原圈。否則設 e 的兩端為 u、v，沿 C 上不經 e 的 u–v 路走，記第一個與最後一個也在 C′ 的頂點為 x、y。因為這條路經過 f，x、y 一定存在且不同。</p>
+<p>C 上經 e 的那條 x–y 弧，其內點在上述路的首端或尾端，都不在 C′。C′ 的兩條 x–y 弧中選含 g 的那一條。兩條選中的弧只共端點 x、y，所以合起來是一條簡單圈，同時含 e、g。這就證了傳遞性；同一條邊與自身相關，交換兩邊順序也不影響是否同圈，所以確實是等價關係。</p>
+<h3>為什麼這正好是區塊？</h3>
+<ol>
+<li>固定一類中的邊 e。若不只一條邊，每條邊都能在含 e 的圈上找到；這些圈的聯集就是本類的子圖。刪去任一頂點後，每個圈仍連通，而且每個圈至少還共用 e 的一個端點，因此聯集仍連通，本類沒有割點。單邊子圖也沒有割點。</li>
+<li>反過來，任何連通且無割點的子圖，其中相鄰的兩邊 xy、yz 都在同一圈：刪 y 後仍可由 x 到 z，再沿 zy、yx 回到 x。子圖連通，所以任兩邊之間可以接出一串相鄰的邊；由傳遞性，全部都在同一個等價類。單邊情況直接成立。</li>
+<li>因此，一類已連通且無割點，再加邊若仍要保持這兩個條件，新邊也必須屬於原類，不能真正擴大。它就是區塊。反過來，每個有邊區塊都在某一類裡；若少了該類的一部分，就違反區塊的「不能擴大」。</li>
+</ol>
+<h3>例題｜共邊會合併，橋不會</h3>
+<figure>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 288 124" role="img" aria-label="三角形 ABC 與 ABD 共用邊 AB；C 接出一條橋 CE。" style="display:block;width:100%;max-width:360px;height:auto;margin:auto">
+<path d="M130 24 L55 62 L130 100 L205 62 L130 24" fill="none" stroke="currentColor" stroke-width="2.5"/>
+<path d="M130 24 V100" fill="none" stroke="currentColor" stroke-width="4"/>
+<path d="M55 62 H17" fill="none" stroke="currentColor" stroke-width="2.5" stroke-dasharray="4 3"/>
+<g fill="#f7faf7" stroke="#234638" stroke-width="1.5"><circle cx="130" cy="24" r="12"/><circle cx="130" cy="100" r="12"/><circle cx="55" cy="62" r="12"/><circle cx="205" cy="62" r="12"/><circle cx="17" cy="62" r="12"/></g>
+<g fill="#193727" font-size="15" font-weight="700" text-anchor="middle"><text x="130" y="29">A</text><text x="130" y="105">B</text><text x="55" y="67">C</text><text x="205" y="67">D</text><text x="17" y="67">E</text></g>
+</svg>
+<figcaption>本站自繪。粗線 AB 是兩圈共用邊；虛線 CE 是實際存在的橋。外框 A–C–B–D–A 是拼出的圈。</figcaption></figure>
+<p>令 e＝AC、f＝AB、g＝AD。三角形 ABC 與 ABD 都經過 AB。沿不經 AC 的 A–B–C 路走，第一個、最後一個也在 ABD 的點是 A、B；經 e 的弧是 A–C–B，經 g 的弧是 A–D–B。接起來得到 A–C–B–D–A，所以 AC、AD 也同圈。這五條三角形的邊全在同一類；CE 不在任何圈，只剩自己。答案是兩塊：以 A、B、C、D 組成的一塊，以及 CE。</p>
+<p><strong>自查。</strong>將整張圖換成兩個只共 C 的三角形 ABC、CDE，不加其他邊。AC 和 CD 都碰 C，是否同類？整張圖有幾個區塊？</p>
+<details class="note" data-reading-details><summary>看自查解答</summary><p><strong>有兩個區塊</strong>。刪 C 後，A、B 與 D、E 分在兩邊；若有簡單圈同時包含 AC、CD，除這兩條邊外，該圈還得給出一條不經 C 的 A–D 路，與分開的結果矛盾。兩圈只共用一個頂點，沒有可作傳遞中介的共同邊，各三條邊各成一類。</p></details>
+<p>教材對照：<a href="https://lib.ysu.am/open_books/413940.pdf#page=111">Chartrand–Zhang《A First Course in Graph Theory》§5.2，定理 5.8、習題 5.10 與 5.15（公開 PDF 第 111–112 頁）</a>。上文保留定理的首末共點拼接；區塊雙向證明與算例另寫。</p>
+</section>
+<section id="block-decomposition-figure" data-reader-depth="core">
+<h2 data-topic-terms="區塊分解|圖論割點|橋與區塊">區塊分解：橋和割點要分開找</h2>
+<p>分解一張連通圖時，<strong>先把邊按同圈等價關係分組，再找哪些頂點同時出現在兩個以上的區塊</strong>。共享的頂點是割點，不表示共享的邊；每條不在圈上的邊是橋，自己就是一塊。</p>
+<figure>
+<svg viewBox="0 0 320 182" width="320" height="182" style="display:block;width:min(100%,32rem);height:auto;margin:auto" role="img" aria-labelledby="block-55-title block-55-desc">
+<title id="block-55-title">教材圖 5.5 的區塊分解用圖</title>
+<desc id="block-55-desc">q–r、r–s、s–t、t–r、t–u、u–v、v–t、t–w、w–x、x–y、y–z、z–w。圖中有兩個三角形、一個四圈與兩條虛線橋。</desc>
+<g stroke="#294454" stroke-width="2.8" fill="none" stroke-linecap="round">
+<path d="M57 76 L98 38 138 76 Z M138 76 L181 38 188 76 Z M193 129 H279 V161 H193 Z"/>
+<path d="M20 76 H57 M138 76 L193 129" stroke-dasharray="5 4"/>
+</g>
+<g fill="#294454"><circle cx="20" cy="76" r="4"/><circle cx="57" cy="76" r="4"/><circle cx="98" cy="38" r="4"/><circle cx="138" cy="76" r="4"/><circle cx="181" cy="38" r="4"/><circle cx="188" cy="76" r="4"/><circle cx="193" cy="129" r="4"/><circle cx="279" cy="129" r="4"/><circle cx="279" cy="161" r="4"/><circle cx="193" cy="161" r="4"/></g>
+<g fill="#172630" font-size="17" font-family="ui-monospace,monospace" text-anchor="middle"><text x="20" y="98">q</text><text x="57" y="98">r</text><text x="98" y="24">s</text><text x="137" y="101">t</text><text x="181" y="24">u</text><text x="201" y="82">v</text><text x="175" y="138">w</text><text x="295" y="134">x</text><text x="295" y="170">y</text><text x="177" y="171">z</text></g>
+</svg>
+<figcaption>依 Chartrand–Zhang 圖 5.5 重畫，保留原 10 個頂點與 12 條邊。虛線標出原圖的兩條橋，沒有表示省略邊。</figcaption>
+</figure>
+<ol>
+<li><strong>先看圈：</strong>三角形 r–s–t–r、三角形 t–u–v–t 和四圈 w–x–y–z–w 各自給一組邊。兩個三角形雖共用 t，若要把兩邊的邊放入同一簡單圈，離開與回到對側都得穿過 t，會重複經過該點，因此不能合併。</li>
+<li><strong>再看橋：</strong>刪 qr，q 與其餘頂點分離；刪 tw，四圈與左半分開。其餘邊都在圈上，拿掉一邊仍可沿圈繞過。故五個區塊的頂點集是 {q,r}、{r,s,t}、{t,u,v}、{t,w} 和 {w,x,y,z}，取各自對應的邊。</li>
+<li><strong>最後看割點：</strong>刪 r 隔開 q；刪 t 使左三點、右三角餘下兩點與四圈三方分離；刪 w 隔開 x、y、z。其它點只屬一塊，刪掉後該塊餘下仍連通，並未拆掉接合點。所以割點是 r、t、w。</li>
+</ol>
+<p><strong>自查：</strong>保留圖中所有邊，只新增 rw。哪些橋、割點與區塊改變？不能只回答「新的圈有更多邊」。</p>
+<details class="note"><summary>核對新增 rw 後的區塊</summary><p>新三角形 r–t–w–r 和舊三角形 r–s–t–r 共用邊 rt，按同圈關係合成 <strong>一個四點區塊</strong> {r,s,t,w}；tw 因此不再是橋，只剩 qr。t 仍是 {t,u,v} 唯一的外接點，w 仍是四圈唯一的外接點，r 仍連到 q，因此三個割點都保留。全圖改成四塊：{q,r}、{r,s,t,w}、{t,u,v}、{w,x,y,z}。新增邊時不能只用「橋消失」推論它兩端都不再是割點。</p></details>
+<p>教材：<a href="https://lib.ysu.am/open_books/413940.pdf#page=112">Chartrand–Zhang《A First Course in Graph Theory》§5.2，圖 5.5／習題 5.9（印 102／PDF 112）</a>。圖按原拓撲重畫，拆解步驟與新增 rw 自查為本站補充。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜CE 還沒增建時，區塊怎麼分？</h2>
+<p>從上圖的增建後校園移除 CE，回到原校園。列出每一個區塊和屬於多個區塊的頂點。想一想，若只看區塊內部，為什麼仍可能漏掉整張圖的割點？</p>
+<details class="note"><summary>核對區塊與共用頂點</summary>
+<p>三個區塊為三角形 ABC、邊 CD 連同兩端、邊 DE 連同兩端。跨過 CD 或 DE 的較大連通子圖會留下至少一個割點。C 屬於 ABC 與 CD，D 屬於 CD 與 DE。C 和 D 在各自區塊內都不會讓分量變多，但兩個區塊之間的通路分別靠它們接合。</p></details>
+</section>
+
+<footer>
+<h2>來源與回讀</h2>
+<p><a href="https://store.doverpublications.com/products/9780486483689">Chartrand 與 Zhang，<i>A First Course in Graph Theory</i> §5.2</a> 的區塊定義、區塊相交與割點。校園案例沿用<a href="/principle-explorer-pages/mathematics/graph-bridges/#practice">〈圖的橋與迴路〉</a>，對照圖與短證明按本課順序重組。</p>
+<p><a href="/principle-explorer-pages/mathematics/graph-theory/cuts-and-connectivity/#article-directory">回單元文章目錄</a></p>
+<noscript><p><a href="/principle-explorer-pages/mathematics/graph-theory/cut-vertices/">上一篇：割點與連通分量</a> · <a href="/principle-explorer-pages/mathematics/graph-theory/connectivity/">下一篇：點割、邊割與連通度</a></p></noscript>
+</footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

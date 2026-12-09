@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Wilson 信賴區間與實際涵蓋率｜原理探索所</title>
+  <meta name="description" content="把每次抽樣的筆數加倍，看看區間寬度和涵蓋率怎麼變。">
+  <link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+  <link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+  <link rel="stylesheet" href="/principle-explorer-pages/mathematics/labs/lab.css">
+</head>
+<body class="unit-index" data-atlas-domain="domain-math">
+<main class="unit-page math-lab" id="main" data-math-lab="wilson-interval-coverage" data-math-lab-course="statistics" data-math-lab-unit="/principle-explorer-pages/mathematics/units/robust-statistical-inference-unit/">
+<header class="unit-intro">
+  <h1>Wilson 信賴區間與實際涵蓋率</h1>
+
+</header>
+<section class="unit-section" id="experiment">
+  <h2 class="lab-accessible-heading">動手試</h2>
+  <p class="lab-first-action">把每次抽樣從 5 筆改成 10 筆，母體成功率維持 5%。看看平均寬度和涵蓋率是不是一起下降。</p>
+  <p data-lab-loading>正在載入實驗。</p>
+<noscript><p>開啟 JavaScript 即可操作。也可從頁尾回到課文。</p></noscript>
+<div class="lab-panel" data-lab-workspace hidden>
+  <div class="lab-visual" data-lab-visual></div>
+  <p class="lab-outcome" data-lab-outcome role="status" aria-atomic="true"></p>
+  <div class="lab-primary-control" data-lab-primary hidden></div>
+  <div class="lab-comparison" data-lab-comparison hidden>
+    <p>上一次<span data-lab-previous></span></p>
+  </div>
+  <div class="lab-more">
+    <details data-lab-custom><summary>調整其他條件</summary>
+      <div class="lab-presets" role="group" aria-label="切換實驗條件" data-lab-presets></div>
+      <div class="lab-controls" data-lab-settings></div>
+      <p><button type="button" data-lab-reset>重設</button></p>
+    </details>
+    <details data-lab-details><summary>為什麼會這樣？</summary>
+      <p data-lab-reason></p>
+      <div data-lab-output></div>
+    </details>
+  </div>
+</div>
+</section>
+<section class="unit-section lab-interpretation" id="interpretation">
+  <h2>看完圖，再想一想</h2>
+  <p>為什麼從 5 筆改成 10 筆後，平均區間縮短，涵蓋率也下降？</p>
+  <details><summary>看解釋</summary><p>母體比例維持 5% 時，兩組設定都只有成功 0 次或 1 次的區間碰到虛線。抽 10 筆比抽 5 筆更容易成功至少 2 次，所以涵蓋率下降。</p></details>
+  <details><summary>回顧用到的觀念</summary>
+    <div class="lab-lead"><p>虛線是真正的母體比例。一次抽樣得到的成功次數，決定你落在圖上的哪一條橫線。</p>
+<p>各筆獨立成功的機率是母體比例 p。Wilson 區間保留通過分數檢定的候選 p₀，也就是滿足 (k − np₀)² ≤ 1.96² n p₀(1 − p₀) 的比例。</p>
+<p>會抽到每條橫線的機率通常不同。把碰到虛線的橫線各自對應的機率加起來，才是這個方法在目前設定下的涵蓋率。</p></div>
+    <ol class="lab-instructions" start="2"><li>展開「為什麼會這樣？」看表裡碰到虛線的區間各有多大機率。</li></ol>
+  </details>
+</section>
+
+<section class="unit-section" id="references">
+  <h2>回到課文與教材</h2>
+  <ul class="lab-reading-links"><li><a href="/principle-explorer-pages/mathematics/statistics/proportion-score-intervals-and-testing/#wilson-score">由分數檢定反解 Wilson 區間</a></li><li><a href="/principle-explorer-pages/mathematics/statistics/confidence-interval-coverage/#coverage">從重複抽樣讀出涵蓋率</a></li></ul>
+  <ul class="lab-reading-links"><li>參考重複抽樣下的信賴區間涵義與比例估計的抽樣模型。 <a href="https://www.onlinestatbook.com/Online_Statistics_Education.pdf#page=337">David M. Lane 等《Introduction to Statistics》頁 337–338、358–359</a></li><li>參考 Wilson 端點，本站用二項機率逐項加總得到其有限樣本涵蓋率。 <a href="https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm">NIST/SEMATECH e-Handbook §7.2.4.1｜Wilson interval</a></li><li>參考以橫線顯示區間、用母體參數的固定位置比對涵蓋，計算改為二項枚舉。 <a href="https://onlinestatbook.com/mobile/estimation/ci_sim.html">Online Statistics Education｜Confidence Interval Demonstration</a></li></ul>
+</section>
+<footer class="unit-footer lab-footer"><a class="unit-link" href="/principle-explorer-pages/mathematics/units/robust-statistical-inference-unit/#unit-labs">回對應單元</a><a class="unit-link" href="/principle-explorer-pages/mathematics/statistics/#math-labs">本課其他 Lab</a><a class="unit-link" href="/principle-explorer-pages/mathematics/labs/">六門數學 Lab</a></footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/mathematics/labs/lab.mjs" type="module"></script>
+</body></html>

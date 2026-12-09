@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>2-因子分解：從 Euler 迴路到匹配｜原理探索所</title><meta name="description" content="用 Euler 定向與完美匹配，證明偶數正則圖可分解成 2-因子。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/graph-theory/">圖論</a> / <a href="/principle-explorer-pages/mathematics/graph-theory/factors-and-edge-coloring/">因子分解與邊著色</a></p>
+<h1>2-因子分解：從 Euler 迴路到匹配</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/graph-theory/covers/euler-to-two-factorization.svg" width="650" height="166" alt="用 Euler 定向與完美匹配，證明偶數正則圖可分解成 2-因子。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead"><strong>2-因子</strong>是包含全部頂點且每點度數都等於 2 的子圖。有限簡單圖中，度數恰為 2 的連通分量是一個環，所以 2-因子可以由多個互不相交的環組成。若它剛好只有一個環，那才是一條 Hamilton 環。</p></header>
+<section id="even-degree-factors">
+<h2 data-topic-terms="2-因子分解|two-factorization">各點的度數要是相同的偶數</h2>
+<p>若圖的邊可分成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 個 2-因子，每個頂點在每個因子中恰有兩條邊，所以原圖每點度數都是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>k</mi></mrow><annotation encoding="application/x-tex">2k</annotation></semantics></math>。反過來，任何有限的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>k</mi></mrow><annotation encoding="application/x-tex">2k</annotation></semantics></math>-正則圖（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k\ge1</annotation></semantics></math>）也能拆成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 個 2-因子。這需要先把每個頂點的兩種角色分開。</p>
+
+</section>
+<section id="euler-orientation">
+<h2 data-topic-terms="Euler 定向">沿 Euler 迴路給每條邊方向</h2>
+<p>圖若不連通，就分別處理各個連通分量。每個分量的所有頂點度數都是偶數，因此都有 Euler 迴路。沿迴路將每條邊定向，讓每次走進一點隨後也會走出，起點在最後閉合。各邊恰好走一次，所以在每點 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>k</mi></mrow><annotation encoding="application/x-tex">2k</annotation></semantics></math> 條邊中，進入和離開各有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 條。</p>
+<p>建立一個二分圖。每個原頂點 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 在左邊建立 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">v_{\mathrm{out}}</annotation></semantics></math>，右邊建立 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><annotation encoding="application/x-tex">v_{\mathrm{in}}</annotation></semantics></math>。原有向邊 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>→</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">u\to v</annotation></semantics></math> 對應二分邊 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>u</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><msub><mi>v</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub></mrow><annotation encoding="application/x-tex">u_{\mathrm{out}}v_{\mathrm{in}}</annotation></semantics></math>。左副本各有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 條出邊，右副本各有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 條入邊，所以二分圖是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>-正則。</p>
+</section>
+<section id="matching-to-factors">
+<h2 data-topic-terms="出入副本匹配">將匹配轉回原圖</h2>
+<p>依上一篇，這個二分圖可分成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 個完美匹配。在任一個匹配中，每個 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">u</mi><mi mathvariant="normal">t</mi></mrow></msub><annotation encoding="application/x-tex">v_{\mathrm{out}}</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow></msub><annotation encoding="application/x-tex">v_{\mathrm{in}}</annotation></semantics></math> 各被使用一次。轉回原圖，就是每點有一條選中的出邊和一條選中的入邊。它們是兩條不同的原邊，因為圖沒有自環而每條原邊只定向一次。忽略方向後，每點度數就是 2。</p>
+<p>二分圖的每條邊和一條原邊一一對應。各匹配分割二分圖的邊，所以轉回後各 2-因子也分割原圖的邊。這就證明了反向結論。</p>
+</section>
+<section id="six-vertex-factorization">
+<h2 data-topic-terms="2-因子算例">同一張六點圖可以拆成三角形和六環</h2>
+<p>讓 A、B、C、D、E、F 原先兩兩相連，再移除 AD、BE、CF。每點原有五條邊，移除一條後成為 4-正則圖。下面是一組分解：</p>
+<ul>
+<li>第一個因子包含兩個三角形 A–B–C–A、D–E–F–D。</li>
+<li>第二個因子是一個六環 A–E–C–D–B–F–A。</li>
+</ul>
+<p>第一個因子取的是兩個三點組各自內部的邊，第二個取剩下的跨組邊。每點在每個因子中度數都是 2，各因子有六條邊，合起來正好是原來的十二條。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 175" role="img" aria-label="Two factors on the same six vertices. The first is ABC and DEF; the second is AECDBF." data-lesson-diagram>
+<polyline points="86.00,31.00 132.77,58.00 132.77,112.00 86.00,31.00" fill="none" stroke="#2c7261" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="86.00,139.00 39.23,112.00 39.23,58.00 86.00,139.00" fill="none" stroke="#2c7261" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="86.00" cy="31.00" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="86.0" y="34.8" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">A</text>
+<circle cx="132.77" cy="58.00" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="132.7653718043597" y="61.8" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">B</text>
+<circle cx="132.77" cy="112.00" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="132.7653718043597" y="115.79999999999998" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">C</text>
+<circle cx="86.00" cy="139.00" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="86.0" y="142.8" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">D</text>
+<circle cx="39.23" cy="112.00" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="39.23462819564032" y="115.80000000000001" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">E</text>
+<circle cx="39.23" cy="58.00" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="39.23462819564032" y="61.79999999999999" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">F</text>
+<text x="86" y="163" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Two triangles</text>
+<polyline points="258.00,31.00 211.23,112.00 304.77,112.00 258.00,139.00 304.77,58.00 211.23,58.00 258.00,31.00" fill="none" stroke="#a34b30" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="258.00" cy="31.00" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="258.0" y="34.8" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">A</text>
+<circle cx="304.77" cy="58.00" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="304.7653718043597" y="61.8" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">B</text>
+<circle cx="304.77" cy="112.00" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="304.7653718043597" y="115.79999999999998" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">C</text>
+<circle cx="258.00" cy="139.00" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="258.0" y="142.8" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">D</text>
+<circle cx="211.23" cy="112.00" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="211.2346281956403" y="115.80000000000001" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">E</text>
+<circle cx="211.23" cy="58.00" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="211.2346281956403" y="61.79999999999999" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">F</text>
+<text x="258" y="163" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">One six-cycle</text>
+</svg><figcaption>兩幅使用同一組頂點。左邊是兩個三角形，右邊是六環。每幅各有六條邊，合計涵蓋原圖全邊。</figcaption></figure>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜指定一個六環作第一個因子</h2>
+<p>在同一張 4-正則圖中，先拿走六環 A–E–C–D–B–F–A。剩下的一定是 Hamilton 環嗎？這個例子的剩餘邊實際長什麼樣？</p>
+<details class="note"><summary>核對答案</summary><p>拿走六環後，每點度數從 4 減為 2，剩下的是一個 2-因子。這次剩下的是 A–B–C–A 和 D–E–F–D 兩個三角形，共涵蓋全部頂點但分成兩個分量。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Chartrand–Zhang《A First Course in Graph Theory》，Dover 2012 版 §8.2，本地 PDF 第 246–248 頁。Euler 定向、二分副本及 2-因子證明依教材整理，六點圖與分解依圖 8.11 改標為 A–F，自查為本課安排。</p><p><a href="/principle-explorer-pages/mathematics/graph-theory/factors-and-edge-coloring/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/graph-theory/one-factor-regular-bipartite/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/graph-theory/bipartite-edge-coloring/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

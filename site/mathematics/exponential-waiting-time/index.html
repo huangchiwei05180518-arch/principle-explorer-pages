@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>指數分布與無記憶性｜原理探索所</title>
+<meta name="description" content="從還沒收到封包的機率出發，讀懂指數分布的密度、等待速率和無記憶性。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot">
+<main data-article-body id="main">
+<header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/probability/">機率</a> / <a href="/principle-explorer-pages/mathematics/probability/continuous-waiting/">連續分布與等待時間</a></p>
+<h1>指數分布與無記憶性</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/exponential-waiting-time.svg" width="650" height="160" alt="時間軸先標出已等一秒，再高亮從一秒到兩秒的剩餘等待。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">監看網路入口，等了幾秒還沒看到封包。「接下來還要等多久？」要用已知等到現在的條件來算。指數分布有一個特點，從現在起再等一段時間的機率，和剛開始等同樣長的時間相同。</p>
+</header>
+
+<section id="survival">
+<h2 data-topic-terms="指數分布|生存函數|等待時間|exponential distribution|survival function">先問等了多久還沒收到</h2>
+<p>用 <i>T</i> 表示從開始監看到收到第一個封包的等待時間，以秒計。生存函數 <i>S</i>(<i>t</i>)＝P(<i>T</i>＞<i>t</i>)，量的是等超過 <i>t</i> 秒的機率。若 <i>T</i> 服從速率 <i>λ</i>＞0 的指數分布，<i>t</i> ≥ 0 時的生存函數是 <i>S</i>(<i>t</i>)＝e<sup>−<i>λt</i></sup>。剛開始時 <i>S</i>(0)＝1，等得愈久仍沒收到的機率愈小。<i>t</i>＜0 時，因為等待時間非負，<i>S</i>(<i>t</i>)＝1。</p>
+<p>已經等到第一秒和等到第二秒分別是兩個事件，其中後者包含於前者。令 <i>λ</i>＝1 每秒，等過兩秒的機率是 e⁻²。若已知道等過一秒，只在這群等待中看有多少也超過兩秒，比例是 e⁻² ÷ e⁻¹＝e⁻¹。</p>
+<figure id="reader-visual" data-reader-visual>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370 220" data-lesson-diagram role="img" aria-label="速率為一時的生存曲線。等過一秒的機率是 e 的負一次方，等過兩秒的機率是 e 的負二次方。">
+<path d="M52 27V167H338" fill="none" stroke="#63796d" stroke-width="1.5"/>
+<path d="M52 118.1H122V167 M52 149H192V167" fill="none" stroke="#9db0a4" stroke-dasharray="4 4"/>
+<polyline points="52,34.00 59,46.66 66,58.11 73,68.47 80,77.85 87,86.33 94,94.01 101,100.95 108,107.24 115,112.93 122,118.07 129,122.73 136,126.94 143,130.75 150,134.20 157,137.32 164,140.15 171,142.70 178,145.02 185,147.11 192,149.00 199,150.71 206,152.26 213,153.67 220,154.93 227,156.08 234,157.12 241,158.06 248,158.91 255,159.68 262,160.38 269,161.01 276,161.58 283,162.09 290,162.56 297,162.98 304,163.37 311,163.71 318,164.02 325,164.31 332,164.56" fill="none" stroke="#296759" stroke-width="3"/>
+<circle cx="122" cy="118.1" r="4" fill="#a55236"/><circle cx="192" cy="149" r="4" fill="#a55236"/>
+<g fill="#244238" font-family="system-ui,sans-serif" font-size="15">
+<text x="14" y="20">Survival</text><text x="34" y="39">1</text><text x="117" y="187">1</text><text x="188" y="187">2</text>
+<text x="130" y="112">e⁻¹</text><text x="201" y="143">e⁻²</text><text x="250" y="207">Time (s)</text>
+</g></svg>
+<figcaption>曲線高度是還沒收到的機率。已等過一秒後，再多等一秒的機率要用兩處高度相除。</figcaption>
+</figure>
+</section>
+
+<section id="memorylessness">
+<h2 data-topic-terms="無記憶性|剩餘等待|memorylessness|memoryless property">已經等了多久，為什麼會在比值裡消掉？</h2>
+<p>已知等過 <i>s</i> 秒，要再等超過 <i>t</i> 秒，表示總等待超過 <i>s</i>＋<i>t</i> 秒。對 <i>s</i>、<i>t</i> ≥ 0，有</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mi>P</mi><mo>(</mo><mi>T</mi><mo>&gt;</mo><mi>s</mi><mo>+</mo><mi>t</mi><mo>|</mo><mi>T</mi><mo>&gt;</mo><mi>s</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mi>S</mi><mo>(</mo><mi>s</mi><mo>+</mo><mi>t</mi><mo>)</mo></mrow><mrow><mi>S</mi><mo>(</mo><mi>s</mi><mo>)</mo></mrow></mfrac><mo>=</mo><msup><mi>e</mi><mrow><mo>−</mo><mi>λ</mi><mi>t</mi></mrow></msup>
+</mrow></math>
+<p>分子 e<sup>−<i>λ</i>(<i>s</i>＋<i>t</i>)</sup> 分成 e<sup>−<i>λs</i></sup> 與 e<sup>−<i>λt</i></sup> 的乘積，第一因子和分母約掉。這就是<strong>無記憶性</strong>。從現在重新計時，剩下的等待仍有同一個分布。這個條件只告訴我們在 <i>s</i> 秒以前尚未收到。</p>
+<p>換成每隔 5 秒固定送出一個封包、從上次送出開始計時，總等待就是 5 秒。才開始時再等超過 2 秒的機率為 1，已等過 4 秒後，再等超過 2 秒的機率為 0。遇到固定週期或負載改變，仍要靠到達的模型判斷能否使用指數分布。</p>
+</section>
+
+<section id="exponential-short-window">
+<h2 tabindex="-1" data-topic-terms="指數分布短時間窗|固定時間格與幾何分布|瞬時失效率|exponential short window">短時間窗內發生的機率：速率乘時間只是近似</h2>
+<p>若等待 <var>T</var> 服從速率 <var>λ</var>＞0 的指數分布，已知前 <var>s</var> 秒還沒發生，問接下來長度 <var>δ</var> 的時間窗內會不會發生。<var>s</var> ≥ 0、<var>δ</var> ＞ 0 時，先把這個條件說清楚：是「尚未發生的那一群」裡有多少會在下一窗發生，不是問全體有多少剛好在這一窗發生。</p>
+<div class="eq form-lines">
+<p>P(s &lt; T ≤ s＋δ ∣ T＞s)</p>
+<p>＝[e<sup>−λs</sup>−e<sup>−λ(s＋δ)</sup>] / e<sup>−λs</sup></p>
+<p>＝1−e<sup>−λδ</sup>，與已等的時間 s 無關。</p>
+</div>
+<p>若從起點算而不是給定 <var>T</var>＞<var>s</var>，就沒有除以 e<sup>−<var>λs</var></sup> 這步。那個原機率是 e<sup>−<var>λs</var></sup>(1−e<sup>−<var>λδ</var></sup>)，因為還要先等過前 <var>s</var> 秒。</p>
+<figure data-reader-visual style="margin-inline:0"><svg xmlns="http://www.w3.org/2000/svg" width="320" height="135" viewBox="0 0 320 135" role="img" aria-labelledby="exponential-window-title" style="width:100%;max-width:400px;height:auto;font:13px system-ui,sans-serif">
+<title id="exponential-window-title">兩條時間線上，零到 δ、以及 s 到 s 加 δ 的區間同寬；後者的條件是先等過 s</title>
+<path d="M30 43h260 M30 96h260" stroke="currentColor" fill="none"/>
+<rect x="30" y="32" width="52" height="11" fill="#9bd9cc" stroke="#176953"/><rect x="164" y="85" width="52" height="11" fill="#9bd9cc" stroke="#176953"/>
+<path d="M30 96h134" stroke="#665098" stroke-width="2.2" stroke-dasharray="5 3"/>
+<g fill="currentColor" text-anchor="middle"><text x="30" y="63">0</text><text x="82" y="63">δ</text><text x="30" y="116">0</text><text x="164" y="116">s</text><text x="216" y="116">s＋δ</text></g>
+<g fill="currentColor"><text x="100" y="35">從起點問：第一窗</text><text x="53" y="85">已知 T＞s</text></g>
+</svg><figcaption>綠色時間窗一樣寬；下圖先限定虛線期間內事件還沒發生，才得到與第一窗相同的機率。</figcaption></figure>
+<h3>何時可以用「速率 × 時間」？</h3>
+<p>令 <var>u</var>＝<var>λδ</var>，沒有單位。因 1−e<sup>−<var>u</var></sup>＝∫<sub>0</sub><sup><var>u</var></sup> e<sup>−<var>v</var></sup>d<var>v</var>，當 <var>u</var> 很小時，這段曲線近似高度 1 的矩形，故機率約是 <var>λδ</var>。矩形在曲線上方，會高估；由 0 ≤ 1−e<sup>−<var>v</var></sup> ≤ <var>v</var>，積分可得誤差 0 ≤ <var>u</var>−(1−e<sup>−<var>u</var></sup>) ≤ <var>u</var>²/2。時間格是否夠短，要看乘積 <var>λδ</var>，不只看 <var>δ</var> 的數字小不小。</p>
+<p><strong>走一遍。</strong>速率為 2／秒，窗寬 0.05 秒，則 <var>λδ</var>＝0.10。已等過 1 秒時，下一窗發生的精確式是 1−e<sup>−0.10</sup>≈0.0952；用 0.10 近似約多算 0.0048。如果不先限於已等過 1 秒的人，落在 (1,1.05] 的機率是 e<sup>−2</sup>(1−e<sup>−0.10</sup>)≈0.0129。</p>
+<h3>每格像重新擲幣，但要分清楚類比的範圍</h3>
+<p>若從零開始每 <var>δ</var> 秒畫一格，令 <var>K</var> 是第一次發生落在第幾格。每次走到格首且事件尚未發生時，當格的成功機率都等於 <var>p</var>＝1−e<sup>−<var>λδ</var></sup>。第 <var>k</var> 格才發生，必須前 <var>k</var>−1 格都未發生，再乘第 <var>k</var> 格的成功率：</p>
+<p class="eq">P(K＝k)＝e<sup>−λ(k−1)δ</sup>(1−e<sup>−λδ</sup>)＝(1−p)<sup>k−1</sup>p，k＝1,2,…。</p>
+<p>所以格號與「一直擲獨立、同成功率的幣，直到第一次成功」有同一個幾何分布；只用精確的 <var>p</var> 時是等式，換成 <var>λδ</var> 才是近似。這不表示同一個 <var>T</var> 落在各個不同格的事件彼此獨立，因為一次等待只會落在一格。</p>
+<div class="lesson-check" data-reader-check><p><strong>自查｜同一窗，問法不同。</strong>速率 3／秒，每格寬 0.04 秒。求已知等過 0.40 秒後，下一格發生的精確機率及「速率 × 時間」的近似值。再求不加這個條件時，第一次發生恰落在第 11 格 (0.40,0.44] 的機率。哪一題要先乘前十格都沒發生的機率？</p>
+<details class="note"><summary>核對下一格與第十一格</summary><p>此時 <var>λδ</var>＝0.12，下一格的條件機率是 1−e<sup>−0.12</sup>≈0.1131，近似為 0.12。第二題從起點算，要再乘 P(<var>T</var>＞0.40)＝e<sup>−1.20</sup>，因此答案為 e<sup>−1.20</sup>(1−e<sup>−0.12</sup>)≈0.0341；用幾何格號算就是 (1−<var>p</var>)<sup>10</sup><var>p</var>。</p></details></div>
+<p class="source-note">教材對照：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/ab059a5f4f231a887f2ef118fc314cea_MITRES_6_012S18_L09.pdf#page=7">MIT RES.6-012 第 9 講 PDF 第 7 頁</a>和<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/e08817c93811dd15a9d3115915465f17_3kxnPEDecIA.pdf">L09.4 逐字稿</a>。保留原教材的兩個同寬時間窗及擲幣類比；誤差上界、精確格號分布、算例與自查為本站補充。</p>
+</section>
+<section id="rate-and-density">
+<h2 data-topic-terms="速率|指數密度|平均等待|rate parameter|expected waiting time">速率愈大，平均等待愈短</h2>
+<p>沿用<a href="/principle-explorer-pages/mathematics/statistics/density-and-cumulative-distribution/#density">密度和累積分布</a>的關係，<i>t</i> ≥ 0 時，F(<i>t</i>)＝1−e<sup>−<i>λt</i></sup>。在 <i>t</i>＞0 微分，得到密度 <i>λ</i>e<sup>−<i>λt</i></sup>。在 <i>t</i>＜0 密度為 0。在 <i>t</i>＝0，累積分布的左右斜率不同，密度在這個單點取什麼值都不影響機率。區間 <i>a</i> 到 <i>b</i> 的機率，可用 <i>S</i>(<i>a</i>)−<i>S</i>(<i>b</i>)。因為單點機率為 0，區間端點是否包含對這個差沒有影響。</p>
+<p>計算平均，把 <i>t</i> 乘上密度再從 0 積到無窮。用分部積分，<i>−te</i><sup>−<i>λt</i></sup> 在兩端都趨向 0，剩下 e<sup>−<i>λt</i></sup> 的積分，所以 E[<i>T</i>]＝1／<i>λ</i>。速率以「每秒」計，平均以「秒」計。例如速率 2 每秒，平均為 0.5 秒。用毫秒表示同一時間時，速率是 0.002 每毫秒，平均變成 500 毫秒。</p>
+</section>
+
+<section id="exponential-density-shape">
+<h2 tabindex="-1" data-topic-terms="指數分布的變異數|指數密度的形狀|速率|exponential variance">速率怎麼改變指數密度的形狀和變異數？</h2>
+<p>指數等待的密度從正時間那側起跳，<var>t</var>＞0 時為 <var>λ</var>e<sup>−<var>λt</var></sup>。<var>λ</var> 越大，右側起始高度越高，也下降得越快；並不是每個時間點的密度都比較高。總面積仍為 1，因為 ∫<sub>0</sub><sup>∞</sup> <var>λ</var>e<sup>−<var>λt</var></sup> d<var>t</var>＝[−e<sup>−<var>λt</var></sup>]<sub>0</sub><sup>∞</sup>＝1。這裡需要 <var>λ</var>＞0；直接令 <var>λ</var>＝0 會得到零面積，不是機率密度。</p>
+<figure data-reader-visual style="margin-inline:0"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 163" width="320" height="163" role="img" aria-labelledby="exponential-rate-compare-title" style="width:100%;max-width:410px;height:auto;font:13px system-ui,sans-serif">
+<title id="exponential-rate-compare-title">相同刻度下，速率二的實線起初較高、陡降；速率二分之一的虛線起初較低，約在 0.92 秒後反而較高</title>
+<path d="M42 19v105h244 M37 24h5 M37 99h5 M99 124v5 M156 124v5 M213 124v5 M270 124v5" stroke="currentColor" fill="none"/>
+<path d="M42.000 24.000L45.562 35.750L49.125 46.120L52.688 55.271L56.250 63.347L59.812 70.474L63.375 76.763L66.938 82.314L70.500 87.212L74.062 91.535L77.625 95.350L81.188 98.716L84.750 101.687L88.312 104.309L91.875 106.623L95.438 108.665L99.000 110.466L102.562 112.057L106.125 113.460L109.688 114.699L113.250 115.792L116.812 116.756L120.375 117.607L123.938 118.358L127.500 119.021L131.062 119.606L134.625 120.123L138.188 120.578L141.750 120.980L145.312 121.335L148.875 121.648L152.438 121.925L156.000 122.168L159.562 122.384L163.125 122.574L166.688 122.741L170.250 122.889L173.812 123.020L177.375 123.135L180.938 123.236L184.500 123.326L188.062 123.405L191.625 123.475L195.188 123.537L198.750 123.591L202.312 123.639L205.875 123.682L209.438 123.719L213.000 123.752L216.562 123.781L220.125 123.807L223.688 123.830L227.250 123.850L230.812 123.867L234.375 123.883L237.938 123.897L241.500 123.909L245.062 123.920L248.625 123.929L252.188 123.937L255.750 123.945L259.312 123.951L262.875 123.957L266.438 123.962L270.000 123.966" stroke="#176953" stroke-width="2.5" fill="none"/>
+<path d="M42.000 99.000L45.562 99.769L49.125 100.515L52.688 101.237L56.250 101.938L59.812 102.616L63.375 103.274L66.938 103.912L70.500 104.530L74.062 105.129L77.625 105.710L81.188 106.272L84.750 106.818L88.312 107.346L91.875 107.859L95.438 108.355L99.000 108.837L102.562 109.303L106.125 109.755L109.688 110.194L113.250 110.618L116.812 111.030L120.375 111.429L123.938 111.816L127.500 112.191L131.062 112.554L134.625 112.906L138.188 113.248L141.750 113.578L145.312 113.899L148.875 114.210L152.438 114.511L156.000 114.803L159.562 115.086L163.125 115.360L166.688 115.626L170.250 115.884L173.812 116.133L177.375 116.375L180.938 116.610L184.500 116.837L188.062 117.058L191.625 117.271L195.188 117.478L198.750 117.679L202.312 117.873L205.875 118.062L209.438 118.245L213.000 118.422L216.562 118.593L220.125 118.760L223.688 118.921L227.250 119.077L230.812 119.229L234.375 119.375L237.938 119.518L241.500 119.656L245.062 119.789L248.625 119.919L252.188 120.044L255.750 120.166L259.312 120.284L262.875 120.398L266.438 120.509L270.000 120.617" stroke="#665098" stroke-width="2.5" stroke-dasharray="5 3" fill="none"/>
+<g fill="currentColor" text-anchor="middle"><text x="18" y="22">f(t)</text><text x="24" y="30">2</text><text x="24" y="103">0.5</text><text x="42" y="145">0</text><text x="99" y="145">1</text><text x="156" y="145">2</text><text x="213" y="145">3</text><text x="270" y="145">4</text><text x="298" y="146">秒</text></g>
+<g fill="currentColor"><path d="M159 25h25" stroke="#176953" stroke-width="2.5"/><text x="191" y="29">λ＝2／秒</text><path d="M159 46h25" stroke="#665098" stroke-width="2.5" stroke-dasharray="5 3"/><text x="191" y="50">λ＝0.5／秒</text></g>
+</svg><figcaption>兩條曲線用同一組橫縱刻度。實線在零點附近較高；較長的等待由虛線保留更多面積。曲線在零點的起始高度不是 P(<var>T</var>＝0)。</figcaption></figure>
+<p>例如比較速率 2／秒與 0.5／秒，等超過 1 秒的機率是從 1 往右的<strong>尾面積</strong>。兩者分別為 e<sup>−2</sup>≈0.1353 與 e<sup>−0.5</sup>≈0.6065。即使實線在較早的地方更高，也不能把某一點的高度當作這個尾面積。</p>
+<h3>從二次矩算出整個分布的分散</h3>
+<p>前一節算得 E[<var>T</var>]＝1/<var>λ</var>。二次矩要在期望積分中把 <var>t</var> 換成 <var>t</var>²；用分部積分，邊界項 −<var>t</var>²e<sup>−<var>λt</var></sup> 在 0 與無窮遠皆為 0，剩下的積分就是兩倍的 ∫<sub>0</sub><sup>∞</sup> <var>t</var>e<sup>−<var>λt</var></sup>d<var>t</var>：</p>
+<div class="eq form-lines"><p>E[T²]＝∫<sub>0</sub><sup>∞</sup> t² λe<sup>−λt</sup> dt＝(2/λ) E[T]＝2/λ²。</p><p>Var(T)＝E[T²]−(E[T])²＝1/λ²。</p></div>
+<p>標準差是 1/<var>λ</var>，和平均在這個分布中恰好相等：速率 2／秒時兩者都是 0.5 秒，變異數是 0.25 秒²；速率 0.5／秒時兩者都是 2 秒，變異數是 4 秒²。速率變四倍，變異數不是除以四，而是除以十六。</p>
+<div class="lesson-check" data-reader-check><p><strong>自查｜比速率，不要把密度當尾端。</strong>甲、乙的等待時間分別服從速率 1／秒、3／秒的指數分布。比較兩者在 <var>t</var>＝1 秒時的密度、等超過 1 秒的機率，以及變異數。速率較大的一方在 1 秒處的密度還比較高嗎？</p>
+<details class="note"><summary>核對密度、面積與變異數</summary><p>甲在 1 秒的密度為 e<sup>−1</sup>≈0.3679／秒，乙為 3e<sup>−3</sup>≈0.1494／秒，所以乙在 1 秒處已較低。尾面積則分別為 e<sup>−1</sup>≈0.3679 與 e<sup>−3</sup>≈0.0498，無單位。甲的變異數為 1 秒²，乙為 1/9 秒²；速率是三倍，變異數只有九分之一。</p></details></div>
+<p class="source-note">教材對照：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/71ebbc0aba25b78808dcbe003c8928f6_MITRES_6_012S18_L08.pdf#page=9">MIT RES.6-012 第 8 講，PDF 第 9 頁</a>與<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/dd4654b62e1f4b1b33978d71f8f9dfbb_FOFtMqCxZt0.pdf">L08.6 逐字稿</a>。圖依原講義重製兩種速率的密度對照，數值與自查為本站自編。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜已等一秒，接下來呢？</h2>
+<p>假設速率為 2 每秒。已知等過 1 秒，還要再等超過 1 秒的機率是多少？若直接從起點問等過 2 秒，答案又是多少？試用毫秒再算第一題。</p>
+<details class="note"><summary>核對兩種機率與單位</summary>
+<p>有條件時用 e⁻⁴ ÷ e⁻²＝e⁻²，約為 0.1353。從起點問的則是 e⁻⁴，約為 0.0183。換到毫秒，第一題的剩餘時間為 1000 毫秒，λt＝0.002×1000＝2，答案仍為 e⁻²。</p>
+</details>
+</section>
+
+<footer>
+<h2>來源與回讀</h2>
+<p>密度與尾端對照 Bertsekas 與 Tsitsiklis《Introduction to Probability》2e §3.2 的指數分布例。無記憶性對照 Sheldon Ross《Introduction to Probability Models》10e §5.2.2。封包和單位換算為本站自編。</p>
+<p><a href="/principle-explorer-pages/mathematics/probability/continuous-waiting/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/units/probability/#more-probability">回機率入門</a></p>
+</footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

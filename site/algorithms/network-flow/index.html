@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>網路流、殘餘網路與增廣路｜原理探索所</title><meta name="description" content="最大流問的是從起點到終點最多能送多少。每條邊有容量，中繼點必須流入等於流出。做過一次分配後，殘餘網路把還能加上的量和能撤回的量都畫出來，讓流量有機會改道。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<link rel="stylesheet" href="/principle-explorer-pages/algorithms/graph-step-figure.css">
+<link rel="stylesheet" href="/principle-explorer-pages/algorithms/network-flow/flow-figures.css">
+</head>
+<body>
+<a class="skip" href="#main">跳至本文內容</a>
+<header><a class="brand" href="/principle-explorer-pages/courses/">原理探索所</a><a href="/principle-explorer-pages/algorithms/units/network-flow/#article-directory">文章目錄</a></header>
+<main id="main" data-article-body tabindex="-1">
+<section class="hero">
+<div class="eyebrow">資工 / 演算法 / 網路流與最小割</div>
+<h1 data-search-alias="網路流|殘餘邊|增廣路|network flow|residual network|augmenting path">網路流、殘餘網路與增廣路</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/lesson-previews/network-flow.svg" width="520" height="152" alt="從 S 到 T 送一單位流量，當所有流量都要通過同一條邊時，這條邊的容量決定上限。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">最大流問的是從起點到終點最多能送多少。每條邊有容量，中繼點必須流入等於流出。做過一次分配後，殘餘網路把還能加上的量和能撤回的量都畫出來，讓流量有機會改道。</p>
+</section>
+
+<section id="flow-constraints">
+<h2 data-topic-terms="最大流|網路流|flow conservation|maximum flow">怎樣才算一個可行流？</h2>
+<p id="general-flow-test">給定有限有向圖、不同的起點 S 和終點 T，以及每條原邊的非負容量。要判斷一組邊流量是否可行，先檢查每條原邊 <var>u</var>→<var>v</var> 上的流量是否介於 0 和該邊容量之間，再檢查每個非 S、T 頂點的流入總量是否等於流出總量。不存在的邊不承載流量。</p>
+<p>流值是 S 的<strong>流出減流入</strong>，也等於 T 的<strong>流入減流出</strong>。把全圖各點的淨流出相加，每條邊在兩端一正一負正好抵消；其餘頂點的淨流出都為零，所以 S 的淨流出等於 T 的淨流入。流量送回 S 或從 T 流出時，不能把毛流量當成流值。</p>
+<p>這張圖有五條邊，容量都是 1。沿 S→A→B→T 送入 1 單位後，A、B 都恰好有 1 流入、1 流出，沒有一條邊超過容量。邊上左邊寫流量，右邊寫容量，所以這三條邊現在是 1/1。流值是 S 的淨流出，也就是送出的流量扣掉流回 S 的流量。本例沒有流回 S，流值就是 1。</p>
+<p>S→A 和 B→T 都用滿了。只看原圖中還能前進的邊，從 S 經過 B 就走不下去。仔細看 A→B，這條邊上的 1 單位可以撤回，讓 A 的流量改道。</p>
+<h3 id="check-flow-feasibility">自查｜起點有入流時怎麼算？</h3>
+<p>有向圖只有 S、A、T 三點和三條邊。各邊「流量／容量」為 S→A：5／6，A→S：2／2，A→T：3／4。判斷這組流是否可行，並分別從 S 與 T 算流值。</p>
+<details><summary>查看解答</summary><p>可行：三條邊都沒有超容量或負流量，A 流入 5、流出 2＋3＝5。S 的淨流出為 5−2＝3；T 沒有流出，淨流入為 3。5 只是從 S 送出的毛流量。</p></details>
+</section>
+<section id="residual-network">
+<h2 data-topic-terms="殘餘網路|反向殘餘邊|residual network|reverse edge">殘餘網路把可加和可撤回的量都畫出來</h2>
+<p>原邊 u→v 的容量是 <i>c</i>，當前流量是 <i>f</i>。在殘餘圖中，u→v 還能加 <i>c</i> − <i>f</i>，v→u 可以撤回 <i>f</i>。只畫大於零的殘餘容量，反向邊用虛線表示。沿 B→A 更新時，原圖上的 A→B 流量會減少，原來的方向和容量照舊。</p>
+<figure id="flow-augmentation-trace" class="algorithm-step-figure flow-step-figure" data-reader-visual data-step-figure data-step-workspace="sequential">
+<div class="algorithm-trace-graphic flow-frames">
+<img data-step-mark="1" src="/principle-explorer-pages/algorithms/lesson-visuals/flow-first-path.svg" width="640" height="234" alt="流值 1。S 到 A、A 到 B、B 到 T 各為 1/1，其餘是 0/1。">
+<img data-step-mark="2" src="/principle-explorer-pages/algorithms/lesson-visuals/flow-residual-path.svg" width="640" height="234" alt="新路為 S 到 B、B 到 A、A 到 T。三條殘餘容量均為 1，B 到 A 是撤回原邊的虛線。">
+<img data-step-mark="3" src="/principle-explorer-pages/algorithms/lesson-visuals/flow-second-path.svg" width="640" height="234" alt="流值 2。S 到 A 到 T 與 S 到 B 到 T 各送 1，A 到 B 回到 0/1。">
+</div>
+<ol class="step-figure-panels">
+<li data-step-label="第一次送流"><p data-step-summary>S→A→B→T 已送 1。只走沒用滿的原邊，會卡在 B。</p></li>
+<li data-step-label="找殘餘路"><p data-step-summary>沿 S→B→A→T 找到增廣路。虛線 B→A 撤回原邊 A→B 的 1。</p></li>
+<li data-step-label="再送一次"><p data-step-summary>A→B 回到 0/1。上下兩路各送 1，T 共收到 2。</p></li>
+</ol>
+<figcaption>原圖的分數是流量／容量。殘餘圖的數字表示還可加量或可撤回量。</figcaption>
+</figure>
+<details data-reading-details><summary>選讀｜兩個方向都有原邊時</summary>
+<section id="opposite-original-edges" data-toc-omit><h3 data-topic-terms="雙向原邊|殘餘容量合併|antiparallel edges">同一個殘餘方向可以有兩種來源</h3>
+<p>如果 A→B 和 B→A 都是原邊，沿 A→B 增廣時，可以把 A→B 尚未用掉的容量，和 B→A 已送出、現在可撤回的流量加起來。若前者還能加 2，後者能撤回 1，合計能沿 A→B 增廣 3。更新原圖時，分別在 A→B 加 2、在 B→A 減 1。</p>
+<p>本篇主例的每對頂點只有一個原始方向。若兩個方向都是原邊，而求流程式不接受這種輸入，先看下方的<a href="#split-antiparallel-edge">雙向原邊怎麼拆</a>。那裡會說明新中繼點怎麼接、兩段容量怎麼填。</p>
+</section>
+</details>
+</section>
+<section id="split-antiparallel-edge"><h2>雙向原邊：用中繼點拆開</h2>
+<p>同一對頂點可能本來就各有一條方向相反的邊。若手上的<a href="/principle-explorer-pages/algorithms/max-flow-min-cut/#implementation">求流程式</a>不直接接受雙向原邊，可保留一邊，把另一邊拆成兩段。這是在改原圖，不是在刪殘餘網路的反向邊。</p>
+<table><caption>兩條原邊方向相反，容量可以不同</caption><thead><tr><th scope="col">拆之前</th><th scope="col">拆之後</th></tr></thead><tbody><tr><td>A → B，容量 5</td><td>A → B，仍是 5</td></tr><tr><td>B → A，容量 3</td><td>B → X、X → A，兩段各是 3</td></tr></tbody></table>
+<p>X 是專為 B → A 新增的頂點，只有一進一出。依<a href="#flow-constraints">流量守恆</a>，兩段流量必相等。原圖的任一可行流，都能把 B → A 的流量同樣放進兩段，不改變 A 與 B 的淨流量。反過來，新圖任一可行流也能把兩段等量流合回 B → A。容量、守恆與 S 到 T 的流值都保留，所以最大流值不變。若有多對，就為每條被拆的邊另設一個 X，不能共用。</p>
+<aside class="callout" data-reader-check><p><strong>自查。</strong>整張有向圖只有 S → B（3）、B → A（2）、A → B（7）、A → T（4），括號是容量。保留 A → B，把 B → A 拆成 B → X → A：兩段各該給多少容量？原本最多能送多少？若誤把兩段都給 7，又會得到多少？</p><details><summary>核對拆邊後的最大流</summary><p>兩段各給 2。S → B → X → A → T 能送 2；依 B 點的守恆，S → B 加上 A → B 的流量等於 B → X 的流量，所以 S 最多送 2。誤給容量 7 時，同一路可送 3，且 S 只有一條容量 3 的出邊，不能更多。這個 3 並不是原圖的答案。</p></details></aside>
+<p>教材：<a href="https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2012/7c2927794e61bd70c14c07728fa54375_MIT6_046JS12_lec13.pdf#page=9">MIT 6.046J 第 13 講，§13.3.1，頁 9，圖 13.3</a>。表格重述同一種轉換，容量數字與自查為自編。</p>
+</section>
+
+<section id="augmenting-path">
+<h2 data-topic-terms="增廣路|瓶頸容量|augmenting path|Ford–Fulkerson">增廣量取整條路最窄的一段</h2>
+<p>殘餘圖中的一條 S→T 路叫<strong>增廣路</strong>。沿 S→B→A→T 的三條邊都能改 1，瓶頸便是 1。把 S→B 與 A→T 各加 1，再把 A→B 扣回 1，T 就多收到 1。</p>
+<p>一般做法是沿整條路改同一個量。走進中繼點會增加它的淨流入，走出時則扣掉同樣多的淨流入，因此守恆仍成立。取殘餘容量的最小值後，正向最多加到原容量，反向最多扣到零。反覆找路與增廣就是 Ford–Fulkerson 方法。下一篇會用割解釋何時能停。</p>
+<h3 id="residual-after-augmentation">增廣完，要更新哪兩個方向？</h3>
+<p>如果兩個方向都有原邊，先算這個方向的合併殘餘容量：<code>r(u,v) = (c(u,v) − f(u,v)) + f(v,u)</code>。第一項是 u→v 尚可加的流量，第二項是 v→u 可以撤回的流量。</p>
+<p>每輪取一條不重複頂點的增廣路。沿其中一段 u→v 增廣 δ 時，這個方向的殘餘容量減少 δ，反方向的殘餘容量增加 δ。正向加流會用掉可加量、增加可撤回量；撤回反向原流也一樣：用掉 u→v 可撤回的量，卻在 v→u 釋出可再送的空間。若這一段由兩種來源合成，兩種更新量加起來是 δ，殘餘容量仍遵守同一對增減。更新後，下一輪應在<strong>新的</strong>殘餘圖找路；容量歸零的方向不再可走，從零變正的方向現在可走。</p>
+<p>因此，圖中的第一次送流後，A→B 上的殘餘容量由 1 變 0，B→A 由 0 變 1；第二次沿 B→A 撤回那筆流，這兩個方向又變回 1 和 0。</p>
+<h4 id="partial-residual-split">增廣量比合併殘餘容量小，怎麼拆？</h4>
+<p>先從反向原邊撤回，最多撤到這輪需要的量，也不能撤過反向原邊已有的流量。若沿 u→v 增廣 δ，就先撤回 <code>min(δ, f(v,u))</code>，剩下的量再加到 u→v。因為 δ 不超過兩種來源的容量總和，所以剩下的量一定放得進 u→v 未用的容量。這是一種可行的分法，不是唯一的分法。</p>
+<div id="check-partial-residual-split" data-reader-check>
+<h5>自查｜另一段先用滿時，兩個方向各改多少？</h5>
+<p>圖中只有 S、A、B、T，全部原邊的流量／容量為 S→A：2／6、A→B：3／5、B→A：1／2、B→T：2／4。這是一組可行流。沿殘餘路 S→A→B→T 送到瓶頸，按本節「先撤回、再加流」做法更新。求這輪的增廣量、A→B 和 B→A 的新原邊流量，以及 A→B 還剩多少殘餘容量。</p>
+<details><summary>核對瓶頸與兩筆原流</summary>
+<p>三段的殘餘容量依序是 4、(5−3)＋1＝3、2，所以這輪增廣 2。先從 B→A 撤回 1，剩下 1 加到 A→B；更新後，A→B 原流是 4，B→A 原流是 0。A→B 的殘餘容量是 (5−4)＋0＝1，等於舊的 3 減掉增廣量 2。第一段與最後一段各增流 2，所以 A、B 的守恆沒有破壞。</p>
+</details>
+</div>
+<div id="check-residual-after-augmentation" data-reader-check><h4>自查｜增廣後，哪個方向消失？</h4>
+<p>有向圖只有 S、A、B、T 四點和這四條原邊，流量／容量是 S→A：2／6、A→B：3／5、B→A：1／2、B→T：2／5。已知目前的流可行。沿殘餘路 S→A→B→T 增廣一次，寫出增廣量、原圖 A→B 與 B→A 的新流量，以及更新後 A→B、B→A 兩個方向的殘餘容量。</p>
+<details><summary>查看解答</summary><p>三段的殘餘容量依序為 4、(5−3)＋1＝3、3，所以可增廣 3。A→B 增 2 成為 5；B→A 減 1 成為 0。A→B 的殘餘容量由 3 減到 0，不再能走；B→A 原為 (2−1)＋3＝4，現在是 (2−0)＋5＝7。</p></details></div>
+<details><summary>自查｜三條殘餘容量依序為 3、1、2，最多能增廣多少？</summary><p>1。三段都要改同一個量，中間一段的容量只有 1。如果那段是反向邊，只能撤回原邊中已有的 1。</p></details>
+</section>
+<section id="sources">
+<h2>來源與回讀</h2>
+<p>容量、守恆、殘餘網路和增廣路對照 <a href="https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-13-incremental-improvement-max-flow-min-cut/">MIT 6.046J Lecture 13</a>及<a href="https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2012/resources/mit6_046js12_lec13/">附推導的課堂講義</a>。四個頂點的例子與圖為本站自製。 可行流與流值的兩種算法對照 <a href="https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2012/7c2927794e61bd70c14c07728fa54375_MIT6_046JS12_lec13.pdf#page=1">MIT 6.046J（2012 春）第 13 講，頁 1–2</a>。增廣後的殘餘圖對照同一講義 <a href="https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2012/7c2927794e61bd70c14c07728fa54375_MIT6_046JS12_lec13.pdf#page=3">頁 3–5，式 (13.1)–(13.2)、圖 13.2</a>；容許兩方向各有原邊的三點與四點自查是本站自編。</p>
+<p><a href="/principle-explorer-pages/algorithms/max-flow-min-cut/">下一篇：最大流最小割與 Edmonds–Karp</a> · <a href="/principle-explorer-pages/algorithms/units/network-flow/#article-directory">回單元文章目錄</a></p>
+</section>
+
+</main>
+
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

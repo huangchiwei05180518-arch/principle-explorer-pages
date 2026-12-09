@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>憑證撤銷：還在效期內，也要查狀態｜原理探索所</title><meta name="description" content="檢查撤銷證據的範圍和時效，再讀懂三種 OCSP 狀態。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/signatures-and-trust/">數位簽章與公鑰信任</a></p>
+<h1>憑證撤銷：還在效期內，也要查狀態</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/covers/certificate-revocation-evidence.svg" width="650" height="166" alt="檢查撤銷證據的範圍和時效，再讀懂三種 OCSP 狀態。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead"><strong>撤銷</strong>表示憑證在自然到期前就被宣布停用，例如管理者發現對應私鑰已外洩。效期、服務名稱及信任鏈仍要各自檢查。撤銷證據回答的是另一個問題：在指定的驗證時點，簽發者或有權回應的一方對這張憑證回報什麼狀態？</p></header>
+<section id="revocation-evidence">
+<h2 data-topic-terms="CRL|OCSP|撤銷清單">撤銷清單和個別回應要查哪些證據</h2>
+<p>憑證撤銷清單（CRL）是由有權簽署清單的一方發布的清單。先查簽章有效、簽署者可信且有權。再依憑證的分發點設定核對 CRL 簽發者，並檢查適用的分發點、憑證範圍與清單時效。接著用憑證的簽發者和序號查找。如果沒有找到條目，只有當適用的有效清單合計涵蓋所有撤銷原因，才能判定未撤銷。若清單只覆蓋一部分原因，狀態仍待確定。</p>
+<p>線上憑證狀態協定（OCSP）則針對指定憑證回應。驗證端要確認回應對應這次所查的憑證、回應簽章有效，以及簽署者符合預期且目前有權回覆這張憑證。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtext mathvariant="normal">thisUpdate</mtext><annotation encoding="application/x-tex">\text{thisUpdate}</annotation></semantics></math> 是狀態最後被確認正確的時間，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtext mathvariant="normal">nextUpdate</mtext><annotation encoding="application/x-tex">\text{nextUpdate}</annotation></semantics></math> 若有提供，是最遲可得更新資訊的時間。接受回應時，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtext mathvariant="normal">thisUpdate</mtext><annotation encoding="application/x-tex">\text{thisUpdate}</annotation></semantics></math> 須夠近期。如果有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtext mathvariant="normal">nextUpdate</mtext><annotation encoding="application/x-tex">\text{nextUpdate}</annotation></semantics></math>，它須晚於驗證時間。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtext mathvariant="normal">producedAt</mtext><annotation encoding="application/x-tex">\text{producedAt}</annotation></semantics></math> 是回應簽署時間，和狀態時間分開。</p>
+
+</section>
+<section id="ocsp-status-meaning">
+<h2 data-topic-terms="OCSP good revoked unknown|憑證撤銷">good、revoked、unknown 各支持什麼結論？</h2>
+<div class="table-scroll"><table aria-label="檢查撤銷證據的範圍和時效，再讀懂三種 OCSP 狀態。" data-reading-table="standard">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr>
+<th scope="col">回應</th>
+<th scope="col">可以讀出的狀態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">good</th>
+<td>回應者對查詢給出肯定結果。最低限度表示同一簽發者下，沒有帶此序號且目前在自身效期內的憑證被撤銷。實際簽發、憑證效期和服務身分仍各自查驗。</td>
+</tr>
+<tr>
+<th scope="row">revoked</th>
+<td>回應要求拒絕該序號，涵蓋暫停或永久撤銷。規格也允許特定形式用這個狀態拒絕未簽發的序號。</td>
+</tr>
+<tr>
+<th scope="row">unknown</th>
+<td>這個回應者無法確定狀態。需要依使用情境的驗證政策找其他可信證據或停止接受。</td>
+</tr>
+</tbody>
+</table></div>
+<p>未簽署的協定錯誤是請求或服務的問題，與簽署後的 unknown 狀態分開。逾期或取不到有效回應時，沒有足夠的新鮮度證據，也沒有因此得知憑證真的被撤銷。連線政策如何處置這種不足，須和狀態本身分開。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜昨天的 good 還能用嗎？</h2>
+<p>一張教學憑證在兩週後到期，服務名稱匹配，鏈也已驗過。昨天的 OCSP 回應為 good，且 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtext mathvariant="normal">nextUpdate</mtext><annotation encoding="application/x-tex">\text{nextUpdate}</annotation></semantics></math> 指在今天上午十點。中午驗證時，只有昨天那一份。可以說目前未撤銷嗎？能說它已撤銷嗎？</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 100" role="img" aria-label="Validation at noon comes after the 10 a.m. next update" data-lesson-diagram>
+<polyline points="24.00,55.00 325.00,55.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="319.00,50.00 325.00,55.00 319.00,60.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="102" cy="55" r="5" fill="#a34b30"/>
+<text x="102" y="32" fill="#234638" font-family="system-ui,sans-serif" font-size="18" text-anchor="middle">10:00</text>
+<text x="102" y="81" fill="#2c7261" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Next update</text>
+<circle cx="244" cy="55" r="5" fill="#a34b30"/>
+<text x="244" y="32" fill="#234638" font-family="system-ui,sans-serif" font-size="18" text-anchor="middle">12:00</text>
+<text x="244" y="81" fill="#2c7261" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Validation</text>
+</svg><figcaption>十點已是最遲可得更新資訊的時點，中午驗證時，這份回應的更新時點已過。</figcaption></figure>
+
+<details class="note"><summary>核對答案</summary><p>舊回應的更新時點已過，不能用它判定中午的狀態。現有證據只支持「這份狀態資料不夠新」。它也沒有回報撤銷；可依驗證政策取得新的有權回應或其他適用證據。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>查閱 <a href="https://www.rfc-editor.org/rfc/rfc5280.html#section-6.3">RFC 5280 §6.3</a> 的清單驗證，以及 <a href="https://www.rfc-editor.org/rfc/rfc6960.html#section-2.2">RFC 6960 §§2.2–2.6</a> 與 <a href="https://www.rfc-editor.org/rfc/rfc6960.html#section-3.2">§3.2</a> 的回應語義及驗證條件。時間例為自編。<a href="/principle-explorer-pages/mathematics/modern-cryptography/public-key-identity-and-certificates/#certificate-chain">回讀憑證鏈與服務身分</a>。</p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/signatures-and-trust/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/public-key-identity-and-certificates/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/tls-handshake-and-authentication/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="234" viewBox="0 0 640 234" font-family="system-ui, sans-serif">
+<title>1 match</title>
+<defs>
+<marker id="ordinary" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#506863"/></marker>
+<marker id="used" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#176b54"/></marker>
+<marker id="focus" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#985014"/></marker>
+</defs>
+<text x="320" y="29" fill="#20352e" text-anchor="middle" font-size="24" font-weight="650">1 match</text>
+<text x="220" y="224" fill="#506863" text-anchor="middle" font-size="20" font-weight="650">Left</text>
+<text x="420" y="224" fill="#506863" text-anchor="middle" font-size="20" font-weight="650">Right</text>
+<path d="M95.52 130.93L196.68 169.99" fill="none" stroke="#506863" stroke-width="4" stroke-linecap="round" marker-end="url(#ordinary)"/>
+<path d="M239.11 75.89L398.28 166.62" fill="none" stroke="#506863" stroke-width="4" stroke-linecap="round" marker-end="url(#ordinary)"/>
+<path d="M239.11 168.11L398.28 77.38" fill="none" stroke="#506863" stroke-width="4" stroke-linecap="round" marker-end="url(#ordinary)"/>
+<path d="M440.52 171.07L541.68 132.01" fill="none" stroke="#506863" stroke-width="4" stroke-linecap="round" marker-end="url(#ordinary)"/>
+<path d="M95.43 114.83L196.79 74.28" fill="none" stroke="#176b54" stroke-width="4" stroke-linecap="round" marker-end="url(#used)"/>
+<path d="M242.00 65.00L395.00 65.00" fill="none" stroke="#176b54" stroke-width="4" stroke-linecap="round" marker-end="url(#used)"/>
+<path d="M440.43 73.17L541.79 113.72" fill="none" stroke="#176b54" stroke-width="4" stroke-linecap="round" marker-end="url(#used)"/>
+<circle cx="75" cy="123" r="22" fill="#e0ece7" stroke="#506863" stroke-width="3"/>
+<text x="75" y="131" fill="#20352e" text-anchor="middle" font-size="24" font-weight="650">S</text>
+<circle cx="220" cy="65" r="22" fill="#e0ece7" stroke="#506863" stroke-width="3"/>
+<text x="220" y="73" fill="#20352e" text-anchor="middle" font-size="24" font-weight="650">A</text>
+<circle cx="220" cy="179" r="22" fill="#e0ece7" stroke="#506863" stroke-width="3"/>
+<text x="220" y="187" fill="#20352e" text-anchor="middle" font-size="24" font-weight="650">B</text>
+<circle cx="420" cy="65" r="22" fill="#e0ece7" stroke="#506863" stroke-width="3"/>
+<text x="420" y="73" fill="#20352e" text-anchor="middle" font-size="24" font-weight="650">X</text>
+<circle cx="420" cy="179" r="22" fill="#e0ece7" stroke="#506863" stroke-width="3"/>
+<text x="420" y="187" fill="#20352e" text-anchor="middle" font-size="24" font-weight="650">Y</text>
+<circle cx="565" cy="123" r="22" fill="#e0ece7" stroke="#506863" stroke-width="3"/>
+<text x="565" y="131" fill="#20352e" text-anchor="middle" font-size="24" font-weight="650">T</text>
+</svg>

@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>時序邏輯與有限狀態機｜原理探索所</title>
+<meta name="description" content="一個控制器收到開始訊號後，工作一拍、回報一拍，再回到等待。先分清哪個值由時脈保存，再把轉移規格翻成 RTL。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+<link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="bond"><main class="bond-page sv-foundation sv-merged" data-article-body>
+<header data-sv-next="替同一個控制器挑選測試案例，分清送 start 和讀 busy 的時點。"><p class="eyebrow ui-eyebrow"><a href="/principle-explorer-pages/systemverilog/units/rtl/">用 SystemVerilog 寫 RTL</a></p>
+<h1 data-search-alias="SystemVerilog blocking nonblocking assignment NBA always_ff pipeline 阻塞賦值 非阻塞賦值 取樣 上升緣 管線|FSM finite state machine enum Moore always_ff always_comb 狀態暫存器 狀態圖|SystemVerilog FSM state encoding binary one-hot onehot 狀態機 二進位編碼 單熱編碼 獨熱碼 暫存器 狀態轉移">時序邏輯與有限狀態機</h1>
+<p class="lede">一個控制器收到開始訊號後，工作一拍、回報一拍，再回到等待。先分清哪個值由時脈保存，再把轉移規格翻成 RTL。</p></header>
+<p class="sv-lesson-goal"><strong>這課要會</strong> 能由規格列出狀態表，推導每個上升緣的狀態與輸出，並選擇狀態編碼。</p>
+<section id="topic-2"><h2>把控制器拆成狀態、轉移與輸出</h2>
+<p>沿用<a href="/principle-explorer-pages/systemverilog/lessons/combinational/#controller-next-state">上一課的三狀態控制器</a>。這裡替已經算好的 <code>next_state</code> 接上狀態暫存器，並從目前狀態解出輸出。</p>
+<div class="">
+<section id="state-machine-states" data-toc-omit=""><h3 data-topic-terms="狀態圖|Moore 狀態機">先決定有哪些狀態</h3>
+<p>等待中是 <code>IDLE</code>，工作中是 <code>WORK</code>，回報完成是 <code>REPORT</code>。在 <code>IDLE</code> 的上升緣看見 <code>start=1</code> 才進入 <code>WORK</code>。後面兩次轉移不依賴 <code>start</code>。同步重設 <code>rst</code> 優先於這些規則。</p>
+<figure><svg viewbox="0 0 460 182" role="img" aria-labelledby="state-machine-state-title state-machine-state-desc" style="display:block;width:100%;max-width:31rem;height:auto">
+<title id="state-machine-state-title">三狀態控制器</title><desc id="state-machine-state-desc">IDLE 在 start 為 1 時到 WORK。WORK 無條件到 REPORT，REPORT 無條件回 IDLE。IDLE 等待期間會保持。</desc>
+<defs><marker id="state-machine-state-arrow" markerwidth="8" markerheight="8" refx="7" refy="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="#294e42"></path></marker></defs>
+<g fill="#edf4ee" stroke="#294e42"><rect x="18" y="59" width="101" height="41" rx="9"></rect><rect x="176" y="59" width="101" height="41" rx="9"></rect><rect x="333" y="59" width="109" height="41" rx="9"></rect></g>
+<g fill="none" stroke="#294e42" stroke-width="2" marker-end="url(#state-machine-state-arrow)"><path d="M119 80h55"></path><path d="M277 80h54"></path><path d="M388 100v35H68v-33"></path><path d="M48 59C38 27 95 27 91 57"></path></g>
+<g font-size="17" font-family="system-ui" fill="#183d34" text-anchor="middle"><text x="69" y="85">IDLE</text><text x="227" y="85">WORK</text><text x="388" y="85">REPORT</text><text x="67" y="26">start=0</text><text x="147" y="61" font-size="13">start=1</text><text x="305" y="61" font-size="13">每拍</text><text x="234" y="160" font-size="15">下一拍回到等待</text></g>
+</svg><figcaption>從 <code>IDLE</code> 沿 <code>start=1</code> 走到 <code>WORK</code>，再各過一個上升緣到 <code>REPORT</code>、回到 <code>IDLE</code>。圖中的轉移都假設 <code>rst=0</code>。</figcaption></figure>
+<p><code>busy</code> 只在 <code>WORK</code> 為 1，<code>done</code> 只在 <code>REPORT</code> 為 1。輸出由目前狀態決定，這類設計稱為 Moore 型狀態機。</p>
+<table class="sv-lesson-table" data-reading-table="standard"><caption>把狀態圖讀成四條轉移規則，先假定 <code>rst=0</code></caption>
+<thead><tr><th scope="col">目前狀態</th><th scope="col">輸入條件</th><th scope="col">下一狀態</th><th scope="col">目前的 busy、done</th></tr></thead>
+<tbody><tr><th scope="row">IDLE</th><td><code>start=0</code></td><td>IDLE</td><td><code>0, 0</code></td></tr>
+<tr><th scope="row">IDLE</th><td><code>start=1</code></td><td>WORK</td><td><code>0, 0</code></td></tr>
+<tr><th scope="row">WORK</th><td>任意</td><td>REPORT</td><td><code>1, 0</code></td></tr>
+<tr><th scope="row">REPORT</th><td>任意</td><td>IDLE</td><td><code>0, 1</code></td></tr></tbody></table>
+<p>手算時，把「目前輸出」和「下一狀態」分開讀。狀態還在 <code>IDLE</code> 時，就算 <code>start</code> 已經是 1，<code>busy</code> 仍是 0。等下一個上升緣把 <code>state</code> 寫成 <code>WORK</code>，<code>busy</code> 才變成 1。</p>
+</section>
+<section id="state-machine-implementation" data-toc-omit=""><h3 data-topic-terms="狀態暫存器|next_state|always_ff|非法狀態恢復|FSM invalid state recovery">把狀態圖分成三部分寫</h3>
+<figure class="sv-timing-figure">
+<figcaption><strong>啟動那一拍的三個訊號</strong><span><code>rst=0</code>，<code>start</code> 在上升緣前已為 1。</span></figcaption>
+<div class="sv-timing-panel">
+<table class="sv-fsm-trace" data-reading-table="custom" aria-label="把狀態圖分成三部分寫">
+<thead><tr><th scope="col">訊號</th><th scope="col">上升緣前</th><th scope="col">更新完成後</th></tr></thead>
+<tbody>
+<tr class="sv-fsm-clock"><th scope="row"><code>clk</code></th><td class="sv-clock-low"><span class="sv-trace-visually-hidden">低電位</span></td><td class="sv-clock-high"><span class="sv-trace-visually-hidden">高電位</span></td></tr>
+<tr><th scope="row"><code>next_state</code><span>組合邏輯</span></th><td><code>WORK</code></td><td><code>REPORT</code></td></tr>
+<tr><th scope="row"><code>state</code><span>狀態暫存器</span></th><td><code>IDLE</code></td><td><code>WORK</code></td></tr>
+<tr><th scope="row"><code>busy</code><span>輸出</span></th><td><code>0</code></td><td><code>1</code></td></tr>
+</tbody>
+</table>
+</div>
+</figure>
+<p>上升緣把 <code>WORK</code> 存進 <code>state</code>。接著組合邏輯依新狀態重算，<code>next_state</code> 成為 <code>REPORT</code>，<code>busy</code> 也變成 1。</p>
+<dl class="sv-fsm-roles">
+<div><dt><code>always_comb</code> 算下一狀態</dt><dd>先設 <code>next_state = state</code>。<code>IDLE</code> 沒收到 <code>start</code> 時就保持原狀態。</dd></div>
+<div><dt><code>always_ff</code> 存目前狀態</dt><dd>時脈上升緣將 <code>next_state</code> 寫入 <code>state</code>。</dd></div>
+<div><dt><code>assign</code> 解出輸出</dt><dd>兩個 <code>assign</code> 都依照 <code>state</code> 決定 <code>busy</code> 和 <code>done</code>。</dd></div>
+</dl>
+<p>三個狀態沿用<a href="/principle-explorer-pages/systemverilog/lessons/arrays-and-types/">列舉一課</a>的寫法，用 <code>typedef enum logic [1:0]</code> 命名。主例沿用上一課的兩位元編碼 <code>IDLE=00</code>、<code>WORK=01</code>、<code>REPORT=10</code>。</p>
+<p>前面把<a href="#clocked-assignments-assignments">同一拍的讀取與更新</a>分開了，這裡也是先算 <code>next_state</code>，再等時脈更新 <code>state</code>。如果重設在上升緣為 1，以重設規則優先，直接把 <code>state</code> 寫成 <code>IDLE</code>。</p>
+<p>上一篇<a href="/principle-explorer-pages/systemverilog/lessons/combinational/#controller-next-state">轉移邏輯</a>的 <code>default</code> 會在遇到非法編碼時把 <code>next_state</code> 算成 <code>IDLE</code>。目前的 <code>state</code> 要等下一個上升緣才恢復。在這之前，<code>busy</code> 和 <code>done</code> 仍由目前的狀態解碼。若狀態含有未知位元，這兩個輸出也可能是 <code>X</code>。</p>
+</section>
+</div>
+</section>
+<section id="controller-by-edge" data-sv-worked="看狀態機逐拍例題"><h2>核對啟動後的狀態順序</h2>
+<p><code>controller_next_state</code> 是算下一個狀態的組合模組。它把 <code>state</code> 和 <code>start</code> 算成 <code>next_state</code>，這一篇把結果在上升緣寫回 <code>state</code>。</p>
+<p class="sv-code-kind micro" data-kind="rtl">可綜合 RTL：狀態暫存器與輸出</p>
+<pre tabindex="0" aria-label="上升緣保存狀態，從目前狀態解碼輸出" data-language="systemverilog"><code>always_ff @(posedge clk) begin
+  if (rst) state &lt;= IDLE;
+  else     state &lt;= next_state;
+end
+
+assign busy = (state == WORK);
+assign done = (state == REPORT);</code></pre>
+<p>重設後是 <code>IDLE</code>。第二個上升緣前把 <code>start</code> 設為 1，組合邏輯先算出 <code>WORK</code>。上升緣寫入後才讀到 <code>busy=1</code>。再兩拍依序到 <code>REPORT</code> 和 <code>IDLE</code>，四筆緣後輸出 <code>{busy, done}</code> 為 <code>00、10、01、00</code>。</p>
+<p><a href="#run-fsm">下載並執行 FSM 範例</a>，核對每拍的狀態編碼與輸出。下一篇<a href="/principle-explorer-pages/systemverilog/lessons/directed-sampling/#controller-directed">對同一個控制器做定向測試</a>，再多看上升緣之前的那一刻。</p>
+</section><section id="topic-3"><h2>換編碼，仍要分開核對外部行為</h2>
+<p>狀態行為寫清楚後，再決定要如何表示，並用同一組刺激對照兩種做法。</p>
+<div class="sv-foundation">
+<section id="fsm-encoding-same-spec" data-toc-omit=""><h3 data-topic-terms="狀態轉移|狀態編碼">先保留轉移規格，才替狀態選位元</h3>
+<p>沿用<a href="#state-machine-states">前面定義的三狀態控制器</a>。重設後先等在 <code>IDLE</code>。看到 <code>start=1</code> 時，在下一個上升緣進到 <code>WORK</code>，再依序到 <code>REPORT</code> 和 <code>IDLE</code>。先把這個順序及各狀態的輸出寫下來，再決定暫存器用幾位。</p>
+<table class="sv-lesson-table" data-reading-table="standard"><caption>同一組狀態的兩種編碼與輸出</caption><thead><tr><th scope="col">狀態</th><th scope="col">二進位</th><th scope="col">One-hot</th><th scope="col">busy、done</th></tr></thead><tbody>
+<tr><th scope="row"><code>IDLE</code></th><td><code>00</code></td><td><code>001</code></td><td><code>0, 0</code></td></tr>
+<tr><th scope="row"><code>WORK</code></th><td><code>01</code></td><td><code>010</code></td><td><code>1, 0</code></td></tr>
+<tr><th scope="row"><code>REPORT</code></th><td><code>10</code></td><td><code>100</code></td><td><code>0, 1</code></td></tr>
+</tbody></table>
+<p>兩個位元可表示四種組合，足夠替三個狀態編號。One-hot 的做法是每個狀態各有自己的一位，在任一合法狀態都恰好一位為 1，所以這裡要三位。使用具名的狀態，轉移規則可以沿用 <code>IDLE</code>、<code>WORK</code> 與 <code>REPORT</code>。</p>
+</section>
+<section id="fsm-encoding-apply" data-toc-omit=""><h3 data-topic-terms="one-hot|enum">改型別時，用具名值寫重設與輸出</h3>
+<p class="sv-code-kind micro" data-kind="rtl">可綜合 RTL</p>
+<pre tabindex="0" aria-label="以三位元列舉宣告 one-hot 狀態" data-language="systemverilog"><code>typedef enum logic [2:0] {
+  IDLE   = 3'b001,
+  WORK   = 3'b010,
+  REPORT = 3'b100
+} state_t;
+
+always_ff @(posedge clk) begin
+  if (rst) state &lt;= IDLE;
+  else     state &lt;= next_state;
+end
+
+assign busy = (state == WORK);
+assign done = (state == REPORT);</code></pre>
+<p>重設存入 <code>IDLE</code>。在 one-hot 版它是 <code>001</code>，所有位元都清 0 會得到未指定狀態 <code>000</code>。輸出繼續由狀態名稱解碼。這裡比較的是 RTL 宣告的編碼，實際綜合工具可能依設定重新編碼。速度與面積要用同一實作條件測量。</p>
+</section>
+<section id="fsm-encoding-check-encoding" data-toc-omit=""><h3 data-topic-terms="$onehot|$isunknown|編碼檢查">把輸出正確和編碼正確分開驗</h3>
+<p>假設把 <code>WORK</code> 寫成 <code>011</code>。只要轉移與輸出仍用同一個名稱，走到 <code>WORK</code> 時 <code>busy</code> 仍可能是 1。要確認狀態符合 one-hot 規格，再檢查整個字。<code>$onehot</code> 檢查是否恰好一位為 1，<code>$isunknown</code> 補查是否含 X 或 Z。兩項都符合後，可再比較是否用到規格指定的那一位。</p>
+
+<p class="sv-inline-exercise-run"><a href="#fsm-encoding-files">重跑正常與非法 one-hot 編碼</a></p>
+</section>
+</div>
+</section>
+<section id="worked-check"><h2>手算與自我檢查</h2>
+<fieldset data-sv-prediction hidden>
+<legend><code>start=1</code>，上升緣還沒到。哪種接法會讓 <code>busy</code> 提早變成 1？</legend>
+<label><input type="radio" name="fsm-prediction" data-feedback="目前的 state 仍是 IDLE。用它判斷時，busy 仍為 0。再想哪一個狀態已從組合邏輯算出 WORK。">用 <code>state</code> 判斷</label>
+<label><input type="radio" name="fsm-prediction" data-feedback="對了。next_state 已經算出 WORK，但狀態暫存器還存著 IDLE，所以這樣接會提早亮起 busy。" data-correct>用 <code>next_state</code> 判斷</label>
+<p role="status"></p>
+</fieldset>
+<p class="sv-prediction-fallback">在 IDLE 中 start 先變成 1，上升緣還沒到。若有人把 busy 接成 next_state == WORK，哪一刻會最先和規格不同？</p><details class="reading-check"><summary>核對推理</summary><p>start 變為 1 時，組合邏輯可先得出下一狀態 WORK，但目前仍是 IDLE。正確 busy 仍為 0。若看 next_state，busy 就提早變成 1，錯誤在上升緣前已看得到。</p></details>
+</section>
+<details data-reading-details><summary>選讀｜用兩級暫存器比較阻塞與非阻塞賦值</summary>
+<section id="topic-1"><h2>上升緣怎麼讀值與寫值</h2>
+<p>從兩級暫存器看同一個上升緣。先讀各級舊值，再一起推得更新後的內容。</p>
+<div class="sv-foundation">
+<section id="clocked-assignments-spec" data-toc-omit=""><h3 data-topic-terms="兩級暫存器|pipeline|時脈上升緣">先從接線預測兩級各存什麼</h3>
+<p>第一級的輸入接 <code>data</code>，第二級接第一級的輸出。兩級都在同一條時脈的上升緣更新，也都用同步重設。令 <code>first</code>、<code>second</code> 分別表示兩級儲存的值。</p>
+<table class="sv-lesson-table" data-reading-table="standard"><caption>每一列是一個上升緣，最右欄是本拍更新後</caption><thead><tr><th scope="col">輸入</th><th scope="col">上升緣前的 first、second</th><th scope="col">上升緣後的 first、second</th></tr></thead><tbody>
+<tr><td><code>rst=1</code></td><td>任意起始值</td><td><code>0, 0</code></td></tr>
+<tr><td><code>rst=0</code>，<code>data=3</code></td><td><code>0, 0</code></td><td><code>3, 0</code></td></tr>
+<tr><td><code>rst=0</code>，<code>data=10</code></td><td><code>3, 0</code></td><td><code>10, 3</code></td></tr>
+</tbody></table>
+<p>第二級在同一個上升緣取樣的是更新前第一級的輸出。表中最後一拍送進 10，第二級拿的仍是上一拍留下的 3。</p>
+</section>
+<section id="clocked-assignments-assignments" data-toc-omit=""><h3 data-topic-terms="非阻塞賦值|阻塞賦值|NBA">同一拍裡，何時讀右側、何時寫左側？</h3>
+<p><code>&lt;=</code> 是非阻塞賦值。每行執行時先讀右側，排定的值到同一模擬時刻稍後的非阻塞賦值區（NBA）才寫入左側。看表中送入 10 的那拍，沿著圖上的兩條線追蹤各自的值。</p>
+<figure class="sv-timing-figure">
+<figcaption><strong>同一拍的兩筆寫入</strong><span>重設已解除，<code>rst=0</code>。</span></figcaption>
+<div class="sv-timing-panel sv-nba-flow">
+<div class="sv-nba-label">執行賦值時讀到</div>
+<div class="sv-nba-label">NBA 區寫入</div>
+<ul role="list">
+<li>
+<span class="sv-timing-signal"><code>data</code><code class="sv-timing-value">10</code></span>
+<span class="sv-nba-arrow" aria-hidden="true"></span>
+<span class="sv-timing-signal"><code>first</code><code class="sv-timing-value">10</code></span>
+</li>
+<li>
+<span class="sv-timing-signal"><span>舊 <code>first</code></span><code class="sv-timing-value">3</code></span>
+<span class="sv-nba-arrow" aria-hidden="true"></span>
+<span class="sv-timing-signal"><code>second</code><code class="sv-timing-value">3</code></span>
+</li>
+</ul>
+</div>
+</figure>
+<p>對照程式 <code>else</code> 裡的兩行 <code>&lt;=</code>。執行 <code>second &lt;= first</code> 時，排定的更新尚未寫入，所以此時的 <code>first</code> 仍是 3。</p>
+<p class="sv-code-kind micro" data-kind="rtl">可綜合 RTL</p>
+<pre tabindex="0" aria-label="兩級暫存器的非阻塞賦值" data-language="systemverilog"><code>always_ff @(posedge clk) begin
+  if (rst) begin
+    first  &lt;= 0;
+    second &lt;= 0;
+  end else begin
+    first  &lt;= data;
+    second &lt;= first;
+  end
+end</code></pre>
+<p>如果把兩行改成 <code>first = data;</code> 和 <code>second = first;</code>，同一個程序會先完成第一行寫入，再執行第二行。這是阻塞賦值的效果。第一個送 3 的上升緣，第二行就已讀到 3，少了規格要求的一級延遲。</p>
+</section>
+<section id="clocked-assignments-check" data-toc-omit="" data-prose-estimate="exclude"><h3>自我檢查｜對調兩行，第二級會讀到什麼？</h3>
+<p>沿用表中送入 10 的那拍。上升緣前 <code>rst=0</code>、<code>data=10</code>、<code>first=3</code>、<code>second=0</code>。在同一個 <code>always_ff</code> 區塊，把 <code>else</code> 裡的兩行對調。</p>
+<pre tabindex="0" aria-label="對調後的兩行非阻塞賦值" data-language="systemverilog"><code>second &lt;= first;
+first  &lt;= data;</code></pre>
+<p>有人認為，把 <code>second &lt;= first</code> 移到前面會改變第二級這拍的值。請寫出更新後的 <code>first</code> 與 <code>second</code>，並說明兩種順序下，第二級各是在什麼時候讀取 <code>first</code>。</p>
+<details class="reading-check"><summary>查看兩種順序的解答</summary>
+<p>兩種順序都得到 <code>first=10</code>、<code>second=3</code>。</p>
+<ol>
+<li>原本的順序先由 <code>first &lt;= data</code> 排定把 10 寫入 <code>first</code>。執行下一行時，排定的寫入還沒生效，所以 <code>second &lt;= first</code> 讀到 3。</li>
+<li>對調後，<code>second &lt;= first</code> 先執行，當下也讀到 3。接著 <code>first &lt;= data</code> 讀到 10。</li>
+</ol>
+<p>兩種順序都在執行各自的賦值時讀右側，在同一模擬時刻稍後的非阻塞賦值區（NBA）才寫入左側。這個讀寫時點決定了第二級都會取到 3。</p>
+</details>
+</section>
+<section id="clocked-assignments-observe" data-toc-omit=""><h3>檢查時先說清楚你讀的是哪一個時點</h3>
+<p>若在同一個上升緣立即讀 <code>first</code>，可能讀到尚未更新的舊值。這個兩級暫存器的測試在下降緣送資料，等下一個上升緣後再等 <code>1 ns</code>，確認在新值已更新且下一拍未到時做比對。SystemVerilog 的時脈區塊（clocking block）可設定測試台的取樣時點，下一篇的<a href="/principle-explorer-pages/systemverilog/lessons/directed-sampling/#directed-test-timing">定向測試與取樣</a>會用同樣的讀寫順序，追一次同步重設究竟在哪個時點看得到。</p>
+
+<p class="sv-inline-exercise-run"><a href="#clocked-assignments-files">執行兩級暫存器對照</a></p>
+</section>
+</div>
+</section>
+</details>
+<details data-reading-details>
+<summary>選做實作｜核對狀態與輸出時點</summary>
+<section id="run-fsm" data-sv-unit-practice data-toc-omit>
+<h3>核對狀態與輸出時點</h3>
+
+<p>在<a href="/principle-explorer-pages/systemverilog/lessons/combinational/#controller-logic-run">同一個實作包</a>中，沿用前一步完成的 <code>controller_rtl_exercise.sv</code>。想直接核對，可以用包內的 <code>controller_rtl.sv</code>，把第一行的檔名換過來。</p>
+<p>從 <code>IDLE</code> 看起，<code>start</code> 只會先改變組合邏輯的下一狀態。上升緣後才觀察 <code>busy</code> 和 <code>done</code>。</p>
+<pre tabindex="0" aria-label="用同一個 RTL 觀察狀態與輸出" data-language="bash"><code>iverilog -g2012 -s controller_fsm_tb -o fsm.vvp controller_rtl_exercise.sv controller_fsm_tb.sv
+vvp fsm.vvp</code></pre>
+<p>看輸出依序走過等待、工作、回報與等待。正常的 <code>{busy, done}</code> 依序為 <code>00</code>、<code>10</code>、<code>01</code>、<code>00</code>。</p>
+<details data-reading-details><summary>延伸練習與其他程式</summary>
+<details id="clocked-assignments-files" data-reading-details="">
+<summary>時序邏輯：阻塞與非阻塞賦值</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/clocked-assignments/two_registers.sv" download>下載 two_registers.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>iverilog -g2012 -s tb -o normal.vvp two_registers.sv
+vvp normal.vvp
+
+iverilog -g2012 -s tb -DBLOCKING_WRITES -o fault.vvp two_registers.sv
+vvp fault.vvp</code></pre>
+</details>
+<details id="fsm-encoding-files" data-reading-details="">
+<summary>狀態機編碼與檢查｜二進位到 one-hot</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/fsm-encoding/controller_encoding.sv" download>下載 controller_encoding.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>iverilog -g2012 -s tb -o binary.vvp controller_encoding.sv
+vvp binary.vvp
+
+iverilog -g2012 -s tb -DONE_HOT -o onehot.vvp controller_encoding.sv
+vvp onehot.vvp
+
+iverilog -g2012 -s tb -DONE_HOT -DBAD_WORK_CODE -o bad.vvp controller_encoding.sv
+vvp bad.vvp</code></pre>
+</details>
+</details>
+<details id="state-machine-files" data-reading-details>
+<summary>有限狀態機：從規格、狀態圖到波形</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/state-machine/two_step_controller.sv" download>下載 two_step_controller.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>iverilog -g2012 -s tb -o lesson.vvp two_step_controller.sv
+vvp lesson.vvp</code></pre>
+</details>
+</section>
+</details>
+<section id="resources"><h2>教材與參考</h2>
+<ul><li><a href="https://standards.ieee.org/ieee/1800/7743/">IEEE 1800-2023</a></li></ul>
+</section>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body></html>

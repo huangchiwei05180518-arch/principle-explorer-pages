@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>反相器怎麼一層層做出來｜原理探索所</title>
+<meta name="description" content="從井和閘極一路追到接點與金屬線。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<link rel="stylesheet" href="/principle-explorer-pages/digital-integrated-circuits/cmos-process-steps/process-steps.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>反相器怎麼一層層做出來</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/cmos-process-steps-cover.svg" width="520" height="152" alt="輸出金屬 Y 由兩個接點連到反相器的兩顆汲極。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">上一課從剖面找到反相器的汲極和接點。這一課把同一個剖面拆開，先在矽裡做出井和源汲區，再把金屬接到兩顆汲極。</p>
+<section id="fabrication-order"><h2>沿同一條切線看四步</h2>
+<figure id="process-steps" data-reader-visual data-step-figure data-step-workspace="sequential">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 252" width="520" height="252" role="img" aria-label="Inverter fabrication stages"><title>Inverter fabrication stages</title><desc>The same cross-section progresses from well and isolation to gates, implants, contacts and metal.</desc><g font-family="system-ui,sans-serif"><rect x="20" y="151" width="480" height="85" fill="#f0daca" stroke="none"/><rect x="37" y="151" width="213" height="57" fill="#d8eadb" stroke="none"/><text x="121" y="203" fill="#243d3e" font-size="22" text-anchor="middle">N-well</text><text x="365" y="225" fill="#243d3e" font-size="22" text-anchor="middle">P-substrate</text><rect x="37" y="144" width="24" height="16" fill="#d5e3e7" stroke="none"/><rect x="226" y="144" width="40" height="16" fill="#d5e3e7" stroke="none"/><rect x="467" y="144" width="24" height="16" fill="#d5e3e7" stroke="none"/><g data-step-mark="1" style="stroke:none"><text x="255" y="124" fill="#243d3e" font-size="22" text-anchor="middle">Isolation</text></g><g data-step-mark="2" style="stroke:none"><rect x="121" y="140" width="44" height="11" fill="#ffca75" stroke="none"/><rect x="126" y="119" width="34" height="21" fill="#804963" stroke="none"/><rect x="344" y="140" width="44" height="11" fill="#ffca75" stroke="none"/><rect x="349" y="119" width="34" height="21" fill="#804963" stroke="none"/><text x="255" y="92" fill="#243d3e" font-size="22" text-anchor="middle">Gate stack</text><path d="M219 96L160 119 M291 96L350 119" fill="none" stroke="#243d3e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></g><g data-step-mark="3" style="stroke:none"><rect x="121" y="140" width="44" height="11" fill="#ffca75" stroke="none"/><rect x="126" y="119" width="34" height="21" fill="#804963" stroke="none"/><rect x="344" y="140" width="44" height="11" fill="#ffca75" stroke="none"/><rect x="349" y="119" width="34" height="21" fill="#804963" stroke="none"/><rect x="72" y="151" width="49" height="19" fill="#387b51" stroke="none"/><rect x="165" y="151" width="49" height="19" fill="#387b51" stroke="none"/><rect x="297" y="151" width="49" height="19" fill="#a34f2f" stroke="none"/><rect x="388" y="151" width="49" height="19" fill="#a34f2f" stroke="none"/><text x="143" y="106" fill="#387b51" font-size="22" text-anchor="middle">P+ regions</text><text x="366" y="106" fill="#a34f2f" font-size="22" text-anchor="middle">N+ regions</text></g><g data-step-mark="4" style="stroke:none"><rect x="61" y="84" width="406" height="60" fill="#e8eeeb" stroke="none"/><rect x="121" y="140" width="44" height="11" fill="#ffca75" stroke="none"/><rect x="126" y="119" width="34" height="21" fill="#804963" stroke="none"/><rect x="344" y="140" width="44" height="11" fill="#ffca75" stroke="none"/><rect x="349" y="119" width="34" height="21" fill="#804963" stroke="none"/><rect x="121" y="140" width="44" height="11" fill="#ffca75" stroke="none"/><rect x="344" y="140" width="44" height="11" fill="#ffca75" stroke="none"/><rect x="88" y="66" width="15" height="86" fill="#39748d" stroke="none"/><rect x="182" y="66" width="15" height="86" fill="#39748d" stroke="none"/><rect x="314" y="66" width="15" height="86" fill="#39748d" stroke="none"/><rect x="405" y="66" width="15" height="86" fill="#39748d" stroke="none"/><path d="M95 66V53H50 M189 66V53H321V66 M412 66V53H465" fill="none" stroke="#39748d" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><text x="51" y="41" fill="#243d3e" font-size="22" text-anchor="middle">VDD</text><text x="255" y="41" fill="#16776b" font-size="22" text-anchor="middle">Y</text><text x="465" y="41" fill="#243d3e" font-size="22" text-anchor="middle">GND</text><rect x="72" y="151" width="49" height="19" fill="#387b51" stroke="none"/><rect x="165" y="151" width="49" height="19" fill="#387b51" stroke="none"/><rect x="297" y="151" width="49" height="19" fill="#a34f2f" stroke="none"/><rect x="388" y="151" width="49" height="19" fill="#a34f2f" stroke="none"/></g></g></svg>
+<figcaption>四步沿同一條切線。最後一步的 Y 連接兩個內側汲極。剖面省略井接點與基板接點，尺寸為示意。</figcaption>
+<ol class="step-figure-panels"><li data-step-label="定義井與隔離"><p data-step-summary>N 型井提供 PMOS 的基體，NMOS 留在 P 型基板。隔離區分開相鄰的主動區。</p></li><li data-step-label="形成閘極"><p data-step-summary>在主動區上形成薄閘介電層，再圖案化閘極材料。兩顆閘極位於以後的通道上方。</p></li><li data-step-label="植入源極與汲極"><p data-step-summary>分別用遮罩製作 P+ 與 N+ 區。閘極對齊兩側的源汲區，閘下仍是受閘極控制的通道。</p></li><li data-step-label="開接點並接金屬"><p data-step-summary>先沉積絕緣介電層，再開接點孔並填入導體。金屬 Y 經兩個內側接點連到兩顆汲極。</p></li></ol>
+</figure>
+<noscript><figure><img src="/principle-explorer-pages/digital-integrated-circuits/previews/cmos-process-final.svg" width="520" height="252" alt="最後一步中，輸出金屬 Y 經接點連到兩顆電晶體的內側汲極。"><figcaption>完成後的剖面。可配合上方四步說明，從金屬 Y 往下追兩個汲極。</figcaption></figure></noscript>
+</section>
+<section id="mask-and-contact"><h2>遮罩怎麼留下需要的形狀</h2>
+<p>微影把圖案轉到光阻。以閘極為例，先形成介電層，再沉積閘極材料，接著用光阻保護要留下的區域，蝕刻移去露出的材料。植入是用離子改變矽裡局部的摻雜。用不同遮罩，兩顆電晶體可以在同一片晶圓上得到不同型態的源汲區。</p>
+<h3 id="implant-cases">遮罩選器件，閘極對準源汲區</h3>
+<p>先看兩張圖的紫色光阻。做 N⁺ 植入時，光阻蓋住左側 PMOS，右側 NMOS 的主動區露出。進到開口的離子會被右側閘極擋住，N⁺ 區沿閘極的左右邊緣形成。器件選區由遮罩決定，源汲區靠近通道的邊界則由已形成的閘極定位，這就是<strong>自對準</strong>。</p>
+<div class="implant-comparison">
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/previews/a3-implant-n.svg" width="420" height="224" alt="N⁺ 植入時光阻遮住左側 PMOS。右側離子射向閘極與兩側，閘下保留本來的 P 型區，N⁺ 形成於兩側。"><figcaption>先開右側。橘色閘極擋住向下的植入，兩側各形成一塊 N⁺。</figcaption></figure>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/previews/a3-implant-p.svg" width="420" height="224" alt="同一切線的 P⁺ 植入。光阻改遮右側 NMOS，已形成的 N⁺ 保留，左側 N 井內的閘極兩側形成 P⁺。"><figcaption>再開左側。左側新增 P⁺，右側原先的 N⁺ 留在原位。</figcaption></figure>
+</div>
+<p>第二次換一張遮罩，保護右側，到左側 N 井裡形成 PMOS 的 P⁺ 源汲區。三張圖以基本平面 n-well CMOS 示意，光阻與閘極的高度都為了讀圖而簡化。前兩張圖省略井與基板接點的重摻雜區，完成圖再標出它們，供讀者追接線。<a href="/principle-explorer-pages/courses/labs/cmos/?experiment=implant&amp;step=n">在同一剖面切換三步</a>。</p>
+<h3 id="completed-contacts">完成後，從電源和 Y 往下追</h3>
+<p>蓋上介電層後，金屬和底下的矽由絕緣層隔開。開接點孔並填入導體，才把需要相通的位置接起來。沿 Y 往下追會到兩個內側汲極。往外看，VDD 同時接左側 P⁺ 源極及 N⁺ 井接點，GND 同時接右側 N⁺ 源極及 P⁺ 基板接點。兩個閘極都接輸入 A，閘極間的走線位於剖面之外。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/previews/a3-implant-contacts.svg" width="420" height="224" alt="完成接點後的反相器剖面。VDD 接 P⁺ 源極與 N⁺ 井接點，GND 接 N⁺ 源極與 P⁺ 基板接點，中間的 Y 接兩個汲極。"><figcaption>最外側的 Tap 讓井與基板固定在對應的電位。實際製程的接點與源汲植入順序依製程而異。</figcaption></figure>
+<p><a href="/principle-explorer-pages/digital-integrated-circuits/cmos-latch-up/#guard-rings">接著看井與基板接點如何排成保護環</a> · <a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-A3-implant-steps.zip" download>下載三張圖與可重開設定</a>。</p></section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>從上方 Y 金屬往下追，會接到哪兩個區域？若 Y 下方的右側接點孔漏開，哪顆電晶體就接不到 Y？</p><details><summary>看解答</summary><p>左側接 PMOS 的 P+ 汲極，右側接 NMOS 的 N+ 汲極。右孔漏開時，右側介電層仍隔開金屬和 NMOS 汲極。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>交大周世傑 A3《CMOS Processing Technology and Design Rules》PDF 第 2–13 頁。植入對照第 10 頁兩個步驟，接點與井／基板電源對照第 11–13 頁。圖的方向沿用本站上方四步，PMOS 畫在左側。</p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/process-layout/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/cmos-latch-up/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UVM 設定與介面綁定｜原理探索所</title>
+<meta name="description" content="把單格緩衝器的虛擬介面從模組交給明確的 UVM 元件，分清設定的型別、元件路徑與欄位名稱。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<style>
+.sv-cfg figure{margin:1rem 0;display:flex;flex-direction:column}.sv-cfg figure>.figure-actions{order:2;align-self:flex-end;margin:.43rem 0 0}.sv-cfg .cfg-diagram{display:block;width:100%;height:auto;max-width:29rem;margin-inline:auto}.sv-cfg .cfg-diagram text{font:15px system-ui,sans-serif;fill:#16382d}.sv-cfg .cfg-diagram .key{font-weight:750;font-size:16px}.sv-cfg .cfg-diagram .loc{font:13px ui-monospace,monospace}.sv-cfg .cfg-diagram .panel{fill:#edf4ee;stroke:#52705f;stroke-width:1.25}.sv-cfg .cfg-diagram .self{fill:#fff4e2;stroke:#8a612d;stroke-width:1.25}.sv-cfg .cfg-diagram .arrow{fill:none;stroke:#315c50;stroke-width:1.5}.sv-cfg :is(figcaption,caption){font-size:.96rem;line-height:1.62;color:#3d584d;text-align:left}.sv-cfg figcaption{margin-top:.5rem}.sv-cfg caption{padding-bottom:.45rem}.sv-cfg table{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums}.sv-cfg table th:first-child{width:29%}.sv-cfg :is(td,th){padding:.42rem .42rem;border-bottom:1px solid #cad8cf;vertical-align:top;text-align:left}.sv-cfg .key-note{background:#edf5ee;border-left:3px solid #286652;padding:.64rem .8rem}.sv-cfg code{overflow-wrap:anywhere}.sv-cfg pre{padding:.68rem .8rem;border:1px solid #c4d4cc;border-radius:.4rem;background:#f1f5f2;white-space:pre;overflow:auto;font-size:.9rem;line-height:1.5}.sv-cfg pre code{overflow-wrap:normal}.sv-cfg details{margin:.7rem 0}.sv-cfg summary{font-weight:650;cursor:pointer}.sv-cfg :is(pre,summary):focus-visible{outline:3px solid #92541e;outline-offset:2px}@media(max-width:34rem){.sv-cfg :is(td,th){padding:.36rem .28rem;font-size:.9rem;line-height:1.45}}
+</style><link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css"></head>
+<body class="bond"><main class="bond-page sv-cfg" data-article-body>
+<header><p class="eyebrow ui-eyebrow"><a href="/principle-explorer-pages/uvm/">UVM 驗證實務</a> / UVM 設定與介面綁定</p>
+<h1 data-search-alias="SystemVerilog UVM uvm_config_db configuration database virtual interface set get component scope 作用範圍 欄位 介面|UVM 介面設定：把同一條線交給正確的元件">UVM 設定與介面綁定</h1>
+<p class="lede">緩衝器的介面已接好，驅動器也找得到它。監看器卻在測試開始前報「找不到介面」。</p>
+<p class="lede">接下來檢查介面設定交給了哪個元件，以及監看器用什麼名稱和型別去找。</p></header>
+<p class="sv-lesson-goal"><strong>這課要會</strong> 由型別、路徑、欄位三件事定位設定錯誤。</p>
+<p class="sv-first-rule"><code>uvm_config_db</code> 可把測試台建立的虛擬介面提供給指定元件。寫入和查詢要對上資料型別、元件路徑和欄位名稱。</p>
+
+<section id="route"><h2>先把實體介面與元件名稱分開</h2>
+<p>上層模組 <code>tb</code> 已經用一個 <code>rv_link bus</code> 把訊號接到緩衝器。驅動器和監看器都需要指向這個介面的參照，才能使用同一組訊號。</p>
+<p><a class="prior-lesson" href="/principle-explorer-pages/systemverilog/uvm-completion/">最小 UVM 一課</a>由測試先取得參照，再轉交給兩個角色。本篇改用 <code>uvm_config_db</code>，讓它們各自取用設定。看下圖時，先找右下角監看器的完整名稱。</p>
+<figure id="config-route">
+<svg class="cfg-diagram" viewbox="0 0 360 183" role="img" aria-labelledby="cfg-title cfg-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="cfg-title">同一份介面，交給驅動器與監看器</title>
+<desc id="cfg-desc">上層 SystemVerilog 模組 tb 中的介面實例 bus 已接到單格緩衝器。設定把同一份虛擬介面參照，分別用欄位名稱 bus 指定給 UVM 的 uvm_test_top.drv 驅動器與 uvm_test_top.mon 監看器。</desc>
+<defs><marker id="cfg-arrow" viewbox="0 0 8 8" refx="7" refy="4" markerwidth="8" markerheight="8" orient="auto" markerunits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#315c50"></path></marker></defs>
+<rect class="self" x="69" y="5" width="222" height="56" rx="7"></rect>
+<rect class="panel" x="5" y="101" width="168" height="75" rx="7"></rect><rect class="panel" x="187" y="101" width="168" height="75" rx="7"></rect>
+<path class="arrow" d="M140 61Q132 80 102 99" marker-end="url(#cfg-arrow)"></path><path class="arrow" d="M220 61Q228 80 258 99" marker-end="url(#cfg-arrow)"></path>
+<g text-anchor="middle">
+<g transform="translate(180 0)"><text class="key" y="27">上層實體介面 bus</text><text y="48">已接到緩衝器</text></g>
+<g transform="translate(89 0)"><text class="key" y="124">驅動器</text><text class="loc" y="145">uvm_test_top.drv</text><text y="165">取用欄位 bus</text></g>
+<g transform="translate(271 0)"><text class="key" y="124">監看器</text><text class="loc" y="145">uvm_test_top.mon</text><text y="165">取用欄位 bus</text></g>
+</g>
+</svg>
+<figcaption>從上方的 <code>bus</code> 沿兩條線往下看。左邊的 <code>uvm_test_top.drv</code> 和右邊的 <code>uvm_test_top.mon</code> 各用自己的 UVM 元件路徑取用欄位 <code>bus</code>。兩條線交付的是同一份虛擬介面參照。</figcaption>
+</figure>
+</section>
+<section id="address"><h2 data-topic-terms="config_db|uvm_config_db">設定能不能找到，先看三個欄位</h2>
+<table data-reading-table="standard">
+<caption>以想讀取單格緩衝器出口訊號的監看器為例。它的 UVM 路徑是 <code>uvm_test_top.mon</code>；上層已建立並接好介面 <code>bus</code>。</caption>
+<thead><tr><th scope="col">比對什麼</th><th scope="col">本例怎麼對上</th></tr></thead>
+<tbody>
+<tr><th scope="row">型別</th><td>兩端都查 <code>uvm_config_db #(virtual rv_link)</code>，也就是能指向整份 <code>rv_link</code> 介面的參照。</td></tr>
+<tr><th scope="row">元件路徑</th><td>上層指定完整的 <code>uvm_test_top.mon</code>；監看器以自己為起點查，不再加子路徑。</td></tr>
+<tr><th scope="row">欄位名稱</th><td>兩端都寫設定名稱 <code>"bus"</code>。它剛好與實體介面同名，但這個字串不是硬體名稱，兩端一致才重要。</td></tr>
+</tbody>
+</table>
+<p>上層模組不是 UVM 元件，所以 <code>set</code> 的第一格用 <code>null</code>，第二格就要給完整的 UVM 目標路徑。最後一格沒有引號的 <code>bus</code>，才是上層已接好的實體介面。兩筆設定先寫好，再在同一個初始化區塊呼叫 <code>run_test</code> 讓 UVM 開始建構；不要把交付與啟動拆在兩個同時開始、未同步的區塊。</p>
+<pre tabindex="0" aria-label="上層設定兩個明確元件路徑" data-language="systemverilog"><code>uvm_config_db #(virtual rv_link)::set(null, "uvm_test_top.drv", "bus", bus);
+uvm_config_db #(virtual rv_link)::set(null, "uvm_test_top.mon", "bus", bus);
+run_test("buffer_test");</code></pre>
+<p><code>buffer_test</code> 是測試類別的名字；<code>uvm_test_top</code> 是 UVM 在這裡給測試實例的名字。<code>drv</code> 和 <code>mon</code> 則來自建構子收到的名字，例如 <code>new("mon", this)</code>。用實例名稱找人，不要把類別名 <code>buffer_monitor</code> 或模組階層 <code>tb.bus</code> 寫進目標路徑。</p>
+</section>
+<section id="lookup"><h2>角色在建構時取用，找不到就停</h2>
+<div class="table-scroll"><table data-reading-table="standard"><caption>最小排錯題：元件名字由 mon 改成 tap</caption><thead><tr><th scope="col">設定寫到哪裡</th><th scope="col">查詢實際在哪裡</th><th scope="col">第一個線索</th></tr></thead><tbody><tr><th scope="row"><code>uvm_test_top.mon</code></th><td><code>uvm_test_top.tap</code></td><td><code>VIF_CONFIG</code> 指出找不到介面。先核對元件路徑。</td></tr><tr><th scope="row"><code>uvm_test_top.tap</code></th><td><code>uvm_test_top.tap</code></td><td>路徑對上。欄位名仍是 <code>"bus"</code>，型別與介面參照沿用原值。</td></tr></tbody></table></div><p>驅動器和監看器在建構階段（<code>build_phase</code>）各自呼叫 <code>get</code>。第一格 <code>this</code> 指呼叫的元件，第二格空字串 <code>""</code> 表示不往它的子元件走；整句就是「替我自己找名為 <code>"bus"</code> 的設定，把值寫入本地變數 <code>bus</code>」。</p>
+<pre tabindex="0" aria-label="元件查詢自己的虛擬介面設定" data-language="systemverilog"><code>function void build_phase(uvm_phase phase);
+  virtual rv_link bus;
+  super.build_phase(phase);
+  if (!uvm_config_db #(virtual rv_link)::get(this, "", "bus", bus))
+    `uvm_fatal("VIF_CONFIG",
+      $sformatf("%s: missing field bus (virtual rv_link); check set() type, path and key before run_test",
+                get_full_name()))
+  if (bus == null)
+    `uvm_fatal("VIF_NULL",
+      $sformatf("%s: field bus found but no interface is bound", get_full_name()))
+  vif = bus;
+endfunction</code></pre>
+<p><code>get</code> 返回 0 時，程式立刻報 <code>VIF_CONFIG</code>，附上真正查找的元件路徑及預期的型別、欄位名。不該等到第一個上升緣才碰到還沒綁定的介面。找到一筆設定也不等於一定有可用的參照：若存進去的值本身是未綁定的 <code>null</code>，程式另報 <code>VIF_NULL</code>。</p>
+<p>接著才用 <code>vif = bus;</code> 存入角色的介面欄位。上層存的是整份 <code>virtual rv_link</code>，驅動器用 <code>drive_view</code>、監看器用 <code>watch_view</code>；這一步才選各自的讀寫視角。若改成直接存某個 <code>modport</code> 型別，兩端的設定型別都要一起對上，不會因為實體介面同一份就自動互找。</p>
+</section>
+
+<section id="worked-check" data-prose-estimate="exclude"><h2>手算與自我檢查</h2>
+<p>給 monitor 的設定型別和元件路徑都正確，但 <code>set</code> 的欄位名改為 <code>"vif"</code>。<code>get</code> 仍查 <code>"bus"</code>。假設沒有其他設定，最先會看到哪一種錯誤？</p>
+<details class="reading-check"><summary>核對推理</summary><p>查詢指定的 <code>"bus"</code> 找不到，<code>get</code> 回傳 0，先報 <code>VIF_CONFIG</code>。若欄位一致、查到了設定，但設定值本身是 <code>null</code>，才會報 <code>VIF_NULL</code>。</p></details>
+</section>
+<section id="sources"><h2>教材與適用範圍</h2>
+<p>設定相符，只證明拿到了那一筆參照，不能證明它指向你想測的 DUT。若上層交了同型別、沒接原 DUT 的另一份介面，設定仍可能查得到；所以要保留原來的交易比對。本課只處理建構前設定、確切路徑與同型別取用，不把多階覆寫優先權或執行中換線混進來。</p>
+<ul><li><a href="https://www.accellera.org/images/downloads/standards/uvm/UVM_Class_Reference_Manual_1.2.pdf">Accellera《UVM 1.2 Class Reference》</a>，§10.3，頁 197–199：設定型別、完整與相對路徑、欄位名稱。</li>
+<li>Chris Spear、Greg Tumbush，<i>SystemVerilog for Verification</i> 第 3 版，<a href="https://link.springer.com/chapter/10.1007/978-1-4614-0715-7_10">§10.1.2</a>（頁 366–369）：類別透過虛擬介面接到測試台的訊號；UVM 設定介面以 Accellera 為準。</li></ul>
+<noscript><p><a href="/principle-explorer-pages/uvm/#unit-directory">回 UVM 單元目錄</a></p></noscript>
+</section>
+<div hidden><a id="lab" href="/principle-explorer-pages/uvm/capstone/#uvm-config-work" data-practice-destination></a><a id="program" href="/principle-explorer-pages/uvm/capstone/#uvm-config-program" data-practice-destination></a><a id="practice" href="/principle-explorer-pages/uvm/capstone/#uvm-config-practice" data-practice-destination></a></div></main><script defer src="/principle-explorer-pages/course-ui.js"></script><script defer src="/principle-explorer-pages/course-tools.js"></script><script src="/principle-explorer-pages/courses/code-blocks.js" defer></script><script src="/principle-explorer-pages/systemverilog/legacy-reading.js" defer></script></body></html>

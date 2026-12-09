@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="842" height="485" class="wired-experiment" data-circuit="sharing-keeper" viewBox="0 0 842 485" role="img" aria-label="含 keeper 的電荷分享完整接線圖"><style>.wire,.channel,.gate-plate,.gate-bubble{stroke:#37564e;stroke-width:2.5;fill:none;stroke-linejoin:round}.clock{stroke:#576ca5}.feedback{stroke:#007968;stroke-width:3}text{font:19px system-ui,sans-serif;fill:#183c35}text.part{font-size:17px}text.clock-label{fill:#496095}</style><g class="mos-device" data-device="Mpre" data-type="p" data-state="off" transform="translate(239 114)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g><path class="wire " d="M239 98v-12 M239 130v12"/><text class="part" x="271" y="109" text-anchor="middle">Mpre</text><text class="part" x="271" y="129" text-anchor="middle">2 µm</text><path class="wire " d="M187 114h-12"/><g class="mos-device" data-device="Mupper" data-type="n" data-state="off" transform="translate(239 228)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><path class="wire " d="M239 212v-12 M239 244v12"/><text class="part" x="282" y="223" text-anchor="middle">Mupper</text><text class="part" x="282" y="243" text-anchor="middle">1 µm</text><path class="wire " d="M201 228h-12"/><g class="mos-device" data-device="Mlower" data-type="n" data-state="off" transform="translate(239 328)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><path class="wire " d="M239 312v-12 M239 344v12"/><text class="part" x="282" y="323" text-anchor="middle">Mlower</text><text class="part" x="282" y="343" text-anchor="middle">1 µm</text><path class="wire " d="M201 328h-12"/><g class="mos-device" data-device="Mfoot" data-type="n" data-state="off" transform="translate(239 417)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><path class="wire " d="M239 401v-12 M239 433v12"/><text class="part" x="271" y="412" text-anchor="middle">Mfoot</text><text class="part" x="271" y="432" text-anchor="middle">1 µm</text><path class="wire " d="M201 417h-12"/><path class="wire " d="M239 86v-10m-13 0h26"/><text class="" x="239" y="69" text-anchor="middle">VDD</text><path class="wire " d="M239 445v10m-13 0h26m-9 6h18m-5 6h8"/><path class="wire " d="M239 142v58 M239 256v44 M239 356v33"/><path class="wire clock" d="M175 114h-86v303h100"/><text class="clock-label" x="89" y="100" text-anchor="middle">CLK</text><path class="wire " d="M189 228h-49"/><text class="" x="129" y="234" text-anchor="middle">A</text><path class="wire " d="M189 328h-34"/><text class="" x="125" y="334" text-anchor="middle">B = 0</text><path class="wire " d="M239 176H633V245H648 M239 277H326V315"/><circle cx="239" cy="176" r="3.5" fill="#34534b"/><circle cx="239" cy="277" r="3.5" fill="#34534b"/><text class="" x="276" y="165" text-anchor="middle">D</text><text class="" x="268" y="270" text-anchor="middle">X</text><text class="part" x="258" y="374" text-anchor="middle">F</text><path class="wire " d="M424 176V205m-10 0h20 M414 215h20m-10 0V244"/><text class="part" x="461" y="215" text-anchor="middle">15 fF</text><circle cx="424" cy="176" r="3.5" fill="#34534b"/><path class="wire " d="M424 244v10m-13 0h26m-9 6h18m-5 6h8"/><path class="wire " d="M326 315V349.5m-10 0h20 M316 359.5h20m-10 0V394"/><text class="part" x="354" y="359.5" text-anchor="middle">10 fF</text><path class="wire " d="M326 394v10m-13 0h26m-9 6h18m-5 6h8"/><path class="wire " d="M326 277H438V321"/><circle cx="326" cy="277" r="3.5" fill="#34534b"/><g class="mos-device" data-device="Mreset" data-type="n" data-state="off" transform="translate(438 349) scale(-1 1)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><path class="wire " d="M438 333v-12 M438 365v12"/><text class="part" x="406" y="344" text-anchor="middle">Mreset</text><text class="part" x="406" y="364" text-anchor="middle">1 µm</text><path class="wire " d="M476 349h12"/><path class="wire clock" d="M488 349h36"/><text class="clock-label" x="584" y="355" text-anchor="middle">RST = ¬CLK</text><path class="wire " d="M438 377v10m-13 0h26m-9 6h18m-5 6h8"/><g class="mos-device" data-device="Mbufp" data-type="p" data-state="off" transform="translate(712 192)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g><path class="wire " d="M712 176v-12 M712 208v12"/><text class="part" x="744" y="187" text-anchor="middle">Mbufp</text><text class="part" x="744" y="207" text-anchor="middle">2 µm</text><path class="wire " d="M660 192h-12"/><g class="mos-device" data-device="Mbufn" data-type="n" data-state="off" transform="translate(712 298)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><path class="wire " d="M712 282v-12 M712 314v12"/><text class="part" x="744" y="293" text-anchor="middle">Mbufn</text><text class="part" x="744" y="313" text-anchor="middle">1 µm</text><path class="wire " d="M674 298h-12"/><path class="wire " d="M712 164v-10m-13 0h26"/><text class="" x="712" y="147" text-anchor="middle">VDD</text><path class="wire " d="M712 326v10m-13 0h26m-9 6h18m-5 6h8"/><path class="wire " d="M712 220v50 M648 192v106 M662 298h-14 M648 245H648"/><circle cx="648" cy="245" r="3.5" fill="#34534b"/><path class="wire " d="M712 245H782V340"/><circle cx="712" cy="245" r="3.5" fill="#34534b"/><text class="" x="790" y="231" text-anchor="middle">O</text><path class="wire " d="M782 340V372.5m-10 0h20 M772 382.5h20m-10 0V415"/><text class="part" x="745" y="382.5" text-anchor="middle">5 fF</text><path class="wire " d="M782 415v10m-13 0h26m-9 6h18m-5 6h8"/><g class="mos-device" data-device="Mkeep" data-type="p" data-state="off" transform="translate(535 95) scale(-1 1)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g><path class="wire " d="M535 79v-12 M535 111v12"/><text class="part" x="503" y="90" text-anchor="middle">Mkeep</text><text class="part" x="503" y="110" text-anchor="middle">0.15 µm</text><path class="wire " d="M587 95h12"/><path class="wire " d="M535 67v-10m-13 0h26"/><text class="" x="535" y="50" text-anchor="middle">VDD</text><path class="wire feedback" d="M535 123v53 M599 95H782V245"/><circle cx="535" cy="176" r="3.5" fill="#34534b"/><circle cx="782" cy="245" r="3.5" fill="#34534b"/><text class="clock-label" x="682" y="81" text-anchor="middle">Keeper feedback</text></svg>

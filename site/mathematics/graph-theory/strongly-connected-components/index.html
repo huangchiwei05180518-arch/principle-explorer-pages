@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>強連通分量與凝聚圖｜原理探索所</title>
+<meta name="description" content="強連通分量（SCC）把互相到得了的頂點歸在一起。把每個分量縮成一點，只留下跨分量的箭頭，就得到凝聚圖。原圖可以有環，分量縮起來後一定是有向無環圖。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-theory/figures.css">
+</head>
+<body class="reading-width-pilot">
+<main data-article-body id="main">
+<header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/graph-theory/">圖論</a> / <a href="/principle-explorer-pages/mathematics/graph-theory/directed-connectivity/">有向圖與強連通</a></p>
+<h1>強連通分量與凝聚圖</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/graph-theory/previews/strongly-connected-components.svg" width="650" height="160" alt="兩個區內有向迴圈各縮成一點，留下從 ABC 分量指向 DEF 分量的單向箭頭。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">強連通分量（SCC）把互相到得了的頂點歸在一起。把每個分量縮成一點，只留下跨分量的箭頭，就得到凝聚圖。原圖可以有環，分量縮起來後一定是有向無環圖。</p>
+</header>
+
+<section id="mutual-reachability">
+<h2 data-topic-terms="強連通分量|SCC|strongly connected component|mutual reachability|互達">哪些頂點能分在同一個強連通分量？</h2>
+<p>在有向圖中，每一步沿目前頂點的出邊走。若 <i>u</i> 能到 <i>v</i>，而 <i>v</i> 也能到 <i>u</i>，兩點就<strong>互達</strong>。留在原地也算一步都沒走的路徑，所以每點都與自己互達。交換兩點後，互達仍成立。若 <i>u</i> 與 <i>v</i> 互達，<i>v</i> 又與 <i>w</i> 互達，把對應方向的路串起來，<i>u</i> 就能到 <i>w</i>，<i>w</i> 也能到 <i>u</i>。路線若重訪一點，可去掉重訪之間的段落。</p>
+<p>因此互達是一種<strong>等價關係</strong>，把頂點分成互不重疊的群。每一群稱為一個<strong>強連通分量</strong>（strongly connected component，SCC）。群內兩點間的路也能留在群內。從 <i>u</i> 到同群的 <i>v</i> 若經過中間點 <i>x</i>，可由 <i>u</i> 走到 <i>x</i>，再由 <i>x</i> 經 <i>v</i> 回到 <i>u</i>。於是 <i>x</i> 本來就在同一群。每群已包含所有能與它互達的點，所以是極大的強連通頂點集合。無法與其他點互達的頂點仍可單獨成一個 SCC。</p>
+<p>校園保留迴圈 <span class="gt-nowrap">A→B→C→A</span> 和 <span class="gt-nowrap">D→E→F→D</span>，唯一跨區邊是 <span class="gt-nowrap">C→D</span>。每一區內走一圈就能回到原點。從右區出發沒有出邊能離開，所以兩區不能併在一起，分量恰是 {A,B,C} 和 {D,E,F}。</p>
+<figure id="reader-visual" class="gt-figure gt-single" data-reader-visual>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 140" data-lesson-diagram role="img" aria-label="實線外框包住 A、B、C，虛線外框包住 D、E、F，中間的單向箭頭從 C 指向 D。">
+<path d="M9 86L61 12H106L161 83V127H9Z" fill="#37765a" fill-opacity=".08" stroke="#4f7d67" stroke-width="1.4"/><path d="M200 49L204 14H249L324 84V127H200Z" fill="#9a6a36" fill-opacity=".09" stroke="#9a6a36" stroke-width="1.5" stroke-dasharray="5 3"/><line x1="37.08" y1="94.06" x2="72.92" y2="46.94" fill="none" stroke="#667b70" stroke-width="2.8" stroke-linecap="round"/><path d="M72.92 46.94 L71.39 55.83 L64.77 50.79Z" fill="#667b70"/><line x1="91.78" y1="46.38" x2="133.22" y2="94.62" fill="none" stroke="#667b70" stroke-width="2.8" stroke-linecap="round"/><path d="M133.22 94.62 L124.86 91.27 L131.17 85.84Z" fill="#667b70"/><line x1="128" y1="106" x2="43" y2="106" fill="none" stroke="#667b70" stroke-width="2.8" stroke-linecap="round"/><path d="M43 106 L51 101.84 L51 110.16Z" fill="#667b70"/><line x1="236.03" y1="45.17" x2="290.97" y2="95.83" fill="none" stroke="#805223" stroke-width="2.8" stroke-linecap="round"/><path d="M290.97 95.83 L282.27 93.47 L287.91 87.35Z" fill="#805223"/><line x1="287" y1="106" x2="240" y2="106" fill="none" stroke="#805223" stroke-width="2.8" stroke-linecap="round"/><path d="M240 106 L248 101.84 L248 110.16Z" fill="#805223"/><line x1="225" y1="91" x2="225" y2="50" fill="none" stroke="#805223" stroke-width="2.8" stroke-linecap="round"/><path d="M225 50 L229.16 58 L220.84 58Z" fill="#805223"/><line x1="154.34" y1="96.18" x2="207.61" y2="50.06" fill="none" stroke="#964a32" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="6 4"/><path d="M213.66 44.82 L210.34 53.2 L204.89 46.91Z" fill="#964a32"/><g transform="translate(28 106)"><circle r="13" fill="#fffdf7" stroke="#245d4b" stroke-width="2"/><text text-anchor="middle" y="5" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">A</text></g><g transform="translate(82 35)"><circle r="13" fill="#fffdf7" stroke="#245d4b" stroke-width="2"/><text text-anchor="middle" y="5" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">B</text></g><g transform="translate(143 106)"><circle r="13" fill="#fffdf7" stroke="#245d4b" stroke-width="2"/><text text-anchor="middle" y="5" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">C</text></g><g transform="translate(225 35)"><circle r="13" fill="#fffdf7" stroke="#805223" stroke-width="2"/><text text-anchor="middle" y="5" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">D</text></g><g transform="translate(302 106)"><circle r="13" fill="#fffdf7" stroke="#805223" stroke-width="2"/><text text-anchor="middle" y="5" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">E</text></g><g transform="translate(225 106)"><circle r="13" fill="#fffdf7" stroke="#805223" stroke-width="2"/><text text-anchor="middle" y="5" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">F</text></g>
+</svg>
+<figcaption>實線框和虛線框各包住一個強連通分量。連在框與框之間的是 C→D。</figcaption></figure>
+</section>
+
+<section id="condensation">
+<h2 data-topic-terms="凝聚圖|縮點|SCC condensation|condensation graph|DAG">縮點時只留下跨分量的箭頭</h2>
+<p><strong>凝聚圖</strong>（condensation graph）用一個新頂點代表一個 SCC。若原圖有一條邊從分量 <i>X</i> 指向另一個分量 <i>Y</i>，就在凝聚圖畫 <span class="gt-nowrap"><i>X</i>→<i>Y</i></span>。分量內的邊不畫，連接同一對分量、方向相同的多條邊合成一條。</p>
+<p>校園的左、右兩個 SCC 分別記為 L、R。原圖只有 <span class="gt-nowrap">C→D</span> 跨區，凝聚圖就只有 <span class="gt-nowrap">L→R</span>。即使再多一條 <span class="gt-nowrap">B→E</span>，右區仍回不到左區，分組維持原樣，兩條跨區邊共用同一個 <span class="gt-nowrap">L→R</span> 箭頭。</p>
+<figure id="condensation-figure" class="gt-figure gt-comparison"><div class="gt-panels">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 148" data-lesson-diagram role="img" aria-label="原有向校園有兩個分量和跨區邊 C 到 D。">
+<text x="165" y="17" fill="#193e31" font-size="16" font-weight="700" font-family="system-ui,sans-serif" text-anchor="middle">Before contraction</text><g transform="translate(0 12)"><path d="M9 86L61 12H106L161 83V127H9Z" fill="#37765a" fill-opacity=".08" stroke="#4f7d67" stroke-width="1.4"/><path d="M200 49L204 14H249L324 84V127H200Z" fill="#9a6a36" fill-opacity=".09" stroke="#9a6a36" stroke-width="1.5" stroke-dasharray="5 3"/><line x1="37.08" y1="94.06" x2="72.92" y2="46.94" fill="none" stroke="#667b70" stroke-width="2.8" stroke-linecap="round"/><path d="M72.92 46.94 L71.39 55.83 L64.77 50.79Z" fill="#667b70"/><line x1="91.78" y1="46.38" x2="133.22" y2="94.62" fill="none" stroke="#667b70" stroke-width="2.8" stroke-linecap="round"/><path d="M133.22 94.62 L124.86 91.27 L131.17 85.84Z" fill="#667b70"/><line x1="128" y1="106" x2="43" y2="106" fill="none" stroke="#667b70" stroke-width="2.8" stroke-linecap="round"/><path d="M43 106 L51 101.84 L51 110.16Z" fill="#667b70"/><line x1="236.03" y1="45.17" x2="290.97" y2="95.83" fill="none" stroke="#805223" stroke-width="2.8" stroke-linecap="round"/><path d="M290.97 95.83 L282.27 93.47 L287.91 87.35Z" fill="#805223"/><line x1="287" y1="106" x2="240" y2="106" fill="none" stroke="#805223" stroke-width="2.8" stroke-linecap="round"/><path d="M240 106 L248 101.84 L248 110.16Z" fill="#805223"/><line x1="225" y1="91" x2="225" y2="50" fill="none" stroke="#805223" stroke-width="2.8" stroke-linecap="round"/><path d="M225 50 L229.16 58 L220.84 58Z" fill="#805223"/><line x1="154.34" y1="96.18" x2="207.61" y2="50.06" fill="none" stroke="#964a32" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="6 4"/><path d="M213.66 44.82 L210.34 53.2 L204.89 46.91Z" fill="#964a32"/><g transform="translate(28 106)"><circle r="13" fill="#fffdf7" stroke="#245d4b" stroke-width="2"/><text text-anchor="middle" y="5" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">A</text></g><g transform="translate(82 35)"><circle r="13" fill="#fffdf7" stroke="#245d4b" stroke-width="2"/><text text-anchor="middle" y="5" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">B</text></g><g transform="translate(143 106)"><circle r="13" fill="#fffdf7" stroke="#245d4b" stroke-width="2"/><text text-anchor="middle" y="5" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">C</text></g><g transform="translate(225 35)"><circle r="13" fill="#fffdf7" stroke="#805223" stroke-width="2"/><text text-anchor="middle" y="5" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">D</text></g><g transform="translate(302 106)"><circle r="13" fill="#fffdf7" stroke="#805223" stroke-width="2"/><text text-anchor="middle" y="5" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">E</text></g><g transform="translate(225 106)"><circle r="13" fill="#fffdf7" stroke="#805223" stroke-width="2"/><text text-anchor="middle" y="5" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">F</text></g></g>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 148" data-lesson-diagram role="img" aria-label="分量 L 包含 A、B、C，分量 R 包含 D、E、F，凝聚圖只有 L 到 R 的箭頭。">
+<text x="165" y="17" fill="#193e31" font-size="16" font-weight="700" font-family="system-ui,sans-serif" text-anchor="middle">Condensation</text><line x1="110" y1="78" x2="215" y2="78" fill="none" stroke="#964a32" stroke-width="3.7" stroke-linecap="round" stroke-dasharray="6 4"/><path d="M225 78 L215 83.2 L215 72.8Z" fill="#964a32"/><rect x="61" y="55" width="48" height="46" fill="#fffdf7" stroke="#245d4b" stroke-width="2.2"/><rect x="226" y="55" width="48" height="46" fill="#fffdf7" stroke="#805223" stroke-width="2.2" stroke-dasharray="5 3"/><text x="85" y="85" fill="#193e31" font-size="19" font-weight="700" font-family="system-ui,sans-serif" text-anchor="middle">L</text><text x="250" y="85" fill="#805223" font-size="19" font-weight="700" font-family="system-ui,sans-serif" text-anchor="middle">R</text><text x="85" y="122" fill="#193e31" font-size="16" font-weight="700" font-family="system-ui,sans-serif" text-anchor="middle">A, B, C</text><text x="250" y="122" fill="#805223" font-size="16" font-weight="700" font-family="system-ui,sans-serif" text-anchor="middle">D, E, F</text>
+</svg>
+</div><figcaption>「Before contraction」的跨區邊是 C→D。「Condensation」以 L 代表 A、B、C，以 R 代表 D、E、F，只留下 L→R。</figcaption></figure>
+</section>
+
+<section id="acyclic-proof">
+<h2 data-topic-terms="凝聚圖無環|condensation is acyclic|強連通分量證明">如果分量之間圍成環，它們原本就是同一個分量</h2>
+<p>假設凝聚圖中有一個跨越不同分量的有向環。環上的每一條箭頭，都對應原圖的一條跨分量邊。要走下一條跨邊時，即使進入一個分量的頂點和離開它的頂點不同，那個分量內仍有有向路徑把兩者接起來。</p>
+<p>因此，取環上兩個不同分量各一個頂點，可以從第一點沿環走到第二點，也可以沿環剩下的方向走回第一點。這兩點在原圖互達，按定義應在同一個 SCC，和它們來自不同分量矛盾。凝聚圖也沒有指回自己的邊，所以必為<strong>有向無環圖</strong>（DAG）。</p>
+</section>
+
+<section id="practice" data-reader-check>
+<h2>單元自查｜多了跨區回程，分量會怎麼變？</h2>
+<p>先用未加邊的校園畫出全部 SCC 和凝聚箭頭，並舉一對有去無回的頂點。再加 <span class="gt-nowrap">F→A</span>，重新判斷分量和箭頭。若有人直接在原凝聚圖畫 <span class="gt-nowrap">R→L</span>，請用無環證明說明這張圖還欠哪一步。</p>
+<details class="note"><summary>核對分組、箭頭與無環理由</summary>
+<p>原圖有 {A,B,C}、{D,E,F} 兩個 SCC，凝聚圖是 <span class="gt-nowrap">L→R</span>。例如 <span class="gt-nowrap">B→C→D→E</span> 可達 E，而 E 的可達點只有 D、E、F，回不到 B。</p>
+<p>加 <span class="gt-nowrap">F→A</span> 後，沿左迴圈抵達 C 就能進右區，沿右迴圈抵達 F 又能回左區。每區內皆可互達，所以每一對頂點都有雙向路徑。六點應重分成一個 SCC，凝聚圖只剩一點，沒有箭頭。雙箭頭圖保留了加邊前的分組。它的環正好顯示兩組已能互達，應合併後再畫凝聚圖。</p>
+</details>
+</section>
+
+<footer>
+<h2>來源與回讀</h2>
+<p>互達分組、反向圖與凝聚 DAG 參照 <a href="https://courses.csail.mit.edu/6.006/spring11/rec/rec13.pdf#page=2">MIT 6.006 Recitation 12，PDF 第 2–3 頁</a>。強連通的定義並對照 <a href="https://store.doverpublications.com/products/9780486483689">Chartrand 與 Zhang，<i>A First Course in Graph Theory</i> §7.1</a>。可回讀本站<a href="/principle-explorer-pages/mathematics/graph-theory/directed-reachability/#weak-and-strong">〈有向可達、弱連通與強連通〉</a>。校園圖、證明安排與練習為本站自編。</p>
+<p><a href="/principle-explorer-pages/mathematics/graph-theory/directed-connectivity/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/graph-theory/local-separators/">接著讀不相交路徑</a></p>
+<noscript><p><a href="/principle-explorer-pages/mathematics/graph-theory/directed-reachability/">上一篇：有向可達、弱連通與強連通</a></p></noscript>
+</footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

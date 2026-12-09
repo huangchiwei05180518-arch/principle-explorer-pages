@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>光照不均時，讓門檻跟著位置走｜原理探索所</title><meta name="description" content="依 3 × 3 鄰域的亮度選門檻，跟著視窗走到陰影邊界，找出會誤判的背景格。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/computer-vision/processing-figures.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head><body data-course-subject="資訊">
+<main id="main" data-article-body>
+<h1>光照不均時，讓門檻跟著位置走</h1>
+<p class="lead">陰影裡的背景有時比亮區的物件還暗。一把門檻切不開時，先用目標周圍的灰階估計那一帶有多亮，再看目標比附近暗多少。</p>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/computer-vision/previews/local-thresholding.svg" width="520" height="152" alt="左右光照不同，各用局部門檻後，兩側的暗物都能被標出。" fetchpriority="high" decoding="async">
+  <a class="article-cover-link" href="#threshold-figure">看圖解</a>
+</div>
+<!-- article-cover:end -->
+<section id="global-limit">
+  <h2>先找出同一個門檻解不了的兩格</h2>
+  <p>圖左在陰影中，背景是 70、暗點是 40；圖右受光較強，背景是 150、暗點是 105。兩個中心都是要留下的前景。用 <code>g ≤ T</code> 選暗側時，只要門檻高到能選 105，就一定也會選到陰影區的背景 70。</p>
+  <figure id="threshold-figure" class="cv-static-comparison" data-reader-visual>
+<svg data-cv-diagram xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 251" width="420" height="251" role="img" aria-labelledby="threshold-title threshold-desc">
+<title id="threshold-title">Dark pixels in two light levels</title><desc id="threshold-desc">There are three rows and six columns. On the left the center is 40 and its eight neighbors are 70. On the right the center is 105 and its eight neighbors are 150.</desc>
+
+<g font-family="system-ui,sans-serif" font-size="17" fill="var(--cv-ink)">
+<rect x="32" y="54" width="56" height="50" fill="rgb(70,70,70)"/>
+<text x="60" y="85" text-anchor="middle" fill="var(--cv-on-dark)">70</text>
+<rect x="91" y="54" width="56" height="50" fill="rgb(70,70,70)"/>
+<text x="119" y="85" text-anchor="middle" fill="var(--cv-on-dark)">70</text>
+<rect x="150" y="54" width="56" height="50" fill="rgb(70,70,70)"/>
+<text x="178" y="85" text-anchor="middle" fill="var(--cv-on-dark)">70</text>
+<rect x="209" y="54" width="56" height="50" fill="rgb(150,150,150)"/>
+<text x="237" y="85" text-anchor="middle" fill="var(--cv-on-light)">150</text>
+<rect x="268" y="54" width="56" height="50" fill="rgb(150,150,150)"/>
+<text x="296" y="85" text-anchor="middle" fill="var(--cv-on-light)">150</text>
+<rect x="327" y="54" width="56" height="50" fill="rgb(150,150,150)"/>
+<text x="355" y="85" text-anchor="middle" fill="var(--cv-on-light)">150</text>
+<rect x="32" y="107" width="56" height="50" fill="rgb(70,70,70)"/>
+<text x="60" y="138" text-anchor="middle" fill="var(--cv-on-dark)">70</text>
+<rect x="91" y="107" width="56" height="50" fill="rgb(40,40,40)"/>
+<text x="119" y="138" text-anchor="middle" fill="var(--cv-on-dark)">40</text>
+<rect x="150" y="107" width="56" height="50" fill="rgb(70,70,70)"/>
+<text x="178" y="138" text-anchor="middle" fill="var(--cv-on-dark)">70</text>
+<rect x="209" y="107" width="56" height="50" fill="rgb(150,150,150)"/>
+<text x="237" y="138" text-anchor="middle" fill="var(--cv-on-light)">150</text>
+<rect x="268" y="107" width="56" height="50" fill="rgb(105,105,105)"/>
+<text x="296" y="138" text-anchor="middle" fill="var(--cv-on-dark)">105</text>
+<rect x="327" y="107" width="56" height="50" fill="rgb(150,150,150)"/>
+<text x="355" y="138" text-anchor="middle" fill="var(--cv-on-light)">150</text>
+<rect x="32" y="160" width="56" height="50" fill="rgb(70,70,70)"/>
+<text x="60" y="191" text-anchor="middle" fill="var(--cv-on-dark)">70</text>
+<rect x="91" y="160" width="56" height="50" fill="rgb(70,70,70)"/>
+<text x="119" y="191" text-anchor="middle" fill="var(--cv-on-dark)">70</text>
+<rect x="150" y="160" width="56" height="50" fill="rgb(70,70,70)"/>
+<text x="178" y="191" text-anchor="middle" fill="var(--cv-on-dark)">70</text>
+<rect x="209" y="160" width="56" height="50" fill="rgb(150,150,150)"/>
+<text x="237" y="191" text-anchor="middle" fill="var(--cv-on-light)">150</text>
+<rect x="268" y="160" width="56" height="50" fill="rgb(150,150,150)"/>
+<text x="296" y="191" text-anchor="middle" fill="var(--cv-on-light)">150</text>
+<rect x="327" y="160" width="56" height="50" fill="rgb(150,150,150)"/>
+<text x="355" y="191" text-anchor="middle" fill="var(--cv-on-light)">150</text>
+<text x="119" y="30" text-anchor="middle">Shadow</text><text x="297" y="30" text-anchor="middle">Bright area</text>
+<rect x="29" y="51" width="179" height="162" fill="none" stroke="var(--cv-accent)" stroke-width="2"/>
+<rect x="206" y="51" width="179" height="162" fill="none" stroke="var(--cv-accent)" stroke-width="2"/>
+<rect x="91" y="107" width="56" height="50" fill="none" stroke="var(--cv-ochre)" stroke-width="2"/><rect x="268" y="107" width="56" height="50" fill="none" stroke="var(--cv-ochre)" stroke-width="2"/><text x="119" y="235" text-anchor="middle" fill="var(--cv-accent)">Local window</text><text x="297" y="235" text-anchor="middle" fill="var(--cv-accent)">Local window</text>
+</g></svg><figcaption>左、右框各取一個 3 × 3 視窗。右邊的中心 105 雖比左側背景 70 亮，在自己的視窗裡仍是暗點。</figcaption></figure>
+  <p>在這個例子，兩個物件和背景的灰階範圍彼此交錯。<a href="/principle-explorer-pages/computer-vision/global-thresholding/#otsu-score">前一課的 Otsu</a>可以在所有單一門檻中挑分數最高的，但每個候選值都受這個排序限制。</p>
+</section>
+<section id="local-rule">
+  <h2 data-topic-terms="local thresholding|adaptive thresholding|局部門檻|自適應門檻">各取中心周圍九格，算各自的門檻</h2>
+  <p>用在<a href="/principle-explorer-pages/computer-vision/spatial-filtering/">空間濾波</a>看過的同尺寸視窗。令 m 是包含中心的 3 × 3 平均，這裡用 <code>T = m − 10</code>。像素灰階不大於這個門檻，就標成候選前景。10 是本例要求的局部亮度差。</p>
+  <table data-reading-table="standard">
+    <caption>比較兩個中心點與各自周圍的平均</caption>
+    <thead><tr><th scope="col">中心位置</th><th scope="col">中心灰階</th><th scope="col">視窗平均 m</th><th scope="col">門檻 T</th><th scope="col">候選前景</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">陰影</th><td>40</td><td>(8 × 70 + 40) / 9 ≈ 66.7</td><td>約 56.7</td><td>是</td></tr>
+      <tr><th scope="row">亮區</th><td>105</td><td>(8 × 150 + 105) / 9 = 145</td><td>135</td><td>是</td></tr>
+    </tbody>
+  </table>
+  <p>視窗每走到一個新位置都重算門檻，結果寫到另一張遮罩。計算後續視窗時仍讀原始灰階。上表示範的是放得下完整 3 × 3 的兩個中心，影像最外圈須另指定邊界作法。</p>
+</section>
+<section id="shadow-edge">
+  <h2 data-topic-terms="光照不均|陰影邊界">視窗跨過陰影邊界，平均值可能失去代表性</h2>
+  <p>把左邊視窗往右移一格。新的中心是背景 70，視窗有三格 150，平均提高到約 93.3，門檻約 83.3。背景 70 因而被誤選。這個誤判出現在光照突然改變的地方，代表視窗混進了兩種亮度。</p>
+  <p>視窗大小要一起考慮物件尺度與光照變化的距離。視窗太小，大片物件本身可能主導平均；太大，背景梯度或鄰近物件可能拉偏門檻。檢查遮罩時，先挑背景均勻、跨陰影邊界和物件相鄰的區塊各測一次。</p>
+</section>
+<section id="self-check" data-reader-check>
+  <h2>自查｜把亮度差 10 改為 30</h2>
+  <p>陰影中心 40、亮區中心 105、邊界背景 70 三格，哪幾格還會被選中？</p>
+  <details><summary>核對答案</summary><p>三個門檻約為 36.7、115、63.3。只有亮區中心 105 被留下。邊界背景不再誤選，陰影中心也一起漏掉，所以單調一個差值仍有取捨。</p></details>
+</section>
+<section id="references">
+  <h2>參考資料</h2>
+  <p>González、Woods，《Digital Image Processing》，第 4 版 Global Edition，§10.3，印刷頁 761–763，討論光照不均與依位置調整門檻。這裡的暗側約定、3 × 3 算例與固定亮度差是本站的教學選擇。</p>
+</section>
+<noscript><nav aria-label="課程導覽"><a href="/principle-explorer-pages/computer-vision/global-thresholding/">上一篇</a> · <a href="/principle-explorer-pages/computer-vision/thresholding-unit/#article-directory">單元目錄</a> · <a href="/principle-explorer-pages/computer-vision/region-growing/">下一篇</a></nav></noscript>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

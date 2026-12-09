@@ -1,0 +1,10 @@
+/* Lesson-local diagram and exercises use the ordinary prose rail. */
+main[data-article-body] .variance-meta{color:#486154;font-size:.94rem}
+.variance-figure .variance-center{background:#edf5ea;border-inline:2px solid #97ad9a}
+.variance-dots{display:grid;grid-template-columns:repeat(3,.58rem);grid-auto-rows:.58rem;justify-content:center;align-content:end;gap:.24rem;min-height:1.4rem;margin:.1rem 0 .28rem}
+.variance-dots b{box-sizing:border-box;border:1px solid #204f44;border-radius:50%;background:#4d7f69}
+.variance-steps{margin:.5rem 0;font-variant-numeric:lining-nums tabular-nums}
+.variance-steps p{margin:.36rem 0}
+.variance-practice{border-block-start:1px solid #bdcdbf;padding-block-start:.2rem}
+.variance-practice details{box-sizing:border-box;width:100%;margin:.65rem 0}
+.variance-figure :is(th,td){font-variant-numeric:tabular-nums}

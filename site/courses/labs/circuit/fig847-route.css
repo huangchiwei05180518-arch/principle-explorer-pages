@@ -1,0 +1,13 @@
+html[data-a5-fig847] body{overflow:auto}
+html[data-a5-fig847] main{display:block;height:auto;margin:auto;max-width:1080px;padding:.65rem .9rem}
+html[data-a5-fig847] main>:not(header):not(#editable-mos-compare):not(#mobile-bench-active){display:none!important}
+html[data-a5-fig847] #editable-mos-compare{display:block}
+html[data-a5-fig847] .fig847-grid{display:grid;grid-template-columns:minmax(360px,1.2fr) minmax(310px,1fr);align-items:start;gap:1rem}
+html[data-a5-fig847] .fig847-grid figure{margin:0;min-width:0}
+html[data-a5-fig847] .fig847-grid svg{display:block;width:100%;height:auto;max-width:500px}
+html[data-a5-fig847] .fig847-body{padding:.8rem;font-size:1rem}
+html[data-a5-fig847] .fig847-body table{border-collapse:collapse;width:100%}
+html[data-a5-fig847] .fig847-body caption{text-align:left;font-weight:700}
+html[data-a5-fig847] .fig847-body td,html[data-a5-fig847] .fig847-body th{padding:.45rem .35rem;border-bottom:1px solid #bfcfc7;text-align:left}
+html[data-a5-fig847] .fig847-ops{display:flex;flex-wrap:wrap;align-items:center;gap:1rem;margin:0 0 .7rem}
+@media(max-width:740px){html[data-a5-fig847] .fig847-grid{grid-template-columns:minmax(0,1fr)}html[data-a5-fig847] main{padding:.3rem}html[data-a5-fig847] .fig847-body{padding:.5rem}}

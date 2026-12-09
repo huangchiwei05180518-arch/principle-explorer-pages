@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 246" role="img" aria-label="Two six-step paths ending together, one crossing the diagonal" >
+<rect width="360" height="246" fill="#142a30"/>
+<line x1="67" y1="223" x2="67" y2="37" stroke="#395653" stroke-width="1" />
+<line x1="142" y1="223" x2="142" y2="37" stroke="#395653" stroke-width="1" />
+<line x1="217" y1="223" x2="217" y2="37" stroke="#395653" stroke-width="1" />
+<line x1="292" y1="223" x2="292" y2="37" stroke="#395653" stroke-width="1" />
+<line x1="67" y1="223" x2="292" y2="223" stroke="#395653" stroke-width="1" />
+<line x1="67" y1="161" x2="292" y2="161" stroke="#395653" stroke-width="1" />
+<line x1="67" y1="99" x2="292" y2="99" stroke="#395653" stroke-width="1" />
+<line x1="67" y1="37" x2="292" y2="37" stroke="#395653" stroke-width="1" />
+<line x1="67" y1="223" x2="292" y2="37" stroke="#a4b9ae" stroke-width="2" stroke-dasharray="5 5"/>
+<polyline points="67,223 67,161 142,161 217,161 217,99 292,99 292,37" fill="none" stroke="#f3bd87" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="67,223 142,223 217,223 217,161 292,161 292,99 292,37" fill="none" stroke="#7cdbbd" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+</svg>

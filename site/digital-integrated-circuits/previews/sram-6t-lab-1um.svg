@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 214" role="img" aria-label="交叉耦合反相器和兩顆由 WL 控制的存取管，存取寬度 1 微米">
+    <style>.sram-wires,.sram-circuit .channel,.sram-circuit .gate-plate,.sram-circuit .gate-bubble{fill:none;stroke:#37564e;stroke-width:2.5;stroke-linecap:round;stroke-linejoin:round}.sram-circuit text{fill:#193a35;font:14px system-ui,sans-serif}</style>
+    <g class="sram-circuit"><path class="sram-wires" d="M115 21h190 M130 21v18m0 32v53m0 32v12m-12 0h24m-20 6h16m-12 5h8 M290 21v18m0 32v53m0 32v12m-12 0h24m-20 6h16m-12 5h8 M23 96h35m32 0h89m12 0h17V72h27 M397 96h-35m-32 0h-89m-12 0h-17v42h-27 M182 55h3v33m0 6v46h-17M238 55h-3v33m0 6v46h17 M179 96q6-10 12 0m38 0q6-10 12 0 M74 134v53h272v-53"></path><g class="mos-device" data-device="MP1" data-type="p" data-state="off" transform="translate(130 55) scale(-1 1)">
+  <path class="channel" d="M0 -16h-20v32h20"></path>
+  <path class="gate-plate" d="M-38 -11v22"></path>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"></circle>
+ </g><g class="mos-device" data-device="MN1" data-type="n" data-state="off" transform="translate(130 140) scale(-1 1)">
+  <path class="channel" d="M0 -16h-20v32h20"></path>
+  <path class="gate-plate" d="M-38 -11v22"></path>
+  
+ </g><g class="mos-device" data-device="MP2" data-type="p" data-state="off" transform="translate(290 55)">
+  <path class="channel" d="M0 -16h-20v32h20"></path>
+  <path class="gate-plate" d="M-38 -11v22"></path>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"></circle>
+ </g><g class="mos-device" data-device="MN2" data-type="n" data-state="off" transform="translate(290 140)">
+  <path class="channel" d="M0 -16h-20v32h20"></path>
+  <path class="gate-plate" d="M-38 -11v22"></path>
+  
+ </g><g transform="translate(74 96) rotate(-90)"><g class="mos-device" data-device="MA1" data-type="n" data-state="off" transform="translate(0 0)">
+  <path class="channel" d="M0 -16h-20v32h20"></path>
+  <path class="gate-plate" d="M-38 -11v22"></path>
+  
+ </g></g><g transform="translate(346 96) rotate(-90)"><g class="mos-device" data-device="MA2" data-type="n" data-state="off" transform="translate(0 0)">
+  <path class="channel" d="M0 -16h-20v32h20"></path>
+  <path class="gate-plate" d="M-38 -11v22"></path>
+  
+ </g></g>
+    <g fill="#37564e"><circle cx="130" cy="96" r="3.5"></circle><circle cx="290" cy="96" r="3.5"></circle><circle cx="235" cy="72" r="3"></circle><circle cx="185" cy="138" r="3"></circle></g>
+    <g text-anchor="middle"><text x="210" y="16">VDD</text><text x="19" y="87">BL</text><text x="398" y="87">BLB</text><text x="118" y="85">Q</text><text x="303" y="85">QB</text>
+    <text x="72" y="67">1.00 µm</text><text x="349" y="67">1.00 µm</text><text x="210" y="207">WL</text></g></g></svg>

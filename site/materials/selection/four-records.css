@@ -1,0 +1,19 @@
+.records .rr-plate{margin-block:1.05rem;padding:clamp(.55rem,2vw,1rem);background:white;border:1px solid #b6c9bd;border-radius:.8rem}
+.records .rr-plate svg{display:block;width:min(100%,27rem);margin:.45rem auto}
+.records .rr-plate svg text{font:16px system-ui,sans-serif;fill:#284439;font-variant-numeric:tabular-nums}
+.rr-grid{fill:none;stroke:#d9e4dc;stroke-width:1}.rr-axis{fill:none;stroke:#587261;stroke-width:1.4}
+.rr-a,.rr-b{fill:none;stroke:#116452;stroke-width:3.3;stroke-linejoin:round}.rr-b{stroke:#934920;stroke-dasharray:7 3}
+.rr-end{stroke:#4b3331;stroke-width:2.8}.rr-pick{fill:white;stroke:#243d33;stroke-width:2}
+.rr-ua,.rr-ub{fill:none;stroke:#212329;stroke-width:2;stroke-dasharray:2 2}.rr-overlay{display:none}
+.rr-unload:has(#rr-switch:checked) .rr-overlay{display:inline}
+.records .rr-toggle{display:flex;align-items:center;gap:.5rem;min-height:44px;max-width:100%;width:fit-content;font-weight:650;cursor:pointer}
+.records .rr-toggle input{height:1.2rem;width:1.2rem;margin:0;accent-color:#206453;flex:none}
+.records .rr-legend{margin:.45rem 0 0;font-size:.96rem}
+.records .rr-plate figcaption,.records .rr-legend{line-height:1.65}
+.records .rr-table{margin-block:1rem;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums;font-size:1rem}
+.records .rr-table caption{font-weight:700;text-align:left;padding:.4rem 0}
+.records .rr-table :is(th,td){padding:.45rem .3rem;text-align:center;overflow-wrap:break-word;border:1px solid #c6d5cb;line-height:1.5}
+.records .rr-table th{background:#e5eee7}.records .rr-table td{background:white}
+.records summary{min-height:44px}.records .rr-note{font-size:1rem}
+@media(max-width:420px){.records .rr-plate svg text{font-size:18px}}
+@media print{.rr-overlay{display:inline!important}.records .rr-toggle{display:none}}

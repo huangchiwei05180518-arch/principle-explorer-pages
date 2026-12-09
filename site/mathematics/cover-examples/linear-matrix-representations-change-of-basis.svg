@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<defs>
+<marker id="arrow0" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#7ae0c9" stroke-width="2"/></marker>
+<marker id="arrow1" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#f8ca8a" stroke-width="2"/></marker>
+<marker id="arrow2" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#ff9988" stroke-width="2"/></marker>
+<marker id="arrow3" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#abc1c6" stroke-width="2"/></marker>
+</defs>
+<rect width="640" height="262" fill="#10202b"/>
+<circle cx="139.00" cy="76.00" r="29" fill="#244b50" stroke="#7ae0c9" stroke-width="2"/>
+<text x="139.00" y="84.00" fill="#7ae0c9" font-size="24" font-weight="600" text-anchor="middle">[x]ᵦ</text>
+<circle cx="498.00" cy="76.00" r="29" fill="#244b50" stroke="#7ae0c9" stroke-width="2"/>
+<text x="498.00" y="84.00" fill="#7ae0c9" font-size="24" font-weight="600" text-anchor="middle">[Tx]𝒸</text>
+<circle cx="139.00" cy="183.00" r="29" fill="#244b50" stroke="#7ae0c9" stroke-width="2"/>
+<text x="139.00" y="191.00" fill="#7ae0c9" font-size="24" font-weight="600" text-anchor="middle">[x]ᵦ′</text>
+<circle cx="498.00" cy="183.00" r="29" fill="#244b50" stroke="#7ae0c9" stroke-width="2"/>
+<text x="498.00" y="191.00" fill="#7ae0c9" font-size="24" font-weight="600" text-anchor="middle">[Tx]𝒸′</text>
+<line x1="179.00" y1="76.00" x2="456.00" y2="76.00" stroke="#7ae0c9" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow0)"/>
+<text x="319.00" y="60.00" fill="#7ae0c9" font-size="24" font-weight="600" text-anchor="middle">[T]𝒸←ᵦ</text>
+<line x1="179.00" y1="183.00" x2="456.00" y2="183.00" stroke="#7ae0c9" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow0)"/>
+<text x="319.00" y="167.00" fill="#7ae0c9" font-size="24" font-weight="600" text-anchor="middle">[T]𝒸′←ᵦ′</text>
+<line x1="139.00" y1="113.00" x2="139.00" y2="144.00" stroke="#f8ca8a" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow1)"/>
+<line x1="498.00" y1="113.00" x2="498.00" y2="144.00" stroke="#f8ca8a" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow1)"/>
+<text x="320.00" y="240.00" fill="#f8ca8a" font-size="25" font-weight="600" text-anchor="middle">Change of coordinates</text>
+</svg>

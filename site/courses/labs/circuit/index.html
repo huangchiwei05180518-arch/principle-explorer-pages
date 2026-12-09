@@ -1,0 +1,395 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>電路工作台｜原理探索所</title>
+<meta name="description" content="自己組電路或載入範本，在同一份專案上看電路、模擬 CMOS 波形及做 ATPG。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="./style.css?v=wave-measure-1-dc-1-a4-rc-1-a6-dff-1-u6-rpt-2-u7-4bit-1-u7wide-1-course-drawer-1-u7-compact-1-dock-1-wave-scope-1">
+<link rel="stylesheet" href="./hierarchy.css?v=u7-ab-1">
+<script>if(new URLSearchParams(location.search).get('lesson')==='u7-editable-csa-tree')document.documentElement.dataset.hier='';</script>
+<link rel="stylesheet" href="./mobile-first.css?v=course-drawer-1">
+<link rel="stylesheet" href="./template-picker.css?v=grouped-1">
+<script>if(new URLSearchParams(location.search).get('example')==='mux4-cd')document.documentElement.dataset.mux4cd='';</script>
+<style>
+html[data-mux4cd] body{overflow:auto}
+html[data-mux4cd] main{display:block;height:auto;margin:0 auto;max-width:1320px;padding:.8rem 0}
+html[data-mux4cd] main>header{display:flex;align-items:baseline;gap:.7rem}
+html[data-mux4cd] main>:not(header):not(#mux4cd-example):not(#mobile-bench-active){display:none!important}
+html[data-mux4cd] #mobile-bench-active[hidden]{display:none!important}
+@media(min-width:741px){html:not([data-mux4cd]) main>#mux4cd-example{display:none}}
+</style>
+<script>if(new URLSearchParams(location.search).get('example')==='p18-drive')document.documentElement.dataset.p18Drive='';</script>
+<style>
+main>#p18-drive-example{display:none}html[data-p18-drive] body{overflow:auto}html[data-p18-drive] main{display:block;height:auto;max-width:1320px;margin:auto;padding:.8rem 0}
+html[data-p18-drive] main>:not(header):not(#p18-drive-example){display:none!important}html[data-p18-drive] main>#p18-drive-example{display:block}
+#p18-drive-example svg{display:block;width:100%;height:auto;max-width:650px}
+</style><style>
+#transistor-drawing [data-cmos-device],#layout-top [data-device],#layout-cut [data-device]{cursor:pointer}
+#layout-top [data-mos-picked],#layout-cut [data-mos-picked]{filter:drop-shadow(0 0 2px #a9510e)}
+#transistor-drawing [data-mos-picked] :is(path,circle,rect),#layout-top rect[data-mos-picked],#layout-cut rect[data-mos-picked]{stroke:#b15b13!important;stroke-width:3.8px!important}
+#transistor-drawing [tabindex]:focus-visible,#layout-top [data-device]:focus-visible,#layout-cut [data-device]:focus-visible{outline:2px dashed #b15b13;outline-offset:3px}
+.mos-device-status:empty{display:none}.mos-device-status{font-size:.9rem;color:#7c4117;margin:.3rem 0;padding:.35rem .65rem;background:#fff4df;border-radius:.35rem}
+</style><style>#transistor-drawing[data-mos-compound]{overflow-x:auto}#transistor-drawing[data-mos-compound]>svg{min-width:690px;max-width:none}</style><style>#layout-top[data-layout-compound]{overflow-x:auto}#layout-top[data-layout-compound]>svg{min-width:820px;max-width:none}</style><script>if(new URLSearchParams(location.search).get('example')==='p18-select')document.documentElement.dataset.p18Select='';</script>
+<style>
+main>#p18-select-example{display:none}html[data-p18-select] body{overflow:auto}html[data-p18-select] main{display:block;height:auto;max-width:1320px;margin:auto;padding:.8rem 0}
+html[data-p18-select] main>:not(header):not(#p18-select-example){display:none!important}html[data-p18-select] main>#p18-select-example{display:block}
+#p18-select-example svg{display:block;width:100%;height:auto;max-width:650px}
+#p18-select-example [data-controls]{display:flex;flex-wrap:wrap;align-items:center;gap:.4rem}
+</style><script>if(new URLSearchParams(location.search).get('example')==='mos-graph')document.documentElement.setAttribute('data-mos-graph-preview','');</script><style>
+html[data-mos-graph-preview] body{overflow:auto}
+html[data-mos-graph-preview] main{display:block;height:auto;margin:0 auto;max-width:1320px;padding:.8rem 0}
+html[data-mos-graph-preview] main>:not(header):not(#editable-mos-compare):not(#mobile-bench-active){display:none!important}
+</style><script>if(new URLSearchParams(location.search).get('example')==='a5-cpl')document.documentElement.dataset.a5Cpl='';</script><style>
+main>#cpl19-example{display:none}html[data-a5-cpl] body{overflow:auto}html[data-a5-cpl] main{display:block;height:auto;max-width:1320px;margin:auto;padding:.8rem 0}html[data-a5-cpl] main>:not(header):not(#cpl19-example){display:none!important}html[data-a5-cpl] main>#cpl19-example{display:block}#cpl19-example svg{display:block;width:100%;max-width:650px;height:auto}
+</style><script>if(new URLSearchParams(location.search).get('example')==='a5-fig3a')document.documentElement.dataset.fig3a='';</script><style>
+main>#fig3a-example{display:none}html[data-fig3a] body{overflow:auto}html[data-fig3a] main{display:block;height:auto;max-width:1320px;margin:auto;padding:.8rem 0}html[data-fig3a] main>:not(header):not(#fig3a-example){display:none!important}html[data-fig3a] main>#fig3a-example{display:block}#fig3a-example svg{display:block;width:100%;max-width:650px;height:auto}
+</style><script>if(new URLSearchParams(location.search).get('example')==='a5-fig3b')document.documentElement.dataset.fig3b='';</script><style>
+main>#fig3b-example{display:none}html[data-fig3b] body{overflow:auto}html[data-fig3b] main{display:block;height:auto;max-width:1320px;margin:auto;padding:.8rem 0}html[data-fig3b] main>:not(header):not(#fig3b-example){display:none!important}html[data-fig3b] main>#fig3b-example{display:block}#fig3b-example svg{display:block;width:100%;max-width:690px;height:auto}
+</style><script>if(new URLSearchParams(location.search).get('example')==='a5-cpl-sum')document.documentElement.dataset.cplSum='';</script><style>
+main>#cpl-sum-example{display:none}html[data-cpl-sum] body{overflow:auto}html[data-cpl-sum] main{display:block;height:auto;max-width:1320px;margin:auto;padding:.8rem 0}html[data-cpl-sum] main>:not(header):not(#cpl-sum-example){display:none!important}html[data-cpl-sum] main>#cpl-sum-example{display:block}#cpl-sum-example svg{display:block;width:100%;max-width:690px;height:auto}
+</style><script>if(new URLSearchParams(location.search).get('example')==='a5-cpl-carry')document.documentElement.dataset.cplCarry='';</script><style>
+main>#cpl-carry-example{display:none}html[data-cpl-carry] body{overflow:auto}html[data-cpl-carry] main{display:block;height:auto;max-width:1320px;margin:auto;padding:.8rem 0}html[data-cpl-carry] main>:not(header):not(#cpl-carry-example){display:none!important}html[data-cpl-carry] main>#cpl-carry-example{display:block}#cpl-carry-example svg{display:block;width:100%;max-width:740px;height:auto}
+</style><script>if(new URLSearchParams(location.search).get('example')==='a5-fig847')document.documentElement.setAttribute('data-a5-fig847','');</script><link rel="stylesheet" href="./fig847-route.css?v=1"><link rel="stylesheet" href="./fig847-phase.css?v=2"></head>
+<body><main>
+<header><a href="../">實驗平台</a><h1>電路工作台</h1><p>自己接線，或從範本開始。切換工具時，電路不會重設。</p></header>
+<div id="bench-top-tools">
+<nav class="bar" aria-label="電路工具">
+<button type="button" aria-pressed="true" data-tool="edit" aria-controls="edit">組電路</button><button type="button" class="primary-run" id="go-run" aria-keyshortcuts="Control+Enter Meta+Enter" title="Ctrl+Enter 或 ⌘+Enter">模擬</button>
+
+<details id="tool-options"><summary>分析工具<span id="active-tool-label"></span></summary><div class="bar">
+<button type="button" aria-pressed="false" data-tool="test" aria-controls="test">ATPG</button><button type="button" aria-pressed="false" data-tool="net" aria-controls="net">網表與超邊</button><button type="button" aria-pressed="false" data-tool="cad" aria-controls="cad">擺放與繞線</button><button type="button" aria-pressed="false" data-tool="scan" aria-controls="scan">掃描測試</button>
+</div></details>
+<a id="mobile-bench-jump" href="#project-tools">專案與範本</a>
+</nav>
+<div class="bench-figures" aria-label="圖面"> <div id="figure-tabs" role="tablist" aria-label="主畫面圖面">
+  <button id="tab-schematic" type="button" role="tab" aria-selected="true" aria-controls="schematic-main" data-figure="schematic">電路圖</button>
+  <button id="tab-transistor" type="button" role="tab" aria-selected="false" aria-controls="transistor-main" data-figure="transistor" tabindex="-1">電晶體圖</button>
+  <button id="tab-layout" type="button" role="tab" aria-selected="false" aria-controls="layout-main" data-figure="layout" tabindex="-1">版圖與剖面</button>
+  <button id="tab-cad" type="button" role="tab" aria-selected="false" aria-controls="cad-canvas" data-figure="cad" tabindex="-1">繞線圖</button>
+  <button id="tab-test" type="button" role="tab" aria-selected="false" aria-controls="trace-canvas" data-figure="test" tabindex="-1">ATPG 回溯圖</button>
+ </div>
+<button type="button" aria-pressed="false" data-tool="wave" aria-controls="wave">波形</button></div>
+</div>
+<section id="hierarchy-editor" hidden></section>
+<section class="card" id="lesson-guide" hidden aria-labelledby="lesson-heading">
+<div class="scheme-head"><h2 id="lesson-heading">跟著 U1：一級全加器</h2><a href="/principle-explorer-pages/vlsi-design/hypergraph/#shared-gate-project">回課文</a></div>
+<p>獨立課文副本，不會覆蓋你的專案。</p>
+<details><summary>試改一條線：三個工具會看到什麼？</summary><ol>
+<li>在「網表與超邊」找 P 的兩個接收腳。到「ATPG」，選 H 輸出線、固定值 0，記下第一組可偵測向量。</li>
+<li>切回「組電路」。選 H，把第一個輸入腳的來源從 P 改為 A，其他接線不要動。</li>
+<li>用同一個專案重看 P 的超邊、重跑 H 的 ATPG，再切到「擺放與繞線」看 P 的接收腳。進位電路已不等同原本的全加器。</li>
+</ol></details>
+
+<button type="button" id="lesson-reset">還原這個課文範例</button>
+</section>
+<details id="mux4ab-example" class="bench-disclosure"><summary>四選一：傳輸閘與 NMOS 接法（A5）</summary></details>
+<details id="mux4cd-example" class="bench-disclosure"><summary>四選一：分離中點與回授上拉（A5）</summary></details>
+<details class="bench-disclosure" id="editable-mos-compare"></details>
+<details class="bench-disclosure" id="sram-read-compare"></details>
+<details class="bench-disclosure" id="sram-sense-compare"></details>
+<div id="b5-editable" hidden></div>
+<details id="project-tools" class="bench-disclosure"><summary>專案與範本</summary><section class="card top" aria-label="專案">
+<label>專案名稱 <input id="title" maxlength="70"></label>
+<div class="template-picker"><label>範本 <select id="templates" aria-describedby="template-help" aria-label="範本"></select></label><button id="load" type="button" disabled>載入範本</button><p id="template-help" hidden></p></div>
+<button id="save">下載專案 JSON</button><button id="open">開啟專案 JSON</button><input type="file" id="file" aria-label="選擇電路專案 JSON 檔" accept=".json,application/json" hidden>
+</section></details>
+
+<section id="mobile-bench-active" aria-label="指定的獨立課程實驗" hidden><p class="mobile-bench-scope">獨立課程實驗：使用單獨的電路，不會改動你的專案。</p></section>
+<div id="bench-content">
+<div id="work-area" class="work-area">
+<div class="figure-toolbar">
+<p id="notice" role="status" aria-live="polite"></p>
+<button id="u7-dock-open" type="button" aria-controls="u7-editable" hidden>顯示 U7 設定</button>
+ <div class="figure-pair">
+  <button id="figure-split" type="button" aria-pressed="false" aria-controls="figure-pages">分割對照</button>
+  <label id="figure-other-label" hidden>右側圖面 <select id="figure-other"></select></label>
+  <label id="figure-ratio-label" hidden>左右比例 <input id="figure-ratio" type="range" min="30" max="70" value="50" step="1"></label>
+ </div>
+</div>
+<div id="figure-pages">
+
+<section class="card schematic" id="schematic-main" role="tabpanel" aria-labelledby="tab-schematic">
+<div class="scheme-head"><h2 id="scheme-title">電路圖</h2><div class="pane-actions"><div class="zoom-controls" role="group" aria-label="電路圖縮放" data-zoom="diagram"><button type="button" data-zoom-by="-25" aria-label="縮小電路圖">−</button><button type="button" data-zoom-reset aria-label="重設電路圖大小">100%</button><button type="button" data-zoom-by="25" aria-label="放大電路圖">＋</button></div><button id="scheme-svg" aria-label="下載電路圖 SVG">SVG</button><button type="button" id="diagram-focus" aria-pressed="false">專注電路圖</button></div></div>
+<div id="canvas-tools" class="canvas-tools" aria-label="畫布編輯">
+ <button type="button" id="new-board">新建空白電路</button>
+ <label>元件 <select id="canvas-kinds" aria-label="畫布元件"></select></label>
+ <button type="button" id="place-part" aria-pressed="false">放到圖上</button>
+</div>
+<p id="connection-help">先點一個輸出腳，再點要接的輸入腳。點元件可編輯。</p>
+<p id="wire-status" role="status" hidden></p>
+<p id="schematic-scroll-note" hidden>完整接線以可讀字級顯示：在圖內捲動，或用縮放按鈕看全圖。</p>
+<div id="diagram" class="drawing"></div>
+</section>
+<section class="card" id="transistor-main" role="tabpanel" aria-labelledby="tab-transistor" hidden>
+<div class="scheme-head"><h2>CMOS 電晶體圖</h2><div class="pane-actions"><button id="transistor-svg" type="button" disabled>下載 SVG</button><button id="transistor-net" type="button" disabled>下載網表</button></div></div>
+<div class="canvas-tools"><label>邏輯閘 <select id="transistor-select" aria-label="要查看的邏輯閘"></select></label><button id="transistor-layout" type="button">對照版圖</button><button id="transistor-wave" type="button">看波形與設定</button></div>
+<p id="transistor-note">這張圖直接使用同一次 CMOS 模擬的電晶體接線。基本 NOT、NAND、NOR 可看接法。</p>
+<p id="transistor-device-status" class="mos-device-status" role="status"></p><div class="drawing" id="transistor-drawing"></div>
+</section>
+<section class="card" id="layout-main" role="tabpanel" aria-labelledby="tab-layout" hidden>
+<div class="scheme-head"><h2>版圖與剖面</h2><button type="button" id="layout-split">對照電晶體圖</button></div>
+<p id="layout-note">點俯視圖上的切線，就能對照該處的剖面。</p>
+<div id="layout-controls" class="canvas-tools" role="group" aria-label="選擇剖面與邏輯閘" hidden>
+ <label>邏輯閘 <select id="layout-device" aria-label="要查看版圖的邏輯閘"></select></label>
+ <button type="button" data-cut-select="p" aria-pressed="true">A–A′ PMOS</button>
+ <button type="button" data-cut-select="n" aria-pressed="false">B–B′ NMOS</button>
+</div>
+<p id="layout-device-status" class="mos-device-status" role="status"></p><div id="layout-top" class="drawing" hidden></div>
+<h3 id="layout-cut-title" hidden>A–A′ 剖面</h3>
+<div id="layout-cut" class="drawing" hidden></div>
+</section>
+<section class="card" id="cad-canvas" role="tabpanel" aria-labelledby="tab-cad" hidden>
+<div class="scheme-head"><h2 id="cad-canvas-title" tabindex="-1">擺放與繞線圖</h2><div class="pane-actions"><button id="cad-canvas-control" type="button">繞線設定</button><div class="zoom-controls" role="group" aria-label="繞線圖縮放" data-zoom="cad-figure"><button type="button" data-zoom-by="-25" aria-label="縮小繞線圖">−</button><button type="button" data-zoom-reset aria-label="重設繞線圖大小">100%</button><button type="button" data-zoom-by="25" aria-label="放大繞線圖">＋</button></div></div></div>
+<p id="cad-move-note" aria-live="polite" hidden></p><div id="cad-visual-status"><p id="cad-visual-title"></p><p id="cad-visual-message" aria-live="polite"></p><ul id="cad-legend" aria-label="圖例"></ul></div><div class="scroll" id="cad-figure"></div><div id="cad-summary" class="scroll" hidden></div><p id="cad-result-label" role="status"></p>
+</section>
+<section class="card" id="trace-canvas" role="tabpanel" aria-labelledby="tab-test" hidden>
+<div class="scheme-head"><h2>ATPG 回溯圖</h2><div class="pane-actions"><button id="trace-canvas-control" type="button">故障設定</button><button id="trace-zoom" type="button" aria-haspopup="dialog" hidden>放大回溯圖</button></div></div>
+<p id="trace-empty">在右側設定故障，按「找測試向量」後，即可在這裡看每一步的電路圖。</p>
+<p id="trace-note" aria-live="polite" hidden></p><div id="trace-schematic" class="scroll" hidden></div>
+</section>
+</div>
+<div id="wave-resize" role="separator" tabindex="0" aria-label="調整波形與電路圖的寬度" aria-controls="wave" aria-orientation="vertical" aria-valuenow="43" aria-valuemin="30" aria-valuemax="70" title="拖曳調整寬度；雙擊恢復" hidden><span aria-hidden="true">⋮</span></div>
+<section class="card pane" id="wave" hidden>
+<div class="scheme-head"><h2>CMOS 波形</h2><div class="zoom-controls" role="group" aria-label="波形縮放" data-zoom="wave-result"><button type="button" data-zoom-by="-25" aria-label="縮小波形">−</button><button type="button" data-zoom-reset aria-label="重設波形大小">100%</button><button type="button" data-zoom-by="25" aria-label="放大波形">＋</button></div></div>
+<button type="button" id="wave-open-settings" aria-controls="wave-project-settings" hidden>顯示波形設定</button>
+<div id="wave-result" aria-live="polite"></div>
+<section id="dc-result" aria-label="目前電路的直流掃描結果" hidden>
+<h3>直流掃描（VTC）</h3>
+<p role="status" data-dc="status">請執行目前設定。</p>
+<div data-dc="plot" class="plot"></div>
+<p data-dc="metrics"></p>
+<div class="bar" data-dc="files" hidden>
+<button type="button" data-dc="csv">CSV</button><button type="button" data-dc="svg">SVG</button><button type="button" data-dc="deck">SPICE</button><button type="button" data-dc="json">JSON</button>
+</div>
+</section>
+<div id="wave-lesson-results" hidden>
+<button type="button" id="wave-project-return">返回目前電路的波形</button>
+<details id="a6-dff" class="steps" hidden>
+ <summary>正緣暫存器時序（A6）</summary>
+ <p>移動資料 D 的切換時間，觀察這個雙鎖存器教學電路能否把 1 留在 Q。此實驗不會改動主畫布的電路。</p>
+ <form class="bar" data-dff="settings">
+  <label>量測項目 <select data-dff="mode"><option value="reference">Clock-to-Q</option><option value="setup">Setup</option><option value="hold">Hold</option></select></label>
+  <label data-dff="offset-label" hidden>資料邊緣偏移 (ps) <input data-dff="offset" type="number" min="-20" max="40" step="1" value="0"></label>
+  <button type="submit">模擬暫存器</button>
+ </form>
+ <p data-dff="guide"></p>
+ <p data-dff="status" role="status">請執行目前設定。</p>
+ <p data-dff="conditions">CLK 在 2000 ps 通過 0.9 V；主級在 2020 ps 關閉，從級在 2080 ps 開啟。這兩個控制相位是模型預設，不是由畫布上的時脈產生。</p>
+ <div class="plot" data-dff="plot" hidden><svg viewBox="0 0 440 193" role="img" aria-label="D、CLK、Q 時序波形"></svg></div>
+ <div class="bar" data-dff="files" hidden>
+ <button type="button" data-dff="deck">下載 SPICE</button><button type="button" data-dff="csv">下載 CSV</button><button type="button" data-dff="svg">下載波形 SVG</button>
+ </div>
+ <p><a href="../cmos/a6/dff-schematic.svg" download>下載教學電路圖</a> · <a href="../cmos/?experiment=dff">原 A6 實驗</a></p>
+</details>
+<details id="tg-p16" class="steps" hidden>
+<summary>傳輸閘的雙向導通與隔離（A5）</summary>
+<p>在講義的 B、B′ 兩端交換驅動與負載。這個固定教材電路不會改動主電路。</p>
+<div data-tg="diagram" style="width:100%;max-width:32rem"></div>
+<form class="bar" data-tg="settings">
+<label>測試情境 <select data-tg="mode">
+<option value="forward">導通：驅動 B</option><option value="reverse">導通：驅動 B′</option>
+<option value="off-forward">關斷：驅動 B</option><option value="off-reverse">關斷：驅動 B′</option>
+</select></label>
+<button type="submit">執行傳輸閘模擬</button>
+</form>
+<p data-tg="wiring"></p>
+<p data-tg="status" role="status">請執行目前設定。</p>
+<div data-tg="wave" class="plot"></div>
+<div class="bar" data-tg="files" hidden>
+<button type="button" data-tg="deck">下載 SPICE</button>
+<button type="button" data-tg="csv">下載 CSV</button>
+<button type="button" data-tg="svg">下載波形 SVG</button>
+</div>
+<button type="button" data-tg="topology">下載電路 SVG</button>
+</details>
+
+<details id="mux49" class="steps" hidden>
+<summary>反相多工器：傳輸閘與靜態 CMOS（圖 9.49）</summary>
+<p>以原講義 A、B、S 和 N1／N2 重跑。這個教材範本獨立於主畫布。</p>
+<div data-m49="figure" style="width:100%;max-width:31rem"></div>
+<form data-m49="settings" class="bar">
+<label>接法 <select data-m49="which"><option value="tg-symbol">(a) 反相器＋傳輸閘</option><option value="tg-transistor">(b) 電晶體展開</option><option value="static">靜態 CMOS</option></select></label>
+<label><input type="checkbox" data-m49="a"> A＝1</label>
+<label><input type="checkbox" data-m49="b" checked> B＝1</label>
+<label><input type="checkbox" data-m49="s" checked> S＝1</label>
+<button type="submit">模擬穩態</button>
+</form>
+<p role="status" data-m49="status">請執行目前設定。</p>
+<div class="bar">
+<button type="button" data-m49="svg">下載接線 SVG</button>
+<button type="button" data-m49="deck" disabled>下載本次 SPICE</button>
+</div>
+</details>
+
+<details id="a4-rc" class="steps" hidden>
+<summary>鄰線耦合（A4）</summary>
+<p>在簡化的電阻、電容電路中，量測兩條鄰線同向、靜止或反向切換時的延遲。這是獨立的小電路，不會改動主畫布的閘級接線。</p>
+<form class="bar" data-rc="settings">
+<label>鄰線 <select data-rc="mode"><option value="same">同向上升</option><option value="quiet">維持低電位</option><option value="opposite">反向下降</option></select></label>
+<label>驅動電阻 (kΩ) <input data-rc="r" type="number" min=".001" max="100" step="any" value="2" required></label>
+<label>對地電容 (fF) <input data-rc="g" type="number" min=".001" max="500" step="any" value="20" required></label>
+<label>耦合電容 (fF) <input data-rc="c" type="number" min=".001" max="500" step="any" value="10" required></label>
+<label>耦合電容另一端 <select data-rc="wire"><option value="n">鄰線</option><option value="0">地</option></select></label>
+<button type="submit">模擬 RC 電路</button><button type="button" data-rc="reset">還原講義設定</button>
+</form>
+<p data-rc="diagram"></p>
+<p role="status" data-rc="status">請執行目前設定。</p>
+<p data-rc="results"></p>
+<div class="plot" data-rc="plot"></div>
+<div class="bar" data-rc="files" hidden><button type="button" data-rc="deck">下載 SPICE</button><button type="button" data-rc="csv">下載 CSV</button></div>
+</details>
+</div>
+</section>
+</div>
+<aside id="analysis-tools" aria-label="電路工具面板" hidden>
+<div class="dock-head"><button type="button" id="dock-close" aria-label="收起側欄" title="收起側欄">收起側欄</button></div>
+<div id="u7-editable" hidden></div>
+<section class="card pane" id="wave-project-settings" aria-label="目前電路的波形設定" hidden>
+<details id="wave-settings" class="steps"><summary>輸入、負載與探針</summary>
+<p>使用 ngspice 與教學用 1.8 V MOS 模型。切換端在 3 ns 翻轉，其他輸入維持初值；負載加在每個輸出端。不代表實際製程或佈局。</p>
+<div id="bits" class="bar"></div>
+<div class="bar">
+<label>切換端 <select id="stimulus"></select></label>
+<label>輸出負載（fF） <input id="load-ff" type="number" required min="1" max="200" step="any"></label>
+<span class="settings-hint">調好後按上方「模擬」。</span>
+</div>
+<details class="steps"><summary>加探針或看回復邊緣</summary>
+<p>探針只讀取現在接線上的電壓，不加負載。選「翻轉後回復」可看輸入切回初值；其他輸入不動。</p>
+<div class="bar"><label>輸入切換 <select id="pulse"><option value="step">只翻轉一次</option><option value="pulse">翻轉後回復</option></select></label><label>內部訊號 <select id="probe-select"></select></label><button id="probe-add" type="button">加探針</button></div>
+<div class="bar" id="probes"></div>
+</details>
+</details>
+<details id="dc-sweep" class="steps">
+<summary>直流掃描（VTC）</summary>
+<p>逐步改變一個輸入的電壓，讀取選定輸出的穩態電壓。其餘輸入固定在「輸入、負載與探針」的初值；輸出電容不改變這裡的穩態讀值。</p>
+<div class="bar">
+<label>掃描輸入 <select data-dc="input"></select></label>
+<label>讀取輸出 <select data-dc="output"></select></label>
+<label>步距 <select data-dc="step"><option value="0.001">1 mV</option><option value="0.0005">0.5 mV</option></select></label>
+<button type="button" data-dc="run">掃描目前電路</button>
+</div>
+</details>
+</section>
+<section class="card pane" id="edit">
+<h2>元件設定</h2>
+<div class="part-tools"><label>新增元件 <select id="kinds" aria-label="元件種類"></select></label><button id="add">加入</button></div>
+<div class="part-tools edit-tools"><label>目前元件 <select id="pick"></select></label><button id="undo" disabled>復原上一步</button></div>
+<div id="parts"></div>
+</section>
+
+<section class="card pane" id="signal-detail" hidden>
+<div class="scheme-head"><h2 id="signal-title">網線</h2><button type="button" id="signal-close">關閉</button></div>
+<p id="signal-state" aria-live="polite"></p>
+<p><strong>接收腳</strong></p><ul id="signal-pins"></ul>
+</section>
+<section class="card pane" id="test" hidden>
+<h2>ATPG：單一 stuck-at 故障</h2>
+<p>以目前電路的邏輯閘等效模型找測試向量，不把 SPICE 波形當成故障模擬。故障只用於本頁，不會改原電路。</p>
+<div class="bar"><label>故障位置 <select id="site"></select></label><label>固定值 <select id="fault"><option>0</option><option>1</option></select></label><button id="test-run">找測試向量</button></div>
+<p id="atpg-limit" role="status" hidden></p>
+<div id="test-result" aria-live="polite"></div>
+<details id="trace-drawer" hidden><summary>逐步回溯：看每一步的電路圖</summary>
+<div class="bar" role="group" aria-label="ATPG 步進"><button type="button" id="trace-prev">上一步</button><output id="trace-index"></output><button type="button" id="trace-next">下一步</button></div>
+<div class="bar"><button type="button" id="trace-start">起點</button><button type="button" id="trace-back">第一次回溯</button><button type="button" id="trace-final">重驗向量</button></div>
+
+<div class="bar"><button type="button" id="trace-svg">當步 SVG</button><button type="button" id="trace-compare">回溯前後 SVG</button><button type="button" id="trace-source">範例 JSON</button><button type="button" id="trace-share">複製目前步驟連結</button></div>
+<a id="trace-source-link" hidden>目前步驟的範例連結</a></details>
+</section>
+<section class="card pane" id="net" hidden>
+<h2>網表與超邊</h2>
+<div class="bar"><label>選擇訊號 <select id="net-pick"></select></label></div>
+<p id="net-note" aria-live="polite"></p><div id="net-figure"></div>
+<details class="steps"><summary>所有訊號</summary><div id="net-result"></div></details>
+<details class="steps"><summary>匯出與說明</summary><p id="net-share" hidden><a id="net-share-url">原課文小例的此網路連結</a> <button type="button" id="net-copy">複製連結</button>（改過的接線請下載專案 JSON）</p>
+<div class="bar"><button id="spice">下載 SPICE 網表</button><button id="edges">下載超邊 JSON</button><button id="net-svg" type="button">匯出對照 SVG</button></div><p>每一列是一個訊號來源與它接到的腳位。圖依連接關係排列，不是晶片版圖。</p></details>
+</section>
+<section class="card pane" id="scan" hidden></section>
+<section class="card pane" id="cad" hidden>
+<h2>擺放與繞線</h2>
+<div id="cad-case-header" class="bar" hidden><strong id="cad-case-title"></strong><button type="button" id="cad-case-exit">使用目前電路</button></div>
+<section id="cad-lesson" aria-label="U6 講義格點案例" hidden>
+<p>這是 U6 的固定點位與連線，不是左邊的電路。</p>
+</section>
+<section id="cad-routing-lesson" aria-label="U7 繞線容量案例" hidden>
+<p>沿用 U6 的固定格點來比較容量和開口。不使用左側接線。</p>
+</section>
+<section id="cad-flow-lesson" aria-label="U8 實體報告案例" hidden>
+<p>這是課文的示意報告，不是實際晶片量測。不使用左側接線。</p>
+</section>
+<div id="cad-project">
+<details id="cad-u6-evidence" class="steps">
+ <summary>課程資料｜工具報告（數位 IC U6）</summary>
+ <p>這是對照用的原課程報告。切換條件會讀取已保存的資料，不會替目前電路重新跑時序或功耗。</p>
+ <p data-u6="status" role="status">展開後載入原報告。</p>
+ <div data-u6="content" hidden>
+  <div class="bar"><label>報告類型 <select data-u6="report"></select></label><label>比較條件 <select data-u6="condition"></select></label></div>
+  <div data-u6="graphic"></div>
+  <dl data-u6="readings"></dl>
+  <p data-u6="note"></p>
+  <div class="bar"><button type="button" data-u6="svg">匯出比較圖</button><button type="button" data-u6="source">下載來源</button><a data-u6="share">目前報告連結</a></div>
+ </div>
+ <p><a data-u6="legacy" href="../workspace/?course=digital-ic&amp;lab=u6">開啟原數位 IC U6 實驗</a></p>
+</details>
+<h3>我的電路｜格點報告</h3>
+<p>沿用目前電路的元件和腳位。移動元件初始位置、加障礙或改通道容量，看合法化和路徑怎麼變。這是單層教學格點，不是製程版圖。</p>
+<div class="bar"><label>障礙 <select id="cad-obstacle"><option value="none">無</option><option value="gap">只留一條通道</option><option value="wall">阻斷左右</option></select></label><label>每段容量 <select id="cad-capacity"><option>1</option><option>2</option><option>3</option></select></label></div>
+<p id="cad-status" class="error" role="status"></p>
+<div id="cad-report" hidden>
+<div class="bar"><label>檢視 <select id="cad-view"><option value="initial">初始擺放</option><option value="placed">合法化後</option><option value="steps">合法化步進</option><option value="route">繞線結果</option><option value="route-steps">繞線步進</option><option value="report">我的電路｜格點報告</option></select></label><label>訊號 <select id="cad-net"></select></label><button id="cad-export">下載本次格點報告</button></div>
+<div class="bar" id="cad-step-controls" aria-label="目前電路的合法化步進" hidden><button type="button" id="cad-prev">上一步</button><span id="cad-step" role="status"></span><button type="button" id="cad-next">下一步</button><button type="button" id="cad-first">回到起點</button><button type="button" id="cad-last">看完成結果</button></div>
+<div class="bar" id="cad-route-controls" aria-label="目前電路的繞線步進" hidden><button type="button" id="cad-route-prev">上一條</button><span id="cad-route-step" role="status"></span><button type="button" id="cad-route-next">下一條</button><button type="button" id="cad-route-first">回到起點</button><button type="button" id="cad-route-last">看全部路徑</button></div>
+<details class="steps" id="cad-net-details"><summary>訊號與端點</summary><div class="scroll"><table><caption>本次專案的訊號與接收腳位</caption><thead><tr><th>訊號</th><th>接收腳位</th><th>路由段數</th></tr></thead><tbody id="cad-net-rows"></tbody></table></div></details>
+<details class="steps"><summary>編輯初始擺放</summary><p>左右 I/O 固定。x 為 0–9，y 為 0–5；同一格只能放一個元件。把兩件移到同一格，再看合法化如何分開。</p>
+<div class="bar"><label>元件 <select id="cad-cell"></select></label><label>x <input id="cad-x" type="number" min="0" max="9" step="1" required></label><label>y <input id="cad-y" type="number" min="0" max="5" step="1" required></label><button id="cad-move">套用位置</button><button id="cad-reset">重設位置</button></div>
+</details>
+</div>
+</div>
+</section>
+</aside>
+</div>
+<details id="fig950-layout" class="bench-disclosure"><summary>反相多工器的版圖比較（圖 9.50）</summary></details>
+<section id="mobile-bench-more" aria-label="專案與範本" hidden></section>
+<details id="course-experiments" class="bench-disclosure">
+ <summary>課程實驗</summary>
+ <div class="course-library card">
+  <p>這裡的實驗使用各自的範例，不會改動你的電路。</p>
+  <section aria-labelledby="local-course-examples"><h2 id="local-course-examples">在工作台開啟</h2>
+   <details id="course-mos-group" name="course-catalog-section"><summary>電晶體與版圖</summary></details>
+   <details id="course-sram-group" name="course-catalog-section"><summary>SRAM</summary></details>
+   <details name="course-catalog-section"><summary>講義波形範本</summary><ul>
+    <li><a href="?analysis=a6-dff" target="_blank" rel="noopener">A6 正緣暫存器時序</a></li>
+    <li><a href="?analysis=tg-p16" target="_blank" rel="noopener">A5 傳輸閘導通與隔離</a></li>
+    <li><a href="?analysis=mux49" target="_blank" rel="noopener">A5 反相多工器（圖 9.49）</a></li>
+    <li><a href="?analysis=a4-coupling" target="_blank" rel="noopener">A4 鄰線耦合</a></li>
+   </ul><p>在新分頁開啟範本，不會改動目前電路。</p></details>
+  </section>
+  <details id="legacy-tools" name="course-catalog-section"><summary>舊版實驗</summary><div id="legacy"></div></details>
+ </div>
+</details>
+<details id="cpl-carry-example" class="bench-disclosure"><summary>CPL 進位支路</summary></details><details id="cpl-sum-example" class="bench-disclosure"><summary>CPL 和位元支路</summary></details><details id="fig3b-example" class="bench-disclosure"><summary>CPL 三輸入邏輯模組</summary></details><details id="fig3a-example" class="bench-disclosure"><summary>CPL 邏輯模組</summary></details><details id="cpl19-example" class="bench-disclosure"><summary>互補式傳輸電晶體邏輯</summary></details><details id="p18-drive-example" class="bench-disclosure"><summary>傳輸電晶體函數</summary></details><details id="p18-select-example" class="bench-disclosure"><summary>4:1 與 8:1 多工器</summary></details></main>
+<dialog id="trace-dialog" aria-labelledby="trace-dialog-title"><div class="scheme-head"><h2 id="trace-dialog-title">ATPG 回溯圖</h2><button id="trace-dialog-close" type="button" autofocus>關閉</button></div><p id="trace-dialog-note"></p><div class="scroll" id="trace-dialog-figure"></div></dialog>
+<script src="../cmos/schematic.js"></script>
+<script type="module">
+if(document.documentElement.hasAttribute('data-hier')){
+ const root=document.getElementById('hierarchy-editor');
+ import('./hierarchy-panel.mjs?v=u7-ab-1').then(({mountHierarchy})=>mountHierarchy(root)).catch(()=>{
+  root.hidden=false;
+  root.textContent='六列壓縮樹沒有載入成功。';
+  const back=document.createElement('a');
+  back.href='./';back.textContent='回電路工作台';root.append(back);
+ });
+}else{
+ import('./mobile-first.mjs?v=fig847-1');
+ import('./app.mjs?v=wave-measure-1-dc-1-a4-rc-1-a6-dff-1-b5-1-u6-rpt-1-u7-editable-1-tg-p16-1-mux49-1-u7-4bit-1-csa4-template-picker-1-mos-crosslink-2-compound-layout-1-scan-wave-1-course-drawer-1-timing-delay-2-bist-shared-1-u7-compact-1-dock-1-wave-scope-1');
+ import('./editable-compare-ui.mjs?v=fig847-pass-row-1');
+ import('./sram-read-ui.mjs');
+ import('./sense-ui.mjs');
+ import('./fig950-entry.mjs');
+ import('./mux4ab-entry.mjs');
+}
+</script>
+<script type="module" src="./mux4cd-entry.mjs"></script><script type="module" src="./p18-drive-entry.mjs"></script><script type="module" src="./p18-select-entry.mjs"></script><script type="module" src="./cpl19-entry.mjs"></script><script type="module" src="./fig3a-entry.mjs?v=fig3a-4"></script><script type="module" src="./fig3b-entry.mjs?v=fig3b-3"></script><script type="module" src="./p20-sum-entry.mjs"></script><script type="module" src="./p20-carry-entry.mjs"></script></body></html>
+
+<!-- workbench U7 four-bit overlay complete -->

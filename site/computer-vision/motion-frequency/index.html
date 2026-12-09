@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>從相位變化讀出影格位移｜原理探索所</title><meta name="description" content="用八張平移影格看相位如何旋轉，再由時間傅立葉頻譜換算速度。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/computer-vision/processing-figures.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head><body data-course-subject="資訊">
+<main id="main" data-article-body>
+<h1>從相位變化讀出影格位移</h1>
+<p class="lead">這篇要從連續影格估計物件每張移動多少格。追蹤一個複數傅立葉係數，就能把平移轉成相位變化，再用時間頻譜讀速度。進階選讀先備是<a href="/principle-explorer-pages/mathematics/linear-algebra/discrete-fourier-transform-and-fft/#dft-and-inverse">複數相位與離散傅立葉轉換</a>。</p>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/computer-vision/previews/motion-frequency.svg" width="520" height="152" alt="連續相位旋轉在時間頻譜上形成一個峰。" fetchpriority="high" decoding="async">
+  <a class="article-cover-link" href="#spatial-phase">看圖解</a>
+</div>
+<!-- article-cover:end -->
+<section id="spatial-phase">
+  <h2 data-topic-terms="空間相位|傅立葉平移|空間傅立葉係數|spatial phase|Fourier shift">每張右移一格，係數就轉 90°</h2>
+  <p>用八欄、八張影格。亮點值為 1，其餘格子為 0。第 t 張的亮點在第 t 欄，兩個索引都從 0 算起。固定空間頻率索引 a＝2，再把每欄的亮度乘上複數權重後加總。相鄰欄的權重依序是 1、i、−1、−i，再循環一次。</p>
+<figure id="phase-figure" class="cv-static-comparison" data-reader-visual>
+<svg data-cv-diagram xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 271" width="420" height="271" lang="en" role="img" aria-labelledby="phase-figure-title phase-figure-desc">
+<title id="phase-figure-title">An eight-frame right shift and its spatial phase</title><desc id="phase-figure-desc">The bright point is at column t in frame t. With spatial index 2, the phase cycles through 1, i, minus 1, and minus i, advancing by 90 degrees per frame.</desc>
+
+<g font-family="system-ui,sans-serif" fill="var(--cv-ink)" font-size="16" text-anchor="middle">
+<text x="128" y="31" font-weight="650" font-size="19">Eight frames</text>
+<text x="22" y="55" fill="var(--cv-muted)">t</text>
+<text x="50" y="55" fill="var(--cv-muted)">0</text>
+<text x="72" y="55" fill="var(--cv-muted)">1</text>
+<text x="94" y="55" fill="var(--cv-muted)">2</text>
+<text x="116" y="55" fill="var(--cv-muted)">3</text>
+<text x="138" y="55" fill="var(--cv-muted)">4</text>
+<text x="160" y="55" fill="var(--cv-muted)">5</text>
+<text x="182" y="55" fill="var(--cv-muted)">6</text>
+<text x="204" y="55" fill="var(--cv-muted)">7</text>
+<g data-time="0" data-x="0" data-phase="1"><text x="22" y="80">0</text>
+<rect x="39" y="64" width="22" height="22" fill="var(--cv-signal)" stroke="var(--cv-line)"/>
+<rect x="61" y="64" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="83" y="64" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="105" y="64" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="127" y="64" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="149" y="64" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="171" y="64" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="193" y="64" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+</g>
+<g data-time="1" data-x="1" data-phase="i"><text x="22" y="102">1</text>
+<rect x="39" y="86" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="61" y="86" width="22" height="22" fill="var(--cv-signal)" stroke="var(--cv-line)"/>
+<rect x="83" y="86" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="105" y="86" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="127" y="86" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="149" y="86" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="171" y="86" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="193" y="86" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+</g>
+<g data-time="2" data-x="2" data-phase="-1"><text x="22" y="124">2</text>
+<rect x="39" y="108" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="61" y="108" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="83" y="108" width="22" height="22" fill="var(--cv-signal)" stroke="var(--cv-line)"/>
+<rect x="105" y="108" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="127" y="108" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="149" y="108" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="171" y="108" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="193" y="108" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+</g>
+<g data-time="3" data-x="3" data-phase="-i"><text x="22" y="146">3</text>
+<rect x="39" y="130" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="61" y="130" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="83" y="130" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="105" y="130" width="22" height="22" fill="var(--cv-signal)" stroke="var(--cv-line)"/>
+<rect x="127" y="130" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="149" y="130" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="171" y="130" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="193" y="130" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+</g>
+<g data-time="4" data-x="4" data-phase="1"><text x="22" y="168">4</text>
+<rect x="39" y="152" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="61" y="152" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="83" y="152" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="105" y="152" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="127" y="152" width="22" height="22" fill="var(--cv-signal)" stroke="var(--cv-line)"/>
+<rect x="149" y="152" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="171" y="152" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="193" y="152" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+</g>
+<g data-time="5" data-x="5" data-phase="i"><text x="22" y="190">5</text>
+<rect x="39" y="174" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="61" y="174" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="83" y="174" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="105" y="174" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="127" y="174" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="149" y="174" width="22" height="22" fill="var(--cv-signal)" stroke="var(--cv-line)"/>
+<rect x="171" y="174" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="193" y="174" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+</g>
+<g data-time="6" data-x="6" data-phase="-1"><text x="22" y="212">6</text>
+<rect x="39" y="196" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="61" y="196" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="83" y="196" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="105" y="196" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="127" y="196" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="149" y="196" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="171" y="196" width="22" height="22" fill="var(--cv-signal)" stroke="var(--cv-line)"/>
+<rect x="193" y="196" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+</g>
+<g data-time="7" data-x="7" data-phase="-i"><text x="22" y="234">7</text>
+<rect x="39" y="218" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="61" y="218" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="83" y="218" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="105" y="218" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="127" y="218" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="149" y="218" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="171" y="218" width="22" height="22" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<rect x="193" y="218" width="22" height="22" fill="var(--cv-signal)" stroke="var(--cv-line)"/>
+</g>
+</g>
+<defs><marker id="phase-advance-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="var(--cv-ochre)"/></marker></defs>
+<g font-family="system-ui,sans-serif" fill="var(--cv-ink)" font-size="18" text-anchor="middle">
+  <text x="320" y="31" font-weight="650" font-size="19">Spatial phase</text>
+  <path d="M249 147H391 M320 74V220" stroke="var(--cv-line)" stroke-width="1.3"/>
+  <circle cx="320" cy="147" r="43" fill="none" stroke="var(--cv-line)" stroke-dasharray="4 4"/>
+  <path d="M363 147A43 43 0 0 0 324 104" fill="none" stroke="var(--cv-ochre)" stroke-width="2.8" marker-end="url(#phase-advance-arrow)"/>
+  <g fill="var(--cv-signal)"><circle cx="363" cy="147" r="4"/><circle cx="320" cy="104" r="4"/><circle cx="277" cy="147" r="4"/><circle cx="320" cy="190" r="4"/></g>
+  <text x="378" y="139">1</text><text x="303" y="96">i</text><text x="264" y="137">−1</text><text x="305" y="209">−i</text>
+  <text x="382" y="169" fill="var(--cv-muted)">Re</text><text x="342" y="85" fill="var(--cv-muted)">Im</text>
+  <text x="320" y="252" fill="var(--cv-ochre)" font-weight="650">90° / frame</text>
+</g>
+</svg><figcaption>左圖每一列是一張影格。亮點每張往右一格，右圖的係數就逆時針轉 90°。八個樣本看見四個相位值重複兩次。第一張到第八張只有七次影格間隔。</figcaption></figure>
+  <p>一般寫法是用正號指數把第 x 欄乘上 <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>e</mi><mrow><mn>2</mn><mi>π</mi><mi>i</mi><mi>a</mi><mi>x</mi><mo>/</mo><mi>M</mi></mrow></msup></math>，其中 M 是欄數，a 是整數頻格。本例 M＝8、a＝2，剛好讓權重每欄轉四分之一圈。這個正號約定會影響稍後怎麼讀運動方向。</p>
+  <p>如果圖樣不變，而且每張循環平移 v 個整數欄（向右為正），原本在第 x 欄的亮度在第 t 張移到 x＋vt。把 x＋vt 代進權重，所有像素都共同多乘同一個因子。令 g<sub>t</sub>(a) 是第 t 張加權後的係數，就有下式。</p>
+  <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>g</mi><mi>t</mi></msub><mo>(</mo><mi>a</mi><mo>)</mo><mo>=</mo><msub><mi>g</mi><mn>0</mn></msub><mo>(</mo><mi>a</mi><mo>)</mo><msup><mi>e</mi><mrow><mn>2</mn><mi>π</mi><mi>i</mi><mi>a</mi><mi>v</mi><mi>t</mi><mo>/</mo><mi>M</mi></mrow></msup></mrow><annotation encoding="application/x-tex">g_t(a)=g_0(a)e^{2\pi i a v t/M}</annotation></semantics></math>
+</section>
+<section id="time-spectrum">
+  <h2 data-topic-terms="時間頻譜|速度頻率關係|運動頻域分割|temporal Fourier transform|motion frequency|velocity frequency relation">時間頻譜的峰怎麼換算成速度？</h2>
+  <p>現在沿時間對這串<strong>複數係數</strong>做<a href="/principle-explorer-pages/mathematics/linear-algebra/discrete-fourier-transform-and-fft/#dft-and-inverse">離散傅立葉轉換</a>，採用負號指數。上例每張相位多轉 1／4 圈，八個取樣值裡，四個相位值剛好重複兩次。在 k＝2 的頻格，轉換的權重恰好抵消每次旋轉，八項同向相加，幅值是 8。其餘頻格的項向四周抵消，合起來是 0。</p>
+<figure id="spectrum-figure" class="cv-static-comparison" data-reader-visual>
+<svg data-cv-diagram xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 188" width="420" height="188" lang="en" role="img" aria-labelledby="spectrum-figure-title spectrum-figure-desc">
+<title id="spectrum-figure-title">Time spectra for a stationary point and a moving point</title><desc id="spectrum-figure-desc">Both spectra use unnormalized time DFT magnitudes. For a stationary point, bin zero has magnitude eight. For a point shifting one column right per frame, bin two has magnitude eight. All other bins in both plots are zero.</desc>
+
+<g data-spectrum="stationary" transform="translate(19 0)" font-family="system-ui,sans-serif" text-anchor="middle" fill="var(--cv-ink)">
+<text x="89" y="29" font-size="19" font-weight="650">Stationary</text>
+<path d="M9 125H169 M9 60H169" fill="none" stroke="var(--cv-line)" stroke-width="1.5" stroke-dasharray="4 3"/>
+<path d="M20 125V60" stroke="var(--cv-ochre)" stroke-width="4.5"/>
+<text x="20" y="51" font-size="17" font-weight="650" fill="var(--cv-ochre)">8</text>
+<g data-bin="0" data-amplitude="8"><circle cx="20" cy="60" r="3.5" fill="var(--cv-ochre)"/><text x="20" y="147" font-size="15">0</text></g>
+<g data-bin="1" data-amplitude="0"><circle cx="39" cy="125" r="3.5" fill="var(--cv-line)"/><text x="39" y="147" font-size="15">1</text></g>
+<g data-bin="2" data-amplitude="0"><circle cx="58" cy="125" r="3.5" fill="var(--cv-line)"/><text x="58" y="147" font-size="15">2</text></g>
+<g data-bin="3" data-amplitude="0"><circle cx="77" cy="125" r="3.5" fill="var(--cv-line)"/><text x="77" y="147" font-size="15">3</text></g>
+<g data-bin="4" data-amplitude="0"><circle cx="96" cy="125" r="3.5" fill="var(--cv-line)"/><text x="96" y="147" font-size="15">4</text></g>
+<g data-bin="5" data-amplitude="0"><circle cx="115" cy="125" r="3.5" fill="var(--cv-line)"/><text x="115" y="147" font-size="15">5</text></g>
+<g data-bin="6" data-amplitude="0"><circle cx="134" cy="125" r="3.5" fill="var(--cv-line)"/><text x="134" y="147" font-size="15">6</text></g>
+<g data-bin="7" data-amplitude="0"><circle cx="153" cy="125" r="3.5" fill="var(--cv-line)"/><text x="153" y="147" font-size="15">7</text></g>
+<text x="89" y="171" font-size="16" fill="var(--cv-muted)">Time bin k</text></g>
+<g data-spectrum="right" transform="translate(218 0)" font-family="system-ui,sans-serif" text-anchor="middle" fill="var(--cv-ink)">
+<text x="89" y="29" font-size="19" font-weight="650">Right shift</text>
+<path d="M9 125H169 M9 60H169" fill="none" stroke="var(--cv-line)" stroke-width="1.5" stroke-dasharray="4 3"/>
+<g data-bin="0" data-amplitude="0"><circle cx="20" cy="125" r="3.5" fill="var(--cv-line)"/><text x="20" y="147" font-size="15">0</text></g>
+<g data-bin="1" data-amplitude="0"><circle cx="39" cy="125" r="3.5" fill="var(--cv-line)"/><text x="39" y="147" font-size="15">1</text></g>
+<path d="M58 125V60" stroke="var(--cv-ochre)" stroke-width="4.5"/>
+<text x="58" y="51" font-size="17" font-weight="650" fill="var(--cv-ochre)">8</text>
+<g data-bin="2" data-amplitude="8"><circle cx="58" cy="60" r="3.5" fill="var(--cv-ochre)"/><text x="58" y="147" font-size="15">2</text></g>
+<g data-bin="3" data-amplitude="0"><circle cx="77" cy="125" r="3.5" fill="var(--cv-line)"/><text x="77" y="147" font-size="15">3</text></g>
+<g data-bin="4" data-amplitude="0"><circle cx="96" cy="125" r="3.5" fill="var(--cv-line)"/><text x="96" y="147" font-size="15">4</text></g>
+<g data-bin="5" data-amplitude="0"><circle cx="115" cy="125" r="3.5" fill="var(--cv-line)"/><text x="115" y="147" font-size="15">5</text></g>
+<g data-bin="6" data-amplitude="0"><circle cx="134" cy="125" r="3.5" fill="var(--cv-line)"/><text x="134" y="147" font-size="15">6</text></g>
+<g data-bin="7" data-amplitude="0"><circle cx="153" cy="125" r="3.5" fill="var(--cv-line)"/><text x="153" y="147" font-size="15">7</text></g>
+<text x="89" y="171" font-size="16" fill="var(--cv-muted)">Time bin k</text></g>
+</svg><figcaption>兩圖使用同一個幅值尺度。亮點若固定在第 0 欄，峰留在 k＝0。每張右移一格時，複數係數的峰出現在 k＝2。</figcaption></figure>
+  <p>設時間序列有 K 張影格。選非零的空間頻格 a，也要確認對應的空間係數非零。若每張的相位增量乘 K 恰為整數圈，峰就對齊某個時間頻格。原始索引超過 K／2 時，先減 K 讀成負頻格。若剛好在 K／2，正負半圈在取樣後相同，無法分辨方向。令有號頻格為 k，每張旋轉 k／K 圈。在已知相位增量的絕對值小於半圈的速度範圍內，令它等於 av／M，就能換回每張位移。</p>
+  <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mfrac><mrow><mi>k</mi><mi>M</mi></mrow><mrow><mi>K</mi><mi>a</mi></mrow></mfrac></mrow><annotation encoding="application/x-tex">v=\frac{kM}{Ka}</annotation></semantics></math>
+  <p>本例代入 2×8／(8×2)，得到每張向右 1 欄。物理速度還要乘影格率與每格的實際距離。若只取係數的實部，這個例子會同時出現 k＝2 和 k＝6 兩峰。要用這個方法辨別方向，就保留完整複數。</p>
+</section>
+<section id="motion-limits">
+  <h2 data-topic-terms="速度混疊|週期平移|運動估計限制|motion aliasing|temporal aliasing">有些位移會轉出相同的相位</h2>
+  <p>每張右移 1 欄和左移 3 欄，在 a＝2 的權重下對應同一個相位增量，所以單看這個時間峰無法分辨。若已知每張相位轉動量的絕對值小於半圈，才可按有號頻格直接換算。若時間頻率 av／M 沒對上 DFT 的頻格 k／K，有限段影格的能量會散到多個頻格，這就是頻譜洩漏。</p>
+  <p>二維影像可先把每一欄內的像素加總，再給各欄空間權重，估水平速度。估垂直速度時就交換兩軸。若影像可寫成靜止背景加上幾個沒有裁切、形狀固定的平移圖樣，背景只提供時間零頻，不同速度的成分可能形成不同峰；若選到的空間係數剛好為零，就看不到該成分。這裡量到的是速度線索，要標出它在影像裡的位置，還要回到局部影像檢查。</p>
+</section>
+<section id="self-check" data-reader-check>
+  <h2>自查｜改成每張左移一格</h2>
+  <p>M 和 K 仍為 8，a 仍為 2。完整複數時間頻譜的峰會落在哪個原始索引？</p>
+  <details><summary>核對答案</summary><p>每張順時針轉 90°，帶方向的頻格為 −2。原始索引從 0 到 7，所以峰標在 k＝6。把 −2 代回公式，得到每張位移 −1 欄。</p></details>
+</section>
+<section id="references">
+  <h2>參考教材</h2>
+  <p>González、Woods《Digital Image Processing》第四版 §10.8 的頻域方法以空間加權與時間頻譜估速度。本文用八欄離散循環模型和直接推導，並把完整複數與只取實部的頻譜分開驗算。DFT 標準定義與頻格也可回讀 MIT 課件。 <a href="https://imageprocessingplace.com/downloads_V3/dip4e_downloads/dip4e_sample_book_material/dip4e_detailed_TOC.pdf#page=11">第四版目錄</a> · <a href="https://ocw.mit.edu/courses/res-6-008-digital-signal-processing-spring-2011/5497001e7093fa4f752c71b3fd4e7932_MITRES_6_008S11_lec09.pdf">MIT DFT 講義</a></p>
+</section>
+<noscript><nav aria-label="課程導覽"><a href="/principle-explorer-pages/computer-vision/frame-differencing/">上一篇</a> · <a href="/principle-explorer-pages/computer-vision/thresholding-unit/#article-directory">單元目錄</a></nav></noscript>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>從布林式畫出 AOI21 與 OAI21｜原理探索所</title>
+<meta name="description" content="從布林式畫出 AOI21 與 OAI21">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>從布林式畫出 AOI21 與 OAI21</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/aoi-oai-cover.svg" width="520" height="152" alt="AOI21 的下拉條件有兩條並聯路徑，一條需要 A 與 B 同時導通，另一條只需要 C。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">拿到一個布林式，要畫出 CMOS 電路，可以先找出「什麼條件下 Y 要被拉到 0」。以 AOI21 為例，輸出是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mover><mrow><mi>A</mi><mi>B</mi><mo>+</mo><mi>C</mi></mrow><mo accent="true">¯</mo></mover></mrow><annotation encoding="application/x-tex">Y=\overline{AB+C}</annotation></semantics></math>。看到最外面的反相，就能先寫出下拉條件 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>B</mi><mo>+</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">AB+C</annotation></semantics></math>。接下來只要把這個條件翻成從 Y 到 GND 的路。</p>
+<section id="把括號翻成支路" class="level2">
+<h2>把括號翻成支路</h2>
+<p>在下拉網路（PDN），NMOS 遇到 1 會導通。「A 和 B 同時為 1」用串聯，「A、B 那一組或 C 其中一條成立」用並聯。因此 AOI21 的下拉有兩條並聯支路。一條只有 C，另一條由 A、B 串聯。把 Y 端和 GND 端各接在兩條支路的共同端點上。</p>
+<p>上拉網路（PUN）要在下拉斷開時提供通往 VDD 的路。保留每顆元件的輸入名稱，換成 PMOS，再把每一層的串聯和並聯互換。A、B 原本串聯，所以改成並聯。這一組原本和 C 並聯，所以整組改成與 C 串聯。如果寫成輸入條件，上拉在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mover><mi>A</mi><mo accent="true">‾</mo></mover><mo>+</mo><mover><mi>B</mi><mo accent="true">‾</mo></mover><mo stretchy="false" form="postfix">)</mo><mover><mi>C</mi><mo accent="true">‾</mo></mover></mrow><annotation encoding="application/x-tex">(\bar A+\bar B)\bar C</annotation></semantics></math> 成立時導通，正好是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>B</mi><mo>+</mo><mi>C</mi></mrow><annotation encoding="application/x-tex">AB+C</annotation></semantics></math> 的補數。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/a5-aoi21-110.svg" alt="AOI21 的互補 CMOS 電路，A、B 開通串聯下拉，C 支路斷開。" loading="lazy"><figcaption>AOI21，A＝1、B＝1、C＝0。沿 Y 向下，A、B 的 NMOS 串聯導通，輸出為 0。</figcaption></figure>
+
+<p>圖中 A、B 為 1，C 為 0。從 Y 往下，A、B 的兩顆 NMOS 都通，Y 走得到 GND。上方 C 的 PMOS 雖然導通，A、B 的 PMOS 都關閉，上拉仍然斷開。</p>
+</section>
+<section id="同樣三個輸入換一種組合方式" class="level2">
+<h2>同樣三個輸入，換一種組合方式</h2>
+<p>OAI21 的輸出是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mover><mrow><mo stretchy="false" form="prefix">(</mo><mi>A</mi><mo>+</mo><mi>B</mi><mo stretchy="false" form="postfix">)</mo><mi>C</mi></mrow><mo accent="true">¯</mo></mover></mrow><annotation encoding="application/x-tex">Y=\overline{(A+B)C}</annotation></semantics></math>。這次先把 A、B 並聯，整組再和 C 串聯。上拉就把 A、B 串聯，再把這一串與 C 並聯。沿用圖中的 A＝1、B＝1、C＝0，OAI21 的下拉會被 C 切斷，C 的 PMOS 則單獨把 Y 拉高。相同的三個輸入，AOI21 得到 0，OAI21 得到 1。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/a5-oai21-110.svg" alt="OAI21 的互補 CMOS 電路，C 阻斷下拉，它的 PMOS 支路則從 VDD 拉高 Y。" loading="lazy"><figcaption>OAI21 沿用相同輸入。C 的 NMOS 切斷整條下拉，C 的 PMOS 另有一路直通 VDD，輸出為 1。</figcaption></figure><p><a href="/principle-explorer-pages/courses/labs/cmos/?preset=oai&amp;bits=110#circuitView">重開 OAI21 的 110 接線</a> · <a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-A5-aoi-oai.zip">下載兩張接線圖和重開設定</a></p></section>
+<section id="four-input-gates" class="level2">
+<h2>四個輸入：先看括號，再沿通路走一次</h2>
+<p><strong>AOI22</strong> 做的是「先算兩組 AND，再 OR，最後反相」：Y＝NOT[(A·B)＋(C·D)]。下拉有兩條並聯支路：A、B 串成一支，C、D 串成另一支；上拉把 A、B 並成一組，把 C、D 並成一組，兩組串聯。1010 雖然有兩個 1，但不在同一條下拉支路，反而是上拉的 B 和 D 接通，Y＝1。0011 時，C、D 整條下拉支路接通，Y＝0。</p>
+<figure id="aoi22-native" data-reader-visual style="margin-inline:0">
+<img src="/principle-explorer-pages/digital-integrated-circuits/measurements/aoi22-1010.svg" width="360" height="471" style="display:block;width:100%;max-width:360px;height:auto" alt="AOI22、1010。下拉的兩條串聯支路各有一顆截止；上拉由 B、D 接通。">
+<figcaption>AOI22，依 A、B、C、D 讀輸入。<a href="/principle-explorer-pages/digital-integrated-circuits/measurements/aoi22-1010.svg">開原尺寸圖</a> · <a href="/principle-explorer-pages/digital-integrated-circuits/measurements/aoi22-0011.svg">看 0011 的下拉</a> · <a href="/principle-explorer-pages/courses/labs/cmos/?preset=aoi22&amp;bits=1010#circuitView">在同一個 Lab 重開 AOI22</a></figcaption></figure>
+<p><strong>OAI31</strong> 做的是「前三個先 OR，與 D 做 AND，最後反相」：Y＝NOT[(A＋B＋C)·D]。下拉把 A、B、C 並聯成一組，再與 D 串聯；上拉是一支 A、B、C 串聯，與 D 單獨的一支並聯。1110 時 D 切斷下拉，而且 D 的 PMOS 一顆就能上拉，Y＝1。0011 時 C 與 D 接通下拉，Y＝0。</p>
+<figure id="oai31-native" data-reader-visual style="margin-inline:0">
+<img src="/principle-explorer-pages/digital-integrated-circuits/measurements/oai31-1110.svg" width="504" height="537" style="display:block;width:100%;max-width:504px;height:auto" alt="OAI31、1110。D 控制的 NMOS 切斷下拉，D 控制的 PMOS 單獨上拉。">
+<figcaption>OAI31，看共用的 D 怎麼決定三條下拉路能不能接到地。<a href="/principle-explorer-pages/digital-integrated-circuits/measurements/oai31-1110.svg">開原尺寸圖</a> · <a href="/principle-explorer-pages/digital-integrated-circuits/measurements/oai31-0011.svg">看 0011 的下拉</a> · <a href="/principle-explorer-pages/courses/labs/cmos/?preset=oai31&amp;bits=1110#circuitView">在同一個 Lab 重開 OAI31</a></figcaption></figure>
+<p>接線圖由本課 CMOS Lab 匯出，只表示穩定輸入的理想開關。導通成立不代表已核對轉換時間，也不是實測。</p>
+<div id="four-gates-check" data-reader-check><h3>自查：只看開了幾顆，夠嗎？</h3>
+<p>位元依 A、B、C、D 排列。分別判斷 AOI22 的 1001、1100，以及 OAI31 的 0001、0101：Y 為高或低？每一組指出能走通的上拉或下拉路徑。</p>
+<details><summary>核對四組導通路徑</summary><p>AOI22：1001 時由 B、C 的 PMOS 接通兩個串聯的上拉組，Y＝1；1100 時由 A、B 的 NMOS 接通同一條下拉支路，Y＝0。</p><p>OAI31：0001 時由 A、B、C 的 PMOS 串成完整上拉，Y＝1；0101 時由 B、D 的 NMOS 接通下拉，Y＝0。</p></details></div>
+<p>主教材：周世傑《數位積體電路》A2 p.8 圖 1.18、1.19；課文與電路圖另核對 <a href="https://pages.hmc.edu/harris/cmosvlsi/4e/cmosvlsidesign_4e_ch1.pdf#page=12">Weste／Harris 第 4 版 §1.4.5，頁 12</a>。</p>
+</section>
+<section id="在同一個-lab-改接線" class="level2">
+<h2>在同一個 Lab 改接線</h2>
+<p>也可以先在紙上把 A、B 並聯，再把整組與 C 串聯，得到 OAI21 的下拉網路。</p>
+<ol type="1">
+<li>開啟「編輯接線」，選 <b>AOI21</b>，把輸入調為 A＝1、B＝1、C＝0。先讀出 Y，再沿著圖找通地的兩顆 NMOS。</li>
+<li>選 <b>NAND</b> 當起點。在接線編輯區點 B，將「選取的閘極」改成 C。此時下拉是 A 與 C 串聯。</li>
+<li>點接線編輯區的 A，再按「並接一顆」。Lab 會補上尚未用到的 B，得到 A、B 並聯後與 C 串聯。把三個輸入重新設為同一組 A＝1、B＝1、C＝0，確認 Y＝1。</li>
+</ol>
+<p>把八組 A、B、C 寫在同一張真值表，用兩欄分別記 AOI21 和 OAI21 的 Y。每次先用布林式預測，再用電路圖判斷哪一側有完整路徑。 <a href="/principle-explorer-pages/courses/labs/cmos/?preset=aoi&amp;bits=110#circuitView">開啟 AOI21 Lab</a></p>
+<p><b>自我檢查</b>　把 C 固定為 0，哪顆閘仍會受 A、B 影響？AOI21 化成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mover><mrow><mi>A</mi><mi>B</mi></mrow><mo accent="true">¯</mo></mover><annotation encoding="application/x-tex">\overline{AB}</annotation></semantics></math>，還會切換。OAI21 的下拉永遠被 C 擋住，因此輸出一直為 1。</p>
+<p><a href="https://pages.hmc.edu/harris/cmosvlsi/4e/lect/lect1.pdf#page=16">延伸閱讀《CMOS VLSI Design》第 1 講，第 16–18 頁</a></p>
+</section>
+
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/combinational-cmos/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/pseudo-nmos/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

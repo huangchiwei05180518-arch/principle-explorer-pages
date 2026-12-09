@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FinFET 的鰭片如何決定等效通道寬度？｜原理探索所</title>
+<meta name="description" content="沿源極到汲極找到閘極，對照同一切線的俯視和剖面，換算 FinFET 的等效通道寬度。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>FinFET 的鰭片如何決定等效通道寬度？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/finfet-fin-geometry-cover.svg" width="520" height="152" alt="四片鰭的剖面穿過同一閘極。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">前一課的平面 MOSFET 可以在版圖上拉寬閘極與主動區的交會。FinFET 把電流經過的矽做成一片片凸起的鰭。閘極橫跨鰭片，從頂面與兩個側面控制每一條通道。當單鰭尺寸已由製程決定，設計者要選的是幾片鰭並聯。</p>
+<section id="cut-across-gate">
+<h2>從俯視圖找到同一刀的剖面</h2>
+<p>俯視的綠線是平行的鰭。沿任一鰭從源極端往汲極端走，中間會穿越紫色閘極。圖上的 A–A′ 就切在閘極中央，方向橫過所有鰭片。下圖同一個橫向位置仍是同一片鰭。單鰭放大圖的橘線走過兩側與頂面，表示把受控通道的三段寬度加在一起。</p>
+<figure><img src="/principle-explorer-pages/digital-integrated-circuits/previews/finfet-geometry-four.svg" width="416" height="280" alt="四片平行鰭從源極端穿過同一閘極到汲極端。沿閘極 A–A′ 橫切，可見四片鰭與單鰭的頂面和兩側。"><figcaption>俯視與剖面沿用同一組鰭位置。橘線標的是單鰭三面被閘極控制的周長。<a href="/principle-explorer-pages/courses/labs/cmos/?experiment=finfet&amp;fins=4">重開四鰭的俯視與剖面</a>。</figcaption></figure>
+</section>
+<section id="effective-width">
+<h2>一片鰭怎麼算成 74 nm？</h2>
+<p>設鰭的有效高度為 H、頂面厚度為 T。兩側各提供一段 H，頂面提供一段 T，所以矩形三閘極的幾何近似是 <span class="math-inline">W<sub>eff</sub>＝N(2H＋T)</span>，其中 N 是並聯的鰭片數。</p>
+<p>講義的 Microwind 範例取 H＝35 nm、T＝4 nm，每片等效寬度是 2×35＋4＝74 nm。若幾何目標是<strong>至少</strong> 1,000 nm，先算 1,000÷74，再向上取整。13 鰭給 962 nm，14 鰭給 1,036 nm。從 13 改到 14，等效寬度一次跳 74 nm。</p>
+<figure><img src="/principle-explorer-pages/digital-integrated-circuits/previews/finfet-geometry-fourteen.svg" width="416" height="280" alt="14 片鰭並聯的俯視和剖面，單鰭等效寬度 74 nm，總等效寬度 1036 nm。"><figcaption>在同一套幾何設定下增加到 14 鰭。切到 13 鰭，看等效寬度為什麼會落在 1 µm 之下。<a href="/principle-explorer-pages/courses/labs/cmos/?experiment=finfet&amp;fins=14">重開 14 鰭比較</a>。</figcaption></figure>
+</section>
+<section id="pitch-and-length">
+<h2>等效寬度、鰭間距和閘長各量哪一段？</h2>
+<p>講義的鰭間距是 24 nm，量的是相鄰鰭的中心到中心。14 鰭的左右外緣跨度因此是 <span class="math-inline">13×24＋4＝316 nm</span>。這只算鰭片沿切線佔的跨度，元件還需要接點、邊界和其他版圖空間。閘長則沿源極到汲極的方向量。講義表 4 的畫圖閘長為 8 nm，與表 5 電性模型採用的有效閘長 12 nm 是不同的設定。</p>
+<p><strong>自查</strong>　固定鰭高、厚度和間距，再加一片鰭，哪兩個讀值會變？等效寬度多 74 nm，外緣跨度多一個中心間距，也就是 24 nm。</p>
+<p>取自 Étienne Sicard 的 A8 指定資料《Introducing 7-nm FinFET technology in Microwind》，PDF 第 7–9 頁的 Figure 7、Figure 8、Table 4–5 與 Eq. 1。圖由站內 CMOS Lab 按同一刀重建，單鰭放大圖未按比例。這些尺寸屬講義的教學製程設定。Lab 計算幾何，尚無電流或延遲量測。<a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-A8-finfet-geometry.zip" download>下載同一案例的 SVG、尺寸與重算模型</a>。</p>
+</section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/layout-rules/">上一篇</a> <a href="/principle-explorer-pages/digital-integrated-circuits/process-layout/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/finfet-device-current-tradeoffs/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

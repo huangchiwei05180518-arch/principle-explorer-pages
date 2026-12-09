@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>邊著色：二分圖何時只要最大度數？｜原理探索所</title><meta name="description" content="沿兩色交錯路交換缺色，證明一般二分圖只需最大度數的色數。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/graph-theory/">圖論</a> / <a href="/principle-explorer-pages/mathematics/graph-theory/factors-and-edge-coloring/">因子分解與邊著色</a></p>
+<h1>邊著色：二分圖何時只要最大度數？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/graph-theory/covers/bipartite-edge-coloring.svg" width="650" height="166" alt="沿兩色交錯路交換缺色，證明一般二分圖只需最大度數的色數。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead"><strong>邊著色</strong>要求共用端點的兩條邊用不同色。用同一色的邊彼此不接觸，所以每種顏色是一個匹配。若把顏色看成賽程輪次，同一個人就不會在同一輪打兩場。最少所需顏色數稱為<strong>邊著色數</strong>，記作 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>χ</mi><mo>′</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>G</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\chi'(G)</annotation></semantics></math>。</p></header>
+<section id="chromatic-index-bound">
+<h2 data-topic-terms="邊著色數與最大度數">最大度數給下界</h2>
+<p>若一個頂點連了 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math> 條邊，這些邊兩兩共用該點，因此至少要 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math> 色。對有限簡單圖，Vizing 定理把可能值縮到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math> 或 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\Delta+1</annotation></semantics></math>。二分圖可以進一步證明始終只要 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math> 色，連各點場次不相同也成立。</p>
+
+<p>若頂點數 <var>n</var> 是奇數，每色至多能排 (<var>n</var> − 1)/2 條邊。同色邊形成匹配，每條占兩個不同頂點，最後至少剩一點。因此 <var>k</var> 色至多覆蓋 <var>k</var>(<var>n</var> − 1)/2 條邊。設邊數為 <var>m</var>、最大度數為 Δ。若 <var>m</var> &gt; Δ(<var>n</var> − 1)/2，Δ 色的總容量不足。由 Vizing 定理，這時恰需 Δ + 1 色。下面的自查會用五環算一次。</p>
+</section>
+<section id="alternating-color-swap">
+<h2 data-topic-terms="二分圖邊著色|bipartite edge coloring">沒有共同缺色時，沿交錯路換色</h2>
+<p>先備好 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Δ</mi><annotation encoding="application/x-tex">\Delta</annotation></semantics></math> 種顏色，依序把所有邊加入。目前已加入的邊都正確著色。現在要加入邊 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mi>v</mi></mrow><annotation encoding="application/x-tex">uv</annotation></semantics></math>，而 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 在二分圖左側、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 在右側。兩端都還缺至少一種顏色，因為各自至少還有這一條邊沒加入。如果找到兩端共同缺少的顏色，直接使用即可。</p>
+<p>否則，在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 缺少的顏色中取一個 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>，在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 缺少的顏色中取一個 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>。只看已著色邊中用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> 或 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> 的部分。每點至多有一條 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> 邊和一條 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> 邊，所以其中各分量是路徑、偶環或孤立點。由於 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 缺 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>，它所在分量無法是一個環。若同一條路徑也到達 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>，它從 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 出發的第一條邊必是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>，抵達缺 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> 的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 時最後一條必是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>，所以路徑長度必為偶數。但二分圖中左右兩側的頂點相距任何一條路徑都要走奇數條邊。因此此分量到不了 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>。</p>
+<p>將 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 所在分量的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>,</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a,b</annotation></semantics></math> 全部互換。因為每點至多各有一條，且沒有另一條 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> 或 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> 邊跨出這個分量，交換後仍合法。現在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 缺 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>，而分量外的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 仍缺 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>，可直接用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> 塗上 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mi>v</mi></mrow><annotation encoding="application/x-tex">uv</annotation></semantics></math>。從空圖逐邊重複便完成著色，和下界合起來得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>χ</mi><mo>′</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>G</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi mathvariant="normal">Δ</mi></mrow><annotation encoding="application/x-tex">\chi'(G)=\Delta</annotation></semantics></math>。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 169" role="img" aria-label="Swap b to a on p–u. Then u and v both lack b, so color u–v with b; v–q stays a." data-lesson-diagram>
+<text x="172" y="23" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Before</text>
+<polyline points="34.00,53.00 122.00,53.00" fill="none" stroke="#a34b30" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="78.0" y="70" fill="#a34b30" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">b</text>
+<path d="M122 53 H222" fill="none" stroke="#789386" stroke-dasharray="4 4"/>
+<polyline points="222.00,53.00 310.00,53.00" fill="none" stroke="#2c7261" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="266.0" y="70" fill="#2c7261" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">a</text>
+<circle cx="34.00" cy="53.00" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="34" y="56.8" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">p</text>
+<circle cx="122.00" cy="53.00" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="122" y="56.8" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">u</text>
+<circle cx="222.00" cy="53.00" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="222" y="56.8" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">v</text>
+<circle cx="310.00" cy="53.00" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="310" y="56.8" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">q</text>
+<text x="172" y="111" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">After</text>
+<polyline points="34.00,141.00 122.00,141.00" fill="none" stroke="#2c7261" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="78.0" y="158" fill="#2c7261" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">a</text>
+<polyline points="122.00,141.00 222.00,141.00" fill="none" stroke="#a34b30" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="172.0" y="158" fill="#a34b30" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">b</text>
+<polyline points="222.00,141.00 310.00,141.00" fill="none" stroke="#2c7261" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="266.0" y="158" fill="#2c7261" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">a</text>
+<circle cx="34.00" cy="141.00" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="34" y="144.8" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">p</text>
+<circle cx="122.00" cy="141.00" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="122" y="144.8" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">u</text>
+<circle cx="222.00" cy="141.00" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="222" y="144.8" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">v</text>
+<circle cx="310.00" cy="141.00" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="310" y="144.8" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">q</text>
+</svg><figcaption>先把 p–u 的色 b 換成 a，使 u、v 同時缺 b。最後用 b 塗 u–v。v–q 的顏色一直是 a。</figcaption></figure>
+</section>
+<section id="nonregular-edge-coloring">
+<h2 data-topic-terms="非正則圖排程">六點賽程取消一場，判準仍管用</h2>
+<p>還是用 A、B、C 對 D、E、F 的六點賽程，但只取消 AD。圖已不再正則，因為 A 與 D 只剩兩場，其他人仍有三場。從上一個三輪賽程刪掉 AD，其餘場次維持原輪次，得到三色排程。其他人的三場給出三色下界，所以三色正好最少。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜奇五環也只要兩輪嗎？</h2>
+<p>五個人站成一圈，只和旁邊兩人各打一場。每人兩場，能不能排成兩輪？</p>
+<details class="note"><summary>核對答案</summary><p>每輪是一個匹配，五人一輪最多安排兩場。兩輪最多四場，但五環有五場，因此兩輪不夠。沿環前四條邊交替用兩色，最後一條用第三色，就可排成三輪。這裡的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>χ</mi><mo>′</mo></msup><annotation encoding="application/x-tex">\chi'</annotation></semantics></math> 是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\Delta+1</annotation></semantics></math>。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Chartrand–Zhang《A First Course in Graph Theory》，Dover 2012 版 §10.3，本地 PDF 第 342–345 頁。邊著色數、Vizing 定理、奇環和排程依教材整理，奇階圖的容量界參照第 344 頁定理 10.13；二分圖的交錯路證明與六點賽程為本課安排。<a href="/principle-explorer-pages/mathematics/graph-coloring/#edge-coloring">回讀邊著色的基本例與定理</a>。</p><p><a href="/principle-explorer-pages/mathematics/graph-theory/factors-and-edge-coloring/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/graph-theory/euler-to-two-factorization/">讀上一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

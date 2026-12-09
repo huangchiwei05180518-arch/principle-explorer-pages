@@ -1,0 +1,61 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>熱力學系統、狀態與過程｜原理探索所</title><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="/principle-explorer-pages/field-guide.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head><body data-guide="reading" data-course-subject="材料科學"><main data-article-body class="thermo-page reader-direct"><p><a href="/principle-explorer-pages/courses/">課程總覽</a> / 材料科學 / 材料熱力學</p><nav class="lesson-nav" aria-label="單元導覽"><a href="./">單元首頁</a><a href="lesson-2.html">下一課 →</a><a href="check.html">概念診斷與回讀</a></nav><div data-article-width="workspace" class="guide-opening"><div class="guide-lead"><p class="guide-kicker">圖文精讀 <i></i> 能量與第一定律 · 01</p><h1 id="先畫邊界才知道在算什麼" data-search-alias="系統、狀態與過程|先畫邊界，才知道在算什麼">熱力學系統、狀態與過程</h1><p class="guide-deck">同一塊試片、同一座爐子。把加熱器畫在系統裡面或外面，跨過邊界的能量該怎麼記？</p></div><a class="guide-plate" href="#從圖中辨認跨界方式"><span class="plate-label">先看一個邊界</span><svg aria-hidden="true" viewBox="0 0 220 148" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><rect x="111" y="29" width="82" height="83" rx="7" stroke-dasharray="5 4" stroke-width="2"/><rect x="130" y="57" width="46" height="27" fill="#d4ded3"/><path d="m28 58 6 24 6-24 6 24 6-24 6 24 6-24" stroke="#efad78" stroke-width="3"/><path d="M70 71H122m-6 -5 6 5-6 5" stroke="#efad78" stroke-width="2"/><g fill="currentColor" stroke="none" font-size="13"><text x="23" y="103">加熱器</text><text x="126" y="132">試片邊界</text></g></svg><span class="plate-caption">虛線只包住試片，加熱器在外。 <b aria-hidden="true"></b></span></a></div><nav data-lesson-shortcuts class="guide-steps" aria-label="這篇怎麼讀"><a href="#一塊試片放進爐子後誰是系統"><span aria-hidden="true">01</span>先選系統</a><a href="#從圖中辨認跨界方式"><span aria-hidden="true">02</span>對照兩個邊界</a><a href="#本課診斷"><span aria-hidden="true">03</span>自己判斷</a></nav>
+<h2 id="一塊試片放進爐子後誰是系統">一塊試片放進爐子後，誰是系統？</h2>
+<p>假設我們只想算一塊金屬試片升溫所需的能量。最簡單的選擇是把<strong>試片本身</strong>當作系統，其餘爐壁、空氣與加熱器都叫環境。系統與環境之間的界線稱為邊界。它是分析時選定的界線，不一定是實際容器。</p>
+<p>若把整座爐子也納入系統，就要再計入爐壁的升溫；同一實驗，選不同邊界，能量帳中的項目會不同。這不是物理矛盾，而是問題不同。</p>
+<ul>
+<li><strong>封閉系統</strong>：沒有物質跨越邊界，但仍可交換熱與功。例如理想化的密封試片容器。</li>
+<li><strong>開放系統</strong>：允許物質交換。例如持續通入反應氣體的爐管。</li>
+<li><strong>絕熱邊界</strong>：沒有熱傳越界，不表示溫度一定不變。</li>
+<li><strong>剛性邊界</strong>：體積固定，沒有體積膨脹功，不表示沒有電功或攪拌功。</li>
+<li><strong>孤立系統</strong>：既不交換物質，也不交換能量。封閉不等於孤立。</li>
+</ul>
+<p>本單元計算限制在封閉系統，忽略整體運動與高度變化的能量；需要電功時會另外標出，不能悄悄省略。</p>
+<h2
+id="相成分與晶體結構不是同一個分類">相、成分與晶體結構不是同一個分類</h2>
+<p><strong>相</strong>指具有一致物理性質與化學組成的均勻區域；在本課忽略重力等造成的宏觀梯度。冰和液態水是兩個相，但它們都由
+H₂O 組成。未發生相分離的均勻合金可以含兩種元素，卻只有一個相。</p>
+<p>前面晶體結構單元關心原子如何排列；現在增加的問題是：指定溫度、壓力和成分後，材料處於哪些相？晶體結構能協助區分某些固相，但「一種元素」不保證「一個相」。</p>
+<p><strong>狀態</strong>是某一時刻用溫度 T、壓力 P、體積 V、物質量 n
+與組成等量描述的情況。這裡計算的是平衡狀態，或足以用均勻狀態近似的情況；真實材料正在快速加熱時，表面和內部可能沒有同一個
+T。</p>
+<p><strong>過程</strong>是系統從初態到終態所經歷的變化。例如，試片加熱前和加熱後是兩個狀態，升溫是過程。即使初態、終態一樣，加熱方式也可以不同。</p>
+<h2 id="從圖中辨認跨界方式">從圖中辨認跨界方式</h2>
+<section class="thermo-lab" aria-labelledby="boundary-title">
+<h3 id="boundary-title">畫出邊界，分清能量如何進入</h3>
+<svg viewBox="0 0 680 260" role="img" aria-labelledby="boundary-title boundary-desc"><desc id="boundary-desc">左圖電阻絲在系統外，由溫差傳給試片的能量是熱。右圖電阻絲屬於系統，電源跨界輸入的能量是電功。同一邊界不可重複記帳。</desc><defs><marker id="thArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10" fill="#b54f0e"/></marker></defs>
+<text x="24" y="32">電阻絲在系統外</text><text x="360" y="32">電阻絲包含在系統內</text><rect x="150" y="62" width="154" height="145" rx="12" fill="none" stroke="#126552" stroke-width="3" stroke-dasharray="8 5"/><rect x="440" y="62" width="205" height="145" rx="12" fill="none" stroke="#126552" stroke-width="3" stroke-dasharray="8 5"/>
+<rect x="195" y="115" width="70" height="45" fill="#758f89"/><rect x="555" y="115" width="65" height="45" fill="#758f89"/><text x="210" y="143" fill="white">試片</text><text x="560" y="143" fill="white">試片</text><path d="M45 110l10 35 10-35 10 35 10-35 10 35" fill="none" stroke="#b54f0e" stroke-width="4"/><path d="M465 110l10 35 10-35 10 35 10-35 10 35" fill="none" stroke="#b54f0e" stroke-width="4"/>
+<path d="M105 130H185M360 130H450" stroke="#b54f0e" stroke-width="3" marker-end="url(#thArrow)"/><text x="110" y="110">熱 Q</text><text x="350" y="106">電功 W_on</text><text x="30" y="183">加熱器</text><text x="465" y="184">加熱器</text><text x="160" y="238">虛線：系統邊界</text><text x="440" y="238">虛線：系統邊界</text></svg>
+<p class="thermo-note">自繪能量記帳示意。圖中只標出要比較的輸入，不代表實驗中沒有散熱；計算時須明列忽略的交換。</p></section>
+<h2 id="先認識內能再判斷是否改變">體積沒變，能量也一定沒變嗎？</h2>
+<p>先分清兩件事：<strong>能量可以存在哪裡</strong>，以及<strong>能量怎樣跨過邊界</strong>。系統內部粒子的微觀運動和粒子間交互作用等能量，合稱<strong>內能 U</strong>；這裡不把整塊試片的移動或升高所具有的能量算進去。熱與功則是能量跨界的方式，不是材料內部另外存著的兩份東西。</p>
+<p>想像一個剛性、密封的容器。容器不變大，只能說它沒有藉由膨脹推動外界做功；如果仍有熱傳進來，或容器內的電阻絲接受電源輸入，系統的內能仍可能增加。因此，<strong>體積固定不等於內能固定</strong>。下一篇才把這筆能量帳寫成第一定律並約定正負號；這裡先練習分辨邊界允許哪些交換。</p>
+<h2 id="本課診斷">本課診斷</h2>
+<ol type="1">
+<li>密封金屬容器正在加熱，是封閉還是孤立？</li>
+<li>體積固定能否保證內能不變？</li>
+<li>同時存在的冰水是幾個相、幾種化學物質？</li>
+</ol>
+<details><summary>展開解答</summary>
+<ol><li><strong>封閉，但不孤立。</strong>「密封」表示沒有物質越過所選容器邊界，因此是封閉系統；題目說它正在被加熱，表示仍有能量以熱的方式跨界。孤立還要求沒有任何能量交換，所以不能把密封當成孤立。</li>
+<li><strong>不能保證。</strong>固定體積只排除了膨脹或壓縮的體積功，沒有排除熱與電功。例如外界向剛性密封容器傳熱，若沒有等量能量由其他方式離開，內能就增加。要判斷內能是否改變，必須檢查全部跨界能量，而不只看體積。</li>
+<li><strong>兩個相、一種化學物質。</strong>冰是固相，液態水是液相，兩者性質與排列不同；但化學組成都為 H₂O。先用是否屬於同一均勻區域來辨認相，再用化學組成辨認物質，不能把兩種分類混在一起。</li></ol>
+</details>
+<p>下一課：邊界確定後，我們需要區分「系統有多少能量」與「能量如何傳進來」。</p>
+<details><summary>本單元參考來源</summary><p>本單元依下列教材重新編寫概念說明、推導與例題；不是 MIT 講義逐字翻譯或官方解答。</p>
+<ul>
+<li>MIT 3.020 Thermodynamics of Materials, Spring 2021, Rafael
+Jaramillo：課程日程、Lecture 1–4、Problem Set 1。官方入口
+<a href="https://ocw.mit.edu/courses/3-020-thermodynamics-of-materials-spring-2021/">https://ocw.mit.edu/courses/3-020-thermodynamics-of-materials-spring-2021/</a>
+。Lecture 2 用於系統/相/狀態與材料性質；Lecture 3
+用於熱功與第一定律；Lecture 4 用於路徑功計算。Pset 1
+作為系統辨識、資料查核與定律應用的難度參照，未搬用其題目或稱有官方解答。</li>
+<li>講義
+<a href="https://ocw.mit.edu/courses/3-020-thermodynamics-of-materials-spring-2021/pages/lecture-notes-and-latex/">MIT 3.020 講義與下載</a></li>
+<li>作業
+<a href="https://ocw.mit.edu/courses/3-020-thermodynamics-of-materials-spring-2021/pages/assignments/">https://ocw.mit.edu/courses/3-020-thermodynamics-of-materials-spring-2021/pages/assignments/</a></li>
+<li>原課指定 Robert T. DeHoff, Thermodynamics in Materials Science
+相關第1–4章作延伸參考。未聲稱已讀取未提供的完整教科書。</li>
+</ul>
+<p>MIT OCW 原教材的授權請見官方課程頁及各文件標示。所有示意圖由本站重繪，假想固體數據有明確標記，不冒充實驗資料。</p>
+</details><nav class="lesson-nav" aria-label="單元導覽"><a href="./">單元首頁</a><a href="lesson-2.html">下一課 →</a><a href="check.html">概念診斷與回讀</a></nav></main><script src="labs.js" defer></script><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

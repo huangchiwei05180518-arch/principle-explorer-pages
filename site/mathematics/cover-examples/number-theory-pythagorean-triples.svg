@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="152" viewBox="0 0 520 152" lang="en">
+  <g fill="#e0eee4" stroke="#216954" stroke-width="2.8" stroke-linejoin="round">
+    <path d="M78 110V41L170 110Z"/>
+    <path d="M339 110V26L429 110Z"/>
+  </g>
+  <path d="M78 98h12v12m249-12h12v12" fill="none" stroke="#216954" stroke-width="1.5"/>
+  <path d="M201 73h49m-12-9 12 9-12 9" fill="none" stroke="#20352e" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  <g fill="#20352e" font-family="system-ui,sans-serif" font-size="19">
+    <text x="55" y="78">3</text><text x="117" y="131">4</text><text x="125" y="65">5</text>
+    <text x="327" y="78" text-anchor="end">m²−n²</text><text x="362" y="131">2mn</text><text x="387" y="55">m²+n²</text>
+  </g>
+</svg>

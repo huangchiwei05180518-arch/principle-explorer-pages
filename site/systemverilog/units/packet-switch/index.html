@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>驗證一進二出封包交換器｜原理探索所</title>
+<meta name="description" content="用同一個兩拍資料封包，從建立約束、選出口，一路追到封包比對與測試收尾。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+<link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+</head>
+<body class="unit-index course-index sv-course"><main class="unit-page unit-roadmap">
+<header class="unit-intro"><h1>驗證一進二出封包交換器</h1>
+<p class="unit-summary">把資料 21、34 組成一包送往出口 1。沿途核對首部怎麼選路、第二拍怎麼等，以及測試何時能確認全數送達。</p>
+<p class="unit-count">4 篇文章</p>
+<details class="unit-prerequisites"><summary>先備與學習目標</summary>
+<p class="sv-outcome"><strong>先備</strong> 認得時脈上升緣、位元欄位與基本類別宣告。每篇會就地交代需要用到的封包和握手規則。<br><strong>學完能做</strong> 跑通一進二出交換器，用入口實收與各出口的比對紀錄，辨認錯埠、錯資料與漏送。</p>
+</details>
+</header>
+<section class="unit-section unit-directory"><h2 id="article-directory">文章目錄</h2>
+<ol id="curriculum-directory" data-directory="articles" aria-label="文章目錄">
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/packet-model/"><span class="directory-number">01</span><span class="directory-copy"><strong>封包、約束繼承與快照</strong><span class="directory-note">把出口、長度和資料寫成可求解、可交接的封包。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/packet-routing/"><span class="directory-number">02</span><span class="directory-copy"><strong>封包交換器與停等</strong><span class="directory-note">由首部選出口，逐拍核對停等及同拍收送。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/packet-scoreboard/"><span class="directory-number">03</span><span class="directory-copy"><strong>多埠監看與封包比對</strong><span class="directory-note">依入口建立預期，從實體出口追到送錯埠的封包。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/packet-environment/"><span class="directory-number">04</span><span class="directory-copy"><strong>驗證環境與測試收尾</strong><span class="directory-note">讓最後一筆完成比對，用逾時紀錄定位漏送。</span></span></a></li>
+</ol>
+<a class="curriculum-next" href="/principle-explorer-pages/uvm/#course-guide"><span>接續課程</span><strong>UVM 驗證實務</strong></a>
+</section>
+<footer class="unit-footer"><noscript><a class="unit-link" href="/principle-explorer-pages/systemverilog/#unit-directory">回 SystemVerilog 課程</a></noscript></footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

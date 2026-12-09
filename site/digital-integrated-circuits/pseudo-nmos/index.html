@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pseudo-NMOS 的低電位由誰決定｜原理探索所</title>
+<meta name="description" content="用上下拉電流平衡算出輸出低電位。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>Pseudo-NMOS 的低電位由誰決定</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/pseudo-nmos-cover.svg" width="520" height="152" alt="常導通 PMOS 越寬，輸出低電位越高。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">把靜態 CMOS 反相器的 PMOS 閘極從輸入移到 GND，上拉就會保持開啟。電路只需改一條線，輸出低電位卻不再由接地端單獨決定。輸入為高時，兩顆管同時導通，輸出停在上拉與下拉電流平衡的位置。</p>
+<section id="terminal-connections"><h2>兩顆電晶體怎麼接</h2>
+<div class="table-scroll"><table data-reading-table="standard" aria-label="偽 NMOS 反相器的端點接法">
+<caption>Pseudo-NMOS 反相器的端點接法</caption><thead><tr><th>元件</th><th>閘極</th><th>源極與基體</th><th>汲極</th></tr></thead><tbody><tr><td>PMOS 上拉</td><td>GND</td><td>VDD</td><td>Y</td></tr><tr><td>NMOS 下拉</td><td>輸入 A</td><td>GND</td><td>Y</td></tr></tbody></table></div></section>
+<section id="先手算輸出為低時的電流平衡" class="level2">
+<h2>先手算輸出為低時的電流平衡</h2>
+<p>固定 VDD＝1.8 V、輸入＝1.8 V、NMOS 寬度 1 µm，兩顆長度同為 0.18 µm。取兩管臨界電壓的絕對值 0.45 V。以 PMOS 寬度 0.5 µm 為例，先假設輸出低於 0.45 V。此時 PMOS 的 VSD 大於 1.35 V 過驅電壓，可採飽和式。NMOS 的 VDS 是輸出電壓，低於 1.35 V，採三極區式。</p>
+<p>忽略通道長度調變，令 <span class="math-inline">U<sub>n</sub>=V<sub>in</sub>−V<sub>Tn</sub></span>，<span class="math-inline">U<sub>p</sub>=V<sub>DD</sub>−|V<sub>Tp</sub>|</span>。各管的 <span class="math-inline">β=K<sub>P</sub>W/L</span>，其中 K<sub>P</sub> 是模型的製程電導參數。本例 K<sub>P,n</sub>＝110 µA/V²、K<sub>P,p</sub>＝55 µA/V²，代入尺寸可得 β<sub>n</sub>＝611.11 µA/V²、β<sub>p</sub>＝152.78 µA/V²。兩邊的電流式相等時，有 <span class="math-inline">2U<sub>n</sub>V<sub>out</sub>−V<sub>out</sub><sup>2</sup>=(β<sub>p</sub>/β<sub>n</sub>)U<sub>p</sub><sup>2</sup></span>。配平方後取低根 <span class="math-inline">V<sub>out</sub>=U<sub>n</sub>−√(U<sub>n</sub><sup>2</sup>−(β<sub>p</sub>/β<sub>n</sub>)U<sub>p</sub><sup>2</sup>)</span>。根號內要非負，解也必須落在原先假定的兩管工作區。此例的 PMOS 汲極電流約為 139.22 µA。令 NMOS 電流 611.11 × (1.35 Vout − Vout²/2) 與之相等，取較低的根 0.181 V。代回可確認兩顆管子的工作區。輸入變低時，NMOS 截止，PMOS 把輸出拉近 VDD。</p>
+<figure>
+<img src="/principle-explorer-pages/digital-integrated-circuits/previews/pseudo-nmos-waveforms.svg" alt="低電位隨 PMOS 寬度增加而升高。" />
+<figcaption aria-hidden="true">低電位隨 PMOS 寬度增加而升高。</figcaption>
+</figure>
+</section>
+<section id="只改-pmos-寬度" class="level2">
+<h2>只改 PMOS 寬度</h2>
+<p>在 25 °C 用同一套 Level 1 教學模型作 DC 掃描，保留兩管的通道長度調變參數 λ＝0.04 V<sup>−1</sup>。輸入最後到 1.8 V 時，讀出輸出低電位，以及由電源供應的直流電流。</p>
+<div class="table-scroll"><table data-reading-table="standard" aria-label="不同 PMOS 寬度的輸出低電位與供電電流">
+<caption>不同 PMOS 寬度下的低電位與靜態電流</caption>
+<thead>
+<tr>
+<th>PMOS 寬度</th>
+<th style="text-align: right;">輸出低電位</th>
+<th style="text-align: right;">供電電流</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0.25 µm</td>
+<td style="text-align: right;">0.093 V</td>
+<td style="text-align: right;">74.83 µA</td>
+</tr>
+<tr>
+<td>0.50 µm</td>
+<td style="text-align: right;">0.191 V</td>
+<td style="text-align: right;">149.11 µA</td>
+</tr>
+<tr>
+<td>1.00 µm</td>
+<td style="text-align: right;">0.413 V</td>
+<td style="text-align: right;">295.75 µA</td>
+</tr>
+</tbody>
+</table></div>
+<p>若這題的低電位規格是 0.20 V，前兩種通過，最寬的一種超過規格。加強上拉有機會讓低到高的轉換更快，同時會抬高低電位並增加靜態耗電。要確認速度，還得在相同負載與輸入邊緣下另量暫態。</p>
+<p><strong>自查</strong>　把 0.5 µm 組的供電電流換成靜態功率。輸入維持高的期間，P＝1.8 V×149.11 µA≈268 µW。</p>
+<p>可在 CMOS 電路實驗平台切換條件、查看波形並下載本次網表。<a href="/principle-explorer-pages/courses/labs/cmos/?experiment=pseudo">開啟實驗</a></p>
+<p>教材對照為交大周世傑 A5 PDF 第 4–5 頁。</p>
+</section>
+
+<section id="pseudo-directional-logical-effort">
+<h2>偽 NMOS 反相器：上升和下降的邏輯努力</h2>
+<p>偽 NMOS 的上拉管一直開著。輸入 A 只控制下方 NMOS；上方 PMOS 的閘極接地，兩管的汲極接在輸出 Y。因此 Y 下降時兩管互相拉扯，Y 上升時只有上拉管出力，兩個方向不能用同一個驅動電流。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/courses/labs/cmos/a5/pseudo-effort.svg" alt="上方 PMOS 寬 2/3，源極接 VDD、閘極接地；下方 NMOS 寬 4/3，源極接地、閘極接 A。兩個汲極在 Y 相接。" style="max-width:430px"><figcaption>講義圖 9.14 的偽 NMOS 反相器。P、N 標的是沒有單位的相對閘寬。<a href="/principle-explorer-pages/courses/labs/cmos/?experiment=pseudo&amp;a5Case=pseudo-effort">重開講義尺寸並匯出接線圖</a>。</figcaption></figure>
+<p>先用講義的單位 CMOS 反相器當基準：NMOS 寬 1、PMOS 寬 2，同長度下每單位閘寬電容視為 <i>C</i><sub>0</sub>，上升和下降的基準電流均取 <i>I</i>，輸入電容為 3<i>C</i><sub>0</sub>。這是用寬度近似電流的模型：同寬 PMOS 的驅動電流取 NMOS 的一半，不是 SPICE 或實測的精確電流。</p>
+<p>圖 9.14 的偽 NMOS 反相器取 NMOS 寬 4/3、PMOS 寬 2/3。輸入只接 NMOS，所以 <i>C</i><sub>in</sub>＝(4/3)<i>C</i><sub>0</sub>。若輸出下降，下拉約 (4/3)<i>I</i>，扣掉上拉 <i>I</i>/3，淨下拉是 <i>I</i>。若輸出上升，NMOS 截止後只剩 <i>I</i>/3 的上拉。</p>
+<p><a href="/principle-explorer-pages/digital-integrated-circuits/logical-effort/#section-1">邏輯努力</a>比較「在相同輸出驅動能力下，需要多少輸入電容」。先把本級電容除以基準的 3<i>C</i><sub>0</sub>，再除以本級與基準的驅動電流比：</p>
+<ul><li>下降：<i>g</i><sub>↓</sub>＝(4/9) ÷ 1＝4/9。</li><li>上升：<i>g</i><sub>↑</sub>＝(4/9) ÷ (1/3)＝4/3。</li></ul>
+<p>兩個數都是無單位的比值，不能拿它們當延遲或直流掃描的電壓。</p>
+<div id="check-pseudo-directional-logical-effort" data-reader-check><h3>自查｜只縮小上拉管</h3><p>假設 PMOS 寬度由 2/3 改為 1/3，NMOS 寬度和其他假設不變。輸入電容會變嗎？求下降和上升的邏輯努力，判斷哪個方向的負擔增加。</p><details><summary>核對方向和比值</summary><p>輸入電容不變，仍是 (4/3)<i>C</i><sub>0</sub>。上拉只剩 <i>I</i>/6，淨下拉變成 (4/3−1/6)<i>I</i>＝(7/6)<i>I</i>；因此 <i>g</i><sub>↓</sub>＝(4/9) ÷ (7/6)＝8/21，<i>g</i><sub>↑</sub>＝(4/9) ÷ (1/6)＝8/3。上升負擔增加，下降負擔反而降低。</p></details></div>
+<p class="figure-note">主教材：周世傑《A5 CMOS Logic》p.5-4 圖 9.14 與 p.5-25。末頁中間式的 3/4 依圖中閘寬及原算式最後比值校為 4/3；最後一段比較的是輸出充電。</p>
+</section>
+<p><a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-U4-a5-spice.zip" download>下載十組 SPICE 網表、原始資料和量測結果</a>。</p>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/combinational-cmos/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/dynamic-charge-sharing/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

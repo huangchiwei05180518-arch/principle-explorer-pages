@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>從 RTL 追到閘級網表｜原理探索所</title>
+<meta name="description" content="從 RTL 追到閘級網表">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>從 RTL 追到閘級網表</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/rtl-netlist-cover.svg" width="520" height="152" alt="資料先進入輸入暫存器，通過加法器，再由結果暫存器取樣。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">把兩個 4 位元無號數先存進輸入暫存器，經過加法器，再於下一個上升緣把 5 位元結果存起來。最高一位保留進位。從輸入被取樣到結果被取樣，相隔一個時鐘週期。</p>
+<section id="先寫清楚哪一拍的資料相加" class="level2">
+<h2>先寫清楚哪一拍的資料相加</h2>
+<div class="sourceCode" id="cb1"><pre data-language="systemverilog" aria-label="四位元註冊加法器的 SystemVerilog"><code><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>module <span class="fu">add4_pipe</span> (</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    input  logic clk<span class="op">,</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    input  logic [<span class="dv">3</span><span class="op">:</span><span class="dv">0</span>] a<span class="op">,</span> b<span class="op">,</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    output logic [<span class="dv">4</span><span class="op">:</span><span class="dv">0</span>] result</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>)<span class="op">;</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>    logic [<span class="dv">3</span><span class="op">:</span><span class="dv">0</span>] a_q<span class="op">,</span> b_q<span class="op">;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    always_ff @(posedge clk) begin</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>        a_q <span class="op">&lt;=</span> a<span class="op">;</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>        b_q <span class="op">&lt;=</span> b<span class="op">;</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>        result <span class="op">&lt;=</span> {<span class="dv">1</span><span class="st">&#39;b0, a_q} + {1&#39;</span>b0<span class="op">,</span> b_q}<span class="op">;</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>    end</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>endmodule</span></code></pre></div>
+<p>第一個邊緣取樣 A＝15、B＝1。下一個邊緣，result 取得 16，即 10000。若一開始未定義暫存器內容，第一個邊緣產生的 result 也未定義，測試時應從第一筆有效資料的輸出拍開始比對。式子先把兩個運算元各擴成 5 位元，讓保留進位的意圖清楚可見。</p>
+</section>
+<section id="合成之後到哪裡找這條路" class="level2">
+<h2>合成之後到哪裡找這條路</h2>
+<p>RTL 指定每拍更新哪些暫存器。合成按照標準元件庫，將儲存與運算映射成暫存器和邏輯閘，再輸出元件之間的接線清單，稱為閘級網表。可以從結果最高位的暫存器 D 端往回追，找出哪些閘計算進位，以及路徑回到哪幾個輸入暫存器 Q 端。實際閘型和元件名稱由合成結果決定。</p>
+<p>元件庫的時序資料會描述每種元件的腳位功能、延遲和約束。合成器因此能在功能相同的接法中，考慮速度和面積；下一篇用同一顆暫存器對照元件庫和接腳資料。</p>
+<p><b>自我檢查</b>　為何不能在第一筆 A、B 被取樣的同一拍就比對 result＝16？因為該邊緣的 result 讀的是更新前的 a_q、b_q。</p>
+<p>教材對照採周世傑 A7 PDF 第 1、8–9 頁。本篇 RTL 為教學用範例。</p>
+</section>
+
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/rtl-to-layout/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/liberty-lef-cell/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body>
+</html>

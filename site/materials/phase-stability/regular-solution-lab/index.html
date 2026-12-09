@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>相圖 Lab：共切線與相分率｜原理探索所</title>
+<meta name="description" content="固定組成，切換 700 K 與 1150 K，看共切線、旋節和相分率如何改變。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/unit-page.css"><link rel="stylesheet" href="./lab.css">
+</head><body class="unit-index" data-atlas-domain="domain-materials">
+<main class="unit-page regular-lab" id="main">
+<header class="unit-intro phase-intro">
+<h1 data-search-alias="相圖 Lab|正規溶液 Lab|槓桿法|共切線|相分率|regular solution|lever rule">相圖 Lab：共切線與相分率</h1>
+<p>固定組成 x₀，切換溫度看圖。</p>
+</header>
+<figure id="static-phase-plot" class="phase-plot">
+<img src="initial-700k.svg" width="600" height="272" alt="700 K、整體組成 0.40 的混合自由能曲線。橘點在旋節內，也高於水平共切線。兩相的能量較低。">
+<figcaption>700 K、x₀ = 0.40。起始均相不穩定，平衡為兩相（α 約 62.49%，β 約 37.51%）。</figcaption>
+</figure>
+<section class="phase-lab-work" id="phase-experiment" aria-label="相圖實驗" hidden>
+<figure class="phase-plot">
+<svg id="phase-plot" viewBox="0 0 600 272" role="img" aria-labelledby="plot-title plot-desc">
+<title id="plot-title">Free energy of mixing across composition</title><desc id="plot-desc"></desc>
+<g id="axes"></g>
+<path id="spinodal" fill="none" stroke="#86998d" stroke-width="2.5" stroke-dasharray="4 7"/>
+<path id="energy" fill="none" stroke="#216a5a" stroke-width="4"/>
+<path id="tangent" fill="none" stroke="#526865" stroke-width="3.5"/>
+<path id="energy-drop" fill="none" stroke="#a3532e" stroke-width="2.5" stroke-dasharray="4 4"/>
+<circle id="tie-left" r="5" fill="#526865"/><circle id="tie-right" r="5" fill="#526865"/>
+<circle id="uniform-point" r="7" fill="#aa5c35" stroke="#524538" stroke-width="1.5"/>
+<circle id="equilibrium-point" r="5.5" fill="#eef2e9" stroke="#526865" stroke-width="2"/>
+</svg>
+<figcaption id="phase-caption">橘點為均相，橫線為共存，豎虛線標旋節。</figcaption>
+</figure>
+<div class="phase-controls">
+<fieldset><legend>溫度</legend><div class="phase-modes">
+<label><input type="radio" name="temperature" value="700" checked>700 K</label>
+<label><input type="radio" name="temperature" value="1150">1150 K</label>
+</div></fieldset>
+<label class="phase-composition" for="composition">整體組成 x₀ <span aria-hidden="true" id="x-value">0.40</span></label>
+<input type="range" id="composition" min="0.01" max="0.99" step="0.01" value="0.40">
+<div id="phase-result" role="status" aria-atomic="true">
+<p><strong>起始均相</strong> <span id="phase-initial"></span></p>
+<p><strong>平衡</strong> <span id="phase-equilibrium"></span></p>
+</div>
+</div>
+</section>
+<section class="phase-followup" aria-labelledby="check-heading">
+<h2 id="check-heading">核對判讀</h2>
+<details><summary>讀兩相端點、旋節與相分率</summary>
+<p id="phase-boundaries">700 K。共存組成 0.09962、0.90038，旋節位置 0.23898、0.76102。</p>
+<p>旋節界線來自均相曲線的曲率變號。兩相端點來自共切線，整體組成夾在端點之間時，再用槓桿法分配相量。圖與 CSV 的自由能皆指相對於純組分線性基準的混合莫耳自由能 ΔG<sub>mix</sub>。這個對稱模型在此基準下的共切線是水平的。</p>
+</details>
+<details><summary>檢查我的判斷</summary>
+<p>在 700 K 把組成由 0.15 改成 0.40，平衡都是兩相。0.15 的均相曲率為正，需先成核。0.40 的均相曲率為負，小擾動就能降低自由能，平衡時 α 約占 62.49%、β 約占 37.51%。保持 0.40，升到 1150 K 時均相已達最低自由能。</p>
+</details>
+<p>這是對稱正規溶液的合成資料。Ω = 16,000 J/mol，R = 8.314 J/(mol·K)。<a href="regular-solution.csv" download>下載 402 筆資料</a>。</p>
+<p>模型與共存判準參考 <a href="https://ocw.mit.edu/courses/3-020-thermodynamics-of-materials-spring-2021/pages/lecture-notes-and-latex/">MIT 3.020 第 19、21 講</a>。本站重算曲線、共切線與相分率。</p>
+</section>
+<footer class="unit-footer"><a href="/principle-explorer-pages/materials/phase-stability/binodal-and-spinodal/" class="unit-link">回讀亞穩與旋節分解</a> <a href="/principle-explorer-pages/materials/phase-stability/#unit-labs" class="unit-link">回單元選做 Lab</a></footer>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script type="module" src="./lab.mjs"></script>
+</body></html>

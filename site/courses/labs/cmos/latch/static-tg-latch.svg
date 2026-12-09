@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 246 170" role="img" aria-labelledby="title">
+<title id="title">Static transmission gate latch, derived from the lab's master stage</title><defs><g id="cell" stroke="#37564e" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path d="M0 62H18m35 0h26m31 0h29m31 0h15M67 62v61h14m35 0h14m31 0h11V93h-51V62"/>
+<rect x="18" y="51" width="35" height="22" rx="2"/><rect x="81" y="112" width="35" height="22" rx="2"/>
+<path d="M79 50v24l22-12zM139 50v24l22-12zM161 111v24l-22-12z" fill="#edf4ef"/>
+<circle cx="105.5" cy="62" r="4"/><circle cx="165.5" cy="62" r="4"/><circle cx="135" cy="123" r="4"/>
+<path d="M35.5 73v11m63 50v10" stroke="#5b4f88"/>
+<circle cx="67" cy="62" r="3" fill="#37564e"/><circle cx="121" cy="62" r="3" fill="#37564e"/>
+</g></defs>
+<use href="#cell" x="29" y="3"/>
+<g font-family="system-ui" font-size="13" text-anchor="middle" fill="#233a39">
+<text x="16" y="70">D</text><text x="230" y="70">Q</text><text x="96" y="55">X</text><text x="150" y="55">X̅</text>
+<text x="64" y="69">TG IN</text><text x="128" y="130">TG FB</text><text x="64" y="103">EN</text><text x="128" y="163">EN̅</text>
+</g><path d="M214 65h7" fill="none" stroke="#37564e" stroke-width="2"/>
+</svg>

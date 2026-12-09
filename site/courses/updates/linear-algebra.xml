@@ -1,0 +1,250 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+  <channel>
+    <title>原理探索所 · 線性代數</title>
+    <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/courses/updates/</link>
+    <description>原理探索所新上架的文章與 Lab</description>
+    <language>zh-TW</language>
+    <atom:link href="https://gpt-course-crystal-lab.nchuee.chatgpt.site/courses/updates/linear-algebra.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>軌跡估計：量測誤差與速度變化的取捨</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/trajectory-estimation/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/trajectory-estimation/</guid>
+      <category>線性代數</category>
+      <description>線性代數 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 06:09:52 +0000</pubDate>
+    </item>
+    <item>
+      <title>有限時間可觀測性：從讀數辨認初始狀態</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/finite-horizon-observability/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/finite-horizon-observability/</guid>
+      <category>線性代數</category>
+      <description>線性代數 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 06:09:52 +0000</pubDate>
+    </item>
+    <item>
+      <title>多目標最小平方與權重取捨</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/multiobjective-least-squares/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/multiobjective-least-squares/</guid>
+      <category>線性代數</category>
+      <description>線性代數 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 05:50:19 +0000</pubDate>
+    </item>
+    <item>
+      <title>Gauss–Newton 法與非線性最小平方</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/gauss-newton-and-linearization/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/gauss-newton-and-linearization/</guid>
+      <category>線性代數</category>
+      <description>線性代數 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 05:50:19 +0000</pubDate>
+    </item>
+    <item>
+      <title>等式約束最小平方與 KKT 方程</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/equality-constrained-least-squares/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/equality-constrained-least-squares/</guid>
+      <category>線性代數</category>
+      <description>線性代數 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 05:50:19 +0000</pubDate>
+    </item>
+    <item>
+      <title>用譜座標排序、切圖與畫圖</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/spectral-ordering-and-bisection/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/spectral-ordering-and-bisection/</guid>
+      <category>線性代數</category>
+      <description>線性代數 · 文章</description>
+      <pubDate>Sun, 29 Nov 2026 18:49:07 +0000</pubDate>
+    </item>
+    <item>
+      <title>讓相鄰節點在新座標上靠近</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/spectral-embedding-fiedler/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/spectral-embedding-fiedler/</guid>
+      <category>線性代數</category>
+      <description>線性代數 · 文章</description>
+      <pubDate>Sun, 29 Nov 2026 18:49:07 +0000</pubDate>
+    </item>
+    <item>
+      <title>怎麼在擬合與解的大小之間取捨？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/regularized-least-squares/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/regularized-least-squares/</guid>
+      <category>線性代數</category>
+      <description>線性代數 · 文章</description>
+      <pubDate>Sun, 29 Nov 2026 18:49:07 +0000</pubDate>
+    </item>
+    <item>
+      <title>正則化如何縮小奇異方向？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/regularization-singular-directions/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/regularization-singular-directions/</guid>
+      <category>線性代數</category>
+      <description>線性代數 · 文章</description>
+      <pubDate>Sun, 29 Nov 2026 18:49:07 +0000</pubDate>
+    </item>
+    <item>
+      <title>為什麼條件期望讓均方誤差最小？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/mmse-conditional-expectation/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/mmse-conditional-expectation/</guid>
+      <category>線性代數</category>
+      <description>線性代數 · 文章</description>
+      <pubDate>Sun, 29 Nov 2026 18:49:07 +0000</pubDate>
+    </item>
+    <item>
+      <title>加上先驗的線性量測</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/gaussian-linear-measurements/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/gaussian-linear-measurements/</guid>
+      <category>線性代數</category>
+      <description>線性代數 · 文章</description>
+      <pubDate>Sun, 29 Nov 2026 18:49:07 +0000</pubDate>
+    </item>
+    <item>
+      <title>觀測到一個分量後，高斯分布怎麼變？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/conditional-gaussians/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/conditional-gaussians/</guid>
+      <category>線性代數</category>
+      <description>線性代數 · 文章</description>
+      <pubDate>Sun, 29 Nov 2026 18:49:07 +0000</pubDate>
+    </item>
+    <item>
+      <title>線性映射下的方格與秩</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/labs/linear-algebra/matrix-grid-rank/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/labs/linear-algebra/matrix-grid-rank/</guid>
+      <category>線性代數</category>
+      <description>線性代數 · Lab</description>
+      <pubDate>Fri, 27 Nov 2026 19:50:47 +0000</pubDate>
+    </item>
+    <item>
+      <title>最小平方解與正交殘差</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/labs/linear-algebra/least-squares-projection/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/labs/linear-algebra/least-squares-projection/</guid>
+      <category>線性代數</category>
+      <description>線性代數 · Lab</description>
+      <pubDate>Fri, 27 Nov 2026 19:50:47 +0000</pubDate>
+    </item>
+    <item>
+      <title>SVD 的幾何與最佳低秩近似</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/svd-geometry-and-low-rank/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/svd-geometry-and-low-rank/</guid>
+      <category>線性代數</category>
+      <description>線性代數 · 文章</description>
+      <pubDate>Fri, 27 Nov 2026 17:52:48 +0000</pubDate>
+    </item>
+    <item>
+      <title>固定迭代法：Jacobi、Gauss–Seidel 與 SOR</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/stationary-iterations-for-linear-systems/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/stationary-iterations-for-linear-systems/</guid>
+      <category>線性代數</category>
+      <description>線性代數 · 文章</description>
+      <pubDate>Fri, 27 Nov 2026 17:52:48 +0000</pubDate>
+    </item>
+    <item>
+      <title>偽逆與最短的最小平方解</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/pseudoinverse-and-minimum-norm/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/pseudoinverse-and-minimum-norm/</guid>
+      <category>線性代數</category>
+      <description>線性代數 · 文章</description>
+      <pubDate>Fri, 27 Nov 2026 17:52:48 +0000</pubDate>
+    </item>
+    <item>
+      <title>主成分分析：由共變異矩陣到 SVD</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/pca-from-covariance-and-svd/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/pca-from-covariance-and-svd/</guid>
+      <category>線性代數</category>
+      <description>線性代數 · 文章</description>
+      <pubDate>Fri, 27 Nov 2026 17:52:48 +0000</pubDate>
+    </item>
+    <item>
+      <title>浮點消去、部分選主元與稀疏填入</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/numerical-elimination-and-pivoting/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/numerical-elimination-and-pivoting/</guid>
+      <category>線性代數</category>
+      <description>線性代數 · 文章</description>
+      <pubDate>Fri, 27 Nov 2026 17:52:48 +0000</pubDate>
+    </item>
+    <item>
+      <title>冪法、反冪法與 QR 特徵值迭代</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/numerical-eigenvalue-methods/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/numerical-eigenvalue-methods/</guid>
+      <category>線性代數</category>
+      <description>線性代數 · 文章</description>
+      <pubDate>Fri, 27 Nov 2026 17:52:48 +0000</pubDate>
+    </item>
+    <item>
+      <title>多變量常態與加權最小平方法</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/multivariate-gaussian-and-weighted-least-squares/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/multivariate-gaussian-and-weighted-least-squares/</guid>
+      <category>線性代數</category>
+      <description>線性代數 · 文章</description>
+      <pubDate>Fri, 27 Nov 2026 17:52:48 +0000</pubDate>
+    </item>
+    <item>
+      <title>矩陣冪與線性差分方程</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/matrix-powers-and-difference-equations/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/matrix-powers-and-difference-equations/</guid>
+      <category>線性代數</category>
+      <description>線性代數 · 文章</description>
+      <pubDate>Fri, 27 Nov 2026 17:52:48 +0000</pubDate>
+    </item>
+    <item>
+      <title>矩陣範數、條件數與解的敏感度</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/matrix-norms-and-conditioning/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/matrix-norms-and-conditioning/</guid>
+      <category>線性代數</category>
+      <description>線性代數 · 文章</description>
+      <pubDate>Fri, 27 Nov 2026 17:52:48 +0000</pubDate>
+    </item>
+    <item>
+      <title>矩陣指數與常係數線性微分方程</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/matrix-exponential-and-linear-odes/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/matrix-exponential-and-linear-odes/</guid>
+      <category>線性代數</category>
+      <description>線性代數 · 文章</description>
+      <pubDate>Fri, 27 Nov 2026 17:52:48 +0000</pubDate>
+    </item>
+    <item>
+      <title>有限體與模矩陣的可逆性</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/matrix-ciphers-over-finite-rings/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/matrix-ciphers-over-finite-rings/</guid>
+      <category>線性代數</category>
+      <description>線性代數 · 文章</description>
+      <pubDate>Fri, 27 Nov 2026 17:52:48 +0000</pubDate>
+    </item>
+    <item>
+      <title>馬可夫矩陣與穩態分布</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/markov-matrices-and-steady-states/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/markov-matrices-and-steady-states/</guid>
+      <category>線性代數</category>
+      <description>線性代數 · 文章</description>
+      <pubDate>Fri, 27 Nov 2026 17:52:48 +0000</pubDate>
+    </item>
+    <item>
+      <title>線性規劃、單形法與對偶</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/linear-programming-and-duality/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/linear-programming-and-duality/</guid>
+      <category>線性代數</category>
+      <description>線性代數 · 文章</description>
+      <pubDate>Fri, 27 Nov 2026 17:52:48 +0000</pubDate>
+    </item>
+    <item>
+      <title>廣義特徵向量、Jordan 鏈與 Jordan 形</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/jordan-chains-and-blocks/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/jordan-chains-and-blocks/</guid>
+      <category>線性代數</category>
+      <description>線性代數 · 文章</description>
+      <pubDate>Fri, 27 Nov 2026 17:52:48 +0000</pubDate>
+    </item>
+    <item>
+      <title>關聯矩陣、迴路與圖拉普拉斯矩陣</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/incidence-matrices-and-graph-laplacian/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/incidence-matrices-and-graph-laplacian/</guid>
+      <category>線性代數</category>
+      <description>線性代數 · 文章</description>
+      <pubDate>Fri, 27 Nov 2026 17:52:48 +0000</pubDate>
+    </item>
+    <item>
+      <title>Householder 反射、Givens 旋轉與 QR</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/householder-and-givens-qr/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/linear-algebra/householder-and-givens-qr/</guid>
+      <category>線性代數</category>
+      <description>線性代數 · 文章</description>
+      <pubDate>Fri, 27 Nov 2026 17:52:48 +0000</pubDate>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>割點與連通分量｜原理探索所</title>
+<meta name="description" content="割點是刪除後會讓連通分量變多的頂點。刪除一個頂點時，所有接到它的邊也一併移除。只要查清這個頂點的鄰點在刪除後能否互通，就能判斷它是不是割點。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-theory/figures.css">
+</head>
+<body class="reading-width-pilot">
+<main data-article-body id="main">
+<header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/graph-theory/">圖論</a> / <a href="/principle-explorer-pages/mathematics/graph-theory/cuts-and-connectivity/">割點與連通度</a></p>
+<h1>割點與連通分量</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/graph-theory/previews/cut-vertices.svg" width="650" height="160" alt="校園的左右兩組頂點原可經中庭 C 互通。C 移除後，左側與右側分開。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">割點是刪除後會讓連通分量變多的頂點。刪除一個頂點時，所有接到它的邊也一併移除。只要查清這個頂點的鄰點在刪除後能否互通，就能判斷它是不是割點。</p>
+</header>
+
+<section id="delete-vertex">
+<h2 data-topic-terms="割點|切點|articulation point|cut vertex|連通分量|connected component">刪點時，與它相接的路一起消失</h2>
+<p>本文只看有限簡單無向圖。邊可雙向走，同一對頂點之間至多一條邊，沒有頂點連向自己。<strong>連通分量</strong>是圖中最大的一群可彼此到達的頂點，孤立點也算一個分量。記 <i>c</i>(<i>G</i>) 為圖 <i>G</i> 的分量數，空圖有 0 個分量。</p>
+<p>記 <i>G</i> − <i>v</i> 為刪去 <i>v</i> 和它的所有相接邊後所得的圖。如果 <i>c</i>(<i>G</i> − <i>v</i>) &gt; <i>c</i>(<i>G</i>)，就稱 <i>v</i> 為<strong>割點</strong>（cut vertex，也稱 articulation point）。刪除孤立點會少一個分量。圖原本就有多個分量時，只比較包含 <i>v</i> 的那一塊發生了什麼。</p>
+<p>沿用離散數學的校園圖。A、B、C、D、E 分別是校門、圖書館、中庭、溫室、展館。增建 CE 後，步道為 AB、AC、BC、CD、CE、DE，形成共用 C 的兩個三角形。先比對封 CD 和關閉 C，各自還剩哪些路？</p>
+<figure id="reader-visual" class="gt-figure gt-comparison" data-reader-visual><div class="gt-panels">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 135" data-lesson-diagram role="img" aria-label="封 CD 後，改走 C–E–D 仍能抵達 D。"><text x="165" y="17" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16" font-weight="700" fill="#193e31">Close CD</text><line x1="28" y1="106" x2="82" y2="35" stroke="#77867c" stroke-width="3" stroke-linecap="round" /><line x1="28" y1="106" x2="143" y2="106" stroke="#77867c" stroke-width="3" stroke-linecap="round" /><line x1="82" y1="35" x2="143" y2="106" stroke="#77867c" stroke-width="3" stroke-linecap="round" /><line x1="143" y1="106" x2="225" y2="35" stroke="#964a32" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 5"/><line x1="143" y1="106" x2="302" y2="106" stroke="#245d4b" stroke-width="5" stroke-linecap="round" /><line x1="225" y1="35" x2="302" y2="106" stroke="#245d4b" stroke-width="5" stroke-linecap="round" /><circle cx="184" cy="70.5" r="9" stroke="none" fill="#faf6ed" /><path d="M180 66.5l8 8m0-8l-8 8" stroke="#964a32" stroke-width="2.2" fill="none"/><circle cx="28" cy="106" r="13" stroke="#245d4b" fill="#fffdf7" stroke-width="2.1"/><text x="28" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">A</text><circle cx="82" cy="35" r="13" stroke="#245d4b" fill="#fffdf7" stroke-width="2.1"/><text x="82" y="40" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">B</text><circle cx="143" cy="106" r="13" stroke="#245d4b" fill="#fffdf7" stroke-width="2.1"/><text x="143" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">C</text><circle cx="225" cy="35" r="13" stroke="#245d4b" fill="#fffdf7" stroke-width="2.1"/><text x="225" y="40" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">D</text><circle cx="302" cy="106" r="13" stroke="#245d4b" fill="#fffdf7" stroke-width="2.1"/><text x="302" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">E</text></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 135" data-lesson-diagram role="img" aria-label="移除 C 與它相接的四條邊之後，AB 與 DE 分開。"><text x="165" y="17" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16" font-weight="700" fill="#193e31">Remove C</text><line x1="28" y1="106" x2="82" y2="35" stroke="#77867c" stroke-width="3" stroke-linecap="round" /><line x1="28" y1="106" x2="143" y2="106" stroke="#ada497" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 5"/><line x1="82" y1="35" x2="143" y2="106" stroke="#ada497" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 5"/><line x1="143" y1="106" x2="225" y2="35" stroke="#ada497" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 5"/><line x1="143" y1="106" x2="302" y2="106" stroke="#ada497" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 5"/><line x1="225" y1="35" x2="302" y2="106" stroke="#77867c" stroke-width="3" stroke-linecap="round" /><circle cx="28" cy="106" r="13" stroke="#245d4b" fill="#fffdf7" stroke-width="2.1"/><text x="28" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">A</text><circle cx="82" cy="35" r="13" stroke="#245d4b" fill="#fffdf7" stroke-width="2.1"/><text x="82" y="40" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">B</text><circle cx="143" cy="106" r="13" stroke="#964a32" fill="#fffdf7" stroke-width="2.1" stroke-dasharray="3 2"/><text x="143" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#964a32">C</text><line x1="135" y1="113" x2="151" y2="99" stroke="#964a32" stroke-width="2" stroke-linecap="round" /><circle cx="225" cy="35" r="13" stroke="#245d4b" fill="#fffdf7" stroke-width="2.1"/><text x="225" y="40" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">D</text><circle cx="302" cy="106" r="13" stroke="#245d4b" fill="#fffdf7" stroke-width="2.1"/><text x="302" y="111" text-anchor="middle" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">E</text></svg>
+</div><figcaption>叉號表示封閉的 CD，粗實線標出 C–E–D 的繞路。「Remove C」劃去 C，與 C 相接的虛線一起移除。</figcaption></figure>
+<p>只封 CD，C 還可以經 E 到 D，其餘頂點也仍互通，分量維持 1。關閉中庭 C，AC、BC、CD、CE 一起消失，只留下 AB 和 DE，分量從 1 變為 2。因此 C 是割點。這張圖的每條邊都在三角形上，單封任一條都能從同一個三角形的另外兩邊繞行，所以它沒有橋。</p>
+</section>
+<section id="neighbor-test">
+<h2 data-topic-terms="割點鄰點判準|articulation point neighbor test">證明割點，只要查刪點後的鄰點去向</h2>
+<p>若 <i>v</i> 至少有兩個鄰點，<i>v</i> 是割點，當且僅當它原先有兩個鄰點在 <i>G</i> − <i>v</i> 中分處不同分量。鄰點指與 <i>v</i> 有一條邊相連的頂點。</p>
+<ol>
+<li><strong>有一對分開就夠。</strong> 這兩個鄰點原可經 <i>v</i> 互通，刪掉後分開，原本的一個分量至少拆成兩個。</li>
+<li><strong>只需查這些鄰點。</strong> 任取原分量中不同於 <i>v</i> 的頂點 <i>x</i>，選一條從 <i>x</i> 到 <i>v</i> 的簡單路徑。取掉最後接 <i>v</i> 的那一段，剩下的路仍把 <i>x</i> 接到某個鄰點。因此每個留下的分量都至少含一個鄰點。若所有鄰點仍在同一分量，其他頂點也都在那裡。</li>
+</ol>
+<p>只有一個鄰點時，第二步保證剩下的頂點仍連通。用同樣的檢查刪 B，B 的鄰點 A、C 仍有 AC 相連，所以 B 不是割點。刪 A、D 或 E 時，留下的另兩角也各有一條邊相連，故增建後唯一的割點是 C。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜回到增建前，哪些頂點是割點？</h2>
+<p>原校園少一條 CE，其餘五條邊照舊。找出全部割點，各自寫出刪後分量，再解釋刪除 E 的結果。</p>
+<details class="note"><summary>核對分量與理由</summary>
+<p>刪 C 剩 {A,B} 和 {D,E}。刪 D 剩 {A,B,C} 和 {E}。刪 E 後，D 仍經 CD 接到三角形 ABC，剩一個分量。刪 A 留下 B–C–D–E，刪 B 留下 A–C–D–E，也都連通，所以原圖的割點恰有 C、D。</p></details>
+</section>
+
+<footer>
+<h2>來源與回讀</h2>
+<p><a href="https://store.doverpublications.com/products/9780486483689">Chartrand 與 Zhang，<i>A First Course in Graph Theory</i> §5.1</a> 的割點與分量數定義。校園案例與座標沿用本站<a href="/principle-explorer-pages/mathematics/graph-bridges/#practice">〈圖的橋與迴路〉</a>，本篇比較圖與練習為本站自編。</p>
+<p><a href="/principle-explorer-pages/mathematics/graph-theory/cuts-and-connectivity/#article-directory">回單元文章目錄</a></p>
+<noscript><p><a href="/principle-explorer-pages/mathematics/graph-theory/blocks/">下一篇：區塊與割點</a></p></noscript>
+</footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

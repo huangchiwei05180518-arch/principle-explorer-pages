@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RAM 故障模型：區分卡死、轉換失敗與鄰位耦合｜原理探索所</title>
+<meta name="description" content="測試記憶體時，先固定故障模型與讀寫順序。單顆儲存格可能寫不進某個值，也可能只有特定方向的轉換失敗。兩顆之間則可能互相影響。一次讀取出錯只能指出預期狀態與觀察不同，要說是哪種故障，還要看前面施加過哪些動作。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="Memory fault|RAM|Stuck-at|Transition|Coupling">RAM 故障模型：區分卡死、轉換失敗與鄰位耦合</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-test/previews/ram-fault-models.svg" width="520" height="140" alt="RAM 故障模型：區分卡死、轉換失敗與鄰位耦合" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">測試記憶體時，先固定故障模型與讀寫順序。單顆儲存格可能寫不進某個值，也可能只有特定方向的轉換失敗。兩顆之間則可能互相影響。一次讀取出錯只能指出預期狀態與觀察不同，要說是哪種故障，還要看前面施加過哪些動作。</p>
+<section id="single-cell"><h2>用同一位址區分卡死與轉換</h2>
+<p>對單位元的 A2，測試用 w0、w1 表示寫 0、1，用 r0、r1 表示讀回且預期 0、1。三種單格模型如下：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="用同一位址區分卡死與轉換"><table data-reading-table="standard" aria-label="用同一位址區分卡死與轉換">
+<thead>
+<tr>
+<th scope="col">模型</th>
+<th scope="col">w0 之後</th>
+<th scope="col">從已知 0 做 w1</th>
+<th scope="col">從已知 1 做 w0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>正常</td>
+<td>寫成 0</td>
+<td>寫成 1</td>
+<td>寫成 0</td>
+</tr>
+<tr>
+<td>SA0</td>
+<td>維持 0</td>
+<td>維持 0</td>
+<td>不適用，無法從這格讀到已知 1</td>
+</tr>
+<tr>
+<td>0→1 轉換失敗</td>
+<td>若可寫入便成 0</td>
+<td>保留舊 0</td>
+<td>寫成 0</td>
+</tr>
+</tbody>
+</table></div>
+<p>測序 w0、w1、r1 可以偵測後兩種，因為 r1 會讀到 0。這一串還無法區分它們。若從有保證的 1 狀態讀取，0→1 轉換故障只妨礙指定寫入動作，當下仍可能讀到 1；SA0 則一律讀 0。但測試端不能假定能把故障格任意初始化到 1。若沒有額外的初始化或觀測資訊，診斷就要保留這兩個候選。轉換失敗也可發生在 1→0，須另設起始值與讀回預期。</p>
+</section>
+<section id="coupling"><h2>明寫哪個位址觸發、哪個位址被改</h2>
+<p>假設 aggressor 是 A1，victim 是 A2。只有 A1 從 0 寫成 1 時，A2 的已知資料才反相。先把 A1、A2 都初始化為 0，再執行 A1:w1，最後 A2:r0。正常的 A2 仍是 0，故障模型會將它從 0 翻成 1。若先讀 A2 再觸發 A1，當次讀值就看不出差異；觸發後立刻將 A2 改寫成預期值，也可能把差異抹掉。</p>
+<p>耦合有方向、觸發條件及受害效果。反相耦合和「只要 aggressor 維持某個狀態，victim 即被強制」是不同模型；只測上述序列，無法推論所有耦合都已覆蓋。位址解碼故障也可能讓寫到一個位址卻影響另一個。在多個模型都能解釋觀察時，須繼續增加序列或觀測。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 396 222" role="img" aria-label="第 8 步 A1 上升，A2 的儲存值反相。" width="396" height="222" data-lesson-diagram=""><title>March C− · operation 8/40</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="12" y="24" font-size="18" font-weight="bold">March C− · operation 8/40</text><rect x="30" y="77" width="52" height="43" rx="2" fill="#f4f0e6" stroke="#547369"/><text x="56" y="107" text-anchor="middle" font-size="22" font-weight="bold">1</text><text x="56" y="67" text-anchor="middle" font-size="16">A0</text><rect x="124" y="77" width="52" height="43" rx="2" fill="#c7e7d9" stroke="#547369"/><text x="150" y="107" text-anchor="middle" font-size="22" font-weight="bold">1</text><text x="150" y="67" text-anchor="middle" font-size="16">A1</text><rect x="218" y="77" width="52" height="43" rx="2" fill="#f4f0e6" stroke="#547369"/><text x="244" y="107" text-anchor="middle" font-size="22" font-weight="bold">1</text><text x="244" y="67" text-anchor="middle" font-size="16">A2</text><rect x="312" y="77" width="52" height="43" rx="2" fill="#f4f0e6" stroke="#547369"/><text x="338" y="107" text-anchor="middle" font-size="22" font-weight="bold">0</text><text x="338" y="67" text-anchor="middle" font-size="16">A3</text><text x="14" y="148" font-size="18" font-weight="bold">w1 @ A1</text><text x="190" y="148" font-size="15">Expected — / Actual —</text><path d="M13 164H381" fill="none" stroke="#ccd7cc" stroke-width="1.65"/><text x="14" y="186" font-size="16">Rising A1 inverts A2</text><text x="14" y="211" font-size="17" font-weight="bold" fill="#065e54">First failure: —</text></g></svg><figcaption>第 8 步 A1 上升，A2 的儲存值反相。</figcaption></figure>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-test&amp;lab=memory&amp;algorithm=march-c&amp;fault=rise&amp;step=8">在工作台重現這一步</a></p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>若 A1 不翻轉，A2:r0 會看到反相耦合嗎？</p><details><summary>看解答</summary><p>不會。A1 沒有出現 0→1，觸發條件未成立。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>李建模《VLSI Test》16.1 PDF 第 11–12、19 頁，16.2 第 2、4 頁。兩位址反相例沿用本站四格 RAM 模型。</p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-test/test-compression-and-unknowns/">上一篇</a> <a href="/principle-explorer-pages/vlsi-test/memory-test-and-mbist/">返回單元</a> <a href="/principle-explorer-pages/vlsi-test/march-memory-testing/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

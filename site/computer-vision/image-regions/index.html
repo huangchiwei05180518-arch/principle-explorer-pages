@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>影像表示、遮罩與區域｜原理探索所</title><meta name="description" content="同一格有多亮、它算不算前景、它會跟誰同群，是三個不同的問題。跟著同一張小圖把它們分開。">
+  <link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+  <link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+<link rel="stylesheet" href="/principle-explorer-pages/computer-vision/processing-figures.css"></head>
+<body class="unit-index" data-atlas-domain="domain-cs">
+<main class="unit-page unit-roadmap">
+<header class="unit-intro">
+<h1>影像表示、遮罩與區域</h1>
+<p class="unit-summary">同一格有多亮、它算不算前景、它會跟誰同群，是三個不同的問題。跟著同一張小圖把它們分開。</p>
+<p class="unit-count">2 篇文章</p>
+<img class="cv-unit-preview" src="/principle-explorer-pages/computer-vision/previews/image-regions.svg" width="520" height="152" alt="灰階格轉成前景遮罩，三個深色像素形成一個區域。"></header>
+<section class="unit-section unit-directory" id="route">
+<h2 id="article-directory">文章目錄</h2>
+<ol id="curriculum-directory" data-directory="articles" aria-label="文章目錄">
+<li><a class="directory-row" href="/principle-explorer-pages/computer-vision/pixel-connectivity/"><span class="directory-number">01</span><span class="directory-copy"><strong>灰階門檻、像素連通性與連通元件</strong><span class="directory-note">先猜 E5 是前景還是背景，再驗證多一格會不會讓兩群連起來。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/computer-vision/region-measurement/"><span class="directory-number">02</span><span class="directory-copy"><strong>區域面積與外接框</strong><span class="directory-note">兩塊斑點都有六格，為什麼一塊要裁二十格？比較區域面積、最小外接框與像素報表。</span></span></a></li>
+</ol>
+</section>
+<section class="unit-section unit-guide" id="unit-guide">
+<h2>單元導讀</h2>
+<details><summary>先備知識與學習路線</summary><section id="preparation"><h3>需要會什麼？</h3><p>會認方格的欄與列、比較整數大小即可。已有遮罩時可以跳過門檻練習。</p><p><a href="/principle-explorer-pages/computer-vision/pixel-connectivity/#sampling-bridge">從灰階與門檻開始</a> · <a href="/principle-explorer-pages/computer-vision/pixel-connectivity/#transfer">直接挑戰加一格</a></p></section><section id="reading"><h3>教材與圖例來源</h3>
+<p id="reading-pixels"><strong>灰階門檻與連通性。</strong>愛丁堡大學 HIPR2 的 <a href="https://homepages.inf.ed.ac.uk/rbf/HIPR2/threshld.htm">Thresholding</a> 說明如何依亮度區分前景與背景。MathWorks 的 <a href="https://www.mathworks.com/help/images/label-and-measure-objects-in-a-binary-image.html">Detect Connected Components</a> 用兩張格圖比較四鄰域與八鄰域的相鄰條件。</p>
+<p id="reading-area"><strong>區域面積與外接框。</strong>scikit-image 的 <a href="https://scikit-image.org/docs/stable/api/skimage.measure.html#skimage.measure.regionprops">regionprops 屬性說明</a>分別定義區域面積 <code>area</code> 和外接框面積 <code>area_bbox</code>。本單元以單一像素格為面積單位，可以直接用格數比較。</p>
+<p>兩篇使用的灰階數值、遮罩與斑點排列都是本站設計的練習資料。</p></section></details>
+</section>
+<footer class="unit-footer"><a class="curriculum-next" href="/principle-explorer-pages/computer-vision/intensity-mapping/"><span>下一單元</span><strong>灰階映射與直方圖</strong></a>
+<noscript><a href="/principle-explorer-pages/computer-vision/" class="unit-link">返回課程</a></noscript></footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

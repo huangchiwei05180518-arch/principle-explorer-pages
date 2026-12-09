@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>已保存的教學活動</title><body>
+<h1>已保存的教學活動</h1><p>固定教學資料，沒有報名或寫入功能。</p>
+<ul>{% for activity in activities %}
+<li><strong>{{ activity.title }}</strong>：{{ activity.location }}（代碼 {{ activity.code }}）</li>
+{% empty %}<li>還沒有活動。請在自己的練習資料夾執行 seed_demo。</li>{% endfor %}</ul>
+</body></html>

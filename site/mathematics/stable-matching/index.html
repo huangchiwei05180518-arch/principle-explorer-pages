@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>穩定配對：延遲接受法與阻擋配對｜原理探索所</title>
+<meta name="description" content="從嚴格偏好定義阻擋配對，證明延遲接受法會終止、配得完整且結果穩定，並導出提議方最優。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head>
+<body class="reading-width-pilot"><a class="skip" href="#main">跳至正文</a><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/discrete-math/#unit-list">離散數學</a> / <a href="/principle-explorer-pages/mathematics/units/state-machines/">狀態機與正確性</a></p>
+<h1 data-search-alias="Stable Matching|deferred acceptance|Gale–Shapley|阻擋配對">穩定配對：延遲接受法與阻擋配對</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/lesson-stable-matching.svg" width="640" height="262" alt="水平線是目前的配對，斜線標出一對更偏好彼此的人。存在這種阻擋配對時，目前配對不穩定。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">穩定配對不只要一對一配完，還要求沒有兩個目前沒配在一起的人，都更偏好彼此勝過各自的現任對象。延遲接受法透過「先暫留、可再更換」的規則，讓配對最後符合這個條件。</p>
+<aside>先備：能讀順序表及理解有限步數。不用先學霍爾定理。</aside></header>
+<nav aria-label="本篇目錄"><a href="#definition">定義</a> · <a href="#greedy-matching-failure">貪婪法反例</a> · <a href="#procedure">規則</a> · <a href="#correctness">三項證明</a> · <a href="#example">例題</a> · <a href="#optimality">最優性</a> · <a href="#practice">自我檢查</a> · <a href="#sources">教材</a></nav>
+<section id="definition"><h2 tabindex="-1" data-topic-terms="穩定配對|阻擋配對|blocking pair">定義｜配得完整，不一定穩定</h2>
+<p>兩側各有 n 人，每個人把另一側的所有人排成固定順序，沒有並列。完整配對要求一對一，且每個人都有對象。取分屬兩側、目前沒有配在一起的 x 和 y。如果 x 嚴格偏好 y 勝過 x 目前的對象，而且 y 也嚴格偏好 x 勝過 y 目前的對象，(x, y) 就是阻擋配對（blocking pair）。沒有阻擋配對的完整配對才叫穩定。只問能不能配完，並未使用偏好；那和 Hall 條件的問題不同。</p>
+</section>
+<section id="greedy-matching-failure"><h2 tabindex="-1" data-topic-terms="貪婪配對|延遲接受法|阻擋配對">為什麼不能先選先得？</h2>
+<p>如果依序讓每位提議者挑一個目前空著的對象，也能配完。差別在於這種貪婪法選了就鎖定，接收方不能拒絕或換人。以下沿用 <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/9ecca71877aba37f609292c8ff94d44e_ln7.pdf#page=10">MIT 6.042J（Fall 2005）Week 7，§5.1，第 10–11 頁</a>的五對偏好。每列由最喜歡排到最不喜歡。</p>
+<table data-reading-table="standard"><caption>教材的雙側偏好表</caption><thead><tr><th scope="col">提議者</th><th scope="col">偏好</th><th scope="col">接收者</th><th scope="col">偏好</th></tr></thead><tbody>
+<tr><th scope="row">1</th><td>C B E A D</td><th scope="row">A</th><td>3 5 2 1 4</td></tr>
+<tr><th scope="row">2</th><td>A B E C D</td><th scope="row">B</th><td>5 2 1 4 3</td></tr>
+<tr><th scope="row">3</th><td>D C B A E</td><th scope="row">C</th><td>4 3 5 1 2</td></tr>
+<tr><th scope="row">4</th><td>A C D B E</td><th scope="row">D</th><td>1 2 3 4 5</td></tr>
+<tr><th scope="row">5</th><td>A B D E C</td><th scope="row">E</th><td>2 3 4 1 5</td></tr>
+</tbody></table>
+<p>依 1、2、3、4、5 的順序，前三位各拿第一志願 C、A、D。剩下 B、E，4 選 B，5 只剩 E。因此配對為 <strong>1–C、2–A、3–D、4–B、5–E</strong>。</p>
+<p>配得完卻不穩定：4 把 C 排在 B 前，C 也把 4 排在現任 1 前，所以 <strong>4–C 是阻擋配對</strong>。前三位已拿第一志願，不會主動想換；但他們的對象仍可能想換。完整地看，4 還偏好 A、D，但兩者都不想換成 4；5 偏好 A、B、D，其中 A、B 也偏好 5，D 則仍偏好 3。因此這組結果共有三對阻擋配對：4–C、5–A、5–B。</p>
+<p>若改用延遲接受法，第一輪 A 暫留較偏好的 5，拒絕 2、4；接著 2 改投 B，4 改投 C，C 換成 4 並拒絕 1。1 先改投 B，被 B 拒絕（B 偏好暫留的 2），再投 E。結果為 1–E、2–B、3–D、4–C、5–A。此時 3、5 已是第一志願；1 想改投 C、B，2 想改投 A，4 也想改投 A，但這三個接收者都偏好各自暫留的人，所以沒有阻擋配對。</p>
+<p><strong>自我檢查｜把最後兩人對調呢？</strong> 若貪婪法改成 1、2、3、5、4 的順序，新的完整配對為何？哪些阻擋配對消失，哪些留下？先從偏好表重算。</p><details class="note"><summary>查看貪婪法自查解答</summary><p>前三組不變，5 先挑 B，4 只剩 E。5–B 已成正式配對，不再是阻擋配對；4–C 仍在，因為 4 更想要 C，C 也比起 1 更想要 4。5–A 也仍在，因為 5 把 A 排在 B 前，A 把 5 排在 2 前。4 更偏好的 A、D、B 都不願換成 4，所以沒有新增阻擋配對。</p></details>
+</section>
+<section id="procedure"><h2 tabindex="-1" data-topic-terms="延遲接受法|deferred acceptance|Gale–Shapley">規則｜暫留，不立刻確定</h2>
+<p>延遲接受法（deferred acceptance）先指定一側為提議方。開始時，所有人都尚未提議，接收者也都沒有暫留對象。每一步選一位未被暫留、仍有未提議對象的人，讓他向清單上最偏好的未提議對象提出。接收者在新來的人和原本暫留的人之間留下較偏好的那個，拒絕另一個；若原本空著，直接暫留新來的人。被拒絕的人可以在後續繼續往下提議，但同一對不能提議兩次。沒有未暫留者還能提議時，將暫留轉成正式配對。</p>
+</section>
+<section id="correctness"><h2 tabindex="-1" data-topic-terms="配對終止|完整性|穩定性">推導｜終止、完整、穩定要分開證明</h2>
+<ol><li><strong>一定停止。</strong> 把所有尚未提議過的跨側人對數當終止量，最初為 n²，每一步減一，所以最多 n² 次提議。</li><li><strong>一定配得完。</strong> 接收者第一次暫留後就不會再空著，且只會換成更偏好的對象。若停止時還有提議者沒被暫留，他已向所有接收者提議過，所有接收者便都暫留某人。每位提議者同時至多被一人暫留，所以 n 位接收者的對象是 n 個不同的人，與還有人未配矛盾。</li><li><strong>沒有阻擋配對。</strong> 若 x 偏好 y 勝過最後對象，x 必定先向 y 提議過並遭拒絕。y 拒絕 x 時已留下更偏好的人，此後只可能維持或改善。因此 y 的最後對象優於 x，兩人不能同時想改配。</li></ol>
+</section>
+<section id="remaining-list-invariant" data-topic-terms="穩定配對狀態|剩餘清單關係|拒絕不變量|同步提議">
+<h2>同步提議：只用剩餘清單，就能算出下一輪</h2>
+<p>仍假設兩側各有 <i>n</i> 人，偏好完整、固定、沒有並列。MIT 講義用同步版：狀態 <i>R</i> 是「<i>x</i> 還沒有把 <i>y</i> 從名單上劃掉」的跨側關係。起點包含全部 <i>n</i>² 對。每一輪，名單非空的提議者向 <i>R</i> 裡自己最偏好的接收者提議，接收者只留下當輪最偏好的提議，晚上把其他遭拒的配對從 <i>R</i> 刪掉。下一輪由新 <i>R</i> 重算；若這一輪沒有拒絕，就停在當輪配對。</p>
+<p><strong>為什麼只存清單就夠？</strong>同步版每輪重算所有人的首選。上一輪暫留的人沒有刪掉這一對，下一輪仍會向同一位接收者提議，所以接收者至少保有昨天的選項。相反地，前面的<a href="#procedure">逐筆版</a>不讓暫留者重新提議；模擬時要另外區分「尚未提議過」和「目前暫留誰」，不能把已經提議但仍被留住的配對當成遭拒。</p>
+<ol>
+<li><strong>停機：</strong>衍生變數 |<i>R</i>| 從 <i>n</i>² 開始。每個使機器進入下一輪的刪除步至少少一對，且不加回任何一對，所以至多 <i>n</i>² 個刪除步；最後那輪沒有刪除，只讀出配對。逐筆版則是「至多 <i>n</i>² 次新提議」，兩個數量不要混用。</li>
+<li><strong>拒絕不變量：</strong>只要 (<i>x</i>,<i>y</i>) 已被刪掉，<i>y</i> 當前最偏好的提議者就存在，且比 <i>x</i> 更合意。起點沒有刪除，條件自然成立。新刪的一對有當輪留下的人作證；已刪的一對在下一輪也仍成立，因為原本留下的人會再來，接收者的首選只會不變或更好，這就是按偏好順序的<strong>弱遞增</strong>。</li>
+<li><strong>用不變量驗收：</strong>若停下時有人空名單，他已被每位接收者拒絕；不變量就保證每位接收者現有提議。停下時每位接收者至多一個，且每個提議者只向一位提議，因此 <i>n</i> 位接收者會配到 <i>n</i> 個不同的人，和有人沒配矛盾。若有提議者比起結果更想配 <i>y</i>，<i>y</i> 一定已被劃掉；不變量說 <i>y</i> 更喜歡目前的人，故沒有阻擋配對。</li>
+</ol>
+<p><strong>走完一例。</strong>提議者依偏好順序：甲選 P、Q、R；乙選 P、R、Q；丙選 Q、P、R。接收者：P 選乙、甲、丙；Q 選甲、丙、乙；R 選丙、乙、甲。</p>
+<ol>
+<li>甲、乙到 P，丙到 Q。P 留乙，刪甲–P；Q 留丙。</li>
+<li>乙仍到 P，甲、丙到 Q。Q 留甲，刪丙–Q；P 仍留乙。</li>
+<li>甲仍到 Q，乙、丙到 P。P 留乙，刪丙–P。</li>
+<li>甲到 Q、乙到 P、丙到 R，無人被拒。配對為甲–Q、乙–P、丙–R。檢查第一個被拒的甲–P：直到最後，P 仍留著比甲更偏好的乙。</li>
+</ol>
+<p><strong>自查｜改掉一份偏好，重算刪除紀錄。</strong>沿用這六張完整名單，只把 Q 的排序改成「丙、甲、乙」。從完整關係重新開始。請列出所有被刪除的配對與最後結果，再指出 Q 最終留下誰，為何這能支持被 Q 拒絕的那個配對不會阻擋結果。</p>
+<details class="note"><summary>展開解答</summary><p>第一輪仍只刪甲–P。第二輪甲與丙同到 Q，Q 留丙、改刪甲–Q。第三輪甲到 R、乙到 P、丙到 Q，無人被拒；結果為甲–R、乙–P、丙–Q。Q 最後留下丙，比被拒的甲更偏好，因此即使甲更想配 Q，甲、Q 也不會成為阻擋配對。</p></details>
+<p>教材依據：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/9ecca71877aba37f609292c8ff94d44e_ln7.pdf#page=12">MIT 6.042J Fall 2005，Week 7 §§5.3–5.5（印刷／PDF 第 12–13 頁）</a>。剩餘清單的關係模型、終止量及拒絕不變量依講義，與逐筆版的比較、三人算例與自查為本站補充。</p>
+</section>
+<section id="example"><h2 tabindex="-1" data-topic-terms="偏好表|兩份穩定配對">例題｜兩份配對都穩定</h2>
+<table data-reading-table="standard"><caption>偏好皆由高到低</caption><thead><tr><th scope="col">人</th><th scope="col">偏好順序</th></tr></thead><tbody><tr><th scope="row">甲</th><td>X、Y、Z</td></tr><tr><th scope="row">乙</th><td>Y、X、Z</td></tr><tr><th scope="row">丙</th><td>X、Z、Y</td></tr><tr><th scope="row">X</th><td>乙、甲、丙</td></tr><tr><th scope="row">Y</th><td>甲、乙、丙</td></tr><tr><th scope="row">Z</th><td>丙、甲、乙</td></tr></tbody></table><p>由左側提議，甲到 X、乙到 Y，丙向 X 提議被拒絕，轉向 Z，得到甲–X、乙–Y、丙–Z。X 並不一定要得到首選才算穩定：雖然 X 更想配乙，乙已得到更偏好的 Y。換右側提議時，X 選乙、Y 選甲、Z 選丙，三人沒有撞在一起，得到另一份穩定配對。</p>
+</section>
+<section id="optimality"><h2 tabindex="-1" data-topic-terms="提議方最優|接收方最劣">延伸｜最優是與其他穩定配對比較</h2>
+<p>可行對象是指在至少一份穩定配對中能與此人配成的人。延遲接受法同時讓每位提議者得到自己最偏好的可行對象，不是保證得到全清單第一名，也不是讓雙側偏好的總分最大。</p><p>為什麼？假設第一次出現「接收者 y 拒絕一位可行對象 x」。當下 y 暫留較偏好的 x′。因為之前沒有可行對象遭拒絕，x′ 尚未被任何比 y 更偏好的可行對象拒絕。取一份讓 x 和 y 配在一起的穩定配對：x′ 在那份配對的對象不是 y，而且不能是比 y 更偏好的可行對象（否則 x′ 提議到 y 前已遭拒絕）。於是 x′ 和 y 會阻擋那份配對，矛盾。可行對象不會遭拒絕；由於結果已證穩定，最終對象本身就是可行對象。如果有更偏好的可行對象，提議者必定先向對方提議並遭拒絕，與剛證明的結論矛盾。</p><p>由此也得接收方在所有穩定配對中得到其最不偏好的可行對象。若 y 在另一份穩定配對得到更不偏好的人，則演算法讓 y 配到的 x 必然更偏好 y 勝過他在另一份配對的對象；兩人會阻擋另一份配對，矛盾。</p>
+</section>
+<section id="practice"><h2 tabindex="-1" data-topic-terms="穩定配對自查">自我檢查</h2>
+<p>仍用同一張表，甲–X、乙–Z、丙–Y 是完整配對。指出一對阻擋配對，並說明雙方的比較。</p><details class="note"><summary>查看解答</summary><p>例如乙–Y。乙的排序中 Y 勝過目前的 Z；Y 的排序中乙又勝過目前的丙，所以兩人都更想配彼此。</p></details>
+</section>
+<section id="sources"><h2 tabindex="-1">教材與銜接</h2>
+<p><a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/9ecca71877aba37f609292c8ff94d44e_ln7.pdf#page=9">MIT 6.042J（Fall 2005）Week 7，§§5.1–5.6</a>：主線先用逐筆提議，另補<a href="#remaining-list-invariant">教材同步版的剩餘清單關係與拒絕不變量</a>；五對貪婪反例沿用教材，後面的三對配對例與自查為本站自編。證明適用於等大、有限兩側及完整、無並列的偏好，不直接套用於名單不完整、並列或多名額。</p>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/mathematics/units/state-machines/">回狀態機與正確性單元目錄</a></nav></section></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

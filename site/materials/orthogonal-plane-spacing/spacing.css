@@ -1,0 +1,15 @@
+*{box-sizing:border-box}
+body{margin:0;background:#f7f6ef;color:#193e38;font:1.0625rem/1.78 system-ui,sans-serif}
+main.axis-spacing{max-inline-size:53rem;padding-inline:1rem;margin-inline:auto}
+.axis-spacing>header,.axis-spacing>section{padding-block:1.6rem;border-block-end:1px solid #c7d3c8}
+.axis-spacing :is(h1,h2,h3){line-height:1.35}.axis-spacing h1{font-size:clamp(2rem,5vw,3.1rem)}
+.axis-spacing p,.axis-spacing li{overflow-wrap:anywhere}.axis-spacing a{color:#155547;text-underline-offset:.15em}
+.axis-spacing .eyebrow{font-weight:700;color:#844d31}.axis-spacing .formula{padding:.8rem 1rem;background:#e9f1e8;border-inline-start:4px solid #467662}
+.axis-spacing figure{margin:1rem 0}.axis-spacing .models{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem}
+.axis-spacing .model{min-inline-size:0;background:#fffdf7;border:1px solid #c6d3c7;border-radius:.5rem;padding:.5rem}
+.axis-spacing .model h3{margin:.25rem .3rem;font-size:1rem}.axis-spacing .model svg{display:block;inline-size:100%;max-inline-size:18rem;height:auto;margin-inline:auto}
+.axis-spacing .model text{font:14px system-ui,sans-serif;fill:#244641}
+.axis-spacing figcaption{margin-block-start:.65rem;font-size:.95rem;line-height:1.7}
+.axis-spacing .problem{margin:1rem 0;padding:1rem;background:#fffdf7;border:1px solid #c6d3c7;border-radius:.5rem}
+.axis-spacing .problem h3{margin-block-start:0}.axis-spacing summary{font-weight:700;min-height:44px;padding-block:.55rem;cursor:pointer}.axis-spacing :focus-visible{outline:3px solid #99512e;outline-offset:2px}
+@media(max-width:36rem){.axis-spacing .models{grid-template-columns:minmax(0,1fr)}}

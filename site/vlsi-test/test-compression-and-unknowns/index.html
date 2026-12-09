@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>測試壓縮與未知值：保留覆蓋率，查哪些觀測被遮住｜原理探索所</title>
+<meta name="description" content="測試資料有兩個不同來源。施加端可少儲存重複樣式，或展開較短的輸入資料。觀測端可把多路反應壓成少量位元，或將很多拍的結果壓成簽章。要證明一次壓縮有用，先說明減少了哪個量，再用固定故障清單和比較點驗證哪些偵測仍保留。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="Test compression|Compaction|X masking|未知值">測試壓縮與未知值：保留覆蓋率，查哪些觀測被遮住</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-test/previews/test-compression-and-unknowns.svg" width="520" height="140" alt="測試壓縮與未知值：保留覆蓋率，查哪些觀測被遮住" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">測試資料有兩個不同來源。施加端可少儲存重複樣式，或展開較短的輸入資料。觀測端可把多路反應壓成少量位元，或將很多拍的結果壓成簽章。要證明一次壓縮有用，先說明減少了哪個量，再用固定故障清單和比較點驗證哪些偵測仍保留。</p>
+<section id="pattern-compaction"><h2>刪一組樣式前，先核對偵測集合</h2>
+<p>用小型故障字典看三組各 8 位的掃描輸入。三個故障的偵測集合如下：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="刪一組樣式前，先核對偵測集合"><table data-reading-table="standard" aria-label="刪一組樣式前，先核對偵測集合">
+<thead>
+<tr>
+<th scope="col">樣式</th>
+<th scope="col">能偵測的故障</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P₁</td>
+<td>F₁、F₂</td>
+</tr>
+<tr>
+<td>P₂</td>
+<td>F₂</td>
+</tr>
+<tr>
+<td>P₃</td>
+<td>F₃</td>
+</tr>
+</tbody>
+</table></div>
+<p>F₁ 只有 P₁ 能偵測，F₃ 只有 P₃。選這兩組後，F₂ 也已被 P₁ 蓋住，可刪 P₂。相同編碼下，刺激資料由 24 位降到 16 位，保留表內三個故障的覆蓋。若 8 位代表最長掃描鏈，且相鄰樣式的 unload/load 可重疊、每組擷取一拍，套用 U6 的 (P+1)L+P，三組是 35 拍、兩組是 26 拍。固定初始化與比較器成本另計。這種在已產生的樣式中刪選稱為靜態壓縮。動態壓縮則在產生樣式時嘗試加入其他故障的偵測約束，仍要重跑模擬。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 396 207" role="img" aria-label="刪 P₂ 後仍覆蓋三個故障。原本 24 位、35 拍，改為 16 位、26 拍。" width="396" height="207" data-lesson-diagram=""><title>Static pattern compaction</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="12" y="24" font-size="18" font-weight="bold">Static pattern compaction</text><text x="15" y="60">P1</text><text x="109" y="60">F1, F2</text><text x="267" y="60">Kept</text><text x="15" y="94">P2</text><text x="109" y="94">F2</text><text x="267" y="94">Removed</text><text x="15" y="128">P3</text><text x="109" y="128">F3</text><text x="267" y="128">Kept</text><path d="M12 145H382" fill="none" stroke="#c9d5cc" stroke-width="1.65"/><text x="15" y="180" font-size="17" font-weight="bold">Data: 16 bits · Scan clocks: 26</text></g></svg><figcaption>刪 P₂ 後仍覆蓋三個故障。原本 24 位、35 拍，改為 16 位、26 拍。</figcaption></figure>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-test&amp;lab=bist&amp;mode=compact&amp;variant=drop">在工作台重現這一步</a></p>
+</section>
+<section id="unknown-response"><h2>看 XOR 壓縮遇到 X 會發生什麼</h2>
+<p>若兩路反應本拍分別為 r₀、r₁，壓成 z=r₀ XOR r₁。正常 00 與故障 11 都得 0，兩個翻轉互相抵銷。若 r₀=X，r₁ 正常 0、故障 1，則兩份 z 都是 X，不能比較。這是反應端的未知值，和 ATPG 輸入端可自由指派的未指定位元不同。可以遮掉 r₀，令壓縮器本拍把該通道當 0，給期望反應與實測反應套同一遮罩後，z 就保留 r₁ 的差異。代價是只影響 r₀ 的故障也會被遮掉。</p>
+<p>若硬體提供兩個比較輸出，例如 z₀=r₀ XOR r₁、z₁=r₁ XOR r₂，則 r₀ 未知只會污染 z₀。只要 r₁ 或 r₂ 的錯誤能在第二式形成奇數差異，仍可在 z₁ 偵測。若 r₁ 和 r₂ 同時翻轉，第二式也可能被抵銷。這個三路例說明多個不同 XOR 子集合能在部分未知值下保留觀測，實際設計要針對故障集合、可同時出現的未知路徑和壓縮結構驗證。</p>
+<p>測試報告可分開列原始與壓縮後位元數、測試週期、被遮罩的位置及重跑的故障覆蓋。若新增一個遮罩，應依新遮罩重建或比對字典。落在遮罩位置的差異無法計入偵測。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 396 207" role="img" aria-label="未知 r₀ 只傳進第一式，第二式仍保留 r₁ 的翻轉。" width="396" height="207" data-lesson-diagram=""><title>Unknown response compaction</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="12" y="24" font-size="18" font-weight="bold">Unknown response compaction</text><text x="15" y="61" font-size="18">(r0 XOR r1, r1 XOR r2)</text><path d="M12 79H382" fill="none" stroke="#c9d5cc" stroke-width="1.65"/><text x="15" y="112" font-size="17">Expected</text><text x="168" y="112" font-size="20" font-weight="bold">X, 0</text><text x="15" y="157" font-size="17">Observed</text><text x="168" y="157" font-size="20" font-weight="bold">X, 1</text></g></svg><figcaption>未知 r₀ 只傳進第一式，第二式仍保留 r₁ 的翻轉。</figcaption></figure>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-test&amp;lab=bist&amp;mode=mask&amp;variant=independent">在工作台重現這一步</a></p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>若只有 P₂ 偵測 F₄，P₂ 還可刪嗎？</p><details><summary>看解答</summary><p>不成立。F₄ 只由 P₂ 偵測，刪掉會降低這份清單的覆蓋。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>李建模《VLSI Test》15.2 PDF 第 2、5 頁，15.4 第 2、6 頁。樣式子集合、XOR 及週期數為本課自製。</p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-test/misr-signatures-and-aliasing/">上一篇</a> <a href="/principle-explorer-pages/vlsi-test/bist-and-compression/">返回單元</a> <a href="/principle-explorer-pages/vlsi-test/ram-fault-models/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

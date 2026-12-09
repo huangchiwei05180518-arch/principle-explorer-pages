@@ -1,0 +1,5 @@
+# Pigeonhole candidate
+Read local MIT6.042J Fall2005 Week9 ln9 §3.1 pp6–8 and Week10 ln10 §2.3 p6. Existing math directory contains no pigeonhole topic; prerequisites functions/counting/binomial and preceding inclusion-exclusion retained. No same-candidate active author at start; no local AGENTS files in project ancestry; conversation AGENTS applies.
+8 sections, 10 complete exercises, capacity SVG plus responsive original prefix-flow diagram; assignment interactive 0..20 objects/1..6 boxes; signed prefix witness interactive 1..8 entries, -99..99. Positive inputs required only for nonempty disjoint-subset deduction. Equal prefix values treated as different indexed objects. n=0,m=0 conditions explicit. Information proof assumes fixed length/no extra information/exact recovery.
+Source-level full proofs: generalized tight bound, prefix remainder interval, subset sums, odd-part divisibility and information bound. Original extension examples identified, not falsely attributed to source.
+node test.mjs, node --check app.mjs; UTF8/IDs/anchors checks. No shared checkout modifications, publication, Notion or GitHub. Browser/narrow/real-touch QA remains parent task.

@@ -1,0 +1,44 @@
+{
+  "clockToQ": 121.61,
+  "limit": 133.771,
+  "setup": {
+    "limits": [
+      -6,
+      -5
+    ],
+    "lastFail": {
+      "dRise": 2006,
+      "dFall": null,
+      "clockToQ": null,
+      "qFinal": 0,
+      "passes": false
+    },
+    "firstPass": {
+      "dRise": 2005,
+      "dFall": null,
+      "clockToQ": 122.393,
+      "qFinal": 1.8,
+      "passes": true
+    }
+  },
+  "hold": {
+    "limits": [
+      5,
+      6
+    ],
+    "lastFail": {
+      "dRise": 1650,
+      "dFall": 2005,
+      "clockToQ": null,
+      "qFinal": 0,
+      "passes": false
+    },
+    "firstPass": {
+      "dRise": 1650,
+      "dFall": 2006,
+      "clockToQ": 121.676,
+      "qFinal": 1.8,
+      "passes": true
+    }
+  }
+}

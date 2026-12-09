@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>函式、工作與名稱範圍｜原理探索所</title>
+<meta name="description" content="同一份測試台可能需要算出期望值、等待上升緣、檢查輸出。分開這些工作，再決定變數應在何處宣告、活多久。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+<link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<style>
+
+.sv-routine figure{display:flex;flex-direction:column;margin:1rem 0}.sv-routine figure>.figure-actions{order:2;align-self:flex-end;margin:.4rem 0 0}.sv-routine figure svg{display:block;width:100%;height:auto;max-width:34rem;margin-inline:auto;font-family:system-ui,sans-serif}
+.sv-routine .nibble-figure text{font-size:16px;fill:#193c37}.sv-routine .nibble-figure .lead{font-weight:700}.sv-routine .nibble-figure .cell{fill:#eef5ee;stroke:#568171;stroke-width:1.2}.sv-routine .nibble-figure .chosen{fill:#d7eaf6;stroke:#23496a;stroke-width:2}
+.sv-routine figcaption{color:#415d53;font-size:.98rem}.sv-routine .result{background:#eef5ee;border-left:3px solid #286652;padding:.55rem .75rem}
+.sv-routine pre{box-sizing:border-box;max-width:100%;overflow:auto;padding:.7rem .8rem;margin:.35rem 0 .75rem;background:#f1f5f2;border:1px solid #c3d2ca;border-radius:.4rem;white-space:pre;line-height:1.55;font-size:.86rem}.sv-routine pre code{overflow-wrap:normal}
+.sv-routine table{width:100%;border-collapse:collapse}.sv-routine :is(th,td){text-align:left;border-bottom:1px solid #c3d2ca;padding:.42rem .55rem}.sv-routine caption{text-align:left;font-size:.96rem;margin-bottom:.35rem;color:#415d53}.sv-routine td code{white-space:nowrap}
+.sv-routine details{margin:.9rem 0}.sv-routine summary{cursor:pointer}.sv-routine :is(pre,summary):focus-visible{outline:3px solid #92541e;outline-offset:2px}
+@media(max-width:43rem){.sv-routine :is(th,td){padding:.35rem .3rem;font-size:.86rem}.sv-routine pre{white-space:pre-wrap;overflow-wrap:anywhere}.sv-routine pre code{overflow-wrap:anywhere}}
+@media print{.sv-routine pre{white-space:pre-wrap}}
+
+</style></head>
+<body class="bond"><main class="bond-page sv-foundation sv-merged" data-article-body>
+<header data-sv-next="先用兩路授權寫完整的組合分支，再把同一套做法用到控制器與 ALU。"><p class="eyebrow ui-eyebrow"><a href="/principle-explorer-pages/systemverilog/units/rtl/">用 SystemVerilog 寫 RTL</a></p>
+<h1 data-search-alias="SystemVerilog function task 函式 工作 子程式|SystemVerilog static automatic lifetime scope 區域變數 作用域 名稱範圍 生命週期 存續期 靜態 自動 task fork join|SystemVerilog package import scope 套件 封裝 命名空間 名稱範圍 編譯順序 共用型別 連接埠">函式、工作與名稱範圍</h1>
+<p class="lede">同一份測試台可能需要算出期望值、等待上升緣、檢查輸出。分開這些工作，再決定變數應在何處宣告、活多久。</p></header>
+<p class="sv-lesson-goal"><strong>這課要會</strong> 能用函式抽出共用運算、用套件共用型別，並看懂測試台的 task 與區域變數。</p>
+<p>閱讀組合 RTL 前，先掌握無延遲的函式與 <code>package</code>。測試比對、呼叫重疊與變數生命期會在測試台再用到，可以讀完<a href="#function-task-function">回傳高四位的函式</a>後，先接到<a href="#packages-declare">共用型別和常數</a>，其餘範例按需要回讀。</p>
+<section id="topic-1"><h2>把運算與檢查分開</h2>
+<p><code>function</code> 可在呼叫當下交回一個值，呼叫者不必等待模擬時間前進。<code>task</code> 封裝一段操作，必要時可以等待時脈或延遲。先用上一篇的樣本 166 看兩者在同一個檢查裡各負責什麼。</p>
+<div class="sv-routine">
+<section id="function-task-prediction" data-sv-worked="看高四位算例" data-topic-terms="高四位 預期值 規格" data-toc-omit=""><h3>先算規格，再寫程式</h3>
+<figure><svg class="nibble-figure" viewbox="0 0 370 151" role="img" aria-labelledby="function-task-nibble-title function-task-nibble-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="function-task-nibble-title">樣本索引 3 的十進位 166 和它的高四位</title>
+<desc id="function-task-nibble-desc">樣本索引 3 存十進位 166，八個位元由索引 7 至 0 為 1、0、1、0、0、1、1、0。粗框取索引 7 至 4，留下 1010，也就是十進位 10。</desc>
+<text class="lead" x="16" y="24">樣本索引 3：十進位 166</text>
+<g text-anchor="middle"><text x="33.5" y="55">7</text><text x="76.5" y="55">6</text><text x="119.5" y="55">5</text><text x="162.5" y="55">4</text><text x="205.5" y="55">3</text><text x="248.5" y="55">2</text><text x="291.5" y="55">1</text><text x="334.5" y="55">0</text></g>
+<rect class="chosen" x="16" y="67" width="35" height="31" rx="3"></rect><rect class="chosen" x="59" y="67" width="35" height="31" rx="3"></rect><rect class="chosen" x="102" y="67" width="35" height="31" rx="3"></rect><rect class="chosen" x="145" y="67" width="35" height="31" rx="3"></rect><rect class="cell" x="188" y="67" width="35" height="31" rx="3"></rect><rect class="cell" x="231" y="67" width="35" height="31" rx="3"></rect><rect class="cell" x="274" y="67" width="35" height="31" rx="3"></rect><rect class="cell" x="317" y="67" width="35" height="31" rx="3"></rect>
+<g text-anchor="middle"><text x="33.5" y="88">1</text><text x="76.5" y="88">0</text><text x="119.5" y="88">1</text><text x="162.5" y="88">0</text><text x="205.5" y="88">0</text><text x="248.5" y="88">1</text><text x="291.5" y="88">1</text><text x="334.5" y="88">0</text></g>
+<path d="M16 106v6h164v-6" fill="none" stroke="#23496a" stroke-width="1.8"></path>
+<text class="lead" x="16" y="138">取 7 到 4：1010 = 十進位 10</text>
+</svg><figcaption>上排數字是位元索引，格內是值。規格只取粗框中的高四位（索引 7 到 4），所以先算出預期 10，不必看程式輸出。</figcaption></figure>
+<p><strong>為什麼要先算？</strong>如果寫錯成取低四位，樣本 166 會得到 6。已經先寫下獨立的預期 10，測試才能抓到這個錯。</p>
+<p>本篇沿用<a class="foundation-prior" href="/principle-explorer-pages/systemverilog/lessons/arrays-and-types/">打包與非打包陣列一課的八位元樣本和位元索引</a>。那篇的 <code>samples[3]</code> 是先拿一整筆；對那筆寫 <code>[7:4]</code>，才是取高四位。</p>
+</section>
+<section id="function-task-function" data-topic-terms="function 函式 回傳 return automatic" data-toc-omit=""><h3>要一個值：用 function 回傳高四位</h3>
+<p>把「給我一筆樣本，我算一個值給你」寫成函式。這裡 <code>upper_four</code> 收到一個八位元輸入 <code>sample</code>，<code>return</code> 把 <code>sample[7:4]</code> 回傳為四位元。<code>automatic</code> 讓每次呼叫各有自己的參數和區域變數。</p>
+<p class="sv-code-kind micro" data-kind="rtl">可綜合 RTL 函式</p>
+<pre tabindex="0" aria-label="回傳高四位的函式" data-language="systemverilog"><code>function automatic logic [3:0] upper_four(input logic [7:0] sample);
+  return sample[7:4];
+endfunction</code></pre>
+<p><code>got = upper_four(sample);</code> 把函式回傳的四位元存進 <code>got</code>。呼叫時傳入 166，就會得到 <code>1010</code>，也就是十進位 10。若只要立即記錄資訊，例如印出取樣值，可以宣告 <code>function automatic void</code>。<code>void</code> 表示沒有回傳值，呼叫寫成一行敘述，仍須在當下返回。</p>
+</section>
+<section id="function-task-task" data-topic-terms="task 工作 檢查 expected case inequality" data-toc-omit=""><h3 data-topic-terms="參數方向|task argument direction">要做一件事：用 task 核對並報錯</h3>
+<p>用 <code>check_sample</code> 重複核對樣本。這個 task 用 <code>input</code> 接收樣本和依規格給定的預期值，兩者的值在呼叫時傳入。<code>got</code> 存實際值，<code>$fatal</code> 在不符時印出資訊並停止模擬。這裡的 <code>%0d</code> 以十進位顯示數字。</p>
+<p><code>input</code> 會在呼叫時把呼叫端的值複製進來。若改用 <code>output</code> 把結果交還呼叫端，就要等 task 結束才複製回去。<code>inout</code> 則進入時複製一次、返回時再複製回去。即使 task 先寫好 <code>output</code> 再等時脈，呼叫端也在 task 返回時才收到結果。</p>
+<p class="sv-code-kind micro" data-kind="tb">testbench 專用</p>
+<pre tabindex="0" aria-label="檢查樣本高四位的 task" data-language="systemverilog"><code>task automatic check_sample(input logic [7:0] sample,
+                            input logic [3:0] expected);
+  logic [3:0] got;
+  got = upper_four(sample);
+  if (got !== expected)
+    $fatal(1, "sample=%0d expected=%0d got=%0d", sample, expected, got);
+endtask</code></pre>
+<p><strong>先試一筆。</strong><code>8'd166</code> 表示八位元的十進位 166；<code>4'd10</code> 表示四位元的十進位 10。把這兩個值依序交給 task：</p>
+<p class="sv-code-kind micro" data-kind="tb">testbench 專用</p>
+<pre tabindex="0" aria-label="單次呼叫的寫法" data-language="systemverilog"><code>check_sample(8'd166, 4'd10);</code></pre>
+<p class="result"><code>check_sample(...);</code> 是一行呼叫敘述。這個 task 立即完成比對。若測試步驟需要等時脈，可在 task 裡寫 <code>@(posedge clk);</code>，呼叫它的程序會等 task 結束才繼續。</p>
+</section>
+<details data-reading-details><summary>選讀｜用同一個 task 核對三筆</summary>
+<section id="function-task-batch" data-topic-terms="測試案例 功能驗證 foreach 獨立預期" data-toc-omit=""><h3>把一筆變成三筆：列好資料，再逐筆核對</h3>
+<p>這裡用十進位 166、20 和 240 作為三筆取高四位的測試資料，案例編號依序為 0、1、2。資料和答案分成兩個固定陣列；同一個編號的兩格是一對。</p>
+<div class="table-scroll"><table class="case-values" data-reading-table="standard"><caption>每筆都取輸入的位元 7 到 4。預期欄先按規格求出，不從程式輸出抄。</caption><thead><tr><th scope="col">案例</th><th scope="col">輸入（十進位／八位元）</th><th scope="col">高四位預期（十進位）</th></tr></thead><tbody>
+<tr><th scope="row">0</th><td>166 ／ <code>1010_0110</code></td><td>10</td></tr>
+<tr><th scope="row">1</th><td>20 ／ <code>0001_0100</code></td><td>1</td></tr>
+<tr><th scope="row">2</th><td>240 ／ <code>1111_0000</code></td><td>15</td></tr>
+</tbody></table></div>
+<p>不只重複同一種資料：166 的高、低四位不同，能辨出取錯一端；20 的預期不是 10，能抓到「寫死回傳 10」；240 的高四位全是 1，是本組最大的四位元預期（15）。</p>
+<p class="sv-code-kind micro" data-kind="tb">testbench 的案例與預期值</p>
+<pre tabindex="0" aria-label="宣告兩個同樣有三格的陣列" data-language="systemverilog"><code>logic [7:0] case_input   [0:2];
+logic [3:0] expected_hi  [0:2];</code></pre>
+<p><code>case_input[i]</code> 是第 <code>i</code> 案的八位元輸入；<code>expected_hi[i]</code> 是同一案的四位元預期。先把三對都填好，再用 <code>foreach</code> 按陣列現有索引逐筆走訪（這裡是 0、1、2），每筆只呼叫同一個 task。</p>
+<p class="sv-code-kind micro" data-kind="tb">testbench 專用</p>
+<pre tabindex="0" aria-label="填好三筆案例並逐筆核對" data-language="systemverilog"><code>case_input[0] = 8'd166; expected_hi[0] = 4'd10;
+case_input[1] = 8'd20;  expected_hi[1] = 4'd1;
+case_input[2] = 8'd240; expected_hi[2] = 4'd15;
+
+foreach (case_input[i]) begin
+  check_sample(case_input[i], expected_hi[i]);
+end</code></pre>
+<p>例如迴圈走到 <code>i=1</code>，它傳進的是「樣本 20、預期 1」，不是拿輸入 20 跟案例編號 1 硬比。全部核對完才印出 PASS，<code>$size(case_input)</code> 用的是輸入陣列的格數。</p>
+</section>
+</details>
+<section id="function-task-xcheck" data-topic-terms="四態比較 未知值 X !== != 假通過" data-toc-omit=""><h3>為什麼已知的預期要用四態比較？</h3>
+<p>沿用<a href="/principle-explorer-pages/systemverilog/lessons/numbers-and-operators/#width-four-state-unknown">第 02 篇的四態比較</a>。同一筆樣本的最高位若是未知，實際回傳的高四位就會變成 <code>x010</code>。預期值仍是 <code>1010</code>。</p>
+<p class="sv-code-kind micro" data-kind="tb">testbench 專用</p>
+<pre tabindex="0" aria-label="重現一個未知位元" data-language="systemverilog"><code>check_sample(8'bx010_0110, 4'd10);</code></pre>
+<div class="table-scroll"><table class="x-results" data-reading-table="standard"><caption>只比較高四位：實際 <code>x010</code>，預期 <code>1010</code>。同一組輸入，比較兩種報錯條件。</caption><thead><tr><th scope="col">用在 <code>if</code> 的比較</th><th scope="col">結果</th><th scope="col">這一筆會怎樣</th></tr></thead><tbody>
+<tr><th scope="row"><code>got !== expected</code></th><td><code>1</code></td><td>未知位和 1 不同，正確報錯。</td></tr>
+<tr><th scope="row"><code>got != expected</code></th><td><code>X</code></td><td><code>if</code> 沒判到真，不執行報錯。</td></tr>
+</tbody></table></div>
+<p>其他三個位元都相同，<code>!=</code> 因此只得到 <code>X</code>，報錯分支會被略過。預期值每一位都已知時，用 <code>!==</code> 能把實際值裡的 <code>X</code> 或 <code>Z</code> 判為不符。</p>
+<p><a href="#compare-unknown">重跑這兩種比較</a>。</p></section>
+</div>
+</section>
+<section id="topic-2"><h2>追蹤名稱與呼叫各自的變數</h2>
+<p>例子改為兩個會重疊的呼叫。除了名稱在哪裡可見，也要問兩次呼叫是否共用同一份變數。</p>
+<div class="sv-foundation">
+<section id="scope-lifetime-scope" data-toc-omit=""><h3 data-topic-terms="scope|作用域|區域變數">名字在哪裡能用，和資料會留多久，是兩個問題</h3>
+<p>兩個函式裡的 <code>count</code> 都只能在各自的函式內用。只看呼叫結果就能看出儲存方式的差異：每次新建是 <code>1、1</code>，跨呼叫保留是 <code>1、2</code>。先追完這兩次，再看呼叫重疊時會怎樣。</p><p>在剛才的 <code>function</code> 與 <code>task</code> 裡，參數和區域變數都有自己的名稱範圍（scope）。下面兩個函式都宣告 <code>count</code>，各自使用自己的 <code>count</code>。讀 <code>count++</code> 時，先找同一個函式裡的宣告。</p>
+<p class="sv-code-kind micro" data-kind="tb">模擬範例：比較 automatic 與 static</p>
+<pre tabindex="0" aria-label="兩個函式各有一個區域 count" data-language="systemverilog"><code>function automatic int local_count();
+  int count = 0;
+  count++;
+  return count;
+endfunction
+
+function static int shared_count();
+  static int count = 0;
+  count++;
+  return count;
+endfunction</code></pre>
+</section>
+<section id="scope-lifetime-lifetime" data-toc-omit=""><h3 data-topic-terms="static|automatic|存續期">再看值能保留多久</h3>
+<p><code>local_count</code> 每次進入都建立自己的 <code>count</code>，從 0 開始。<code>shared_count</code> 的 <code>count</code> 仍是該函式的區域名稱，但它的儲存空間會保留到模擬結束，宣告上的初值只設一次。</p>
+<table class="sv-lesson-table" data-reading-table="standard"><caption>分別連續呼叫每個函式兩次</caption><thead><tr><th scope="col">函式</th><th scope="col">第 1 次回傳</th><th scope="col">第 2 次回傳</th></tr></thead><tbody>
+<tr><th scope="row"><code>local_count()</code></th><td>1</td><td>1</td></tr>
+<tr><th scope="row"><code>shared_count()</code></th><td>1</td><td>2</td></tr>
+</tbody></table>
+<p>思考任一個變數時，分別回答「能在哪裡叫到這個名稱」和「每次呼叫是否會取得新的儲存空間」。例如本課的靜態 <code>count</code> 在每次呼叫後仍留著，程式仍透過 <code>shared_count()</code> 來存取它。</p>
+</section>
+<details data-reading-details><summary>選讀｜兩次呼叫重疊時怎麼讀到不同的值</summary>
+<section id="scope-lifetime-overlap" data-toc-omit=""><h3 data-topic-terms="重入|並行呼叫">兩次呼叫重疊時，追蹤每份資料</h3>
+<p class="sv-code-kind micro" data-kind="tb">testbench 專用：含時間延遲</p>
+<pre tabindex="0" aria-label="等待之後回傳自己的參數" data-language="systemverilog"><code>task automatic capture(input int tag, output int result);
+  int saved;
+  saved = tag;
+  #4ns;
+  result = saved;
+endtask</code></pre>
+<p>本例用 <code>fork ... join</code> 啟動兩條程序，並等兩條都結束。第一條立即呼叫 <code>capture(12, first)</code>，第二條等 1 ns 才呼叫 <code>capture(29, second)</code>。<code>result</code> 會在該次 task 返回時寫回各自的呼叫端。</p>
+<div class="table-scroll"><table class="sv-lesson-table" data-reading-table="standard">
+<caption><code>automatic</code> 的兩次呼叫，各自存值與回傳的時間</caption>
+<thead><tr><th scope="col">時點</th><th scope="col">呼叫一（傳入 12）</th><th scope="col">呼叫二（傳入 29）</th></tr></thead>
+<tbody>
+<tr><th scope="row">0 ns</th><td>儲存 12</td><td>尚未呼叫</td></tr>
+<tr><th scope="row">1 ns</th><td>自己的 <code>saved</code> 仍是 12</td><td>儲存 29</td></tr>
+<tr><th scope="row">4 ns</th><td><code>first=12</code></td><td>仍在等待</td></tr>
+<tr><th scope="row">5 ns</th><td>已返回</td><td><code>second=29</code></td></tr>
+</tbody></table></div>
+<p>若改成 <code>static</code>，兩次呼叫共用 <code>saved</code>。第二次在 1 ns 寫入 29，第一次在 4 ns 才讀，所以 <code>first</code> 也會得到 29。</p>
+
+<p class="sv-inline-exercise-run"><a href="#scope-lifetime-files">核對 static 與 automatic 的重疊呼叫</a></p>
+</section>
+</details>
+</div>
+</section>
+<section id="topic-3"><h2>讓不同檔案共用一份宣告</h2>
+<p>若設計和測試都要讀同一個資料格式，就把型別和常數交由套件管理。驗證預期仍從規格獨立取得。</p>
+<div class="sv-foundation">
+<section id="packages-declare" data-toc-omit=""><h3 data-topic-terms="package|套件|共用型別">先決定哪些宣告要共用</h3>
+<p>警報電路的輸入和測試台的變數都需要同一種量測格式。規格也指定有效讀值達到 60 就要觸發警報。將欄位定義和門檻放入 <code>alarm_pkg</code>，套件裡可繼續增加需要共享的常數、型別或函式。</p>
+<p class="sv-code-kind micro" data-kind="rtl">RTL 與 testbench 共用宣告</p>
+<pre tabindex="0" aria-label="共用型別和常數的套件" data-language="systemverilog"><code>package alarm_pkg;
+  localparam logic [7:0] ALARM_THRESHOLD = 8'd60;
+
+  typedef struct packed {
+    logic       valid;
+    logic [7:0] value;
+  } reading_t;
+endpackage</code></pre>
+<p><code>reading_t</code> 的定義向所有使用者提供相同欄位。每個模組仍可用該型別宣告自己的變數，互相傳資料需要透過連接埠或其他明確的連接。</p>
+</section>
+<section id="packages-use" data-toc-omit=""><h3 data-topic-terms="import|範圍解析|scope resolution">可以在名稱上指明來源，也可以先匯入</h3>
+<p><code>alarm_pkg::ALARM_THRESHOLD</code> 在使用處標明常數屬於哪個套件。若一個模組多次使用 <code>reading_t</code>，可以在該模組的名稱範圍匯入這個型別，再用簡短的 <code>reading_t</code>。下方連接埠清單用得到它，將匯入放在模組標頭、連接埠清單之前。</p>
+<p class="sv-code-kind micro" data-kind="rtl">可綜合 RTL</p>
+<pre tabindex="0" aria-label="連接埠使用匯入的量測型別" data-language="systemverilog"><code>module alarm_check
+  import alarm_pkg::reading_t;
+(
+  input  reading_t sample,
+  output logic     alarm
+);
+  assign alarm = sample.valid &amp;&amp;
+                 (sample.value &gt;= alarm_pkg::ALARM_THRESHOLD);
+endmodule</code></pre>
+<p>也可在連接埠直接寫 <code>input alarm_pkg::reading_t sample</code>。日後看到 <code>import uvm_pkg::*;</code> 時，星號是萬用匯入，容許從該套件解析未加來源前綴的名稱。套件間有同名項目時，可用 <code>套件名::名稱</code> 明確指定。</p>
+</section>
+<section id="packages-order" data-toc-omit=""><h3>先編譯宣告，再編譯引用它的檔案</h3>
+<p>讀到 <code>alarm_pkg::reading_t</code> 時，編譯器需要先看過 <code>alarm_pkg</code> 的型別宣告。這個範例的檔案清單先放 <code>alarm_pkg.sv</code>，接著放警報電路和測試台。<code>import</code> 只處理名稱如何在目前範圍被解析，仍需把套件的檔案納入編譯。</p>
+<p>測試台匯入同一個型別，但用規格寫死四個預期。假如硬體門檻誤改，測試台的預期不會跟著門檻一起改，才抓得到規格落差。</p>
+
+<p class="sv-inline-exercise-run"><a href="#packages-files">照順序編譯套件、模組與測試台</a></p>
+</section>
+</div>
+</section>
+<section id="alu-shared-types"><h2>八位元 ALU 的共用型別與測試</h2>
+<p>在 <code>alu8_pkg.sv</code>，<code>alu_opcode_t</code> 用三位元表示八種運算。<code>alu_instruction_t</code> 把操作碼和兩個八位元運算元放在同一筆指令。<code>alu_result_t</code> 由最高位的 <code>clipped</code> 旗標和八位元的 <code>result</code> 組成。設計與測試台都使用這組型別，編譯時先放套件檔。</p>
+<p>測試台的 <code>check_instruction</code> 在下降緣送入一筆指令，並讓 <code>expect_response</code> 用 <code>!==</code> 核對實際輸出。下降緣後 1 ns 先檢查輸出仍是上一筆的值。上升緣後 1 ns 再用本筆的預期值核對更新後的輸出。讀第一筆 AVG 時，可以先找出傳入的兩個運算元、預期值與比對時點。</p>
+<pre tabindex="0" aria-label="測試台的第一筆平均值測試" data-language="systemverilog"><code>check_instruction("AVG", AVG, 8'd200, 8'd100, 9'h096);</code></pre>
+<p><code>9'h096</code> 代表旗標是 0，結果是十進位 150。測試的預期值依規格獨立算出，可回看<a href="/principle-explorer-pages/systemverilog/lessons/numbers-and-operators/#rtl-expressions-carry">第 02 篇的九位元中間值</a>。<a href="/principle-explorer-pages/systemverilog/lessons/combinational/#alu-practice">查看 ALU 實作和測試台</a>。</p>
+</section>
+<section id="worked-check"><h2>手算與自我檢查</h2>
+<p><code>capture</code> 每次都先把傳入值寫進共用的 <code>static saved</code>，等 4 ns 才讀回 <code>saved</code> 並返回。第一次在 0 ns 傳入 12，第二次在 5 ns 傳入 29。兩次各回傳什麼？比較第一次讀值和第二次寫值的先後。</p><details class="reading-check"><summary>核對推理</summary><p>第一次在 4 ns 已讀到 12 並返回，第二次到 5 ns 才把同一個 <code>saved</code> 改成 29，因此第二次在 9 ns 讀到 29。兩次仍然共用儲存空間，這組時點讓第一次讀取發生在第二次寫入之前。</p></details>
+</section>
+<details data-reading-details>
+<summary>選做實作｜用同一個 task 檢查緣前和緣後</summary>
+<section id="alu-task-run" data-sv-unit-practice data-toc-omit>
+<h3>用同一個 task 檢查緣前和緣後</h3>
+<p>下載<a href="/principle-explorer-pages/systemverilog/labs/fsm/alu/sv-lab02-alu.zip" download>同一份 ALU 實作包</a>，在解壓縮的目錄用 Icarus Verilog 12.0 執行。已經開始的話，沿用自己手上的 <code>alu8_exercise.sv</code>。</p>
+<p>先編譯 <code>alu8_pkg.sv</code>，讓 RTL 和測試台都參照相同型別。再打開 <code>check_instruction</code>，找出它怎麼在上升緣前後呼叫同一個 <code>expect_response</code>。</p>
+<pre tabindex="0" aria-label="重跑用同一個 task 核對的兩筆 AVG" data-language="bash"><code>iverilog -g2012 -s alu8_tb -o alu.vvp alu8_pkg.sv alu8_exercise.sv alu8_tb.sv
+vvp alu.vvp +AVERAGE_ONLY</code></pre>
+<p>兩次呼叫都先核對舊輸出，接著核對新結果。第一次送 200、100，緣後讀到 <code>096</code>，其中旗標為 0、結果為十進位 150。初次下載也能直接驗證。把編譯指令裡的 <code>alu8_exercise.sv</code> 換成實作包內的解答 <code>alu8.sv</code>。</p>
+<details data-reading-details><summary>延伸練習與其他程式</summary>
+<details data-reading-details=""><summary>比較 != 與 !==</summary><section id="compare-unknown" data-toc-omit=""><h4>比較 != 與 !==</h4><p>下載<a href="/principle-explorer-pages/systemverilog/function-task/sample_routines.sv" download>樣本檢查程式</a>。做兩份副本，兩份都把第 0 個輸入改為 <code>8'bx010_0110</code>，保留預期 10。一份使用 <code>!==</code>，另一份只把這行改成 <code>!=</code>。</p>
+<pre data-language="bash" aria-label="編譯與執行函式與工作範例"><code>iverilog -g2012 -s tb -o sample.vvp sample_routines.sv
+vvp sample.vvp</code></pre><p>兩份都用上述指令。若把副本另存為不同檔名，請替換指令中的檔名。分別執行後對照第一筆結果。在四態模擬中，<code>!==</code> 會報預期 10、讀到未知；<code>!=</code> 會得到 X，這個 <code>if</code> 不會執行報錯。<a href="/principle-explorer-pages/systemverilog/lessons/routines-and-scope/#function-task-xcheck">回看四態比較的原理</a>。</p><details id="function-task-files" data-reading-details>
+<summary>從 function 到 task：把樣本運算和檢查分開</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/function-task/sample_routines.sv" download>下載 sample_routines.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>iverilog -g2012 -s tb -o lesson.vvp sample_routines.sv
+vvp lesson.vvp</code></pre>
+</details>
+</section>
+</details>
+<details id="scope-lifetime-files" data-reading-details="">
+<summary>名稱範圍與變數存續期｜static 與 automatic</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/scope-lifetime/call_lifetime.sv" download>下載 call_lifetime.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>iverilog -g2012 -s tb -o lifetime.vvp call_lifetime.sv
+vvp lifetime.vvp
+
+iverilog -g2012 -s tb -DSTATIC_CAPTURE -o shared.vvp call_lifetime.sv
+vvp shared.vvp</code></pre>
+</details>
+<details id="packages-files" data-reading-details="">
+<summary>套件與名稱範圍｜package、import 與 ::</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/packages/alarm_pkg.sv" download>下載 alarm_pkg.sv</a></li><li><a href="/principle-explorer-pages/systemverilog/packages/alarm_check.sv" download>下載 alarm_check.sv</a></li><li><a href="/principle-explorer-pages/systemverilog/packages/alarm_tb.sv" download>下載 alarm_tb.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>iverilog -g2012 -s tb -o alarm.vvp alarm_pkg.sv alarm_check.sv alarm_tb.sv
+vvp alarm.vvp
+
+iverilog -g2012 -s tb -o bad.vvp alarm_check.sv alarm_tb.sv alarm_pkg.sv</code></pre>
+</details>
+</details>
+</section>
+</details>
+<section id="resources"><h2>教材與參考</h2>
+<ul><li><a href="https://link.springer.com/book/10.1007/978-1-4614-0715-7">Spear 與 Tumbush，《SystemVerilog for Verification》第 3 版</a></li><li><a href="https://www.accellera.org/downloads/ieee">IEEE 1800-2023</a></li><li><a href="https://standards.ieee.org/ieee/1800/7743/">IEEE 1800-2023</a></li></ul>
+</section>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body></html>

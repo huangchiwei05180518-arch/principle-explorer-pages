@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>細部繞線：從通道密度算出軌道數｜原理探索所</title>
+<meta name="description" content="全域繞線找到區塊與區塊之間的通道。細部繞線要決定金屬層、軌道和轉層位置，並檢查端點可達與幾何規則。先看一個經典通道模型：每條網路用一條水平線段，在有端點的欄位接垂直線。只算水平軌道時，每條網路可以用它最左到最右的欄位區間表示。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="Detailed routing|Left-edge|Channel routing|通道密度">細部繞線：從通道密度算出軌道數</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-design/previews/detailed-routing-tracks.svg" width="520" height="140" alt="細部繞線：從通道密度算出軌道數" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">全域繞線找到區塊與區塊之間的通道。細部繞線要決定金屬層、軌道和轉層位置，並檢查端點可達與幾何規則。先看一個經典通道模型：每條網路用一條水平線段，在有端點的欄位接垂直線。只算水平軌道時，每條網路可以用它最左到最右的欄位區間表示。</p>
+<section id="left-edge"><h2>把區間放進最少軌道</h2>
+<p>用閉區間 [L,R] 記一條水平線需要涵蓋的欄位。同一軌道上的兩條網路若在同欄相碰，會短接，所以前一段的右端必須嚴格小於下一段的左端。某欄同時被區間覆蓋的數量叫局部密度，其最大值 d 是通道密度。經過同一欄的線段要用不同軌道，因此至少需要 d 條軌道。</p>
+<p>Left-edge 先依左端遞增排序，再把每條線放進能容納它的最低軌道。若現有軌道都放不下才開新的。只要遇到需要開第 k 條軌道的線段，其左端欄位上，先前 k−1 條軌道的最右一段都還沒有結束。它們的左端不晚於這個欄，新段也從這裡開始，所以此處同時有 k 條網路。於是開新軌道時都有密度下界作證；只有水平衝突的模型下，演算法恰用 d 條。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="把區間放進最少軌道"><table data-reading-table="standard" aria-label="把區間放進最少軌道">
+<thead>
+<tr>
+<th scope="col">網路</th>
+<th scope="col">區間</th>
+<th style="text-align:right" scope="col">依左端放置後的軌道</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td>[0,3]</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>B</td>
+<td>[1,4]</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>C</td>
+<td>[2,5]</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>D</td>
+<td>[4,6]</td>
+<td style="text-align:right">1</td>
+</tr>
+</tbody>
+</table></div>
+<p>欄 2 剛好被 A、B、C 同時占用。D 的左端 4 大於 A 的右端 3，可以回到軌道 1。它與 B 在欄 4 共用端點欄位，所以兩條若直接放在同一軌就會衝突。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 396 218" role="img" aria-label="欄 2 同時有三條網路。D 可回到軌道 1，仍只用三軌。" width="396" height="218" data-lesson-diagram=""><title>Channel tracks</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="12" y="24" font-size="19" font-weight="bold">Channel tracks</text><path d="M64 47V168" fill="none" stroke="#ccd5ce" stroke-width="1.65"/><text x="64" y="190" text-anchor="middle">0</text><path d="M113 47V168" fill="none" stroke="#ccd5ce" stroke-width="1.65"/><text x="113" y="190" text-anchor="middle">1</text><path d="M162 47V168" fill="none" stroke="#ccd5ce" stroke-width="1.65"/><text x="162" y="190" text-anchor="middle">2</text><path d="M211 47V168" fill="none" stroke="#ccd5ce" stroke-width="1.65"/><text x="211" y="190" text-anchor="middle">3</text><path d="M260 47V168" fill="none" stroke="#ccd5ce" stroke-width="1.65"/><text x="260" y="190" text-anchor="middle">4</text><path d="M309 47V168" fill="none" stroke="#ccd5ce" stroke-width="1.65"/><text x="309" y="190" text-anchor="middle">5</text><path d="M358 47V168" fill="none" stroke="#ccd5ce" stroke-width="1.65"/><text x="358" y="190" text-anchor="middle">6</text><path d="M64 158H211" fill="none" stroke="#065e54" stroke-width="1.65" style="stroke-width:5"/><text x="73" y="152" font-size="15" font-weight="bold">A</text><path d="M113 130H260" fill="none" stroke="#a24928" stroke-width="1.65" style="stroke-width:5"/><text x="122" y="124" font-size="15" font-weight="bold">B</text><path d="M162 102H309" fill="none" stroke="#4b6576" stroke-width="1.65" style="stroke-width:5"/><text x="171" y="96" font-size="15" font-weight="bold">C</text><path d="M260 158H358" fill="none" stroke="#065e54" stroke-width="1.65" style="stroke-width:5"/><text x="269" y="152" font-size="15" font-weight="bold">D</text><text x="15" y="209" font-size="15" font-weight="bold">3 tracks · horizontal constraints only</text></g></svg><figcaption>欄 2 同時有三條網路。D 可回到軌道 1，仍只用三軌。</figcaption></figure>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=routing-study&amp;mode=tracks">在工作台重現這一步</a></p>
+</section>
+<section id="vertical-constraints"><h2>把垂直腳位加回來</h2>
+<p>若在欄 1，同一垂直金屬層上有 A 的上側端點、B 的下側端點，A 的水平軌需要排在 B 之上。否則兩條垂直接線沿同一欄互相穿越。可以把「A 必須在 B 之上」記成有向邊 A→B。軌道 1 若定義為最底軌，前面的純水平解就必須調整，才會滿足這條限制。</p>
+<p>有向約束若形成循環，就無法給每個網路固定一條水平軌、同時滿足所有上下順序。常見做法是允許某些網路分段換軌，或換一個金屬層／幾何模型。通道密度仍能提供水平需求的下界，但拿到這麼多軌道並不保證能過全部規則。從全域走廊轉出實體線段後，仍需檢查間距、線寬、via，並核對連通性與短路。</p>
+
+<p>沿用 A=[0,3]、B=[1,4]、C=[2,5]、D=[4,6]，不改線段的範圍。欄 1 的上／下腳是 A／B，欄 2 是 B／C，欄 5 是 C／D。欄 4 的 B／D 也要求 B 在 D 上方。垂直限制圖（VCG）有 A→B→C→D，表示從上到下四個嚴格的軌道位置。最長鏈含四個頂點，所需軌道至少為 4，縱使水平密度仍是 3。欄 4 的 B→D 已由長鏈涵蓋。從上往下各給 A、B、C、D 一軌就能滿足這個例子的全部限制，所以確實需要 4 軌。L05 第 21–22 頁的下界取 <strong>水平密度和最長鏈頂點數的最大值</strong>。這裡每網維持一條水平線。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 396 218" role="img" aria-label="原四個區間維持密度 3。欄 1、2、5 的上下腳形成 A→B→C→D，最少需要 4 軌。橘點是實際接點。" width="396" height="218" data-lesson-diagram=""><title>Vertical constraints</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="12" y="24" font-size="19" font-weight="bold">Vertical constraints</text><text x="15" y="49" font-size="14">Top pins above · bottom pins below</text><path d="M65 66V162" fill="none" stroke="#d4ddd6" stroke-width="1.65"/><text x="65" y="192" text-anchor="middle" font-size="12">0</text><path d="M114 66V162" fill="none" stroke="#d4ddd6" stroke-width="1.65"/><text x="114" y="192" text-anchor="middle" font-size="12">1</text><path d="M163 66V162" fill="none" stroke="#d4ddd6" stroke-width="1.65"/><text x="163" y="192" text-anchor="middle" font-size="12">2</text><path d="M212 66V162" fill="none" stroke="#d4ddd6" stroke-width="1.65"/><text x="212" y="192" text-anchor="middle" font-size="12">3</text><path d="M261 66V162" fill="none" stroke="#d4ddd6" stroke-width="1.65"/><text x="261" y="192" text-anchor="middle" font-size="12">4</text><path d="M310 66V162" fill="none" stroke="#d4ddd6" stroke-width="1.65"/><text x="310" y="192" text-anchor="middle" font-size="12">5</text><path d="M359 66V162" fill="none" stroke="#d4ddd6" stroke-width="1.65"/><text x="359" y="192" text-anchor="middle" font-size="12">6</text><path d="M65 65V81" fill="none" stroke="#a24928" stroke-width="1.65"/><circle cx="65" cy="81" r="3" fill="#a24928"/><text x="65" y="61" text-anchor="middle" font-size="13">A</text><path d="M114 65V81" fill="none" stroke="#a24928" stroke-width="1.65"/><circle cx="114" cy="81" r="3" fill="#a24928"/><text x="114" y="61" text-anchor="middle" font-size="13">A</text><path d="M114 163V104" fill="none" stroke="#a24928" stroke-width="1.65"/><circle cx="114" cy="104" r="3" fill="#a24928"/><text x="114" y="176" text-anchor="middle" font-size="13">B</text><path d="M163 65V104" fill="none" stroke="#a24928" stroke-width="1.65"/><circle cx="163" cy="104" r="3" fill="#a24928"/><text x="163" y="61" text-anchor="middle" font-size="13">B</text><path d="M163 163V127" fill="none" stroke="#a24928" stroke-width="1.65"/><circle cx="163" cy="127" r="3" fill="#a24928"/><text x="163" y="176" text-anchor="middle" font-size="13">C</text><path d="M212 65V81" fill="none" stroke="#a24928" stroke-width="1.65"/><circle cx="212" cy="81" r="3" fill="#a24928"/><text x="212" y="61" text-anchor="middle" font-size="13">A</text><path d="M261 65V104" fill="none" stroke="#a24928" stroke-width="1.65"/><circle cx="261" cy="104" r="3" fill="#a24928"/><text x="261" y="61" text-anchor="middle" font-size="13">B</text><path d="M261 163V150" fill="none" stroke="#a24928" stroke-width="1.65"/><circle cx="261" cy="150" r="3" fill="#a24928"/><text x="261" y="176" text-anchor="middle" font-size="13">D</text><path d="M310 65V127" fill="none" stroke="#a24928" stroke-width="1.65"/><circle cx="310" cy="127" r="3" fill="#a24928"/><text x="310" y="61" text-anchor="middle" font-size="13">C</text><path d="M310 163V150" fill="none" stroke="#a24928" stroke-width="1.65"/><circle cx="310" cy="150" r="3" fill="#a24928"/><text x="310" y="176" text-anchor="middle" font-size="13">D</text><path d="M359 163V150" fill="none" stroke="#a24928" stroke-width="1.65"/><circle cx="359" cy="150" r="3" fill="#a24928"/><text x="359" y="176" text-anchor="middle" font-size="13">D</text><path d="M65 81H212" fill="none" stroke="#065e54" stroke-width="1.65" style="stroke-width:3"/><text x="69" y="76" font-size="13" font-weight="bold">A</text><path d="M114 104H261" fill="none" stroke="#065e54" stroke-width="1.65" style="stroke-width:3"/><text x="118" y="99" font-size="13" font-weight="bold">B</text><path d="M163 127H310" fill="none" stroke="#065e54" stroke-width="1.65" style="stroke-width:3"/><text x="167" y="122" font-size="13" font-weight="bold">C</text><path d="M261 150H359" fill="none" stroke="#065e54" stroke-width="1.65" style="stroke-width:3"/><text x="265" y="145" font-size="13" font-weight="bold">D</text><text x="15" y="211" font-size="16" font-weight="bold">A → B → C → D · 4 tracks</text></g></svg><figcaption>原四個區間維持密度 3。欄 1、2、5 的上下腳形成 A→B→C→D，最少需要 4 軌。橘點是實際接點。</figcaption></figure><p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=routing-study&amp;mode=vertical&amp;variant=1">在工作台重現</a></p></section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>D 從欄 3 開始時，至少需要幾軌？</p><details><summary>看解答</summary><p>四條。A、B、C、D 同時經過欄 3，且區間定義包含端點。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>台科 CS5140，L05《Routing 2》PDF 第 2–4、13–22、25 頁。四區間與額外垂直限制為本課自製。</p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-design/multi-terminal-steiner/">上一篇</a> <a href="/principle-explorer-pages/vlsi-design/routing-clock-power/">返回單元</a> <a href="/principle-explorer-pages/vlsi-design/clock-power-routing/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

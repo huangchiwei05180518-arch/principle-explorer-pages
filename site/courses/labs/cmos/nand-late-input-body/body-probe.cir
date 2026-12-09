@@ -1,0 +1,11 @@
+NMOS body-effect teaching probe: fixed VGS and VDS, sweep VSB only
+VBULK B 0 0
+VS S B 0
+VGS G S 1.2
+VDS D S 1.2
+MN D G S B NM L=0.18u W=1u
+.model NM NMOS (LEVEL=1 VTO=.45 KP=110u LAMBDA=.04 GAMMA=.45 PHI=.7)
+.temp 25
+.dc VS 0 .7 .05
+.save v(s) v(g) v(d) i(vds)
+.end

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diffie–Hellman 三個難題：解指數、算共享值與辨認共享值｜原理探索所</title><meta name="description" content="比較 DLP、CDH、DDH 的輸入與要求，重算一次歸約。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/public-key-and-key-establishment/">數論、公鑰與金鑰建立</a></p>
+<h1>Diffie–Hellman 三個難題：解指數、算共享值與辨認共享值</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/covers/diffie-hellman-three-problems.svg" width="650" height="166" alt="比較 DLP、CDH、DDH 的輸入與要求，重算一次歸約。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">同一個循環群可以提出三種不同問題。給定公開群元素，<strong>離散對數</strong>（DLP）要求找回指數，<strong>計算 Diffie–Hellman</strong>（CDH）要求算出共享群元素，<strong>判定 Diffie–Hellman</strong>（DDH）則區分眼前的第三個元素來自共享值或獨立抽樣。</p></header>
+<section id="dh-problem-inputs">
+<h2 data-topic-terms="DLP|CDH|DDH|離散對數">先看每個問題交付的資訊</h2>
+<p>令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><mo form="prefix" stretchy="false">⟨</mo><mi>g</mi><mo form="postfix" stretchy="false">⟩</mo></mrow><annotation encoding="application/x-tex">G=\langle g\rangle</annotation></semantics></math> 是階 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> 的循環群，沿用教材取質數階，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>,</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a,b</annotation></semantics></math> 是獨立均勻的模 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> 指數，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><msup><mi>g</mi><mi>a</mi></msup></mrow><annotation encoding="application/x-tex">A=g^a</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><msup><mi>g</mi><mi>b</mi></msup></mrow><annotation encoding="application/x-tex">B=g^b</annotation></semantics></math>。</p>
+<div class="table-scroll"><table aria-label="比較 DLP、CDH、DDH 的輸入與要求，重算一次歸約。" data-reading-table="standard">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr>
+<th scope="col">問題</th>
+<th scope="col">提供的量</th>
+<th scope="col">要求的結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">DLP</th>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>,</mo><mi>A</mi></mrow><annotation encoding="application/x-tex">g,A</annotation></semantics></math></td>
+<td>找出 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math></td>
+</tr>
+<tr>
+<th scope="row">CDH</th>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>,</mo><mi>A</mi><mo>,</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">g,A,B</annotation></semantics></math></td>
+<td>算出 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>g</mi><mrow><mi>a</mi><mi>b</mi></mrow></msup><annotation encoding="application/x-tex">g^{ab}</annotation></semantics></math></td>
+</tr>
+<tr>
+<th scope="row">DDH</th>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>,</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo>,</mo><mi>T</mi></mrow><annotation encoding="application/x-tex">g,A,B,T</annotation></semantics></math></td>
+<td>區分 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><msup><mi>g</mi><mrow><mi>a</mi><mi>b</mi></mrow></msup></mrow><annotation encoding="application/x-tex">T=g^{ab}</annotation></semantics></math> 或 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><msup><mi>g</mi><mi>c</mi></msup></mrow><annotation encoding="application/x-tex">T=g^c</annotation></semantics></math>，其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math> 獨立均勻</td>
+</tr>
+</tbody>
+</table></div>
+<p>DDH 的兩種輸入是分布。獨立抽出的第三項有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>q</mi></mrow><annotation encoding="application/x-tex">1/q</annotation></semantics></math> 的機會恰好等於共享值，所以有些三元組在兩種分布下都可能出現。區分能力要看重複試驗的輸出機率。</p>
+
+</section>
+<section id="dh-reduction-direction">
+<h2 data-topic-terms="Diffie Hellman assumptions|困難假設">從會解指數推到會辨認</h2>
+<p>若能解 DLP，可由 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> 得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>，再把 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math> 提到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> 次方求出 CDH。若能正確算出 CDH 的共享值，就把求得的元素與 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math> 比較。這個比較在真實分布必相等，在獨立分布相等率為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>q</mi></mrow><annotation encoding="application/x-tex">1/q</annotation></semantics></math>，兩者有明顯差距。這給出演算法傳遞的方向：能解 DLP ⇒ 能算 CDH ⇒ 能分辨 DDH。</p>
+<p>反過來讀困難假設。若一組群的 DDH 難以區分，則 CDH 也難算，DLP 也難解。若只知道 DLP 困難，仍需單獨檢查協定所要求的 CDH 或 DDH 條件。</p>
+
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 96" role="img" aria-label="A DLP solver gives a CDH solver, which gives a DDH distinguisher" data-lesson-diagram>
+<text x="172" y="26" fill="#234638" font-family="system-ui,sans-serif" font-size="17" text-anchor="middle">From solver to distinguisher</text>
+<text x="45" y="74" fill="#234638" font-family="system-ui,sans-serif" font-size="19" text-anchor="middle">DLP</text>
+<text x="172" y="74" fill="#234638" font-family="system-ui,sans-serif" font-size="19" text-anchor="middle">CDH</text>
+<text x="299" y="74" fill="#234638" font-family="system-ui,sans-serif" font-size="19" text-anchor="middle">DDH</text>
+<polyline points="78.00,67.00 138.00,67.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="132.00,62.00 138.00,67.00 132.00,72.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="207.00,67.00 265.00,67.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="259.00,62.00 265.00,67.00 259.00,72.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="108" y="45" fill="#2c7261" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Raise B to a</text>
+<text x="234" y="45" fill="#2c7261" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Compare with T</text>
+</svg><figcaption>先用解出的指數算共享值，再拿共享值比較第三項。</figcaption></figure>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜同一組模 23 的資料</h2>
+<p>沿用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">g=2</annotation></semantics></math> 的 11 階子群，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">A=8</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">B=16</annotation></semantics></math>。小例裡 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><msup><mn>2</mn><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">A=2^3</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><msup><mn>2</mn><mn>4</mn></msup></mrow><annotation encoding="application/x-tex">B=2^4</annotation></semantics></math>。三種問題各要求什麼？若第三項 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>13</mn></mrow><annotation encoding="application/x-tex">T=13</annotation></semantics></math>，它等於共享值嗎？</p>
+<details class="note"><summary>核對答案</summary><p>DLP 找的是指數 3。CDH 得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>12</mn></msup><mo>≡</mo><mn>2</mn><mrow><mspace width="0.222em"></mspace><mo form="prefix" stretchy="false">(</mo><mrow><mi mathvariant="normal">mod</mi><mo>⁡</mo></mrow><mspace width="0.222em"></mspace><mn>23</mn><mo form="postfix" stretchy="false">)</mo></mrow></mrow><annotation encoding="application/x-tex">2^{12}\equiv2\pmod{23}</annotation></semantics></math>。DDH 比較第三項，13 與 2 不同。這些是小數值用來重算題目定義，具體群的困難性依選定群和問題而定。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Boneh–Shoup《A Graduate Course in Applied Cryptography》v0.6 §10.4–10.5，本地 PDF 第 423–427 頁。模 23 算例沿用本站 ElGamal。<a href="/principle-explorer-pages/mathematics/modern-cryptography/diffie-hellman-correctness/#shared-value">回讀群上的共享值</a>。</p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/public-key-and-key-establishment/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/diffie-hellman-correctness/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/public-key-encryption-agreement-and-kem/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

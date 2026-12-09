@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>皮爾森相關係數｜原理探索所</title>
+<meta name="description" content="由標準化定義皮爾森相關係數，推導上下界，用同一組三點分辨完全線性、零相關、未定義與因果。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/random-variables/style.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main">
+<header><p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/discrete-math/">離散數學</a> / <a href="/principle-explorer-pages/mathematics/units/probability/">機率入門</a></p>
+<h1 data-search-alias="相關係數：共變異數換單位，關係有變嗎？">皮爾森相關係數</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/lesson-correlation.svg" width="640" height="262" alt="左側散點近似沿直線上升，皮爾森相關接近正一。右側散點遵循對稱曲線，線性相關為零。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead"><strong>皮爾森相關係數</strong>衡量兩個量的<strong>線性</strong>關係。它將共變異數除以兩個標準差，去除單位：正負號表示線性關係的方向，絕對值越接近 1，配對越接近完全線性。它不能偵測所有形式的依賴關係。</p>
+<p class="correlation-meta">先備：會算<a href="/principle-explorer-pages/mathematics/variance/#standard-deviation">標準差</a>與<a href="/principle-explorer-pages/mathematics/covariance/#covariance">共變異數</a>。正文約 3–5 分鐘，手算與練習另計。本文討論機率已知、結果有限的成對資料，不用樣本估計相關係數。</p></header>
+<section id="units"><h2 tabindex="-1">為什麼需要一個沒有單位的量？</h2>
+<p>共變異數是同一次的兩個偏差乘積的平均。如果把 Y 的所有值乘上正數 <i>c</i>，它的偏差也乘 <i>c</i>，於是 Cov(X,cY) = c · Cov(X,Y)。只要改計量單位，共變異數的數字就可能變大；不宜單靠它的大小比較不同尺度下的線性強弱。</p>
+</section>
+<section id="definition"><h2 tabindex="-1" data-topic-terms="相關係數|皮爾森相關係數|Pearson correlation coefficient|Pearson correlation|皮爾遜相關係數">定義｜用兩個標準差消去尺度</h2>
+<p>記 σ<sub>X</sub>、σ<sub>Y</sub> 為兩個變數的標準差。當兩者都<strong>有限且大於零</strong>，定義皮爾森相關係數（Pearson correlation coefficient，亦稱皮爾遜相關係數）：</p>
+<p class="eq"><strong>ρ = Cov(X,Y) / (σ<sub>X</sub> σ<sub>Y</sub>)。</strong></p>
+<p>ρ 讀作 rho。分子與分母都有「X 的單位 × Y 的單位」，相除後無單位。若 Y 改乘正數，分子和分母同倍率改變，所以 ρ 不變。乘負數會翻轉偏差的方向，標準差仍為正，因此 ρ 換號；加上常數只平移平均，不影響 ρ。</p>
+</section>
+<section id="bounds"><h2 tabindex="-1" data-topic-terms="標準化|z 分數|standardization|標準化偏差|相關係數的範圍">為什麼一定介於 −1 和 1 之間？</h2>
+<p>把每個偏差除以它自己的標準差，得到<strong>標準化偏差</strong>（z 分數）。記 U = (X − μ<sub>X</sub>)/σ<sub>X</sub>、V = (Y − μ<sub>Y</sub>)/σ<sub>Y</sub>。現在 U、V 的平方期望都等於 1，E[UV] 則正好是 ρ。</p>
+<div class="eq correlation-proof"><p>E[(U − V)²] = 2 − 2ρ ≥ 0，故 ρ ≤ 1。</p><p>E[(U ＋ V)²] = 2 ＋ 2ρ ≥ 0，故 ρ ≥ −1。</p></div>
+<p>平方是非負的，平均等於零時，平方本身必定以機率 1 等於零。因此 ρ = 1 要求 U = V，ρ = −1 要求 U = −V（皆以機率 1 成立）。換回原尺度，就是所有有正機率的點都在同一條斜直線上，分別是正斜率或負斜率。</p>
+</section>
+<section id="plot"><h2 tabindex="-1" data-topic-terms="線性相關|散布圖|scatterplot">讀圖｜線性關係與非線性關係</h2>
+<p>讓 X 等機率取 −1、0、1，兩圖只換 Y 的規則。先看三個可能點能不能落在同一條斜直線上，再比較係數。</p>
+<figure class="correlation-figure"><div class="correlation-charts"><div class="correlation-chart"><h3>Y = −X：ρ = −1</h3><svg viewBox="0 0 203 161" role="img" aria-label="Y = −X：ρ = −1。三個等機率點：（-1，1）、（0，0）、（1，-1）"><path class="chart-grid" d="M42 33H158 M42 129H158 M42 33V129 M158 33V129"/><path class="chart-axis" d="M28 81H178 M100 143V19"/><text x="183" y="85">X</text><text x="103" y="16">Y</text><g text-anchor="middle"><text x="42" y="148">−1</text><text x="100" y="155">0</text><text x="158" y="148">1</text></g><g text-anchor="end"><text x="31" y="37">1</text><text x="24" y="85">0</text><text x="31" y="133">−1</text></g><path class="chart-guide" d="M42 33L158 129"/><circle class="chart-mark" cx="42" cy="33" r="5"/><circle class="chart-mark" cx="100" cy="81" r="5"/><circle class="chart-mark" cx="158" cy="129" r="5"/></svg></div><div class="correlation-chart"><h3>Y = X²：ρ = 0</h3><svg viewBox="0 0 203 161" role="img" aria-label="Y = X²：ρ = 0。三個等機率點：（-1，1）、（0，0）、（1，1）"><path class="chart-grid" d="M42 33H158 M42 129H158 M42 33V129 M158 33V129"/><path class="chart-axis" d="M28 81H178 M100 143V19"/><text x="183" y="85">X</text><text x="103" y="16">Y</text><g text-anchor="middle"><text x="42" y="148">−1</text><text x="100" y="155">0</text><text x="158" y="148">1</text></g><g text-anchor="end"><text x="31" y="37">1</text><text x="24" y="85">0</text><text x="31" y="133">−1</text></g><circle class="chart-mark" cx="42" cy="33" r="5"/><circle class="chart-mark" cx="100" cy="81" r="5"/><circle class="chart-mark" cx="158" cy="33" r="5"/></svg></div></div><figcaption>橫軸是 X，縱軸是 Y。每個實點的機率都是 1/3；左圖虛線只用來看斜率，並不代表有別的可能點。</figcaption></figure>
+<p>左圖每個值都滿足 Y = −X：標準化後也等大反號，所以 ρ = −1。右圖的 Y 完全由 X 決定，但左右對稱，E[XY] = E[X³] = 0，且 E[X] = 0。兩個標準差都不是零，因此 ρ = 0。能用一條確定的規則算出 Y，並不保證那條規則是線性的。</p>
+</section>
+<section id="interpretation"><h2 tabindex="-1" data-topic-terms="相關不等於因果|相關不代表因果|零相關|標準差為零">零、未定義與因果是三件不同的事</h2>
+<ul class="correlation-list"><li><strong>ρ = 0：</strong>兩個標準差皆不為零，但平均偏差乘積為零，不能據此宣稱兩者獨立。</li>
+<li><strong>ρ 未定義：</strong>若 Y 是常數，σ<sub>Y</sub> = 0，共變異數也等於 0。定義式成了 0/0，不能填成 0。</li>
+<li><strong>相關不等於因果：</strong>ρ 描述的是一起觀察到的數值，沒有告訴我們干預 X 會怎樣改變 Y。即使 ρ = 1，也不能只據此下因果結論。</li></ul>
+</section>
+<section id="correlation-common-factor">
+<h2 data-topic-terms="共同因子|相關不等於因果|common hidden factor">同一個來源，能讓兩個讀值一起變動</h2>
+<p>兩個讀值可能沒有直接影響對方，卻都受到同一個看不見的因素影響。要把這種說法變成可驗算的模型，可以把每個讀值拆成共用部分與各自的變動，再用<a href="/principle-explorer-pages/mathematics/covariance/#covariance-linearity">共變異數的線性</a>找出還剩哪些共同項。</p>
+<h3>教材例｜兩個讀值都含有 <var>Z</var></h3>
+<p>取相互獨立的 <var>Z,V,W</var>，每個變數平均為 0、變異數為 1。定義 <var>X=Z+V</var>、<var>Y=Z+W</var>。<var>Z</var> 是共用因子，<var>V</var>、<var>W</var> 分別只進到其中一個讀值。</p>
+<figure class="lesson-figure">
+<svg viewBox="0 0 302 154" width="302" height="154" style="max-width:100%;height:auto" role="img" aria-labelledby="common-factor-title common-factor-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="common-factor-title">共同因子和各自變動</title><desc id="common-factor-desc">上排三個獨立變數依序是 V、Z、W。V 的箭頭只通往左下的 X，W 只通往右下的 Y，中央 Z 分別有箭頭通往 X 和 Y。X 與 Y 之間沒有箭頭。</desc>
+<defs><marker id="factor-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#334155"/></marker></defs>
+<g fill="none" stroke="#334155" stroke-width="2" marker-end="url(#factor-arrow)">
+<path d="M56 51V107"/><path d="M133 52L79 107"/><path d="M169 52L223 107"/><path d="M246 51V107"/>
+</g>
+<g stroke="#1e40af" stroke-width="1.4">
+<rect x="23" y="17" width="66" height="34" rx="5" fill="#eff6ff"/><rect x="114" y="17" width="74" height="34" rx="5" fill="#bfdbfe"/><rect x="213" y="17" width="66" height="34" rx="5" fill="#eff6ff"/>
+<rect x="15" y="108" width="82" height="34" rx="5" fill="#dbeafe"/><rect x="205" y="108" width="82" height="34" rx="5" fill="#dbeafe"/>
+</g>
+<g fill="#172554" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle"><text x="56" y="39">V</text><text x="151" y="39">共用 Z</text><text x="246" y="39">W</text><text x="56" y="130">X = Z + V</text><text x="246" y="130">Y = Z + W</text></g>
+</svg>
+<figcaption>箭頭只表示這個模型寫了哪些輸入。看到資料相關，並不能反過來認定資料一定由這張圖產生。</figcaption>
+</figure>
+<p>相異的來源都獨立，所以 <var>Cov(Z,W)</var>、<var>Cov(V,Z)</var>、<var>Cov(V,W)</var> 都為 0。展開 <var>Cov(X,Y)</var> 時只有同一份 <var>Z</var> 與自己的項留下，等於 <var>Cov(Z,Z)=Var(Z)=1</var>。各自的變異數是 <var>Var(X)=1+1=2</var> 與 <var>Var(Y)=1+1=2</var>，所以</p>
+<p class="eq"><strong><var>ρ(X,Y)=1/(√2·√2)=1/2</var></strong>。</p>
+<p>如果只把 <var>V</var> 的變異數從 1 提高到 3，共變異數仍是 1，但 <var>Var(X)</var> 變成 4，相關降到 <var>1/√8≈0.354</var>：各自的波動變大，不代表共同波動也變大。講義以數學與音樂能力提醒我們，即使觀察到相關，也不能只憑相關係數說改變其中一項會造成另一項改變。</p>
+<div class="lesson-check">
+<h3>自查｜同一因子，對兩個讀值的方向相反</h3>
+<p>令 <var>Z,V,W</var> 相互獨立，變異數依序為 4、1、5；取 <var>X=Z+V</var>、<var>Y=−Z+W</var>。求 <var>Cov(X,Y)</var>、兩個變異數和 <var>ρ(X,Y)</var>，並指出負號是從哪個共同項來的。這個負相關是否證明提高 <var>X</var> 就會使 <var>Y</var> 下降？</p>
+<details><summary>看解答</summary>
+<p>唯一留下的共同項是 <var>Cov(Z,−Z)=−Var(Z)=−4</var>。變異數分別是 <var>4+1=5</var> 和 <var>(−1)²·4+5=9</var>，所以 <var>ρ=−4/√45≈−0.596</var>。負號表示共用的 <var>Z</var> 以相反方向進入兩個讀值。模型裡沒有 <var>X</var> 直接作用到 <var>Y</var> 的項，負相關本身也不足以作這個因果推論。</p>
+</details>
+</div>
+<p class="source-note">教材：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/a3615409c89553af632c2321d57ce513_MITRES_6_012S18_L12.pdf#page=12">MIT RES.6-012，第 12 講，第 12 頁</a>。保留共同因子和兩個獨立分量的原模型，將其關係重繪成箭頭圖；變更變異數與自查為自編。</p>
+</section>
+<section id="correlation-sum-risk">
+<h2 data-topic-terms="相關與總和變異數|等相關模型|correlation and variance of a sum">十筆結果加起來：為什麼每一對的共變異數不能略過？</h2>
+<p>把 <var>n</var> 個結果相加時，方差除了每一項自己的波動，還要算<strong>每一對</strong>變數共同波動的貢獻。若各有相同的標準差 <var>σ&gt;0</var>，且任兩個不同變數的相關係數都為 <var>ρ</var>，每對共變異數就是 <var>ρσ²</var>。對一對 <var>i&lt;j</var>，平方展開有 <var>(i,j)</var> 和 <var>(j,i)</var> 兩項，因此</p>
+<p class="eq"><var>Var(S)=nσ²+2·[n(n−1)/2]·ρσ²</var><br><strong><var>=nσ²[1+(n−1)ρ]</var></strong>　（<var>S=X<sub>1</sub>+⋯+X<sub>n</sub></var>）。</p>
+<p>也可直接數 <var>n(n−1)</var> 個有順序的項，但此時就不能再乘 2。這個式子是假設上述相關結構已成立，並不是說任意指定一個負相關值，都能同時套用到任意多對變數。</p>
+<h3>教材例｜十州的假設模型，只改兩兩相關</h3>
+<p>講義以一家房地產公司在十個州各投資 1,000 萬美元作例。用 <var>X<sub>i</sub></var> 記各州的假設投資報酬（金額以百萬美元為單位，不是百分比），每州平均 1、標準差 1.3。這是比較兩種相關假設的數學算例，不是對實際投資的預測或建議。</p>
+<p>不管是否相關，期望仍能相加，故 <var>E[S]=10</var>。每州變異數 <var>1.3²=1.69</var>；十州共有 <var>10·9/2=45</var> 個不同州的無序配對。接下來只更改這 45 對的共變異數：</p>
+<ul>
+<li><strong>兩兩不相關：</strong>交叉項皆為 0。<var>Var(S)=10·1.69=16.9</var>（百萬美元的平方），<var>SD(S)=√16.9≈4.111</var> 百萬美元。不需要額外假設各州彼此獨立。</li>
+<li><strong>每兩州相關皆為 0.9：</strong>每對共變異數是 <var>0.9·1.69=1.521</var>；所以 <var>Var(S)=16.9+2·45·1.521=153.79</var>，<var>SD(S)=√153.79≈12.401</var> 百萬美元。</li>
+</ul>
+<p>所以各州的平均和標準差不變，總和的標準差仍可變為約 3.02 倍。不是每對額外加的 1.521 特別大，而是 45 對都要算，而且每對都在平方展開出現兩次。</p>
+<div class="lesson-check">
+<h3>自查｜只比較兩種相關假設</h3>
+<p>四個讀值各有平均 5、標準差 2。令 <var>S</var> 為四個讀值的總和。比較「每一對不相關」與「每一對相關係數都為 <var>1/4</var>」兩種情形：請分別求 <var>E[S]</var>、<var>Var(S)</var>、<var>SD(S)</var>，並寫出相關情形有幾個無序配對及每一對的共變異數。</p>
+<details><summary>看解答</summary>
+<p>兩種情形的平均都是 <var>4·5=20</var>。不相關時，<var>Var(S)=4·2²=16</var>，標準差為 4。兩兩相關為 <var>1/4</var> 時，有 <var>4·3/2=6</var> 對，每對共變異數 <var>(1/4)·2²=1</var>，所以 <var>Var(S)=16+2·6·1=28</var>，標準差為 <var>√28≈5.292</var>。</p>
+</details>
+</div>
+<p class="source-note">教材：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/a3615409c89553af632c2321d57ce513_MITRES_6_012S18_L12.pdf#page=13">MIT RES.6-012 第 12 講，第 13 頁</a>、<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/43688005bed234bd40bd999388b1101c_MITRES_6_012S18_L12AS.pdf#page=13">第 13 頁註記版</a>。保留教材原假設與單位，補齊配對計數及中間算式；自查為自編。</p>
+</section>
+<section id="practice"><h2 tabindex="-1">自查｜只改變表示方式</h2>
+<p>沿用圖左的 Y = −X，改記 Y′ = 2Y＋5，再改記 Y″ = −2Y＋5。與 X 的相關係數分別是多少？</p>
+<details class="note probability-answer"><summary>核對：先看倍數的正負號</summary><p>Y′ 的偏差及標準差都乘 2，相關係數仍為 −1。Y″ 的偏差反轉方向，標準差仍乘 2，相關係數變為 ＋1。兩種寫法外加的 5 都只移動平均。</p></details>
+</section>
+<section id="reading"><h2 tabindex="-1">回讀與數學依據</h2>
+<p>要比較線性關係的方向與強弱，可以看 ρ；若要判斷有沒有非線性關係，先看配對點的位置。若問題改為「知道部分資訊後，另一個量的平均是多少？」，要算的是下一篇的條件期望。</p>
+<details class="note probability-answer"><summary>教材與圖解來源</summary><ul><li><a href="https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class07-prep-b_pdf/">MIT 18.05，閱讀 7b：Covariance and Correlation</a>，對應標準化、相關係數範圍與解讀。</li><li><a href="https://www.itl.nist.gov/div898/handbook/eda/section3/scatterp.htm">NIST/SEMATECH e-Handbook：Scatter Plot</a>，對應散布圖中的線性關係與「關聯不證明因果」。</li></ul><p>本文自編三個等機率點與換尺度自查，圖為本站依這三點繪製，並非量測資料。</p></details>
+<nav class="probability-nav" aria-label="機率入門篇目導覽"><a href="/principle-explorer-pages/mathematics/covariance/">上一篇：共變異數與總和的變異數</a><a href="/principle-explorer-pages/mathematics/conditional-expectation/">下一篇：條件期望與全期望定律</a><a href="/principle-explorer-pages/mathematics/units/probability/#article-directory">回文章目錄</a><a href="/principle-explorer-pages/mathematics/units/counting/#extension">回到有限計數延伸入口</a></nav>
+</section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

@@ -1,0 +1,83 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>熱力學路徑與能量收支｜原理探索所</title><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head><body data-course-subject="材料科學"><main data-article-body class="thermo-page"><p><a href="/principle-explorer-pages/courses/">課程總覽</a> / 材料科學 / 材料熱力學</p><nav class="lesson-nav" aria-label="單元導覽"><a href="./">單元首頁</a><a href="lesson-3.html">← 上一課</a><a href="check.html">概念診斷與回讀</a></nav><h1 id="同一終點兩條能量路徑" data-search-alias="兩條能量路徑|同一終點，兩條能量路徑">熱力學路徑與能量收支</h1>
+<h2 id="問題設定">問題設定</h2>
+<p>兩條路的初態和終態相同，內能變化 ΔU 就相同。熱量 Q 和功 W 仍可能不同。沿 P–V 圖找出體積有變的段落，算完功，再用第一定律算熱。</p>
+<p>1 mol 經典單原子理想氣體，初態 A：T₀ = 300 K、V₀ = 10 L；終態 B：T₁ =
+600 K、V₁ = 20
+L。全程只含體積功，所畫各段採機械可逆的準靜態極限。氣體仍是練習模型，不用它代表固體的熱容量。</p>
+<p>兩條路線：</p>
+<ul>
+<li>路線甲：先在 V₀ 定容加熱至 T₁，再於 T₁ 等溫膨脹至 V₁。</li>
+<li>路線乙：先於 T₀ 等溫膨脹至 V₁，再在 V₁ 定容加熱至 T₁。</li>
+</ul>
+<h2 id="read-pv-first">先沿圖走一遍，再計算</h2><p>先保持預設值 T₁ = 600 K、體積比 r = 2。橫軸是體積，縱軸是壓力。沿綠色甲路線，先找 V = 10 L 的直立線段：體積不變，溫度由 300 K 升至 600 K。接著沿彎曲線向右，在 600 K 下膨脹到 20 L。</p><p>再沿橘色乙路線：先在 300 K 下沿較低的曲線膨脹到 20 L，最後在 V = 20 L 的直立線段加熱到 600 K。兩條直立線都沒有橫向寬度，因此體積功為零；兩條等溫曲線的面積才決定各路線的功。</p><h2 id="動手比較能量差在哪裡">動手比較：能量差在哪裡？</h2>
+<p>先只顯示甲，再只顯示乙。注意等溫段下的面積，再比較兩路線的吸熱量。將體積比設為
+1，或將終溫降回 300 K，觀察差異何時消失。</p>
+<section data-article-width="workspace" class="thermo-lab" aria-labelledby="pv-title"><h3 id="pv-title">同一終點，兩條路徑</h3><div class="pv-workspace">
+<svg id="pv-plot" viewBox="0 0 500 250" role="img" aria-label="壓力體積圖。兩路線共享起點 A 與終點 B，箭頭代表行進方向。橫軸是體積（L），縱軸是壓力（kPa）。"></svg>
+<div class="pv-panel">
+<div class="pv-sliders">
+<div class="pv-slider"><label for="pv-t">終溫 T₁</label> <output id="pv-temp" for="pv-t">600</output> K<input id="pv-t" type="range" min="300" max="900" step="25" value="600"></div>
+<div class="pv-slider"><label for="pv-r">體積比 r</label> <output id="pv-ratio" for="pv-r">2.00</output><input id="pv-r" type="range" min="1" max="3" step="0.05" value="2"></div>
+</div>
+<div class="pv-actions">
+<label><input id="show-a" type="checkbox" checked><span class="pv-key pv-key-a" aria-hidden="true"></span>甲路線</label>
+<label><input id="show-b" type="checkbox" checked><span class="pv-key pv-key-b" aria-hidden="true"></span>乙路線</label>
+<button type="button" id="pv-reset">重設</button>
+</div>
+<div id="pv-result" aria-live="polite">
+<table data-reading-table="custom" aria-label="兩條路徑的熱與功（焦耳）">
+<thead><tr><th scope="col">能量（J）</th><th scope="col">甲</th><th scope="col">乙</th></tr></thead>
+<tbody><tr><th scope="row">熱量 Q</th><td id="pv-qa">7,199</td><td id="pv-qb">5,470.1</td></tr>
+<tr><th scope="row">功 W<sub>on</sub></th><td id="pv-wa">−3,457.7</td><td id="pv-wb">−1,728.8</td></tr></tbody>
+</table>
+<p class="pv-comparison"><span>吸熱差 Q<sub>甲</sub> − Q<sub>乙</sub> ≈ <strong id="pv-heat-gap">1,728.8</strong> J</span><span>共同 ΔU <strong id="pv-du">3,741.3</strong> J</span></p>
+</div></div></div>
+<p class="thermo-note" id="pv-balance">守恆殘差 Q + W<sub>on</sub> − ΔU（J）：甲 <span id="pv-balance-a">0</span>，乙 <span id="pv-balance-b">0</span>。</p><p class="thermo-note">ΔU = 3nR(T₁−T₀)/2；W_on,甲 = −nRT₁ ln r；W_on,乙 = −nRT₀ ln r；Q = ΔU−W_on。R = 8.314 J/(mol·K)。熱進入與對系統做功為正。圖的曲線面積對應 W_out = −W_on；1 kPa·L = 1 J。</p></section>
+<h2 id="calculate-paths">依圖逐段列能量帳</h2><p>以下計算使用預設的 600 K、20 L；若剛才改了滑桿，請先按「重設」，再對照數值。第一步先算不依賴路徑的量：</p>
+<p class="reader-math-scroll" tabindex="0" aria-label="公式，可水平捲動"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Δ</mi><mi>U</mi><mo>=</mo><mi>n</mi><msub><mi>C</mi><mrow><mi>V</mi><mo>,</mo><mi>m</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>T</mi><mn>1</mn></msub><mo>−</mo><msub><mi>T</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mn>3</mn><mn>2</mn></mfrac><mi>n</mi><mi>R</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>T</mi><mn>1</mn></msub><mo>−</mo><msub><mi>T</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>3741.3</mn><mspace width="0.222em"></mspace><mi mathvariant="normal">J</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\Delta U=nC_{V,m}(T_1-T_0)=\frac{3}{2}nR(T_1-T_0)=3741.3\ \mathrm{J}.</annotation></semantics></math></p>
+<p>定容段沒有體積功，因此各路線的 W_on 都只來自等溫段：</p>
+<p class="reader-math-scroll" tabindex="0" aria-label="公式，可水平捲動"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mrow><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi></mrow><mo>,</mo><mtext mathvariant="normal">甲</mtext></mrow></msub><mo>=</mo><mi>−</mi><mi>n</mi><mi>R</mi><msub><mi>T</mi><mn>1</mn></msub><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>V</mi><mn>1</mn></msub><mi>/</mi><msub><mi>V</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mi>−</mi><mn>3457.7</mn><mspace width="0.222em"></mspace><mi mathvariant="normal">J</mi></mrow><annotation encoding="application/x-tex">W_{\mathrm{on},\text{甲}}=-nRT_1\ln(V_1/V_0)\approx-3457.7\ \mathrm{J}</annotation></semantics></math>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>W</mi><mrow><mrow><mi mathvariant="normal">o</mi><mi mathvariant="normal">n</mi></mrow><mo>,</mo><mtext mathvariant="normal">乙</mtext></mrow></msub><mo>=</mo><mi>−</mi><mi>n</mi><mi>R</mi><msub><mi>T</mi><mn>0</mn></msub><mo>ln</mo><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>V</mi><mn>1</mn></msub><mi>/</mi><msub><mi>V</mi><mn>0</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mi>−</mi><mn>1728.8</mn><mspace width="0.222em"></mspace><mi mathvariant="normal">J</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">W_{\mathrm{on},\text{乙}}=-nRT_0\ln(V_1/V_0)\approx-1728.8\ \mathrm{J}.</annotation></semantics></math></p>
+<p>由 Q = ΔU − W_on 得：甲吸熱約 7199.0 J，乙約 5470.1
+J。兩條路線的內能增加相同，甲卻在較高溫度膨脹，對外做更多功，因此也需要更多熱。</p>
+<p>這不是違反能量守恆，也不是「高溫路線有較多內能留在終點」；兩條路線終態完全相同，差別已隨功傳給環境。</p>
+<h2 id="獨立推導題">獨立推導題</h2>
+<ol type="1">
+<li>保留 T₀、T₁ 與 r 為符號，證明 Q_甲−Q_乙 = nR(T₁−T₀)ln r。</li>
+<li>若把路線甲正向走完，再沿路線乙反向回到 A，循環淨做功 W_out
+是多少？</li>
+<li>「終溫相同，所以吸熱相同」漏掉了哪些條件？</li>
+</ol>
+<details><summary>展開解答</summary>
+<h3>1. 先消去共同的內能差</h3>
+<ol><li>兩條路線有相同氣體、物質量與起終狀態，所以 ΔU_甲 = ΔU_乙。每條路線都滿足 Q = ΔU − W_on。</li>
+<li>逐項相減：Q_甲−Q_乙 = (ΔU−W_on,甲)−(ΔU−W_on,乙) = −W_on,甲 + W_on,乙。</li>
+<li>定容段的體積功為零。兩個可逆等溫段分別給出 W_on,甲 = −nRT₁ ln r、W_on,乙 = −nRT₀ ln r，故 Q_甲−Q_乙 = nRT₁ ln r − nRT₀ ln r = <strong>nR(T₁−T₀)ln r</strong>。</li>
+<li>r 是體積比，沒有單位；ln r 也沒有單位。nR(T₁−T₀) 的單位為 mol × J/(mol·K) × K = J。當 T₁ &gt; T₀、r &gt; 1 時，差值為正：高溫膨脹對外做更多功，也需要更多熱。r = 1 或 T₁ = T₀ 時，差值均為零。</li></ol>
+<h3>2. 正向甲，加上反向乙</h3>
+<ol><li>甲從 A 到 B 對外做功 W_out,甲 = +nRT₁ ln r。乙原本也從 A 到 B；沿乙<strong>反向</strong>回到 A 時，功反號，W_out,乙反 = −nRT₀ ln r。</li>
+<li>因此循環淨對外做功 W_out,cycle = nR(T₁−T₀)ln r。代入 n = 1 mol、R = 8.314 J/(mol·K)、T₁−T₀ = 300 K，r = 20 L/10 L = 2，得到 1×8.314×300×ln 2 ≈ <strong>1728.8 J</strong>。體積只出現在同單位比值裡，L 相消，不需另乘 1000。</li>
+<li>循環回到 A，因此 ΔU_cycle = 0。以對外做功記號寫第一定律：0 = Q_net − W_out,cycle，所以 Q_net 也約為 +1728.8 J。</li>
+<li>檢查方向：高溫路徑膨脹、低溫路徑壓縮，膨脹時交出的功較多，循環淨對外做功為正；等於 P–V 圖封閉區域的有向面積。若把整個循環反向，淨熱與淨功都反號。</li></ol>
+<h3>3. 終溫相同，還缺什麼？</h3>
+<p>先問比較的是不是同一物質、相、物質量與相同起態；只給終溫甚至不能保證內能差相同。即使限定同一理想氣體、同物質量且起終溫都相同，使 ΔU 相同，也還要看路徑中的功。由 Q = ΔU − W_on 可知，W_on 不同就可有不同 Q。本題兩條路線正是反例：ΔU 都是 3741.3 J，甲的 Q = 3741.3−(−3457.7) ≈ 7199.0 J，乙的 Q = 3741.3−(−1728.8) ≈ 5470.1 J。數值差來自四捨五入；做差時宜保留未取整的中間值。</p>
+</details>
+<h2 id="本單元的邊界">本單元的邊界</h2>
+<p>我們已能算出指定過程的能量交換，但單靠第一定律，還不能判定哪個變化會自發發生。下一個單元才引入熱機、熵與第二定律，之後再建立適合材料相平衡的自由能。這條順序讓每一個新工具都有它要解決的問題。</p>
+<details><summary>本單元參考來源</summary><p>本單元依下列教材重新編寫概念說明、推導與例題；不是 MIT 講義逐字翻譯或官方解答。</p>
+<ul>
+<li>MIT 3.020 Thermodynamics of Materials, Spring 2021, Rafael
+Jaramillo：課程日程、Lecture 1–4、Problem Set 1。官方入口
+<a href="https://ocw.mit.edu/courses/3-020-thermodynamics-of-materials-spring-2021/">https://ocw.mit.edu/courses/3-020-thermodynamics-of-materials-spring-2021/</a>
+。Lecture 2 用於系統/相/狀態與材料性質；Lecture 3
+用於熱功與第一定律；Lecture 4 用於路徑功計算。Pset 1
+作為系統辨識、資料查核與定律應用的難度參照，未搬用其題目或稱有官方解答。</li>
+<li>講義
+<a href="https://ocw.mit.edu/courses/3-020-thermodynamics-of-materials-spring-2021/pages/lecture-notes-and-latex/">MIT 3.020 講義與下載</a></li>
+<li>作業
+<a href="https://ocw.mit.edu/courses/3-020-thermodynamics-of-materials-spring-2021/pages/assignments/">https://ocw.mit.edu/courses/3-020-thermodynamics-of-materials-spring-2021/pages/assignments/</a></li>
+<li>原課指定 Robert T. DeHoff, Thermodynamics in Materials Science
+相關第1–4章作延伸參考。未聲稱已讀取未提供的完整教科書。</li>
+</ul>
+<p>MIT OCW 原教材的授權請見官方課程頁及各文件標示。所有示意圖由本站重繪，假想固體數據有明確標記，不冒充實驗資料。</p>
+</details><nav class="lesson-nav" aria-label="單元導覽"><a href="./">單元首頁</a><a href="lesson-3.html">← 上一課</a><a href="check.html">概念診斷與回讀</a><a href="../second-law/">接著學習熱機與第二定律 →</a></nav></main><script src="labs.js" defer></script><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

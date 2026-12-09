@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ore 與 Dirac 定理：Hamilton 迴路的充分條件｜原理探索所</title><meta name="description" content="證明缺邊兩端夠密時可以加邊，並分清 Ore 和 Dirac 的充分條件。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/graph-theory/">圖論</a> / <a href="/principle-explorer-pages/mathematics/graph-theory/degrees-and-structure/">度數與圖的結構</a></p>
+<h1>Ore 與 Dirac 定理：Hamilton 迴路的充分條件</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/graph-theory/covers/ore-dirac-hamilton-cycles.svg" width="650" height="166" alt="證明缺邊兩端夠密時可以加邊，並分清 Ore 和 Dirac 的充分條件。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead"><strong>Ore 定理</strong>給出一個靠度數判斷 Hamilton 迴路必存在的條件。有限簡單無向圖有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">n\ge3</annotation></semantics></math> 個頂點時，如果每一對尚未相鄰的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>,</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">x,y</annotation></semantics></math> 都滿足 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">deg</mi><mo>⁡</mo></mrow><mi>x</mi><mo>+</mo><mrow><mi mathvariant="normal">deg</mi><mo>⁡</mo></mrow><mi>y</mi><mo>≥</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">\deg x+\deg y\ge n</annotation></semantics></math>，圖就有一條走遍全部頂點的迴路。<strong>Dirac 定理</strong>則要求每個頂點的度數至少 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">n/2</annotation></semantics></math>。兩個未相鄰頂點各有至少 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">n/2</annotation></semantics></math>，相加便符合 Ore。</p></header>
+<section id="edge-addition">
+<h2 data-topic-terms="Hamilton 閉包加邊|Hamilton closure">若缺邊兩端的度數夠高，可以先加這條邊</h2>
+<p>考慮不相鄰的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>,</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">x,y</annotation></semantics></math>，且度數和至少為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>。若原圖有 Hamilton 迴路，加上 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">xy</annotation></semantics></math> 後仍有。反過來，假定加邊後找到一條 Hamilton 迴路。如果它沒用到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">xy</annotation></semantics></math>，直接保留即可。</p>
+<p>如果迴路用了 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">xy</annotation></semantics></math>，取掉這一邊，會留下原圖裡的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> 路徑。把順序寫成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>v</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">v_1,\ldots,v_n</annotation></semantics></math>，其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mn>1</mn></msub><mo>=</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">v_1=x</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>n</mi></msub><mo>=</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">v_n=y</annotation></semantics></math>。在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math> 個相鄰間隔中，把能用邊 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><msub><mi>v</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">xv_{i+1}</annotation></semantics></math> 的第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 格做第一種記號，能用邊 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>i</mi></msub><mi>y</mi></mrow><annotation encoding="application/x-tex">v_i y</annotation></semantics></math> 的格做第二種記號。</p>
+<p>兩種記號各出現 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">deg</mi><mo>⁡</mo></mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">\deg x</annotation></semantics></math> 與 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">deg</mi><mo>⁡</mo></mrow><mi>y</mi></mrow><annotation encoding="application/x-tex">\deg y</annotation></semantics></math> 次。度數和至少 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>，卻只有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math> 格，所以必有一格 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 同時有兩個記號。先從 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 沿原路走到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>i</mi></msub><annotation encoding="application/x-tex">v_i</annotation></semantics></math>，用邊跳到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>，逆走到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mrow><mi>i</mi><mo>+</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">v_{i+1}</annotation></semantics></math>，再直接回 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>。所得迴路只用原圖的邊且各點都走一次。</p>
+
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 165" role="img" aria-label="Two original chords close a cycle across the shared gap" data-lesson-diagram>
+<polyline points="30.00,88.00 86.00,88.00 142.00,88.00" fill="none" stroke="#2c7261" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="198.00,88.00 254.00,88.00 310.00,88.00" fill="none" stroke="#2c7261" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="142.00,88.00 198.00,88.00" fill="none" stroke="#789386" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 30 88 Q 114 5 198 88" stroke="#a34b30" fill="none" stroke-width="3"/>
+<path d="M 142 88 Q 225 175 310 88" stroke="#a34b30" fill="none" stroke-width="3"/>
+<text x="113" y="31" fill="#a34b30" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">First mark</text>
+<text x="233" y="152" fill="#a34b30" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Second mark</text>
+<polyline points="137.00,109.00 170.00,96.00" fill="none" stroke="#789386" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="103" y="113" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Shared gap</text>
+<circle cx="30" cy="88" r="10" fill="#eff3e8"/>
+<circle cx="30" cy="88" r="10" fill="none" stroke="#234638"/>
+<text x="30" y="92" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">x</text>
+<circle cx="86" cy="88" r="10" fill="#eff3e8"/>
+<circle cx="86" cy="88" r="10" fill="none" stroke="#234638"/>
+<text x="86" y="92" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">v₂</text>
+<circle cx="142" cy="88" r="10" fill="#eff3e8"/>
+<circle cx="142" cy="88" r="10" fill="none" stroke="#234638"/>
+<text x="142" y="92" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">v₃</text>
+<circle cx="198" cy="88" r="10" fill="#eff3e8"/>
+<circle cx="198" cy="88" r="10" fill="none" stroke="#234638"/>
+<text x="198" y="92" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">v₄</text>
+<circle cx="254" cy="88" r="10" fill="#eff3e8"/>
+<circle cx="254" cy="88" r="10" fill="none" stroke="#234638"/>
+<text x="254" y="92" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">v₅</text>
+<circle cx="310" cy="88" r="10" fill="#eff3e8"/>
+<circle cx="310" cy="88" r="10" fill="none" stroke="#234638"/>
+<text x="310" y="92" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">y</text>
+</svg><figcaption>圖只畫閉合步驟用到的邊。兩個記號落在同一個間隔。跟著上方與下方的弧線繞一圈，可避開中間的灰色間隔並走遍所有點。</figcaption></figure>
+</section>
+<section id="ore-theorem">
+<h2 data-topic-terms="Ore 定理|Ore theorem">逐條加邊，再把迴路帶回原圖</h2>
+<p>當每一對未相鄰點都滿足 Ore 條件時，可以反覆加上這些缺邊。度數只增不減，剩下的缺邊仍符合條件。加完成為完全圖，顯然可沿所有點繞一圈。按照相反順序撤去新邊，每次都由上一段說明迴路仍然存在，因此原圖也有。</p>
+<p>門檻若從 <var>n</var> 降為 <var>n</var> − 1，就可能得到沒有 Hamilton 迴路的圖。取兩個四點完全圖，只讓它們共用頂點 C，合起來有 7 點。每一對未相鄰的點都分居兩側，度數各為 3，總和是 6。假如有 Hamilton 迴路，從迴路中刪去 C 後，應留下走遍其餘各點的一條路。圖的兩側此時卻沒有任何邊相連，所以沒有這條路。</p>
+<figure id="ore-threshold-figure" data-reader-visual>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 155" role="img" aria-label="All pairs within A B C D are adjacent. All pairs within C E F G are adjacent. Removing C leaves two separate triangles." data-lesson-diagram>
+<line x1="30" y1="47" x2="82" y2="87" stroke="#2c7261" stroke-width="2"/>
+<line x1="30" y1="47" x2="165" y2="87" stroke="#2c7261" stroke-width="2"/>
+<line x1="30" y1="47" x2="30" y2="128" stroke="#2c7261" stroke-width="2"/>
+<line x1="82" y1="87" x2="165" y2="87" stroke="#2c7261" stroke-width="2"/>
+<line x1="82" y1="87" x2="30" y2="128" stroke="#2c7261" stroke-width="2"/>
+<line x1="165" y1="87" x2="30" y2="128" stroke="#2c7261" stroke-width="2"/>
+<line x1="165" y1="87" x2="300" y2="47" stroke="#2c7261" stroke-width="2"/>
+<line x1="165" y1="87" x2="248" y2="87" stroke="#2c7261" stroke-width="2"/>
+<line x1="165" y1="87" x2="300" y2="128" stroke="#2c7261" stroke-width="2"/>
+<line x1="300" y1="47" x2="248" y2="87" stroke="#2c7261" stroke-width="2"/>
+<line x1="300" y1="47" x2="300" y2="128" stroke="#2c7261" stroke-width="2"/>
+<line x1="248" y1="87" x2="300" y2="128" stroke="#2c7261" stroke-width="2"/>
+<circle cx="30" cy="47" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="30" y="52" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">A</text>
+<circle cx="82" cy="87" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="82" y="92" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">B</text>
+<circle cx="30" cy="128" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="30" y="133" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">D</text>
+<circle cx="165" cy="87" r="12" fill="#f8f5ec" stroke="#a34b30" stroke-width="2"/>
+<text x="165" y="92" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">C</text>
+<circle cx="300" cy="47" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="300" y="52" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">E</text>
+<circle cx="248" cy="87" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="248" y="92" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">F</text>
+<circle cx="300" cy="128" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="300" y="133" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">G</text>
+</svg>
+<figcaption>兩個四點完全圖只共用 C。去掉 C，左邊的 A、B、D 和右邊的 E、F、G 就各成一個三角形。</figcaption></figure>
+</section>
+<section id="dirac-comparison">
+<h2 data-topic-terms="Dirac 定理|Dirac theorem">用六點判斷哪一個定理用得上</h2>
+<p>讓 A、B、C、D、E 五點兩兩相鄰，F 只連 A 和 B。F 的度數只有 2，小於 3，未達 Dirac 的條件。F 與 C、D、E 是所有未相鄰的配對，另一端的度數都是 4，所以三組和均為 6，達到 Ore 條件。實際上可走 F–A–C–D–E–B–F。</p>
+<p>這些條件各能保證存在。若檢查未達，可以另外找一條迴路，也能回讀刪點法證明某些圖沒有迴路。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜只有六邊的環圖</h2>
+<p>將六點改成只有 A–B–C–D–E–F–A 的邊。它滿足 Dirac 或 Ore 嗎？能從這兩個條件的結果直接判斷有沒有 Hamilton 迴路嗎？</p>
+<details class="note"><summary>核對答案</summary><p>每點度數都是 2，未達 Dirac 的 3。每對不相鄰的點度數和為 4，未達 Ore 的 6。但列出的六邊本身就是一條 Hamilton 迴路。檢查未達時，兩條充分條件都無法排除迴路。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Chartrand–Zhang《A First Course in Graph Theory》§6.2，本地 PDF 第 183–186 頁。Ore、Dirac 及加邊等價依教材改寫。七點反例依本地 PDF 第 185 頁圖 6.18 重繪。六點圖與自查為自編。<a href="/principle-explorer-pages/mathematics/graph-hamilton-paths/#separating-vertices">回讀 Hamilton 迴路的定義與刪點必要條件</a></p><p><a href="/principle-explorer-pages/mathematics/graph-theory/degrees-and-structure/#article-directory">回單元文章目錄</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

@@ -1,0 +1,101 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>偏序關係與可比較性｜原理探索所</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head><body class="reading-width-pilot"><a class="skip" href="#main">跳到正文</a><main data-article-body id="main">
+<header class="hero"><p class="eyebrow">數學 / 離散數學 / 關係與分類</p><h1 data-search-alias="一定排得出第一名嗎？">偏序關係與可比較性</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/article-covers/partial-orders.svg" width="520" height="152" alt="A 與 B 各自包含空集合，也各自包含在聯集內，兩者並列。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">偏序是同時滿足自反、反對稱與傳遞的關係；不同元素可以互不可比。把每個元素換成「所有不大於它的元素」所成的集合，就能用集合包含表示原來的偏序。本篇也說明如何限制可比較的範圍，或逐座標比較一組元素。</p></header>
+<aside><strong>閱讀起點</strong><p>先讀<a href="/principle-explorer-pages/mathematics/relations/">關係與等價分類</a>中的有序對、自反與傳遞，並能辨認集合包含。這一篇把「同一類」換成「誰不晚於誰、誰包含於誰」，學會讀分岔的順序圖、分辨不同的「最小」，最後排出不違反先後限制的流程。</p><details><summary>起點檢查：包含與相等</summary><p>設 A={照片}、B={照片,聲音}。A⊆B 成立，B⊆A 不成立。若兩個集合各自包含於對方，逐元素可知它們相等。這個觀察會成為下一節的關鍵。</p></details></aside>
+<nav aria-label="本篇段落"><a href="#compare">比較規則</a><a href="#axioms">偏序定義</a><a href="#hasse">讀順序圖</a><a href="#extremes">最小與極小</a><a href="#bounds">上下界</a><a href="#lab">整除實驗</a><a href="#schedule">安排順序</a><a href="#practice">練習</a></nav>
+<section id="compare"><h2>1｜不能比較，不等於一樣</h2><p>在所有由「照片、聲音」選出的集合中，用 ⊆ 比較內容。空集合包含於每一份資料；{照片} 和 {聲音} 都包含於 {照片,聲音}，但兩者互不包含。</p>
+<figure><svg data-lesson-diagram viewBox="0 0 520 340" role="img" aria-labelledby="setTitle setDesc"><title id="setTitle">集合包含的菱形順序</title><desc id="setDesc">下方空集合分別連到左側照片集合及右側聲音集合，兩者再連到上方照片聲音集合。兩側沒有向上路徑相連。</desc><g stroke="#17685f" stroke-width="3"><path d="M260 280 L125 170 L260 60 L395 170 Z" fill="none"/></g><g fill="#fff" stroke="#17685f" stroke-width="2"><rect x="170" y="32" width="180" height="54" rx="14"/><rect x="55" y="143" width="140" height="54" rx="14"/><rect x="325" y="143" width="140" height="54" rx="14"/><rect x="220" y="253" width="80" height="54" rx="14"/></g><g font-size="23" fill="#193f39" text-anchor="middle"><text x="260" y="67">{Photo, Audio}</text><text x="125" y="178">{Photo}</text><text x="395" y="178">{Audio}</text><text x="260" y="288">∅</text></g></svg><figcaption>沿線往上，表示包含於上方集合。左右位置只為了排版；不能把「在右邊」當作比較大小的依據。第三節會說明這種簡化圖省略了哪些線。</figcaption></figure>
+<p>{照片} 與 {聲音} 是不同集合，但 ⊆ 在兩個方向都不成立。這叫不可比較，不是相等；改用元素個數比較，就已換了規則。</p></section>
+<section id="axioms"><h2>2｜從包含關係抽出三個條件</h2><p>用 a≼b 表示「a 按照目前規則不大於 b」。符號 ≼ 不是固定的數值大小，可以代表包含、整除或工作依賴。集合 A 上的<strong>偏序</strong>，在本篇採用以下三條定義：</p><ol><li><strong>自反：</strong>每個 a 都有 a≼a。</li><li><strong>反對稱：</strong>若 a≼b 且 b≼a，則 a=b。</li><li><strong>傳遞：</strong>若 a≼b 且 b≼c，則 a≼c。</li></ol>
+<p>把集合與偏序一起寫成 (A,≼)，稱為偏序集。<strong>對稱</strong>說「一旦正向成立，反向也成立」；<strong>反對稱</strong>說「若兩個方向都成立，兩端必相等」。兩者不是互相否定；只含自配對的關係同時符合兩者。偏序還要求自反，所以 (a,a) 不只允許，而且必須保留。</p>
+<div class="example"><h3>完整檢查：正整數的整除</h3><p>a∣b 讀成「a 整除 b」，意思是存在整數 k，使 b=ak。在正整數範圍，這個 k 也為正整數。</p><ul><li>自反：a=a×1，所以 a∣a。</li><li>反對稱：若 b=ak 且 a=bℓ，代入得 a=akℓ。a&gt;0 可以約去，得 kℓ=1；正整數 k、ℓ 只能都為1，所以 a=b。</li><li>傳遞：若 b=ak、c=bℓ，則 c=a(kℓ)，所以 a∣c。</li></ul><p>範圍不能省略：若在包含負數的全體整數上直接用整除，2∣−2 且 −2∣2，但 2≠−2，反對稱就失敗。</p></div>
+<h3>什麼時候能排成一條線？</h3><p>若 a≼b 或 b≼a，稱 a、b <strong>可比較</strong>；兩個方向都不成立，稱<strong>不可比較</strong>。若任意兩元素都可比較，這個偏序是<strong>全序</strong>。平常正整數的 ≤ 是全序；整除不是，例如 2 不整除3，3也不整除2。</p>
+<details><summary>先判斷：同分能否形成偏序？</summary><p>若比的是學生，兩人同分就會讓不同元素雙向成立，破壞反對稱；若只比分數數值，則是通常的全序。</p></details>
+<p>需要排除自己時，定義<strong>嚴格偏序</strong> a≺b 為 a≼b 且 a≠b。它無自反配對且傳遞。證明傳遞時：a≺b、b≺c 給出 a≼c；若 a=c，會有 a≼b≼a，反對稱迫使 a=b，矛盾。反過來，給定無自反且傳遞的 ≺，加入所有相等配對可得到 ≼。</p>
+<h3 id="total-relation-versus-order" data-topic-terms="全關係與全序|全定義|total relation|total order">全定義和全序，檢查的不是同一件事</h3>
+<p>MIT 講義說關係 R 在集合 A 上<strong>全定義</strong>，是指每個 a ∈ A 至少找到一個 b ∈ A 使 aRb；b 可以就是 a。稱偏序 R 為<strong>全序</strong>，則是指每對不同的 a、b 都可比較，也就是 aRb、bRa 至少有一個成立。前者查每個點有沒有去向；後者查每一對不同的點能不能比較。</p>
+<p>以 1、2、3、6 上的整除關係為例：每個數都整除自己，故全定義；但 2 與 3 互不整除，所以不是全序。反過來，在 {1,2,3} 上用「&lt;」是嚴格全序，但 3 沒有更大的數可指向，也不指向自己，所以這個關係不全定義。</p>
+<p class="source-note">辨析依 <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/173cd272b3b35d2c1998e996104e86f9_ln4.pdf#page=8">MIT 6.042J Fall 2005，Week 4 §3.2 與註 2，頁 8</a>；兩個數字小例與自查為本站補充。</p>
+<p id="total-relation-versus-order-check"><strong>自查：</strong>在 {1,2,3} 上仍用嚴格小於作關係。只加一個自配對 (3,3) 後，這個新關係是否全定義？每對不同元素是否仍可比較？它是不是本站定義的弱偏序或嚴格偏序？分別說出判斷理由。</p>
+<details id="total-relation-versus-order-answer"><summary>展開自查解答</summary><p>全定義：1 可指向 2，2 可指向 3，3 指向自己。不同元素間的配對沒改，所以每對仍可比較。但不是本站的弱偏序，因為 1、2 沒有自配對；也不是本站的嚴格偏序，因為 3 有自配對。若用下文的 MIT 混合對角線慣例，它仍是偏序，且每對不同元素可比較。</p></details>
+<h3 id="set-valued-order" data-topic-terms="集合值函數|偏序的集合表示|主下集">每個偏序都能用集合包含表示</h3>
+<p>設 <i>A</i> 上已有偏序 ≼。把每個 <i>a</i> 對應到集合 <i>D</i>(<i>a</i>) = {<i>x</i> ∈ <i>A</i>：<i>x</i> ≼ <i>a</i>}。集合 <i>A</i> 不必有限。這個集合收下所有不大於 <i>a</i> 的元素，也包含 <i>a</i> 自己。</p>
+<p class="formula"><i>a</i> ≼ <i>b</i> ⇔ <i>D</i>(<i>a</i>) ⊆ <i>D</i>(<i>b</i>)。</p>
+<p><strong>由偏序到包含：</strong>若 <i>a</i> ≼ <i>b</i>，那麼任何 <i>x</i> ≼ <i>a</i> 的元素，都由傳遞性得到 <i>x</i> ≼ <i>b</i>。<strong>由包含回到偏序：</strong><i>a</i> ∈ <i>D</i>(<i>a</i>)，若 <i>D</i>(<i>a</i>) ⊆ <i>D</i>(<i>b</i>)，便有 <i>a</i> ∈ <i>D</i>(<i>b</i>)，即 <i>a</i> ≼ <i>b</i>。若兩個集合相等，兩方向都成立，反對稱迫使 <i>a</i> = <i>b</i>；所以嚴格偏序 ≺ 正好對應<strong>真包含</strong> ⊊。這是由既有偏序推出的表示，不是替換本站的定義。</p><p>反過來，若先給每個元素一個集合，用真包含比較這些輸出會得到嚴格偏序。若改用包含（允許等號）來做弱偏序，還要讓不同元素的輸出不同，否則相同輸出會使兩方向都成立，卻不是同一元素。</p>
+<h3 id="rational-cuts-order" data-topic-terms="有理數下集|有理數稠密|實數的次序表示|真包含">只用有理數的集合，怎麼分辨兩個實數的大小？</h3>
+<p>上文用「所有不大於 a 的元素」表示一個偏序元素。MIT 講義給了另一種做法：對每個實數 r，只記下嚴格小於它的<strong>有理數</strong>，令 H(r) = {q ∈ ℚ：q &lt; r}。雖然沒有把所有實數都列進集合，仍然有 <strong>a &lt; b 當且僅當 H(a) ⊊ H(b)</strong>。</p>
+<p>若 a &lt; b，每個比 a 小的有理數也比 b 小，所以 H(a) ⊆ H(b)。要讓包含是<strong>真的</strong>，還差一個只在 H(b) 的見證。取正整數 m，使 m(b − a) &gt; 1。令 k = ⌊ma⌋ + 1，則 ma &lt; k ≤ ma + 1 &lt; mb。故有理數 k/m 落在 a 與 b 之間，屬於 H(b) 卻不屬於 H(a)。這裡用到的正是有理數在實數間的稠密性。</p>
+<p>反過來，若 H(a) ⊊ H(b)，a 不可能等於 b，否則兩集合相同；也不可能大於 b，否則上面的推理會給出反向的真包含。只剩 a &lt; b。例如 a = 1/4、b = 3/4 時，1/2 就是 H(b) 有而 H(a) 沒有的有理數。</p>
+<p class="source-note">有理數集合表示依 <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/173cd272b3b35d2c1998e996104e86f9_ln4.pdf#page=7">MIT 6.042J Fall 2005，Week 4 §3.1，頁 7</a>改寫；用下取整構造見證與自查為本站補充。</p>
+<p id="rational-cuts-order-check"><strong>自查：</strong>改成只收整數，J(r) = {k ∈ ℤ：k &lt; r}。請找兩個不同的實數 a &lt; b，卻使 J(a) = J(b)，並說明為何沒有只在 J(b) 的整數。對你選的同一對 a、b，再給一個在 H(b) 卻不在 H(a) 的有理數。</p>
+<details id="rational-cuts-order-answer"><summary>展開自查解答</summary><p>例如 a = 1/5、b = 2/5。小於任何一個的整數恰好是不大於 0 的整數，因為兩者都在 0 和 1 之間；沒有介於 a、b 的整數，也沒有整數等於 a。1/3 是有理數且介於 a、b 之間，屬於 H(b) 而不屬於 H(a)。這說明把有理數改成整數後，集合不再能區分每一對不同實數。</p></details>
+<h3 id="reverse-inclusion-complement" data-topic-terms="反向包含|補集反轉|集合值函數|偏序表示">用補集把真包含的方向反過來</h3>
+<p>令 A、B 都是同一全集 U 的子集合，補集相對於 U。若要把「A 真包含 B」寫成原來的「某個集合真包含於另一個集合」，可以先把每個集合換成它的補集：</p>
+<p><strong>B ⊊ A 當且僅當 U ∖ A ⊊ U ∖ B。</strong></p>
+<p>若 B ⊊ A，任何不在 A 的元素一定也不在 B，所以 U ∖ A ⊆ U ∖ B。又可以選一個在 A 卻不在 B 的元素；它在 U ∖ B，卻不在 U ∖ A，所以是真包含。反過來對這兩個補集再做一次同樣的推理，並用 U ∖ (U ∖ A) = A、U ∖ (U ∖ B) = B，就得到 B ⊊ A。這個雙向推理要求原集合都在同一個 U 裡。</p>
+<p>例如 U = {1,2,3,4}，A = {1,2,3}、B = {1,3}。B 真包含於 A；補集分別為 {4} 與 {2,4}。元素 2 本來見證 A 比 B 多了元素，換成補集後，反而見證 B 的補集比 A 的補集多了元素。於是「真超集」這個嚴格偏序，也能用集合值函數 A ↦ U ∖ A 的<strong>真子集</strong>來表示。</p>
+<p class="source-note">補集表示依 <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/173cd272b3b35d2c1998e996104e86f9_ln4.pdf#page=8">MIT 6.042J Fall 2005，Week 4 §3.1，Example 3.4，頁 8</a>改寫；完整雙向理由與自查為本站補充。</p>
+<p id="reverse-inclusion-complement-check"><strong>自查：</strong>A = {紅、藍}、B = {紅}。先用 U = {紅、藍、綠} 算 U ∖ A、U ∖ B，並指出哪個元素使包含是「真」的。若改用 V = {紅、綠}，仍硬算 V ∖ A、V ∖ B，兩者還能分辨 A 與 B 的先後嗎？說明這時哪一個必要條件不成立。</p>
+<details id="reverse-inclusion-complement-answer"><summary>展開自查解答</summary><p>U ∖ A = {綠}、U ∖ B = {藍、綠}；藍見證前者是真子集。換成 V 後，V ∖ A 與 V ∖ B 都是 {綠}，分不出先後。原因是 A 不包含於 V，原本區分 A 與 B 的藍本來就不在 V，不能出現在任何一邊的差集。</p></details>
+<h3 id="divisor-set-order" data-topic-terms="因數集合|整除偏序的集合表示|因數集合包含">用因數集合讀回整除關係</h3>
+<p>對每個正整數 n，定義 D(n) = {d ∈ ℕ：d &gt; 0 且 d ∣ n}，也就是 n 的所有正因數。對正整數 a、b，<strong>a ∣ b 當且僅當 D(a) ⊆ D(b)</strong>。</p>
+<ul>
+<li><strong>由整除到包含：</strong>若 a ∣ b，任取 d ∈ D(a)。因為 d ∣ a 且 a ∣ b，由整除的傳遞性得 d ∣ b，所以 d ∈ D(b)。</li>
+<li><strong>由包含到整除：</strong>若 D(a) ⊆ D(b)，利用 a 本身一定在 D(a)，得 a ∈ D(b)，也就是 a ∣ b。這一步靠的是一個特定成員，不是靠數兩邊各有幾個因數。</li>
+</ul>
+<p>例如 D(6) = {1,2,3,6}、D(12) = {1,2,3,4,6,12}，前者真包含於後者，讀回 6 ∣ 12 且 6 ≠ 12。一般而言，若 a ∣ b 且 a ≠ b，就不能同時有 b ∣ a（正整數的整除具反對稱性）；因此 b 自己就在 D(b) 而不在 D(a)，見證真包含。</p>
+<p class="source-note">依 <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/173cd272b3b35d2c1998e996104e86f9_ln4.pdf#page=8">MIT 6.042J Fall 2005，Week 4 §3.1，Example 3.5，頁 8</a>展開原講義的因數集合表示；數值與自查為本站補充。</p>
+<p id="divisor-set-order-check"><strong>自查：</strong>列出 D(8) 和 D(10)，找出各自有而另一邊沒有的一個成員，判斷 8、10 在整除偏序下能否比較。如果改允許 n 為負數但 D(n) 仍只收正因數，D(8) 和 D(−8) 能不能區分 8 與 −8？為什麼這不會推翻上面在正整數上的結論？</p>
+<details id="divisor-set-order-answer"><summary>展開自查解答</summary><p>D(8) = {1,2,4,8}、D(10) = {1,2,5,10}。4 只在前者，5 只在後者，故兩邊都不包含對方，8、10 不可比較。D(−8) 還是 {1,2,4,8}，因 d ∣ 8 恰好也有 d ∣ −8，因數集合不能區分這兩個不同整數。原結論只在正整數討論偏序表示；負數互為相反數時可彼此整除，反對稱性不再成立。</p></details>
+<h3 id="mixed-diagonal-order" data-topic-terms="廣義偏序|混合自配對|偏序定義慣例">讀 MIT 講義時：只有部分自配對算偏序嗎？</h3>
+<p>本站用 ≼ 表示每個元素都能與自己比較的偏序，用 ≺ 表示完全不含自配對的嚴格偏序。MIT 6.042J 2005 年講義還容許第三種情況：只要<strong>不同元素</strong>的先後恰好能用集合的真包含表示，對角線上的自配對可以全有、全無或只保留一部分。這是用詞範圍不同，不是把「自反」改成「有些元素能和自己比較」。</p>
+<p><strong>怎麼辨認？</strong>講義的判準是「傳遞且反對稱」。先假設存在一個集合值函數 <i>g</i>，使不同元素 <i>a</i>、<i>b</i> 滿足 <i>aRb</i> 當且僅當 <i>g</i>(<i>a</i>) ⊊ <i>g</i>(<i>b</i>)。兩個集合不可能互為真子集，因此 <i>R</i> 反對稱。要查傳遞性，若 <i>aRb</i>、<i>bRc</i>，當 <i>a</i>=<i>b</i> 或 <i>b</i>=<i>c</i> 時，<i>aRc</i> 已是其中一個前提；否則兩次真包含依序串起來，<i>g</i>(<i>a</i>) ⊊ <i>g</i>(<i>c</i>)，所以 <i>a</i>≠<i>c</i> 且 <i>aRc</i>。</p>
+<p><strong>反過來，怎麼造出集合？</strong>若已知 <i>R</i> 傳遞且反對稱，令 <i>g</i>(<i>a</i>) = {<i>a</i>} ∪ {<i>x</i>：<i>xRa</i>}，先把 <i>a</i> 自己放進集合，不管 <i>aRa</i> 有沒有成立。對不同的 <i>a</i>、<i>b</i>：</p>
+<ul>
+<li>若 <i>aRb</i>，則 <i>a</i> 本身在 <i>g</i>(<i>b</i>) 裡；其他 <i>x</i> ∈ <i>g</i>(<i>a</i>) 都滿足 <i>xRa</i>，由傳遞性也在 <i>g</i>(<i>b</i>) 裡。<i>b</i> 在 <i>g</i>(<i>b</i>) 裡卻不在 <i>g</i>(<i>a</i>) 裡，否則 <i>bRa</i> 與反對稱矛盾。故是真包含。</li>
+<li>若 <i>g</i>(<i>a</i>) ⊊ <i>g</i>(<i>b</i>)，由 <i>a</i> ∈ <i>g</i>(<i>a</i>) 得 <i>a</i> ∈ <i>g</i>(<i>b</i>)；兩者不同，只可能是因為 <i>aRb</i>。</li>
+</ul>
+<div class="example"><h4>算給你看：從配對算出三個集合</h4><p>在 {甲,乙,丙} 上只放 (甲,甲)、(甲,丙)、(乙,丙)。不同元素沒有雙向配對，且唯一能接兩步的方式都從甲的自配對開始，接出的結果 (甲,甲) 或 (甲,丙) 都已在表中，故傳遞且反對稱。按公式得到下表：</p>
+<table><caption>多加自己，只是構造集合，不是更改原關係</caption><thead><tr><th scope="col">元素</th><th scope="col">原關係有自配對？</th><th scope="col"><i>g</i> 的輸出</th></tr></thead><tbody><tr><th scope="row">甲</th><td>有</td><td>{甲}</td></tr><tr><th scope="row">乙</th><td>無</td><td>{乙}</td></tr><tr><th scope="row">丙</th><td>無</td><td>{甲,乙,丙}</td></tr></tbody></table>
+<p>甲和乙的輸出都真包含於丙的輸出，甲與乙的輸出則互不包含。這正好讀回兩個不同元素間的配對。原關係不是本站的 ≼ 或 ≺，但符合講義慣例。若只想保留同一個先後骨架，補齊自配對就是 ≼，移除全部自配對就是 ≺。</p></div>
+<p><strong>自查｜缺少的是自配對，還是傳遞配對？</strong>在 {甲,乙,丙} 上，<i>R</i> 只含 (乙,乙)、(甲,乙)、(乙,丙)。這符合講義的偏序嗎？如果不符合，只加一個不同元素間的配對來修正，再寫出修正後的 <i>g</i>(甲)、<i>g</i>(乙)、<i>g</i>(丙)。修正後是本站的 ≼、≺，還是都不是？</p>
+<details><summary>展開解答</summary><p>最初甲→乙→丙而沒有甲→丙，所以不傳遞；補甲或丙的自配對都不能解決。加入 (甲,丙) 後，甲→乙→丙被補齊，涉及乙自配對的兩步也都只重複原配對；沒有其他兩步走法，也沒有不同元素間雙向成立。輸出依序是 {甲}、{甲,乙}、{甲,乙,丙}。修正後仍只有乙有自配對，因此符合講義偏序，但既不是本站的 ≼，也不是 ≺。</p></details>
+<h3 id="relation-product" data-topic-terms="關係之積|關係的乘積|乘積偏序|product order">關係之積：每個座標都要通過比較</h3>
+<p>若 <i>R</i><sub>1</sub> 從 <i>A</i><sub>1</sub> 到 <i>B</i><sub>1</sub>，<i>R</i><sub>2</sub> 從 <i>A</i><sub>2</sub> 到 <i>B</i><sub>2</sub>，它們的積 <i>R</i><sub>1</sub> × <i>R</i><sub>2</sub> 是從 <i>A</i><sub>1</sub> × <i>A</i><sub>2</sub> 到 <i>B</i><sub>1</sub> × <i>B</i><sub>2</sub> 的關係，判準如下：</p>
+<p class="formula">(<i>a</i><sub>1</sub>, <i>a</i><sub>2</sub>) 與 (<i>b</i><sub>1</sub>, <i>b</i><sub>2</sub>) 相關 ⇔ <i>a</i><sub>1</sub> <i>R</i><sub>1</sub> <i>b</i><sub>1</sub> 且 <i>a</i><sub>2</sub> <i>R</i><sub>2</sub> <i>b</i><sub>2</sub>。</p>
+<p>兩個座標分開檢查，沒有中介元素。關係合成則要有一個中介元素把前後兩次配對接起來，和<a href="/principle-explorer-pages/mathematics/functions/#composition">函數合成</a>把前後兩步接起來的想法相近。若兩個關係分別在各自的集合上，且都具傳遞性，兩次配對能分別在每個座標上接起來，所以積也具傳遞性。自反、對稱與反對稱同樣逐座標驗證；因此兩個偏序的積仍是偏序，兩個等價關係的積仍是等價關係。若任一關係沒有自配對，積也沒有自配對。</p>
+<p>但全序的積不一定是全序。回看照片、聲音的集合，把「有／沒有」分別寫成 1、0。兩個座標各用 0 ≤ 1 比較，只有照片是 (1, 0)，只有聲音是 (0, 1)；兩個方向都各有一個座標不通過，所以這兩項不可比較。這也不是<strong>字典序</strong>：不是第一個座標分勝負後就停止比較。</p>
+</section>
+<section id="hasse"><h2>3｜一張圖不必畫出所有配對</h2><p>在有限偏序中，如果 a≺b，而且找不到 c 使 a≺c≺b，就說 b <strong>覆蓋</strong> a。只畫覆蓋連線，讓較大的元素在上方，就得到<strong>Hasse 圖</strong>：</p><ol><li>不畫 a≼a 的迴圈，因為每個元素都有。</li><li>不畫已能由中間元素連出的線。例如 1∣2 且 2∣4，就不另外畫1到4。</li><li>兩點間若有一路向上的連線路徑，就能讀回它們的嚴格關係。不能先往下再往上來推論可比較。</li></ol>
+<p>讀圖時，不同兩點即使沒有直接連線，只要有一路向上的路徑，就能由傳遞性推回關係；兩邊都沒有向上路徑才不可比較。同一點則由自反性比較。</p>
+<h3 id="relation-restriction" data-topic-terms="關係的限制|偏序限制|restricted relation">關係的限制：只留下兩端都在新範圍的配對</h3>
+<p>設 <i>R</i> 是 <i>A</i> 上的關係，<i>B</i> ⊆ <i>A</i>。把 <i>R</i> <strong>限制到</strong> <i>B</i>，就是在 <i>B</i> 上保留所有且只保留兩端都屬於 <i>B</i> 的原配對：</p>
+<p class="formula"><i>R</i>｜<sub><i>B</i></sub> = <i>R</i> ∩ (<i>B</i> × <i>B</i>)。</p>
+<p>若原關係具傳遞性，限制後也具傳遞性：若留下 (<i>a</i>,<i>b</i>) 和 (<i>b</i>,<i>c</i>)，原關係就有 (<i>a</i>,<i>c</i>)，而兩端也都還在 <i>B</i>。同理，原本的自反、對稱、反對稱也都會保留。自反只要求範圍內每個元素的自配對仍在；範圍外不用保留。若原本沒有自配對，限制後也不會出現自配對，所以等價關係、偏序限制後仍是同一類型。但<a href="/principle-explorer-pages/mathematics/relations/#relation-images">全定義或滿射</a>未必保留：若原關係只有 (0,1)、(1,0)，限制到 {0} 後，0 沒有任何去向或來源。</p>
+<p>整除排序由 {1,2,4} 限制到 {1,4} 後，1∣4 從頭到尾都成立，卻因中間點 2 被移除而成了新的覆蓋線。<strong>限制的是配對的範圍，不是只把 Hasse 圖上碰到 2 的線擦掉。</strong></p></section>
+<section id="extremes"><h2>4｜「沒有更小」與「比所有都小」不同</h2><p>考慮 A={2,3,4,6}，仍用整除比較。2、3沒有其他 A 中元素整除它們，所以都是<strong>極小元素</strong>。但2不能整除3，3也不能整除2，沒有一個元素整除所有 A 中元素，所以<strong>最小元素不存在</strong>。</p><div class="tablewrap"><table data-reading-table="standard"><caption>全部條件都只對目前偏序集 A 檢查</caption><thead><tr><th scope="col">名稱</th><th scope="col">必須符合</th></tr></thead><tbody><tr><td>極小 m</td><td>不存在 x≠m 且 x≼m</td></tr><tr><td>最小 m</td><td>每個 x∈A 都有 m≼x</td></tr><tr><td>極大 M</td><td>不存在 x≠M 且 M≼x</td></tr><tr><td>最大 M</td><td>每個 x∈A 都有 x≼M</td></tr></tbody></table></div>
+<p>A={2,3,4,6} 的極大元素是4與6，最大元素不存在。4與6不能比較，因此「最大數值6」不是整除關係的最大元素。</p><h3>最小元素為什麼至多一個？</h3><p>假設 m、n 都最小。m 最小給出 m≼n，n 最小給出 n≼m。反對稱得到 m=n。因此最小可以不存在，若存在則唯一；最大同理。極小可以有好幾個，不能套用這個結論。</p>
+<p>任何<strong>非空有限</strong>偏序都有極小元素：任選一點，不是極小就往嚴格更小的點走。不能重訪舊點，否則由傳遞會形成 a≺a；元素只有有限個，所以過程必停在極小點。這不保證最小元素存在。有限條件也重要：整數 Z 按 ≤ 排列，每個 n 都有更小的 n−1，沒有極小元素。</p></section>
+<section id="bounds"><h2>5｜找共同上界，不是只在兩個元素裡選</h2><p>在整個偏序集 A 裡，另選一組 S⊆A。若 u∈A 滿足每個 s∈S 都有 s≼u，u 是 S 的<strong>上界</strong>。上界要在 A 中，卻不必在 S 中。下界方向相反。</p><p>在 A={1,2,3,4,6,12} 的整除關係中，S={4,6} 的共同上界是{12}，共同下界是{1,2}。2 是下界集合中最大的，所以是 S 的<strong>最大下界</strong>；12 是上界集合中最小的，所以是<strong>最小上界</strong>。兩者亦稱下確界、上確界。</p>
+<p>不是看到圖中「最低的一個上界」就可以命名：它必須小於等於<strong>每個</strong>上界。若上界有兩個互不可比的極小元素，最小上界就不存在。圖的垂直高度是呈現方式，正式判準仍是關係。</p>
+<details><summary>例子：有共同上界，仍沒有最小上界</summary><p>在正整數集合 A={2,3,12,18} 用整除比較，S={2,3} 的共同上界是12、18。12不整除18，18也不整除12，所以兩者都是極小上界，卻都不是最小上界。6雖在所有正整數中是最小公倍數，但6不在目前 A 裡，不能拿來作答。</p></details>
+<p>對任意兩個正整數，在全體正整數的整除偏序中，最大下界是最大公因數，最小上界是最小公倍數。最大公因數被每個共同因數整除；最小公倍數整除每個共同倍數。這些才是偏序中的判準，不只是十進位數值大小。在所有子集合以 ⊆ 比較時，兩集合的最大下界是交集，最小上界是聯集：交集包含於兩者，任一共同子集合也包含於交集；聯集的證明反向即可。</p></section>
+<section id="lab"><h2>6｜親手改變可比較的範圍</h2><div class="lab"><p>目前只使用12的正因數，關係固定為整除。勾選要保留的元素，圖會重新計算覆蓋線；再選兩個元素，比較它們與共同的上下界。</p>
+<fieldset><legend>保留哪些元素？</legend><div id="elements" class="buttons"></div></fieldset><div class="buttons"><button id="all">保留全部</button><button id="middle">只留 2、3、4、6</button></div>
+<div class="pair"><label>元素 a <select id="a"></select></label><label>元素 b <select id="b"></select></label></div><p id="pair-status" aria-live="polite"></p>
+<figure><svg id="diagram" viewBox="0 0 420 410" role="img" aria-label="目前集合的整除 Hasse 圖"></svg><figcaption>上方表示整除關係中的後方，不是把每個數值依大小排成直線。所有配對的文字結果在下方，無須只靠圖判讀。</figcaption></figure><div id="result" aria-live="polite"></div></div>
+<p><strong>試這個變化：</strong>先保留全部、選 a=4 與 b=6，觀察它們不可比較，卻仍有共同上界12。再取消12，兩者就沒有目前範圍內的共同上界；不能把已移除的12算進答案。</p></section>
+<section id="schedule"><h2>7｜沒有唯一排名，仍能安排合法順序</h2><p>把嚴格偏序讀作「必須在前」。圖中的 W、G 互不依賴，所以互換它們的位置不會違反原限制。</p><p>把有限偏序的所有元素排成一列，同時保留每一條原有先後限制，叫<strong>線性延伸</strong>；在依賴圖上尋找這樣的排列，也叫<strong>拓撲排序</strong>。</p><ol><li>從尚未取走的元素中選一個極小元素，放到列尾。</li><li>移除它，保留其他元素原本的關係。</li><li>重複直到取完；可能有不只一種選法。</li></ol>
+<p>為何方法可行？剩餘元素仍是有限偏序，非空時一定有極小元素。若原本 a≺b，b不可能在a尚未取走時被選為極小，所以排列一定把a放在b之前。步數恰是元素個數，因此有限步完成。排成一列時增加的先後，是這次安排的選擇，不能反過來宣稱W本來就一定要在G前面。</p><p>如果可以同時做多項任務，接著看<a href="/principle-explorer-pages/mathematics/graph-dag-scheduling/#parallel-layers">怎麼把依賴圖分成最少的工作輪次</a>。</p></section>
+<section id="practice"><h2>綜合練習｜每題先寫條件與理由</h2>
+<article><h3>1｜反對稱不是「沒有雙向箭頭」</h3><p>在 {甲,乙} 上只放 (甲,甲)、(乙,乙)。此關係對稱嗎？反對稱嗎？是全序嗎？</p><details><summary>展開解答</summary><p>對稱：每一對反轉仍是自己。反對稱：雙向成立時兩端本來就相等，不存在不同元素的雙向配對。亦自反、傳遞，所以是偏序；但甲乙不可比較，不是全序。</p></details></article>
+<article><h3>2｜刪去中間點</h3><p>正整數 A={1,2,4,8} 以整除排序。列覆蓋線，再刪去2，重新列線。1∣8的關係消失了嗎？</p><details><summary>展開解答</summary><p>原本覆蓋線為1–2、2–4、4–8。刪去2後為1–4、4–8。1∣8仍成立，只是由向上路徑1–4–8表示，不另畫直接線。</p></details></article>
+<article><h3>3｜極值與範圍</h3><p>A={2,3,6,12} 用整除比較。求極小、最小、極大、最大；再求 S={2,3} 的上下界。</p><details><summary>展開解答</summary><p>極小為2、3，沒有最小；極大與最大皆為12，因每個元素都整除12。S的上界為6、12，最小上界是6，因6∣12；沒有下界，因A中沒有同時整除2和3的元素。1不在A中，故不能補進來。</p></details></article>
+<article><h3>4｜最小上界唯一嗎？</h3><p>若同一 S 有兩個最小上界 u、v，證明它們相等。</p><details><summary>展開解答</summary><p>v是上界，而u不大於任何上界，所以u≼v。交換角色得v≼u。由反對稱u=v。注意不能只說兩者都是「極小上界」；極小只排除更小的上界，不保證與另一個上界可比較。</p></details></article>
+<article><h3>5｜唯一極小，是否就是最小？</h3><p>證明非空有限偏序若只有一個極小元素m，則m是最小。哪一步用到有限？</p><details><summary>展開解答</summary><p>任取x，若不是極小，就反覆往嚴格更小元素走。有限性與不能重訪保證終止於某個極小元素，唯一性迫使終點是m。沿這條鏈使用傳遞得到m≼x；x任意，m就是最小。沒有有限性，下降未必停止；例如一個獨立點m與整數Z的互不連通聯集，Z內用≤，m只和自己相關，m是唯一極小卻不是最小。</p></details></article>
+<article><h3>6｜排序增加了什麼？</h3><p>工作 a 必須在 c 前，b也必須在c前；a與b無限制。列所有合法排列，說明為什麼不能由其中一個排列推得a≺b。</p><details><summary>展開解答</summary><p>只有 a,b,c 與 b,a,c 兩種，c必須最後。第一種把a放b前是安排，不是依賴；第二種同樣滿足原規則，便是「a必先於b」的反例。</p></details></article>
+</section><section id="sources"><h2>來源與延伸閱讀</h2><p>MIT 6.042J, Mathematics for Computer Science, Fall 2005，<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/173cd272b3b35d2c1998e996104e86f9_ln4.pdf">Week 4: Binary Relations</a>，§§3.1–3.5、4.2–4.3。集合值表示見 §3.4 定理 3.10，關係之積與限制見 §3.5。講義也容許某些元素有自配對、某些沒有的廣義偏序，見<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/173cd272b3b35d2c1998e996104e86f9_ln4.pdf#page=7">§§3.1–3.4（印刷／PDF 第 7–9 頁，定理 3.10）</a>；對照說明見<a href="#mixed-diagonal-order">讀 MIT 講義時</a>。本文的偏序一律指自反、反對稱、傳遞的版本，對應該講義的 weak partial order；嚴格偏序另行標明，避免不同教材慣例混用。整除圖、互動與練習為重新設計；上下界在本文另以定義和推導完整說明。</p><p><a href="/principle-explorer-pages/mathematics/relations/">← 回讀：關係與等價分類</a> · <a href="/principle-explorer-pages/mathematics/functions/">接著學習：函數與映射 →</a> · <a href="/principle-explorer-pages/mathematics/discrete-math/">返回離散數學課程</a></p></section></main><footer>原理探索所・偏序與可比較性</footer><script type="module" src="app.mjs"></script><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

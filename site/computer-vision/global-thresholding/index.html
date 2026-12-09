@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>從直方圖選門檻：反覆分組與 Otsu｜原理探索所</title><meta name="description" content="用九格直方圖看起始門檻如何影響反覆分組，再用 Otsu 比較兩種切法。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/computer-vision/processing-figures.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head><body data-course-subject="資訊">
+<main id="main" data-article-body>
+<h1>從直方圖選門檻：反覆分組與 Otsu</h1>
+<p class="lead">第一單元用給定門檻做遮罩。這篇要從灰階資料選門檻，可反覆更新兩組平均，也可用 Otsu 比較切法。先以九格直方圖試算，再看三組切法和邊緣取樣。</p>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/computer-vision/previews/global-thresholding.svg" width="520" height="152" alt="用同一個灰階門檻，把中央偏暗的像素留下為前景。" fetchpriority="high" decoding="async">
+  <a class="article-cover-link" href="#threshold-figure">看圖解</a>
+</div>
+<!-- article-cover:end -->
+<section id="two-splits">
+  <h2>九格只需要比較兩種切法</h2>
+  <p>沿用<a href="/principle-explorer-pages/computer-vision/histogram-equalization/#histogram">等化課的原始直方圖</a>。灰階 40 有 4 格，100 有 2 格，160 有 3 格。本課把 <code>g ≤ T</code> 劃為暗側，視為候選前景。門檻落在 40 到未滿 100 之間，只有灰階 40 的格子入選。向右移到 100，灰階等於門檻的兩格一起進來。</p>
+  <figure id="threshold-figure" class="cv-static-comparison" data-reader-visual>
+<svg data-cv-diagram xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 264" width="420" height="264" role="img" aria-labelledby="threshold-title threshold-desc">
+<title id="threshold-title">Two splits of the same histogram</title><desc id="threshold-desc">Both rows show counts 4, 2, 3 at gray levels 40, 100, 160. At threshold 80 four pixels are dark. At threshold 110 six pixels are dark.</desc>
+
+<g font-family="system-ui,sans-serif" font-size="17" fill="var(--cv-ink)">
+<text x="16" y="30" font-weight="700">T = 80</text>
+<text x="401" y="30" text-anchor="end">4 dark pixels</text>
+<path d="M45 104H365" stroke="var(--cv-line)"/>
+<rect x="84.20" y="64" width="22" height="40" fill="var(--cv-signal)"/>
+<text x="95.20" y="59" text-anchor="middle">4</text>
+<text x="95.20" y="126" text-anchor="middle">40</text>
+<rect x="159.49" y="84" width="22" height="20" fill="var(--cv-line)"/>
+<text x="170.49" y="79" text-anchor="middle">2</text>
+<text x="170.49" y="126" text-anchor="middle">100</text>
+<rect x="234.78" y="74" width="22" height="30" fill="var(--cv-line)"/>
+<text x="245.78" y="69" text-anchor="middle">3</text>
+<text x="245.78" y="126" text-anchor="middle">160</text>
+<path d="M145.39 50V108" stroke="var(--cv-ochre)" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="16" y="143" font-weight="700">T = 110</text>
+<text x="401" y="143" text-anchor="end">6 dark pixels</text>
+<path d="M45 217H365" stroke="var(--cv-line)"/>
+<rect x="84.20" y="177" width="22" height="40" fill="var(--cv-signal)"/>
+<text x="95.20" y="172" text-anchor="middle">4</text>
+<text x="95.20" y="239" text-anchor="middle">40</text>
+<rect x="159.49" y="197" width="22" height="20" fill="var(--cv-signal)"/>
+<text x="170.49" y="192" text-anchor="middle">2</text>
+<text x="170.49" y="239" text-anchor="middle">100</text>
+<rect x="234.78" y="187" width="22" height="30" fill="var(--cv-line)"/>
+<text x="245.78" y="182" text-anchor="middle">3</text>
+<text x="245.78" y="239" text-anchor="middle">160</text>
+<path d="M183.04 163V221" stroke="var(--cv-ochre)" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="404" y="243" text-anchor="end" fill="var(--cv-muted)">Gray level</text>
+</g></svg><figcaption>直方圖相同，門檻從 80 增到 110 時，灰階 100 的兩格跟著進入暗側。</figcaption></figure>
+  <p>把門檻移到空的灰階槽中，分組會維持原樣。灰階是整數時，<strong>40–99</strong> 與 <strong>100–159</strong> 各代表一種非空切法。小於 40 或大於等於 160 會使一組為空，無法比較兩組平均。</p>
+</section>
+<section id="intermeans">
+  <h2 data-topic-terms="iterative thresholding|全域門檻|intermeans">反覆分組用當前兩組的中點更新</h2>
+  <p>先挑一個能分出兩組的門檻。每一輪先分組，再各自取平均，最後把兩個平均值的中點當作新門檻。這裡用群組成員連續兩輪相同作停止條件。</p>
+  <ol>
+    <li>從 100 開始。暗側有四格 40、兩格 100，平均是 60；亮側三格的平均是 160。</li>
+    <li>更新到 (60 + 160) / 2 = 110。兩組成員和上一輪相同，因此停在 110，遮罩含 6 格。</li>
+  </ol>
+  <p>若改從 60 開始，暗側平均 40，亮側平均 136，下一輪停在 88，遮罩只含 4 格。兩個結果都穩定，所以「已停止更新」只代表目前的分組不再變。</p>
+</section>
+<section id="otsu-score">
+  <h2 data-topic-terms="Otsu|大津法|組間變異量">Otsu 比的是所有非空切法的組間變異量</h2>
+  <p>令 w₀、w₁ 是兩組各占全部像素的比率，μ₀、μ₁ 是兩組平均灰階。Otsu 把<strong>平均值之差的平方</strong>乘上兩組的比率。兩組平均離得較遠會增加分數，只有極少像素落在一邊則會壓低權重。</p>
+  <p class="cv-threshold-formula"><strong>組間變異量</strong> = w₀ w₁ (μ₀ − μ₁)²</p>
+  <table data-reading-table="standard">
+    <caption>同一份九格直方圖的兩種非空切法</caption>
+    <thead><tr><th scope="col">整數門檻</th><th scope="col">暗側格數</th><th scope="col">兩組平均</th><th scope="col">組間變異量</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">40–99</th><td>4</td><td>40、136</td><td><strong>2,275.56</strong></td></tr>
+      <tr><th scope="row">100–159</th><td>6</td><td>60、160</td><td>2,222.22</td></tr>
+    </tbody>
+  </table>
+  <p>第一列是 (4/9) × (5/9) × (40 − 136)²，分數較高。因此本例選 40–99。程式若需要傳回一個整數，可約定取並列中最小的 40，得到相同的四格遮罩。若影像只有一種灰階，兩組無法同時非空，應回報沒有可評分的切法。</p>
+</section>
+<section id="multi-threshold">
+  <h2 data-topic-terms="多重門檻|三類 Otsu|多級 Otsu|multi Otsu|multiple thresholds|multilevel thresholding">放兩道門檻，把灰階分成三組</h2>
+  <p>暗部、中間與亮部需要分開時，可用兩道門檻 T₁、T₂。三組是 g ≤ T₁、T₁ &lt; g ≤ T₂，以及 g &gt; T₂。每一組至少要有一格。把前面九格中的一個 40 改成 70，四種灰階就有三種切法可比較。</p>
+<figure id="multi-threshold-figure" class="cv-static-comparison" data-reader-visual>
+<svg data-cv-diagram xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 190" width="420" height="190" lang="en" role="img" aria-labelledby="multi-threshold-figure-title multi-threshold-figure-desc">
+<title id="multi-threshold-figure-title">Two cutoffs for three groups</title><desc id="multi-threshold-figure-desc">Gray levels 40, 70, 100 and 160 have counts 3, 1, 2 and 3. Cutoffs 50 and 130 put 40 in the first group, 70 and 100 in the second, and 160 in the third.</desc>
+
+<g font-family="system-ui,sans-serif" text-anchor="middle" fill="var(--cv-ink)"><text x="34" y="32" font-size="15">Count</text><path d="M51 45V131H365" fill="none" stroke="var(--cv-line)" stroke-width="1.5"/>
+<g data-gray="40" data-count="3" data-class="1"><rect x="103.8" y="59" width="20" height="72" fill="var(--cv-signal)"/><text x="113.8" y="52" font-size="17">3</text><text x="113.8" y="154" font-size="17">40</text></g>
+<g data-gray="70" data-count="1" data-class="2"><rect x="150.9" y="107" width="20" height="24" fill="var(--cv-alternate)"/><text x="160.9" y="100" font-size="17">1</text><text x="160.9" y="154" font-size="17">70</text></g>
+<g data-gray="100" data-count="2" data-class="2"><rect x="198.0" y="83" width="20" height="48" fill="var(--cv-alternate)"/><text x="208.0" y="76" font-size="17">2</text><text x="208.0" y="154" font-size="17">100</text></g>
+<g data-gray="160" data-count="3" data-class="3"><rect x="292.2" y="59" width="20" height="72" fill="var(--cv-warm)"/><text x="302.2" y="52" font-size="17">3</text><text x="302.2" y="154" font-size="17">160</text></g>
+<g data-threshold="50"><path d="M129.5 42V131" fill="none" stroke="var(--cv-muted)" stroke-width="1.7" stroke-dasharray="4 4"/><text x="129.5" y="31" font-size="17">T1 = 50</text></g>
+<g data-threshold="130"><path d="M255.1 42V131" fill="none" stroke="var(--cv-muted)" stroke-width="1.7" stroke-dasharray="4 4"/><text x="255.1" y="31" font-size="17">T2 = 130</text></g>
+<text x="208" y="178" fill="var(--cv-muted)" font-size="16">Gray level</text></g></svg><figcaption>把原先九格中的一個 40 改成 70。圖用 50、130 畫出最高分的切法。兩道虛線在各自的空灰階區間移動，分組仍相同。</figcaption></figure>
+  <p>把每組的平均 μᵢ 和全圖平均 μ 比較。先算兩者差的平方，乘上該組所占比率 wᵢ，再把三組加起來。組間變異量越高，各組的平均整體就分得越開。</p>
+  <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mi>i</mi></munder><msub><mi>w</mi><mi>i</mi></msub><msup><mrow><mo>(</mo><msub><mi>μ</mi><mi>i</mi></msub><mo>−</mo><mi>μ</mi><mo>)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\sum_i w_i(\mu_i-\mu)^2</annotation></semantics></math>
+  <div class="table-scroll"><table data-reading-table="standard">
+  <caption>四種灰階分成三個非空組</caption><thead><tr><th scope="col">代表門檻</th><th scope="col">同組灰階</th><th scope="col">組間變異量</th></tr></thead>
+  <tbody>
+  <tr><th scope="row">40、70</th><td>40｜70｜100、160</td><td>2,008.89</td></tr>
+  <tr><th scope="row">40、100</th><td>40｜70、100｜160</td><td><strong>2,422.22</strong></td></tr>
+  <tr><th scope="row">70、100</th><td>40、70｜100｜160</td><td>2,413.89</td></tr>
+  </tbody></table></div>
+  <p>最高分讓 70、100 同組。第一道門檻取 40–69、第二道取 100–159，都會得到相同分組。若資料只有兩種灰階，就分不出三個非空組。</p>
+</section>
+<section id="edge-assisted-threshold">
+  <h2 data-topic-terms="邊緣輔助門檻|邊緣直方圖|edge assisted thresholding|edge based histogram">先看邊界兩側，再把門檻套回整張圖</h2>
+  <p>假設最暗的一格是要留下的物件，其餘八格是亮度從 100 降到 60 的背景。全列直接做 Otsu，最高分門檻在 60–79，會留下灰階 20 的物件，也會選到三格背景 60。</p>
+<figure id="edge-histogram-figure" class="cv-static-comparison" data-reader-visual>
+<svg data-cv-diagram xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 170" width="420" height="170" lang="en" role="img" aria-labelledby="edge-histogram-figure-title edge-histogram-figure-desc">
+<title id="edge-histogram-figure-title">Sample pixels on both sides of the strongest edge</title><desc id="edge-histogram-figure-desc">Pixels 8 and 9 have a gray-level difference of 40. Both thresholds are applied to all nine pixels. Estimating the threshold from the full row selects the last four pixels. Estimating it from the two edge samples selects only pixel 9.</desc>
+
+<g data-stage="source" transform="translate(0 13)" font-family="system-ui,sans-serif" text-anchor="middle" fill="var(--cv-ink)"><text x="13" y="22" text-anchor="start" font-size="16" font-weight="650">Pixels</text>
+<g data-position="1" data-value="100" transform="translate(104 0)"><rect width="31" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="15.5" y="22" font-weight="650" font-size="16">100</text></g>
+<g data-position="2" data-value="100" transform="translate(137 0)"><rect width="31" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="15.5" y="22" font-weight="650" font-size="16">100</text></g>
+<g data-position="3" data-value="100" transform="translate(170 0)"><rect width="31" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="15.5" y="22" font-weight="650" font-size="16">100</text></g>
+<g data-position="4" data-value="100" transform="translate(203 0)"><rect width="31" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="15.5" y="22" font-weight="650" font-size="16">100</text></g>
+<g data-position="5" data-value="80" transform="translate(236 0)"><rect width="31" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="15.5" y="22" font-weight="650" font-size="16">80</text></g>
+<g data-position="6" data-value="60" transform="translate(269 0)"><rect width="31" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="15.5" y="22" font-weight="650" font-size="16">60</text></g>
+<g data-position="7" data-value="60" transform="translate(302 0)"><rect width="31" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="15.5" y="22" font-weight="650" font-size="16">60</text></g>
+<g data-position="8" data-value="60" transform="translate(335 0)"><rect width="31" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><rect data-sample="" x="2" y="2" width="27" height="28" fill="none" stroke="var(--cv-ochre)" stroke-width="2"/><text x="15.5" y="22" font-weight="650" font-size="16">60</text></g>
+<g data-position="9" data-value="20" transform="translate(368 0)"><rect width="31" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><rect data-sample="" x="2" y="2" width="27" height="28" fill="none" stroke="var(--cv-ochre)" stroke-width="2"/><text x="15.5" y="22" font-weight="650" font-size="16">20</text></g>
+</g>
+<g data-stage="full-mask" transform="translate(0 69)" font-family="system-ui,sans-serif" text-anchor="middle" fill="var(--cv-ink)"><text x="13" y="13" text-anchor="start" font-size="15" font-weight="650"><tspan x="13">Full-row</tspan><tspan x="13" dy="17">threshold</tspan></text>
+<g data-position="1" data-value="0" transform="translate(104 0)"><rect width="31" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="15.5" y="22" font-weight="650" font-size="16">0</text></g>
+<g data-position="2" data-value="0" transform="translate(137 0)"><rect width="31" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="15.5" y="22" font-weight="650" font-size="16">0</text></g>
+<g data-position="3" data-value="0" transform="translate(170 0)"><rect width="31" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="15.5" y="22" font-weight="650" font-size="16">0</text></g>
+<g data-position="4" data-value="0" transform="translate(203 0)"><rect width="31" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="15.5" y="22" font-weight="650" font-size="16">0</text></g>
+<g data-position="5" data-value="0" transform="translate(236 0)"><rect width="31" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="15.5" y="22" font-weight="650" font-size="16">0</text></g>
+<g data-position="6" data-value="1" transform="translate(269 0)"><rect width="31" height="32" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="15.5" y="22" font-weight="650" font-size="16">1</text></g>
+<g data-position="7" data-value="1" transform="translate(302 0)"><rect width="31" height="32" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="15.5" y="22" font-weight="650" font-size="16">1</text></g>
+<g data-position="8" data-value="1" transform="translate(335 0)"><rect width="31" height="32" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="15.5" y="22" font-weight="650" font-size="16">1</text></g>
+<g data-position="9" data-value="1" transform="translate(368 0)"><rect width="31" height="32" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="15.5" y="22" font-weight="650" font-size="16">1</text></g>
+</g>
+<g data-stage="edge-mask" transform="translate(0 119)" font-family="system-ui,sans-serif" text-anchor="middle" fill="var(--cv-ink)"><text x="13" y="13" text-anchor="start" font-size="15" font-weight="650"><tspan x="13">Edge-based</tspan><tspan x="13" dy="17">threshold</tspan></text>
+<g data-position="1" data-value="0" transform="translate(104 0)"><rect width="31" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="15.5" y="22" font-weight="650" font-size="16">0</text></g>
+<g data-position="2" data-value="0" transform="translate(137 0)"><rect width="31" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="15.5" y="22" font-weight="650" font-size="16">0</text></g>
+<g data-position="3" data-value="0" transform="translate(170 0)"><rect width="31" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="15.5" y="22" font-weight="650" font-size="16">0</text></g>
+<g data-position="4" data-value="0" transform="translate(203 0)"><rect width="31" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="15.5" y="22" font-weight="650" font-size="16">0</text></g>
+<g data-position="5" data-value="0" transform="translate(236 0)"><rect width="31" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="15.5" y="22" font-weight="650" font-size="16">0</text></g>
+<g data-position="6" data-value="0" transform="translate(269 0)"><rect width="31" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="15.5" y="22" font-weight="650" font-size="16">0</text></g>
+<g data-position="7" data-value="0" transform="translate(302 0)"><rect width="31" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="15.5" y="22" font-weight="650" font-size="16">0</text></g>
+<g data-position="8" data-value="0" transform="translate(335 0)"><rect width="31" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="15.5" y="22" font-weight="650" font-size="16">0</text></g>
+<g data-position="9" data-value="1" transform="translate(368 0)"><rect width="31" height="32" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="15.5" y="22" font-weight="650" font-size="16">1</text></g>
+</g>
+</svg><figcaption>橘框是用來估門檻的兩個樣本。下兩排把各自選出的門檻套到整列，1 表示入選。</figcaption></figure>
+  <p>逐對比較相鄰灰階，只有差的絕對值<strong>大於 30</strong>才收兩側的原灰階。此例的非零差依序為 20、20、40，所以只收最右兩格的 60 與 20。這是<a href="/principle-explorer-pages/computer-vision/sobel-edges/#edge-mask">先找強邊緣</a>的一維版本。</p>
+  <p>只用兩格的<strong>原灰階</strong>做 Otsu，門檻 20–59 都等價。取 20 套回整列，只留下灰階 20 的物件。門檻 30 用來挑樣本，門檻 20 才決定哪一格入選。若雜訊或背景也形成強邊緣，樣本可能選偏。</p>
+  <details><summary>自查｜把挑邊緣的門檻從 30 改成 40</summary><p>最大差剛好是 40，而規則要求嚴格大於門檻，所以沒有樣本。這次無法從邊緣樣本估出灰階門檻。</p></details>
+</section>
+<section id="interpret">
+  <h2>分數高，仍要回到原圖檢查</h2>
+  <p>直接用全圖直方圖算 Otsu 時，重排像素會移動遮罩的位置，門檻維持相同。若先用邊緣挑樣本，重排還會影響樣本本身。要判斷四格是否真屬於同一個物件，還要看影像位置與<a href="/principle-explorer-pages/computer-vision/pixel-connectivity/#observe">前景的連通性</a>。若陰影裡的背景比亮區的物件還暗，下一篇會讓門檻隨位置改變。</p>
+</section>
+<section id="self-check" data-reader-check>
+  <h2>自查｜100 和 110 的遮罩一樣嗎？</h2>
+  <p>先用 100 分組，再把門檻改成 110。哪幾格會改變？若改為 99 呢？</p>
+  <details><summary>核對答案</summary><p>100 和 110 都含灰階 100，兩種遮罩相同。99 把那兩格移到亮側，暗側由 6 格變為 4 格。這個差別也說明，套用門檻時要先寫清楚等於門檻歸哪側。</p></details>
+</section>
+<p><a href="/principle-explorer-pages/computer-vision/segmentation-comparison/#comparison">實拍練習：兩枚相接的硬幣</a>。到實拍照片調高門檻，留意銀幣反光逐步入選時，木桌陰影也會被選進來。</p>
+<section id="references">
+  <h2>參考資料</h2>
+  <p>多重門檻與邊緣取樣對照 <a href="https://imageprocessingplace.com/downloads_V3/dip4e_downloads/dip4e_sample_book_material/dip4e_detailed_TOC.pdf#page=10">González、Woods 第四版 §10.3</a>。本頁用一維共邊差選取邊界兩側，示範先挑邊緣附近樣本再估門檻。</p>
+  <ul>
+    <li>González、Woods，《Digital Image Processing》，第 4 版 Global Edition，§10.3，印刷頁 746–752。反覆分組、兩類機率與組間變異量。</li>
+    <li>Nobuyuki Otsu，1979，原始論文。<a href="https://doi.org/10.1109/TSMC.1979.4310076">A Threshold Selection Method from Gray-Level Histograms</a></li>
+  </ul>
+</section>
+<noscript><nav aria-label="課程導覽"><a href="/principle-explorer-pages/computer-vision/sobel-edges/">上一篇</a> · <a href="/principle-explorer-pages/computer-vision/thresholding-unit/#article-directory">單元目錄</a> · <a href="/principle-explorer-pages/computer-vision/local-thresholding/">下一篇</a></nav></noscript>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

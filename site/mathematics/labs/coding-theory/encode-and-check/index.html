@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>用同一組規則編碼和驗碼｜原理探索所</title>
+  <meta name="description" content="從生成矩陣取得碼字，再找出哪些位元變動連同位檢查都看不出來。">
+  <link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+  <link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+  <link rel="stylesheet" href="/principle-explorer-pages/mathematics/labs/lab.css">
+</head>
+<body class="unit-index" data-atlas-domain="domain-math">
+<main class="unit-page math-lab" id="main" data-math-lab="encode-and-check" data-math-lab-course="coding-theory" data-math-lab-unit="/principle-explorer-pages/mathematics/units/parity-checks-and-syndromes/">
+<header class="unit-intro">
+  <h1>用同一組規則編碼和驗碼</h1>
+
+</header>
+<section class="unit-section" id="experiment">
+  <h2 class="lab-accessible-heading">動手試</h2>
+  <p class="lab-first-action">先翻第 2 位，看哪幾組檢查變奇數。</p>
+  <p data-lab-loading>正在載入實驗。</p>
+<noscript><p>開啟 JavaScript 即可操作。也可從頁尾回到課文。</p></noscript>
+<div class="lab-panel" data-lab-workspace hidden>
+  <div class="lab-visual" data-lab-visual></div>
+  <p class="lab-outcome" data-lab-outcome role="status" aria-atomic="true"></p>
+  <div class="lab-primary-control" data-lab-primary hidden></div>
+  <div class="lab-comparison" data-lab-comparison hidden>
+    <p>上一次<span data-lab-previous></span></p>
+  </div>
+  <div class="lab-more">
+    <details data-lab-custom><summary>調整其他條件</summary>
+      <div class="lab-presets" role="group" aria-label="切換實驗條件" data-lab-presets></div>
+      <div class="lab-controls" data-lab-settings></div>
+      <p><button type="button" data-lab-reset>重設</button></p>
+    </details>
+    <details data-lab-details><summary>為什麼會這樣？</summary>
+      <p data-lab-reason></p>
+      <div data-lab-output></div>
+    </details>
+  </div>
+</div>
+</section>
+<section class="unit-section lab-interpretation" id="interpretation">
+  <h2>看完圖，再想一想</h2>
+  <p>兩次都翻到了第 2 位。請用三組的檢查位置，解釋只翻第 2 位會報錯，翻第 2、3、5 位卻會通過。</p>
+  <details><summary>看解釋</summary><p>只翻第 2 位時，第一、三組都改了一位，各由偶數個 1 變成奇數個。再翻第 3 位和第 5 位，第一組受到第 2、3 位兩次翻轉，第三組受到第 2、5 位兩次翻轉。每組同位結果都恢復成偶數，第二組自始未受影響。</p></details>
+  <details><summary>回顧用到的觀念</summary>
+    <div class="lab-lead"><p>前兩位是原訊息，後三位是檢查位。接收端按表中的三組位置數 1，各組都是偶數才通過。</p>
+<p>生成矩陣的兩列是 10110 和 01101。訊息每出現一個 1，就選入相應的列。兩列都選時逐位 XOR，同值變 0，不同變 1。</p></div>
+    <ol class="lab-instructions" start="2"><li>再翻第 3、5 位，看看檢查結果和訊息各自變成什麼。</li></ol>
+  </details>
+</section>
+
+<section class="unit-section" id="references">
+  <h2>回到課文與教材</h2>
+  <ul class="lab-reading-links"><li><a href="/principle-explorer-pages/mathematics/coding-theory/parity-check-matrices/#five-bit-checks">回讀五位元碼的三組檢查</a></li><li><a href="/principle-explorer-pages/mathematics/coding-theory/binary-linear-codes-and-generator-matrix/#generator-matrix">回讀生成矩陣與 XOR</a></li></ul>
+  <ul class="lab-reading-links"><li>印刷頁 50–51、55 的系統形與編碼，第 6 章習題 6.1 的線性碼操作，以及印刷頁 70–71 定理 7.6 的同位檢查矩陣。使用本站現有的五位元碼順序，改為比較多組翻轉的影響。 Raymond Hill，《A First Course in Coding Theory》第 5–7 章</li><li>參考把編碼、生成碼本和同位檢查放在同一實驗的設計。 <a href="https://ecc-iiith.vlabs.ac.in/exp/generator-matrix/index.html">IIIT Hyderabad Virtual Labs，Generator Matrix</a></li></ul>
+</section>
+<footer class="unit-footer lab-footer"><a class="unit-link" href="/principle-explorer-pages/mathematics/units/parity-checks-and-syndromes/#unit-labs">回對應單元</a><a class="unit-link" href="/principle-explorer-pages/mathematics/coding-theory/#math-labs">本課其他 Lab</a><a class="unit-link" href="/principle-explorer-pages/mathematics/labs/">六門數學 Lab</a></footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/mathematics/labs/lab.mjs" type="module"></script>
+</body></html>

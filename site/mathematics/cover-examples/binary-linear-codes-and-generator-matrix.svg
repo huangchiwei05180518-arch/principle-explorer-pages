@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<title>XORing the generator rows 10110 and 01101 gives codeword 11011 for message 11.</title>
+<defs>
+<marker id="tip0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#17695f" stroke-width="2"/></marker>
+<marker id="tip1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#9a5728" stroke-width="2"/></marker>
+<marker id="tip2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#ad4c4b" stroke-width="2"/></marker>
+</defs>
+<rect x="0.00" y="0.00" width="640.00" height="262.00" fill="#edf4ef" stroke="none" stroke-width="2"/>
+<text x="134.00" y="63.00" text-anchor="middle" font-size="26" fill="#4d675d" font-weight="620">First row</text>
+<rect x="219.00" y="28.00" width="48.00" height="48.00" fill="#c3e8da" stroke="none" stroke-width="2"/>
+<text x="243.00" y="63.00" text-anchor="middle" font-size="31" fill="#17695f" font-weight="620">1</text>
+<text x="317.00" y="63.00" text-anchor="middle" font-size="31" fill="#4d675d" font-weight="620">0</text>
+<rect x="367.00" y="28.00" width="48.00" height="48.00" fill="#c3e8da" stroke="none" stroke-width="2"/>
+<text x="391.00" y="63.00" text-anchor="middle" font-size="31" fill="#17695f" font-weight="620">1</text>
+<rect x="441.00" y="28.00" width="48.00" height="48.00" fill="#c3e8da" stroke="none" stroke-width="2"/>
+<text x="465.00" y="63.00" text-anchor="middle" font-size="31" fill="#17695f" font-weight="620">1</text>
+<text x="539.00" y="63.00" text-anchor="middle" font-size="31" fill="#4d675d" font-weight="620">0</text>
+<text x="134.00" y="141.00" text-anchor="middle" font-size="26" fill="#4d675d" font-weight="620">Second row</text>
+<text x="243.00" y="141.00" text-anchor="middle" font-size="31" fill="#4d675d" font-weight="620">0</text>
+<rect x="293.00" y="106.00" width="48.00" height="48.00" fill="#c3e8da" stroke="none" stroke-width="2"/>
+<text x="317.00" y="141.00" text-anchor="middle" font-size="31" fill="#17695f" font-weight="620">1</text>
+<rect x="367.00" y="106.00" width="48.00" height="48.00" fill="#c3e8da" stroke="none" stroke-width="2"/>
+<text x="391.00" y="141.00" text-anchor="middle" font-size="31" fill="#17695f" font-weight="620">1</text>
+<text x="465.00" y="141.00" text-anchor="middle" font-size="31" fill="#4d675d" font-weight="620">0</text>
+<rect x="515.00" y="106.00" width="48.00" height="48.00" fill="#c3e8da" stroke="none" stroke-width="2"/>
+<text x="539.00" y="141.00" text-anchor="middle" font-size="31" fill="#17695f" font-weight="620">1</text>
+<text x="134.00" y="219.00" text-anchor="middle" font-size="26" fill="#4d675d" font-weight="620">Bitwise XOR</text>
+<path d="M209.00 172.00L574.00 172.00" fill="none" stroke="#c8d9d1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="219.00" y="184.00" width="48.00" height="48.00" fill="#c3e8da" stroke="none" stroke-width="2"/>
+<text x="243.00" y="219.00" text-anchor="middle" font-size="31" fill="#17695f" font-weight="620">1</text>
+<rect x="293.00" y="184.00" width="48.00" height="48.00" fill="#c3e8da" stroke="none" stroke-width="2"/>
+<text x="317.00" y="219.00" text-anchor="middle" font-size="31" fill="#17695f" font-weight="620">1</text>
+<text x="391.00" y="219.00" text-anchor="middle" font-size="31" fill="#4d675d" font-weight="620">0</text>
+<rect x="441.00" y="184.00" width="48.00" height="48.00" fill="#c3e8da" stroke="none" stroke-width="2"/>
+<text x="465.00" y="219.00" text-anchor="middle" font-size="31" fill="#17695f" font-weight="620">1</text>
+<rect x="515.00" y="184.00" width="48.00" height="48.00" fill="#c3e8da" stroke="none" stroke-width="2"/>
+<text x="539.00" y="219.00" text-anchor="middle" font-size="31" fill="#17695f" font-weight="620">1</text>
+</svg>

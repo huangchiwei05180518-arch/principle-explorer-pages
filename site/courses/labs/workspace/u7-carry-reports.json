@@ -1,0 +1,50 @@
+{
+  "metrics": {
+    "conditions": {
+      "input_transition_ps": 50,
+      "load_per_output_ff": 5,
+      "reference_clock_ps": 1000,
+      "liberty_sha256": "8d540a4d4cf6d09d27c87ad067857a9c0c2eeb023ab7a56e058cd3113db4e9b1"
+    },
+    "measurements": {
+      "ripple8": {
+        "architecture": "逐位進位",
+        "area_um2": 48.944,
+        "cells": 40,
+        "delay_ps": 375.81,
+        "start": "b[0]",
+        "end": "sum[7]"
+      },
+      "skip8": {
+        "architecture": "Carry-skip",
+        "area_um2": 48.944,
+        "cells": 40,
+        "delay_ps": 373.32,
+        "start": "b[0]",
+        "end": "sum[7]"
+      },
+      "select8": {
+        "architecture": "Carry-select",
+        "area_um2": 48.944,
+        "cells": 40,
+        "delay_ps": 364.51,
+        "start": "b[0]",
+        "end": "sum[7]"
+      },
+      "prefix8": {
+        "architecture": "並行前綴",
+        "area_um2": 48.944,
+        "cells": 40,
+        "delay_ps": 380.84,
+        "start": "b[0]",
+        "end": "sum[7]"
+      }
+    }
+  },
+  "reports": {
+    "ripple8": "OpenSTA 2.0.17 GITDIR-NOT Copyright (c) 2019, Parallax Software, Inc.\nLicense GPLv3: GNU GPL version 3 <http://gnu.org/licenses/gpl.html>\n\nThis is free software, and you are free to change and redistribute it\nunder certain conditions; type `show_copying' for details. \nThis program comes with ABSOLUTELY NO WARRANTY; for details type `show_warranty'.\nStartpoint: b[0] (input port clocked by IO)\nEndpoint: sum[7] (output port clocked by IO)\nPath Group: IO\nPath Type: max\n\n     Delay       Time   Description\n---------------------------------------------------------------\n   0.00000    0.00000   clock IO (rise edge)\n   0.00000    0.00000   clock network delay (ideal)\n   0.00000    0.00000 v input external delay\n   0.00000    0.00000 v b[0] (in)\n   0.06531    0.06531 v _36_/ZN (OR2_X1)\n   0.04118    0.10649 ^ _38_/ZN (AOI21_X1)\n   0.02759    0.13408 v _41_/ZN (OAI21_X1)\n   0.04380    0.17788 ^ _44_/ZN (AOI21_X1)\n   0.02698    0.20486 v _47_/ZN (OAI21_X1)\n   0.04314    0.24800 ^ _50_/ZN (AOI21_X1)\n   0.03008    0.27808 v _56_/ZN (OAI21_X1)\n   0.04356    0.32164 ^ _59_/ZN (AOI21_X1)\n   0.05417    0.37581 ^ _63_/ZN (XNOR2_X1)\n   0.00000    0.37581 ^ sum[7] (out)\n              0.37581   data arrival time\n\n   1.00000    1.00000   clock IO (rise edge)\n   0.00000    1.00000   clock network delay (ideal)\n   0.00000    1.00000   clock reconvergence pessimism\n   0.00000    1.00000   output external delay\n              1.00000   data required time\n---------------------------------------------------------------\n              1.00000   data required time\n             -0.37581   data arrival time\n---------------------------------------------------------------\n              0.62419   slack (MET)\n\n\n",
+    "skip8": "OpenSTA 2.0.17 GITDIR-NOT Copyright (c) 2019, Parallax Software, Inc.\nLicense GPLv3: GNU GPL version 3 <http://gnu.org/licenses/gpl.html>\n\nThis is free software, and you are free to change and redistribute it\nunder certain conditions; type `show_copying' for details. \nThis program comes with ABSOLUTELY NO WARRANTY; for details type `show_warranty'.\nStartpoint: b[0] (input port clocked by IO)\nEndpoint: sum[7] (output port clocked by IO)\nPath Group: IO\nPath Type: max\n\n     Delay       Time   Description\n---------------------------------------------------------------\n   0.00000    0.00000   clock IO (rise edge)\n   0.00000    0.00000   clock network delay (ideal)\n   0.00000    0.00000 v input external delay\n   0.00000    0.00000 v b[0] (in)\n   0.06531    0.06531 v _39_/ZN (OR2_X1)\n   0.04118    0.10649 ^ _41_/ZN (AOI21_X1)\n   0.02759    0.13408 v _44_/ZN (OAI21_X1)\n   0.04380    0.17788 ^ _47_/ZN (AOI21_X1)\n   0.02698    0.20486 v _50_/ZN (OAI21_X1)\n   0.04360    0.24846 ^ _53_/ZN (AOI21_X1)\n   0.02698    0.27543 v _56_/ZN (OAI21_X1)\n   0.04360    0.31903 ^ _59_/ZN (AOI21_X1)\n   0.05429    0.37332 ^ _66_/ZN (XNOR2_X1)\n   0.00000    0.37332 ^ sum[7] (out)\n              0.37332   data arrival time\n\n   1.00000    1.00000   clock IO (rise edge)\n   0.00000    1.00000   clock network delay (ideal)\n   0.00000    1.00000   clock reconvergence pessimism\n   0.00000    1.00000   output external delay\n              1.00000   data required time\n---------------------------------------------------------------\n              1.00000   data required time\n             -0.37332   data arrival time\n---------------------------------------------------------------\n              0.62668   slack (MET)\n\n\n",
+    "select8": "OpenSTA 2.0.17 GITDIR-NOT Copyright (c) 2019, Parallax Software, Inc.\nLicense GPLv3: GNU GPL version 3 <http://gnu.org/licenses/gpl.html>\n\nThis is free software, and you are free to change and redistribute it\nunder certain conditions; type `show_copying' for details. \nThis program comes with ABSOLUTELY NO WARRANTY; for details type `show_warranty'.\nStartpoint: b[0] (input port clocked by IO)\nEndpoint: sum[7] (output port clocked by IO)\nPath Group: IO\nPath Type: max\n\n     Delay       Time   Description\n---------------------------------------------------------------\n   0.00000    0.00000   clock IO (rise edge)\n   0.00000    0.00000   clock network delay (ideal)\n   0.00000    0.00000 v input external delay\n   0.00000    0.00000 v b[0] (in)\n   0.06531    0.06531 v _35_/ZN (OR2_X1)\n   0.04118    0.10649 ^ _37_/ZN (AOI21_X1)\n   0.02759    0.13408 v _40_/ZN (OAI21_X1)\n   0.04380    0.17788 ^ _43_/ZN (AOI21_X1)\n   0.02717    0.20506 v _46_/ZN (OAI21_X1)\n   0.02938    0.23444 ^ _49_/ZN (OAI21_X1)\n   0.02674    0.26118 v _59_/ZN (AOI21_X1)\n   0.04929    0.31048 ^ _64_/ZN (AOI21_X1)\n   0.05404    0.36451 ^ _65_/ZN (XNOR2_X1)\n   0.00000    0.36451 ^ sum[7] (out)\n              0.36451   data arrival time\n\n   1.00000    1.00000   clock IO (rise edge)\n   0.00000    1.00000   clock network delay (ideal)\n   0.00000    1.00000   clock reconvergence pessimism\n   0.00000    1.00000   output external delay\n              1.00000   data required time\n---------------------------------------------------------------\n              1.00000   data required time\n             -0.36451   data arrival time\n---------------------------------------------------------------\n              0.63549   slack (MET)\n\n\n",
+    "prefix8": "OpenSTA 2.0.17 GITDIR-NOT Copyright (c) 2019, Parallax Software, Inc.\nLicense GPLv3: GNU GPL version 3 <http://gnu.org/licenses/gpl.html>\n\nThis is free software, and you are free to change and redistribute it\nunder certain conditions; type `show_copying' for details. \nThis program comes with ABSOLUTELY NO WARRANTY; for details type `show_warranty'.\nStartpoint: b[0] (input port clocked by IO)\nEndpoint: sum[7] (output port clocked by IO)\nPath Group: IO\nPath Type: max\n\n     Delay       Time   Description\n---------------------------------------------------------------\n   0.00000    0.00000   clock IO (rise edge)\n   0.00000    0.00000   clock network delay (ideal)\n   0.00000    0.00000 v input external delay\n   0.00000    0.00000 v b[0] (in)\n   0.06531    0.06531 v _32_/ZN (OR2_X1)\n   0.04125    0.10657 ^ _35_/ZN (AOI21_X1)\n   0.02787    0.13443 v _43_/ZN (AOI21_X1)\n   0.04528    0.17971 ^ _48_/ZN (OAI21_X1)\n   0.02732    0.20703 v _53_/ZN (AOI21_X1)\n   0.04432    0.25136 ^ _55_/ZN (OAI21_X1)\n   0.02623    0.27759 v _58_/ZN (AOI21_X1)\n   0.04987    0.32746 ^ _68_/ZN (OAI21_X1)\n   0.05338    0.38084 ^ _69_/ZN (XNOR2_X1)\n   0.00000    0.38084 ^ sum[7] (out)\n              0.38084   data arrival time\n\n   1.00000    1.00000   clock IO (rise edge)\n   0.00000    1.00000   clock network delay (ideal)\n   0.00000    1.00000   clock reconvergence pessimism\n   0.00000    1.00000   output external delay\n              1.00000   data required time\n---------------------------------------------------------------\n              1.00000   data required time\n             -0.38084   data arrival time\n---------------------------------------------------------------\n              0.61916   slack (MET)\n\n\n"
+  }
+}

@@ -1,0 +1,81 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>定容熱容量、定壓熱容量與焓｜原理探索所</title><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head><body data-course-subject="材料科學"><main data-article-body class="thermo-page"><p><a href="/principle-explorer-pages/courses/">課程總覽</a> / 材料科學 / 材料熱力學</p><nav class="lesson-nav" aria-label="單元導覽"><a href="./">單元首頁</a><a href="lesson-2.html">← 上一課</a><a href="lesson-4.html">下一課 →</a><a href="check.html">概念診斷與回讀</a></nav><h1
+id="固定體積與固定壓力為什麼需要不同熱量" data-search-alias="熱容量與焓|固定體積與固定壓力，為什麼需要不同熱量？">定容熱容量、定壓熱容量與焓</h1>
+<h2 id="熱容量必須連同條件一起說">熱容量必須連同條件一起說</h2>
+<p>溫度增加 dT 時的吸熱量與過程有關，因此不能只寫 C = δQ/dT
+就忽略條件。</p>
+<p>本課用大寫 C_V、C_P 表示<strong>整個樣品</strong>的熱容量，單位
+J/K；用 C_V,m、C_P,m 表示莫耳熱容量，單位 J/(mol·K)。均勻樣品有 C_P = n
+C_P,m。以下排除化學反應、相變，以及電、磁或其他非體積功。</p>
+<p>在固定體積、只有體積功的封閉系統中，dV = 0，故 δW_on =
+0，第一定律給出 δQ_V = dU。因此</p>
+<p class="reader-math-scroll" tabindex="0" aria-label="公式，可水平捲動"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>C</mi><mi>V</mi></msub><mo>=</mo><msub><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mi>∂</mi><mi>U</mi></mrow><mrow><mi>∂</mi><mi>T</mi></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>V</mi><mo>,</mo><mi>n</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">C_V=\left(\frac{\partial U}{\partial T}\right)_{V,n}.</annotation></semantics></math></p>
+<h2 id="焓-h把-u-與-pv-放在同一個狀態量裡" data-topic-terms="焓|enthalpy">焓 H：把 U 與 PV
+放在同一個狀態量裡</h2>
+<p>固定壓力加熱時，系統可能膨脹並對外做功。吸收的熱不一定全成為內能增加。定義</p>
+<p class="reader-math-scroll" tabindex="0" aria-label="公式，可水平捲動"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>≡</mo><mi>U</mi><mo>+</mo><mi>P</mi><mi>V</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">H\equiv U+PV.</annotation></semantics></math></p>
+<p>H 叫作<strong>焓（enthalpy）</strong>，同樣是狀態量。展開其微分：</p>
+<p class="reader-math-scroll" tabindex="0" aria-label="公式，可水平捲動"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>H</mi><mo>=</mo><mi>d</mi><mi>U</mi><mo>+</mo><mi>P</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>V</mi><mo>+</mo><mi>V</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>P</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">dH=dU+P\,dV+V\,dP.</annotation></semantics></math></p>
+<p>對固定壓力、只有體積功、外壓與系統壓力匹配的準靜態加熱，dP = 0 且 dU
+= δQ − P dV，代入得</p>
+<p class="reader-math-scroll" tabindex="0" aria-label="公式，可水平捲動"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>H</mi><mo>=</mo><mi>δ</mi><msub><mi>Q</mi><mi>P</mi></msub><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>C</mi><mi>P</mi></msub><mo>=</mo><msub><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mi>∂</mi><mi>H</mi></mrow><mrow><mi>∂</mi><mi>T</mi></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>P</mi><mo>,</mo><mi>n</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">dH=\delta Q_P,\qquad C_P=\left(\frac{\partial H}{\partial T}\right)_{P,n}.</annotation></semantics></math></p>
+<p>焓不是「熱含量」；只有在指定條件下，焓差才等於這段過程的吸熱量。有電功或壓力改變時，不能直接使用
+Q = ΔH。</p>
+<h2 id="推導理想氣體為何有-c_pm-c_vm-r">推導：理想氣體為何有 C_P,m −
+C_V,m = R？</h2>
+<p>對固定物質量的理想氣體，PV = nRT，H = U + nRT。又因 U = U(T)，</p>
+<p class="reader-math-scroll" tabindex="0" aria-label="公式，可水平捲動"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>H</mi><mo>=</mo><mi>d</mi><mi>U</mi><mo>+</mo><mi>n</mi><mi>R</mi><mspace width="0.167em"></mspace><mi>d</mi><mi>T</mi><mo>⇒</mo><msub><mi>C</mi><mi>P</mi></msub><mo>=</mo><msub><mi>C</mi><mi>V</mi></msub><mo>+</mo><mi>n</mi><mi>R</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">dH=dU+nR\,dT\Rightarrow C_P=C_V+nR.</annotation></semantics></math></p>
+<p>除以 n，即得 C_P,m − C_V,m =
+R。這是理想氣體的結果，不是任意固體的公式。經典單原子理想氣體模型有
+C_V,m = 3R/2、C_P,m = 5R/2；這組常數不應套在所有氣體或所有溫度。</p>
+<h2
+id="材料例題熱容量隨溫度增加差多少">材料例題：熱容量隨溫度增加，差多少？</h2>
+<p>給一個<strong>教學用假想固體</strong>，不是實測資料：2 mol，300–500 K
+保持單一固相，固定壓力、僅體積功，C_P,m(T) = 24 + 0.010(T − 300)
+J/(mol·K)，其中 T 的數值以 K 代入。</p>
+<p class="reader-math-scroll" tabindex="0" aria-label="公式，可水平捲動"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mi>P</mi></msub><mo>=</mo><mi>Δ</mi><mi>H</mi><mo>=</mo><mi>n</mi><msubsup><mo>∫</mo><mn>300</mn><mn>500</mn></msubsup><msub><mi>C</mi><mrow><mi>P</mi><mo>,</mo><mi>m</mi></mrow></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>T</mi><mo stretchy="true" form="postfix">)</mo></mrow><mspace width="0.167em"></mspace><mi>d</mi><mi>T</mi></mrow><annotation encoding="application/x-tex">Q_P=\Delta H=n\int_{300}^{500}C_{P,m}(T)\,dT</annotation></semantics></math>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>=</mo><mn>2</mn><mrow><mo stretchy="true" form="prefix">[</mo><mn>24</mn><mrow><mo stretchy="true" form="prefix">(</mo><mn>500</mn><mo>−</mo><mn>300</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mfrac><mn>0.010</mn><mn>2</mn></mfrac><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>500</mn><mo>−</mo><mn>300</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mn>10</mn><mspace width="0.167em"></mspace><mn>000</mn><mspace width="0.222em"></mspace><mi mathvariant="normal">J</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">=2\left[24(500-300)+\frac{0.010}{2}(500-300)^2\right]=10\,000\ \mathrm{J}.</annotation></semantics></math></p>
+<p>若只使用 300 K 的值，得到 Q_approx = 2 × 24 × 200 = 9600
+J。以積分結果為基準，低估 (10000−9600)/10000 = 4%。</p>
+<p>使用真實材料數據時，先確認適用溫度與物相，再核對熱容量單位及是否為莫耳量。超出適用範圍，即使積分正確，也不代表得到正確的材料熱量。</p>
+<h2 id="動手比較曲線與矩形">動手比較：曲線與矩形</h2>
+<p>拖動終溫，觀察以初溫熱容量估算時，漏算的面積如何增加。先預測 400 K
+的結果，再拖動滑桿驗證。</p>
+<section data-article-width="workspace" class="thermo-lab" aria-labelledby="cp-title"><h3 id="cp-title">熱容量曲線下的面積，換算成多少熱？</h3><p>假想單一固相，n = 2 mol；300–500 K、定壓、僅體積功。C_P,m = 24 + 0.010(T − 300) J/(mol·K)。</p><label>終溫 T₂：<output id="cp-temp">500</output> K<input id="cp-slider" type="range" min="300" max="500" step="10" value="500"></label><svg id="cp-plot" viewBox="0 0 680 310" role="img" aria-label="莫耳熱容量對溫度圖。橫軸K，縱軸J每莫耳每K；曲線面積與初溫熱容量矩形比較。"></svg><div id="cp-result" class="thermo-results" aria-live="polite"></div><p class="thermo-note">圖中面積為每莫耳焓差；乘 n 才是整個樣品的 Q。淺橘矩形為固定使用初溫熱容量的近似；曲線下方、矩形上方的綠色薄帶是被低估的部分。數據僅供練習，不對應特定真實材料。</p></section>
+<h2 id="本課習題">本課習題</h2>
+<ol type="1">
+<li>同一假想固體只有 0.5 mol，從 300 加熱到 400 K，求 Q_P。</li>
+<li>能否在加熱穿越熔點時，將單一固相的 C_P,m(T) 一路積分？</li>
+<li>已知樣品吸熱 800 J，電源另對其輸入 200
+J。系統封閉，固定壓力且內外壓力匹配；除體積功與電功外，沒有其他功，ΔH 是多少？</li>
+</ol>
+<details><summary>展開解答</summary>
+<h3>1. 改變樣品量和終溫</h3>
+<ol><li><strong>選公式。</strong>沿用題設的單一固相、定壓且僅有體積功，因此 Q_P = ΔH = n∫C_P,m(T)dT。熱容量隨溫度變化，不能只用初溫的數值乘溫差。</li>
+<li><strong>寫出範圍。</strong>n = 0.5 mol，T 從 300 K 到 400 K，溫差為 100 K。C_P,m 由 24 增加至 25 J/(mol·K)。</li>
+<li><strong>積分再代入。</strong>∫₃₀₀⁴⁰⁰[24 + 0.010(T−300)]dT = 24×100 + (0.010/2)×100² = 2400 + 50 = 2450 J/mol。乘樣品量：Q_P = 0.5 mol × 2450 J/mol = <strong>1225 J</strong>。</li>
+<li><strong>檢查。</strong>溫度上升且熱容量為正，所以吸熱為正。線性熱容量的平均值為 (24+25)/2 = 24.5 J/(mol·K)，另算 0.5×24.5×100 也得到 1225 J；若只用初溫值會得到 1200 J，略微低估。</li></ol>
+<h3>2. 穿越熔點，不能只延長固相積分</h3>
+<p>不可以。固相熱容量公式的前提是材料仍處於指定固相；到熔點時，加入能量可能用來使固體轉為液體，而不是繼續升溫。對固定壓力下由純固體加熱至純液體的平衡路徑，應分成「固體升至熔點的積分 + n×該壓力下的莫耳熔化焓 + 液體升至終溫的積分」。每段使用各自有效範圍內的熱容量。若題目沒有給熔化焓和液相數據，就不能從固相公式補出整段熱量；合金若有一段熔化溫度範圍，還需使用相應相平衡資料。</p>
+<h3>3. 電功也帶入能量</h3>
+<ol><li><strong>先列完整第一定律。</strong>沿用本節壓力匹配的定壓條件，ΔU = Q_P − PΔV + W_elec,on。吸熱和電源對系統做功都取正，因此 Q_P = +800 J、W_elec,on = +200 J。</li>
+<li><strong>用焓的定義。</strong>H = U + PV；定壓時 ΔH = ΔU + PΔV。代入上一式，−PΔV 與 +PΔV 抵消，得到 ΔH = Q_P + W_elec,on。</li>
+<li><strong>代入與檢查。</strong>ΔH = 800 + 200 = <strong>1000 J</strong>。兩筆輸入都增加系統能量；若只寫 ΔH = 800 J 就漏掉電功。這說明 Q_P = ΔH 除了定壓，還要求沒有非體積功。</li></ol>
+</details>
+<p>下一課：同樣的起點與終點，熱與功究竟可以差多少？</p>
+<details><summary>本單元參考來源</summary><p>本單元依下列教材重新編寫概念說明、推導與例題；不是 MIT 講義逐字翻譯或官方解答。</p>
+<ul>
+<li>MIT 3.020 Thermodynamics of Materials, Spring 2021, Rafael
+Jaramillo：課程日程、Lecture 1–4、Problem Set 1。官方入口
+<a href="https://ocw.mit.edu/courses/3-020-thermodynamics-of-materials-spring-2021/">https://ocw.mit.edu/courses/3-020-thermodynamics-of-materials-spring-2021/</a>
+。Lecture 2 用於系統/相/狀態與材料性質；Lecture 3
+用於熱功與第一定律；Lecture 4 用於路徑功計算。Pset 1
+作為系統辨識、資料查核與定律應用的難度參照，未搬用其題目或稱有官方解答。</li>
+<li>講義
+<a href="https://ocw.mit.edu/courses/3-020-thermodynamics-of-materials-spring-2021/pages/lecture-notes-and-latex/">MIT 3.020 講義與下載</a></li>
+<li>作業
+<a href="https://ocw.mit.edu/courses/3-020-thermodynamics-of-materials-spring-2021/pages/assignments/">https://ocw.mit.edu/courses/3-020-thermodynamics-of-materials-spring-2021/pages/assignments/</a></li>
+<li>原課指定 Robert T. DeHoff, Thermodynamics in Materials Science
+相關第1–4章作延伸參考。未聲稱已讀取未提供的完整教科書。</li>
+</ul>
+<p>MIT OCW 原教材的授權請見官方課程頁及各文件標示。所有示意圖由本站重繪，假想固體數據有明確標記，不冒充實驗資料。</p>
+</details><nav class="lesson-nav" aria-label="單元導覽"><a href="./">單元首頁</a><a href="lesson-2.html">← 上一課</a><a href="lesson-4.html">下一課 →</a><a href="check.html">概念診斷與回讀</a></nav></main><script src="labs.js" defer></script><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

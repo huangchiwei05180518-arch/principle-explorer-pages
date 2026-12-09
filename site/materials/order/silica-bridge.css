@@ -1,0 +1,27 @@
+/* This sheet belongs only to the two-scale silica illustration. */
+#scale-controls{display:flex;flex-wrap:wrap;gap:.45rem;margin:.75rem 0}
+#scale-controls button{line-height:1.3}
+#scale-controls button[aria-pressed=true]{color:white;background:#235c4e;border-color:#235c4e}
+#scale-controls .still-choice{display:inline-flex;align-items:center;gap:.25rem;min-height:2.75rem;font-size:.95rem;cursor:pointer}
+#scale-controls .still-choice input{width:1.12rem;height:1.12rem;accent-color:#235c4e}
+#scale-caption{margin:.6rem 0;font-weight:650;color:#254c43}
+#scale-caption:empty{display:none}
+.paper-center{background:#f1f6ef;padding:.1rem .75rem .45rem;border-radius:.5rem}
+.paper-center svg{max-width:23rem;margin:auto}
+.track-a{--watch-origin:179px 81px}.track-b{--watch-origin:146px 74px}
+.scale-plate :is(.point-layer,.seeds,.trace,.local-layer){transform-origin:var(--watch-origin);transform-box:view-box}
+.scale-plate .local-layer{opacity:0;transform:scale(.267);--shell-opacity:0}
+.tet-environment{opacity:var(--shell-opacity,1)}
+.scale-plate .wide-watch{transform:scale(.52)}
+.scale-plate[data-scale=near] .local-layer,.scale-plate[data-scale=center] .local-layer{opacity:1;transform:scale(1.18)}
+.scale-plate[data-scale=near] .local-layer{--shell-opacity:1}
+.scale-plate:not([data-scale=map])[data-scale] :is(.point-layer,.seeds,.trace){opacity:0;transform:scale(3)}
+.scale-plate:not([data-scale=map])[data-scale] .wide-watch{transform:scale(1.18)}
+
+/* No JS or reduced motion: the same labeled frames are complete, with no timing dependency. */
+@media(prefers-reduced-motion:no-preference){
+ .scale-plate[data-motion=auto]{--shell-duration:.36s}
+ .scale-plate[data-motion=auto][data-scale] :is(.local-layer,.point-layer,.seeds,.trace){transition:transform .56s ease-in-out,opacity .42s ease-in-out}
+ .scale-plate[data-motion=auto][data-scale] .wide-watch{transition:transform .56s ease-in-out}
+ .tet-environment{transition:opacity var(--shell-duration,0s) ease-in-out}
+}

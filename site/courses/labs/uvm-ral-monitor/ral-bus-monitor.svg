@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 372" role="img" aria-labelledby="title desc">
+<title id="title">匯流排監看如何觸發鏡像預測</title>
+<desc id="desc">sequencer 經 driver 向 DUT 發動交易。monitor 旁觀同一條匯流排，透過 bus_in 把交易交給 predictor。adapter 取得位址與資料；map 查暫存器，收齊該筆資料才更新鏡像，同時對外送一筆 uvm_reg_item。</desc>
+<defs><marker id="a" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#326362"/></marker><marker id="b" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5 0 10Z" fill="#746052"/></marker></defs>
+<style>
+text{font-family:system-ui,sans-serif;fill:#1b343a;text-anchor:middle}
+.h{font-size:18px;font-weight:700}.s{font-size:14px}.xs{font-size:13px}.p{fill:none;stroke:#326362;stroke-width:2;marker-end:url(#a)}.q{fill:none;stroke:#746052;stroke-width:2;marker-end:url(#b)}
+</style>
+<rect x="2" y="2" width="746" height="368" rx="16" fill="#fffdf8" stroke="#bed0c8"/>
+<text x="375" y="32" class="h">匯流排已發生的交易，怎麼更新鏡像？</text>
+<g fill="#f5eae1" stroke="#987f6d"><rect x="26" y="52" width="119" height="40" rx="8"/><rect x="178" y="52" width="100" height="40" rx="8"/><rect x="626" y="52" width="97" height="40" rx="8"/></g>
+<text x="85" y="77" class="s">sequencer</text><text x="228" y="77" class="s">driver</text><text x="675" y="77" class="s">DUT</text>
+<path d="M146 72H175" class="q"/><path d="M280 66H623" class="q"/><path d="M624 77H281" class="q"/>
+<text x="451" y="56" class="xs">實際匯流排交易</text>
+<path d="M308 77V107" class="p"/>
+<rect x="240" y="109" width="136" height="45" rx="9" fill="#e7f1eb" stroke="#689185"/>
+<text x="308" y="136" class="s">monitor 旁觀</text>
+<text x="264" y="195" class="s">透過 bus_in</text>
+<rect x="26" y="218" width="698" height="76" rx="12" fill="#eef3f9" stroke="#7d97b2"/>
+<text x="609" y="209" class="s">uvm_reg_predictor</text>
+<path d="M308 155V206H112V231" class="p"/>
+<g fill="#fff" stroke="#83a0ba"><rect x="39" y="232" width="146" height="46" rx="8"/><rect x="218" y="232" width="139" height="46" rx="8"/><rect x="390" y="232" width="146" height="46" rx="8"/><rect x="569" y="232" width="140" height="46" rx="8"/></g>
+<text x="112" y="250" class="s">adapter · bus2reg</text><text x="112" y="269" class="xs">轉為位址／資料</text>
+<text x="287" y="250" class="s">map 反查</text><text x="287" y="269" class="xs">找到目標暫存器</text>
+<text x="463" y="250" class="s">收齊資料</text><text x="463" y="269" class="xs">合併同一筆的多段</text>
+<text x="639" y="250" class="s">完成一次操作</text><text x="639" y="269" class="xs">分別更新與對外發布</text>
+<path d="M186 255H215" class="p"/><path d="M358 255H387" class="p"/><path d="M537 255H566" class="p"/><path d="M665 279V316" class="p"/><path d="M608 279V304H190V316" class="p"/>
+<rect x="38" y="319" width="310" height="36" rx="8" fill="#e7f1eb" stroke="#689185"/>
+<text x="193" y="341" class="s">reg_ap → 訂閱端：一筆 uvm_reg_item</text>
+<rect x="512" y="319" width="197" height="36" rx="8" fill="#e7f1eb" stroke="#689185"/>
+<text x="610" y="341" class="s">reg.predict → 模型暫存器</text>
+</svg>

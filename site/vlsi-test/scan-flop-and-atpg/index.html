@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MUXed-D Scan：讓 ATPG 讀寫正反器狀態｜原理探索所</title>
+<meta name="description" content="Scan 正反器在 D 腳前加一個多工器。SE=0 時，取功能邏輯的 DI，保留原本的狀態更新。SE=1 時，取前一級的 SI。多顆 scan FF 在 SE=1 下就像移位暫存器，測試端可以從外部載入指定狀態，也能在擷取後把各 FF 的結果逐拍送出。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="MUXed-D Scan|PPI|PPO|掃描正反器">MUXed-D Scan：讓 ATPG 讀寫正反器狀態</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-test/previews/scan-flop-and-atpg.svg" width="520" height="140" alt="MUXed-D Scan：讓 ATPG 讀寫正反器狀態" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">Scan 正反器在 D 腳前加一個多工器。SE=0 時，取功能邏輯的 DI，保留原本的狀態更新。SE=1 時，取前一級的 SI。多顆 scan FF 在 SE=1 下就像移位暫存器，測試端可以從外部載入指定狀態，也能在擷取後把各 FF 的結果逐拍送出。</p>
+<section id="scan-register"><h2>用兩級鏈核對同一個邊緣的更新</h2>
+<p>取 SI → Q₁ → Q₂ → SO。移位時，每個正緣同時做 Q₁←SI、Q₂←舊 Q₁。掃出的位元是正緣之前的舊 Q₂。若初態未知，依序送入 1、0：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="用兩級鏈核對同一個邊緣的更新"><table data-reading-table="standard" aria-label="用兩級鏈核對同一個邊緣的更新">
+<thead>
+<tr>
+<th style="text-align:right" scope="col">時鐘邊緣</th>
+<th style="text-align:right" scope="col">SI</th>
+<th style="text-align:right" scope="col">邊緣後 Q₁</th>
+<th style="text-align:right" scope="col">邊緣後 Q₂</th>
+<th style="text-align:right" scope="col">此拍掃出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">X</td>
+<td style="text-align:right">X</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">X</td>
+</tr>
+</tbody>
+</table></div>
+<p>兩次移位後，狀態成為 (0,1)。要設定第 2 級為 1，這個 1 需先進入第 1 級，再經下一拍移到第 2 級。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 396 210" role="img" aria-label="第二次移位後 Q₁=0、Q₂=1。" width="396" height="210" data-lesson-diagram=""><title>Shift in 0</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="12" y="24" font-size="19" font-weight="bold">Shift in 0 · SE=1</text><path d="M34 102H98m-7-4 7 4-7 4M158 102H234m-7-4 7 4-7 4M294 102H360m-7-4 7 4-7 4" fill="none" stroke="#065e54" stroke-width="1.65" style="stroke-width:2.25"/><path d="M128 61V78m-4-6 4 6 4-6M264 61V78m-4-6 4 6 4-6" fill="none" stroke="#a7b5ae" stroke-width="1.65" style="stroke-width:2.25"/><text x="32" y="83" text-anchor="middle" font-size="16">SI</text><text x="361" y="83" text-anchor="middle" font-size="16">SO</text><rect x="98" y="80" width="60" height="45" rx="3" stroke="#456960" fill="#e0efe8"/><rect x="234" y="80" width="60" height="45" rx="3" stroke="#456960" fill="#e0efe8"/><text x="128" y="107" text-anchor="middle" font-size="16">Q1</text><text x="264" y="107" text-anchor="middle" font-size="16">Q2</text><text x="32" y="129" text-anchor="middle" font-size="16">0</text><text x="361" y="129" text-anchor="middle" font-size="16">X/X</text><text x="13" y="160" font-size="16">Good</text><text x="13" y="193" font-size="16">Faulty</text><text x="128" y="160" text-anchor="middle" font-size="20">0</text><text x="264" y="160" text-anchor="middle" font-size="20">1</text><text x="128" y="193" text-anchor="middle" font-size="20">0</text><text x="264" y="193" text-anchor="middle" font-size="20">1</text></g></svg><figcaption>第二次移位後 Q₁=0、Q₂=1。</figcaption></figure>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-test&amp;lab=scan&amp;mode=scan&amp;step=1">在工作台重現這一步</a></p>
+</section>
+<section id="scan-atpg-model"><h2>將 FF 邊界改成 ATPG 能使用的端點</h2>
+<p>以 A 為外部輸入，功能次態 D₁=A XOR Q₂、D₂=A OR Q₁。做 full-scan 組合 ATPG 時，Q₁、Q₂ 是可經掃描設定的擬主要輸入（PPI），D₁、D₂ 是擷取後可掃出的擬主要輸出（PPO）。在組合模型裡，可以先用 A、Q₁、Q₂ 求 D₁、D₂，再把所需的 Q 值轉回實際移位序列。</p>
+<p>本例設 A=0、Q₁=0、Q₂=1，正常 D₁D₂=10。若 D₁ 的功能輸入支路固定為 0，故障 D₁D₂=00。在 SE=0 的一個正緣擷取後，差異記在 Q₁，之後可經掃描輸出。部分 scan 留下未掃的 FF，仍需處理那些狀態的可到達性。Scan 鏈、時脈與 SE 自己也要驗，因為組合模型倚賴這些移位及擷取動作正常。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 396 225" role="img" aria-label="SE=0 時，兩級 MUX 選擇功能輸入；D₁、D₂ 是 PPO，Q₁、Q₂ 是 PPI。CK 同時接到兩顆 FF。" width="396" height="225" data-lesson-diagram=""><title>Two scan flip-flops with MUX, SE and CK</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="12" y="23" font-size="19" font-weight="bold">MUXed-D scan chain</text><path d="M39 77H52M91 100H111M159 100H177" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M52 66v68l39-18V84Z" fill="#e0eee7" stroke="#065e54"/><rect x="111" y="76" width="48" height="51" fill="#e0eee7" stroke="#065e54"/><text x="135" y="107" text-anchor="middle" font-size="14">DFF 1</text><text x="56" y="83">0</text><text x="56" y="124">1</text><text x="96" y="95">D</text><path d="M113 117l6 4-6 4" fill="none" stroke="#4b6576" stroke-width="1.65"/><path d="M73 124V164" fill="none" stroke="#a24928" stroke-width="1.65"/><path d="M111 121H105V190" fill="none" stroke="#4b6576" stroke-width="1.65"/><text x="63" y="54" text-anchor="middle" font-size="14">PPO1: D1</text><text x="166" y="70" text-anchor="middle" font-size="14">PPI1: Q1</text><path d="M196 77H209M248 100H268M316 100H334" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M209 66v68l39-18V84Z" fill="#e0eee7" stroke="#065e54"/><rect x="268" y="76" width="48" height="51" fill="#e0eee7" stroke="#065e54"/><text x="292" y="107" text-anchor="middle" font-size="14">DFF 2</text><text x="213" y="83">0</text><text x="213" y="124">1</text><text x="253" y="95">D</text><path d="M270 117l6 4-6 4" fill="none" stroke="#4b6576" stroke-width="1.65"/><path d="M230 124V164" fill="none" stroke="#a24928" stroke-width="1.65"/><path d="M268 121H262V190" fill="none" stroke="#4b6576" stroke-width="1.65"/><text x="220" y="54" text-anchor="middle" font-size="14">PPO2: D2</text><text x="323" y="70" text-anchor="middle" font-size="14">PPI2: Q2</text><path d="M177 100H186V119H209M21 119H52M334 100H376" fill="none" stroke="#065e54" stroke-width="1.65"/><text x="15" y="109">SI</text><text x="349" y="91">SO</text><path d="M37 164H230" fill="none" stroke="#a24928" stroke-width="1.65"/><circle cx="73" cy="164" r="2.7" fill="#a24928"/><text x="12" y="169" fill="#a24928">SE</text><path d="M37 190H262" fill="none" stroke="#4b6576" stroke-width="1.65"/><circle cx="105" cy="190" r="2.7" fill="#4b6576"/><text x="12" y="195" fill="#4b6576">CK</text><text x="15" y="217" font-size="15">SE = 0: functional input (0)</text></g></svg><figcaption>SE=0 時，兩級 MUX 選擇功能輸入；D₁、D₂ 是 PPO，Q₁、Q₂ 是 PPI。CK 同時接到兩顆 FF。</figcaption></figure>
+
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-test&amp;lab=scan&amp;step=2&amp;view=circuit">在工作台重跑</a></p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>要載入 Q₁=1、Q₂=0，SI 先送什麼？</p><details><summary>看解答</summary><p>先 0，再 1。先送入的位元在第二拍移到 Q₂。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>李建模《VLSI Test》11.2 PDF 第 2、4 頁，11.3 第 2 頁，11.4 第 4 頁。兩級鏈與 XOR／OR 算例採本課自製。</p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-test/fault-dictionary-diagnosis/">上一篇</a> <a href="/principle-explorer-pages/vlsi-test/scan-and-boundary-scan/">返回單元</a> <a href="/principle-explorer-pages/vlsi-test/scan-shift-capture-unload/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

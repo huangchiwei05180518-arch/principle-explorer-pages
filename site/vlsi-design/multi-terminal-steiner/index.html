@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>多端點繞線：以 Steiner 接點共享幹線｜原理探索所</title>
+<meta name="description" content="一條網路可能同時連到三個以上的端點。把每對需要連接的端點各畫一條路，可能重複使用同一段通道。多端點繞線要找的是一個連通子圖，量它時只把實際選入的格邊算一次。若成本為正，多餘的環可移除，仍保有一棵連到所有端點的樹。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="Steiner|Rectilinear tree|HPWL|多端點">多端點繞線：以 Steiner 接點共享幹線</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-design/previews/multi-terminal-steiner.svg" width="520" height="140" alt="多端點繞線：以 Steiner 接點共享幹線" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">一條網路可能同時連到三個以上的端點。把每對需要連接的端點各畫一條路，可能重複使用同一段通道。多端點繞線要找的是一個連通子圖，量它時只把實際選入的格邊算一次。若成本為正，多餘的環可移除，仍保有一棵連到所有端點的樹。</p>
+<section id="bounds"><h2>先算出長度上下界</h2>
+<p>忽略障礙時，任何直角連線的水平長度至少要覆蓋端點的 x 範圍，垂直長度至少要覆蓋 y 範圍。把兩段範圍相加就是 HPWL，因此它是可行連線長度的下界。有障礙時，連線只能一樣長或更長。</p>
+<p>另一個做法是在端點上建完全圖，每對端點的距離用曼哈頓距離，求最小生成樹。把最小生成樹的每條邊在實際格線上各找一條最短路，取聯集。若格線沒有障礙，聯集仍使所有端點相通。聯集可能共享線段，長度不必等於端點樹的邊權重和，但一定不超過它。以可行路徑取聯集，就能提供一個上界。有障礙時須改用可到達的最短路成本，不能直接把曼哈頓距離當可實作上界。</p>
+</section>
+<section id="three-terminals"><h2>在三端點上放一個接點</h2>
+<p>令 A=(0,2)、B=(2,0)、C=(4,2)。三個端點兩兩的曼哈頓距離都是 4，所以端點最小生成樹的權重為 8。改用格線交點 S=(2,2)，三條分支 A–S、B–S、C–S 各長 2，合計 6。S 是額外的 Steiner 接點，網路從這裡分成三支。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="在三端點上放一個接點"><table data-reading-table="standard" aria-label="在三端點上放一個接點">
+<thead>
+<tr>
+<th scope="col">比較項目</th>
+<th scope="col">算式</th>
+<th style="text-align:right" scope="col">長度</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HPWL 下界</td>
+<td>(4 − 0) + (2 − 0)</td>
+<td style="text-align:right">6</td>
+</tr>
+<tr>
+<td>端點最小生成樹的邊權重和</td>
+<td>4 + 4</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td>三支路共用 S 的實際格邊數</td>
+<td>2 + 2 + 2</td>
+<td style="text-align:right">6</td>
+</tr>
+</tbody>
+</table></div>
+<p>下界與可行解相等，便能證明這個無障礙例的最短長度為 6。也能從端點樹找到同一結果，例如先選 A–B、B–C，再讓兩條最短路共享 B–S。這解釋了為何必須分開看端點樹的權重與最終實體線段。</p>
+<p>對任意三個端點，取 x 座標的中位數與 y 座標的中位數當接點。由接點分別走到每個端點，各軸距離相加恰好等於該軸的最大座標減最小座標。三條路的聯集長度至多是這個和，又不能小於 HPWL，因此無障礙的三端點情況會達到下界。端點更多、設有障礙或使用不同金屬層時，這個中位數推導就不能直接決定實作。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 396 218" role="img" aria-label="三個端點在 S 分支，共用路線長度 6，等於 HPWL。" width="396" height="218" data-lesson-diagram=""><title>Rectilinear tree</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="12" y="24" font-size="19" font-weight="bold">Rectilinear tree</text><path d="M64 148H328M196 148V62" fill="none" stroke="#065e54" stroke-width="1.65" style="stroke-width:4;stroke-linejoin:round"/><circle cx="64" cy="148" r="12" fill="#f9f6ee" stroke="#31534e"/><text x="64" y="153" text-anchor="middle" font-size="14" font-weight="bold">A</text><circle cx="196" cy="62" r="12" fill="#f9f6ee" stroke="#31534e"/><text x="196" y="67" text-anchor="middle" font-size="14" font-weight="bold">B</text><circle cx="328" cy="148" r="12" fill="#f9f6ee" stroke="#31534e"/><text x="328" y="153" text-anchor="middle" font-size="14" font-weight="bold">C</text><circle cx="196" cy="148" r="12" fill="#cae7db" stroke="#31534e"/><text x="196" y="153" text-anchor="middle" font-size="14" font-weight="bold">S</text><text x="196" y="197" text-anchor="middle" font-size="17" font-weight="bold">Wire length 6 · HPWL 6</text></g></svg><figcaption>三個端點在 S 分支，共用路線長度 6，等於 HPWL。</figcaption></figure>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=routing-study&amp;mode=steiner&amp;variant=1">在工作台重現這一步</a></p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>B 改到 (2,1) 後，無障礙最短樹多長？</p><details><summary>看解答</summary><p>5。HPWL 為 4+1，原接點 S 的左右支各長 2，往 B 的支線只剩 1，恰好達到下界。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>台科 CS5140，L04《Routing 1》PDF 第 5–8 頁。三個端點的位置及上下界推導為本課自製。</p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-design/global-routing-maze/">上一篇</a> <a href="/principle-explorer-pages/vlsi-design/routing-clock-power/">返回單元</a> <a href="/principle-explorer-pages/vlsi-design/detailed-routing-tracks/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

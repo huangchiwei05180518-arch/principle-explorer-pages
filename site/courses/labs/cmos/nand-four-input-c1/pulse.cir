@@ -1,0 +1,24 @@
+Jou A5 p5-23 four-input NAND teaching reconstruction
+VDD VDD 0 1.8
+VA A 0 PWL(0 0 4n 0 4.08n 1.8 6n 1.8)
+VB B 0 PWL(0 0 4n 0 4.08n 1.8 6n 1.8)
+VC C 0 PWL(0 0 4n 0 4.08n 1.8 6n 1.8)
+VD D 0 PWL(0 0 1n 0 1.08n 1.8 2n 1.8 2.08n 0 4n 0 4.08n 1.8 6n 1.8)
+MPA OUT A VDD VDD PDEV L=0.18u W=2u
+MPB OUT B VDD VDD PDEV L=0.18u W=2u
+MPC OUT C VDD VDD PDEV L=0.18u W=2u
+MPD OUT D VDD VDD PDEV L=0.18u W=2u
+MND OUT D X1 0 NDEV L=0.18u W=1u
+MNC X1 C X2 0 NDEV L=0.18u W=1u
+MNB X2 B X3 0 NDEV L=0.18u W=1u
+MNA X3 A 0 0 NDEV L=0.18u W=1u
+CL OUT 0 20f
+C1 X1 0 7f
+C2 X2 0 7f
+C3 X3 0 7f
+.model PDEV PMOS (LEVEL=1 VTO=-0.45 KP=55u LAMBDA=0.04)
+.model NDEV NMOS (LEVEL=1 VTO=0.45 KP=110u LAMBDA=0.04 GAMMA=0.45 PHI=0.7)
+.temp 25
+.tran 5p 6n 0 5p
+.save v(a) v(b) v(c) v(d) v(out) v(x1) v(x2) v(x3)
+.end

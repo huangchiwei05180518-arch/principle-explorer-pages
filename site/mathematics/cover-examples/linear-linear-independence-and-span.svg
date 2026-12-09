@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<defs>
+<marker id="arrow0" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#1a6e60" stroke-width="2"/></marker>
+<marker id="arrow1" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#995029" stroke-width="2"/></marker>
+<marker id="arrow2" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#a04444" stroke-width="2"/></marker>
+<marker id="arrow3" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#49655b" stroke-width="2"/></marker>
+</defs>
+<rect width="640" height="262" fill="#edf4ef"/>
+<line x1="66.00" y1="146.00" x2="295.00" y2="146.00" stroke="#49655b" stroke-width="2" stroke-linecap="round"/>
+<line x1="180.00" y1="49.00" x2="180.00" y2="213.00" stroke="#49655b" stroke-width="2" stroke-linecap="round"/>
+<line x1="358.00" y1="146.00" x2="587.00" y2="146.00" stroke="#49655b" stroke-width="2" stroke-linecap="round"/>
+<line x1="472.00" y1="49.00" x2="472.00" y2="213.00" stroke="#49655b" stroke-width="2" stroke-linecap="round"/>
+<line x1="72.00" y1="200.00" x2="276.00" y2="98.00" stroke="#c8d9d1" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 6"/>
+<line x1="180.00" y1="146.00" x2="247.00" y2="112.00" stroke="#1a6e60" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow0)"/>
+<line x1="180.00" y1="146.00" x2="127.00" y2="173.00" stroke="#995029" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow1)"/>
+<line x1="472.00" y1="146.00" x2="546.00" y2="146.00" stroke="#1a6e60" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow0)"/>
+<line x1="472.00" y1="146.00" x2="508.00" y2="74.00" stroke="#995029" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow1)"/>
+<polygon points="472.00,146.00 546.00,146.00 582.00,74.00 508.00,74.00" fill="none" stroke="#1a6e60" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="181.00" y="239.00" fill="#49655b" font-size="25" font-weight="600" text-anchor="middle">Dependent</text>
+<text x="473.00" y="239.00" fill="#49655b" font-size="25" font-weight="600" text-anchor="middle">Independent</text>
+</svg>

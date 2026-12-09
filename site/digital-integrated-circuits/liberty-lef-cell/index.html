@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>標準元件的 Liberty 與 LEF：用同一顆 DFF_X1 對照｜原理探索所</title>
+<meta name="description" content="從同一顆 DFF_X1 讀出 Liberty 的時間資料與 LEF 的布線端點。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body data-topic-terms="Liberty|LEF|標準元件|DFF_X1">
+<h1>標準元件的 Liberty 與 LEF：用同一顆 DFF_X1 對照</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/liberty-lef-cell-cover.svg" width="520" height="152" alt="從同一顆 DFF_X1 讀出 Liberty 的時間資料與 LEF 的布線端點。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">前幾篇把正緣暫存器畫到電晶體，再用波形量延遲。當加法器被綜合成一排標準元件之後，工具要用這些延遲，也要知道每顆元件能放在哪裡、導線要接到哪裡。這一篇沿著逐位進位加法器的
+<code>_50_</code>，在三份真實檔案裡找到同一顆 <code>DFF_X1</code>。</p>
+<section class="level2" id="從一行閘級網表認出元件">
+<h2>從一行閘級網表認出元件</h2>
+<p>繞線後的 Verilog 把 <code>_50_</code> 宣告為
+<code>DFF_X1</code>。它的 D 接 <code>b[0]</code>，CK 接本地時鐘線，Q
+送到 <code>b_q[0]</code>，QN 接到另一條獨立網線。這裡 <code>_50_</code>
+是這顆實例的名字，<code>DFF_X1</code> 是可以重複使用的元件型號。</p>
+<div class="table-scroll"><table data-reading-table="standard"><caption>三種檔案對 DFF_X1 提供的資料</caption>
+<thead>
+<tr>
+<th scope="col">實際輸入檔</th>
+<th scope="col">要找同一顆元件的哪一件事</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>閘級 Verilog</td>
+<td><code>_50_</code> 的型號與各腳接到哪條網線</td>
+</tr>
+<tr>
+<td>Liberty <code>.lib</code></td>
+<td><code>DFF_X1</code> 的功能、腳位、電容、時序弧與功耗模型</td>
+</tr>
+<tr>
+<td>元件 LEF <code>.lef</code></td>
+<td><code>DFF_X1</code>
+的外框、安放位置規格、可接腳位的幾何與布線障礙</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section class="level2" id="liberty-要看輸入邊緣和輸出負載">
+<h2>Liberty 要看輸入邊緣和輸出負載</h2>
+<p>Nangate45 的典型 Liberty 將時間單位設為 ns、電容單位設為
+fF。這份庫的名義電壓是 1.10 V、溫度是 25 °C。<code>DFF_X1</code> 的
+<code>ff</code> 群組把取樣資料指向 D，時鐘指向
+CK。時序檢查分布在不同腳位：</p>
+<ul>
+<li>在 D 的 <code>timing</code> 群組，<code>related_pin</code> 是 CK。
+<code>setup_rising</code> 與 <code>hold_rising</code> 都以 CK
+的上升緣為參考，再依 D 的上升或下降選相應的約束表。</li>
+<li>在 Q 的 <code>timing</code> 群組，<code>related_pin</code> 同樣是
+CK。 <code>rising_edge</code> 指 CK 的觸發方向，<code>cell_fall</code>
+則指 <strong>Q 的輸出方向</strong>。因此 CK 上升、Q 下降要讀
+<code>cell_fall</code>，不能只因時鐘上升就選
+<code>cell_rise</code>。</li>
+<li><code>cell_fall</code> 的第一個索引是 CK
+的輸入轉換時間，第二個索引是 Q
+的總輸出負載。約束表的軸要讀它自己的模板，不能沿用傳播延遲表的電容軸。</li>
+</ul>
+<p>下面從 <code>DFF_X1</code> 的 <code>Q/cell_fall</code>
+擷取相鄰四點，時間已換成 ps。</p>
+<div class="table-scroll"><table data-reading-table="standard"><caption>DFF_X1 的 Q 下降延遲四點</caption>
+<thead>
+<tr>
+<th scope="col" style="text-align: right;">CK 轉換時間</th>
+<th scope="col" style="text-align: right;">Q 負載 3.79562 fF</th>
+<th scope="col" style="text-align: right;">Q 負載 7.59125 fF</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">4.72397 ps</td>
+<td style="text-align: right;">84.5506 ps</td>
+<td style="text-align: right;">90.2064 ps</td>
+</tr>
+<tr>
+<td style="text-align: right;">17.18590 ps</td>
+<td style="text-align: right;">89.8538 ps</td>
+<td style="text-align: right;">95.5104 ps</td>
+</tr>
+</tbody>
+</table></div>
+<p>假設 CK 轉換時間剛好取兩列的中間，Q
+負載也取兩欄的中間。先沿負載軸，各列取一半，得到 87.3785 和 92.6821
+ps。再沿 CK 軸取一半，得到 <strong>90.0303
+ps</strong>。若落點只從左到右走四分之一，就給左值 3/4、右值
+1/4，沿另一軸再按相同方法加權。</p>
+<p>加法器重跑報告裡，<code>_50_/CK</code> 的轉換時間是 25.11
+ps，<code>_50_/Q</code> 的下降延遲是 92.95 ps。這是實際路徑的資料。上面
+90.0303 ps 用的是教學中點。兩組 CK 斜率不同，而且繞線後有分布式
+RC；要重現報告，還要保留該次 SPEF 和工具的延遲模型。</p>
+</section>
+<section class="level2" id="lef-告訴你線可以接到哪一塊金屬">
+<h2>LEF 告訴你線可以接到哪一塊金屬</h2>
+<p>在元件 LEF 裡，<code>DFF_X1</code> 的 <code>SIZE</code> 是
+<strong>3.23 × 1.40 µm</strong>。Q 的 <code>PORT</code> 位於
+metal1，<code>RECT 3.1 0.26 3.17 1.13</code>
+給出相對於元件原點的兩個對角座標。D、CK、Q、QN
+都有各自的形狀。圖上的淺灰區依 <code>OBS</code>
+畫出，代表布線器需要避開的幾何；這張圖是 LEF
+外框與金屬摘要，內部電晶體及完整幾何需看相應的版圖資料。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 435 231" role="img" aria-label="DFF_X1 LEF metal1 pin and obstruction geometry"><title>DFF_X1 LEF metal1 pin and obstruction geometry</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><rect x="47" y="36.20000000000002" width="361.76" height="156.79999999999998" fill="none" stroke="#37564e" stroke-width="1.5"/><rect data-lef-part="OBS" x="334.84" y="68.12" width="7.84" height="99.68" fill="#d8dcda"/><rect data-lef-part="OBS" x="334.84" y="89.96" width="52.08" height="7.84" fill="#d8dcda"/><rect data-lef-part="OBS" x="379.08" y="89.96" width="7.84" height="44.24" fill="#d8dcda"/><rect data-lef-part="OBS" x="300.68" y="103.4" width="42" height="7.84" fill="#d8dcda"/><rect data-lef-part="OBS" x="271" y="58.6" width="7.84" height="102.48" fill="#d8dcda"/><rect data-lef-part="OBS" x="271" y="119.08" width="56.56" height="15.12" fill="#d8dcda"/><rect data-lef-part="OBS" x="174.68" y="53" width="39.76" height="7.84" fill="#d8dcda"/><rect data-lef-part="OBS" x="206.6" y="53" width="7.84" height="114.8" fill="#d8dcda"/><rect data-lef-part="OBS" x="101.32" y="53" width="50.96" height="7.84" fill="#d8dcda"/><rect data-lef-part="OBS" x="144.44" y="53" width="7.84" height="34.16" fill="#d8dcda"/><rect data-lef-part="OBS" x="174.68" y="53" width="7.84" height="34.16" fill="#d8dcda"/><rect data-lef-part="OBS" x="144.44" y="79.32" width="38.08" height="7.84" fill="#d8dcda"/><rect data-lef-part="OBS" x="206.6" y="99.48" width="56" height="7.84" fill="#d8dcda"/><rect data-lef-part="OBS" x="254.76" y="99.48" width="7.84" height="76.72" fill="#d8dcda"/><rect data-lef-part="OBS" x="254.76" y="168.36" width="39.2" height="7.84" fill="#d8dcda"/><rect data-lef-part="OBS" x="189.8" y="81.56" width="7.84" height="70" fill="#d8dcda"/><rect data-lef-part="OBS" x="89.56" y="131.96" width="7.84" height="44.24" fill="#d8dcda"/><rect data-lef-part="OBS" x="134.92" y="143.72" width="62.72" height="7.84" fill="#d8dcda"/><rect data-lef-part="OBS" x="181.4" y="143.72" width="7.84" height="19.04" fill="#d8dcda"/><rect data-lef-part="OBS" x="134.92" y="143.72" width="7.84" height="32.48" fill="#d8dcda"/><rect data-lef-part="OBS" x="89.56" y="168.36" width="53.2" height="7.84" fill="#d8dcda"/><rect data-lef-part="OBS" x="118.12" y="68.12" width="7.84" height="92.96" fill="#d8dcda"/><rect data-lef-part="OBS" x="118.12" y="99.48" width="62.16" height="7.84" fill="#d8dcda"/><rect data-lef-part="OBS" x="172.44" y="99.48" width="7.84" height="34.16" fill="#d8dcda"/><rect data-lef-part="OBS" x="53.72" y="66.44" width="7.84" height="96.32" fill="#d8dcda"/><rect data-lef-part="OBS" x="53.72" y="109.56" width="57.12" height="15.12" fill="#d8dcda"/><rect data-lef-part="VDD" x="47" y="26.68" width="361.76" height="19.04" fill="#a2b7b0"/><rect data-lef-part="VDD" x="372.36" y="26.68" width="7.84" height="56" fill="#a2b7b0"/><rect data-lef-part="VDD" x="309.64" y="26.68" width="15.12" height="43.12" fill="#a2b7b0"/><rect data-lef-part="VDD" x="227.32" y="26.68" width="7.84" height="65.52" fill="#a2b7b0"/><rect data-lef-part="VDD" x="159.56" y="26.68" width="7.84" height="45.36" fill="#a2b7b0"/><rect data-lef-part="VDD" x="73.88" y="26.68" width="7.84" height="56.56" fill="#a2b7b0"/><rect data-lef-part="VSS" x="47" y="183.48" width="361.76" height="19.04" fill="#a2b7b0"/><rect data-lef-part="VSS" x="372.36" y="141.48" width="7.84" height="61.04" fill="#a2b7b0"/><rect data-lef-part="VSS" x="309.64" y="151.56" width="15.12" height="50.96" fill="#a2b7b0"/><rect data-lef-part="VSS" x="227.32" y="152.68" width="7.84" height="49.84" fill="#a2b7b0"/><rect data-lef-part="VSS" x="156.2" y="159.4" width="15.12" height="43.12" fill="#a2b7b0"/><rect data-lef-part="VSS" x="73.88" y="147.64" width="7.84" height="54.88" fill="#a2b7b0"/><rect data-lef-part="D" x="137.72" y="114.6" width="17.92" height="19.04" fill="#087366" stroke="#203940" stroke-width="2"/><rect data-lef-part="CK" x="221.72" y="114.6" width="12.32" height="19.04" fill="#5b4f89"/><rect data-lef-part="Q" x="394.2" y="66.44" width="7.84" height="97.44" fill="#a4432d"/><rect data-lef-part="QN" x="351.64" y="105.08" width="7.84" height="58.8" fill="#a4432d"/><path d="M146.68 133.64V153.64" fill="none" stroke="#087366" stroke-width="1.65" /><text x="146.68" y="167.64" text-anchor="middle" font-weight="700">D</text><path d="M227.88 133.64V153.64" fill="none" stroke="#5b4f89" stroke-width="1.65" /><text x="227.88" y="167.64" text-anchor="middle">CK</text><path d="M355.56 163.88V179.88" fill="none" stroke="#a4432d" stroke-width="1.65" /><text x="355.56" y="193.88" text-anchor="middle">QN</text><path d="M398.12 163.88V179.88" fill="none" stroke="#a4432d" stroke-width="1.65" /><text x="398.12" y="193.88" text-anchor="middle">Q</text><text x="47" y="21" >VDD</text><text x="47" y="217" >VSS</text><text x="404" y="21" text-anchor="end">metal1</text><text x="404" y="217" text-anchor="end">3.23 μm</text></g></svg><figcaption>由 Nangate45 元件 LEF 的 metal1 座標繪出 DFF_X1 外框、D、CK、Q、QN、電源軌與布線障礙。</figcaption></figure>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=digital-ic&amp;lab=u6&amp;report=lef&amp;condition=D">在工程實驗工作區重開並匯出這張圖</a>。工作區從這組 LEF 資料或 EDA 工具報告產生圖解，附件保留原始數值與重跑方式。</p>
+<p>同一個型號的 LEF 可供擺放和繞線工具讀取。當分析改用另一個 PVT
+條件時，時序表要從對應的 Liberty
+讀取，腳位位置依流程所選的物理資料為準。若要確認實際這顆
+<code>_50_</code> 放在哪裡，接著看繞線結果的 DEF，而不是把 LEF
+的局部座標當成晶片座標。</p>
+<p><strong>自查</strong>　把 <code>b_q[0]</code> 的負載固定，單讓 CK
+的變化更慢。表中這兩列如何比較？同一欄的第二列較慢。這個結論只由這一段表格得到。接著若只是改時鐘週期，元件的
+LEF 端點會移動嗎？對同一份繞線結果做 STA
+重跑時，端點位置保持原樣；下一篇會用這個做法把週期和路徑餘裕分開。</p>
+<p>來源為周世傑 NCTU_DIC A7 PDF 第 8–9 頁的 CAD 流程與第 13–19
+頁的標準元件、映射與寄生。算例使用課程已繞線的 Nangate45 加法器，附 <a download="" href="/principle-explorer-pages/digital-integrated-circuits/measurements/a7/dff-x1-data.json">取樣資料</a> 和 <a download="" href="/principle-explorer-pages/digital-integrated-circuits/measurements/a7/ripple-0.500.rpt">OpenSTA 報告</a>。檔案角色可對照 <a href="https://openroad.readthedocs.io/en/latest/main/openroad/sta/README.html">OpenSTA
+說明</a> 與 <a href="https://si2.org/lef-def-downloads/">Si2 的 LEF/DEF
+格式資料</a>。</p>
+</section>
+
+<p>本篇沿用課程的<a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-U6-adder-routed.zip" download>四位元加法器繞線資料</a>。</p>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/rtl-to-layout/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/sta-report/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

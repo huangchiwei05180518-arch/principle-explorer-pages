@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>區間排程：貪婪選擇與交換論證｜原理探索所</title>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"><link rel="stylesheet" href="/principle-explorer-pages/algorithms/figure-palette.css">
+</head>
+<body><header><a href="/principle-explorer-pages/courses/">原理探索所</a> / 資工 / <a href="/principle-explorer-pages/algorithms/foundations/">演算法</a></header>
+<main id="main" data-article-body><h1 data-search-alias="一間教室最多能排幾場？區間排程的貪婪選擇|一間教室最多能排幾場？">區間排程：貪婪選擇與交換論證</h1>
+<p>每場活動價值相同時，每次選相容的活動中最早結束的一場，後面就多留一些可用時間。接著把一份最佳排法的第一場換掉，檢查這個選擇是否影響總場數。</p>
+<p>這是一個<strong>區間排程</strong>問題：每項活動的起訖已定，不能搬動、拆開或縮短；同一時間只能舉行一場，每辦成一場都算一場。要找的是<strong>場數最多</strong>的可行排法，不是把教室塞滿最多小時。</p>
+<section id="model"><h2>先把「能不能接」寫清楚</h2>
+<p>圖上的 0 是上午九點，每一格是半小時。甲的時段記成 <strong>[1, 4)</strong>：從刻度 1 開始，到了刻度 4 就已經讓出教室。左端算在內，右端不算，這種記法叫「半開區間」。所有活動都有正長度，換場不另留空檔。</p>
+<p>甲在 4 結束，乙在 4 開始，所以可以相接。相反地，短場從 3 到 5，會碰到甲的最後一格，也碰到乙的第一格。圖上每一橫列代表同一間教室的一份申請，不是五間教室。</p>
+<figure class="interval-board algorithm-chart" aria-labelledby="chart-caption">
+<div class="algorithm-chart-plot">
+<div class="scale-row" aria-hidden="true"><span></span><div class="scale"><span>0</span><span>4</span><span>7</span><span>11</span></div></div>
+<div class="time-row" data-job="long"><span class="job-name">長場 <small>[0, 11)</small></span><span class="rail" aria-hidden="true"><i style="--s:0;--w:11"></i></span></div>
+<div class="time-row" data-job="a"><span class="job-name">甲 <small>[1, 4)</small></span><span class="rail" aria-hidden="true"><i style="--s:1;--w:3"></i></span></div>
+<div class="time-row" data-job="short"><span class="job-name">短場 <small>[3, 5)</small></span><span class="rail" aria-hidden="true"><i style="--s:3;--w:2"></i></span></div>
+<div class="time-row" data-job="b"><span class="job-name">乙 <small>[4, 7)</small></span><span class="rail" aria-hidden="true"><i style="--s:4;--w:3"></i></span></div>
+<div class="time-row" data-job="c"><span class="job-name">丙 <small>[7, 10)</small></span><span class="rail" aria-hidden="true"><i style="--s:7;--w:3"></i></span></div>
+</div>
+<figcaption id="chart-caption">圖 1｜橫線畫出申請時段。沿同一刻度上下看，穿過兩條線的內部，就表示兩場要用同一段時間。</figcaption>
+</figure>
+</section>
+<section id="compare"><h2>同五張申請單，三種排法</h2>
+<p>每次按一條固定規則挑一場，一旦答應就不反悔，這類做法叫<strong>貪婪法</strong>。但規則本身不保證正確。先用圖 1 預測：若第一個答應短場，最多還能答應誰？</p>
+<details><summary>核對第一個選擇</summary><p>只剩丙。長場、甲、乙都和短場重疊；就算也容許往短場的前面找空位，仍塞不下另一場。所以這一選最多辦兩場。</p></details>
+<div class="sim-box" id="simulator" hidden>
+<h3>換一條規則，逐張審核申請</h3>
+<label for="order-rule">優先看什麼？</label><select id="order-rule"><option value="finish">最早結束</option><option value="start">最早開始</option><option value="duration">所需時間最短</option></select>
+<p class="lab-help">時段相容就接受，碰到已排的任何一場就略過。切換規則會回到第 0 步。</p>
+<div class="lab-actions"><button type="button" id="back">上一步</button><button type="button" id="advance">看下一張</button></div>
+<div class="readout" id="decision" role="status" aria-atomic="true"></div>
+<ol id="schedule-list" aria-label="依照目前規則排列的五份申請"></ol>
+</div>
+<details><summary>比較三種排法的完整結果</summary>
+<ul><li><strong>最早開始：</strong>長場從 0 開始，把其餘時段全部蓋住，最後只有 1 場。</li>
+<li><strong>所需時間最短：</strong>短場只占兩格，卻同時卡住甲、乙；能再接丙，共 2 場。</li>
+<li><strong>最早結束：</strong>先接甲，再接乙、丙，共 3 場。若接長場只能有 1 場；不接長場時，甲、短場、乙三者最多接兩場，再加丙也只有 3 場。因此在這組資料裡，3 確實是最多。</li></ul></details>
+<p>前兩條規則各輸一次，就足以推翻「它總是對的」。第三條贏了這一次，卻還不能證明它每次都贏。要補上這段距離，先看它每次到底做了什麼。</p>
+</section>
+<section id="fewest-conflicts"><h2>最少衝突，不一定排得最多</h2>
+<p>另一種想法是：每次選與其他候選時段重疊最少的申請。重疊數只看「這場會擋到幾張申請」，不看被擋掉的場次原本能不能彼此相接。</p>
+<figure class="interval-board algorithm-chart" aria-labelledby="fewest-caption">
+<div class="algorithm-chart-plot">
+<div class="scale-row" aria-hidden="true"><span></span><div class="scale"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span><span>10</span></div></div>
+<div class="time-row"><span class="job-name">A <small>[0, 2)</small></span><span class="rail" aria-hidden="true"><i style="--s:0;--w:2"></i></span></div>
+<div class="time-row"><span class="job-name">左組×3 <small>[1, 3)</small></span><span class="rail" aria-hidden="true"><i style="--s:1;--w:2"></i></span></div>
+<div class="time-row"><span class="job-name">B <small>[2, 5)</small></span><span class="rail" aria-hidden="true"><i style="--s:2;--w:3"></i></span></div>
+<div class="time-row"><span class="job-name">C <small>[4, 6)</small></span><span class="rail" aria-hidden="true"><i style="--s:4;--w:2"></i></span></div>
+<div class="time-row"><span class="job-name">D <small>[5, 8)</small></span><span class="rail" aria-hidden="true"><i style="--s:5;--w:3"></i></span></div>
+<div class="time-row"><span class="job-name">右組×3 <small>[7, 9)</small></span><span class="rail" aria-hidden="true"><i style="--s:7;--w:2"></i></span></div>
+<div class="time-row"><span class="job-name">E <small>[8, 10)</small></span><span class="rail" aria-hidden="true"><i style="--s:8;--w:2"></i></span></div>
+</div><figcaption id="fewest-caption">圖｜每格半小時；每個「×3」代表三份不同申請，時段恰好相同。線段只在端點碰到時，兩場可以相接。</figcaption>
+</figure>
+<p>C 只撞到 B、D，共 2 場。A、E 各撞到同側三張申請；B、D 除了各自同側的三張，還撞到 C，各 4 場。左組或右組的每份也各撞 4 場（組內另兩份、同側兩場）。所以 C 是唯一衝突數最少的選擇，不是因為同分時選錯。</p>
+<p>但選 C 就失去 B、D，左側只能從 A 和左組選一份，右側也只能從 E 和右組選一份，最多 3 場。不選 C，可以依序排 A、B、D、E，共 4 場。重算衝突數也救不回第一步已排除的 B、D。</p>
+<h3 id="fewest-conflicts-check">自查｜少撞掉一場，能把場數補回來嗎？</h3>
+<p>只把上圖的 C 改成 [5, 6)，其餘申請不變。C 現在和 B 相容嗎？若先答應 C，再從它前後可用的時段補選，請給一個包括 C 的最多場數排法，並說明不能再多排的原因。</p>
+<details><summary>看解答與理由</summary><p>B 在 5 結束，C 在 5 開始，所以相容。C 現在只撞 D；可依序排 A、B、C、E，共 4 場。左組各撞 A、B；右組各撞 E，而兩組內部也各只能排一份。因此，在 C 前最多兩場，C 後最多一場，總數最多 4。這個條件改變讓先選 C 不再吃虧，但不能推翻原圖的反例。</p></details>
+</section>
+<section id="scan"><h2>實際排一次：只記上一次何時結束</h2>
+<p>把申請單依結束刻度由小到大排列。依序讀下去：<strong>開始刻度 ≥ 上一個已接受的結束刻度</strong>，才接下這場。略過不合的申請不會讓教室提早空出來，所以此時不要改寫結束刻度。</p>
+<div class="trace-table"><table data-reading-table="standard"><caption>表 1｜依結束時間排序後只掃一次</caption><thead><tr><th scope="col">申請</th><th scope="col">判斷</th><th scope="col">此步後何時空出</th></tr></thead>
+<tbody><tr><th scope="row">甲 [1, 4)</th><td>尚未排課，接</td><td>4</td></tr>
+<tr><th scope="row">短場 [3, 5)</th><td>3 &lt; 4，略過</td><td>仍是 4</td></tr>
+<tr><th scope="row">乙 [4, 7)</th><td>4 = 4，可接</td><td>7</td></tr>
+<tr><th scope="row">丙 [7, 10)</th><td>7 = 7，可接</td><td>10</td></tr>
+<tr><th scope="row">長場 [0, 11)</th><td>0 &lt; 10，略過</td><td>仍是 10</td></tr>
+</tbody></table></div>
+<p>為什麼只和最後一場比？因為所有先前接下的場次都已經在它之前結束。以結束時間排序時，新的正長度活動也不可能整場排在最後一場之前；若開始得太早，只能和它重疊。若兩場都能接、又同時結束，任選一場都會留下相同的可用起點，不必比哪一場較短。</p>
+<pre aria-label="最早結束排程的虛擬碼" data-language="pseudocode"><code>將申請依結束時間由小到大排序
+已排 ← 空清單
+上次結束 ← 負無窮
+對每個時段 [開始, 結束)：
+    若 開始 ≥ 上次結束：
+        加入這一場到已排
+        上次結束 ← 結束
+回傳已排</code></pre>
+<p>「負無窮」只是比任何開始刻度都早的記號，讓第一場一定能被接受；實作時也可直接判斷清單是否為空。若有 <i>n</i> 場，使用<a href="/principle-explorer-pages/algorithms/divide/#lesson4">上一單元的合併排序成本推導</a>需 O(n log n) 時間，逐張檢查需 O(n)，總計 O(n log n)。若資料已按結束時間排好，則只需 O(n) 掃描；沒有申請就回傳空清單。</p>
+</section>
+<section id="exchange"><h2>交換論證：把別人的第一場換成你的</h2>
+<p>假設另一間教室的申請是青 [0, 3)、藍 [2, 4)、白 [4, 6)、橙 [6, 8)。有人交來一份最佳排法「藍、白、橙」，你的規則偏偏先選青。你不必證明對方排錯了；事實上，兩張清單都可以是最佳答案。</p>
+<figure id="interval-exchange" data-reader-visual><img src="interval-exchange.svg" width="540" height="186" loading="lazy" decoding="async" alt="原排法是藍、白、橙。把藍換成結束較早的青，白和橙的時段完全相同，仍共三場。"><figcaption>兩排共用一條時間軸。把青場當成 G、藍場當成 O。G 在 3 結束，早於 O 的 4，白場和橙場都能留在原位。</figcaption></figure>
+<p>把藍換成青，白仍然從 4 開始，橙也不用動。青提早在 3 就騰出教室，於是「青、白、橙」仍辦得成三場。<strong>交換論證</strong>就是把最佳解的一個選擇，換成演算法的選擇，並證明既不衝突也不損失目標值。</p>
+<ol class="proof-steps">
+<li><strong>挑一份最佳排法。</strong>只要還有候選場次，就能取一份場數最多的可行清單，按時間排列。叫它的第一場 <i>O</i>，把目前相容且最早結束的場次叫 <i>G</i>。</li>
+<li><strong>找到交換的關鍵不等式。</strong>因為 <i>G</i> 的結束時間不晚於 <i>O</i>，而清單第二場（若有）的開始不早於 <i>O</i> 的結束，第二場一定也接得上 <i>G</i>。更後面的場次不必動。換掉第一場，場數不變，所以至少有一份最佳排法以 <i>G</i> 開頭。</li>
+<li><strong>把保證接到下一輪。</strong>固定 <i>G</i>，只看開始時間不早於它結束的申請。剩下那段也必須是此範圍的最佳排法：若有一個更長的清單，接回 <i>G</i> 就勝過原來的最佳解，矛盾。對剩餘申請重做同一個交換，直到沒有候選；空清單此時就是最佳解。</li></ol>
+<p>沿用<a href="/principle-explorer-pages/algorithms/correctness/#proof">不變量</a>的說法：每次接受一場以後，<strong>至少有一份最佳排法，以目前已排好的所有場次開頭</strong>。只證明「我選的場次沒有重疊」，說明的是可行，還不足以說明最多。</p>
+</section>
+<section id="practice"><h2>換一張時段表，自己排一次</h2>
+<p>四場申請依送件順序列出：丁 [4, 6)、丙 [3, 5)、乙 [2, 4)、甲 [0, 2)。請先照結束時間排序，再寫出接下的清單。有人在略過丙後把上次結束改成 5，他會漏掉哪一場？</p>
+<details><summary>看排序、選擇與漏掉的場次</summary><p>結束刻度依序是 2、4、5、6，所以先看甲，再看乙、丙、丁。接甲後邊界為 2；乙從 2 開始可接，邊界變 4；丙從 3 開始，略過而不更新。丁從 4 開始恰好可接。答案是甲、乙、丁，共 3 場。把邊界誤寫成 5，就會拒絕本來能排的丁。</p></details>
+<h3>如果要賺最多錢，證明還在嗎？</h3>
+<p>最後換一個目標：甲 [0, 2) 報酬 3 元，乙 [2, 4) 報酬 3 元，長場 [0, 4) 報酬 10 元。場次不能重疊，但現在比較的是總報酬，而非場數。</p>
+<details><summary>看最早結束規則失效在哪裡</summary><p>先接甲便失去長場，再接乙只有 6 元；只接長場反而能得 10 元。這叫<strong>加權區間排程</strong>，每場的權重在這裡就是報酬。把最優解的長場換成甲，雖然還是一場，價值卻從 10 掉到 3，交換論證的「不損失目標值」已經失效。</p></details>
+</section>
+<section id="references"><h2>教材對照</h2><p><a href="https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/ff2a7015ff913fc01f0381d8f5126a9a_MIT6_046JS15_lec01.pdf#page=3">MIT 6.046J Spring 2015，第 1 講 pp.2–4</a>：相容條件、優先規則反例與最早結束的交換。最少衝突圖與自查的區間為本站自編，非原講義圖片。</p></section><noscript><nav aria-label="課程導覽"><a href="/principle-explorer-pages/algorithms/divide/">← 上一單元：縮小問題與分治</a> · <a href="/principle-explorer-pages/algorithms/foundations/">回演算法課程</a></nav></noscript>
+</main><script type="module" src="app.mjs"></script><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script><script defer src="/principle-explorer-pages/courses/code-blocks.js"></script></body></html>

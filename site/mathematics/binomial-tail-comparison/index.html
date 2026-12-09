@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同一個尾端事件，為什麼有三個數字？｜原理探索所</title>
+<meta name="description" content="用同一個封包取樣事件比較精確二項尾和、切比雪夫上界與帶連續性修正的常態近似。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot">
+<main data-article-body id="main">
+<header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/probability/">機率</a> / <a href="/principle-explorer-pages/mathematics/probability/tail-bounds-and-limits/">尾端界、大數法則與常態近似</a></p>
+<h1>同一個尾端事件，為什麼有三個數字？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/binomial-tail-comparison.svg" width="650" height="160" alt="同一個二項分布的左右尾端對應到指定的整數邊界。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">固定在低負載時監看
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>120</mn></mrow><annotation encoding="application/x-tex">n=120</annotation></semantics></math>
+格。假設各格獨立，且每格收到封包的機率為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">p=1/4</annotation></semantics></math>。用
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+記有封包的格數，用
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo>=</mo><mi>K</mi><mi>/</mi><mn>120</mn></mrow><annotation encoding="application/x-tex">\widehat p=K/120</annotation></semantics></math>
+記樣本比例。想知道樣本比例偏離 1/4 至少 1/8
+的機率。三種算法會得到三種數字，因為它們分別回答精確值、最多多少、約多少。</p>
+
+</header>
+
+<section id="event">
+<h2 data-topic-terms="二項尾端事件|binomial tail event">先把比例邊界換成整數次數</h2>
+<p>偏離至少 1/8 表示
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo>≤</mo><mn>1</mn><mi>/</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">\widehat p\le1/8</annotation></semantics></math>
+或
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mover><mi>p</mi><mo accent="true">̂</mo></mover><mo>≥</mo><mn>3</mn><mi>/</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">\widehat p\ge3/8</annotation></semantics></math>。乘上
+120，事件是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>≤</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">K\le15</annotation></semantics></math>
+或
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>≥</mo><mn>45</mn></mrow><annotation encoding="application/x-tex">K\ge45</annotation></semantics></math>。恰好
+15 和 45 都算在內，兩塊範圍互不重疊。</p>
+<figure id="reader-visual" data-reader-visual>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 370 225" role="img" aria-label="120 格到達次數的二項分布。第十五格和更低的機率在左尾，第四十五格和更高的機率在右尾。" data-lesson-diagram>
+<path d="M40 168L342 168" stroke="#789386" stroke-width="2" fill="none"/>
+<text x="188" y="212" fill="#234638" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">Arrivals in 120 slots</text>
+<path d="M41 168L41 167.99999999999847" stroke="#a84f32" stroke-width="3" fill="none"/>
+<path d="M46 168L46 167.99999999993898" stroke="#a84f32" stroke-width="3" fill="none"/>
+<path d="M51 168L51 167.9999999987897" stroke="#a84f32" stroke-width="3" fill="none"/>
+<path d="M56 168L56 167.99999998413142" stroke="#a84f32" stroke-width="3" fill="none"/>
+<path d="M61 168L61 167.99999984528134" stroke="#a84f32" stroke-width="3" fill="none"/>
+<path d="M66 168L66 167.99999880350907" stroke="#a84f32" stroke-width="3" fill="none"/>
+<path d="M71 168L71 167.99999235575237" stroke="#a84f32" stroke-width="3" fill="none"/>
+<path d="M76 168L76 167.99995850265572" stroke="#a84f32" stroke-width="3" fill="none"/>
+<path d="M81 168L81 167.99980461667064" stroke="#a84f32" stroke-width="3" fill="none"/>
+<path d="M86 168L86 167.99918952100415" stroke="#a84f32" stroke-width="3" fill="none"/>
+<path d="M91 168L91 167.9970012277154" stroke="#a84f32" stroke-width="3" fill="none"/>
+<path d="M96 168L96 167.99000409238465" stroke="#a84f32" stroke-width="3" fill="none"/>
+<path d="M101 168L101 167.9697346130535" stroke="#a84f32" stroke-width="3" fill="none"/>
+<path d="M106 168L106 167.91618815922507" stroke="#a84f32" stroke-width="3" fill="none"/>
+<path d="M111 168L111 167.7864793580258" stroke="#a84f32" stroke-width="3" fill="none"/>
+<path d="M116 168L116 167.49704026557185" stroke="#a84f32" stroke-width="3" fill="none"/>
+<path d="M121 168L121 166.89977558093844" stroke="#2c7261" stroke-width="3" fill="none"/>
+<path d="M126 168L126 165.7564051062274" stroke="#2c7261" stroke-width="3" fill="none"/>
+<path d="M131 168L131 163.7205504803967" stroke="#2c7261" stroke-width="3" fill="none"/>
+<path d="M136 168L136 160.34203770176254" stroke="#2c7261" stroke-width="3" fill="none"/>
+<path d="M141 168L141 155.1090967979669" stroke="#2c7261" stroke-width="3" fill="none"/>
+<path d="M146 168L146 147.53824888566177" stroke="#2c7261" stroke-width="3" fill="none"/>
+<path d="M151 168L151 137.30737332849264" stroke="#2c7261" stroke-width="3" fill="none"/>
+<path d="M156 168L156 124.40757371293162" stroke="#2c7261" stroke-width="3" fill="none"/>
+<path d="M161 168L161 109.27131458547731" stroke="#2c7261" stroke-width="3" fill="none"/>
+<path d="M166 168L166 92.82728266941095" stroke="#2c7261" stroke-width="3" fill="none"/>
+<path d="M171 168L171 76.4434853024877" stroke="#2c7261" stroke-width="3" fill="none"/>
+<path d="M176 168L176 61.749229857207936" stroke="#2c7261" stroke-width="3" fill="none"/>
+<path d="M181 168L181 50.36521877048024" stroke="#2c7261" stroke-width="3" fill="none"/>
+<path d="M186 168L186 43.604599159588304" stroke="#2c7261" stroke-width="3" fill="none"/>
+<path d="M191 168L191 42.22242803913929" stroke="#2c7261" stroke-width="3" fill="none"/>
+<path d="M196 168L196 46.279769070134776" stroke="#2c7261" stroke-width="3" fill="none"/>
+<path d="M201 168L201 55.15520257543744" stroke="#2c7261" stroke-width="3" fill="none"/>
+<path d="M206 168L206 67.69351340038884" stroke="#2c7261" stroke-width="3" fill="none"/>
+<path d="M211 168L211 82.44446731209636" stroke="#2c7261" stroke-width="3" fill="none"/>
+<path d="M216 168L216 97.92594465562178" stroke="#2c7261" stroke-width="3" fill="none"/>
+<path d="M221 168L221 112.84912310859121" stroke="#2c7261" stroke-width="3" fill="none"/>
+<path d="M226 168L226 126.26420127136633" stroke="#2c7261" stroke-width="3" fill="none"/>
+<path d="M231 168L231 137.61340969757373" stroke="#2c7261" stroke-width="3" fill="none"/>
+<path d="M236 168L236 146.7034153435987" stroke="#2c7261" stroke-width="3" fill="none"/>
+<path d="M241 168L241 153.6248053569291" stroke="#2c7261" stroke-width="3" fill="none"/>
+<path d="M246 168L246 158.65027990694577" stroke="#2c7261" stroke-width="3" fill="none"/>
+<path d="M251 168L251 162.13787390991044" stroke="#2c7261" stroke-width="3" fill="none"/>
+<path d="M256 168L256 164.45545864320167" stroke="#2c7261" stroke-width="3" fill="none"/>
+<path d="M261 168L261 165.93235087520097" stroke="#2c7261" stroke-width="3" fill="none"/>
+<path d="M266 168L266 166.83599012233535" stroke="#a84f32" stroke-width="3" fill="none"/>
+<path d="M271 168L271 167.36738593605182" stroke="#a84f32" stroke-width="3" fill="none"/>
+<path d="M276 168L276 167.6679897820414" stroke="#a84f32" stroke-width="3" fill="none"/>
+<path d="M281 168L281 167.83168926450708" stroke="#a84f32" stroke-width="3" fill="none"/>
+<path d="M286 168L286 167.91756208873818" stroke="#a84f32" stroke-width="3" fill="none"/>
+<path d="M291 168L291 167.9609793886694" stroke="#a84f32" stroke-width="3" fill="none"/>
+<path d="M296 168L296 167.98214743272456" stroke="#a84f32" stroke-width="3" fill="none"/>
+<path d="M301 168L301 167.99210367216662" stroke="#a84f32" stroke-width="3" fill="none"/>
+<path d="M306 168L306 167.99662295413415" stroke="#a84f32" stroke-width="3" fill="none"/>
+<path d="M311 168L311 167.99860332053697" stroke="#a84f32" stroke-width="3" fill="none"/>
+<path d="M316 168L316 167.9994413282148" stroke="#a84f32" stroke-width="3" fill="none"/>
+<path d="M321 168L321 167.99978384722596" stroke="#a84f32" stroke-width="3" fill="none"/>
+<path d="M326 168L326 167.99991910071614" stroke="#a84f32" stroke-width="3" fill="none"/>
+<path d="M331 168L331 167.99997070887997" stroke="#a84f32" stroke-width="3" fill="none"/>
+<path d="M336 168L336 167.99998973983367" stroke="#a84f32" stroke-width="3" fill="none"/>
+<path d="M341 168L341 167.99999652294363" stroke="#a84f32" stroke-width="3" fill="none"/>
+<path d="M116 168L116 176" stroke="#789386" stroke-width="2" fill="none"/>
+<text x="116" y="194" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">15</text>
+<path d="M191 168L191 176" stroke="#789386" stroke-width="2" fill="none"/>
+<text x="191" y="194" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">30</text>
+<path d="M266 168L266 176" stroke="#789386" stroke-width="2" fill="none"/>
+<text x="266" y="194" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">45</text>
+<text x="79" y="54" fill="#a84f32" font-family="system-ui,sans-serif" font-size="17" text-anchor="middle" font-weight="700">K ≤ 15</text>
+<text x="303" y="54" fill="#a84f32" font-family="system-ui,sans-serif" font-size="17" text-anchor="middle" font-weight="700">K ≥ 45</text>
+</svg>
+<figcaption>橘色標出二項分布的兩個尾端。圖畫到 60 格，精確尾和仍加到 120 格。</figcaption>
+</figure>
+</section>
+
+<section id="exact-tail">
+<h2 data-topic-terms="精確二項尾端|exact binomial tail">精確值要累加所有符合的格數</h2>
+<p>模型給出二項分布。所以把
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>0</mn><mo>,</mo><mi>…</mi><mo>,</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">k=0,\ldots,15</annotation></semantics></math>
+和
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>45</mn><mo>,</mo><mi>…</mi><mo>,</mo><mn>120</mn></mrow><annotation encoding="application/x-tex">k=45,\ldots,120</annotation></semantics></math>
+的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo form="prefix" stretchy="false">(</mo><mn>120</mn><mo>,</mo><mi>k</mi><mo form="postfix" stretchy="false">)</mo><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mi>/</mi><mn>4</mn><msup><mo form="postfix" stretchy="false">)</mo><mi>k</mi></msup><mo form="prefix" stretchy="false">(</mo><mn>3</mn><mi>/</mi><mn>4</mn><msup><mo form="postfix" stretchy="false">)</mo><mrow><mn>120</mn><mo>−</mo><mi>k</mi></mrow></msup></mrow><annotation encoding="application/x-tex">C(120,k)(1/4)^k(3/4)^{120-k}</annotation></semantics></math>
+分別相加。計算得約
+0.0021963。有限和就是這個模型下的精確機率，小數只是顯示時四捨五入。</p>
+</section>
+
+<section id="guaranteed-bound">
+<h2 data-topic-terms="切比雪夫界|Chebyshev bound">只有均值和變異數時，仍可保證上界</h2>
+<p>樣本比例的平均為 1/4、變異數為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mi>n</mi><mo>=</mo><mn>3</mn><mi>/</mi><mo form="prefix" stretchy="false">(</mo><mn>16</mn><mi>n</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">p(1-p)/n=3/(16n)</annotation></semantics></math>。獨立性讓變異數相加時的交叉項消失。切比雪夫不等式給出偏離至少
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">1/8</annotation></semantics></math>
+的機率至多
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>/</mi><mo form="prefix" stretchy="false">(</mo><mn>16</mn><mi>n</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">3/(16n)</annotation></semantics></math>
+除以
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mi>/</mi><mn>8</mn><msup><mo form="postfix" stretchy="false">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">(1/8)^2</annotation></semantics></math>，等於
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>12</mn><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">12/n</annotation></semantics></math>。和機率不超過
+1 合併，上界是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">min</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>,</mo><mn>12</mn><mi>/</mi><mi>n</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\min(1,12/n)</annotation></semantics></math>。此例為
+0.10。即使不打算加出真值，也可以保證它不超過 0.10。</p>
+<p>這也是弱大數法則在此模型的直覺。把偏離門檻固定在 1/8，增加
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>，這個機率的上界會趨近零。</p>
+</section>
+
+<section id="normal-approximation">
+<h2 data-topic-terms="連續性修正|常態近似|continuity correction|normal approximation">想快速估算，可用常態近似</h2>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>K</mi><annotation encoding="application/x-tex">K</annotation></semantics></math>
+的平均為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>p</mi><mo>=</mo><mn>30</mn></mrow><annotation encoding="application/x-tex">np=30</annotation></semantics></math>，變異數為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>p</mi><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>22.5</mn></mrow><annotation encoding="application/x-tex">np(1-p)=22.5</annotation></semantics></math>。用同均值、同變異數的連續常態近似整數次數，每個整數視為中心的一格。因此下尾到
+15.5，上尾從 44.5 開始。標準化之後的門檻為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>15.5</mn><mo>−</mo><mn>30</mn><mo form="postfix" stretchy="false">)</mo><mi>/</mi><msqrt><mn>22.5</mn></msqrt></mrow><annotation encoding="application/x-tex">(15.5-30)/\sqrt{22.5}</annotation></semantics></math>
+與
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>44.5</mn><mo>−</mo><mn>30</mn><mo form="postfix" stretchy="false">)</mo><mi>/</mi><msqrt><mn>22.5</mn></msqrt></mrow><annotation encoding="application/x-tex">(44.5-30)/\sqrt{22.5}</annotation></semantics></math>，兩尾相加約
+0.0022366。</p>
+<p>這次近似接近二項尾和，但近似值本身不提供上界。若
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>
+很靠近 0 或
+1、觀察太少或目標在很遠的尾端，要優先用精確二項模型評估。</p>
+</section>
+
+<section id="practice" data-reader-check>
+<h2>自查｜把「至少」換成「超過」</h2>
+<p>若偏離要嚴格大於 1/8，哪兩個整數邊界會改？常態近似要在哪裡切？</p>
+<details class="note"><summary>核對答案</summary><p>變成
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>≤</mo><mn>14</mn></mrow><annotation encoding="application/x-tex">K\le14</annotation></semantics></math>
+或
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>≥</mo><mn>46</mn></mrow><annotation encoding="application/x-tex">K\ge46</annotation></semantics></math>，移除的恰是
+15 與 45。連續近似的切點隨之改到 14.5 與 45.5。切比雪夫原來的 0.10
+仍是上界，因為新事件包含在舊事件內。</p></details>
+</section>
+
+<footer>
+<h2>來源與回讀</h2>
+<p>Bertsekas 與 Tsitsiklis《Introduction to Probability》2e §§5.1–5.4，MIT 6.041SC 第 19–20 講。三種答案的比較題為本站自編。 <a href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/pages/resource-index/">MIT 6.041SC 講義索引</a></p>
+<p><a href="/principle-explorer-pages/mathematics/statistics/weak-law-of-large-numbers/#chebyshev-bound">切比雪夫不等式</a> · <a href="/principle-explorer-pages/mathematics/statistics/central-limit-theorem/#clt">中央極限定理</a></p>
+<p><a href="/principle-explorer-pages/mathematics/probability/tail-bounds-and-limits/#article-directory">回單元文章目錄</a></p>
+</footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

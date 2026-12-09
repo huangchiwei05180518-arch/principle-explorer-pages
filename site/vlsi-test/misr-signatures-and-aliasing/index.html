@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MISR 簽章：逐拍壓縮多路輸出，重現一組混疊｜原理探索所</title>
+<meta name="description" content="BIST 把樣式產生器、受測電路、輸出反應分析器和控制接起來。多輸入簽章暫存器（MISR）把同一拍的多路輸出各自 XOR 進寄存器，測完再讀一個較短的簽章。因為這個映射會丟掉資訊，兩組不同反應可能得到相同簽章，稱為混疊（aliasing）。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="MISR|Signature|Aliasing|簽章|混疊">MISR 簽章：逐拍壓縮多路輸出，重現一組混疊</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-test/previews/misr-signatures-and-aliasing.svg" width="520" height="140" alt="MISR 簽章：逐拍壓縮多路輸出，重現一組混疊" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">BIST 把樣式產生器、受測電路、輸出反應分析器和控制接起來。多輸入簽章暫存器（MISR）把同一拍的多路輸出各自 XOR 進寄存器，測完再讀一個較短的簽章。因為這個映射會丟掉資訊，兩組不同反應可能得到相同簽章，稱為混疊（aliasing）。</p>
+<section id="six-clocks"><h2>依講義原型做六次更新</h2>
+<p>以 Q₀Q₁Q₂Q₃ 為書寫順序，起始為 0000。令本拍的平行輸入順序是 I₀I₁I₂I₃。用舊值同時計算四個新值：</p>
+<ul>
+<li>Q₀′ = I₀ XOR Q₃。</li>
+<li>Q₁′ = I₁ XOR Q₀。</li>
+<li>Q₂′ = I₂ XOR Q₁。</li>
+<li>Q₃′ = I₃ XOR Q₂ XOR Q₃。</li>
+</ul>
+<p>照講義，把各輸入序列由右端往左讀。I₀、I₁、I₂、I₃ 分別是 010110、010111、010110、011011。第一拍的四個最右位為 0101，因舊暫存都是 0，結果就是 0101。第二拍輸入 1111，舊 Q₃=1，因此 Q₀′=0，最後 Q₀Q₁Q₂Q₃=0100。走完如下：</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 396 218" role="img" aria-label="各路 I₀ 至 I₃ 在對應級進入 XOR。Q₃ 同時回授至首級與末級；圖內輸入值對應第一拍，FF 標示該拍更新後的值。" width="396" height="218" data-lesson-diagram=""><title>Parallel MISR · Clock 1</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="12" y="24" font-size="18" font-weight="bold">Parallel MISR · Clock 1</text><path d="M29 76V105M38 114H49m-5-4 5 4-5 4" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M98 114H107" fill="none" stroke="#065e54" stroke-width="1.65"/><circle cx="29" cy="114" r="9" fill="#f9f6ee" stroke="#065e54"/><text x="29" y="119" text-anchor="middle" font-size="16">⊕</text><rect x="49" y="95" width="49" height="38" rx="2" fill="#e0eee7" stroke="#065e54"/><text x="73.5" y="110" text-anchor="middle" font-size="15">Q0</text><text x="73.5" y="127" text-anchor="middle" font-size="16">0</text><text x="29" y="71" text-anchor="middle" font-size="14">I0=0</text><path d="M116 76V105M125 114H136m-5-4 5 4-5 4" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M185 114H194" fill="none" stroke="#065e54" stroke-width="1.65"/><circle cx="116" cy="114" r="9" fill="#f9f6ee" stroke="#065e54"/><text x="116" y="119" text-anchor="middle" font-size="16">⊕</text><rect x="136" y="95" width="49" height="38" rx="2" fill="#e0eee7" stroke="#065e54"/><text x="160.5" y="110" text-anchor="middle" font-size="15">Q1</text><text x="160.5" y="127" text-anchor="middle" font-size="16">1</text><text x="116" y="71" text-anchor="middle" font-size="14">I1=1</text><path d="M203 76V105M212 114H223m-5-4 5 4-5 4" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M272 114H278" fill="none" stroke="#065e54" stroke-width="1.65"/><circle cx="203" cy="114" r="9" fill="#f9f6ee" stroke="#065e54"/><text x="203" y="119" text-anchor="middle" font-size="16">⊕</text><rect x="223" y="95" width="49" height="38" rx="2" fill="#e0eee7" stroke="#065e54"/><text x="247.5" y="110" text-anchor="middle" font-size="15">Q2</text><text x="247.5" y="127" text-anchor="middle" font-size="16">0</text><text x="203" y="71" text-anchor="middle" font-size="14">I2=0</text><path d="M310 76V105M319 114H330m-5-4 5 4-5 4" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M379 114H385" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M380 110l5 4-5 4" fill="none" stroke="#065e54" stroke-width="1.65"/><circle cx="310" cy="114" r="9" fill="#f9f6ee" stroke="#065e54"/><text x="310" y="119" text-anchor="middle" font-size="16">⊕</text><rect x="330" y="95" width="49" height="38" rx="2" fill="#e0eee7" stroke="#065e54"/><text x="354.5" y="110" text-anchor="middle" font-size="15">Q3</text><text x="354.5" y="127" text-anchor="middle" font-size="16">1</text><text x="310" y="71" text-anchor="middle" font-size="14">I3=1</text><path d="M379 114H385V44H11V114H20M287 44V104" fill="none" stroke="#a24928" stroke-width="1.65"/><circle cx="379" cy="114" r="2.7" fill="#a24928"/><circle cx="287" cy="44" r="2.7" fill="#a24928"/><circle cx="287" cy="114" r="9" fill="#f9f6ee" stroke="#065e54"/><text x="287" y="119" text-anchor="middle" font-size="16">⊕</text><path d="M296 114H301" fill="none" stroke="#065e54" stroke-width="1.65"/><text x="158" y="40" text-anchor="middle" font-size="15">Q3 feedback</text><path d="M12 145H382" fill="none" stroke="#c9d5cc" stroke-width="1.65"/><text x="15" y="171" font-size="17">Input: 0101 (I0 to I3)</text><text x="15" y="201" font-size="17" font-weight="bold">State: 0101</text></g></svg><figcaption>各路 I₀ 至 I₃ 在對應級進入 XOR。Q₃ 同時回授至首級與末級；圖內輸入值對應第一拍，FF 標示該拍更新後的值。</figcaption></figure>
+<div class="table-scroll" tabindex="0" role="region" aria-label="依講義原型做六次更新"><table data-reading-table="standard" aria-label="依講義原型做六次更新">
+<thead>
+<tr>
+<th style="text-align:right" scope="col">拍號</th>
+<th scope="col">本拍輸入</th>
+<th scope="col">更新後狀態</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td>—</td>
+<td>0000</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td>0101</td>
+<td>0101</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td>1111</td>
+<td>0100</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td>1110</td>
+<td>1100</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td>0001</td>
+<td>0111</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td>1111</td>
+<td>0101</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td>0000</td>
+<td>1011</td>
+</tr>
+</tbody>
+</table></div>
+<p>寫簽章時要同時寫位元順序、起始狀態、每拍輸入與總拍數。本例六拍的簽章是按 Q₀ 到 Q₃ 讀出的 1011。</p>
+
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-test&amp;lab=bist&amp;mode=misr&amp;step=1">在工作台重跑</a></p>
+</section>
+<section id="aliasing"><h2>找到兩條反應相異、簽章相同的軌跡</h2>
+<p>前四拍保持不變。第 5 拍把輸入從 1111 改為 1110，只翻 I₃，造成更新後的狀態差為 0001。下一拍，這個差會透過回授變成 1001。若第 6 拍同時把輸入差設成 1001，就會 XOR 抵銷。計算確認第 5 拍原軌為 0101、變動軌為 0100，但第 6 拍都收斂成 1011。改動後的 I₀、I₁、I₂、I₃ 依序為 110110、010111、010110、101011，仍由右端先讀。可在工作台重跑兩組。</p>
+<p>用 δIₖ 表示兩組反應在第 k 拍的 XOR 差，δqₖ 表示更新後的狀態差，則 δqₖ=Tδqₖ₋₁ XOR δIₖ，初態差為 0。最後是否混疊的判準是 δqₙ=0。加長任意反應串流時，不能認為多跑幾拍就必定避免混疊。故障集合與樣式序列固定後，仍得用故障反應實測哪些到達不同簽章。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 396 218" role="img" aria-label="混疊串流在第 6 拍的四路輸入為 1001，輸出簽章仍為 1011。" width="396" height="218" data-lesson-diagram=""><title>Parallel MISR · Clock 6</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="12" y="24" font-size="18" font-weight="bold">Parallel MISR · Clock 6</text><path d="M29 76V105M38 114H49m-5-4 5 4-5 4" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M98 114H107" fill="none" stroke="#065e54" stroke-width="1.65"/><circle cx="29" cy="114" r="9" fill="#f9f6ee" stroke="#065e54"/><text x="29" y="119" text-anchor="middle" font-size="16">⊕</text><rect x="49" y="95" width="49" height="38" rx="2" fill="#e0eee7" stroke="#065e54"/><text x="73.5" y="110" text-anchor="middle" font-size="15">Q0</text><text x="73.5" y="127" text-anchor="middle" font-size="16">1</text><text x="29" y="71" text-anchor="middle" font-size="14">I0=1</text><path d="M116 76V105M125 114H136m-5-4 5 4-5 4" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M185 114H194" fill="none" stroke="#065e54" stroke-width="1.65"/><circle cx="116" cy="114" r="9" fill="#f9f6ee" stroke="#065e54"/><text x="116" y="119" text-anchor="middle" font-size="16">⊕</text><rect x="136" y="95" width="49" height="38" rx="2" fill="#e0eee7" stroke="#065e54"/><text x="160.5" y="110" text-anchor="middle" font-size="15">Q1</text><text x="160.5" y="127" text-anchor="middle" font-size="16">0</text><text x="116" y="71" text-anchor="middle" font-size="14">I1=0</text><path d="M203 76V105M212 114H223m-5-4 5 4-5 4" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M272 114H278" fill="none" stroke="#065e54" stroke-width="1.65"/><circle cx="203" cy="114" r="9" fill="#f9f6ee" stroke="#065e54"/><text x="203" y="119" text-anchor="middle" font-size="16">⊕</text><rect x="223" y="95" width="49" height="38" rx="2" fill="#e0eee7" stroke="#065e54"/><text x="247.5" y="110" text-anchor="middle" font-size="15">Q2</text><text x="247.5" y="127" text-anchor="middle" font-size="16">1</text><text x="203" y="71" text-anchor="middle" font-size="14">I2=0</text><path d="M310 76V105M319 114H330m-5-4 5 4-5 4" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M379 114H385" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M380 110l5 4-5 4" fill="none" stroke="#065e54" stroke-width="1.65"/><circle cx="310" cy="114" r="9" fill="#f9f6ee" stroke="#065e54"/><text x="310" y="119" text-anchor="middle" font-size="16">⊕</text><rect x="330" y="95" width="49" height="38" rx="2" fill="#e0eee7" stroke="#065e54"/><text x="354.5" y="110" text-anchor="middle" font-size="15">Q3</text><text x="354.5" y="127" text-anchor="middle" font-size="16">1</text><text x="310" y="71" text-anchor="middle" font-size="14">I3=1</text><path d="M379 114H385V44H11V114H20M287 44V104" fill="none" stroke="#a24928" stroke-width="1.65"/><circle cx="379" cy="114" r="2.7" fill="#a24928"/><circle cx="287" cy="44" r="2.7" fill="#a24928"/><circle cx="287" cy="114" r="9" fill="#f9f6ee" stroke="#065e54"/><text x="287" y="119" text-anchor="middle" font-size="16">⊕</text><path d="M296 114H301" fill="none" stroke="#065e54" stroke-width="1.65"/><text x="158" y="40" text-anchor="middle" font-size="15">Q3 feedback</text><path d="M12 145H382" fill="none" stroke="#c9d5cc" stroke-width="1.65"/><text x="15" y="171" font-size="17">Input: 1001 (I0 to I3)</text><text x="15" y="201" font-size="17" font-weight="bold">Signature: 1011</text></g></svg><figcaption>混疊串流在第 6 拍的四路輸入為 1001，輸出簽章仍為 1011。</figcaption></figure>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-test&amp;lab=bist&amp;mode=misr&amp;variant=alias&amp;step=6">在工作台重現這一步</a></p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>只翻第五拍 I₃，第六拍保持原輸入，還會混疊嗎？</p><details><summary>看解答</summary><p>不會。第 6 拍會保留狀態差 1001，簽章不同。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>李建模《VLSI Test》14.1 PDF 第 2 頁，14.3 第 2–5 頁。平行輸入接法和六拍反應採講義原例，兩拍混疊是本站算例。</p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-test/lfsr-pattern-generation/">上一篇</a> <a href="/principle-explorer-pages/vlsi-test/bist-and-compression/">返回單元</a> <a href="/principle-explorer-pages/vlsi-test/test-compression-and-unknowns/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

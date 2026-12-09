@@ -1,0 +1,13 @@
+U1 fixed VGS: matched NMOS, only LAMBDA differs
+Vgate G 0 DC 0.90
+Vsweep D 0 DC 0
+Videal D DI DC 0
+Vclm D DCLM DC 0
+MI DI G 0 0 IDEAL W=1u L=0.18u
+MC DCLM G 0 0 CLM W=1u L=0.18u
+.model IDEAL NMOS (LEVEL=1 VTO=0.45 KP=110u LAMBDA=0)
+.model CLM NMOS (LEVEL=1 VTO=0.45 KP=110u LAMBDA=0.04)
+.temp 25
+.dc Vsweep 0 1.8 0.01
+.save v(d) i(Videal) i(Vclm)
+.end

@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>約束式隨機刺激｜原理探索所</title>
+<meta name="description" content="緩衝器收到 10 後，可以讓它在出口等兩拍。同樣的測試把資料換成 3，求解器為什麼會拒絕？">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+<link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<style>
+
+.sv-constrained figure{margin:1rem 0;display:flex;flex-direction:column}.sv-constrained figure>.figure-actions{order:2;align-self:flex-end;margin:.45rem 0 0}.sv-constrained .constraint-diagram{display:block;width:100%;height:auto;max-width:28rem;margin-inline:auto;background:#f4f8f4;border-radius:.4rem}.sv-constrained .constraint-diagram text{font:15px system-ui,sans-serif;fill:#16382d}.sv-constrained .constraint-diagram .key{font-weight:700}.sv-constrained .constraint-diagram .handle{fill:#fff;stroke:#426e5a;stroke-width:1.25}.sv-constrained .constraint-diagram .value{fill:#e6f0e7;stroke:#426e5a;stroke-width:1.25}.sv-constrained .constraint-diagram .bad{fill:#f4eadd;stroke:#865a38;stroke-width:1.35}.sv-constrained .constraint-diagram .route{stroke:#315c50;stroke-width:1.45;fill:none}.sv-constrained figcaption,.sv-constrained caption{font-size:.96rem;line-height:1.62;color:#3d584d;text-align:left}.sv-constrained figcaption{margin-top:.5rem}.sv-constrained caption{padding-bottom:.5rem}.sv-constrained .key-note{background:#edf5ee;border-left:3px solid #286652;padding:.64rem .8rem}.sv-constrained table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.sv-constrained :is(td,th){padding:.42rem .45rem;border-bottom:1px solid #cad8cf;vertical-align:top;text-align:left}.sv-constrained th[scope=row]{white-space:nowrap}.sv-constrained code{overflow-wrap:anywhere}.sv-constrained pre{padding:.68rem .8rem;border:1px solid #c4d4cc;border-radius:.4rem;background:#f1f5f2;white-space:pre;overflow:auto;font-size:.9rem;line-height:1.5}.sv-constrained pre code{overflow-wrap:normal}.sv-constrained .output{white-space:pre-wrap;overflow-wrap:anywhere}.sv-constrained .output code{overflow-wrap:anywhere}.sv-constrained details{margin:.7rem 0}.sv-constrained summary{font-weight:650;cursor:pointer}.sv-constrained :is(pre,summary):focus-visible{outline:3px solid #92541e;outline-offset:2px}.sv-constrained .scope{border-left:2px solid #a9bbac;padding-left:.8rem}@media(max-width:34rem){.sv-constrained :is(td,th){padding:.36rem .29rem;font-size:.9rem;line-height:1.45}}
+
+</style>
+<style>
+
+.sv-order table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.sv-order caption{text-align:left;color:#3d584d;font-size:.96rem;line-height:1.62;padding-bottom:.54rem}.sv-order :is(td,th){padding:.46rem .42rem;border-bottom:1px solid #cad8cf;vertical-align:middle;text-align:left}.sv-order :is(td,th:not(:first-child)){text-align:center}.sv-order th[scope=row]{white-space:nowrap}.sv-order tr:last-child td:last-child{background:#e9f2e9;font-weight:650}.sv-order .key-note{background:#edf5ee;border-left:3px solid #286652;padding:.64rem .8rem}.sv-order code{overflow-wrap:anywhere}.sv-order pre{padding:.68rem .8rem;border:1px solid #c4d4cc;border-radius:.4rem;background:#f1f5f2;white-space:pre;overflow:auto;font-size:.9rem;line-height:1.5}.sv-order pre code{overflow-wrap:normal}.sv-order .output{white-space:pre-wrap;overflow-wrap:anywhere}.sv-order .output code{overflow-wrap:anywhere}.sv-order details{margin:.7rem 0}.sv-order summary{font-weight:650;cursor:pointer}.sv-order :is(pre,summary):focus-visible{outline:3px solid #92541e;outline-offset:2px}@media(max-width:34rem){.sv-order :is(td,th){padding:.36rem .29rem;font-size:.9rem;line-height:1.45}}
+
+</style>
+<style>
+
+.sv-seed figure{margin:1rem 0;display:flex;flex-direction:column}.sv-seed figure>.figure-actions{order:2;align-self:flex-end;margin:.45rem 0 0}.sv-seed .seed-diagram{display:block;width:100%;height:auto;max-width:30rem;margin-inline:auto;background:#f4f8f4;border-radius:.4rem}.sv-seed .seed-diagram text{font:15px system-ui,sans-serif;fill:#18382e}.sv-seed .seed-diagram .key{font-weight:700}.sv-seed .seed-diagram .candidate{fill:#eaf0f5;stroke:#557592;stroke-width:1.4}.sv-seed .seed-diagram .hold{fill:#e4f0e7;stroke:#2d6151;stroke-width:1.4}.sv-seed .seed-diagram .route{stroke:#315c50;stroke-width:1.6;fill:none}.sv-seed figcaption,.sv-seed caption{font-size:.96rem;line-height:1.62;color:#3d584d;text-align:left}.sv-seed figcaption{margin-top:.45rem}.sv-seed caption{padding-bottom:.5rem}.sv-seed .key-note{background:#edf5ee;border-left:3px solid #286652;padding:.64rem .8rem}.sv-seed .seed-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.sv-seed .seed-table :is(td,th){padding:.39rem .4rem;border-bottom:1px solid #cad8cf;vertical-align:top;text-align:left}.sv-seed .seed-table :is(th[scope=row],th[scope=col]){white-space:nowrap}.sv-seed code{overflow-wrap:anywhere}.sv-seed pre{padding:.68rem .8rem;border:1px solid #c4d4cc;border-radius:.4rem;background:#f1f5f2;white-space:pre;overflow:auto;font-size:.9rem;line-height:1.5}.sv-seed pre code{overflow-wrap:normal}.sv-seed .output{white-space:pre-wrap;overflow-wrap:anywhere}.sv-seed .output code{overflow-wrap:anywhere}.sv-seed details{margin:.7rem 0}.sv-seed summary{font-weight:650;cursor:pointer}.sv-seed :is(pre,summary):focus-visible{outline:3px solid #92541e;outline-offset:2px}.sv-seed .scope{border-left:2px solid #a9bbac;padding-left:.8rem}@media(max-width:34rem){.sv-seed .seed-table :is(td,th){padding:.34rem .21rem;font-size:.875rem;line-height:1.44}}
+
+.sv-random-flow ol{padding:0;margin:0;list-style:none;counter-reset:sv-flow;border-left:2px solid #508269}
+.sv-random-flow li{counter-increment:sv-flow;position:relative;margin:0 0 .5rem .9rem;padding:.48rem .6rem .48rem 2rem;background:#edf5ef;color:#173d2f;border-radius:.3rem;line-height:1.55}
+.sv-random-flow li::before{content:counter(sv-flow);position:absolute;left:.45rem;top:.48rem;font-weight:700;color:#244e3d}
+.sv-random-flow li span,.sv-random-flow li strong{display:block}
+.sv-random-flow figcaption{margin-top:.45rem}
+</style></head>
+<body class="bond"><main class="bond-page sv-foundation sv-merged" data-article-body>
+<header data-sv-next="讓交易產生端與驅動端各自執行，再用信箱交接當時那一筆資料。"><p class="eyebrow ui-eyebrow"><a href="/principle-explorer-pages/systemverilog/units/testbench/">組成可重用的測試台</a></p>
+<h1 data-search-alias="約束式隨機化 constrained randomization constraint rand randomize inline with legal stimulus solver|求解順序 solve before variable ordering 機率 合法集合 權重 約束式隨機化 隨機分布|SystemVerilog rand randc dist weighted distribution randomize seed 權重 加權 分布 循環抽樣 不重複|seed 種子 隨機刺激 重播 可重現 stimulus driver xorshift 等待 持穩 排空 scoreboard">約束式隨機刺激</h1>
+<p class="lede">測試台想換著送不同資料，也想改變下游何時接收。如果有些資料只能搭配特定等待時間，兩個欄位各自抽值就可能組成不合要求的測試。約束式隨機化讓我們先寫清楚哪些組合可用，再讓求解器從中找一組。</p></header>
+<p class="sv-lesson-goal"><strong>這課要會</strong> 能用 <code>rand</code>、<code>constraint</code> 和 <code>randomize()</code> 產生合法刺激，分辨求解、取件與握手，再存檔重播。</p>
+<section id="topic-1"><h2>先弄懂約束式隨機化</h2>
+<p><strong>約束</strong>是測試台給輸入的規則。它可以限定單一欄位的範圍，也可以規定兩個欄位怎麼搭配。求解器要找的是一組<strong>同時滿足所有規則</strong>的值，不是各抽一個值、再把不合規的其中一個改掉。求解成功只表示手上有一組合法刺激，還不表示電路收到了它。</p>
+<section id="randomization-syntax"><h3>三個語法，各負責什麼？</h3>
+<dl>
+<dt><code>rand</code>：標出哪些欄位可變</dt><dd>寫在類別的欄位宣告前。宣告或建立物件時不會自動抽值。</dd>
+<dt><code>constraint 名稱 { … }</code>：寫下欄位必須滿足的規則</dt><dd>大括號內所有適用的限制都必須滿足。若寫 <code>if (條件) 規則;</code>，意思是條件成立時才加上那條規則，不是在指定求解的先後順序。</dd>
+<dt><code>物件.randomize()</code>：開始求解</dt><dd>成功回傳 <code>1</code> 並更新隨機欄位；無解回傳 <code>0</code>，欄位保留原值。因此要先看回傳值，不能直接把欄位當成本次新產生的刺激。</dd>
+</dl>
+<p>這裡的類別是欄位和規則的定義；用 <code>new()</code> 建出的物件才保存某次求解得到的值。測試台把一組準備一起送出的資料與控制條件叫作一筆<strong>交易</strong>。</p>
+</section>
+<div class="sv-constrained">
+<section id="constrained-stimulus-legal" data-sv-worked="看合法搭配例題" data-toc-omit=""><h3>例子｜哪些資料可以搭配等待？</h3>
+<p>受測電路是一格緩衝器。從空格開始，入口在上升緣同時看到 <code>in_valid</code> 和 <code>in_ready</code> 都是 1 時，就收下資料，這叫入口握手。入口收下資料的上升緣一更新完，資料就出現在出口，<code>out_valid</code> 也變為 1。下游最早能在下一個上升緣接收，前提是那時 <code>out_ready=1</code>。這課的計畫有兩個欄位：</p>
+<ul>
+<li><code>payload</code>：要送的資料，只能是十進位 1 到 12。</li>
+<li><code>stall_cycles</code>：出口已有有效資料後，下游仍不收的上升緣數，只能是 0、1 或 2；收進緩衝器那拍不算等待。</li>
+</ul>
+<p>兩個欄位都在範圍內，還要符合搭配規則：<strong>只要有等待，資料就至少是 8</strong>。寫成條件就是 <code>stall_cycles &gt; 0</code> ⇒ <code>payload &gt;= 8</code>。箭頭只往這邊：資料到了 8，不表示一定要等。</p>
+<figure id="constrained-stimulus-legal-map">
+<div class="table-scroll">
+<table data-reading-table="standard" aria-describedby="constrained-stimulus-constraint-desc">
+<caption id="constrained-stimulus-constraint-title">資料與等待拍數的合法組合</caption>
+<thead><tr><th scope="col">資料</th><th scope="col">等幾拍</th><th scope="col">判斷</th></tr></thead>
+<tbody>
+<tr><th scope="row">7</th><td>0 拍</td><td>合法。不等，不必滿足「至少 8」；若讓 7 等 1、2 拍就不合法。</td></tr>
+<tr><th scope="row">10</th><td>2 拍</td><td>合法。有等，10 至少是 8；10 也可以等 0 拍。</td></tr>
+<tr><th scope="row">3</th><td>2 拍</td><td>不合法。3 在資料範圍內，但有等時 3 小於 8。</td></tr>
+</tbody></table>
+</div>
+<figcaption id="constrained-stimulus-constraint-desc">資料為十進位。這張表只判斷本課的刺激規則，不表示抽中機率，也不是硬體限制：電路依握手收送，不檢查資料是否至少為 8。</figcaption>
+</figure>
+<p>這段追加刺激每筆交完才提下一筆，最多只有一筆待交；不驗證連續排隊或同拍進出。</p>
+</section>
+<section id="constrained-stimulus-solve" data-toc-omit=""><h3>把兩個欄位一起交給求解器</h3>
+<p>把剛才的規則寫成一個類別：兩個欄位都用 <code>rand</code>，所以求解時可以一起變；<code>legal</code> 是這組約束的名稱。<code>4'd8</code> 表示用四個位元寫十進位 8；等待欄位是無號的，最小值已經是 0。</p>
+<pre tabindex="0" aria-label="交易計畫的資料及等待限制" data-language="systemverilog"><code>class buffer_plan;
+  rand bit [3:0] payload;
+  rand bit [1:0] stall_cycles;
+
+  constraint legal {
+    payload &gt;= 4'd1;
+    payload &lt;= 4'd12;
+    stall_cycles &lt;= 2'd2;
+    if (stall_cycles != 2'd0)
+      payload &gt;= 4'd8;
+  }
+endclass</code></pre>
+<p>這裡的 <code>if</code> 表示「若解中有等待，資料就得至少是 8」，不是先把等待拍數抽好再來替資料補值。求解器需要同時滿足範圍與這個關係。</p>
+</section>
+<section id="constrained-stimulus-reject" data-toc-omit=""><h3>加上單次條件：成功才排程</h3>
+<p><code>with { … }</code> 只替這次 <code>randomize()</code> 加上條件，稱為<strong>行內約束</strong>。它和類別原有規則一起生效，不會蓋掉原規則。下面的 <code>plan</code> 已用 <code>new()</code> 建好，<code>solved</code> 接收求解結果；<code>queue_random_word</code> 是本課測試台的工作，將第 1 筆配對展開成逐拍指令，並不直接操作受測電路。</p>
+<pre tabindex="0" aria-label="回傳成功才排程資料 10、等待兩拍" data-language="systemverilog"><code>solved = plan.randomize() with {
+  payload == 4'd10;
+  stall_cycles == 2'd2;
+};
+if (solved)
+  queue_random_word(1, int'(plan.payload), int'(plan.stall_cycles));</code></pre>
+<p>資料 10 符合「至少 8」，因此回傳 <code>1</code>，把這次的欄位值排入計畫（<code>int'(…)</code> 把欄位轉成整數傳給工作）。若只把 10 換成 3，這次要求的是 3、等 2 拍；但等 2 拍又要求資料至少為 8。兩條件不可能同時成立，求解失敗，回傳 <code>0</code>。<strong>這次沒有產生新值。</strong>本例的物件仍留著上次的 10 和 2；如果不查回傳值就排程，會把上一筆誤當新刺激再送一次。</p>
+</section>
+<section id="constrained-stimulus-scope" data-toc-omit=""><h3>驅動器取件，不表示緩衝器收下</h3>
+<p>以下追已排程的「10 等兩拍」。先看電路收下前後：驅動器從測試台的信箱取出的是指令，會在下降緣先把值放到腳位。入口真正接收則要等上升緣，同時看到 <code>in_valid=1</code>（送端提出）和 <code>in_ready=1</code>（緩衝器可收）。</p>
+<figure class="sv-random-flow">
+<ol aria-label="跟著資料 10 從求解走到核對">
+<li><strong>求解與排程</strong><span>回傳 1：把「10 等兩拍」轉成指令。若回傳 0，本次到此為止，不取舊值補上。</span></li>
+<li><strong>驅動器取件</strong><span>在下降緣備好資料 10 與入口有效。尚未到上升緣，接收數不變。</span></li>
+<li><strong>監看上升緣</strong><span>緩衝格起初為空，入口在第 1 個上升緣收下 10，比對器才把 10 放進待交帳。</span></li>
+<li><strong>核對出口</strong><span>第 2、3 個上升緣出口有效、下游卻不收，10 必須保持。第 4 個上升緣出口握手，比對器核對交出的也是 10，才結清這筆。</span></li>
+</ol>
+<figcaption>從入口收下 10 的上升緣算第 1 拍。緣後出口已有有效資料，第 2、3 拍才是下游拒收的兩個取樣點。</figcaption>
+</figure>
+<p>出口用自己的 <code>out_valid</code>（出口有資料）與 <code>out_ready</code>（下游可收）判斷握手。比對器（scoreboard）核對入口的實收值是否符合計畫，並確認等待期間資料不變、出口交付的是當初收下的值。就算求解合法、驅動器也已取件，若沒量到入口握手，就不增加接收數，也不新增待交紀錄；出口沒有握手，就不結清這筆。</p>
+<figure class="sv-short-wave">
+<svg data-lesson-diagram viewBox="0 0 360 187" role="img" aria-labelledby="random-wave-title random-wave-desc" style="display:block;width:100%;height:auto;max-width:34rem;margin-inline:auto">
+<title id="random-wave-title">資料 10 進入單格緩衝器後等待兩拍</title>
+<desc id="random-wave-desc">四條直線標示上升緣。第 1 拍入口收下 10。第 2、3 拍出口有效，out_ready 為低，故資料仍為 10。第 4 拍出口有效且下游就緒，交出 10。只畫出口訊號。</desc>
+
+<g fill="#193c2f" font-size="13" font-family="system-ui,sans-serif">
+<text x="130" y="23" text-anchor="middle">收下①</text><text x="194" y="23" text-anchor="middle">等②</text><text x="258" y="23" text-anchor="middle">等③</text><text x="322" y="23" text-anchor="middle">交付④</text>
+<text x="10" y="70">out_valid</text><text x="10" y="110">out_ready</text><text x="10" y="151">out_data</text>
+<text x="234" y="153" text-anchor="middle">10</text></g>
+<g stroke="#698677" stroke-dasharray="3 4" fill="none"><path d="M130 32v142m64-142v142m64-142v142m64-142v142"/></g>
+<g stroke="#225c43" stroke-width="2.5" fill="none"><path d="M111 78H141V57H331V78H348M111 118H290V97H348M111 149H136L146 137H348M136 149L146 161H348"/></g>
+</svg>
+<figcaption>第 1 拍緣後，出口便提出 10。再看第 2、3 拍的上升緣。<code>out_valid</code> 已是 1，但 <code>out_ready</code> 還是 0，所以資料 10 要保持不變，直到第 4 拍才交付。交付後資料線仍是 10，但 <code>out_valid</code> 變成 0，下游不再把它當作有效資料。</figcaption>
+</figure>
+</section>
+</div>
+</section>
+<section id="worked-check"><h2>手算與自我檢查</h2>
+<p>「10 等兩拍」已經交完。接著要求「3 等兩拍」，<code>randomize()</code> 回傳 0，物件還留著原值。如果仍把欄位交給驅動器，新增的是什麼？何時才會讓接收計數多一筆？</p>
+<details><summary>核對推理</summary><p>會多排一筆舊的「10 等兩拍」，而不是「3 等兩拍」。排程和驅動器取件都還不會增加接收數；等錯送的 10 在上升緣真的被接收，才會多算一筆。應在排程前檢查回傳值，這樣第二次求解不會引起新的交接。</p></details>
+</section>
+<section id="replay-plan"><h2>把求解結果存成可重播的刺激</h2>
+<p>這個實作先存下「10、2」，再依序存下三筆自由求解成功的資料與等待拍數。「3、2」無解，不會寫入檔案，也不會排程。重播時逐筆讀回這四組值，交給同一套逐拍排程，<strong>不再呼叫 <code>randomize()</code></strong>。保留相同 DUT、時脈與前置刺激，才能逐拍比對兩輪是否真的收、交了同一批資料。</p>
+<p><code>plan.srandom(seed)</code> 設定這個物件的亂數種子，方便追查生成條件；只留種子不能保證換工具或流程後仍得到同一串解。<a href="#project-seed-run">用逐拍紀錄核對生成和重播</a>：兩輪都應多收、交各四筆，沒有剩下的待交資料。</p>
+</section>
+<details data-reading-details><summary>選讀｜solve before、dist 與 randc</summary>
+<section id="topic-2"><h2>同一組合法值可以有不同抽中機率</h2>
+<p><code>solve before</code> 改變欄位分配機率的方式，不增減合法解；<code>dist</code> 為特定值設定權重；<code>randc</code> 關心同一物件一輪內是否重複。三者都不能代替逐拍驗證或功能覆蓋。</p>
+<div class="sv-order">
+<section id="constraint-ordering-pairs" data-toc-omit=""><h3>同樣 22 組，先算每一列有幾種</h3>
+<p>沿用<a class="prior-lesson" href="#constrained-stimulus-legal">前面定義的交易約束</a>，不重跑緩衝器。這裡只看十進位資料與等待拍數的配對：資料可為 1–12；等 0–2 拍；只要等 1 或 2 拍，資料就要在 8–12。等 0 拍有 12 組解，另外兩列各有 5 組，共 <strong>22 組</strong>。</p>
+<table data-reading-table="standard">
+<caption>標準語義下的<strong>理論機率</strong>，不是模擬計數。每次抽一組（十進位資料，等待拍數）；0 拍允許資料 1–12，1、2 拍僅允許 8–12。「先選等待」指先在可行的 0、1、2 拍中選一個，再從該列選資料。</caption>
+<thead><tr><th scope="col">等多久</th><th scope="col">合法組數</th><th scope="col">不排序</th><th scope="col">先選等待</th></tr></thead>
+<tbody>
+<tr data-wait="0"><th scope="row">0 拍</th><td>12</td><td>12/22</td><td>1/3</td></tr>
+<tr data-wait="1"><th scope="row">1 拍</th><td>5</td><td>5/22</td><td>1/3</td></tr>
+<tr data-wait="2"><th scope="row">2 拍</th><td>5</td><td>5/22</td><td>1/3</td></tr>
+</tbody>
+</table>
+<p><a href="#ordering-tool-samples">看同一程式在兩個 Verilator 版本的實測</a>。5.048 的排序結果從未抽到等 2 拍。5.054 已抽到 582 次，但排序後的三列仍和理論的各 1/3 有落差。</p>
+<p><strong>不排序：</strong>把 22 組想成 22 張等機率的籤。每張是某個固定的資料＋等待配對；只問「等幾拍」時，把這一列中的籤數加起來。所以等 2 拍是 5/22，但只問其中一張「資料 8、等 2 拍」會是 <strong>1/22</strong>。</p>
+<p><strong>先選等待：</strong>想成先等機率挑 3 列之一，所以等 2 拍有 1/3 的機率；進了這一列才在 8–12 中等機率選資料，抽到 8 的機率是 1/5。兩步都要中，因此同一配對變成 <strong>1/3 × 1/5 = 1/15</strong>。但「資料 7、等 2 拍」不在那一列，前後都無解。</p>
+<p>這些是依語言規則推得的理論比例，不要求有限次執行剛好符合比例，也不保證三次自由求解就看過任一指定配對。若一定要測到「最小合法的停等資料」，用<a class="cover-lesson" href="/principle-explorer-pages/systemverilog/lessons/functional-coverage/">功能覆蓋與定向補測</a>記錄實際發生的情境，再補上缺項。</p>
+</section>
+<section id="constraint-ordering-ordering" data-toc-omit=""><h3>只切換排序，不碰資料限制</h3>
+<p>前面的兩種抽法用的是同一組資料限制。現在加一段 <code>wait_first</code>，讓 <code>solve stall_cycles before payload;</code> 指定先依等待拍數分配機率。<code>stall_cycles</code> 是等待拍數，<code>payload</code> 是資料，兩者仍用 <code>rand</code> 宣告。</p>
+<p>這行指定結果的機率分配。求解器內部可以用不同步驟達到同樣的效果。</p>
+<pre tabindex="0" aria-label="等待拍數先於資料的求解排序" data-language="systemverilog"><code>constraint wait_first {
+  solve stall_cycles before payload;
+}</code></pre>
+<p>例程用兩個同類的物件試對照。對該區塊呼叫 <code>constraint_mode(0)</code> 只關閉這個排序；另一個物件用 <code>constraint_mode(1)</code> 開啟。兩邊原有的 <code>legal</code> 區塊都不動，也就是比較兩種抽法而非兩套規格。</p>
+
+<p class="sv-inline-exercise-run"><a href="#constraint-ordering-files">比對切換求解順序前後的抽樣</a></p>
+</section>
+</div>
+</section>
+<section id="topic-3"><h2>明確指定權重，或在一輪內走完所有值</h2>
+<p>若要刻意偏向某一類，就寫出權重；若要走完一輪，檢查循環欄位的實際返回值。</p>
+<div class="sv-foundation">
+<section id="weighted-random-weights" data-toc-omit=""><h3>把權重分給單一值，還是給整段範圍？</h3>
+<pre tabindex="0" aria-label="通道零給三份，其餘各一份" data-language="systemverilog"><code>constraint weights {
+  lane dist {0 := 3, [1:3] := 1};
+}</code></pre>
+<p>在這個沒有其他通道限制的例子裡，<code>:=</code> 把指定權重給範圍中的<strong>每一個值</strong>。通道 0 得 3 份，通道 1、2、3 各 1 份，總共 6 份。因此通道 0 的理論比例是 <code>3/6</code>，其餘各為 <code>1/6</code>。</p>
+<p>若把範圍改寫成 <code>[1:3] :/ 1</code>，<code>:/</code> 給的是<strong>整段共用</strong>的一份權重。通道 0 成為 <code>3/4</code>，通道 1、2、3 各為 <code>1/12</code>。一次執行的比例會波動，不能要求每六次一定出現三次通道 0。</p>
+</section>
+<section id="weighted-random-cycles" data-toc-omit=""><h3>用 randc 檢查同一輪的四次抽樣</h3>
+<pre tabindex="0" aria-label="兩個互不約束的隨機欄位" data-language="systemverilog"><code>rand  bit [1:0] lane;
+randc bit [1:0] slot;</code></pre>
+<p><code>slot</code> 在本例沒有額外約束，同一個物件的一輪會排完四個值，輪內不重複。下一輪第一個值可能剛好等於上一輪最後一個。<code>lane</code> 使用 <code>rand</code>，同一值可以連續被抽到。要核對 <code>slot</code>，每四次從一組新的已看過標記開始。</p>
+</section>
+<section id="weighted-random-reading-results" data-toc-omit=""><h3>分開讀抽樣次數與已經測到的情況</h3>
+<p>驗證時先檢查四輪中每輪皆有 0 到 3，再收集 <code>lane</code> 的抽樣次數。通道抽得多，只表示刺激偏向它。若要知道某通道的資料是否真的完成交接，要在有效交接時取樣並記錄，才能回答功能覆蓋的問題。重播同一個問題時，記下種子、版本與刺激條件。</p>
+
+<p class="sv-inline-exercise-run"><a href="#weighted-random-files">實跑加權與循環抽樣</a></p>
+</section>
+</div>
+</section>
+</details>
+<details data-reading-details><summary>選讀｜與手寫亂數比較</summary><section id="topic-4"><h2>從已抽到的候選，走到真正成交</h2>
+<p>約束式隨機化先描述哪些組合可用；<a class="rng-lesson" href="#seeded-stimulus-seed">手寫亂數例</a>則由程式一步步規定如何從種子產生候選、如何篩選。兩種方式都仍需要驅動、握手與核對。它們的種子不能互相替代，也不能代替已求解刺激的存檔。</p>
+<div class="sv-seed">
+<section id="seeded-stimulus-seed" data-toc-omit=""><h3>同一個起點，才能找回同一排候選</h3>
+<p>本例把 <code>SEED</code> 當作一個 32 位元狀態的初值。每拍把狀態固定做三次移位與互斥或（xorshift）；再用位元 0 決定是否想提出新資料、位元 1 決定下游準備好，位元 5 到 2 提供四位元候選值。全 0 經過運算仍是 0，所以本例不接受種子 0。</p>
+<table class="seed-table" data-reading-table="standard">
+<caption>在相同程式和「隨機 16 拍」的配置下，從不同的非零種子開始。欄位是第 1 個隨機上升緣（整體第 7 拍，75 ns）<strong>候選產生器</strong>給的決定，不是已接收的紀錄；值為十進位。開始時緩衝格已空，沒有人在等送。</caption>
+<thead><tr><th scope="col">種子</th><th scope="col">想送？</th><th scope="col">候選值</th><th scope="col">下游可收</th></tr></thead>
+<tbody><tr data-seed="42"><th scope="row">42</th><td>否（0）</td><td>10</td><td>0</td></tr>
+<tr data-seed="43"><th scope="row">43</th><td>是（1）</td><td>2</td><td>0</td></tr></tbody>
+</table>
+<p><strong>相同種子還要配相同配置：</strong>用同一份更新規則、候選欄位和隨機拍數，且每拍固定取一次，才會依序得到相同候選。不因入口等候就少取一次，因此即使某個候選沒有送上線，後面候選的編號也不會跑掉。若要重現整個接收／交付紀錄，也要保留同一份 DUT、時脈與前綴刺激。換種子能探索別的路徑，不保證有限次內什麼都會遇到。</p>
+</section>
+<section id="seeded-stimulus-driver" data-toc-omit=""><h3>驅動端先問：有沒有還沒接收的舊資料？</h3>
+<p>驅動端是把候選變成實際輸入的測試程式。<code>pending</code> 表示「這筆已經在入口提出，但還沒被接收」。沒在等待才允許新候選成為 <code>pending_word</code>；一旦提出，只能等到入口的 <code>in_valid &amp;&amp; in_ready</code> 才清除。下游的 <code>out_ready</code> 則可以換，因為它表示接收能力，不是傳送端承諾的資料。</p>
+<pre tabindex="0" aria-label="每拍取一個候選，保留尚未握手的資料" data-language="systemverilog"><code>rng = next_rng(rng);
+if (!pending &amp;&amp; rng[0]) begin
+  pending = 1'b1;
+  pending_word = rng[5:2];
+end
+observe(0, pending, pending ? pending_word : 4'd0, rng[1], took);
+if (took) pending = 1'b0;</code></pre>
+<p><code>observe</code> 同時驅動與觀察；前四個參數依序是不重設、是否提出、入口資料、下游是否可收，最後回傳本拍入口有沒有握手（<code>took</code>）。<code>4'd0</code> 是四位元的十進位 0，這裡只用在沒有提出資料時；真正提出數字 0，仍是一筆有效資料。</p>
+<p>合法範圍由程式選取：資料只用四位元，已有未完成的提出，就算抽到新候選也不替換掉原值。本篇是<strong>程序式產生合法刺激</strong>，不是宣告 <code>constraint</code> 後交給求解器的 <code>class.randomize()</code>，也沒用套件內建亂數來承諾不同工具會給同一條序列。</p>
+</section>
+<section id="seeded-stimulus-drain" data-toc-omit=""><h3>候選用完了，尚未送完的資料不能丟</h3>
+<table class="seed-table" data-reading-table="standard">
+<caption>種子 42。隨機第 15 拍開始前格內已存 12，沒有舊的入口待送資料；表內沒有重設。隨機拍從整體第 7 拍起算；「收／交」是入口／出口真正握手，拍末顯示驅動端／緩衝格下拍還欠的值。數字皆為十進位。</caption>
+<thead><tr><th scope="col">階段</th><th scope="col">收／交</th><th scope="col">待送</th><th scope="col">格內</th></tr></thead>
+<tbody>
+<tr data-stage="r15"><th scope="row">隨機 15</th><td>無／無</td><td>10</td><td>12</td></tr>
+<tr data-stage="r16"><th scope="row">隨機 16</th><td>無／無</td><td>10</td><td>12</td></tr>
+<tr data-stage="d1"><th scope="row">排空 1</th><td>10／12</td><td>無</td><td>10</td></tr>
+<tr data-stage="d2"><th scope="row">排空 2</th><td>無／10</td><td>無</td><td>無</td></tr>
+</tbody>
+</table>
+<p>排空時不產生新候選，下游固定可收。最多要處理兩筆：一筆已在緩衝格，一筆在入口提了還沒接收。首拍能交舊、收新，第二拍交完新值；這是本例的單格且不直通規則推得的上限，不是隨機測試通用的固定拍數。兩拍後還有待送或未交付就報錯，再確認一拍確實沒多送。</p>
+
+<p class="sv-inline-exercise-run"><a href="#project-seed-run">用相同種子重播並檢查排空</a></p>
+</section>
+</div>
+</section>
+</details><details data-reading-details>
+<summary>選做實作｜保存並重播同一串合法刺激</summary>
+<section id="project-seed-run" data-sv-unit-practice data-toc-omit>
+<h3>保存並重播同一串合法刺激</h3>
+
+<p>沿用原測試台。先解出四筆合法計畫，第一筆固定為「10 等兩拍」，再將種子與實際配對存檔重播。</p>
+<details data-reading-details><summary>第一次執行｜下載與編譯</summary>
+<p>本實作重用第 09 篇的單格緩衝器 RTL，開頭重跑第 09–11 篇的 17 拍。把<a href="/principle-explorer-pages/systemverilog/elastic-buffer/elastic_buffer_scoreboard.sv" download>原完成檔 elastic_buffer_scoreboard.sv</a>和<a href="/principle-explorer-pages/systemverilog/elastic-buffer/ready_valid_project.sv" download>共用測試台 ready_valid_project.sv</a>放在同一個資料夾。</p>
+<pre tabindex="0" aria-label="編譯共用緩衝器測試台" data-language="bash"><code>verilator --binary --timing --assert --top-module project_tb elastic_buffer_scoreboard.sv ready_valid_project.sv</code></pre>
+<p>用 Verilator 5.032、C++ 編譯環境及 make。要跑約束求解，另需能從命令列執行 <code>z3</code>。編譯產生 <code>obj_dir/Vproject_tb</code>。</p>
+</details>
+<pre tabindex="0" aria-label="保存合法刺激並逐筆重播" data-language="bash"><code>./obj_dir/Vproject_tb +RANDOM_TRAFFIC +SEED=42 +SAVE_PLAN=seed42.txt &gt; generated.log
+./obj_dir/Vproject_tb +REPLAY_PLAN=seed42.txt &gt; replay.log
+grep -E '^(PLAN_ITEM|beat=)' generated.log &gt; generated.trace
+grep -E '^(PLAN_ITEM|beat=)' replay.log &gt; replay.trace
+diff -u generated.trace replay.trace</code></pre>
+<p>這兩份紀錄的計畫與逐拍交接應相同。生成版另外印出 <code>REJECT: data=3 wait=2; request was not queued</code>。和原 17 拍相比，兩輪都多收、交各四筆，結束時共收 10、交 8、重設取消 2、待交 0。</p>
+<details data-reading-details><summary>延伸練習與其他程式</summary>
+<details id="constrained-stimulus-files" data-reading-details="">
+<summary>約束式隨機化：哪一筆請求會被拒絕？</summary>
+<p>模擬工具 <strong>Verilator 5.048 ＋ Z3 4.13.3</strong></p>
+
+<p>規格要求有停等的交易，其資料至少為 <code>8</code>。原版的第二次定向求解要求「資料為 <code>3</code>、等兩拍」。先預測這次求解會回傳什麼，入口實收筆數會怎麼變。</p>
+<p><a href="/principle-explorer-pages/systemverilog/constrained-stimulus/constrained_buffer_stimulus.sv" download>下載 constrained_buffer_stimulus.sv</a>，用有 Z3 求解器的 Verilator 環境跑原版。再只把第二次定向求解中的 <code>payload == 4'd3</code> 改成 <code>payload == 4'd10</code>，保留預期拒絕的檢查並重跑。</p>
+<pre tabindex="0" aria-label="編譯並執行約束求解和送出檢查" data-language="bash"><code>verilator --binary --timing --assert -Wno-fatal --top-module tb constrained_buffer_stimulus.sv
+./obj_dir/Vtb</code></pre>
+<details><summary>核對求解結果與入口筆數</summary>
+<p>原版印出 <code>REJECT: no solution; accepted remains=1</code>，矛盾的請求沒有送進 DUT。把資料改成 <code>10</code> 後，條件有解，測試在送出前就回報 <code>FAIL: contradictory request unexpectedly solved</code>，指出「這次應被拒絕」的預期已經過期。</p>
+</details>
+</details>
+<details id="constraint-ordering-files" data-reading-details="">
+<summary>約束的求解順序：合法組合不變，抽到的機率會變</summary>
+<p>兩次測試分別使用 <strong>Verilator 5.048、5.054</strong>，皆搭配 Z3 4.13.3。用 <code>z3 --version</code> 確認終端機找得到求解器。</p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/constraint-ordering/buffer_solve_order.sv" download>下載 buffer_solve_order.sv</a></li></ul><p>此程式使用種子 42。先記下工具與求解器版本，再保留兩列 <code>SAMPLE</code> 的 <code>wait0</code>、<code>wait1</code>、<code>wait2</code> 計數。對照下方的測試表與上方的理論機率。</p><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>verilator --binary --timing -Wno-fatal --top-module tb buffer_solve_order.sv
+./obj_dir/Vtb</code></pre>
+<section id="ordering-tool-samples" data-toc-omit="">
+<h3 data-topic-terms="solve before 實測|等待拍數分布|randomization histogram">比較等 0、1、2 拍各抽到幾次</h3>
+<table data-reading-table="standard">
+<caption>Verilator 5.054 ＋ Z3 4.13.3，種子 42，每列 2,200 次</caption>
+<thead><tr><th scope="col">設定</th><th scope="col">等 0 拍</th><th scope="col">等 1 拍</th><th scope="col">等 2 拍</th></tr></thead>
+<tbody>
+<tr><th scope="row">不排序</th><td>1,200</td><td>500</td><td>500</td></tr>
+<tr><th scope="row">先選等待</th><td>1,074</td><td>544</td><td>582</td></tr>
+</tbody></table>
+<p>Verilator 5.048 搭配同版 Z3 的舊紀錄中，先選等待時，2,200 次沒有一次抽到等 2 拍。新版抽到 582 次，但各列仍和理論的約 733 次有落差。這些數字對應本表的程式、版本與種子，原因尚未定位。</p>
+<p>同一程式的定向檢查仍能求解「資料 8、等 2 拍」，並拒絕「資料 7、等 2 拍」。定向檢查回答配對是否合法，<code>SAMPLE</code> 計算候選出現幾次。DUT 功能覆蓋要等有效事件才取樣，這支程式沒有跑 DUT。</p>
+</section>
+</details>
+<details id="weighted-random-files" data-reading-details="">
+<summary>隨機刺激｜dist 加權與 randc 循環抽樣</summary>
+<p>模擬工具 <strong>Verilator 5.048 ＋ Z3 4.13.3</strong>（先用 <code>z3 --version</code> 確認終端機找得到求解器）</p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/weighted-random/weighted_choices.sv" download>下載 weighted_choices.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>verilator --binary --timing --top-module tb weighted_choices.sv
+./obj_dir/Vtb +SEED=7142
+./obj_dir/Vtb +SEED=792
+
+verilator --binary --timing --top-module tb --Mdir obj_total -DRANGE_TOTAL weighted_choices.sv
+./obj_total/Vtb +SEED=7142</code></pre>
+</details>
+<details id="seeded-stimulus-files" data-reading-details="">
+<summary>可重播的隨機刺激：換種子，不換等待中的資料</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/seeded-stimulus/seeded_buffer_stimulus.sv" download>下載 seeded_buffer_stimulus.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>iverilog -g2012 -s tb -o lesson.vvp seeded_buffer_stimulus.sv
+vvp lesson.vvp</code></pre>
+</details>
+</details>
+</section>
+</details>
+<section id="resources"><h2>教材與參考</h2>
+<ul><li><a href="https://link.springer.com/chapter/10.1007/978-1-4614-0715-7_6">SystemVerilog for Verification 第 3 版，第 6 章</a>：求解回傳、約束與分布。</li><li><a href="https://rfsoc.mit.edu/6S965/_static/F24/documentation/1800-2017.pdf">IEEE 1800-2017，第 18 章</a>：隨機化與約束的語言語意。</li><li><a href="https://standards.ieee.org/ieee/1800/7743/">IEEE 1800-2023</a></li><li><a href="https://link.springer.com/book/10.1007/978-1-4614-0715-7">SystemVerilog for Verification 第 3 版</a></li><li><a href="https://www.jstatsoft.org/article/view/v008i14">Xorshift RNGs</a></li></ul>
+</section>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body></html>

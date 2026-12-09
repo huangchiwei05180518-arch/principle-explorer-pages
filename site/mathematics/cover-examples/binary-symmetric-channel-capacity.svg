@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<title>At flip probability one-quarter, the mutual information peaks when 0 and 1 are sent equally often.</title>
+<defs><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#7ce2cb" stroke-width="2"/></marker><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#ff9b80" stroke-width="2"/></marker><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#f9cc8b" stroke-width="2"/></marker></defs>
+<rect x="0" y="0" width="640" height="262" fill="#10202b"/>
+<path d="M81.00 214.00L575.00 214.00" fill="none" stroke="#acbfc6" stroke-width="2" stroke-linecap="round"/>
+<path d="M81.00 214.00L81.00 58.00" fill="none" stroke="#acbfc6" stroke-width="2" stroke-linecap="round"/>
+<text x="81.00" y="40.00" text-anchor="middle" font-size="25" font-weight="625" fill="#acbfc6">Mutual info.</text>
+<text x="588.00" y="40.00" text-anchor="end" font-size="25" font-weight="625" fill="#acbfc6">P(input = 1)</text>
+<path d="M81.00 214.00 L87.09 207.06 L93.17 200.34 L99.26 193.82 L105.35 187.50 L111.44 181.39 L117.53 175.47 L123.61 169.75 L129.70 164.22 L135.79 158.88 L141.88 153.74 L147.96 148.77 L154.05 144.00 L160.14 139.40 L166.22 134.99 L172.31 130.75 L178.40 126.70 L184.49 122.82 L190.57 119.11 L196.66 115.58 L202.75 112.22 L208.84 109.03 L214.93 106.01 L221.01 103.16 L227.10 100.47 L233.19 97.96 L239.28 95.61 L245.36 93.42 L251.45 91.40 L257.54 89.55 L263.62 87.85 L269.71 86.32 L275.80 84.96 L281.89 83.75 L287.98 82.71 L294.06 81.82 L300.15 81.10 L306.24 80.54 L312.32 80.14 L318.41 79.90 L324.50 79.82 L330.59 79.90 L336.68 80.14 L342.76 80.54 L348.85 81.10 L354.94 81.82 L361.02 82.71 L367.11 83.75 L373.20 84.96 L379.29 86.32 L385.38 87.85 L391.46 89.55 L397.55 91.40 L403.64 93.42 L409.73 95.61 L415.81 97.96 L421.90 100.47 L427.99 103.16 L434.07 106.01 L440.16 109.03 L446.25 112.22 L452.34 115.58 L458.43 119.11 L464.51 122.82 L470.60 126.70 L476.69 130.75 L482.77 134.99 L488.86 139.40 L494.95 144.00 L501.04 148.77 L507.12 153.74 L513.21 158.88 L519.30 164.22 L525.39 169.75 L531.48 175.47 L537.56 181.39 L543.65 187.50 L549.74 193.82 L555.83 200.34 L561.91 207.06 L568.00 214.00" stroke="#7ce2cb" stroke-width="4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M324.50 79.82L324.50 214.00" fill="none" stroke="#acbfc6" stroke-width="2" stroke-linecap="round" stroke-dasharray="5 5"/>
+<circle cx="324.50" cy="79.82" r="6" fill="#f9cc8b" stroke="none" stroke-width="2"/>
+<text x="324.50" y="60.82" text-anchor="middle" font-size="26" font-weight="625" fill="#f9cc8b">Equal mix</text>
+<text x="81.00" y="246.00" text-anchor="middle" font-size="22" font-weight="625" fill="#acbfc6">0</text>
+<text x="324.50" y="246.00" text-anchor="middle" font-size="22" font-weight="625" fill="#acbfc6">1/2</text>
+<text x="568.00" y="246.00" text-anchor="middle" font-size="22" font-weight="625" fill="#acbfc6">1</text>
+</svg>

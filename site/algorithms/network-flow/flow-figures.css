@@ -1,0 +1,41 @@
+/* The same plotting rails and image dimensions apply to every flow state. */
+.flow-step-figure .flow-frames img {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+  visibility: visible;
+}
+.flow-step-figure.is-step-figure .flow-frames img:not([data-step-active]) {
+  display: none;
+}
+.flow-step-figure:not(.is-step-figure) .flow-frames {
+  display: grid;
+  gap: .55rem;
+}
+@media (max-width: 719px) {
+  /* Reserve the mobile reader's second navigation row on direct figure links. */
+  body.course-unified main figure.flow-step-figure.ui-anchor {
+    scroll-margin-block-start: 1.5rem;
+  }
+}
+/* Keep the controls beside the plot when a short viewport cannot fit both rows. */
+@media (min-width: 420px) and (max-width: 719px) and (max-height: 380px) {
+  body.course-unified main figure.flow-step-figure[data-step-workspace].is-step-figure {
+    grid-template-columns: minmax(0, 1fr) minmax(10rem, .64fr);
+    grid-template-areas: "plot steps" "legend steps";
+    column-gap: .75rem;
+  }
+  .flow-step-figure[data-step-workspace="sequential"] .step-figure-controls {
+    gap: .3rem;
+  }
+  body.course-unified .flow-step-figure .step-figure-controls button {
+    padding-inline: .35rem;
+    white-space: nowrap;
+  }
+}
+@media print {
+  .flow-step-figure.is-step-figure .flow-frames img[data-step-mark] {
+    display: block;
+    visibility: visible;
+  }
+}

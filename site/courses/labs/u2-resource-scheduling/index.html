@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>U2 資源受限排程｜原理探索所</title>
+  <meta name="description" content="切換一顆或兩顆加法器，對照依賴圖、排程週期和硬體資料路徑。">
+  <link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+  <link rel="stylesheet" href="./u2.css">
+  <script type="module" src="./u2.mjs"></script>
+</head>
+<body class="schedule-page">
+  <main class="schedule-main" id="main">
+    <header class="schedule-heading">
+      <a href="/principle-explorer-pages/courses/labs/#engineering">← 實驗平台</a>
+      <h1>U2 資源受限排程</h1>
+    </header>
+    <section class="schedule-stage" aria-label="加法器排程工作台">
+      <div class="schedule-controls">
+        <div class="schedule-units" role="group" aria-label="加法器數量">
+          <button type="button" data-units="1" aria-pressed="true">1 顆</button>
+          <button type="button" data-units="2" aria-pressed="false">2 顆</button>
+        </div>
+        <div class="schedule-steps" role="group" aria-label="排程週期">
+          <button type="button" id="previous" aria-label="上一拍">←</button>
+          <strong id="cycle"></strong>
+          <button type="button" id="next" aria-label="下一拍">→</button>
+        </div>
+      </div>
+      <div id="diagram" class="schedule-diagram"></div>
+      <p id="note" class="schedule-note" role="status" aria-atomic="true"></p>
+      <div class="schedule-exports">
+        <button type="button" id="export-current">匯出當前 SVG</button>
+        <button type="button" id="export-compare">匯出 1／2 顆對照</button>
+      </div>
+    </section>
+    <details class="schedule-help">
+      <summary>排程與資料路徑怎麼讀？</summary>
+      <p>每次加法占一拍，結果在拍末寫進暫存器，下一拍才能使用。A = x + y、B = z + w，兩者沒有先後依賴。若要爭用同一顆加法器，先排 A。</p>
+        <p>虛線框表示已就緒但在等資源。綠底是這一拍新啟動的運算，淺褐底是從上一拍持續占用的運算。</p>
+      <p>MUX 是多工器。圖上列出各輸入腳可能收到的訊號，拍內所選的訊號寫在 MUX 旁。RA、RB 分別保存 A、B，RC 保存 C。為了比較資源分配，兩種排程採用同一組結果暫存器。</p>
+    </details>
+    <noscript><p>這個工作台需要 JavaScript。1 顆加法器時，A、B、C 依序在第 1、2、3 拍執行。2 顆時，A 和 B 在第 1 拍同時執行，C 在第 2 拍執行。</p></noscript>
+  </main>
+</body>
+</html>

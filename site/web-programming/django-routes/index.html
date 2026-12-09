@@ -1,0 +1,58 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Django 專案結構、路由與檢視函式｜原理探索所</title><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="../web.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"><style>button,select{font:inherit;max-width:100%;padding:12px;margin:8px 0}.lab{padding:18px;background:#e5eee2;border-radius:12px}:focus-visible{outline:3px solid #ad5428;outline-offset:3px}figure{margin:20px 0}figure img{width:100%;height:auto}.mobile-flow{display:none}#result{overflow-wrap:anywhere}.notice{padding:18px;border-left:4px solid #ad5428;background:#fff5e6}@media(max-width:650px){.diagram{display:none}.mobile-flow{display:block}}</style></head><body><main data-article-body><header><p class="ui-eyebrow">網頁程式設計 / 可重現環境與Django路由</p><h1 data-search-alias="換一台電腦也能接回同一條路由嗎？">Django 專案結構、路由與檢視函式</h1><p class="lead">Django 的路由按網址找到負責的 <code>view</code>，再由 <code>view</code> 驗證輸入、呼叫活動規則並回傳回應。沿用上一課的人數查詢，接線前先確認目前使用的 Python 環境。</p><p>先備：<a href="../python-service/">Python函式、字典與例外</a>、<a href="../local-http/">HTTP接線、query與測試</a>。本單元用Django接回同一份觀星查詢，不加資料庫、登入或報名寫入。先懂環境、project/app，再追路由與view，不把框架安裝當作已學會。</p><aside class="notice"><strong>練習方式：</strong>下載專案後，在自己的獨立虛擬環境操作。網站上的固定互動用來追蹤路由，不會啟動Python伺服器。範例已在雲端Linux以Django 5.2.19通過check、6項框架測試、實際HTTP請求與啟停測試；Windows步驟尚未實機驗證。</aside></header>
+<section id="environment"><h2>1. 先問「是哪個Python」，再問套件有沒有裝</h2><p>下載包使用固定套件快照，只供在隔離的練習環境透過 <code>127.0.0.1</code> 執行。<a href="#lock">維護資訊與版本清單</a>列出日後更新時要核對的依賴。</p><p>同一台電腦可以有多個Python。你在某個pip裝了Django，不代表另一個python找得到它。虛擬環境venv為此專案提供獨立套件位置；它不是惡意程式沙箱，也不自動保證依賴安全。</p><p>先<a href="practice.zip">下載完整最小專案</a>並解壓，以VS Code開啟同時含manage.py與requirements.txt的那一層資料夾，再開「終端機 → 新增終端機」。確認終端目前位置就是這個資料夾，才執行以下命令；不要在下載壓縮檔裡或其他專案目錄建立環境。</p><pre aria-label="1. 先問「是哪個Python」，再問套件有沒有裝" data-language="bash"><code>python --version
+python -m venv .venv</code></pre><p>先確認Python 3.11以上，再建立.venv資料夾。Windows若python有效就用它；只有py --version也確實成功時才改用py。py啟動器存在不代表已登記可用Python。macOS/Linux常用python3。</p><p>本篇選Django 5.2維護系列，官方PyPI核對版為<strong>5.2.19</strong>。Django 5.2本身支援Python 3.10以上，但此套件快照中的asgiref 3.13.0要求3.11，因此本專案起點是3.11，不是把框架最低版本說錯。</p></section>
+<section id="lock"><h2>2. 精確版本清單，不是整台電腦的套件清單</h2><pre aria-label="2. 精確版本清單，不是整台電腦的套件清單" data-language="python"><code>Django==5.2.19
+asgiref==3.13.0
+sqlparse==0.6.1
+tzdata==2026.6; sys_platform == "win32"</code></pre><p>==固定版本；最後一行分號後是環境條件，只在Windows安裝tzdata。asgiref與sqlparse是Django依賴，tzdata補Windows時區資料。以上由官方PyPI版本與相依資訊核對，沒有把其他專案的測試工具或全域雜包帶進來。</p><p>這份requirements.txt是精確版本快照，不是含下載檔雜湊的供應鏈鎖，也不保證所有作業系統的位元組完全相同。第一次安裝與平台驗證仍要做。<a href="https://pypi.org/project/sqlparse/0.6.1/">sqlparse 0.6.1 的維護者公告</a>說明該版本為最後一版，後續沒有修補計畫。維護時須確認 Django 支援的依賴選項，選定更新路徑後，在隔離環境重跑測試。</p><pre aria-label="2. 精確版本清單，不是整台電腦的套件清單" data-language="powershell"><code>.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m django --version
+.\.venv\Scripts\python.exe -m pip check</code></pre><p>Windows直接指定.venv裡的python.exe，不必Activate.ps1，更不需要修改PowerShell執行政策。-m pip保證由這個解譯器啟動pip；-r讀取清單。macOS/Linux把開頭改為./.venv/bin/python。安裝需要網路及允許安裝的環境，不要擅自改成全域安裝或忽略權限拒絕。</p><p>django --version應顯示5.2.19，pip check核對套件相依衝突；兩者都不代表業務功能通過。不要對整個既有環境pip freeze後直接叫它「本專案鎖檔」。</p></section>
+<section id="structure"><h2>3. project管整體，app管一組功能</h2><pre aria-label="3. project管整體，app管一組功能" data-language="text"><code>manage.py
+requirements.txt
+config/
+    __init__.py
+    settings.py
+    urls.py
+    wsgi.py
+activities/
+    __init__.py
+    urls.py
+    views.py
+    service.py
+    tests.py</code></pre><p>project是整體設定與接線：config/settings.py決定安裝功能、網址表與主機限制。app是可分開組織的功能，本篇activities處理活動查詢。不是每個app都要資料庫，也不是每個畫面都要另開project。</p><p>manage.py是使用專案設定執行命令的入口；__init__.py讓資料夾成為Python套件，可以匯入裡面的模組。wsgi.py提供框架的應用入口，不需要現在自己重寫網路伺服器。下載已含所有檔案，不需先執行startproject或startapp把它覆蓋掉。</p><p>設定刻意沒有資料庫與帳戶相關app，也沒有session、模板或媒體上傳。DATABASES={}與SimpleTestCase搭配，這一輪不跑migrate、不建立db.sqlite3。SECRET_KEY是明示公開的教學常值，沒有拿來保護帳號或簽章；不可複製到正式部署。</p></section>
+<section id="routes"><h2>4. 路徑走過兩張表，才到view</h2><figure class="diagram"><img src="flow.svg" width="800" height="340" alt="project網址表匹配activity前綴，app網址表找到view，驗證後由JsonResponse回傳"><figcaption>先看左上角的前綴如何被消耗，再看右上角剩下的空路徑；query不拿來選view。</figcaption></figure><ol class="mobile-flow"><li>config.urls匹配activity/前綴。</li><li>include交給activities.urls，剩餘路徑為空。</li><li>activity view驗證people並呼叫純函式。</li><li>JsonResponse回傳狀態與資料。</li></ol><pre aria-label="4. 路徑走過兩張表，才到view" data-language="python"><code># config/urls.py
+from django.urls import include, path
+urlpatterns = [path('activity/', include('activities.urls'))]
+
+# activities/urls.py
+from django.urls import path
+from .views import activity
+urlpatterns = [path('', activity, name='activity')]</code></pre><p>path建立一條路由規則，include把尚未匹配的部分交給另一張表。點開/activity/?people=3時，前綴activity/已匹配，app表收到空字串。規則不寫最前面的/；query中的people=3不屬於路由字串。</p><p>.views前面的點表示同套件中的views.py。name='activity'給路由一個名字，方便程式反向取得網址，不代表一定要叫/activity/。本範例APPEND_SLASH=False，/activity沒有尾斜線就404，不自動跳轉；別把它誤判為Django沒裝好。</p><p>view是接收request並回傳response的函式，不一定顯示HTML，也不是專指前端畫面。request.method告訴你HTTP方法，request.GET則保存query資料。</p></section>
+<section id="view"><h2>5. 框架幫你拆query，不幫你決定契約</h2><pre aria-label="5. 框架幫你拆query，不幫你決定契約" data-language="python"><code># activity(request)函式內片段
+query = request.GET
+if len(query) != 1 or 'people' not in query:
+    return reply({'error': '需且只接受people參數'}, 400)
+values = query.getlist('people')
+if len(values) != 1:
+    return reply({'error': 'people不可重複'}, 400)
+result = dispatch('GET', '/activity', values[0])</code></pre><p>request.GET是可保存同名多值的QueryDict，不是普通只存一值的字典。getlist保留people=3&amp;people=4的兩個值；若只拿單值，很容易偷偷選了最後一個。reply是本檔統一建立JSON回應的小函式，dispatch沿用前單元純邏輯。</p><p>框架的query解析不等同前篇parse_qs(strict_parsing=True)。例如people沒有等號，在Django會成空字串，再由人數契約拒絕；不能假設解析器替你完成驗證。程式仍拒絕缺值、重複、未知鍵、ASCII範圍外數字，限制query長度與最多四個欄位，接住TooManyFieldsSent再回400。</p><p>此處外部URL是/activity/，純service的內部契約仍叫/activity。view是兩者之間的介面；更改對外網址時，未必需要改純函式。合法13人仍200但fits=False，GET查詢不扣席次、不建立報名。</p></section>
+<section id="response-format"><h2>6. JsonResponse接手格式，不接手授權</h2><pre aria-label="6. JsonResponse接手格式，不接手授權" data-language="python"><code>from django.http import JsonResponse
+
+def reply(body, status):
+    response = JsonResponse(body, status=status,
+                            json_dumps_params={'ensure_ascii': False})
+    response['Cache-Control'] = 'no-store'
+    return response</code></pre><p>JsonResponse把字典編成JSON並設定內容類型，不需自己拼接字串或write位元組。設定狀態碼仍是應用程式責任；沒有因為用框架就能跳過資料驗證。完整view先檢查方法，非GET回405及Allow: GET；HEAD另將本文清空。</p><p>路由根本不存在時可能得到Django的HTML404，不能保證全站每種錯誤都是JSON。這份最小設定只有安全與一般請求中介層；中介層是在view前後運作的共同處理。SecurityMiddleware不是CSRF防護，也不是登入驗證。</p><p>本範例所有寫入方法都拒絕，因此未加入帳戶、session或CSRF中介層。不能只把POST的405拿掉就開始寫資料；新增真正寫入前，需重新設計CSRF、身分、權限與資料庫交易。公開教學常值與DEBUG=False也不等於已可上線。</p></section>
+<section id="lab"><h2>7. 路由改了，哪一層應該先發現？</h2><div class="lab"><label for="case">固定測試情境</label><select id="case"><option value="valid">GET：3人</option><option value="duplicate">people重複</option><option value="slash">缺尾斜線</option><option value="method">POST</option><option value="full">GET：13人</option></select><button type="button" id="run">揭曉路徑</button><pre id="request" data-code-exempt="interactive">先選情境，預測在哪一層處理。</pre><ol id="steps"></ol><p id="result" role="status"></p></div><p>這個互動不發請求、不執行Python；它只展示已寫明的契約。框架是否真的照此回應，必須用下載專案在允許安裝的環境執行。</p></section>
+<section id="run-local"><h2>8. 完整下載與可重現檢查</h2><p>下載包使用固定套件快照，只供在隔離的練習環境透過 <code>127.0.0.1</code> 執行。<a href="#lock">維護資訊與版本清單</a>列出日後更新時要核對的依賴。</p><p><a href="practice.zip" download>下載完整最小專案</a>，解壓後以VS Code開包含manage.py的資料夾。先依前面建立.venv、裝精確版本，再執行：</p><pre aria-label="8. 完整下載與可重現檢查" data-language="powershell"><code>.\.venv\Scripts\python.exe manage.py check
+.\.venv\Scripts\python.exe manage.py test activities
+.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8766 --noreload</code></pre><p>macOS/Linux仍用./.venv/bin/python替代。check找設定層問題，不是完整安全稽核；test執行下面六個測試方法，每個含多個案例；runserver才開本機服務。--noreload停用自動重載，方便追蹤單一程序；改程式後Ctrl+C重開。</p><p>開<strong>http://127.0.0.1:8766/activity/?people=3</strong>，注意是127.0.0.1與尾斜線。ALLOWED_HOSTS只列此主機，開localhost不符合這份契約。runserver只供開發，不對外部署、不改成0.0.0.0。若8766被占用，不終止不明程序；停止自己舊實驗再試。</p><p>先核200與12席，再測13人、0人、缺people、重複people。需要真的POST時，可另開終端用curl.exe -i -X POST "http://127.0.0.1:8766/activity/?people=3"；其他系統用curl。預期405與Allow: GET。沒有實際執行就記未驗，不拿固定模擬替代網路證據。</p></section>
+<section id="tests"><h2>9. 不用資料庫的測試，也要讀懂它</h2><pre aria-label="9. 不用資料庫的測試，也要讀懂它" data-language="python"><code>from django.test import SimpleTestCase
+
+class ExampleTests(SimpleTestCase):
+    def test_query(self):
+        response = self.client.get('/activity/?people=12')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['fits'], True)</code></pre><p>這段展示測試結構，完整檔還設定測試主機。SimpleTestCase適合不需要資料庫的情境；self.client是框架測試客戶端，會走Django路由及view，但沒有真的打開瀏覽器或連TCP埠。它不是「網站所有層都通過」的證明。</p><p>完整類別上方的@override_settings是裝飾器：在這些測試期間暫時換設定，讓預設testserver主機可用，結束再恢復，不改正式設定檔。reverse('activity')用路由名字取得網址；resolve('/activity/')則找網址對應的路由。兩個方向都測，才能發現改名或路徑漂移。</p><p>六個測試方法涵蓋路由、席次邊界、參數錯誤、非GET與HEAD、重複查詢不扣名額、bool拒絕及不允許的Host。with self.assertRaises(ValueError)表示這個區塊必須拋出該例外，否則測試失敗；它不是把錯誤藏起來。你應記錄測試版本、Python版本和結果，不能只交一張成功畫面。</p></section>
+<section id="exercise"><h2>10. 把對外網址換成/seats/</h2><p>不改查詢規則，讓/seats/?people=3能查，舊/activity/回404。先預測要改哪張路由表，再對照答案。</p><details><summary>修改位置、完整預期與容易犯的錯</summary><p>只把config/urls.py的path('activity/', include(...))前綴改成'seats/'；activities/urls.py的空路徑保持，view中的dispatch('GET','/activity',...)也保持，因為那是內部契約。name='activity'可以不改，名字不是外部URL。</p><p>測試中reverse('activity')改預期/seats/，其餘有效請求路徑跟著改；增加舊/activity/回404的反例。新/seats/?people=12應200且fits=True；13人仍200且False；缺值、重複值仍400；POST /seats/仍405且Allow: GET。完整查詢結果與資料格式不用重寫。</p><p>如果你把service內部/activity也改掉卻沒有同步view，就會由純邏輯回404；這說明外部路由與內部函式契約是兩個邊界。重跑測試，再重開runserver做真請求，不能只改教具畫面文字。</p></details></section>
+<section><h2>來源與交付界線</h2><p><a href="https://docs.djangoproject.com/en/5.2/intro/tutorial01/">Django 5.2官方入門</a>核對project、app與URL接線；<a href="https://docs.djangoproject.com/en/5.2/ref/request-response/#querydict-objects">QueryDict</a>核對多值參數；<a href="https://docs.djangoproject.com/en/5.2/topics/testing/tools/">測試工具</a>核對SimpleTestCase與測試客戶端。版本取自<a href="https://pypi.org/project/Django/5.2.19/">官方PyPI的Django 5.2.19</a>及依賴中繼資料；觀星契約、互動與測試為本站編寫。</p><p>本範例已在獨立Linux環境核對安裝、check、6項框架測試、真loopback請求，以及runserver啟動、停止與端口釋放。這不代表Windows實機或公開部署已驗證；目前沒有登入、資料庫或報名寫入。後續將在這份路由契約上接續模板與資料保存。</p></section><footer><a href="../django-templates/">接著學習：用模板產生活動頁 →</a> · <a href="../local-http/">← 本機HTTP服務</a> · <a href="../">返回課程</a></footer></main><script src="app.js" defer></script><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script><script defer src="/principle-explorer-pages/courses/code-blocks.js"></script></body></html>

@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>圖割分割：把影像切成前景和背景｜原理探索所</title><meta name="description" content="用四個像素畫出前景、背景與鄰接代價，再比較哪一刀的總代價最低。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/computer-vision/processing-figures.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head><body data-course-subject="資訊">
+<main id="main" data-article-body>
+<h1>圖割分割：把影像切成前景和背景</h1>
+<p class="lead">圖割用來判斷哪些像素該放進前景。它一起比較單格的前景與背景標記代價，以及切開相鄰像素的代價。下面用四格算出哪條邊界最便宜。</p>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/computer-vision/previews/graph-cut-segmentation.svg" width="520" height="152" alt="從少量已標記的前景和背景像素，推得整片前景遮罩。" fetchpriority="high" decoding="async">
+  <a class="article-cover-link" href="#image-graph">看圖解</a>
+</div>
+<!-- article-cover:end -->
+<section id="image-graph">
+  <h2 data-topic-terms="影像建圖|圖割分割|graph cut segmentation|前景背景標記|image as a graph">把四個像素接到前景與背景</h2>
+  <p>取<a href="/principle-explorer-pages/computer-vision/clustering-superpixels/#intensity-kmeans">上一課像素圖</a>的第三列 12、13、50、11。把它們當成由左到右的像素 A、B、C、D，只連共邊的鄰格。加兩個終端 S 和 T。切完後，和 S 在同側的是前景，和 T 在同側的是背景。</p>
+<figure id="cut-network" class="cv-static-comparison" data-reader-visual>
+<svg data-cv-diagram xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 278" width="420" height="278" lang="en" role="img" aria-labelledby="cut-title cut-desc">
+<title id="cut-title">A four-pixel graph with source and sink</title>
+<desc id="cut-desc">The four pixel nodes A, B, C, D have gray levels 12, 13, 50, 11. Neighbor weights are 6, 1, 1. Positive terminal edges are S to A 20, S to B 1, S to D 2, B to T 3, and C to T 20.</desc>
+
+<defs><marker id="cut-terminal-arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="var(--cv-line)"/></marker></defs>
+<g fill="none" stroke="var(--cv-line)" stroke-width="2" marker-end="url(#cut-terminal-arrow)">
+<path data-link="S-A" data-capacity="20" d="M192 56L70 131"/>
+<path data-link="S-B" data-capacity="1" d="M200 62L168 121"/>
+<path data-link="S-D" data-capacity="2" d="M228 56L350 131"/>
+<path data-link="B-T" data-capacity="3" d="M165 163L199 227"/>
+<path data-link="C-T" data-capacity="20" d="M255 163L221 227"/>
+</g>
+<g fill="none" stroke="var(--cv-accent)" stroke-width="2.5">
+<path data-link="A-B" data-capacity="6" d="M72 144H133"/>
+<path data-link="B-C" data-capacity="1" d="M177 144H243"/>
+<path data-link="C-D" data-capacity="1" d="M287 144H348"/>
+</g>
+<g fill="var(--cv-ink)" stroke="var(--course-paper, var(--cv-paper))" stroke-width="4" stroke-linejoin="round" paint-order="stroke fill" font-family="system-ui,sans-serif" font-size="20" font-weight="650" text-anchor="middle">
+<text x="118" y="92">20</text><text x="181" y="96">1</text><text x="297" y="91">2</text>
+<text x="176" y="202">3</text><text x="247" y="201">20</text>
+<text x="103" y="137">6</text><text x="210" y="137">1</text><text x="315" y="137">1</text>
+</g>
+<g stroke-width="2">
+<circle cx="210" cy="44" r="19" fill="var(--cv-signal)" stroke="var(--cv-accent)"/>
+<circle cx="210" cy="246" r="19" fill="var(--cv-alternate)" stroke="var(--cv-violet)"/>
+<circle cx="50" cy="144" r="21" fill="var(--cv-signal)" stroke="var(--cv-ochre)"/>
+<circle cx="155" cy="144" r="21" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+<circle cx="265" cy="144" r="21" fill="var(--cv-alternate)" stroke="var(--cv-ochre)"/>
+<circle cx="370" cy="144" r="21" fill="var(--cv-pixel)" stroke="var(--cv-line)"/>
+</g>
+<g fill="var(--cv-ink)" font-family="system-ui,sans-serif" font-size="22" font-weight="650" text-anchor="middle">
+<text x="210" y="52">S</text><text x="210" y="254">T</text>
+<text x="50" y="152">A</text><text x="155" y="152">B</text><text x="265" y="152">C</text><text x="370" y="152">D</text>
+</g>
+<g fill="var(--cv-ink)" font-family="system-ui,sans-serif" font-size="17" text-anchor="middle">
+<text x="210" y="19">Foreground</text><text x="289" y="252">Background</text>
+<text x="50" y="184">12</text><text x="147" y="184">13</text><text x="274" y="184">50</text><text x="370" y="184">11</text>
+</g>
+</svg><figcaption>中央是四個像素，綠色橫線連共邊的鄰格。S 和 T 的箭頭用來標記前景、背景代價，容量為 0 的箭頭省略。橘框標出已指定的 A 和 C。</figcaption></figure>
+  <p>先指定 A 為前景、C 為背景。其餘像素各有兩個代價。如果把 B 放到前景要付 3，放到背景只要付 1，那麼 B→T 的容量設為 3，S→B 設為 1。B 若留在 S 那一側，割線會穿過 B→T。B 若在 T 那一側，就會穿過 S→B。D 的前景代價是 0，背景代價是 2。</p>
+  <p>指定一定是前景的 A，做法是把 S→A 的容量設成 20。若把 A 放去背景，就要切掉這條大容量邊。C 則用 C→T 的 20 固定在背景。只要遵守兩個指定標籤，其他的標籤代價與鄰接代價全部加起來也只有 14。任一指定標籤被改掉就至少付 20，因此最小割會保留它們。</p>
+</section>
+<section id="cut-cost">
+  <h2 data-topic-terms="鄰接代價|圖割成本|區域項與邊界項|unary pairwise graph cut|n-links t-links">同時算標籤代價和邊界代價</h2>
+  <p>本例把 A 和 B 的共邊代價設為 6，B 和 C、C 和 D 都設為 1。這些數字用來模擬「灰階接近時比較不希望切開」的情況，像素的標籤代價則另外給定。鄰格只有分在不同側才付一次；用有向網路計算時，可以用一對反向、等容量的邊，割的容量只算 S 側指向 T 側的那一條。</p>
+<figure id="cut-comparison" class="cv-static-comparison" data-reader-visual>
+<svg data-cv-diagram xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 136" width="420" height="136" lang="en" role="img" aria-labelledby="mask-title mask-desc">
+<title id="mask-title">Four labels before and after including neighbor weights</title><desc id="mask-desc">The gray levels are 12, 13, 50, 11 in both panels. With pixel costs alone, the labels are foreground, background, background, foreground. With both costs, the labels are foreground, foreground, background, foreground.</desc>
+
+<g transform="translate(20 47)" font-family="system-ui,sans-serif" fill="var(--cv-ink)" text-anchor="middle">
+<text x="84" y="-17" font-size="19" font-weight="650">Pixel costs only</text>
+<g data-pixel="A" data-label="F"><rect x="0" y="0" width="42" height="66" fill="var(--cv-signal)" stroke="var(--cv-ink)"/><text x="21" y="27" font-size="20">12</text><text x="21" y="51" font-size="18" font-weight="650">F</text></g>
+<g data-pixel="B" data-label="B"><rect x="42" y="0" width="42" height="66" fill="var(--cv-alternate)" stroke="var(--cv-ink)"/><text x="63" y="27" font-size="20">13</text><text x="63" y="51" font-size="18" font-weight="650">B</text></g>
+<g data-pixel="C" data-label="B"><rect x="84" y="0" width="42" height="66" fill="var(--cv-alternate)" stroke="var(--cv-ink)"/><text x="105" y="27" font-size="20">50</text><text x="105" y="51" font-size="18" font-weight="650">B</text></g>
+<g data-pixel="D" data-label="F"><rect x="126" y="0" width="42" height="66" fill="var(--cv-signal)" stroke="var(--cv-ink)"/><text x="147" y="27" font-size="20">11</text><text x="147" y="51" font-size="18" font-weight="650">F</text></g>
+<rect x="2" y="2" width="38" height="62" fill="none" stroke="var(--cv-ochre)" stroke-width="2.5"/>
+<rect x="86" y="2" width="38" height="62" fill="none" stroke="var(--cv-ochre)" stroke-width="2.5"/>
+<path data-boundary="1" d="M42 0V66" fill="none" stroke="var(--cv-ink)" stroke-width="2.5" stroke-dasharray="5 4"/>
+<path data-boundary="3" d="M126 0V66" fill="none" stroke="var(--cv-ink)" stroke-width="2.5" stroke-dasharray="5 4"/>
+</g>
+<g transform="translate(232 47)" font-family="system-ui,sans-serif" fill="var(--cv-ink)" text-anchor="middle">
+<text x="84" y="-17" font-size="19" font-weight="650">With edge costs</text>
+<g data-pixel="A" data-label="F"><rect x="0" y="0" width="42" height="66" fill="var(--cv-signal)" stroke="var(--cv-ink)"/><text x="21" y="27" font-size="20">12</text><text x="21" y="51" font-size="18" font-weight="650">F</text></g>
+<g data-pixel="B" data-label="F"><rect x="42" y="0" width="42" height="66" fill="var(--cv-signal)" stroke="var(--cv-ink)"/><text x="63" y="27" font-size="20">13</text><text x="63" y="51" font-size="18" font-weight="650">F</text></g>
+<g data-pixel="C" data-label="B"><rect x="84" y="0" width="42" height="66" fill="var(--cv-alternate)" stroke="var(--cv-ink)"/><text x="105" y="27" font-size="20">50</text><text x="105" y="51" font-size="18" font-weight="650">B</text></g>
+<g data-pixel="D" data-label="F"><rect x="126" y="0" width="42" height="66" fill="var(--cv-signal)" stroke="var(--cv-ink)"/><text x="147" y="27" font-size="20">11</text><text x="147" y="51" font-size="18" font-weight="650">F</text></g>
+<rect x="2" y="2" width="38" height="62" fill="none" stroke="var(--cv-ochre)" stroke-width="2.5"/>
+<rect x="86" y="2" width="38" height="62" fill="none" stroke="var(--cv-ochre)" stroke-width="2.5"/>
+<path data-boundary="2" d="M84 0V66" fill="none" stroke="var(--cv-ink)" stroke-width="2.5" stroke-dasharray="5 4"/>
+<path data-boundary="3" d="M126 0V66" fill="none" stroke="var(--cv-ink)" stroke-width="2.5" stroke-dasharray="5 4"/>
+</g>
+</svg><figcaption>F 是前景，B 是背景，虛線標出不同標籤相遇的位置。加入鄰接代價後，灰階 13 改為前景。灰階 11 仍可是一塊獨立前景。</figcaption></figure>
+  <p>只看標籤代價，B 會選背景。加入鄰接代價後，把 B 改成前景多付 2 的標籤代價，卻可避開 A 和 B 之間的 6，改付 B 和 C 之間的 1。下面列出固定 A、C 後的四種分法。</p>
+  <div class="table-scroll"><table data-reading-table="standard">
+  <caption>B、D 的標籤與割的總代價</caption>
+  <thead><tr><th scope="col">B、D</th><th scope="col">標籤</th><th scope="col">邊界</th><th scope="col">合計</th></tr></thead>
+  <tbody>
+  <tr><th scope="row">前、前</th><td>3</td><td>2</td><td><strong>5</strong></td></tr>
+  <tr><th scope="row">前、背</th><td>5</td><td>1</td><td>6</td></tr>
+  <tr><th scope="row">背、前</th><td>1</td><td>7</td><td>8</td></tr>
+  <tr><th scope="row">背、背</th><td>3</td><td>6</td><td>9</td></tr>
+  </tbody></table></div>
+  <p>最便宜的分法把 B 和 D 都放在前景。影像變大時，可以用<a href="/principle-explorer-pages/algorithms/max-flow-min-cut/#reachable-cut">最大流後的殘餘可達集合</a>找最小割。割回答的是哪組標籤符合這些代價，也可能留下分離的前景；若資料或代價不同，割的位置也會改變。</p>
+</section>
+<section id="self-check" data-reader-check>
+  <h2>自查｜A 和 B 的共邊代價從 6 降到 2</h2>
+  <p>其餘代價不變，B 會留在前景嗎？</p>
+  <details><summary>核對答案</summary><p>B 會改成背景，D 仍在前景。此時標籤代價是 1，邊界切過 A–B 與 C–D，總共付 1＋2＋1＝4，比兩個都在前景時的 5 小。</p></details>
+</section>
+<p><a href="/principle-explorer-pages/computer-vision/segmentation-comparison/#comparison">實拍練習：兩枚相接的硬幣</a>。到實拍照片交換右幣的前景和背景標記，看看遮罩在哪裡留下缺口。</p>
+<section id="references">
+  <h2>參考教材</h2>
+  <p>González、Woods《Digital Image Processing》第四版 §10.6 介紹影像建圖與圖割。Boykov 與 Jolly 說明像素終端、鄰接代價與手動指定標籤。此處的四個像素和整數代價為站內算例。 <a href="https://imageprocessingplace.com/downloads_V3/dip4e_downloads/dip4e_sample_book_material/dip4e_detailed_TOC.pdf">第四版目錄</a> · <a href="https://www.csd.uwo.ca/~yboykov/Papers/iccv01.pdf">Interactive Graph Cuts 原論文</a></p>
+</section>
+<noscript><nav aria-label="課程導覽"><a href="/principle-explorer-pages/computer-vision/clustering-superpixels/">上一篇</a> · <a href="/principle-explorer-pages/computer-vision/thresholding-unit/#article-directory">單元目錄</a> · <a href="/principle-explorer-pages/computer-vision/watershed-segmentation/">下一篇</a></nav></noscript>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

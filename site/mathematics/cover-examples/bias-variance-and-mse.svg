@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<title>Spread around the estimator mean illustrates variance. Its displacement from the true value illustrates bias.</title>
+<defs>
+<marker id="tip0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#17695f" stroke-width="2"/></marker>
+<marker id="tip1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#9a5728" stroke-width="2"/></marker>
+<marker id="tip2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#ad4c4b" stroke-width="2"/></marker>
+</defs>
+<rect x="0.00" y="0.00" width="640.00" height="262.00" fill="#edf4ef" stroke="none" stroke-width="2"/>
+<path d="M89.00 166.00L561.00 166.00" fill="none" stroke="#c8d9d1" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M275.00 103.00L275.00 190.00" fill="none" stroke="#17695f" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="5 5"/>
+<path d="M465.00 95.00L465.00 191.00" fill="none" stroke="#9a5728" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="275.00" y="215.00" text-anchor="middle" font-size="23" fill="#17695f" font-weight="620">Estimator mean</text>
+<text x="465.00" y="214.00" text-anchor="middle" font-size="23" fill="#9a5728" font-weight="620">True value</text>
+<path d="M168.00 44.00L382.00 44.00" fill="none" stroke="#17695f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M168.00 39.00L168.00 49.00" fill="none" stroke="#17695f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M382.00 39.00L382.00 49.00" fill="none" stroke="#17695f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="275.00" y="32.00" text-anchor="middle" font-size="23" fill="#17695f" font-weight="620">Variance</text>
+<path d="M419.00 246.00L276.00 246.00" fill="none" stroke="#9a5728" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip1)"/>
+<path d="M320.00 246.00L464.00 246.00" fill="none" stroke="#9a5728" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip1)"/>
+<rect x="337.00" y="232.00" width="67.00" height="30.00" fill="#edf4ef" stroke="none" stroke-width="2"/>
+<text x="370.00" y="251.00" text-anchor="middle" font-size="22" fill="#9a5728" font-weight="620">Bias</text>
+<circle cx="170.00" cy="148.00" r="7" fill="#17695f" stroke="none" stroke-width="2"/>
+<circle cx="207.00" cy="148.00" r="7" fill="#17695f" stroke="none" stroke-width="2"/>
+<circle cx="207.00" cy="127.00" r="7" fill="#17695f" stroke="none" stroke-width="2"/>
+<circle cx="240.00" cy="148.00" r="7" fill="#17695f" stroke="none" stroke-width="2"/>
+<circle cx="240.00" cy="127.00" r="7" fill="#17695f" stroke="none" stroke-width="2"/>
+<circle cx="240.00" cy="106.00" r="7" fill="#17695f" stroke="none" stroke-width="2"/>
+<circle cx="275.00" cy="148.00" r="7" fill="#17695f" stroke="none" stroke-width="2"/>
+<circle cx="275.00" cy="127.00" r="7" fill="#17695f" stroke="none" stroke-width="2"/>
+<circle cx="275.00" cy="106.00" r="7" fill="#17695f" stroke="none" stroke-width="2"/>
+<circle cx="275.00" cy="85.00" r="7" fill="#17695f" stroke="none" stroke-width="2"/>
+<circle cx="310.00" cy="148.00" r="7" fill="#17695f" stroke="none" stroke-width="2"/>
+<circle cx="310.00" cy="127.00" r="7" fill="#17695f" stroke="none" stroke-width="2"/>
+<circle cx="310.00" cy="106.00" r="7" fill="#17695f" stroke="none" stroke-width="2"/>
+<circle cx="343.00" cy="148.00" r="7" fill="#17695f" stroke="none" stroke-width="2"/>
+<circle cx="343.00" cy="127.00" r="7" fill="#17695f" stroke="none" stroke-width="2"/>
+<circle cx="380.00" cy="148.00" r="7" fill="#17695f" stroke="none" stroke-width="2"/>
+</svg>

@@ -1,0 +1,41 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>晶面間距：立方晶格的計算｜原理探索所</title><meta name="description" content="在簡單立方晶格的 (210) 面判讀三把尺，再從法向投影推導晶面間距，最後用 (110) 面自行驗算。"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="spacing.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head><body>
+<main data-article-body class="spacing-reader">
+<header class="hero"><p class="eyebrow">材料科學基礎 · 晶體結構與對稱</p><h1 data-search-alias="晶面間距：兩個平行晶面之間，該沿哪條線量？">晶面間距：立方晶格的計算</h1><p>把同一本書從封面直直量到底，和把尺斜插到封底，讀數不會相同。晶體也有一樣的問題：圖上兩點明明落在不同晶面，連線長度卻未必是晶面間距。</p><p>這一課先用三把尺辨認面間距，再算出它的長度。你只需要會讀 <a href="/principle-explorer-pages/materials/indices/#planes">米勒指數 (hkl)</a>，並知道垂直於面的方向叫作<a href="/principle-explorer-pages/materials/indices/#normal">法向</a>。</p></header>
+<section id="spacing"><h2>觀察：哪把尺既沒有量斜，也沒有跳層？</h2>
+<p>在邊長 <i>a</i> = 0.40 nm 的簡單立方晶格中，(210) 面平行於 Z 軸。沿 Z 軸看，這些立起來的面在 XY 截面上各留下一條直線。下圖的灰線依序是第 1、2、3 層，三把尺都從第 1 層起量。先挑一把：終點在第幾層？尺有沒有垂直於灰線？</p>
+<figure class="spacing-figure" id="sp-drawing" tabindex="-1"><svg viewBox="0 0 320 277" role="img" aria-labelledby="sp-title sp-desc" xmlns="http://www.w3.org/2000/svg"><title id="sp-title">三條量線比較：簡單立方晶格 (210) 截面，同一比例尺</title><desc id="sp-desc">灰色平行線依序為 m=1、2、3。A 從第一面水平到第二面；B 從與 A 相同的起點斜向右上到第二面；C 從第一面另一點沿著與 B 平行的方向到第三面，途中穿過第二面。</desc>
+<rect x="38" y="16.2" width="235.2" height="226.8" fill="#faf9ee" stroke="#d5dfd4"/><g fill="none" stroke="#49645b" stroke-width="2.6"><line data-plane="1" x1="38" y1="75" x2="122" y2="243"/><line data-plane="2" x1="92.6" y1="16.2" x2="206" y2="243"/><line data-plane="3" x1="176.6" y1="16.2" x2="273.2" y2="209.4"/></g>
+<g class="sp-axis" fill="none" stroke="#657a70" stroke-width="1.4"><path d="M38 10v233h247m-5-3 5 3-5 3M35 15l3-5 3 5"/><path d="M38 243v4m42-4v4m42-4v4m42-4v4m42-4v4m42-4v4"/></g>
+<g class="sp-text"><text x="21" y="14">Y</text><text x="286" y="248">X</text><text x="26" y="259">0</text><text x="40" y="273">每一小格＝0.10 nm</text><text x="44" y="80">m=1</text><text x="101" y="30">m=2</text><text x="186" y="30">m=3</text></g>
+<g class="sp-route sp-A"><line data-route="A" x1="80" y1="159" x2="164" y2="159" stroke="#975318" stroke-width="2.8" stroke-dasharray="5 3"/><circle cx="164" cy="159" r="3.8" fill="#975318"/><text x="169" y="162">A</text></g>
+<g class="sp-route sp-B"><line data-route="B" x1="80" y1="159" x2="147.2" y2="125.4" stroke="#16674d" stroke-width="3"/><circle cx="147.2" cy="125.4" r="3.8" fill="#16674d"/><text x="151" y="122">B</text></g>
+<g class="sp-route sp-C"><line data-route="C" x1="113.6" y1="226.2" x2="248" y2="159" stroke="#614a8b" stroke-width="2.8" stroke-dasharray="8 3 2 3"/><circle cx="248" cy="159" r="3.8" fill="#614a8b"/><text x="252" y="157">C</text></g>
+<g fill="#273a32"><circle cx="80" cy="159" r="3.1"/><circle cx="113.6" cy="226.2" r="3.1"/></g></svg>
+<figcaption>圖中 A、B 從同一點出發；C 從第一面較低的一點出發。A、B、C 是尺的名稱；m 是平面的層號。黑點為起點，彩色端點是尺讀到的位置，不必是原子所在處。<a href="#sp-answer-start">練習判讀三把尺</a></figcaption></figure>
+<p class="reading-example">圖上只有 <strong>B 尺</strong>同時符合兩個條件：垂直於灰線，而且只跨一層。A 尺的終點也在隔壁，但它斜著穿過平行面。C 尺是垂直的，卻從第一面量到第三面，所以量到兩倍間距。</p><details class="reading-check materials-activity"><summary>練習判讀三把尺</summary><div id="sp-answer-start" tabindex="-1"><div id="sp-bench" class="lab sp-lab" hidden><h3>選一把尺，再判讀它</h3><p>試著先選到一條不合格的量線，說清楚是哪個條件沒有滿足。切換量線時，圖上會加粗對應線段。</p>
+<form id="sp-form"><fieldset><legend>要檢查哪條量線？</legend><label><input type="radio" name="sp-path" value="A"> A，水平虛線</label><label><input type="radio" name="sp-path" value="B"> B，短實線</label><label><input type="radio" name="sp-path" value="C"> C，長點畫線</label></fieldset><p><a href="#sp-drawing">回圖查看目前的量線</a></p>
+<fieldset><legend>你預測這條尺量到了什麼？</legend><label><input type="radio" name="sp-predict" value="oblique"> 連相鄰面，但不是垂直距離</label><label><input type="radio" name="sp-predict" value="spacing"> 連相鄰面，而且是垂直距離</label><label><input type="radio" name="sp-predict" value="skip"> 雖然垂直，卻跳過一層</label></fieldset>
+<button type="submit">核對這條量線</button> <button id="sp-reset" type="button">重新判讀</button></form><p id="sp-status" role="status" aria-live="polite"></p><p id="sp-measure" hidden></p></div>
+<details id="sp-paper"><summary>紙筆核對：三條量線的方向、層數與讀數</summary><p>A 從第 1 面沿 X 到第 2 面，跨一層但不垂直，長 0.200 nm。B 沿法向從第 1 面到第 2 面，長約 0.179 nm，是面間距。C 沿同方向從第 1 面到第 3 面，長約 0.358 nm，是兩倍間距。可從起始面上的任一點量起，但方向和面層都要查對。</p></details></div></details>
+</section>
+<section id="definition"><h2>定義：量的是相鄰平行面的最短距離</h2>
+<p>把尺的一端固定在某個晶面上，另一端在隔壁的平行面上滑動。當尺垂直於兩個面時，連線最短。這段長度就是這組晶面的<strong>面間距</strong>，記成 <i>d</i><sub>hkl</sub>。起點可以在面上的任何位置，不必是一顆原子。</p>
+<p>再看圖中的兩種失誤：A 選對相鄰面，但量到斜邊；C 的方向正確，卻跨了兩層。兩把尺都會讀得比一個面間距長，原因不同。</p>
+</section>
+<section id="worked"><h2>例題：在 (210) 面上算出 0.179 nm</h2>
+<p>把圖上的水平、垂直距離記成 X、Y，單位都是 nm。用晶胞邊長為單位時，分率座標是 x=X/a、y=Y/a，沒有單位。(210) 這組面寫成 2x + y = m；換成實際長度後，就是 <strong>2X + Y = ma</strong>。層號 m 是整數，不是距離。在簡單立方晶格，每個格點的 2x + y 都是整數，而且每個整數 m 的平面上都有格點，例如 (0,m,0)。所以 m=1 到 2 就是相鄰面。</p>
+<ol><li><strong>先算水平的 A 尺。</strong>從第 1 到第 2 面，2X + Y 要增加 a。沿 X 移動時 Y 不變，所以 2ΔX = a，讀數為 0.40/2 = <strong>0.200 nm</strong>。這是沿 X 的長度，還不是面間距。</li>
+<li><strong>找出 B 尺的方向。</strong>沿 (1,−2,0) 移動，2X + Y 不變，所以這個方向在面內；Z 軸也在面內。向量 (2,1,0) 與兩者的內積都是 0，因此垂直於整個面。將它除以長度 √5，就得到單位法向量 (2,1,0)/√5。</li>
+<li><strong>沿法向走到隔壁。</strong>若走 s nm，則 ΔX = 2s/√5、ΔY = s/√5。因此 2ΔX + ΔY = √5 s。從 m=1 到 m=2 需要增加 a，故 <strong>d<sub>210</sub> = a/√5 ≈ 0.179 nm</strong>。C 尺從 m=1 走到 3，讀到的是 2d<sub>210</sub> ≈ <strong>0.358 nm</strong>。</li></ol>
+<p>把三個讀數放在一起：B 量的是一層；A 的法向分量才等於一層；C 的全長則是兩層。即使端點沒錯，也不能光看圖上哪條線「像半個晶胞」。</p></section>
+<section id="rule"><h2>從一個例子得到立方晶格的公式</h2>
+<p>把上面的 2、1、0 換成 h、k、l。在等長且互相垂直的笛卡兒座標軸上，相鄰兩面滿足 hX + kY + lZ = ma 與 hX + kY + lZ = (m+1)a。沿單位法向 (h,k,l)/√(h²+k²+l²) 走 s，左邊就增加 s√(h²+k²+l²)。令它等於 a，得到：</p>
+<p class="formula"><i>d</i><sub>hkl</sub> = <i>a</i> / √(h² + k² + l²)</p>
+<p>先用 (100) 驗算：法向就是 X 軸，相鄰面相隔一個晶胞邊長，所以 d<sub>100</sub> = a。若 a 加倍，所有面和距離按同一比例放大，d 也應加倍。</p>
+<p>本課限於<strong>簡單立方晶格</strong>，使用最大公因數為 1 的整數指數來數相鄰的含格點平面。非立方晶胞不能直接沿用這個公式；若換成置中晶胞，也要重新判斷哪些層含有格點。幾何間距本身並不能保證會量到某個繞射峰。</p></section>
+<section id="practice"><h2>換你判讀：改成 (110)，還有哪些數字會變？</h2>
+<article class="problem"><h3>一把尺沿 X，另一把尺垂直於面</h3><p>一個簡單立方晶格的 a = 0.30 nm。兩把尺都從 m=0 量到 m=1 的 (110) 面：一把沿 X 軸，另一把沿法向。各是多少？若把垂直的尺改成從 m=−1 量到 m=1，讀數又是多少？先用式子預測，不要把 0.30 nm 直接當成三題的答案。</p>
+<details><summary>核對方向、層數和讀數</summary><p>這組面的方程是 X + Y = ma。沿 X 時 Y 不變，所以 ΔX = 0.30 nm。沿單位法向 (1,1,0)/√2 時，走 s 會使 X + Y 增加 √2s，故 d<sub>110</sub> = 0.30/√2 ≈ <strong>0.212 nm</strong>。從 −1 到 1 會經過 m=0，垂直尺讀到兩個間距，約 <strong>0.424 nm</strong>。</p></details></article>
+<article class="problem"><h3>不用重算，判斷一個測量說法</h3><p>同學說：「我把尺擺斜了，但還是從同一對相鄰面量的，所以讀數可以比面間距更短。」這句話對嗎？</p><details><summary>核對判斷</summary><p>不對。斜尺在法向上的投影仍等於 d，沿面方向卻多走了一段，整條尺只會更長。只有尺與平面垂直時，投影才等於尺的全長。</p></details></article></section>
+<section id="next"><h2>接著讀：換一個晶胞，晶格會變嗎？</h2><p>指數的寫法跟座標有關，但同一對實際平行面不會因為換了座標就移動。先到<a href="/principle-explorer-pages/materials/orthogonal-plane-spacing/">直角晶胞的面間距</a>，看看只拉長一條邊會怎樣；再讀<a href="/principle-explorer-pages/materials/primitive/">原始胞與 Wigner–Seitz 胞</a>，把這個區分帶回晶格：外框可以改，哪些點才是同一個點陣？</p><p>符號參照：<a href="https://dictionary.iucr.org/Miller_indices">IUCr：Miller indices</a>。本篇的數值、量線與推導均是教學用幾何例子。</p><p><a href="/principle-explorer-pages/materials/crystal-structure/">回到「晶體結構與對稱」單元</a></p></section>
+</main><script defer src="/principle-explorer-pages/course-ui.js"></script><script defer src="/principle-explorer-pages/course-tools.js"></script><script type="module" src="spacing.mjs"></script></body></html>

@@ -1,0 +1,60 @@
+.sv-packet .packet-figure {
+  margin-block: 1.2rem;
+}
+.sv-packet .packet-words, .sv-packet .packet-lanes {
+  display: grid;
+  gap: .5rem;
+}
+.sv-packet .packet-words {
+  grid-template-columns: minmax(0, 1.3fr) repeat(2, minmax(0, 1fr));
+}
+.sv-packet .packet-word, .sv-packet .packet-lane, .sv-packet .packet-input {
+  display: grid;
+  align-content: start;
+  gap: .32rem;
+  min-inline-size: 0;
+  padding: .75rem;
+  border: 1px solid #c1d1c6;
+  border-radius: .45rem;
+  background: #f4f8f5;
+}
+.sv-packet .packet-word {
+  text-align: center;
+  font-size: .92rem;
+}
+.sv-packet .packet-word code {
+  font-size: clamp(.92rem, 2.8vw, 1.17rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.sv-packet .packet-header-word, .sv-packet .packet-input {
+  border-color: #83ab99;
+  background: #e6f1e9;
+}
+.sv-packet .packet-lanes {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.sv-packet .packet-input {
+  margin-block-end: .5rem;
+}
+.sv-packet .packet-lane.pkt-selected {
+  border-color: #83ab99;
+  background: #edf6ee;
+}
+.sv-packet .packet-lane p {
+  margin: 0;
+}
+.sv-packet .packet-timing tr[data-held] {
+  background: #edf3e9;
+}
+.sv-packet figcaption {
+  margin-block-start: .55rem;
+}
+@media (max-width: 25rem) {
+  .sv-packet .packet-word {
+    padding: .65rem .25rem;
+  }
+  .sv-packet .packet-lanes {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

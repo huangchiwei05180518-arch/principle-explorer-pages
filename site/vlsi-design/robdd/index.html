@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ROBDD：同一個函數，為什麼圖的大小會變？｜原理探索所</title>
+<meta name="description" content="布林函數有 n 個輸入時，完整真值表有 2ⁿ 列。若兩條判斷路徑走到同一個剩餘問題，圖上可以共用那段子圖。約簡有序二元決策圖（ROBDD）用這個原理儲存函數，也能在同一變數順序下檢查兩個函數是否等價。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="ROBDD|BDD|Shannon 展開|ITE|餘因子">ROBDD：同一個函數，為什麼圖的大小會變？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-design/previews/robdd.svg" width="520" height="140" alt="把 A 從第一個移到最後，決策節點由三個增至五個。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">布林函數有 n 個輸入時，完整真值表有 2ⁿ 列。若兩條判斷路徑走到同一個剩餘問題，圖上可以共用那段子圖。約簡有序二元決策圖（ROBDD）用這個原理儲存函數，也能在同一變數順序下檢查兩個函數是否等價。</p>
+<section id="shannon"><h2>用選擇器看 Shannon 展開</h2>
+<p>令 F=A′C+AB。A=0 時輸出 C，A=1 時輸出 B。用 F₀ 表示代入 A=0 後的函數，便可寫成 F=A′F₀+AF₁。這兩個剩餘函數叫餘因子（cofactor）。圖中每個節點問一個變數，虛線跟著 0，實線跟著 1，走到終端才讀出輸出。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="課文對照表"><table data-reading-table="standard" aria-label="用選擇器看 Shannon 展開">
+<thead>
+<tr>
+<th scope="col">BC</th>
+<th scope="col">00</th>
+<th scope="col">01</th>
+<th scope="col">10</th>
+<th scope="col">11</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A=0 時的 F</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+</tr>
+<tr>
+<td>A=1 時的 F</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="variable-order"><h2>固定順序之後，才能約簡</h2>
+<p>每條路徑的變數都依同一順序出現，可以跳過已無關的變數。建圖時做兩件事：若一個節點的兩條邊指向同一子圖，直接以該子圖取代節點。若兩個節點問同一個變數，且各自的 0、1 邊都指向同一對子圖，就合併為一個節點。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 207" role="img" aria-label="A 先判斷，0 邊走到 C，1 邊走到 B，共三個決策節點" width="400" height="207" data-lesson-diagram=""><title>ROBDD with variable order A, B, C</title><g font-family="Arial,sans-serif" fill="#203838"><text x="14" y="16" font-size="16" font-weight="bold">A → B → C  ·  3 decision nodes</text><path d="M 14 34 h 24" stroke="#626d65" stroke-width="2.4" stroke-dasharray="5 4"/><text x="43" y="39" font-size="14">0 branch</text><path d="M 122 34 h 24" stroke="#23665a" stroke-width="2.4"/><text x="151" y="39" font-size="14">1 branch</text><path d="M 98 132 C 98 151 80.16 151 76 168" fill="none" stroke="#626d65" stroke-width="2.4" stroke-dasharray="5 4"/><path d="M 118 132 C 118 151 295.92 151 324 168" fill="none" stroke="#23665a" stroke-width="2.4"/><path d="M 282 132 C 282 151 104.08 151 76 168" fill="none" stroke="#626d65" stroke-width="2.4" stroke-dasharray="5 4"/><path d="M 302 132 C 302 151 319.84 151 324 168" fill="none" stroke="#23665a" stroke-width="2.4"/><path d="M 190 80 C 190 93 119.96000000000001 93 108 104" fill="none" stroke="#626d65" stroke-width="2.4" stroke-dasharray="5 4"/><path d="M 210 80 C 210 93 280.04 93 292 104" fill="none" stroke="#23665a" stroke-width="2.4"/><circle cx="108" cy="119" r="16" fill="#f9f5eb" stroke="#203838" stroke-width="2"/><text x="108" y="125" text-anchor="middle" font-size="17" font-weight="bold">C</text><circle cx="292" cy="119" r="16" fill="#f9f5eb" stroke="#203838" stroke-width="2"/><text x="292" y="125" text-anchor="middle" font-size="17" font-weight="bold">B</text><circle cx="200" cy="67" r="16" fill="#f9f5eb" stroke="#203838" stroke-width="2"/><text x="200" y="73" text-anchor="middle" font-size="17" font-weight="bold">A</text><rect x="61" y="168" width="30" height="30" rx="2" fill="#f9f5eb" stroke="#203838" stroke-width="2"/><text x="76" y="189" text-anchor="middle" font-size="17" font-weight="bold">0</text><rect x="309" y="168" width="30" height="30" rx="2" fill="#f9f5eb" stroke="#203838" stroke-width="2"/><text x="324" y="189" text-anchor="middle" font-size="17" font-weight="bold">1</text></g></svg><figcaption>A 先判斷，0 邊走到 C，1 邊走到 B，共三個決策節點</figcaption></figure>
+<p>順序 A,B,C 先問選擇器。0 邊只需再問 C，1 邊只需再問 B，合計 3 個非終端節點。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 288" role="img" aria-label="先判斷 B、C，兩者不同時才判斷 A，共五個決策節點" width="400" height="288" data-lesson-diagram=""><title>ROBDD with variable order B, C, A</title><g font-family="Arial,sans-serif" fill="#203838"><text x="14" y="16" font-size="16" font-weight="bold">B → C → A  ·  5 decision nodes</text><path d="M 14 34 h 24" stroke="#626d65" stroke-width="2.4" stroke-dasharray="5 4"/><text x="43" y="39" font-size="14">0 branch</text><path d="M 122 34 h 24" stroke="#23665a" stroke-width="2.4"/><text x="151" y="39" font-size="14">1 branch</text><path d="M 102 190 C 102 194 296.44 211 324 249" fill="none" stroke="#626d65" stroke-width="2.4" stroke-dasharray="5 4"/><path d="M 122 190 C 122 220.5 80.68 220.5 76 249" fill="none" stroke="#23665a" stroke-width="2.4"/><path d="M 86 135 C 86 193 78.6 193 76 249" fill="none" stroke="#626d65" stroke-width="2.4" stroke-dasharray="5 4"/><path d="M 106 135 C 106 149.5 109.92 149.5 112 162" fill="none" stroke="#23665a" stroke-width="2.4"/><path d="M 278 190 C 278 220.5 103.56 220.5 76 249" fill="none" stroke="#626d65" stroke-width="2.4" stroke-dasharray="5 4"/><path d="M 298 190 C 298 220.5 319.32 220.5 324 249" fill="none" stroke="#23665a" stroke-width="2.4"/><path d="M 294 135 C 294 149.5 290.08 149.5 288 162" fill="none" stroke="#626d65" stroke-width="2.4" stroke-dasharray="5 4"/><path d="M 314 135 C 314 193 321.4 193 324 249" fill="none" stroke="#23665a" stroke-width="2.4"/><path d="M 190 80 C 190 94.5 109.52 94.5 96 107" fill="none" stroke="#626d65" stroke-width="2.4" stroke-dasharray="5 4"/><path d="M 210 80 C 210 94.5 290.48 94.5 304 107" fill="none" stroke="#23665a" stroke-width="2.4"/><circle cx="112" cy="177" r="16" fill="#f9f5eb" stroke="#203838" stroke-width="2"/><text x="112" y="183" text-anchor="middle" font-size="17" font-weight="bold">A</text><circle cx="96" cy="122" r="16" fill="#f9f5eb" stroke="#203838" stroke-width="2"/><text x="96" y="128" text-anchor="middle" font-size="17" font-weight="bold">C</text><circle cx="288" cy="177" r="16" fill="#f9f5eb" stroke="#203838" stroke-width="2"/><text x="288" y="183" text-anchor="middle" font-size="17" font-weight="bold">A</text><circle cx="304" cy="122" r="16" fill="#f9f5eb" stroke="#203838" stroke-width="2"/><text x="304" y="128" text-anchor="middle" font-size="17" font-weight="bold">C</text><circle cx="200" cy="67" r="16" fill="#f9f5eb" stroke="#203838" stroke-width="2"/><text x="200" y="73" text-anchor="middle" font-size="17" font-weight="bold">B</text><rect x="61" y="249" width="30" height="30" rx="2" fill="#f9f5eb" stroke="#203838" stroke-width="2"/><text x="76" y="270" text-anchor="middle" font-size="17" font-weight="bold">0</text><rect x="309" y="249" width="30" height="30" rx="2" fill="#f9f5eb" stroke="#203838" stroke-width="2"/><text x="324" y="270" text-anchor="middle" font-size="17" font-weight="bold">1</text></g></svg><figcaption>先判斷 B、C，兩者不同時才判斷 A，共五個決策節點</figcaption></figure>
+<p>順序 B,C,A 先問資料。當 B=C 時，輸出直接是兩者共同的值。當 (B,C)=(0,1) 時，剩餘函數是 A′。換成 (1,0) 時，剩餘函數是 A。因此圖裡有 1 個 B、2 個 C、2 個 A，合計 5 個非終端節點。這裡使用普通邊，A 與 A′ 各需要一個節點。下方交叉處沒有節點，沿原來的線繼續走。</p>
+</section>
+<section id="unique-and-ite"><h2>等價檢查與建圖</h2>
+<p>同一順序下，完全指定的布林函數有唯一的 ROBDD 結構。在同一個管理器內，建圖時用唯一表查詢「變數、0 子節點、1 子節點」這組鍵，根節點相同就足以判定等價。建圖運算也常另設快取，記住 ITE(f,g,h) 等運算的輸入與結果，避免同一個遞迴問題重算。</p>
+<p>ITE(f,g,h) 在 f=1 時回傳 g，f=0 時回傳 h，所以這個多工器可寫成 ITE(A,B,C)。遞迴也用這兩個常數情況停止。其餘情況取三個參數根節點中順序最靠前的變數 x，常數沒有變數可選。分別把參數限制在 x=0、x=1，遞迴求兩個結果。若參數是常數，或根節點在 x 之後，兩次限制都沿用原值。若兩個結果相同，直接回傳該子圖。否則用「x、0 子節點、1 子節點」查唯一表，需要時才新建節點。運算結束後，把參數與結果存進運算快取。</p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>用第二張圖追 ABC=101，會走到哪個終端？</p><details><summary>看解答</summary><p>路徑依序走 B=0、C=1、A=1，到終端 0。此時由 A 選 B，也得到 0。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>台科 CS5140，L13《Boolean Function》PDF 第 9–10、14–20、23–26、28–35 頁。多工器算例與兩張圖為自製。</p><p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=lecture-logic&amp;logic=reduce">逐步化簡講義的 ROBDD</a></p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-design/resource-binding-datapath/">上一篇</a> <a href="/principle-explorer-pages/vlsi-design/logic-optimization/">返回單元</a> <a href="/principle-explorer-pages/vlsi-design/exact-two-level-cover/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script><script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body></html>

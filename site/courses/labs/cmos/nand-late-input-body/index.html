@@ -1,0 +1,17 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NAND 晚到輸入與 NMOS 體效應｜CMOS Lab</title><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<style>
+main{max-width:900px;margin:auto;padding:clamp(12px,3vw,24px)} p{line-height:1.65}
+#run{font:inherit;padding:.6rem 1rem;min-height:44px}
+.grid{display:grid;gap:1rem;grid-template-columns:minmax(0,1fr)} .result{min-width:0;border:1px solid #cfdbd6;border-radius:.75rem;padding:.85rem;margin:0 0 1rem}
+.result img{display:block;width:100%;height:auto;max-width:360px;margin:.6rem auto}
+.downloads{display:flex;flex-wrap:wrap;gap:.3rem 1rem} .downloads a{padding:.4rem 0} .single{max-width:550px}
+@media (min-width:680px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body><main>
+<p><a href="/principle-explorer-pages/digital-integrated-circuits/nand-nor/#nand-late-input-body-effect">回 NAND 晚到輸入與體效應</a></p>
+<h1>NAND 晚到輸入與 NMOS 體效應</h1>
+<p>同一顆四輸入 NAND，A 在下拉鏈最下方，D 在最上方。A／D 的到達順序與體效應參數是兩個不同的比較：每組固定負載與邊緣，先看最後輸入前的內部節點，再看 OUT 的交越。單管再固定差動偏壓，只改 VSB。</p>
+<button id="run" type="button">重跑兩種對照</button><p id="status" role="status" aria-live="polite">尚未執行。</p>
+<div id="results"></div>
+<p>模型用於讀懂周世傑 A5 p.5-23 的接腳決策。時間、電壓與電流不是原講義量測，也不是任一實際製程的保證。</p>
+</main><script type="module" src="./run.mjs"></script></body></html>

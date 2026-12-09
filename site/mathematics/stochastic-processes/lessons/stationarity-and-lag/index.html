@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把時間窗往後移，什麼會保持一樣？｜原理探索所</title>
+<meta name="description" content="比較嚴平穩、寬平穩與均值遍歷，用同一負載鏈算延遲自共變異。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot">
+<main data-article-body id="main">
+<header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/stochastic-processes/">隨機過程</a> / <a href="/principle-explorer-pages/mathematics/stochastic-processes/stationarity/">平穩性與延遲相關</a></p>
+<h1>把時間窗往後移，什麼會保持一樣？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/stochastic-processes/covers/stationarity-and-lag.svg" width="650" height="160" alt="比較嚴平穩、寬平穩與均值遍歷，用同一負載鏈算延遲自共變異。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">平穩問的是觀察窗移到別的時間後，哪些統計特徵保持不變。把第 4
+單元的高、低負載鏈從穩態
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>3</mn><mi>/</mi><mn>4</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>4</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(3/4,1/4)</annotation></semantics></math>
+起跑。從第 1 格拍兩格，再從第 10
+格拍兩格，個別紀錄可以不同，但各種先後組合的機率相同。</p>
+</header>
+<section id="stationarity">
+<h2 data-topic-terms="嚴平穩|寬平穩|strict stationarity|wide-sense stationarity">嚴平穩看聯合分布，寬平穩看均值和共變異</h2>
+<p>嚴平穩要求任意有限多個時點一起平移後，聯合分布不變。這條鏈用同一轉移矩陣，而且每格的分布都維持穩態。任意時點組的機率，由最早時點的穩態分布乘上各時距的轉移機率組成，所以平移不會改變。若從固定的
+0 起跑，第 0 格一定是 0，第 1 格有 1/8 的機率為 1，已經違反平穩。</p>
+<figure id="reader-visual" data-reader-visual>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 318 174" role="img" aria-label="穩態鏈在延遲 0、1、2 格的自共變異分別為 3/16、3/32、3/64。" data-lesson-diagram>
+<polyline points="44.00,131.00 291.00,131.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="62" y="26" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Covariance</text>
+<text x="267" y="162" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Lag (slots)</text>
+<rect x="88" y="56.9375" width="28" height="74.0625" fill="#2c7261" stroke="#2c7261"/>
+<text x="102" y="46.9375" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">3/16</text>
+<text x="102" y="151" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">0</text>
+<rect x="158" y="93.96875" width="28" height="37.03125" fill="#2c7261" stroke="#2c7261"/>
+<text x="172" y="83.96875" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">3/32</text>
+<text x="172" y="151" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">1</text>
+<rect x="228" y="112.484375" width="28" height="18.515625" fill="#2c7261" stroke="#2c7261"/>
+<text x="242" y="102.484375" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">3/64</text>
+<text x="242" y="151" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">2</text>
+</svg>
+<figcaption>穩態鏈在延遲 0、1、2 格的自共變異分別為 3/16、3/32、3/64。</figcaption>
+</figure>
+<p>有有限二階動差時，可以只要求兩項：平均值固定，且共變異只看兩時點的間隔，稱為寬平穩。有有限二階動差的嚴平穩過程也是寬平穩。寬平穩的資訊只到二階，通常不足以決定所有聯合分布。</p>
+</section>
+<section id="stationarity-harmonic-counterexample">
+<h2>同一個延遲，二階統計一樣，分布卻可以不同</h2>
+<p>陳伯寧講義的例子把隨機性放在兩個係數：<var>X</var>(t)＝<var>A</var> cos(t)＋<var>B</var> sin(t)。每一條路徑先抽一次 <var>A</var>、<var>B</var>，之後時間往前時不再重抽。若兩係數平均都為 0、變異數皆為 v，而且 E[<var>A</var><var>B</var>]＝0，則 E[<var>X</var>(t)]＝0。把兩時點的乘積展開，交叉項平均為 0，留下 v[cos(s)cos(t)＋sin(s)sin(t)]＝v cos(t−s)。因此是寬平穩；由於均值為零，這裡的自相關與自共變異數字相同。</p>
+<p><strong>寬平穩但不嚴平穩：</strong>讓 <var>A</var> 是等機率的 ±1；<var>B</var> 獨立取 0、＋√2、−√2，各以機率 1/2、1/4、1/4。兩係數符合上面的條件且 v＝1，但 <var>X</var>(0)＝<var>A</var> 從不等於 0，<var>X</var>(π/2)＝<var>B</var> 卻有一半機率等於 0。把時點從 0 挪到 π/2，連單點分布都變了，當然不嚴平穩。</p>
+<p><strong>什麼時候二階已經夠？</strong>若是<strong>聯合高斯過程</strong>，任意有限組時點的聯合分布由平均向量和協方差矩陣決定。平移時這兩樣不變，整個聯合分布就不變，所以在高斯前提下寬平穩也可推出嚴平穩。只知道各單點是常態，還不夠用這個理由。</p>
+<div class="reading-check-prompt" id="stationarity-harmonic-counterexample-check"><p><strong>自查：</strong>改令 <var>A</var>、<var>B</var> 彼此獨立，各自以等機率取 ±1；仍用 <var>X</var>(t)＝<var>A</var> cos(t)＋<var>B</var> sin(t)，時間 t 可取任意實數。求延遲 π/4 的自共變異，並比較 <var>X</var>(0) 與 <var>X</var>(π/4) 為 0 的機率。這個過程是寬平穩嗎？嚴平穩嗎？</p>
+<details><summary>展開解答</summary><p>仍符合兩係數不相關且等變異的條件，因此寬平穩，延遲 π/4 的自共變異是 cos(π/4)＝√2/2。<var>X</var>(0)＝<var>A</var> 從不為 0；<var>X</var>(π/4)＝(<var>A</var>＋<var>B</var>)/√2 恰在兩者異號時為 0，機率 1/2，所以不嚴平穩。兩係數自己同分布，並不代表任意平移後的過程同分布。</p></details></div>
+<p>主教材：<a href="https://video.ocw.nycu.edu.tw/pub/spr052/Handout/random9s16.pdf#page=65">陽明交大 OCW 陳伯寧〈Chapter 9 General Concepts〉，投影片 9-64、9-67（PDF pp.65、68）</a>。二階推導依講義，離散係數的對照與自查為本站編寫。</p>
+</section>
+<section id="autocovariance">
+<h2 data-topic-terms="自共變異|autocovariance">相隔一格，量化前後的關係</h2>
+<p>對平均為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>
+的實值寬平穩過程，自相關
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo form="prefix" stretchy="false">(</mo><mi>k</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>E</mi><mo form="prefix" stretchy="false">[</mo><msub><mi>X</mi><mi>t</mi></msub><msub><mi>X</mi><mrow><mi>t</mi><mo>+</mo><mi>k</mi></mrow></msub><mo form="postfix" stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">R(k)=E[X_tX_{t+k}]</annotation></semantics></math>。將兩個量各自減掉固定均值，再相乘取平均，就有
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>γ</mi><mo form="prefix" stretchy="false">(</mo><mi>k</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>R</mi><mo form="prefix" stretchy="false">(</mo><mi>k</mi><mo form="postfix" stretchy="false">)</mo><mo>−</mo><msup><mi>μ</mi><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\gamma(k)=R(k)-\mu^2.
+</annotation></semantics></math> 令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mi>t</mi></msub><annotation encoding="application/x-tex">X_t</annotation></semantics></math>
+表示是否處於高負載，平均值是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math>。兩格皆為
+1 時乘積才是 1，所以延遲一格的自相關是
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>4</mn></mfrac></mstyle><mo>⋅</mo><mstyle displaystyle="false"><mfrac><mn>5</mn><mn>8</mn></mfrac></mstyle><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>5</mn><mn>32</mn></mfrac></mstyle><mi>.</mi></mrow><annotation encoding="application/x-tex">
+R(1)=\tfrac14\cdot\tfrac58=\tfrac5{32}.
+</annotation></semantics></math> 再扣掉兩格的均值乘積
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>16</mn></mrow><annotation encoding="application/x-tex">1/16</annotation></semantics></math>，自共變異為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>/</mi><mn>32</mn></mrow><annotation encoding="application/x-tex">3/32</annotation></semantics></math>。同樣每格有
+1/4 機率為 1，若是 i.i.d.，延遲一格的自相關是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>16</mn></mrow><annotation encoding="application/x-tex">1/16</annotation></semantics></math>，扣除均值乘積後就是零。這個差值把兩條過程的時間依賴顯示出來。零共變異一般也只能排除這種二階關係。</p>
+</section>
+<section id="stationarity-covariance-feasibility">
+<h2>三個時點一起檢查：自共變異不能任意填</h2>
+<p>前文用 γ(k) 表示自共變異、<var>R</var>(k) 表示未去均值的自相關。若 γ 確實來自實值寬平穩過程，把任意時點上的中心化變數 <var>Y</var><sub>j</sub>＝<var>X</var><sub>j</sub>−μ 加權相加，結果的變異數必須非負。例如三個連續時點 j、j＋1、j＋2，權重 a、b、c 的變異數是</p>
+<p class="math"> (a²＋b²＋c²)γ(0)＋2(ab＋bc)γ(1)＋2acγ(2) ≥ 0。</p>
+<p>這是把平方展開、同延遲的共變異合在一起。任選任何有限組時點與實數權重，都要通過同一種測試；稱為共變異矩陣<strong>半正定</strong>，零是允許的。兩點時，令權重分別為 (1,1) 與 (1,−1)，就可看出 −γ(0) ≤ γ(k) ≤ γ(0)。但每個延遲分開檢查都合格，並不代表三點放在一起仍合格。</p>
+<p><strong>算例：</strong>有人提出 γ(0)＝1、γ(1)＝−4/5、γ(2)＝0，並令負延遲與正延遲對稱。這三個值都在 [−1,1]，但取三個連續點等權相加，變異數變成 3＋4(−4/5)＋2×0＝−1/5。即使後面的延遲還沒寫，也能判定這組不可能是自共變異。</p>
+<div class="reading-check-prompt" id="stationarity-covariance-feasibility-check"><p><strong>自查：</strong>改成 γ(0)＝1、γ(1)＝4/5、γ(2)＝0。各值都不超過 γ(0)，且將負延遲填成正延遲的對稱值。用三個連續時點的中心化變數計算 <var>Y</var><sub>0</sub>−2<var>Y</var><sub>1</sub>＋<var>Y</var><sub>2</sub> 的變異數；這些數能不能來自一個寬平穩過程？</p>
+<details><summary>展開解答</summary><p>平方項合計 6；兩個相鄰配對的權重乘積都是 −2，交叉項合計 −8×(4/5)；延遲二的交叉項是 0。結果為 6−32/5＝−2/5，因此不可能。只驗每一個 |γ(k)| 都不超過 γ(0)，少了多點一起檢查。</p></details></div>
+<p>主教材：<a href="https://video.ocw.nycu.edu.tw/pub/spr052/Handout/random9s16.pdf#page=33">陽明交大 OCW 陳伯寧〈Chapter 9 General Concepts〉投影片 9-32–9-33（PDF pp.33–34），式 (9.1)</a>。講義在此使用 p.d. 一詞並註明涵蓋非負定；本文用半正定明確保留等於零的情況。數值反例與自查為本站編寫。</p>
+</section>
+<section id="mean-ergodicity">
+<h2 data-topic-terms="均值遍歷|mean ergodicity">跨許多次平均，和沿一條路徑平均</h2>
+<p>均值遍歷問的是：沿同一條路徑取時間平均，能否以均方收斂到母體均值
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>。令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover><mi>X</mi><mo accent="true">‾</mo></mover><mi>n</mi></msub><mo>=</mo><mo form="prefix" stretchy="false">(</mo><msub><mi>X</mi><mn>1</mn></msub><mo>+</mo><mi>⋯</mi><mo>+</mo><msub><mi>X</mi><mi>n</mi></msub><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mi>n</mi></mrow><annotation encoding="application/x-tex">\bar X_n=(X_1+\cdots+X_n)/n</annotation></semantics></math>，判準是
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mi mathvariant="normal">lim</mi><mrow><mi>n</mi><mo>→</mo><mi>∞</mi></mrow></munder><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mo form="prefix" stretchy="false">(</mo><msub><mover><mi>X</mi><mo accent="true">‾</mo></mover><mi>n</mi></msub><mo>−</mo><mi>μ</mi><msup><mo form="postfix" stretchy="false">)</mo><mn>2</mn></msup><mo form="postfix" stretchy="false">]</mo><mo>=</mo><mn>0</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\lim_{n\to\infty}E[(\bar X_n-\mu)^2]=0.
+</annotation></semantics></math> 第 1 單元的沿用模型抽一次
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>，之後所有格都等於它。延伸到任意長，這個過程仍平穩。跨獨立試驗對同一格取平均可趨近
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math>，但一條路徑的時間平均永遠是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>。因此上式內的均方誤差一直是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>Z</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>3</mn><mi>/</mi><mn>16</mn></mrow><annotation encoding="application/x-tex">\operatorname{Var}(Z)=3/16</annotation></semantics></math>，這個過程不具均值遍歷性。</p>
+</section>
+<section id="stationary-mean-square-average">
+<h2 data-topic-terms="樣本平均的均方收斂|自共變異平均|均值遍歷判準">怎麼由自共變異判斷樣本平均會不會收斂？</h2>
+<p>對有有限二階動差的實值寬平穩序列，令母體均值為 <i>μ</i>，延遲 <i>h</i> 的自共變異沿用前文的 <i>γ</i>(<i>h</i>)（不是未去均值的自相關 <i>R</i>(<i>h</i>)）。令 <i>M</i><sub><i>n</i></sub> 為前 <i>n</i> 點的樣本平均。<strong>均方收斂到 <i>μ</i>，當且僅當正延遲自共變異的平均趨近 0。</strong>這是 Ross 命題 10.2。這裡取的是帶符號的平均，不是先取絕對值，也不要求每個 <i>γ</i>(<i>h</i>) 各自趨近 0。</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="normal">E</mi><mo>[</mo><msup><mrow><mo>(</mo><msub><mi>M</mi><mi>n</mi></msub><mo>−</mo><mi>μ</mi><mo>)</mo></mrow><mn>2</mn></msup><mo>]</mo><mo>→</mo><mn>0</mn><mo>⇔</mo><mfrac><mn>1</mn><mi>n</mi></mfrac><munderover><mo>∑</mo><mrow><mi>h</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><mi>γ</mi><mo>(</mo><mi>h</mi><mo>)</mo><mo>→</mo><mn>0</mn></mrow></math>
+<h3>充分性｜把相差相同格數的配對放在一起</h3>
+<p><i>M</i><sub><i>n</i></sub> 的期望是 <i>μ</i>，所以均方誤差就是變異數。把變異數展開為所有有序時點對的共變異總和再除以 <i>n</i>²。同一時點有 <i>n</i> 對；正延遲 <i>h</i> 有 <i>n</i> − <i>h</i> 對，反向的配對加同樣的量，得到：</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi mathvariant="normal">Var</mi><mo>(</mo><msub><mi>M</mi><mi>n</mi></msub><mo>)</mo><mo>=</mo><mfrac><mrow><mi>γ</mi><mo>(</mo><mn>0</mn><mo>)</mo></mrow><mi>n</mi></mfrac><mo>+</mo><mfrac><mn>2</mn><msup><mi>n</mi><mn>2</mn></msup></mfrac><munderover><mo>∑</mo><mrow><mi>h</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></munderover><mo>(</mo><mi>n</mi><mo>−</mo><mi>h</mi><mo>)</mo><mi>γ</mi><mo>(</mo><mi>h</mi><mo>)</mo></mrow></math>
+<p>用 <i>S</i><sub><i>j</i></sub> 表示 <i>γ</i>(1) 加到 <i>γ</i>(<i>j</i>) 的總和。上式的加權和等於 <i>S</i><sub>1</sub> ＋ … ＋ <i>S</i><sub><i>n</i>−1</sub>，因為 <i>γ</i>(<i>h</i>) 正好出現在第 <i>h</i> 到第 <i>n</i>−1 個部分和中。若 <i>S</i><sub><i>j</i></sub>／<i>j</i> 趨近 0，對任意 ε &gt; 0，除了有限個早期項，皆有 |<i>S</i><sub><i>j</i></sub>| ≤ ε<i>j</i>。早期項除以 <i>n</i>² 後消失；後期項乘 2／<i>n</i>² 後，絕對值至多 ε，因為 1 ＋ … ＋ (<i>n</i>−1)＝<i>n</i>(<i>n</i>−1)／2。ε 可任意小，故變異數趨近 0。</p>
+<h3>必要性｜固定第一點，改看下一段的平均</h3>
+<p>令 <i>M′</i><sub><i>n</i></sub> 為第 2 點到第 <i>n</i>＋1 點的平均。寬平穩使它的變異數與 <i>M</i><sub><i>n</i></sub> 相同，因為兩段窗內每對時點的延遲一樣。第一點與 <i>M′</i><sub><i>n</i></sub> 的共變異正是 <i>S</i><sub><i>n</i></sub>／<i>n</i>。Cauchy–Schwarz 不等式把它的絕對值壓在 √[<i>γ</i>(0) Var(<i>M′</i><sub><i>n</i></sub>)] 以下。若樣本平均均方收斂，這個上界趨近 0，於是 <i>S</i><sub><i>n</i></sub>／<i>n</i> 也趨近 0。</p>
+<h3>例｜延遲相關一直不消失，也可能收斂</h3>
+<p>令整條路徑共用一個零均值、變異數為 4 的隨機量 <i>Z</i>；第 <i>i</i> 點取 <i>X</i><sub><i>i</i></sub>＝<i>μ</i>＋(−1)<sup><i>i</i></sup><i>Z</i>。平均固定為 <i>μ</i>，自共變異 <i>γ</i>(<i>h</i>)＝4(−1)<sup><i>h</i></sup> 只取決於延遲，故寬平穩。正延遲的平均在偶數長度是 0，在奇數長度是 −4／<i>n</i>，兩者都趨近 0。</p>
+<p>也可直接核算：取 5 點時，正負號相消後剩 −<i>Z</i>／5，均方誤差為 4／25＝0.16；取 6 點時恰好相消，誤差為 0。雖然每一個 |<i>γ</i>(<i>h</i>)| 都等於 4，樣本平均仍均方收斂。與上一段共用波動反例的差別，是這裡的正負貢獻能互相抵消。</p>
+<div class="reading-check-prompt" id="stationarity-shared-offset-check"><p><strong>自查｜再加一個固定整條路徑的偏移，還會收斂嗎？</strong></p><p>沿用交替序列：第 <i>i</i> 點是 <i>X</i><sub><i>i</i></sub>＝<i>μ</i>＋(−1)<sup><i>i</i></sup><i>Z</i>，整條路徑共用同一個零均值、變異數為 4 的 <i>Z</i>。現在每一點都加上同一個零均值、變異數為 1 的 <i>B</i>，且 <i>B</i> 與 <i>Z</i> 獨立。</p><p>求新序列前 <i>n</i> 點平均相對於 <i>μ</i> 的均方誤差極限，並求正延遲自共變異的平均極限，核對是否均方收斂到 <i>μ</i>。</p><details class="note"><summary>查看解答</summary><p>交替項的誤差仍趨近 0，但樣本平均保留整個 <i>B</i>；兩項獨立，均方誤差的極限是 1。從判準看，新的 <i>γ</i>(<i>h</i>)＝4(−1)<sup><i>h</i></sup>＋1，正延遲平均趨近 1，不是 0，所以不會均方收斂到 <i>μ</i>。</p></details></div>
+<p>來源：Ross《Introduction to Probability Models》第 10 版 <a href="https://www.kwcsangli.in/uploads/4--introduction-to-probability-model-s.ross-math-cs.blog_.ir_.pdf#page=676">§10.7，命題 10.2（印刷第 659 頁／PDF 第 676 頁，原書公開鏡本）</a>。推導展開、交替算例及自查為本站補寫。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜隔兩格還看得到依賴嗎？</h2>
+<p>從穩態的負載鏈出發，求
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>X</mi><mrow><mi>t</mi><mo>+</mo><mn>2</mn></mrow></msub><mo>=</mo><mn>1</mn><mo>∣</mo><msub><mi>X</mi><mi>t</mi></msub><mo>=</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(X_{t+2}=1\mid X_t=1)</annotation></semantics></math>
+及延遲兩格的自共變異。</p>
+<details class="note"><summary>核對答案</summary><p>兩步留在 1 的機率為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mi>/</mi><mn>16</mn></mrow><annotation encoding="application/x-tex">7/16</annotation></semantics></math>，可用前篇從
+1 到 0 的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mi>/</mi><mn>16</mn></mrow><annotation encoding="application/x-tex">9/16</annotation></semantics></math>
+取補。乘起點是 1 的機率
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math>
+得自相關
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mi>/</mi><mn>64</mn></mrow><annotation encoding="application/x-tex">7/64</annotation></semantics></math>。扣均值乘積
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>16</mn></mrow><annotation encoding="application/x-tex">1/16</annotation></semantics></math>
+後得
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>/</mi><mn>64</mn></mrow><annotation encoding="application/x-tex">3/64</annotation></semantics></math>，為延遲一格值的一半。</p></details>
+</section>
+
+<footer>
+<h2>來源與回讀</h2>
+<p>陳伯寧《隨機過程》Chapter 9 §9.1、Chapter 12
+§12.1，Ross《Introduction to Probability Models》10e
+§10.7，Hajek《Random Processes for Engineers》§§4.6、7.4。 <a href="https://ocw.nycu.edu.tw/?p=62855&post_type=course_page">陽明交大隨機過程</a></p>
+<p><a href="/principle-explorer-pages/mathematics/covariance/#total">共變異數</a></p>
+<p><a href="/principle-explorer-pages/mathematics/stochastic-processes/lessons/white-noise-and-power-spectrum/">讀下一篇</a> · <a href="/principle-explorer-pages/mathematics/stochastic-processes/stationarity/">回單元目錄</a></p>
+</footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

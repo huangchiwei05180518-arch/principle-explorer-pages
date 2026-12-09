@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>機率｜原理探索所</title>
+<meta name="description" content="從同一個網路入口認識機率模型。先判讀一格，再看固定窗口的到達、等待、聯合分布與取樣誤差。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+<link rel="stylesheet" href="/principle-explorer-pages/courses/entry.css">
+</head>
+<body class="unit-index course-index" data-atlas-domain="domain-math">
+<main class="unit-page course-portal" data-course-portal="probability">
+<header class="unit-intro" data-course-hero>
+<div class="course-hero-copy">
+<h1>機率</h1>
+<p class="unit-summary">從同一個網路入口認識機率模型。先判讀一格，再看固定窗口的到達、等待、聯合分布與取樣誤差。</p>
+<p class="unit-count">7 個單元 · 19 篇課文</p>
+<nav class="directory-actions" aria-label="課程操作"><a class="unit-link" href="/principle-explorer-pages/mathematics/bayes-traffic/">讀第一篇</a><a class="unit-link" href="#unit-list">單元目錄</a></nav>
+<a class="course-resume" data-course-resume hidden href="#unit-list"><span class="course-resume-label">繼續閱讀</span><strong data-resume-title></strong><span data-resume-section></span></a>
+</div>
+<figure class="course-preview">
+<img src="/principle-explorer-pages/mathematics/probability/arrival-slots.svg" width="530" height="246" style="display:block;width:100%;height:auto" alt="四個時槽排在時間軸上，其中第三格有一個封包。">
+<figcaption>從一串到達紀錄，可以問到達幾次，也可以問多久才看到第一次。</figcaption>
+<a class="course-preview-link" href="/principle-explorer-pages/mathematics/geometric-waiting/">看離散等待</a>
+</figure>
+</header>
+<section class="unit-section unit-directory" id="unit-list">
+<h2>單元目錄</h2>
+<p class="directory-time-note">單元時間按正文文字量粗估，約以每分鐘 225 個中文字當量計算，不含選讀、逐步推導、程式操作與練習。</p>
+<ol id="curriculum-directory" data-directory="units" aria-label="單元目錄">
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/probability/model-and-conditioning/"><span class="directory-number">01</span><span class="directory-copy"><strong>樣本空間、條件與獨立</strong><span class="directory-note">從一筆封包紀錄定義事件，再用整張表和分組後的表計算兩種機率。</span></span><span class="directory-meta"><span class="directory-count">2 篇</span><span class="directory-estimate">正文 約 5 分鐘內</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/probability/discrete-counts/"><span class="directory-number">02</span><span class="directory-copy"><strong>離散隨機變數與動差</strong><span class="directory-note">沿用同一個入口，把固定窗口的到達次數和等待首次到達的時間寫成兩個分布。</span></span><span class="directory-meta"><span class="directory-count">2 篇</span><span class="directory-estimate">正文 約 5 分鐘內</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/probability/continuous-waiting/"><span class="directory-number">03</span><span class="directory-copy"><strong>連續分布與等待時間</strong><span class="directory-note">從密度走到生存函數，問已等了一段時間以後，還要再等多久。</span></span><span class="directory-meta"><span class="directory-count">2 篇</span><span class="directory-estimate">正文 約 5–10 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/probability/joint-distributions/"><span class="directory-number">04</span><span class="directory-copy"><strong>聯合分布、變換與卷積</strong><span class="directory-note">在同一張方形中讀邊際、條件與總和，找出積分區間如何隨門檻移動。</span></span><span class="directory-meta"><span class="directory-count">5 篇</span><span class="directory-estimate">正文 約 5–15 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/probability/conditional-mean-and-variance/"><span class="directory-number">05</span><span class="directory-copy"><strong>條件期望與全變異</strong><span class="directory-note">比較組內的波動和組間平均的差，再用邊際分布核對。</span></span><span class="directory-meta"><span class="directory-count">2 篇</span><span class="directory-estimate">正文 約 5–10 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/probability/tail-bounds-and-limits/"><span class="directory-number">06</span><span class="directory-copy"><strong>尾端界、大數法則與常態近似</strong><span class="directory-note">同一個取樣事件並排求精確機率、保證上界與近似值。</span></span><span class="directory-meta"><span class="directory-count">2 篇</span><span class="directory-estimate">正文 約 5–10 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/probability/parameter-inference/"><span class="directory-number">07</span><span class="directory-copy"><strong>從抽樣走向參數推論</strong><span class="directory-note">從一筆越界紀錄寫出概似，分開估計未知參數和預測下一段。</span></span><span class="directory-meta"><span class="directory-count">4 篇</span><span class="directory-estimate">正文 約 5–15 分鐘</span></span></a></li>
+</ol>
+</section>
+<section class="unit-section unit-guide" id="prerequisites">
+<h2>先備</h2>
+<p>前兩個單元從分數和集合開始。第三單元用到簡單微積分。各單元列有<a href="/principle-explorer-pages/mathematics/units/probability/">機率入門</a>或統計的回讀位置。</p>
+</section>
+<footer class="unit-footer"><a class="unit-link" href="/principle-explorer-pages/courses/#domain-math">返回數學課程總覽</a></footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

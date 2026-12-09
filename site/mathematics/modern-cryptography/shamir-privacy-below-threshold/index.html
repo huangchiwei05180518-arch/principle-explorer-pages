@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shamir 秘密分享的保密性：少於門檻的份額不能縮小秘密範圍｜原理探索所</title><meta name="description" content="用偏移多項式證明，不足門檻時份額的分布與秘密無關。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/threshold-secret-sharing/">門檻秘密分享</a></p>
+<h1>Shamir 秘密分享的保密性：少於門檻的份額不能縮小秘密範圍</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/covers/shamir-privacy-below-threshold.svg" width="650" height="166" alt="用偏移多項式證明，不足門檻時份額的分布與秘密無關。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead"><strong>不足門檻的保密性</strong>要求一組未達門檻的份額，在任意兩個秘密下都有相同分布。上一頁的重建唯一性只讓我們知道足量份額能定出秘密。少幾份時，還要證明相容的隨機係數對每個秘密同樣多。</p></header>
+<section id="privacy-bijection">
+<h2 data-topic-terms="門檻保密|Shamir privacy|secret sharing privacy">改變常數項，保留已看到的份額</h2>
+<p>沿用在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="double-struck">𝔽</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\mathbb F_p</annotation></semantics></math> 上次數小於 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> 的多項式。給定一組公開索引 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>I</mi><annotation encoding="application/x-tex">I</annotation></semantics></math>，其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mo form="prefix" stretchy="false">|</mo><mi>I</mi><mo form="prefix" stretchy="false">|</mo><mo>&lt;</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">k=|I|&lt;t</annotation></semantics></math>。把欲比較的兩個秘密寫成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>,</mo><msup><mi>s</mi><mo>′</mo></msup></mrow><annotation encoding="application/x-tex">s,s'</annotation></semantics></math>。對任一常數項是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> 且符合這組份額的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>，構造</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>X</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>X</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mo form="prefix" stretchy="false">(</mo><msup><mi>s</mi><mo>′</mo></msup><mo>−</mo><mi>s</mi><mo form="postfix" stretchy="false">)</mo><munder><mo>∏</mo><mrow><mi>i</mi><mo>∈</mo><mi>I</mi></mrow></munder><mrow><mo form="prefix" stretchy="true">(</mo><mn>1</mn><mo>−</mo><mfrac><mi>X</mi><msub><mi>x</mi><mi>i</mi></msub></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+g(X)=f(X)+(s'-s)\prod_{i\in I}\left(1-\frac{X}{x_i}\right).
+</annotation></semantics></math></p>
+<p>額外一項的次數至多 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>&lt;</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">k&lt;t</annotation></semantics></math>。代入 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">X=0</annotation></semantics></math> 得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msup><mi>s</mi><mo>′</mo></msup></mrow><annotation encoding="application/x-tex">g(0)=s'</annotation></semantics></math>，代入任何已知 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math> 則額外一項為零。從 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> 扣回同一項就得到原本的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>，所以兩個秘密下的相容係數一一對應。</p>
+<p>每個固定秘密下，所有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>p</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msup><annotation encoding="application/x-tex">p^{t-1}</annotation></semantics></math> 組係數同樣可能。同一份觀察因而具有相同機率，無論秘密取哪一個值。若秘密原先有先驗分布，觀察這些份額後，對秘密的後驗分布仍等於原先驗。</p>
+
+</section>
+<section id="two-share-view">
+<h2 data-topic-terms="不足門檻的份額">兩份已知讀數，七個秘密都與讀數相容</h2>
+<p>沿用模 7 的三取五例。只看索引 1 的值 2 和索引 2 的值 6，秘密 4 可用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>+</mo><mn>2</mn><mi>X</mi><mo>+</mo><mn>3</mn><msup><mi>X</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">4+2X+3X^2</annotation></semantics></math>，秘密 0 則可用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>+</mo><msup><mi>X</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">X+X^2</annotation></semantics></math>。兩條曲線在這兩點相同，零點不同。指定任一常數項後，兩筆方程對兩個隨機係數有唯一解，因此觀察到這兩份的機率對每個秘密都等於 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>49</mn></mrow><annotation encoding="application/x-tex">1/49</annotation></semantics></math>。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 155" role="img" aria-label="Secrets four and zero can both generate value two at share one and value six at share two." data-lesson-diagram>
+<text x="76" y="25" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Secret</text>
+<text x="178" y="25" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Share 1</text>
+<text x="275" y="25" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Share 2</text>
+<circle cx="76" cy="66" r="13" fill="#a34b30"/>
+<text x="76" y="71" fill="#ffffff" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">4</text>
+<circle cx="178" cy="66" r="13" fill="#2c7261"/>
+<text x="178" y="71" fill="#ffffff" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">2</text>
+<circle cx="275" cy="66" r="13" fill="#2c7261"/>
+<text x="275" y="71" fill="#ffffff" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">6</text>
+<circle cx="76" cy="105" r="13" fill="#a34b30"/>
+<text x="76" y="110" fill="#ffffff" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">0</text>
+<circle cx="178" cy="105" r="13" fill="#2c7261"/>
+<text x="178" y="110" fill="#ffffff" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">2</text>
+<circle cx="275" cy="105" r="13" fill="#2c7261"/>
+<text x="275" y="110" fill="#ffffff" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">6</text>
+<text x="227" y="142" fill="#2c7261" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">Same two visible values</text>
+</svg><figcaption>秘密 4 和秘密 0 都能產生相同的兩個已知值。圖只列兩個候選，七個常數項皆與已知份額相容。</figcaption></figure>
+</section>
+<section id="reconstruction-versus-privacy">
+<h2 data-topic-terms="失效容忍|重建門檻|保密門檻">能缺幾份，和幾份會揭露秘密</h2>
+<p>總共有 <var>n</var> 份，重建需要 <var>t</var> 份正確且索引互異的份額，所以最多可以缺 <var>n</var> − <var>t</var> 份。保密則看別人能合看幾份。最多 <var>t</var> − 1 份時，觀察與秘密獨立。達 <var>t</var> 份就能重建。前者只算缺失，份額被竄改時還要另外驗證其正確性。</p>
+<p>三取五時，缺兩份仍能重建。合看兩份仍無法縮小秘密範圍。若改成四取五，最多缺一份，但合看三份仍不能得知秘密。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜把零點也當成一份</h2>
+<p>沿用三取五。若將某個分享索引設成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math>，只拿到這一份的人知道什麼？原證明哪一步用到了非零索引？</p>
+<p>四取五時，若兩份因設備離線拿不到，剩下的三份可否重建？若同樣三份由其他人合看呢？</p>
+<details class="note"><summary>核對答案</summary><p>零點份額就是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>s</mi></mrow><annotation encoding="application/x-tex">f(0)=s</annotation></semantics></math>，因此一份便知道秘密。偏移式需要除以每個已知索引，非零條件也讓偏移多項式能同時在觀察點為零、在零點改變常數項。</p><p>三份達不到四份的重建門檻。對合看這三份的人，它們的聯合分布同樣與秘密無關。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Boneh–Shoup 同書 §22.1.2、定理 22.3，本地 PDF 第 943 頁。本文以偏移多項式給出相容係數的雙射，模 7 資料沿用前篇。門檻定義另對照 <a href="https://65610.csail.mit.edu/2026/lec/l12-ss.pdf">MIT 6.5610 L12 第 2–3 頁</a>。 <a href="https://crypto.stanford.edu/~dabo/cryptobook/">Boneh–Shoup 參考書</a></p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/threshold-secret-sharing/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/shamir-secret-sharing-interpolation/">讀上一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

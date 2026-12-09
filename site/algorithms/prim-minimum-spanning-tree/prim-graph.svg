@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 235" role="img" aria-labelledby="title desc">
+<title id="title">Prim 四點帶權無向圖</title><desc id="desc">S–A 4、S–B 7、A–B 2、A–C 9、B–C 1</desc>
+<rect x="1" y="1" width="358" height="233" rx="14" fill="#f6f8fb" stroke="#ccd5e3"/>
+<path d="M40 117L180 46L320 117L180 189L40 117 M180 46V189" fill="none" stroke="#526480" stroke-width="3"/>
+<g fill="#f6f8fb">
+<rect x="96" y="69" width="28" height="27" rx="6"/><rect x="96" y="140" width="28" height="27" rx="6"/>
+<rect x="166" y="104" width="28" height="27" rx="6"/><rect x="235" y="69" width="28" height="27" rx="6"/><rect x="235" y="140" width="28" height="27" rx="6"/>
+</g>
+<g fill="#e5efff" stroke="#526480" stroke-width="2"><circle cx="40" cy="117" r="20"/><circle cx="180" cy="46" r="20"/><circle cx="180" cy="189" r="20"/><circle cx="320" cy="117" r="20"/></g>
+<g fill="#14243e" font-family="sans-serif" font-weight="700" font-size="21" text-anchor="middle">
+<text x="40" y="124">S</text><text x="180" y="53">A</text><text x="180" y="196">B</text><text x="320" y="124">C</text>
+<text x="110" y="90">4</text><text x="110" y="161">7</text><text x="180" y="125">2</text><text x="249" y="90">9</text><text x="249" y="161">1</text>
+</g></svg>

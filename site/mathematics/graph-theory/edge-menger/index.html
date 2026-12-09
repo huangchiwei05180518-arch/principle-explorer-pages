@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>最少封幾條路，等於最多幾條備援路｜原理探索所</title><meta name="description" content="校門 A 相接的兩條步道同時封閉，展館 E 便不可達。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-theory/figures.css"></head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/graph-theory/">圖論</a> / <a href="/principle-explorer-pages/mathematics/graph-theory/disjoint-paths/">不相交路徑與 Menger 定理</a></p>
+<h1>最少封幾條路，等於最多幾條備援路</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/graph-theory/previews/edge-menger.svg" width="620" height="190" alt="校門 A 相接的兩條步道同時封閉，展館 E 便不可達。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">固定校門 A 到展館
+E，只許封步道。看到兩條互不共用步道的路，就能確定至少要封兩條。邊版
+Menger
+定理補上另一半：對有限無向圖的相異端點，最小邊割的大小，恰等於最多邊不相交路徑的條數。</p></header>
+<section id="unit-capacity">
+<h2 data-topic-terms="邊版 Menger|edge Menger">把每條步道的通行額度設成一</h2>
+<p>每條無向邊
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mi>v</mi></mrow><annotation encoding="application/x-tex">uv</annotation></semantics></math>
+換成兩個方向的弧，容量各為
+1。把出發點當源點、終點當匯點。給定一個包含源點、不包含匯點的頂點集合
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>，每條跨界的無向邊恰好貢獻一條由
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+指向外面的弧，因此這個有向割的容量就是無向跨界邊數。</p>
+<p>移除所有跨界邊可使端點分開。反過來，任取一組能斷開端點的刪邊，令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+為刪後從源點仍可到達的頂點，原圖中所有由
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>
+跨出去的邊必已被刪。這兩個方向保證，無向最小邊割和網路裡的最小割容量相同。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 210" role="img" aria-label="校門 A 相接的兩條步道同時封閉，展館 E 便不可達。" data-lesson-diagram>
+<polyline points="82.00,40.00 143.00,111.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="143.00,111.00 225.00,40.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="143.00,111.00 302.00,111.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="225.00,40.00 302.00,111.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="28.00,111.00 82.00,40.00" fill="none" stroke="#a34b30" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="28.00,111.00 143.00,111.00" fill="none" stroke="#a34b30" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="28" cy="111" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="28" y="115" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">A</text>
+<circle cx="82" cy="40" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="82" y="44" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">B</text>
+<circle cx="143" cy="111" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="143" y="115" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">C</text>
+<circle cx="225" cy="40" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="225" y="44" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">D</text>
+<circle cx="302" cy="111" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="302" y="115" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">E</text>
+<text x="165" y="158" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Cut the two edges at A</text>
+</svg><figcaption>校門 A 相接的兩條步道同時封閉，展館 E 便不可達。</figcaption></figure>
+</section>
+<section id="integral-flow">
+<h2 data-topic-terms="對向流量抵消">由整數最大流還原路徑</h2>
+<p>容量是整數，所以有一個整數最大流。若同一條無向邊的兩個方向都有流量，把兩方向同時減去較小值。每個端點的流入和流出等量減少，流值不變。做完後，每條無向邊只可能有一個方向承載正流。</p>
+<p>在正流上從源點追一條到匯點的簡單路徑，取走 1
+單位，重複直到流值為零。只要流值仍為正，流量守恆保證存在這種路徑：若所有沿正流可達的頂點都不含匯點，沒有正流能由這個集合流出去，卻又有源點的正淨流出，會矛盾。留下的環流可忽略。每條弧容量
+1，加上對向流已抵消，因此還原出的路徑沒有共用任何無向邊。</p>
+<p>反過來，每條邊不相交路徑都可從源送 1
+單位到匯點。最多路徑數等於最大流值，再由最大流最小割定理等於最小邊割。這個證明也適用於一開始就不可達的端點：最大流和最小割都是
+0。</p>
+</section>
+<section id="global-edge-connectivity">
+<h2 data-topic-terms="全圖邊連通度|global edge connectivity">從一對端點推到全圖：要看最弱的一對</h2>
+<p>有限無向圖至少有兩個頂點時，全圖的邊連通度 λ(G) 是讓全圖變成不連通所需刪除的最少邊數；本來就不連通時為 0。對不同頂點 s、t，λ(s,t) 則只計算分開這一對端點的最少刪邊數。<strong>λ(G) 等於所有相異端點對之中最小的 λ(s,t)</strong>，相鄰端點也要算。</p>
+<p>一方面，分開任何一對端點都會使全圖不連通，所以 λ(G) ≤ λ(s,t) 對每一對都成立。另一方面，取一組最少的刪邊使全圖不連通，再從刪邊後的兩個不同連通分量中各選一個頂點 s、t。這組刪邊分開了它們，因此 λ(s,t) ≤ λ(G)。兩方向合起來便得到等式。</p>
+<p>套用上一節的固定端點結果：對正整數 k，G 是 <strong>k 邊連通</strong>（刪不到 k 條邊一定不會斷開）若且唯若任意兩個不同頂點之間，都能找到至少 k 條兩兩不共用邊的路徑。不同端點對可以各自選路，不是要替所有端點對同時配置互不衝突的路徑。</p>
+<p><strong>自查：</strong>令 A、B、C、D 四點兩兩相連，另加一個只以 AE 接到 A 的頂點 E。找到 A、B 之間的三條邊不相交路徑後，能說全圖三邊連通嗎？</p><details class="note"><summary>核對全圖邊連通度</summary><p>A 到 B 有 A–B、A–C–B、A–D–B 三條邊不相交路徑；但拿掉 AE 便孤立 E。整張圖原先連通，所以全圖邊連通度是 1，不是 3。這裡 A、B 相鄰，邊版定理仍然適用。</p></details>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜把兩個三角形改成四圈</h2>
+<p>四圈依序為 A–B–C–D–A。取 A、C
+為端點。寫出兩份等大的證據，指出哪一份給上界、哪一份給下界。</p>
+<details class="note"><summary>核對答案</summary><p>A–B–C 與 A–D–C
+邊不相交，任何邊割至少要兩條，這給最小邊割的下界。刪 AB 和 AD 隔開
+A，這給上界。兩者同為 2。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Chartrand 與 Zhang《A First Course in Graph
+Theory》§5.4（<a href="https://lib.ysu.am/disciplines_bk/86ed8ab971105564c1b66357510f992a.pdf#page=126">公開版 PDF 第 126 頁</a>），定理
+5.21（固定端點）、定理 5.22（全圖）；全圖敘述另參照 <a href="https://mathweb.ucsd.edu/~jverstra/340graphs.pdf#page=5">UC San Diego 圖論講義 §8.4，定理 6</a>。容量整數性、流量分解及割的等式回讀本站〈<a href="/principle-explorer-pages/algorithms/edge-disjoint-paths/#unit-flow">邊不相交路徑</a>〉與〈<a href="/principle-explorer-pages/algorithms/max-flow-min-cut/#reachable-cut">最大流最小割</a>〉。</p><p><a href="/principle-explorer-pages/mathematics/graph-theory/disjoint-paths/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/graph-theory/local-separators/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/graph-theory/vertex-menger/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

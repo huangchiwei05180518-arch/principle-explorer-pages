@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<defs>
+<marker id="arrow0" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#1a6e60" stroke-width="2"/></marker>
+<marker id="arrow1" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#995029" stroke-width="2"/></marker>
+<marker id="arrow2" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#a04444" stroke-width="2"/></marker>
+<marker id="arrow3" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#49655b" stroke-width="2"/></marker>
+</defs>
+<rect width="640" height="262" fill="#edf4ef"/>
+<polyline points="114.00,83.00 103.00,83.00 103.00,181.00 114.00,181.00" fill="none" stroke="#49655b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="230.00,83.00 241.00,83.00 241.00,181.00 230.00,181.00" fill="none" stroke="#49655b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="114.00" y="89.00" width="36.00" height="41.00" fill="#f3ddb9" stroke="none" stroke-width="2"/>
+<text x="132.00" y="117.50" fill="#995029" font-size="27" font-weight="600" text-anchor="middle">0</text>
+<text x="172.00" y="117.50" fill="#193832" font-size="27" font-weight="600" text-anchor="middle">2</text>
+<text x="212.00" y="117.50" fill="#193832" font-size="27" font-weight="600" text-anchor="middle">4</text>
+<rect x="114.00" y="134.00" width="36.00" height="41.00" fill="#c1e6d8" stroke="none" stroke-width="2"/>
+<text x="132.00" y="162.50" fill="#1a6e60" font-size="27" font-weight="600" text-anchor="middle">3</text>
+<text x="172.00" y="162.50" fill="#193832" font-size="27" font-weight="600" text-anchor="middle">1</text>
+<text x="212.00" y="162.50" fill="#193832" font-size="27" font-weight="600" text-anchor="middle">8</text>
+<line x1="192.00" y1="87.00" x2="192.00" y2="177.00" stroke="#49655b" stroke-width="2" stroke-linecap="round"/>
+<line x1="263.00" y1="132.00" x2="358.00" y2="132.00" stroke="#995029" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow1)"/>
+<text x="310.00" y="112.00" fill="#995029" font-size="25" font-weight="600" text-anchor="middle">Swap</text>
+<polyline points="415.00,83.00 404.00,83.00 404.00,181.00 415.00,181.00" fill="none" stroke="#49655b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="531.00,83.00 542.00,83.00 542.00,181.00 531.00,181.00" fill="none" stroke="#49655b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="415.00" y="89.00" width="36.00" height="41.00" fill="#c1e6d8" stroke="none" stroke-width="2"/>
+<text x="433.00" y="117.50" fill="#1a6e60" font-size="27" font-weight="600" text-anchor="middle">3</text>
+<text x="473.00" y="117.50" fill="#193832" font-size="27" font-weight="600" text-anchor="middle">1</text>
+<text x="513.00" y="117.50" fill="#193832" font-size="27" font-weight="600" text-anchor="middle">8</text>
+<text x="433.00" y="162.50" fill="#193832" font-size="27" font-weight="600" text-anchor="middle">0</text>
+<rect x="455.00" y="134.00" width="36.00" height="41.00" fill="#c1e6d8" stroke="none" stroke-width="2"/>
+<text x="473.00" y="162.50" fill="#1a6e60" font-size="27" font-weight="600" text-anchor="middle">2</text>
+<text x="513.00" y="162.50" fill="#193832" font-size="27" font-weight="600" text-anchor="middle">4</text>
+<line x1="493.00" y1="87.00" x2="493.00" y2="177.00" stroke="#49655b" stroke-width="2" stroke-linecap="round"/>
+</svg>

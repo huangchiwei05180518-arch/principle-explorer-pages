@@ -1,0 +1,18 @@
+.nematic .sample-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.8rem}
+.nematic .sample-cards figure{margin:.4rem 0}
+.nematic .sample-cards figcaption{display:flex;align-items:baseline;gap:.55rem;flex-wrap:wrap;color:#275c4e;margin:.15rem 0 .4rem}
+.nematic .sample-cards figcaption b{font-size:1.22rem}.nematic .sample-cards figcaption span{font-size:.95rem}
+.nematic .meta-line{font-size:.95rem;color:#466358}.nematic .tool-row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .75rem;margin:.55rem 0}
+.nematic button[aria-pressed=true]{color:#fff;background:#235c4e}.nematic .turn{display:inline-flex;align-items:center;gap:.4rem;min-height:2.75rem;cursor:pointer}.nematic input[type=checkbox]{accent-color:#235c4e;width:1.15rem;height:1.15rem}
+.nematic #bench-tools{margin:1.1rem 0;padding:.4rem 1rem .8rem;border:1px solid #b2c9bd;border-radius:.65rem;background:#f4f7f0}
+.nematic #sample-cards:focus-visible,.nematic #tool-title:focus-visible{outline:3px solid #a84f21;outline-offset:3px}
+.nem-plate .rod{fill:none;stroke:#387366;stroke-width:6;stroke-linecap:round}
+.nem-plate .core{fill:#163b36;stroke:#fff;stroke-width:.65}
+.nem-plate .register,.nem-plate .halo{display:none;fill:none;stroke:#954319;stroke-width:1.9}
+.nem-plate[data-tool=centers] .bearing{display:none}
+.nem-plate[data-tool=centers] .core{r:3.5}.nem-plate[data-card=a][data-tool=centers] .core{display:none}
+.nem-plate[data-tool=centers] .register{display:inline}
+.nem-plate[data-tool=angles] .hit .halo{display:inline}
+.nem-plate[data-tool=angles] .hit .rod{stroke:#164c43}
+@media(max-width:620px){.nematic .sample-cards{grid-template-columns:1fr}.nematic .sample-cards figure{width:min(100%,23rem);margin:.25rem auto}.nematic #bench-tools{padding:.35rem .65rem .65rem}}
+.nematic .gauge-reading{display:flex;align-items:center;gap:.8rem}.nematic .gauge-reading p{margin:.35rem 0}.nematic .gauge-face{flex:0 0 5.3rem;width:5.3rem;height:5.3rem}

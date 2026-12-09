@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>平面圖為什麼總有一個頂點最多接五條邊？｜原理探索所</title><meta name="description" content="六輪圖中心度數為 6，外輪每點度數為 3。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-theory/figures.css"></head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/graph-theory/">圖論</a> / <a href="/principle-explorer-pages/mathematics/graph-theory/planar-coloring/">平面圖著色</a></p>
+<h1>平面圖為什麼總有一個頂點最多接五條邊？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/graph-theory/previews/planar-low-degree.svg" width="620" height="190" alt="六輪圖中心度數為 6，外輪每點度數為 3。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">貪婪著色每次只看已上色的鄰點。若一個頂點度數為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>，最多
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>
+色被鄰點占用，準備
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">d+1</annotation></semantics></math>
+色便一定有空位。平面圖不必要求每個頂點度數都低，只要每次刪除後仍能找到度數不高的頂點，就能安排出更好的著色順序。</p></header>
+<section id="average-degree">
+<h2 data-topic-terms="平面圖平均度數">用邊數限制平均度數</h2>
+<p>對有
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>≥</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">v\ge3</annotation></semantics></math>
+個頂點的連通簡單平面圖，邊數
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>e</mi><mo>≤</mo><mn>3</mn><mi>v</mi><mo>−</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">e\le3v-6</annotation></semantics></math>。所有度數的和是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>e</mi></mrow><annotation encoding="application/x-tex">2e</annotation></semantics></math>，所以平均度數至多
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>−</mo><mn>12</mn><mi>/</mi><mi>v</mi><mo>&lt;</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">6-12/v&lt;6</annotation></semantics></math>。度數皆是整數，至少一點度數不超過
+5。若原圖不連通，可在任一連通分量使用同一結論。有一、二點的分量本身就有低度數頂點。</p>
+<p>刪掉一個點後，原來的平面畫法仍給出剩下圖的平面畫法。因此這個低度數結論可在每一步重用，無論剩下的圖是否連通。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 210" role="img" aria-label="六輪圖中心度數為 6，外輪每點度數為 3。" data-lesson-diagram>
+<polyline points="165.00,28.00 224.76,62.50" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="224.76,62.50 224.76,131.50" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="224.76,131.50 165.00,166.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="165.00,166.00 105.24,131.50" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="105.24,131.50 105.24,62.50" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="105.24,62.50 165.00,28.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="165.00,97.00 165.00,28.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="165.00,97.00 224.76,62.50" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="165.00,97.00 224.76,131.50" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="165.00,97.00 165.00,166.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="165.00,97.00 105.24,131.50" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="165.00,97.00 105.24,62.50" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="165.0" cy="28.0" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="165.0" y="32.0" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">1</text>
+<circle cx="224.75575286112627" cy="62.5" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="224.75575286112627" y="66.5" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">2</text>
+<circle cx="224.75575286112627" cy="131.5" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="224.75575286112627" y="135.5" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">3</text>
+<circle cx="165.0" cy="166.0" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="165.0" y="170.0" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">4</text>
+<circle cx="105.24424713887375" cy="131.50000000000003" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="105.24424713887375" y="135.50000000000003" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">5</text>
+<circle cx="105.24424713887373" cy="62.49999999999999" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="105.24424713887373" y="66.5" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">6</text>
+<circle cx="165" cy="97" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="165" y="101" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">v</text>
+<text x="165" y="196" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Rim degree 3 · center degree 6</text>
+</svg><figcaption>六輪圖中心度數為 6，外輪每點度數為 3。</figcaption></figure>
+</section>
+<section id="reverse-coloring">
+<h2 data-topic-terms="低度數刪點|reverse greedy coloring">先刪到空，再倒著上色</h2>
+<p>把每輪找到的度數不超過 5
+的點記下來，直到沒有頂點。由最後刪掉的點開始上色，再一路倒回來。每次放回時，已上色的鄰點就是當初刪它時還在的鄰點，所以至多五個。有六色就一定有一色可用，這證明平面圖可以用六色。</p>
+<p>接著想只用五色。如果放回的點當時度數至多四，仍可直接挑空色。只有五個已上色的鄰點，且恰好五種顏色各出現一次的情況需要另外處理。下一篇就處理這一步。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜有一個度數六的中心，還能倒著上色嗎？</h2>
+<p>把六個外點接成一圈，中心與每個外點相連。先刪哪種點？這能說明什麼？</p>
+<details class="note"><summary>核對答案</summary><p>外點度數為 3，任選一個先刪。中心度數為
+6，不會破壞全圖至少有低度數頂點的結論。倒著上色時，最後放回的外點至多擋掉三色，仍可以挑其他色。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Chartrand–Zhang《A First Course in Graph
+Theory》§§9.1、10.4，PDF
+pp.278–287、352–353。貪婪著色回讀本站〈圖著色〉。</p><p><a href="/principle-explorer-pages/mathematics/graph-theory/planar-coloring/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/graph-theory/kuratowski-subdivisions/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/graph-theory/five-color-theorem/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

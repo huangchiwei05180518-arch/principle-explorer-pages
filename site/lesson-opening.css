@@ -1,0 +1,38 @@
+/* Opening figures keep the same reading width as the explanation around them. */
+html body main .lesson-opening {
+  box-sizing:border-box;
+  margin:1rem 0 1.15rem;
+  padding:clamp(.75rem,2.4vw,1.35rem);
+  border:1px solid #bdcec1;
+  border-radius:.7rem;
+  background:#f5f8f3;
+}
+html body main .lesson-opening .labtop h3 {
+  font-size:clamp(1.1rem,2vw,1.35rem);
+}
+html body main .lesson-opening.wave-opening figure {margin:0}
+html body main .lesson-opening.wave-opening :is(p,figcaption) {margin-block:.45rem}
+html body main .lesson-opening.wave-opening details {margin-block:.75rem 0}
+.opening-wave {
+  display:block;
+  inline-size:min(100%,34rem);
+  height:auto;
+  margin-inline:auto;
+  border:1px solid #c6d8cd;
+  border-radius:.45rem;
+  background:#fcfdf9;
+}
+.opening-wave :is(.wave-guide,.wave-axis,.wave-clock,.wave-input,.wave-output,.wave-unknown) {
+  fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;
+}
+.opening-wave :is(.wave-guide,.wave-unknown) {stroke:#738d85;stroke-dasharray:2 4;stroke-width:1}
+.opening-wave :is(.wave-axis,.wave-clock) {stroke:#28574b}
+.opening-wave .wave-input {stroke:#426a9a}
+.opening-wave .wave-output {stroke:#aa622c}
+.opening-wave text {fill:#294931;font:650 14px ui-monospace,"Noto Sans TC",monospace}
+.opening-wave :is(.wave-value,.wave-time) {text-anchor:middle}
+
+html body main #translation-workbench .line-board {padding:.35rem;margin-block:.7rem .55rem}
+html body main #translation-workbench #lineDiagram {max-width:32rem}
+html body main .lesson-opening.wave-opening figure {display:flex;flex-direction:column}
+html body main .lesson-opening.wave-opening .figure-actions {order:1;margin:.15rem 0 0}

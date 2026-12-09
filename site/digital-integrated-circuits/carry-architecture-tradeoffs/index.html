@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Carry-skip、carry-select 與並行前綴：三種加速進位的方法｜原理探索所</title>
+<meta name="description" content="比較全組旁路、高組預算及三層前綴，對照工具映射後的面積和延遲。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body data-topic-terms="carry skip|carry select|parallel prefix|Kogge Stone">
+<h1>Carry-skip、carry-select 與並行前綴：三種加速進位的方法</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/carry-architecture-tradeoffs-cover.svg" width="520" height="152" alt="一組進位可以由旁路或組內進位鏈送出。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">前一節說明單一位元如何產生或傳遞進位。這篇沿用 8
+位元加法，比較三種接法各自避掉哪一段等待。輸入都一樣，有 A、B
+和最右側的進位 C₀。</p>
+<section class="level2" id="先用一個式子說明一組位元">
+<h2>先用一個式子說明一組位元</h2>
+<p>令單一位元的傳遞訊號 p = a XOR b，產生訊號 g = a AND b。進位出是
+<strong>g OR (p AND 進位入)</strong>。把好幾位合在一起，也可以用一對 (G,
+P) 表示，其中 G 是進位入為 0 時的進位出，P
+是組內每一位都能傳遞進位的條件。</p>
+<p>講義第 11 頁用 OR 寫進位遞推。當 a、b 同為 1，g 已直接產生進位，所以 OR 與 XOR 寫法算出的進位相同。本篇採 XOR，p 為 1 時代表進位入可以原樣穿過這一位。</p>
+<p>將高位組 H 與低位組 L 接起來，L 的進位出是 H 的進位入。把 L
+的式子代進 H，合併後得到：</p>
+<ul>
+<li><strong>G = Gₕ OR (Pₕ AND Gₗ)</strong></li>
+<li><strong>P = Pₕ AND Pₗ</strong></li>
+</ul>
+<p>往後無論一組由幾位組成，合併都用同樣兩式。</p>
+</section>
+<section class="level2" id="carry-skip-先問進位能不能穿過整組">
+<h2>Carry-skip 先問進位能不能穿過整組</h2>
+<p>把八位切成低、高兩組，每組四位。若低四位的 P =
+1，這一組每位都傳遞、沒有自行產生進位，所以直接把 C₀ 送到 C₄。若 P =
+0，C₄
+要由組內的進位鏈計算。跳過的是組邊界的進位等待，組內的和仍要知道各欄的進位。</p>
+<p>例如低四位是 <code>1010 + 0101</code>，每欄 XOR 都是 1，所以 C₄ =
+C₀。換成 <code>1111 + 0001</code>，最低欄不傳遞但會產生進位，整組 P =
+0。即使 C₀ = 0，C₄ 還是
+1。若只要看到其中一位能傳遞就啟用捷徑，第二組會錯。</p>
+</section>
+<section class="level2" id="carry-select-在-c₄-到以前先算兩個答案">
+<h2>Carry-select 在 C₄ 到以前先算兩個答案</h2>
+<p>低組計算 C₄ 的同時，高組分別假設 C₄ 是 0、1，先算兩組和與進位。C₄
+到了，只用多工器選答案。算 <code>0x5F + 0x21</code>
+時，高四位的兩個候選是 7 與 8，低四位的 F + 1 送出 C₄ = 1，所以取
+8，得到 <code>0x80</code>。這樣改用一個選擇器等
+C₄，但高組需要兩套候選邏輯。在實際綜合中，兩套邏輯可能合併一部分。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 223" role="img" aria-label="Carry skip path and carry select candidates"><title>Carry skip path and carry select candidates</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="15" y="24" font-weight="700">Carry-skip</text><text x="15" y="50" >Low P = 0, C₀ = 0</text><rect x="15" y="63" width="147" height="35" fill="#f9f6ee" stroke="#9ab2a8"/><text x="88" y="86" text-anchor="middle">Bypass</text><rect x="181" y="63" width="147" height="35" fill="#e3efea" stroke="#9ab2a8"/><text x="254" y="86" text-anchor="middle">Carry chain</text><text x="418" y="86" text-anchor="middle">C₄ = 1</text><path d="M254 98v9H418V94m-4 5 4-5 4 5" fill="none" stroke="#087366" stroke-width="1.65" /><text x="15" y="120" font-weight="700">Carry-select</text><text x="15" y="143" >High 4 bits</text><rect x="99" y="153" width="132" height="33" fill="#f9f6ee" stroke="#9ab2a8"/><text x="165" y="174" text-anchor="middle">if C₄ = 0: 7</text><rect x="245" y="153" width="132" height="33" fill="#e3efea" stroke="#9ab2a8"/><text x="311" y="174" text-anchor="middle">if C₄ = 1: 8</text><path d="M311 186v8H418v-13m-4 5 4-5 4 5" fill="none" stroke="#087366" stroke-width="1.65" /><text x="418" y="174" text-anchor="middle">0x80</text><text x="15" y="211" >A = 0x5F     B = 0x21</text></g></svg><figcaption>Carry-skip 由全組 P 選擇捷徑，carry-select 由 C₄ 選擇高組預先算好的兩個結果。</figcaption></figure><p><a href="/principle-explorer-pages/courses/labs/workspace/?course=digital-ic&amp;lab=u7&amp;mode=carry&amp;case=select&amp;tool=select8">在工程實驗工作區重開這組算例</a></p>
+</section>
+<section class="level2" id="並行前綴用三層取得各位的進位">
+<h2>並行前綴用三層取得各位的進位</h2>
+<p>Cᵢ₊₁ 需要從 bit i 到 bit 0 的 (G,
+P)。同一段需求可由相鄰區間合併。八位全前綴網路第一層合併相距 1
+位的群組，第二層相距 2 位，第三層相距 4 位。以最高組為例，三層依次得到
+[7:6]、[7:4]、[7:0]，最後算 <strong>C₈ = G[7:0] OR (P[7:0] AND
+C₀)</strong>。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 216" role="img" aria-label="Prefix intervals, propagation and generation"><title>Prefix intervals, propagation and generation</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="12" y="22" font-weight="700">Prefix intervals for bit 7</text><text x="12" y="64" >Layer 1</text><rect x="101" y="42" width="88" height="31" fill="#e3efea" stroke="#9ab2a8"/><text x="111" y="63" >[7:6]</text><text x="380" y="63" text-anchor="middle">G = 0 / P = 0</text><text x="12" y="108" >Layer 2</text><rect x="101" y="86" width="128" height="31" fill="#e3efea" stroke="#9ab2a8"/><text x="111" y="107" >[7:4]</text><text x="380" y="107" text-anchor="middle">G = 0 / P = 0</text><text x="12" y="152" >Layer 3</text><rect x="101" y="130" width="208" height="31" fill="#e3efea" stroke="#9ab2a8"/><text x="111" y="151" >[7:0]</text><text x="380" y="151" text-anchor="middle">G = 0 / P = 0</text><text x="12" y="202" font-weight="700">C₈ = 0</text><text x="418" y="202" text-anchor="middle">Sum = 0x80</text></g></svg><figcaption>最高位的群組先涵蓋兩位，再涵蓋四位，第三層合到八位。</figcaption></figure><p><a href="/principle-explorer-pages/courses/labs/workspace/?course=digital-ic&amp;lab=u7&amp;mode=carry&amp;case=select&amp;tool=select8&amp;view=prefix">重開這組進位圖</a></p>
+<p>把低位組視為一個從進位入映到進位出的函數，合併就是接續兩個函數。接續的先後固定，但可以先把鄰近段接成一組，再和其他段合併。這讓深度可以隨位寬採對數層數。這份八位元全前綴
+RTL 用了 7＋6＋4
+個合併點。別的前綴樹可把部分群組共用或減少連線，取捨在層數、群組扇出及線的密度。</p>
+</section>
+<section id="prefix-trees">
+<h2>同樣算 C₇，三種前綴樹的線怎麼走？</h2>
+<p>先在最下排找 C₇，再沿深色線往上追。上排每一欄是一個輸入位元，方塊代表合併兩段相鄰的 G、P，直線穿過這一排則沿用上一排的結果。線在方塊之外交叉時，各自繼續往前走。三棵樹算出的 C₇ 都來自 [6:0]，分別用不同順序把這七個位元接起來。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/previews/carry-prefix-tree-bk.svg" width="350" height="250" alt="Brent–Kung 八位元前綴樹。深色線從 C7 反追到位元 6 到 0。先縮約相鄰群組，再補出 C7 需要的全區間前綴。"><figcaption>Brent–Kung 的 C₇ 依賴 [5:0]，再接 bit 6。沿深色線可看到縮約與向下補前綴的兩段。</figcaption></figure>
+<ul>
+<li><strong>Brent–Kung（BK）</strong> 先算大小為 2、4、8 的群組，再補中間那些尚未完成的前綴。以 C₇ 為例，從最低位往下可跟過 [1:0]、[3:0]、[5:0]、[6:0] 四個合併點。</li>
+<li><strong>Sklansky（SK）</strong> 讓低位半組的前綴 [3:0] 供高位半組共用。最後一排計算 C₅ 到 C₈ 的四個合併點都接這個前綴，C₇ 取 [6:4] 與 [3:0]。</li>
+<li><strong>Kogge–Stone（KS）</strong> 在每一排讓各欄跟相距 1、2、4 欄的低位節點合併。C₇ 的最後一排取 [6:3] 與 [2:0]。每個來源在同一排最多供本欄和另一欄，所以會在更多欄位先算出中間結果。</li>
+</ul>
+<div class="table-scroll"><table data-reading-table="standard"><caption>同一個八位元結構模型，未做實體繞線</caption><thead><tr><th scope="col">比較項目</th><th scope="col">BK</th><th scope="col">SK</th><th scope="col">KS</th></tr></thead><tbody><tr><th scope="row">合併點</th><td>11</td><td>12</td><td>17</td></tr><tr><th scope="row">最長合併深度</th><td>4</td><td>3</td><td>3</td></tr><tr><th scope="row">逐排最大扇出</th><td>2</td><td>5</td><td>2</td></tr><tr><th scope="row">跨欄跨度和</th><td>17</td><td>20</td><td>35</td></tr></tbody></table></div>
+<p>深度只數一條資料路徑經過的方塊，所以 Brent–Kung 雖畫了五排，最長只有四次合併。扇出按相鄰兩排點名一個來源送到幾欄，包含本欄的直通。Sklansky 的 5 就包括 [3:0] 送出的四條合併線和一條直通。跨度把每條跨欄線的欄距加起來，表示這張邏輯圖的連線量。實際延遲還要看驅動、負載和走線寄生。</p>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=digital-ic&amp;lab=u7&amp;mode=prefixTree&amp;case=select&amp;family=bk&amp;trace=7">在工作區切換三棵樹</a>，用 0x5F＋0x21 分別追 C₇ 與 C₈，會得到 1 和 0。C₇ 的區間有 G＝1、P＝0。到 bit 7 時 A、B 都是 0，進位在這一位停住，低八位的和是 0x80。也可以<a href="/principle-explorer-pages/digital-integrated-circuits/measurements/DIC-B2-prefix-trees.zip" download>下載三種圖解和可重開的設定</a>。</p>
+<p>教材對照為周世傑 NCTU_DIC B2 PDF 第 16–18 頁 Figure 10.29。圖解依原圖各樹的連線方式，重建成八位元理想結構比較。講義用灰格表示只算 G、黑格表示同時計算 G 與 P。這裡統一畫方塊，每格都算一個合併點。</p>
+</section>
+<section class="level2" id="同一套八位元-rtl比較面積和延遲">
+<h2>同一套八位元 RTL，比較面積和延遲</h2>
+<p>四種電路都對照 A＋B＋C₀ 的九位元整數結果，RTL 與映射網表各窮舉
+131,072 組。接著都用 Yosys 同樣的映射指令和 Nangate45 typical
+元件庫，再用 OpenSTA 量輸入端到輸出端的最大到達時間。輸入轉換時間設 50
+ps，每個輸出負載設 5
+fF。這是<strong>佈局前</strong>的比較，尚未加入繞線寄生。</p>
+<!-- carry-readback:start -->
+<div class="table-scroll"><table data-reading-table="standard"><caption>四種八位元加法器映射後的面積與延遲</caption>
+<thead>
+<tr>
+<th>八位元接法</th>
+<th style="text-align: right;">映射元件面積</th>
+<th style="text-align: right;">最慢輸入到輸出延遲</th>
+<th>最慢路徑</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>逐位進位</td>
+<td style="text-align: right;">48.944 µm²</td>
+<td style="text-align: right;">375.81 ps</td>
+<td><code>b[0]</code> → <code>sum[7]</code></td>
+</tr>
+<tr>
+<td>Carry-skip</td>
+<td style="text-align: right;">48.944 µm²</td>
+<td style="text-align: right;">373.32 ps</td>
+<td><code>b[0]</code> → <code>sum[7]</code></td>
+</tr>
+<tr>
+<td>Carry-select</td>
+<td style="text-align: right;">48.944 µm²</td>
+<td style="text-align: right;">364.51 ps</td>
+<td><code>b[0]</code> → <code>sum[7]</code></td>
+</tr>
+<tr>
+<td>並行前綴</td>
+<td style="text-align: right;">48.944 µm²</td>
+<td style="text-align: right;">380.84 ps</td>
+<td><code>b[0]</code> → <code>sum[7]</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>在這組四種八位元映射中，Carry-select的最慢路徑為 364.51
+ps，比逐位進位少 11.30 ps。 四組映射後都用了 40 顆元件，面積皆為 48.944
+µm²。比對原始報告可見，元件型號的數量和各級連接仍可能不同。網表已由綜合工具重整，旁路與候選方塊也不一定以原樣保留。</p>
+<!-- carry-readback:end --><p><a href="/principle-explorer-pages/courses/labs/workspace/?course=digital-ic&amp;lab=u7&amp;mode=carry&amp;case=select&amp;tool=select8&amp;view=timing">在工作區比較四份時序報告</a></p>
+<p>這裡量到的是工具映射後留下的路徑。全前綴的三層合併不等於只有三道閘延遲；每個合併還包含不同閘型，接著也要算和。對未來更寬的實作，還要看分組大小、輸出負載、映射方式與布線。</p>
+<p><strong>自查</strong>　若四位的 p 都為 1、C₀ 改為 1，carry-skip
+的組出口會是什麼？這一組原封傳遞 C₀，所以出口也是 1。若把其中某列改成
+a=b=0，這時 P = 0，不能再用旁路，需要從組內進位鏈得到出口。</p>
+<p>附 <a download="" href="/principle-explorer-pages/digital-integrated-circuits/measurements/DIC-U7-carry-architectures.zip">四種
+RTL、窮舉測試、面積及 STA 報告</a>。依周世傑 NCTU_DIC B2 PDF 第
+11–12、16–24 頁編寫。八位元分組、算例及實測為本課自編。</p>
+</section>
+
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/arithmetic-datapath/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/registered-adder/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<defs>
+<marker id="arrow0" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#7ae0c9" stroke-width="2"/></marker>
+<marker id="arrow1" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#f8ca8a" stroke-width="2"/></marker>
+<marker id="arrow2" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#ff9988" stroke-width="2"/></marker>
+<marker id="arrow3" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#abc1c6" stroke-width="2"/></marker>
+</defs>
+<rect width="640" height="262" fill="#10202b"/>
+<text x="128.00" y="83.00" fill="#abc1c6" font-size="24" font-weight="600" text-anchor="middle">E</text>
+<polyline points="91.00,96.00 80.00,96.00 80.00,182.00 91.00,182.00" fill="none" stroke="#abc1c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="165.00,96.00 176.00,96.00 176.00,182.00 165.00,182.00" fill="none" stroke="#abc1c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="108.50" y="127.50" fill="#f1f5eb" font-size="27" font-weight="600" text-anchor="middle">1</text>
+<text x="147.50" y="127.50" fill="#f1f5eb" font-size="27" font-weight="600" text-anchor="middle">0</text>
+<rect x="91.00" y="141.00" width="35.00" height="35.00" fill="#244b50" stroke="none" stroke-width="2"/>
+<text x="108.50" y="166.50" fill="#7ae0c9" font-size="27" font-weight="600" text-anchor="middle">−2</text>
+<text x="147.50" y="166.50" fill="#f1f5eb" font-size="27" font-weight="600" text-anchor="middle">1</text>
+<text x="288.00" y="83.00" fill="#abc1c6" font-size="24" font-weight="600" text-anchor="middle">A</text>
+<polyline points="251.00,96.00 240.00,96.00 240.00,182.00 251.00,182.00" fill="none" stroke="#abc1c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="325.00,96.00 336.00,96.00 336.00,182.00 325.00,182.00" fill="none" stroke="#abc1c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="251.00" y="102.00" width="35.00" height="35.00" fill="#4b3c34" stroke="none" stroke-width="2"/>
+<text x="268.50" y="127.50" fill="#f8ca8a" font-size="27" font-weight="600" text-anchor="middle">1</text>
+<text x="307.50" y="127.50" fill="#f1f5eb" font-size="27" font-weight="600" text-anchor="middle">4</text>
+<rect x="251.00" y="141.00" width="35.00" height="35.00" fill="#4b3c34" stroke="none" stroke-width="2"/>
+<text x="268.50" y="166.50" fill="#f8ca8a" font-size="27" font-weight="600" text-anchor="middle">2</text>
+<text x="307.50" y="166.50" fill="#f1f5eb" font-size="27" font-weight="600" text-anchor="middle">9</text>
+<text x="398.00" y="149.00" fill="#abc1c6" font-size="32" font-weight="600" text-anchor="middle">=</text>
+<text x="514.00" y="83.00" fill="#abc1c6" font-size="24" font-weight="600" text-anchor="middle">EA</text>
+<polyline points="477.00,96.00 466.00,96.00 466.00,182.00 477.00,182.00" fill="none" stroke="#abc1c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="551.00,96.00 562.00,96.00 562.00,182.00 551.00,182.00" fill="none" stroke="#abc1c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="494.50" y="127.50" fill="#f1f5eb" font-size="27" font-weight="600" text-anchor="middle">1</text>
+<text x="533.50" y="127.50" fill="#f1f5eb" font-size="27" font-weight="600" text-anchor="middle">4</text>
+<rect x="477.00" y="141.00" width="35.00" height="35.00" fill="#244b50" stroke="none" stroke-width="2"/>
+<text x="494.50" y="166.50" fill="#7ae0c9" font-size="27" font-weight="600" text-anchor="middle">0</text>
+<text x="533.50" y="166.50" fill="#f1f5eb" font-size="27" font-weight="600" text-anchor="middle">1</text>
+</svg>

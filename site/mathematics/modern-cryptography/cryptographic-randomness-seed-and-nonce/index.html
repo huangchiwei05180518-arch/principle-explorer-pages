@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>密碼亂數來源：熵源、種子、nonce 與長期金鑰｜原理探索所</title><meta name="description" content="沿熵源到亂數介面的路徑，分清種子、nonce 與長期金鑰。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/computational-security/">計算安全與偽隨機產生器</a></p>
+<h1>密碼亂數來源：熵源、種子、nonce 與長期金鑰</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/covers/cryptographic-randomness-seed-and-nonce.svg" width="650" height="166" alt="沿熵源到亂數介面的路徑，分清種子、nonce 與長期金鑰。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">密碼用亂數需要來源和產生器配合。<strong>熵源</strong>提供外界難以預測的變動。<strong>確定性亂數位元產生器</strong>（DRBG）用種子建立內部狀態，再依規則輸出位元。前課的抽象 PRG 先假定種子均勻，才問輸出能否與均勻字串區分。實際亂數位元產生器（RBG）還要交代種子的來源與狀態怎麼管理。</p></header>
+<section id="entropy-source-and-drbg">
+<h2 data-topic-terms="熵源|DRBG|密碼亂數">熵源提供不確定性，DRBG 按規則產生位元</h2>
+<p>以一條使用熵源的簡化路徑為例。熵源包含噪音源與健康測試，也可包含調理步驟。平台把符合要求的熵輸入交給 DRBG。DRBG 初始化後依狀態產生輸出。能否在運作中重新取熵、何時重取，由採用的 RBG 建構決定。確定性的步驟可以擴展可用的位元序列，卻不會憑空增加輸入的不確定性。統計測試能檢查特定異常，輸出看起來平均仍不足以證明它來自可靠的密碼用亂數介面。</p>
+<p>NIST SP 800-90B 說明熵源的要求，SP 800-90A Rev. 1 定義 DRBG 機制，SP 800-90C 定義將亂數來源和 DRBG 組合成 RBG 的方式。下圖只畫使用熵源的概念路徑。應用程式需要金鑰材料時，使用平台或密碼函式庫文件指定的密碼用亂數介面及標準的金鑰生成程序，把初始化和重新取熵交給該實作。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 166" role="img" aria-label="An entropy source supplies uncertainty. A seed initializes the DRBG that supplies the platform&#x27;s random bits." data-lesson-diagram>
+<polyline points="24.00,23.00 24.00,124.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="24" cy="23" r="5" fill="#a34b30"/>
+<text x="177" y="28" fill="#234638" font-family="system-ui,sans-serif" font-size="17" text-anchor="middle">Entropy source</text>
+<text x="177" y="48" fill="#2c7261" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Supplies uncertainty</text>
+<circle cx="24" cy="73" r="5" fill="#a34b30"/>
+<text x="177" y="78" fill="#234638" font-family="system-ui,sans-serif" font-size="17" text-anchor="middle">Seed the DRBG</text>
+<text x="177" y="98" fill="#2c7261" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Initializes state</text>
+<circle cx="24" cy="123" r="5" fill="#a34b30"/>
+<text x="177" y="128" fill="#234638" font-family="system-ui,sans-serif" font-size="17" text-anchor="middle">Random bit output</text>
+<text x="177" y="148" fill="#2c7261" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Used by the platform API</text>
+</svg><figcaption>一條使用熵源的簡化路徑。熵源提供不確定性，DRBG 由種子建立狀態並輸出位元。</figcaption></figure>
+</section>
+<section id="seed-nonce-and-long-term-key">
+<h2 data-topic-terms="種子與 nonce|長期金鑰">同一程式要用到三種資料，分別問什麼</h2>
+<div class="table-scroll"><table aria-label="沿熵源到亂數介面的路徑，分清種子、nonce 與長期金鑰。" data-reading-table="standard">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr>
+<th scope="col">材料</th>
+<th scope="col">用在什麼地方</th>
+<th scope="col">要查的條件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">種子</th>
+<td>建立或更新產生器狀態</td>
+<td>來源和不確定性須符合機制要求。熵輸入、種子及內部狀態均依用途保護。生成金鑰時，熵輸入和種子的保護至少達到該金鑰的要求。</td>
+</tr>
+<tr>
+<th scope="row">nonce</th>
+<td>隨訊息或協定流程一起使用</td>
+<td>看所用方案的條件。有的要求同一金鑰下每次加密取不同值，有的另有不可預測性等要求。nonce 可以是公開欄位。</td>
+</tr>
+<tr>
+<th scope="row">長期金鑰</th>
+<td>給指定算法的加密、認證或簽章介面使用</td>
+<td>依規格生成、按用途保管，核對金鑰格式和安全強度。</td>
+</tr>
+</tbody>
+</table></div>
+<p>例如同一個研習網站服務使用 ChaCha20-Poly1305。產生器的種子由平台管理，長期或會話金鑰按相應方案建立，加密端另外滿足同一把金鑰下 nonce 不重複的條件。若方案容許用計數器安排 nonce，還要確保重啟或多個發送端不重用同一金鑰下的值。SP 800-90A 也可能在初始化 DRBG 時使用另一個名為 nonce 的欄位，其要求依機制規範。表格與例子說的是通訊方案所用的 nonce。nonce 只是使用契約的一部分，接收端要排除重送仍須使用協定的狀態。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜一個值能兼做種子、金鑰和 nonce 嗎？</h2>
+<p>假設程式為同一把會話金鑰準備一個可公開的遞增值作 nonce。它能直接當成密碼用亂數產生器的種子，或拿來當下一把祕密金鑰嗎？現在再改一個條件，讓程式重啟後從零重算，但會話金鑰仍使用原來那把，應該先查哪個風險？</p>
+<details class="note"><summary>核對答案</summary><p>公開遞增值的作用是維持 nonce 的不重複，種子與祕密金鑰所需的不可預測性要由適用的來源及生成程序提供。若重啟後用同一鍵，先查 nonce 是否和重啟前重複。具體使用規則依採用的方案。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Boneh–Shoup v0.6 §3.10–3.11，本地 PDF 第 96–103 頁，提供實體熵來源與理想隨機性的區別。對照 <a href="https://csrc.nist.gov/pubs/sp/800/90/a/r1/final">NIST SP 800-90A Rev. 1</a>、<a href="https://csrc.nist.gov/pubs/sp/800/90/b/final">SP 800-90B</a>、<a href="https://csrc.nist.gov/pubs/sp/800/90/c/final">SP 800-90C</a>，以及 <a href="https://www.rfc-editor.org/rfc/rfc8439.html#section-2.8">RFC 8439 §§2.6、2.8</a>。圖、研習網站情境與自查為自編。</p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/computational-security/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/pseudorandom-generators-and-hybrids/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/keyed-functions-and-permutations/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

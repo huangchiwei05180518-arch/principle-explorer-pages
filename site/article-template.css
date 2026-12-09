@@ -1,0 +1,365 @@
+/* Article template. Constrain the complete reading block, not just its text.
+   With a mixed section, only the explicitly marked workspace crosses the reading rails.
+   Author with <main data-article-body>; use data-article-width="workspace" on
+   one complete group (diagram + controls + feedback), never on an exercise merely for being interactive. */
+/* Keep the keyboard shortcut out of the reading flow until it has focus. */
+body:has(> main[data-article-body]) > a.skip[href="#main"] {
+  position:fixed;
+  inset-block-start:.5rem;
+  inset-inline-start:.5rem;
+  z-index:1000;
+  padding:.5rem .75rem;
+  color:var(--course-action,#21554b);
+  background:var(--course-paper,#fffaf0);
+}
+body:has(> main[data-article-body]) > a.skip[href="#main"]:not(:focus) {
+  inline-size:1px;
+  block-size:1px;
+  padding:0;
+  overflow:hidden;
+  clip-path:inset(50%);
+  white-space:nowrap;
+}
+
+main[data-article-body] { --article-measure:min(var(--course-measure,48rem),768px); min-inline-size:0 }
+/* Leaves native vertical rhythm, disclosure layout and relative positioning untouched. */
+html body main[data-article-body] > :not(:is([data-article-width="workspace"],.lattice-gallery)):not(:has(> :is([data-article-width="workspace"],.lattice-gallery))),
+html body main[data-article-body] > :has(> :is([data-article-width="workspace"],.lattice-gallery)) > :not(:is([data-article-width="workspace"],.lattice-gallery)) {
+  box-sizing:border-box; min-inline-size:0; max-inline-size:min(100%,var(--article-measure)); margin-inline:auto;
+}
+html body main[data-article-body] > :has(> :is([data-article-width="workspace"],.lattice-gallery)),
+html body main[data-article-body] :is([data-article-width="workspace"],.lattice-gallery) {
+  box-sizing:border-box; max-inline-size:100%; min-inline-size:0; margin-inline:auto;
+}
+/* In a mixed section only, align a stand-alone action to the prose's start.
+   Do not enlarge the button to a full line or change actions inside workspaces. */
+html body main[data-article-body] > :has(> :is([data-article-width="workspace"],.lattice-gallery)) > :is(a,button,input,label,select):not([data-article-width]) {
+  margin-inline-start:max(0px,calc((100% - var(--article-measure)) / 2)); margin-inline-end:0;
+}
+main[data-article-body] :where(.table-scroll,.table-wrap,.tablewrap,.table-container,.diagram-scroll,pre,math[display="block"]) {max-inline-size:100%;overflow-x:auto;overscroll-behavior-inline:contain}
+main[data-article-body] :where(textarea,iframe,img) {max-inline-size:100%;box-sizing:border-box}
+/* The existing .lattice-gallery has the same explicit semantics; retain its historical curriculum bytes. */
+/* Intentionally do not hide/clamp horizontal overflow on body, section, or an entire lab. */
+
+/* Some earlier phone layouts give individual figures negative margins. Keep the
+   entire ordinary holder, including the reveal button, on the same measured rails.
+   Only outer article blocks are normalized; do not restyle a card inside a plot. */
+html body main[data-article-body] > :is(section,header):not(:is([data-article-width="workspace"],.lattice-gallery)) >
+  :is(figure,details,article,table,form,fieldset,aside,blockquote,pre,
+      .formula,.equation,.eq,.example,.exercise,.problem,.question,.definition,.proof-box,
+      .tablewrap,.table-scroll,.table-wrap,.algo-exercise):not([data-article-width]) {
+    box-sizing:border-box;inline-size:100%;min-inline-size:0;max-inline-size:min(100%,var(--article-measure))!important;margin-inline:auto;
+}
+/* Use the shared rail for ordinary sibling paragraphs even where an older local
+   style capped .intro at 760px, or set its 48rem against a larger root size. */
+html body main[data-article-body] > :is(section,header):not([data-article-width]) >
+  :is(p,h2,h3) {
+  box-sizing:border-box;max-inline-size:min(100%,var(--article-measure))!important;margin-inline:auto;
+}
+/* The figure holder/caption follows the text; preserve the original drawing size. */
+main[data-article-body] figure#trace-figure > svg {display:block;max-inline-size:36rem;margin-inline:auto}
+main[data-article-body] #route figure > svg[aria-labelledby~="request-flow-title"] {display:block;max-inline-size:min(100%,480px);margin-inline:auto}
+
+/* The shared reading hierarchy applies to prose. Drawings, controls and code keep their own typography. */
+html body main[data-article-body] {
+  --reader-font:var(--course-font,system-ui,sans-serif);
+  --reader-display:var(--course-display,Georgia,"Noto Serif TC",serif);
+  --reader-prose:clamp(1.0625rem,1.45vw,1.125rem);
+  --reader-title:clamp(1.875rem,4.25vw,3.15rem);
+  --reader-chapter:clamp(22.72px,2.75vw,31.2px);
+  --reader-subhead:clamp(18.24px,2vw,22.08px);
+  font-family:var(--reader-font);
+}
+html body main[data-article-body] h1,
+html body.course-reader main[data-article-body] .reader-hero h1 {
+  font:750 var(--reader-title)/1.27 var(--reader-display);letter-spacing:-.025em;text-wrap:balance;
+  margin-block:.35em .45em;overflow-wrap:break-word;
+}
+html body.course-reader main[data-article-body] h2:not(:where(figure,dialog,fieldset) *) {
+  font:720 var(--reader-chapter)/1.42 var(--reader-display);letter-spacing:-.015em;margin-block:.3em .55em;
+}
+html body.course-reader main[data-article-body] h3:not(:where(figure,dialog,fieldset) *) {
+  font:690 var(--reader-subhead)/1.5 var(--reader-font);letter-spacing:normal;margin-block:.5em .35em;
+}
+html body.course-reader main[data-article-body] :is(header,section,article,aside) > p:not(:where(.eyebrow,.ui-eyebrow,.caption,.micro,.guide-kicker,[role=status],.feedback,.result)),
+html body.course-reader main[data-article-body] > p:not(:where(.eyebrow,.ui-eyebrow,.caption,.micro)) {
+  font-family:var(--reader-font);font-size:var(--reader-prose);line-height:1.83;
+}
+
+/* Underlined text links remain visible in monochrome and before the reader script loads. */
+main[data-article-body] :where(p,li,dd,figcaption,td) a[href]:not(:where([class],[role=button],nav a,[data-article-width="workspace"] a)){
+  color:var(--course-action);
+  text-decoration-line:underline;
+  text-decoration-thickness:.07em;
+  text-underline-offset:.19em;
+  overflow-wrap:anywhere;
+}
+main[data-article-body] :where(p,li,dd,figcaption,td) a[href]:visited:not(:where([class],[role=button],nav a,[data-article-width="workspace"] a)){
+  color:var(--course-link-visited);
+}
+main[data-article-body] :where(p,li,dd,figcaption,td) a[href]:hover:not(:where([class],[role=button],nav a,[data-article-width="workspace"] a)){
+  color:var(--course-action-hover);
+  text-decoration-thickness:.12em;
+}
+main[data-article-body] :where(p,li,dd,figcaption,td) a[href]:focus-visible{
+  outline:2px solid var(--course-focus);
+  outline-offset:3px;
+}
+html body.course-reader main[data-article-body] > section:not([data-article-width]) > :is(ol,ul):not([class]) > li + li {
+  margin-block-start:.32em;
+}
+html body.course-reader main[data-article-body] > :is(header,.reader-hero) > :is(.lead,.lede) {
+  text-wrap:pretty;
+}
+
+main[data-article-body] .article-cover {
+  inline-size:100%;
+  max-inline-size:var(--article-measure);
+  margin-block:.55rem .85rem;
+}
+main[data-article-body] .article-cover > img {
+  display:block;
+  inline-size:100%;
+  block-size:auto;
+}
+main[data-article-body] .article-cover-link {
+  display:inline-flex;
+  align-items:center;
+  min-block-size:44px;
+  color:var(--course-action,#17594e);
+  font-weight:700;
+  text-underline-offset:.18em;
+}
+@media (max-width:40rem) {
+  main[data-article-body] .article-cover { margin-block:.35rem .65rem; }
+  main[data-article-body] .article-cover-link { font-size:.94rem; }
+}
+
+/* Use one outer frame even when a subject stylesheet originally sized its main
+   to the prose width and then subtracted a second set of gutters. */
+html body.course-reader main[data-article-body] {
+  box-sizing:border-box;
+  inline-size:100%;
+  max-inline-size:var(--course-frame,69rem);
+  padding-inline:var(--course-gutter,1rem);
+  margin-inline:auto;
+}
+html body.course-reader main[data-article-body] :is(.reader-hero.hero, .guide-opening):has(h1) {
+  display:block;
+  max-inline-size:min(100%,var(--article-measure));
+  margin-inline:auto;
+}
+html body.course-reader main[data-article-body] .guide-opening .guide-lead h1 {
+  font:750 var(--reader-title)/1.27 var(--reader-display);
+  letter-spacing:-.035em;
+  color:inherit;
+  margin-block:.35em .45em;
+}
+html body.course-reader main[data-article-body] :is(.heroart,.guide-plate) {
+  margin-inline-start:0;
+  margin-block:.85rem 0;
+}
+html body.course-reader main[data-article-body] .guide-opening .guide-plate {
+  max-inline-size:22rem;
+}
+html body.course-reader main[data-article-body] .guide-opening .guide-lead p:not(.guide-kicker) {
+  font:400 var(--reader-prose)/1.83 var(--reader-font);
+  color:inherit;
+}
+
+/* A closed experiment takes one row. Leave the full summary clickable. */
+html body.course-reader main[data-article-body] details:is(.reading-check,[data-reading-details]) {
+  box-sizing:border-box;
+  padding:0 .85rem;
+  background:#edf4ee;
+  border:1px solid #8da99b;
+  border-radius:var(--course-radius,0);
+}
+html body.course-reader main[data-article-body] details:is(.reading-check,[data-reading-details]) > summary {
+  display:list-item;
+  min-block-size:44px;
+  box-sizing:border-box;
+  padding:.66rem .15rem;
+  cursor:pointer;
+  font:650 1rem/1.55 var(--reader-font,system-ui);
+  color:var(--course-ink,#193f39);
+}
+html body.course-reader main[data-article-body] details:is(.reading-check,[data-reading-details])[open] {
+  background:var(--course-surface,#fffdf8);
+  padding-block-end:.8rem;
+}
+html body.course-reader main[data-article-body] details:is(.reading-check,[data-reading-details])[open] > summary {
+  border-block-end:1px solid var(--course-line,#ced8cf);
+  margin-block-end:.5rem;
+}
+main[data-article-body] details:is(.reading-check,[data-reading-details]) > summary:focus-visible {
+  outline:3px solid #994624;outline-offset:2px;
+}
+
+/* Use the same opening and chapter rhythm for registered articles, including older lessons. */
+html body main[data-article-body] {
+  --reader-opening-space:clamp(.75rem,2vw,1.75rem);
+  --reader-chapter-space:clamp(1.5rem,3.4vw,2.65rem);
+  --reader-chapter-inset:clamp(1rem,2vw,1.5rem);
+}
+html body.course-reader main[data-article-body] {padding-block-start:0}
+html body main[data-article-body] > :is(header,section.hero,.guide-opening):has(h1) {
+  display:block;
+  position:static;
+  block-size:auto;
+  min-block-size:0;
+  margin-block:var(--reader-opening-space) 0;
+  padding:0;
+  border:0;
+  background:none;
+}
+html body main[data-article-body] > :first-child:is(h1,p) {
+  margin-block-start:var(--reader-opening-space);
+}
+html body.course-reader main[data-article-body] > :is(header,section.hero,.guide-opening):has(h1) h1 {
+  margin-block-start:0;
+}
+html body main[data-article-body] :is(header,section.hero):has(h1) > :is(.ui-eyebrow,.eyebrow),
+html body main[data-article-body] .guide-lead > .guide-kicker {
+  margin-block:0 .55rem;
+}
+
+html body.course-reader main[data-article-body] > section:not(.hero,[data-article-width]):has(> :is(h2,header.chapter,.sectionhead,.section-head)),
+html body.course-reader main[data-article-body] > h2 {
+  margin-block:var(--reader-chapter-space) 0;
+  padding-block:var(--reader-chapter-inset) 0;
+  border:0;
+  background-image:linear-gradient(var(--course-line,#ced8cf),var(--course-line,#ced8cf));
+  background-position:top center;
+  background-repeat:no-repeat;
+  background-size:min(100%,var(--article-measure)) 1px;
+}
+html body main[data-article-body] > section:not(.hero) > :is(h2,header.chapter,.sectionhead,.section-head):first-child,
+html body main[data-article-body] > section:not(.hero) > :is(header.chapter,.sectionhead,.section-head) h2 {
+  margin-block-start:0;
+}
+html body main[data-article-body] > section:not(.hero) > :is(header.chapter,.sectionhead,.section-head) {
+  box-sizing:border-box;
+  max-inline-size:min(100%,var(--article-measure));
+  margin-inline:auto;
+}
+html body main[data-article-body] > :is(header,section.hero):has(h1) > :is(.lede,.lead),
+html body main[data-article-body] > h1 + :is(.lede,.lead),
+html body main[data-article-body] .guide-lead > :is(p,.guide-deck):not(.guide-kicker) {
+  margin-block:.65rem 0;
+  color:var(--course-muted,inherit);
+}
+
+/* Worked readings stay in the prose rail. A simulator opens only when requested. */
+main[data-article-body] .reading-example {
+  border-inline-start:2px solid var(--course-line,#ced8cf);
+  padding-inline-start:.9rem;
+}
+html body.course-reader main[data-article-body] details.materials-activity[data-article-width="workspace"]:not([open]) {
+  max-inline-size:min(100%,var(--article-measure));
+}
+html body.course-reader main[data-article-body] details.materials-activity > :is(.lab,.bench) {
+  margin-block:.45rem 0;
+}
+main[data-article-body] .stack-reading {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(min(17rem,100%),1fr));
+  gap:.9rem;
+  margin-block:1rem;
+}
+main[data-article-body] .stack-reading > p {
+  margin:0;
+  padding:.7rem .85rem;
+  border:1px solid var(--course-line,#ced8cf);
+  border-radius:var(--course-radius,0);
+  background:var(--course-surface,#fffdf8);
+}
+main[data-article-body] .stack-reading strong {display:block;margin-block-end:.25rem}
+main[data-article-body] details.materials-activity select {
+  min-inline-size:0;
+  max-inline-size:100%;
+}
+
+main[data-article-body] .reader-key {
+  padding:.58rem .85rem;
+  border-inline-start:3px solid var(--course-accent,#17685f);
+  background:#edf2ea;
+}
+
+
+main[data-article-body] .reader-shortcuts {
+  display:flex;flex-wrap:wrap;gap:0 .85rem;margin:.3rem 0 0;
+}
+main[data-article-body] .reader-shortcuts a {
+  display:inline-flex;align-items:center;min-block-size:44px;
+  font-weight:650;color:var(--course-action,#22594b);text-underline-offset:.22em;
+}
+main[data-article-body] .reader-checklist {
+  padding-inline-start:1.4rem;margin-block:.45rem 0;
+}
+main[data-article-body] .reader-checklist li {padding-block:.25rem .55rem}
+main[data-article-body] .reader-checklist a {
+  display:inline-flex;align-items:center;min-height:44px;margin-inline-start:.35rem;text-underline-offset:.22em;
+}
+
+main[data-article-body] .reader-roadmap {
+  margin:.85rem 0 0;padding:.65rem .9rem;border:1px solid #b5c7b8;border-radius:var(--course-radius,0);background:var(--course-surface,#fff);
+}
+main[data-article-body] .reader-roadmap ol {margin:.2rem 0 0;padding-inline-start:1.35rem}
+main[data-article-body] :is(.reader-roadmap,.practice-next) a {
+  display:inline-flex;align-items:center;min-height:44px;color:#245849;font-weight:700;text-underline-offset:.22em;
+}
+main[data-article-body] .reading-storage {
+  color:#405851;font-size:.94rem;line-height:1.55;
+}
+
+html body main[data-article-body] pre {
+  box-sizing:border-box;max-inline-size:100%;min-inline-size:0;overflow-x:auto;
+  overscroll-behavior-inline:contain;white-space:pre;overflow-wrap:normal;word-break:normal;
+}
+html body main[data-article-body] pre :where(code) {white-space:inherit}
+main[data-article-body] .reader-inline-formula {white-space:nowrap}
+html body main[data-article-body] .reader-math-scroll {
+  display:block;box-sizing:border-box;inline-size:100%;max-inline-size:min(100%,var(--article-measure));min-inline-size:0;
+  margin-inline:auto;padding-block:.35rem;overflow-x:auto;overflow-y:hidden;overscroll-behavior-inline:contain;
+}
+
+/* Center standalone equations on the prose rail. If wider than the rail,
+   the equation itself can scroll from its first term; inline math is untouched. */
+html body main[data-article-body] math[display="block"]:not([data-article-width]) {
+  display:block math;box-sizing:border-box;inline-size:max-content;max-inline-size:min(100%,var(--article-measure));min-inline-size:0;
+  margin-inline:auto;overflow-x:auto;overscroll-behavior-inline:contain;
+}
+html body main[data-article-body] .reader-math-scroll > math[display="block"]:not([data-article-width]) {
+  max-inline-size:none;overflow:visible;
+}
+
+/* Compact previews and unframed, content-width diagrams. */
+main[data-article-body] [data-compact-cover] > img {
+  max-block-size: clamp(8.5rem, 24vw, 11rem);
+  object-fit: contain;
+}
+
+html body.course-unified main[data-article-body] figure:has(> svg[data-lesson-diagram]),
+html body main[data-article-body] figure:has(> svg[data-lesson-diagram]),
+html body.course-unified .figure-dialog:has(svg[data-lesson-diagram]) .figure-zoom-area {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+
+html body main[data-article-body] svg[data-lesson-diagram] {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  margin-inline: auto;
+  background: transparent;
+}
+
+main[data-article-body] figure.figure-full-column { margin-inline:0; }
+main[data-article-body] figure.figure-full-column > img { display:block; max-inline-size:100%; block-size:auto; margin-inline:auto; }
+
+@media(min-width:1050px) {
+  main[data-article-body] :is(.guard-comparison,.implant-comparison) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; align-items:start; }
+}

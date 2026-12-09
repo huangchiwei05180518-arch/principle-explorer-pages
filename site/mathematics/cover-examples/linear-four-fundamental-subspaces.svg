@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<defs>
+<marker id="arrow0" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#7ae0c9" stroke-width="2"/></marker>
+<marker id="arrow1" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#f8ca8a" stroke-width="2"/></marker>
+<marker id="arrow2" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#ff9988" stroke-width="2"/></marker>
+<marker id="arrow3" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#abc1c6" stroke-width="2"/></marker>
+</defs>
+<rect width="640" height="262" fill="#10202b"/>
+<line x1="51.00" y1="119.00" x2="231.00" y2="119.00" stroke="#7ae0c9" stroke-width="4" stroke-linecap="round"/>
+<line x1="141.00" y1="40.00" x2="141.00" y2="195.00" stroke="#f8ca8a" stroke-width="4" stroke-linecap="round"/>
+<line x1="409.00" y1="119.00" x2="589.00" y2="119.00" stroke="#7ae0c9" stroke-width="4" stroke-linecap="round"/>
+<line x1="499.00" y1="40.00" x2="499.00" y2="195.00" stroke="#f8ca8a" stroke-width="4" stroke-linecap="round"/>
+<circle cx="141.00" cy="119.00" r="6" fill="#f1f5eb" stroke="none" stroke-width="2"/>
+<circle cx="499.00" cy="119.00" r="6" fill="#f1f5eb" stroke="none" stroke-width="2"/>
+<line x1="239.00" y1="119.00" x2="399.00" y2="119.00" stroke="#7ae0c9" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow0)"/>
+<text x="315.00" y="100.00" fill="#7ae0c9" font-size="27" font-weight="600" text-anchor="middle">A</text>
+<line x1="146.00" y1="171.00" x2="489.00" y2="124.00" stroke="#abc1c6" stroke-width="2" stroke-linecap="round" marker-end="url(#arrow3)"/>
+<text x="141.00" y="34.00" fill="#f8ca8a" font-size="23" font-weight="600" text-anchor="middle">ker A</text>
+<text x="499.00" y="34.00" fill="#f8ca8a" font-size="23" font-weight="600" text-anchor="middle">ker Aᵀ</text>
+<text x="141.00" y="226.00" fill="#7ae0c9" font-size="25" font-weight="600" text-anchor="middle">Row space</text>
+<text x="499.00" y="226.00" fill="#7ae0c9" font-size="25" font-weight="600" text-anchor="middle">Column space</text>
+</svg>

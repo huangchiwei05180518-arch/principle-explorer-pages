@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>8T SRAM 獨立讀埠：位線放電，資料為什麼不動？｜原理探索所</title>
+<meta name="description" content="沿接線追蹤 8T SRAM 獨立讀埠，比較位線放電與儲存節點的擾動。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>8T SRAM 獨立讀埠：位線放電，資料為什麼不動？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/sram-8t-read-port-cover.svg" width="520" height="152" alt="讀取時，位線往下放電，而單元的狀態維持不動。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">6T 讀取時，位線透過存取管接到儲存節點。就算最後沒有翻轉，原本為 0 的節點也會先被高電位位線抬起來。8T 將原來的兩顆存取管留給寫入，另外用兩顆 NMOS 控制讀位線。下面用同一個 6T 儲存核心比較差別。</p>
+<section id="從-rbl-沿接線追到地" class="level2">
+<h2>從 RBL 沿接線追到地</h2>
+<p>寫入仍經 WBL、WBLB 和 WWL。讀取時先關閉 WWL，所以兩條寫入位線都與儲存節點斷開。讀位線 RBL 預充後浮接，與地之間串接兩顆 NMOS。上管的閘極接讀字線 RWL，下管的閘極接 QB。</p>
+<figure>
+<img src="/principle-explorer-pages/digital-integrated-circuits/previews/sram-8t-lab.svg" alt="獨立讀埠接線。RBL 串接 RWL 控制的上管和 QB 控制的下管到接地。QB 的導線只進到下管閘極。" />
+<figcaption aria-hidden="true">獨立讀埠接線。RBL 串接 RWL 控制的上管和 QB 控制的下管到接地。QB 的導線只進到下管閘極。</figcaption>
+</figure>
+<ul>
+<li><strong>選到單元且存 Q = 0。</strong> QB 為高，上、下兩管都導通，RBL 放電。</li>
+<li><strong>選到單元且存 Q = 1。</strong> QB 為低，下管關閉，RBL 保持接近預充電位。</li>
+<li><strong>沒選到單元。</strong> RWL 為低，上管關閉。即使 QB 為高，也沒有完整放電路徑。</li>
+</ul>
+<p>在這個接法中，RBL 下降代表讀到 0。關鍵在於 QB 控制的是讀埠的<strong>閘極</strong>。RBL 的放電電流沿兩顆讀埠 NMOS 到地，並不經過 Q 或 QB 的儲存節點。</p>
+</section>
+<section id="用同一個單元重跑" class="level2">
+<h2>用同一個單元重跑</h2>
+<p>沿用前篇的 1.8 V、25 °C Level 1 模型、1 µm 存取管、2 µm 下拉、1 µm 上拉、10 fF 的儲存節點電容與 20 fF 的讀位線負載。8T 的兩顆讀埠 NMOS 寬度各為 1 µm。預充開關先關，在 1.000 ns 令 WL 或 RWL 向上跨過 0.9 V。下圖上半部是位線，6T 畫 BL，8T 畫 RBL。讀 1 與未選取兩條線幾乎重疊。下半部只比較兩種單元讀取 0 時，Q 離開原來低電位多少。</p>
+<figure>
+<img src="/principle-explorer-pages/digital-integrated-circuits/previews/sram-8t-read-comparison.svg" alt="讀取 0 時 6T 的 BL 與 8T 的 RBL 都下降，8T 讀取 1 時 RBL 仍接近 1.8 V。只有 6T 的低端 Q 被明顯抬高。" />
+<figcaption aria-hidden="true">讀取 0 時 6T 的 BL 與 8T 的 RBL 都下降，8T 讀取 1 時 RBL 仍接近 1.8 V。只有 6T 的低端 Q 被明顯抬高。</figcaption>
+</figure>
+<div class="table-scroll"><table data-reading-table="standard"><caption>四個選取與儲存狀態下的位線和儲存節點</caption>
+<thead>
+<tr>
+<th>電路與條件</th>
+<th style="text-align: right;">1.100 ns 的讀位線</th>
+<th style="text-align: right;">Q 最大偏離初始電位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6T 選取，讀 0</td>
+<td style="text-align: right;">BL = 0.291 V</td>
+<td style="text-align: right;">0.252 V</td>
+</tr>
+<tr>
+<td>8T 選取，讀 0</td>
+<td style="text-align: right;">RBL = 0.524 V</td>
+<td style="text-align: right;">小於 1 mV</td>
+</tr>
+<tr>
+<td>8T 選取，讀 1</td>
+<td style="text-align: right;">RBL ≈ 1.800 V</td>
+<td style="text-align: right;">小於 1 mV</td>
+</tr>
+<tr>
+<td>8T 未選取，存 0</td>
+<td style="text-align: right;">RBL ≈ 1.800 V</td>
+<td style="text-align: right;">小於 1 mV</td>
+</tr>
+</tbody>
+</table></div>
+<p>四組都在讀取或等待結束後保留原資料。8T 的未選取與讀 1 都不放電，但含義不同：沒拉起 RWL 時，周邊電路不應把 RBL 當成這顆單元的讀出。若把位線下降 50 mV 當作本例的觀察點，6T 的 BL 在選取後約 3.77 ps 到達，8T 的 RBL 約 5.07 ps 到達。兩者的感測方式不同，這兩個時間只用來辨認位線開始放電的先後，不能當成整個陣列的讀取延遲。</p>
+<p>獨立讀埠要多兩顆 NMOS，還有額外的字線與位線。這份模型沒有加入寄生耦合、長位線、多單元漏電和實際感測器，小於 1 mV 是這個隔離模型的結果。從設計上要保留的結論是，位線到儲存節點之間沒有 6T 讀取時的直接導通路徑。</p>
+<p><strong>自查</strong>　已存 Q = 0，而 RBL 在讀取時沒有降低。先檢查什麼？先看 RWL 是否真的選到單元，再確認預充開關已關。如果 RWL 仍低，路徑在上管就已斷開。</p>
+<p>在 <a href="/principle-explorer-pages/courses/labs/cmos/?experiment=sram-8t&amp;readCase=8t-zero">CMOS Lab 重開 8T 讀 0</a>。接著切到讀 1 和未選取，對照兩種 RBL 都不降的條件，確認是哪一顆 NMOS 關閉。課文兩張圖都直接匯自這個 Lab。</p>
+<p><a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-U8-sram-8t.zip">下載四組 SPICE 網表與原始波形</a>。讀寫埠分工依周世傑 NCTU DIC B4 講義第 6 頁整理。量測是本課以單顆單元、集總電容和 Level 1 模型重建的比較。</p>
+</section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/sram-static-noise-margin/">上一篇</a> <a href="/principle-explorer-pages/digital-integrated-circuits/sram/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/sram-peripherals/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

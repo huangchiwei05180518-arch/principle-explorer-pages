@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>加法器與資料路徑｜原理探索所</title>
+<meta name="description" content="先用位寬和進位讀加減器，再用進位儲存和陣列組出無號、有號和 Booth 乘法器，再比較固定係數、查表與壓縮樹。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+</head>
+<body class="unit-index" data-atlas-domain="domain-engineering">
+<main id="main" class="unit-page unit-roadmap">
+<header class="unit-intro">
+<h1>加法器與資料路徑</h1>
+<p class="unit-summary">先用位寬和進位讀加減器，再用進位儲存和陣列組出無號、有號和 Booth 乘法器，再比較固定係數、查表與壓縮樹。</p>
+<p class="unit-count">15 篇文章</p>
+</header>
+<section class="unit-section unit-directory" id="route">
+<h2 id="article-directory">文章目錄</h2>
+<ol id="curriculum-directory" data-directory="articles" aria-label="文章目錄">
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/carry-overflow/"><span class="directory-number">01</span><span class="directory-copy"><strong>位寬、進位與有號溢位</strong></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/shared-twos-complement-addsub/"><span class="directory-number">02</span><span class="directory-copy"><strong>二補數加減器：同一條進位鏈怎麼同時算 A＋B 和 A−B？</strong><span class="directory-note">用同一條進位鏈做加減，分別判讀低四位、無號借位與有號溢位。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/carry-lookahead/"><span class="directory-number">03</span><span class="directory-copy"><strong>逐位進位與群組進位</strong></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/carry-architecture-tradeoffs/"><span class="directory-number">04</span><span class="directory-copy"><strong>Carry-skip、carry-select 與並行前綴：三種加速進位的方法</strong><span class="directory-note">比較全組旁路、高組預算及三層前綴，對照工具映射後的面積和延遲。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/registered-adder/"><span class="directory-number">05</span><span class="directory-copy"><strong>驗證一拍的四位元註冊加法器</strong></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/carry-save-compressors/"><span class="directory-number">06</span><span class="directory-copy"><strong>進位儲存加法器：3:2 壓縮怎麼把三列變成兩列？</strong><span class="directory-note">把三列壓成兩列，保留移位的進位，再用一次加法取得總和。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/unsigned-array-multiplier/"><span class="directory-number">07</span><span class="directory-copy"><strong>無號陣列乘法器：部分積怎麼對齊？</strong></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/baugh-wooley-multiplier/"><span class="directory-number">08</span><span class="directory-copy"><strong>Baugh–Wooley 乘法器：把二補數負權放進陣列</strong></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/booth-recoding/"><span class="directory-number">09</span><span class="directory-copy"><strong>Booth 重編碼怎麼把一串 1 改成少數幾項？</strong></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/booth-partial-product-datapath/"><span class="directory-number">10</span><span class="directory-copy"><strong>Booth 乘法器的負部分積與資料路徑</strong></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/canonical-signed-digit-multiplication/"><span class="directory-number">11</span><span class="directory-copy"><strong>固定係數乘法如何用 CSD 少做一次加減？</strong></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/modular-rom-multiplication/"><span class="directory-number">12</span><span class="directory-copy"><strong>模組查表乘法如何用一張小表重組乘積？</strong></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/logarithmic-table-multiplication/"><span class="directory-number">13</span><span class="directory-copy"><strong>對數查表乘法如何用 ROM 換取精度？</strong></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/wallace-dadda-multipliers/"><span class="directory-number">14</span><span class="directory-copy"><strong>Wallace 與 Dadda 乘法器怎麼壓縮部分積？</strong></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/carry-save-multiply-accumulate/"><span class="directory-number">15</span><span class="directory-copy"><strong>乘加器如何把累加值放進壓縮樹？</strong></span></a></li>
+</ol>
+</section>
+<footer class="unit-footer"><a class="curriculum-next" href="/principle-explorer-pages/digital-integrated-circuits/sram/"><span>下一單元</span><strong>SRAM</strong></a>
+<a href="/principle-explorer-pages/digital-integrated-circuits/" class="unit-link">返回課程</a></footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

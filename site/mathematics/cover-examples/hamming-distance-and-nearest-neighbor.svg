@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<title>The received word 001 is one bit away from each of 000, 011, and 101.</title>
+<defs><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#7ce2cb" stroke-width="2"/></marker><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#ff9b80" stroke-width="2"/></marker><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#f9cc8b" stroke-width="2"/></marker></defs>
+<rect x="0" y="0" width="640" height="262" fill="#10202b"/>
+<text x="320.00" y="43.00" text-anchor="middle" font-size="34" font-weight="625" fill="#f1f5e9">Received 001</text>
+<path d="M320.00 65.00L133.00 187.00" fill="none" stroke="#7ce2cb" stroke-width="3" stroke-linecap="round"/>
+<path d="M320.00 65.00L320.00 187.00" fill="none" stroke="#7ce2cb" stroke-width="3" stroke-linecap="round"/>
+<path d="M320.00 65.00L507.00 187.00" fill="none" stroke="#7ce2cb" stroke-width="3" stroke-linecap="round"/>
+<circle cx="225.50" cy="126.00" r="17" fill="#10202b" stroke="#324951" stroke-width="1.5"/>
+<text x="225.50" y="134.00" text-anchor="middle" font-size="24" font-weight="625" fill="#f9cc8b">1</text>
+<text x="131.00" y="233.00" text-anchor="middle" font-size="36" font-weight="625" fill="#f1f5e9">000</text>
+<circle cx="320.00" cy="126.00" r="17" fill="#10202b" stroke="#324951" stroke-width="1.5"/>
+<text x="320.00" y="134.00" text-anchor="middle" font-size="24" font-weight="625" fill="#f9cc8b">1</text>
+<text x="320.00" y="233.00" text-anchor="middle" font-size="36" font-weight="625" fill="#f1f5e9">011</text>
+<circle cx="414.50" cy="126.00" r="17" fill="#10202b" stroke="#324951" stroke-width="1.5"/>
+<text x="414.50" y="134.00" text-anchor="middle" font-size="24" font-weight="625" fill="#f9cc8b">1</text>
+<text x="509.00" y="233.00" text-anchor="middle" font-size="36" font-weight="625" fill="#f1f5e9">101</text>
+</svg>

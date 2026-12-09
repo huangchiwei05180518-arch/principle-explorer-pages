@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>時脈與供電繞線：分別檢查 skew 與 IR drop｜原理探索所</title>
+<meta name="description" content="時脈樹要讓時脈在每個接收端準時到達，供電網路則要在負載拉電流時維持可用的電壓。兩者都可以從實體線路計算，但前者用到達時間、後者用電流與電阻。一般訊號繞線的線長與容量報告無法直接回答這兩個問題。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="Clock routing|Clock skew|Hold|IR drop|供電">時脈與供電繞線：分別檢查 skew 與 IR drop</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-design/previews/clock-power-routing.svg" width="520" height="140" alt="時脈與供電繞線：分別檢查 skew 與 IR drop" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">時脈樹要讓時脈在每個接收端準時到達，供電網路則要在負載拉電流時維持可用的電壓。兩者都可以從實體線路計算，但前者用到達時間、後者用電流與電阻。一般訊號繞線的線長與容量報告無法直接回答這兩個問題。</p>
+<section id="clock-skew"><h2>從兩端時脈到達量出 setup 和 hold</h2>
+<p>令發出資料的 FF 的時脈到達時間為 L，擷取 FF 的為 C，定義這段資料路徑的局部 skew 為 s=C−L。整棵樹常回報所有接收端的最大到達差，即 max(Cᵢ)−min(Cᵢ)。該全樹數字沒有方向，代入單一路徑時仍要使用該對 FF 的有號 s。</p>
+<p>令 dmax、dmin 為從發出 FF 的時脈邊緣到資料抵達擷取 FF 的最大、最小時間，均已含 clock-to-Q。此處假設兩顆 FF 用同一個時脈，皆由正緣觸發，setup 檢查一個週期，暫忽略時脈不確定度。Setup 用下一個擷取邊緣，hold 用同一個擷取邊緣。</p>
+<ul>
+<li>Setup：L+dmax ≤ T+C−tsu，所以 setup slack = T+s−tsu−dmax。</li>
+<li>Hold：L+dmin ≥ C+th，所以 hold slack = dmin−s−th。</li>
+</ul>
+<p>取 T=250 ps，dmax=230 ps，dmin=45 ps，tsu=30 ps、th=20 ps。L=100 ps、C=140 ps 時，s=40 ps，setup slack=30 ps，hold slack=−15 ps。若只把 C 提早到 115 ps，s=15 ps，setup slack=5 ps，hold slack=10 ps。這一次調整讓 hold 通過，同時吃掉 setup 餘裕。真實時序報告還要注明分析角落、時脈和資料路徑的延遲與不確定度。</p>
+<p>對稱的 H-tree 可讓各支路幾何長度接近，但電阻、電容負載、buffer 和不同層的寄生都會改變延遲。需要抽取與時序報告才能檢查到達時間。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 396 218" role="img" aria-label="擷取端比發出端晚 40 ps。這個條件下 setup 過關，hold 仍缺 15 ps。" width="396" height="218" data-lesson-diagram=""><title>Clock timing</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="12" y="24" font-size="19" font-weight="bold">Clock timing</text><text x="14" y="75" font-size="15">Launch</text><path d="M116.80000000000001 86H133v-22h44v22H378" fill="none" stroke="#065e54" stroke-width="1.65" style="stroke-width:2.7"/><text x="136" y="59" font-size="16" font-weight="bold">100 ps</text><text x="14" y="125" font-size="15">Capture</text><path d="M116.80000000000001 136H165.4v-22h44v22H378" fill="none" stroke="#a24928" stroke-width="1.65" style="stroke-width:2.7"/><text x="168.4" y="109" font-size="16" font-weight="bold">140 ps</text><path d="M12 158H382" fill="none" stroke="#c6d3c8" stroke-width="1.65"/><text x="15" y="192" font-size="16" font-weight="bold">Setup slack 30 ps</text><text x="208" y="192" font-size="16" font-weight="bold">Hold slack -15 ps</text></g></svg><figcaption>擷取端比發出端晚 40 ps。這個條件下 setup 過關，hold 仍缺 15 ps。</figcaption></figure>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=routing-study&amp;mode=clock">在工作台重現這一步</a></p>
+</section>
+<section id="power-drop"><h2>沿供電網路算壓降</h2>
+<p>一顆理想電源經共用幹線供應兩支負載。幹線電阻 0.5 Ω，兩支線電阻分別為 1 Ω、1.5 Ω，兩負載在本次直流估算畫成固定的 8 mA 與 12 mA。依 Kirchhoff 電流定律，幹線要承擔 20 mA，先掉 10 mV。再算分支各自的 I×R，可得第一支總壓降 18 mV，第二支 28 mV。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="沿供電網路算壓降"><table data-reading-table="standard" aria-label="沿供電網路算壓降">
+<thead>
+<tr>
+<th scope="col">改變</th>
+<th style="text-align:right" scope="col">幹線壓降</th>
+<th style="text-align:right" scope="col">第一支總壓降</th>
+<th style="text-align:right" scope="col">第二支總壓降</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>幹線 0.5 Ω</td>
+<td style="text-align:right">10 mV</td>
+<td style="text-align:right">18 mV</td>
+<td style="text-align:right">28 mV</td>
+</tr>
+<tr>
+<td>幹線加寬後 0.25 Ω</td>
+<td style="text-align:right">5 mV</td>
+<td style="text-align:right">13 mV</td>
+<td style="text-align:right">23 mV</td>
+</tr>
+</tbody>
+</table></div>
+<p>幹線改動會讓兩支一起受益，第二支仍有較大的分支壓降。供電網格有回路時，須輸入每段電阻、電源邊界與各節點負載，以節點電壓方程求每一段電流。開關瞬間的動態壓降還涉及時變電流與封裝／晶片寄生，直流結果只回答本次固定負載的壓降。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 396 218" role="img" aria-label="共用幹線承載 20 mA，第二支的幹線與分支壓降共 28 mV。" width="396" height="218" data-lesson-diagram=""><title>Power distribution</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="12" y="24" font-size="19" font-weight="bold">Power distribution</text><path d="M40 106H186V65H347M186 106v51h161" fill="none" stroke="#065e54" stroke-width="1.65" style="stroke-width:2.6"/><circle cx="38" cy="106" r="12" fill="#e0efe8" stroke="#31534e"/><text x="38" y="111" text-anchor="middle" font-size="14" font-weight="bold">V</text><circle cx="350" cy="65" r="12" fill="#f9f6ee" stroke="#31534e"/><text x="350" y="70" text-anchor="middle" font-size="14" font-weight="bold">1</text><circle cx="350" cy="157" r="12" fill="#f9f6ee" stroke="#31534e"/><text x="350" y="162" text-anchor="middle" font-size="14" font-weight="bold">2</text><text x="66" y="95">0.5 Ω · 20 mA</text><text x="205" y="58">1 Ω · 8 mA</text><text x="205" y="149">1.5 Ω · 12 mA</text><text x="211" y="92" font-weight="bold">Drop 18 mV</text><text x="211" y="183" font-weight="bold">Drop 28 mV</text></g></svg><figcaption>共用幹線承載 20 mA，第二支的幹線與分支壓降共 28 mV。</figcaption></figure>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=routing-study&amp;mode=power">在工作台重現這一步</a></p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>若 skew 改成 25 ps，hold slack 剩多少？</p><details><summary>看解答</summary><p>0 ps。以 dmin−s−th = 45−25−20 計算，這條路已在邊界。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>台科 CS5140，L03《Clock and Power Routings》PDF 第 2–7、11、16、19、22–26 頁。兩組數值與分段供電模型為本課自製。</p><p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=lecture-clock">重做講義的時脈到達差與 H-tree</a></p></section>
+<p class="directory-note"><a href="/principle-explorer-pages/vlsi-design/cross-stage-diagnostics/">下一單元 U8 跨階段診斷</a></p>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-design/detailed-routing-tracks/">上一篇</a> <a href="/principle-explorer-pages/vlsi-design/routing-clock-power/">返回單元</a> <a href="/principle-explorer-pages/vlsi-design/compare-equivalent-flows/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

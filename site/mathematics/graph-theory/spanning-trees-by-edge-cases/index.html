@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>生成樹計數：依一條邊分情況｜原理探索所</title><meta name="description" content="以一條邊保留與否分類，重算菱形路網的八棵生成樹。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/graph-theory/">圖論</a> / <a href="/principle-explorer-pages/mathematics/graph-theory/spanning-trees-and-counting/">生成樹與計數</a></p>
+<h1>生成樹計數：依一條邊分情況</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/graph-theory/covers/spanning-trees-by-edge-cases.svg" width="650" height="166" alt="以一條邊保留與否分類，重算菱形路網的八棵生成樹。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead"><strong>生成樹</strong>是由原圖保留全部頂點和一部分邊形成的樹。對有限簡單無向連通圖，生成樹必須讓所有點能互達，且不能形成迴路。這裡只要數有幾種邊集。同一張圖即使畫得不同，只要留下的邊相同，就算同一種。</p></header>
+<section id="spanning-tree-edge-cases">
+<h2 data-topic-terms="生成樹計數|spanning tree counting">先挑一條能改變形狀的邊</h2>
+<p>取上一單元 Havel–Hakimi 算例中相連的 A、B、C、D 四點，邊為 AB、AC、AD、BC、BD。這是兩個三角形共用中央 AB。考慮 AB 是否保留，任何生成樹恰落在其中一類。</p>
+<ul>
+<li>保留 AB。C 要用 AC 或 BC 之一接上，D 要用 AD 或 BD 之一接上。若同時保留 C 的兩條邊，會和 AB 圍成圈。D 同理。所以兩點各有兩個選擇，共四種。</li>
+<li>不保留 AB。剩下四條邊正好圍成一個四環。少任何一條都得到一條三邊路徑，仍連通且無圈。因此也有四種。</li>
+</ul>
+<p>合計八種。比如 AB、AC、BD 是第一類的一棵生成樹，後一課會把它編成一串標號。</p>
+
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 157" role="img" aria-label="Keeping and removing AB each give four spanning trees" data-lesson-diagram>
+<text x="82" y="17" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Keep AB</text>
+<text x="261" y="17" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Remove AB</text>
+<polyline points="169.00,20.00 169.00,148.00" fill="none" stroke="#789386" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="82" y="143" fill="#2c7261" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">2 × 2 = 4 trees</text>
+<text x="261" y="143" fill="#2c7261" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">4 deletions = 4 trees</text>
+<polyline points="36.00,74.00 127.00,74.00" fill="none" stroke="#a34b30" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="36.00,74.00 81.00,36.00" fill="none" stroke="#2c7261" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="36.00,74.00 81.00,112.00" fill="none" stroke="#2c7261" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="127.00,74.00 81.00,36.00" fill="none" stroke="#2c7261" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="127.00,74.00 81.00,112.00" fill="none" stroke="#2c7261" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="36" cy="74" r="9" fill="#eff3e8" stroke="#234638"/>
+<text x="36" y="78" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">A</text>
+<circle cx="127" cy="74" r="9" fill="#eff3e8" stroke="#234638"/>
+<text x="127" y="78" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">B</text>
+<circle cx="81" cy="36" r="9" fill="#eff3e8" stroke="#234638"/>
+<text x="81" y="40" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">C</text>
+<circle cx="81" cy="112" r="9" fill="#eff3e8" stroke="#234638"/>
+<text x="81" y="116" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">D</text>
+<polyline points="214.00,74.00 259.00,36.00" fill="none" stroke="#2c7261" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="214.00,74.00 259.00,112.00" fill="none" stroke="#2c7261" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="305.00,74.00 259.00,36.00" fill="none" stroke="#2c7261" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="305.00,74.00 259.00,112.00" fill="none" stroke="#2c7261" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="254.00,69.00 264.00,79.00" fill="none" stroke="#a34b30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="264.00,69.00 254.00,79.00" fill="none" stroke="#a34b30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="214" cy="74" r="9" fill="#eff3e8" stroke="#234638"/>
+<text x="214" y="78" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">A</text>
+<circle cx="305" cy="74" r="9" fill="#eff3e8" stroke="#234638"/>
+<text x="305" y="78" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">B</text>
+<circle cx="259" cy="36" r="9" fill="#eff3e8" stroke="#234638"/>
+<text x="259" y="40" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">C</text>
+<circle cx="259" cy="112" r="9" fill="#eff3e8" stroke="#234638"/>
+<text x="259" y="116" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">D</text>
+</svg><figcaption>保留 AB 時，各從兩條道路選一條接回 C、D。移除 AB 後只剩四環，再拿掉其中一條邊即可。兩側各有四種。</figcaption></figure>
+</section>
+<section id="count-check">
+<h2 data-topic-terms="生成樹的分類驗算">怎麼確定沒有算漏</h2>
+<p>對任意固定邊，全部生成樹可拆成「有這條邊」與「沒有這條邊」兩組。兩組互斥，組內仍需分別證明選出的邊集會連通且無圈。刪掉那條邊後，第二組就是新圖的全部生成樹。若刪掉的是橋，新圖已不連通，第二組便是空的。</p>
+<p>這個例子也能從三邊組合重算。四個點的樹必有三條邊，五條候選邊任取三條本來有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo form="prefix" stretchy="true">(</mo><mfrac linethickness="0"><mn>5</mn><mn>3</mn></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">\binom53=10</annotation></semantics></math> 種。帶圈的三邊組只有兩個三角形，各讓第四個點孤立。其餘三邊都無圈，而四點三邊的無圈圖必連通，所以又得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mo>−</mo><mn>2</mn><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">10-2=8</annotation></semantics></math>。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜道路 AC 封閉</h2>
+<p>其餘四條邊保留。新圖共有幾棵生成樹？指出哪條邊必須出現在每一棵裡。</p>
+<details class="note"><summary>核對答案</summary><p>C 現在只能用 BC 接回去，因此 BC 是橋，每棵都要保留。其他三條邊 AB、AD、BD 正好構成三角形，任刪其中一條得到可行的樹。所以共有三種。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Chartrand–Zhang《A First Course in Graph Theory》§§4.3–4.4，本地 PDF 第 121、128–131 頁。以邊集辨識生成樹與分類計數依教材改寫，四點菱形和封路自查為自編。<a href="/principle-explorer-pages/mathematics/graph-trees/#count">回讀樹的邊數與分量下界</a></p><p><a href="/principle-explorer-pages/mathematics/graph-theory/spanning-trees-and-counting/#article-directory">回單元文章目錄</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

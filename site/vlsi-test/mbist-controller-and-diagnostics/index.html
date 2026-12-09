@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MBIST：把 March 操作接到位址、讀寫與失敗記錄｜原理探索所</title>
+<meta name="description" content="記憶體內建自測（MBIST）把一段讀寫演算法接到嵌入式 RAM。控制器決定位址、方向、讀寫資料和比較時機，再回報完成與是否失敗。能產生正確操作序列只是第一步，還要讓每筆讀回對齊當初送出的位址和預期值。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="MBIST|Memory BIST|First failure|時序">MBIST：把 March 操作接到位址、讀寫與失敗記錄</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-test/previews/mbist-controller-and-diagnostics.svg" width="520" height="140" alt="MBIST：把 March 操作接到位址、讀寫與失敗記錄" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">記憶體內建自測（MBIST）把一段讀寫演算法接到嵌入式 RAM。控制器決定位址、方向、讀寫資料和比較時機，再回報完成與是否失敗。能產生正確操作序列只是第一步，還要讓每筆讀回對齊當初送出的位址和預期值。</p>
+<section id="controller"><h2>從元素轉成可跑的控制流程</h2>
+<p>先用暫存器記元素編號、該元素目前位址，以及位址內第幾個操作。以上一課 March C− 的元素 2 為例，先以目前位址發出 r0，得到有效讀回後比對；接著在同一位址做 w1。兩個操作都完成才讓位址加一。到本元素端點後切換元素，將位址重設成下一方向的起點。</p>
+<p>假設讀命令在拍 k 接受，資料於下一拍 k+1 有效。控制器要讓 (位址, expected, 元素) 一起延遲到 k+1；否則在線路上雖然讀到了正確資料，卻可能拿下一個位址的預期值比較。若介面允許連發和可變延遲，可記錄未完成請求，等 valid 回來才配對；是否必須按序則依這塊 RAM 的介面契約。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 396 259" role="img" aria-label="操作 9 的命令在第 11 拍發出，第 12 拍讀回有效。比較預期 0、實際 1，將操作 9 和 A2 鎖到首錯記錄。" width="396" height="259" data-lesson-diagram=""><title>MBIST control and first-error capture</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="14" y="24" font-size="17" font-weight="bold">MBIST control and first-error capture</text><rect x="14" y="42" width="132" height="44" rx="3" fill="#e5eee5" stroke="#065e54"/><text x="80" y="62" text-anchor="middle" font-size="15">Sequencer</text><text x="80" y="78" text-anchor="middle" font-size="12">#9: r0 @ A2</text><rect x="254" y="42" width="128" height="44" rx="3" fill="#e5eee5" stroke="#065e54"/><text x="318" y="62" text-anchor="middle" font-size="15">RAM</text><text x="318" y="78" text-anchor="middle" font-size="12">Data = 1</text><path d="M146 64H254" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M249 60l5 4-5 4" fill="none" stroke="#065e54" stroke-width="1.65"/><text x="200" y="58" text-anchor="middle" font-size="13">Command</text><rect x="14" y="114" width="132" height="44" rx="3" fill="#e5eee5" stroke="#065e54"/><text x="80" y="134" text-anchor="middle" font-size="15">Pending read</text><text x="80" y="150" text-anchor="middle" font-size="12">#9, A2, exp=0</text><rect x="254" y="114" width="128" height="44" rx="3" fill="#eddcc9" stroke="#065e54"/><text x="318" y="134" text-anchor="middle" font-size="15">Comparator</text><text x="318" y="150" text-anchor="middle" font-size="12">Mismatch</text><path d="M146 136H254" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M249 132l5 4-5 4" fill="none" stroke="#065e54" stroke-width="1.65"/><text x="200" y="128" text-anchor="middle" font-size="13">Expected</text><path d="M80 86V114M319 86V114" fill="none" stroke="#065e54" stroke-width="1.65"/><text x="350" y="103" text-anchor="middle" font-size="12">Data / valid</text><path d="M319 158V197H285l5 -4m-5 4 5 4" fill="none" stroke="#a24928" stroke-width="1.65"/><text x="348" y="178" text-anchor="middle" font-size="13">Fail</text><path d="M80 158V197H103" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M98 193l5 4-5 4" fill="none" stroke="#065e54" stroke-width="1.65"/><text x="48" y="184" text-anchor="middle" font-size="12">Op, addr</text><rect x="103" y="175" width="182" height="44" rx="3" fill="#eddcc9" stroke="#065e54"/><text x="194" y="195" text-anchor="middle" font-size="15">First-error latch</text><text x="194" y="211" text-anchor="middle" font-size="12">#9 @ A2 · load</text><text x="14" y="247" font-size="14">Command CK 11 → valid / compare CK 12</text></g></svg><figcaption>操作 9 的命令在第 11 拍發出，第 12 拍讀回有效。比較預期 0、實際 1，將操作 9 和 A2 鎖到首錯記錄。</figcaption></figure><p>圖採本文的不可重疊、一拍讀延遲模型。每筆讀取將位址、操作序號及預期值留到 valid 回來。比較失敗且尚未記錄首錯才鎖存。換成 A2 SA0 時，首錯為第 17 個操作，在第 24 拍完成比較。</p><p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-test&amp;lab=memory&amp;fault=rise&amp;step=9&amp;view=controller">在工作台重現</a></p></section>
+<section id="diagnostic-log"><h2>同時驗證首錯與總結果</h2>
+<p>最小的完成介面可只回報 done 和 fail。演練用控制器再鎖住第一個失敗的操作編號、位址及 expected/actual，而且測試可以繼續到末步。訓練時選用四格 RAM：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="同時驗證首錯與總結果"><table data-reading-table="standard" aria-label="同時驗證首錯與總結果">
+<thead>
+<tr>
+<th scope="col">條件</th>
+<th style="text-align:right" scope="col">讀寫操作數</th>
+<th scope="col">首次失敗</th>
+<th scope="col">最後判定</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>無故障</td>
+<td style="text-align:right">40</td>
+<td>無</td>
+<td>Pass</td>
+</tr>
+<tr>
+<td>A2 SA0</td>
+<td style="text-align:right">40</td>
+<td>第 17 次，A2 的 r1 讀 0</td>
+<td>Fail</td>
+</tr>
+<tr>
+<td>A1 上升反相 A2</td>
+<td style="text-align:right">40</td>
+<td>第 9 次，A2 的 r0 讀 1</td>
+<td>Fail</td>
+</tr>
+</tbody>
+</table></div>
+<p>這些步號是命令操作序號。若每個同步讀命令額外等一拍而且不能重疊，March C− 每位址有 5 次讀，N=4 就多等 20 拍，合計 60 拍。若每操作可接受一個命令且讀回能重疊，則需依流水線及順序約束重新算時間。</p>
+<p>以相同測序對多個故障跑完整模擬，將比較錯誤產生的位元串和位址組成故障字典。只保留首錯能減少記錄量，但兩個故障可能在同一時點第一次出錯；診斷模式可多留幾筆。可程式化控制器擴充方便，硬接線控制器較簡單。無論哪一種，都要驗證測試模式的時脈、模式切換、位址邊界及讀寫碰撞。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 396 222" role="img" aria-label="40 次操作完成，首錯仍保留第 17 次與位址 A2。" width="396" height="222" data-lesson-diagram=""><title>March C− · operation 40/40</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="12" y="24" font-size="18" font-weight="bold">March C− · operation 40/40</text><rect x="30" y="77" width="52" height="43" rx="2" fill="#f4f0e6" stroke="#547369"/><text x="56" y="107" text-anchor="middle" font-size="22" font-weight="bold">0</text><text x="56" y="67" text-anchor="middle" font-size="16">A0</text><rect x="124" y="77" width="52" height="43" rx="2" fill="#f4f0e6" stroke="#547369"/><text x="150" y="107" text-anchor="middle" font-size="22" font-weight="bold">0</text><text x="150" y="67" text-anchor="middle" font-size="16">A1</text><rect x="218" y="77" width="52" height="43" rx="2" fill="#f4f0e6" stroke="#547369"/><text x="244" y="107" text-anchor="middle" font-size="22" font-weight="bold">0</text><text x="244" y="67" text-anchor="middle" font-size="16">A2</text><rect x="312" y="77" width="52" height="43" rx="2" fill="#c7e7d9" stroke="#547369"/><text x="338" y="107" text-anchor="middle" font-size="22" font-weight="bold">0</text><text x="338" y="67" text-anchor="middle" font-size="16">A3</text><text x="14" y="148" font-size="18" font-weight="bold">r0 @ A3</text><text x="190" y="148" font-size="15">Expected 0 / Actual 0</text><path d="M13 164H381" fill="none" stroke="#ccd7cc" stroke-width="1.65"/><text x="14" y="186" font-size="16">A2 stuck at zero</text><text x="14" y="211" font-size="17" font-weight="bold" fill="#a24928">First failure: 17 at A2</text></g></svg><figcaption>40 次操作完成，首錯仍保留第 17 次與位址 A2。</figcaption></figure>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-test&amp;lab=memory&amp;algorithm=march-c&amp;fault=0&amp;step=40">在工作台重現這一步</a></p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>首錯已記第 9 次，第 17 次又失敗，首錯會變嗎？</p><details><summary>看解答</summary><p>不會。首錯記錄只在第一次錯誤時寫入，fail 則保持到測試完成。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>李建模《VLSI Test》16.4 PDF 第 2、5 頁，16.5 第 2–4、9 頁。同步讀延遲與首錯記錄是本課的控制器示例。</p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-test/march-memory-testing/">上一篇</a> <a href="/principle-explorer-pages/vlsi-test/memory-test-and-mbist/">返回單元</a> <a href="/principle-explorer-pages/vlsi-test/functional-structural-testing/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>擦掉組名後，四個人有幾種分法？｜原理探索所</title><meta name="description" content="用新來的人是否自成一組，求第二類 Stirling 數和 Bell 數。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/combinatorics/">組合數學</a> / <a href="/principle-explorer-pages/mathematics/combinatorics/labelled-structures/">標號分組與指數生成函數</a></p>
+<h1>擦掉組名後，四個人有幾種分法？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/combinatorics/previews/stirling-and-bell.svg" width="650" height="166" alt="用新來的人是否自成一組，求第二類 Stirling 數和 Bell 數。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">四人分到三個有名字的組共有 36 種。現在把組名擦掉，只記誰和誰在一起。同一對搭檔的六種標名方式會合在一起，因此恰三組有 6 種。組數自由時，可以把新來的一個人當成線索。</p></header>
+<section id="stirling-recurrence">
+<h2 data-topic-terms="第二類 Stirling 數|Stirling numbers of the second kind">新來的人單獨成組，還是加入舊組？</h2>
+<p>令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo form="prefix" stretchy="false">(</mo><mi>n</mi><mo>,</mo><mi>k</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">S(n,k)</annotation></semantics></math> 為把 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 個有標號的人分成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 個非空、無名組的方式數，稱為第二類 Stirling 數。看第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 人：如果獨處，刪去他之後剩 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k-1</annotation></semantics></math> 組。如果與人同組，刪去他後仍有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 組，回頭可以在這 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 組中選一組加入。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo form="prefix" stretchy="false">(</mo><mi>n</mi><mo>,</mo><mi>k</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>S</mi><mo form="prefix" stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>k</mi><mo>−</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mi>k</mi><mi>S</mi><mo form="prefix" stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>k</mi><mo form="postfix" stretchy="false">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">S(n,k)=S(n-1,k-1)+kS(n-1,k).</annotation></semantics></math></p>
+<p>以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">S(0,0)=1</annotation></semantics></math> 為起點。人數為正時不能分成零組，組數超過人數也不可行，兩種情況都設為 0。雖然舊組無名，每組的人員集合彼此不同，所以加入其中一組有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 個可區分的選擇。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 144" role="img" aria-label="The fourth person D either forms a new group or joins one of the existing groups." data-lesson-diagram>
+<text x="99" y="34" fill="#2c7261" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">New group</text>
+<text x="251" y="34" fill="#2c7261" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">Join a group</text>
+<rect x="56" y="60" width="22" height="22" fill="#eaf1e7" stroke="#789386"/>
+<text x="67" y="76" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">AB</text>
+<rect x="85" y="60" width="22" height="22" fill="#eaf1e7" stroke="#789386"/>
+<text x="96" y="76" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">C</text>
+<rect x="114" y="60" width="22" height="22" fill="#eaf1e7" stroke="#789386"/>
+<text x="125" y="76" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">D</text>
+<rect x="226" y="60" width="22" height="22" fill="#eaf1e7" stroke="#789386"/>
+<text x="237" y="76" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">AB</text>
+<rect x="255" y="60" width="22" height="22" fill="#eaf1e7" stroke="#789386"/>
+<text x="266" y="76" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">CD</text>
+<text x="97" y="112" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">3 groups</text>
+<text x="251" y="112" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">2 groups</text>
+</svg><figcaption>已有 AB、C 兩組。D 可獨立成組，也可加入既有的一組。</figcaption></figure>
+</section>
+<section id="bell-count">
+<h2 data-topic-terms="Bell 數|Bell number">四人分到幾組都可以</h2>
+<div class="table-scroll"><table aria-label="用新來的人是否自成一組，求第二類 Stirling 數和 Bell 數。" data-reading-table="standard">
+<thead>
+<tr>
+<th scope="col">人數</th>
+<th scope="col" style="text-align: right;">1 組</th>
+<th scope="col" style="text-align: right;">2 組</th>
+<th scope="col" style="text-align: right;">3 組</th>
+<th scope="col" style="text-align: right;">4 組</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">1</th>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<th scope="row">2</th>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<th scope="row">3</th>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<th scope="row">4</th>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">7</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table></div>
+<p>Bell 數 <var>B</var><sub><var>n</var></sub> 數的是把 <var>n</var> 人分成任意組數的方式，因此把 <var>S</var>(<var>n</var>, 0) 到 <var>S</var>(<var>n</var>, <var>n</var>) 的同一列加總就得到它。<var>B</var><sub>0</sub> = <var>S</var>(0, 0) = 1，對應空集合的唯一分割。第四列加起來是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>7</mn><mo>+</mo><mn>6</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">1+7+6+1=15</annotation></semantics></math>，稱為第 4 個 Bell 數。恰三組時，各組皆非空且互異，給定三個不同名字，每個分割有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>!</mi></mrow><annotation encoding="application/x-tex">3!</annotation></semantics></math> 個標名方式，於是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>!</mi><mi>S</mi><mo form="prefix" stretchy="false">(</mo><mn>4</mn><mo>,</mo><mn>3</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>36</mn></mrow><annotation encoding="application/x-tex">3! S(4,3)=36</annotation></semantics></math>。一般指定 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 個不同名字時，對應式是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mi>!</mi><mi>S</mi><mo form="prefix" stretchy="false">(</mo><mi>n</mi><mo>,</mo><mi>k</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">k!S(n,k)</annotation></semantics></math>。</p>
+</section>
+<section id="bell-triangle" data-topic-terms="Bell 三角形|貝爾三角形|Bell triangle">
+<h2>Bell 三角形：不用先算每種組數</h2>
+<p>前面把不同組數的結果相加，得到 Bell 數 <var>B</var><sub><var>n</var></sub>。如果只想要分組總數，可以改用<strong>Bell 三角形</strong>。第 <var>n</var> 列第 <var>j</var> 欄（從 0 起算，0 ≤ <var>j</var> ≤ <var>n</var>）記為 <var>T</var>(<var>n</var>, <var>j</var>)：在 <var>n</var> 個普通成員外加一位小隊長，要把所有人分組。只有前 <var>j</var> 位普通成員<strong>有資格</strong>加入小隊長那組，但不一定加入；其他人的組別互不受限，只是不能加入小隊長那組。</p>
+<ul>
+<li><strong>每列左端：</strong>沒有人有資格加入，小隊長只能自成一組。剔除這個固定組後，普通成員任意分組，所以 <var>T</var>(<var>n</var>, 0)＝<var>B</var><sub><var>n</var></sub>。</li>
+<li><strong>每列右端：</strong>每個人都有資格，整份分組沒有額外限制，因此 <var>T</var>(<var>n</var>, <var>n</var>)＝<var>B</var><sub><var>n</var>＋1</sub>，也是下一列的左端。</li>
+<li><strong>其餘各格：</strong>觀察第 <var>j</var> 位普通成員。沒加入小隊長那組的分法，和只讓前 <var>j</var> − 1 位有資格是一樣的，故取同列左一格。若加入，暫時移除這位成員，剩 <var>n</var> − 1 位普通成員、前 <var>j</var> − 1 位有資格；拿到任何一種剩餘分法，又能把移除的人唯一加回小隊長那組，故取上一列斜左一格。兩類互斥且沒有遺漏。</li>
+</ul>
+<p class="formula"><var>T</var>(<var>n</var>, <var>j</var>)＝<var>T</var>(<var>n</var>, <var>j</var> − 1)＋<var>T</var>(<var>n</var> − 1, <var>j</var> − 1)，1 ≤ <var>j</var> ≤ <var>n</var>。</p>
+<h3>例題：第六個人加入後，共有幾種分組？</h3>
+<p>已知第三列（<var>n</var>＝3）從左到右為 5、7、10、15。第四列先抄上一列右端 15，再逐格加上一列相應的 5、7、10、15，得到 15、20、27、37、52。第五列同法從 52 起，依次加 15、20、27、37、52，得到 52、67、87、114、151、203。因此六人不限組數共有 203 種分法：這是第五列的右端，因為五位普通成員加上小隊長共六人。</p>
+<details><summary>自查｜兩位普通成員中，只有一位有資格</summary><p>小隊長是甲，普通成員是乙、丙；只有乙有資格跟甲一組。請直接列出所有分組，找出三角形對應哪一格。</p><p><strong>核對：</strong>甲單獨一組時，乙、丙可同組或各自成組，共 2 種。甲和乙同組時，丙單獨一組，再加 1 種。因此是 <var>T</var>(2, 1)＝3；丙不准跟甲同組，不代表丙永遠必須自己一組。</p></details>
+<p>方法對照 <a href="https://ocw.mit.edu/courses/18-212-algebraic-combinatorics-spring-2019/d0a0cbda5c2695c634f9b6402fae1feb_MIT18_212S19_pset2.pdf#page=1">MIT 18.212，Problem Set 2，第 1 頁第 3 題</a>。格子的分組解釋與自查採本站寫法。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜五人恰三組</h2>
+<p>用第四列求 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo form="prefix" stretchy="false">(</mo><mn>5</mn><mo>,</mo><mn>3</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">S(5,3)</annotation></semantics></math>，再回答三組各有不同名稱時的數量。</p>
+<details class="note"><summary>核對答案</summary><p>第五人可以單獨成組，給 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>S</mi><mo form="prefix" stretchy="false">(</mo><mn>4</mn><mo>,</mo><mn>2</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">S(4,2)=7</annotation></semantics></math> 種。他也可以從先前的三組選一組加入，給 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>S</mi><mo form="prefix" stretchy="false">(</mo><mn>4</mn><mo>,</mo><mn>3</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>18</mn></mrow><annotation encoding="application/x-tex">3S(4,3)=18</annotation></semantics></math> 種。總共 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>25</mn><annotation encoding="application/x-tex">25</annotation></semantics></math> 種。加上組名後是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>25</mn><mo>⋅</mo><mn>3</mn><mi>!</mi><mo>=</mo><mn>150</mn></mrow><annotation encoding="application/x-tex">25\cdot 3!=150</annotation></semantics></math> 種，與容斥答案相同。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p><a href="https://ocw.mit.edu/courses/18-212-algebraic-combinatorics-spring-2019/resources/mit18_212s19_lec11/">MIT 18.212 第 11 講 Stirling Numbers</a>，本地 PDF 第 2–3 頁。<a href="https://ocw.mit.edu/courses/18-212-algebraic-combinatorics-spring-2019/d0a0cbda5c2695c634f9b6402fae1feb_MIT18_212S19_pset2.pdf">習題 2</a>第 2(b)、3 題給出加人遞迴和 Bell 數的練習。對照第二單元的滿射計數。</p><p><a href="/principle-explorer-pages/mathematics/combinatorics/labelled-structures/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/combinatorics/odd-and-distinct-parts/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/combinatorics/labelled-exponential-generating-functions/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

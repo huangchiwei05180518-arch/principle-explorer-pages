@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>六格選取的雙重計數與係數卷積｜原理探索所</title><meta name="description" content="用六格比較分區的係數卷積，以及分界也有限制時如何扣掉不合法的排法。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/combinatorics/">組合數學</a> / <a href="/principle-explorer-pages/mathematics/combinatorics/restricted-strings-and-paths/">受限字串與格點路徑</a></p>
+<h1>六格選取的雙重計數與係數卷積</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/combinatorics/covers/double-counting-and-binomial-identities.svg" width="650" height="166" alt="用六格比較分區的係數卷積，以及分界也有限制時如何扣掉不合法的排法。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead"><strong>雙重計數</strong>用兩種方式數同一批物件。這一篇回讀離散數學的二項式恆等式，接到後面的生成函數。沿用已經用過的六格，先從六個不同位置挑三個放 1。直接數，就是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo form="prefix" stretchy="true">(</mo><mfrac linethickness="0"><mn>6</mn><mn>3</mn></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">\binom63=20</annotation></semantics></math>。</p></header>
+<section id="pascal-six-slots">
+<h2 data-topic-terms="六格 Pascal 遞迴">看最後一格，得到 Pascal 遞迴</h2>
+<p>第六格是 1 時，前五格還要放兩個 1，有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="true">(</mo><mfrac linethickness="0"><mn>5</mn><mn>2</mn></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><annotation encoding="application/x-tex">\binom52</annotation></semantics></math> 種。第六格是 0 時，前五格放滿三個，有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="true">(</mo><mfrac linethickness="0"><mn>5</mn><mn>3</mn></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><annotation encoding="application/x-tex">\binom53</annotation></semantics></math> 種。每個完整字串的第六格恰屬一類，所以兩數相加是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>10</mn><mo>+</mo><mn>10</mn><mo>=</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">10+10=20</annotation></semantics></math>。</p>
+<p>這是 Pascal 遞迴在六格的用法。取零格和取全部也能沿用，前提是把超出格數或取負數的選法記成零。</p>
+
+</section>
+<section id="vandermonde-six-slots">
+<h2 data-topic-terms="范德蒙恆等式|Vandermonde identity">把六格拆成左右兩區</h2>
+<p>把六格平均分成左右兩區，用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 表示左區放的 1 有幾個。右區必放 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>−</mo><mi>j</mi></mrow><annotation encoding="application/x-tex">3-j</annotation></semantics></math> 個。左右位置互不重疊，因此同一類裡要把兩邊的選法相乘。把 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 從 0 數到 3，四類的大小依序為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>9</mn><mo>,</mo><mn>9</mn><mo>,</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1,9,9,1</annotation></semantics></math>，總計 20。</p>
+<p>就任意兩區而言，左區有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> 格、右區有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> 格，總共選 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> 格，離散數學把這個式子稱作 <strong>Vandermonde 恆等式</strong>：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo form="prefix" stretchy="true">(</mo><mfrac linethickness="0"><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><mi>r</mi></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>0</mn></mrow><mi>r</mi></munderover><mrow><mo form="prefix" stretchy="true">(</mo><mfrac linethickness="0"><mi>a</mi><mi>j</mi></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><mrow><mo form="prefix" stretchy="true">(</mo><mfrac linethickness="0"><mi>b</mi><mrow><mi>r</mi><mo>−</mo><mi>j</mi></mrow></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\binom{a+b}r=\sum_{j=0}^{r}\binom aj\binom b{r-j}.</annotation></semantics></math></p>
+<p>不可能的類仍記成零。這個式子裡，乘法負責合併同一類的左右選擇，加法合併互斥的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 類。若兩類會重疊，就要先改分類再相加。</p>
+</section>
+<section id="boundary-convolution">
+<h2 data-topic-terms="係數卷積與分界限制">同一個係數也能用乘法讀出</h2>
+<p>展開 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>x</mi><msup><mo form="postfix" stretchy="false">)</mo><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">(1+x)^n</annotation></semantics></math> 時，從每個因子選 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math> 或 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>。選 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> 次 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 就得到一份 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>x</mi><mi>r</mi></msup><annotation encoding="application/x-tex">x^r</annotation></semantics></math>，因此係數是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="true">(</mo><mfrac linethickness="0"><mi>n</mi><mi>r</mi></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><annotation encoding="application/x-tex">\binom nr</annotation></semantics></math>。把 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mi>a</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">n=a+b</annotation></semantics></math> 的因子分成兩段，右段選 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>−</mo><mi>j</mi></mrow><annotation encoding="application/x-tex">r-j</annotation></semantics></math> 次、左段選 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 次，便得到同一條係數卷積。這裡依指數收集選法，和按左右格分類用的是同一批物件。</p>
+<p>若兩區各自禁止相鄰的 1，但在分界線兩邊允許相鄰，每區三格的選法是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">1,3,1,0</annotation></semantics></math> 種，依次對應 0 到 3 個 1。用同一個卷積取總數三，得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>⋅</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>⋅</mo><mn>3</mn><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">3\cdot1+1\cdot3=6</annotation></semantics></math>。如果分界兩側也禁止相鄰，這六種中還要排除兩種。它們都是第 3、4 格同為 1，第三個 1 在第 1 或第 6 格。這就回到原六格課的 4 種。遇到跨區限制時，只記各區選了幾格還不夠，還要記分界位置的狀態。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 188" role="img" aria-label="Two excluded patterns have ones on both sides of the seam" data-lesson-diagram>
+<text x="112" y="26" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Left block</text>
+<text x="232" y="26" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Right block</text>
+<polyline points="172.00,35.00 172.00,154.00" fill="none" stroke="#789386" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="172" y="174" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Exclude the two patterns touching the seam</text>
+<rect x="55" y="41" width="30" height="30" fill="#2c7261" stroke="#2c7261"/>
+<text x="70" y="61" fill="#fff" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">1</text>
+<rect x="95" y="41" width="30" height="30" fill="none" stroke="#789386"/>
+<text x="110" y="61" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">0</text>
+<rect x="135" y="41" width="30" height="30" fill="#a34b30" stroke="#a34b30"/>
+<text x="150" y="61" fill="#fff" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">1</text>
+<rect x="179" y="41" width="30" height="30" fill="#a34b30" stroke="#a34b30"/>
+<text x="194" y="61" fill="#fff" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">1</text>
+<rect x="219" y="41" width="30" height="30" fill="none" stroke="#789386"/>
+<text x="234" y="61" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">0</text>
+<rect x="259" y="41" width="30" height="30" fill="none" stroke="#789386"/>
+<text x="274" y="61" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">0</text>
+<rect x="55" y="97" width="30" height="30" fill="none" stroke="#789386"/>
+<text x="70" y="117" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">0</text>
+<rect x="95" y="97" width="30" height="30" fill="none" stroke="#789386"/>
+<text x="110" y="117" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">0</text>
+<rect x="135" y="97" width="30" height="30" fill="#a34b30" stroke="#a34b30"/>
+<text x="150" y="117" fill="#fff" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">1</text>
+<rect x="179" y="97" width="30" height="30" fill="#a34b30" stroke="#a34b30"/>
+<text x="194" y="117" fill="#fff" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">1</text>
+<rect x="219" y="97" width="30" height="30" fill="none" stroke="#789386"/>
+<text x="234" y="117" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">0</text>
+<rect x="259" y="97" width="30" height="30" fill="#2c7261" stroke="#2c7261"/>
+<text x="274" y="117" fill="#fff" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">1</text>
+</svg><figcaption>左右區各自合法的六種排法中，只有圖中的兩種在第 3、4 格同時放了 1，所以全列禁止相鄰時只剩四種。</figcaption></figure>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜重畫左右分界</h2>
+<p>六格仍放三個 1，把左右區改成兩格和四格。依左區的個數分組，三個可能類各有幾種？為什麼不用再加一類？</p>
+<details class="note"><summary>核對答案</summary><p>左區個數只能是 0、1、2。右區分別放 3、2、1 個，乘出 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>12</mn><mo>,</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">4,12,4</annotation></semantics></math>，相加為 20。左區只有兩格，所以左區放 3 個這一類是空集合。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Keller–Trotter《Applied Combinatorics》2017，§§2.3–2.4、2.6、3.4，本地 PDF 第 46–49、53、66–67 頁。第 49 頁例 2.20 是左右等長的特例，本文用六格與分界限制銜接生成函數。<a href="/principle-explorer-pages/mathematics/binomial/">回讀離散數學〈二項係數〉</a></p><p><a href="/principle-explorer-pages/mathematics/combinatorics/restricted-strings-and-paths/#article-directory">回單元文章目錄</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

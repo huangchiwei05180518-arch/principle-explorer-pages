@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>空間濾波：鄰域、相關與卷積｜原理探索所</title><meta name="description" content="同一塊九格影像讀加權和、翻核與邊界條件。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/computer-vision/processing-figures.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head><body data-course-subject="資訊"><main id="main" data-article-body>
+<h1>空間濾波：鄰域、相關與卷積</h1>
+<p class="lead">前兩篇只看像素自己的灰階。<strong>空間濾波</strong>讓一格的輸出同時取決於附近幾格。把一組權重覆在影像上，各格相乘後相加，就得到中心位置的新值。</p>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/computer-vision/previews/spatial-filtering.svg" width="520" height="152" alt="同一塊有亮斑的影像經三乘三局部平均，孤立亮斑變淡，兩側的亮暗分界也變平緩。" fetchpriority="high" decoding="async">
+  <a class="article-cover-link" href="#processing-example">看圖解</a>
+</div>
+<!-- article-cover:end -->
+<section id="weighted-window"><h2 data-topic-terms="kernel|spatial filtering|卷積核|鄰域加權">把權重放在同一塊九格上</h2>
+<figure id="processing-example" data-reader-visual><svg data-cv-diagram xmlns="http://www.w3.org/2000/svg" width="420" height="172" viewBox="0 0 420 172" role="img" aria-labelledby="plot-title plot-desc">
+<title id="plot-title">The same pixels with opposite weights</title>
+<desc id="plot-desc">The center row is 40, 100, 160. Applying weights −1, 0, +1 gives +120. Reversing them gives −120.</desc>
+<g font-family="var(--cv-font)" font-size="19" text-anchor="middle" fill="var(--cv-ink)">
+<text x="76.5" y="32" font-weight="650">Pixels</text>
+<rect x="18" y="43" width="39" height="39" fill="rgb(40,40,40)" stroke="var(--cv-line)" />
+<text x="37.5" y="69" fill="var(--cv-on-dark)">40</text>
+<rect x="57" y="43" width="39" height="39" fill="rgb(40,40,40)" stroke="var(--cv-line)" />
+<text x="76.5" y="69" fill="var(--cv-on-dark)">40</text>
+<rect x="96" y="43" width="39" height="39" fill="rgb(100,100,100)" stroke="var(--cv-line)" />
+<text x="115.5" y="69" fill="var(--cv-on-dark)">100</text>
+<rect x="18" y="82" width="39" height="39" fill="rgb(40,40,40)" stroke="var(--cv-line)" />
+<text x="37.5" y="108" fill="var(--cv-on-dark)">40</text>
+<rect x="57" y="82" width="39" height="39" fill="rgb(100,100,100)" stroke="var(--cv-line)" />
+<text x="76.5" y="108" fill="var(--cv-on-dark)">100</text>
+<rect x="96" y="82" width="39" height="39" fill="rgb(160,160,160)" stroke="var(--cv-line)" />
+<text x="115.5" y="108" fill="var(--cv-on-light)">160</text>
+<rect x="18" y="121" width="39" height="39" fill="rgb(40,40,40)" stroke="var(--cv-line)" />
+<text x="37.5" y="147" fill="var(--cv-on-dark)">40</text>
+<rect x="57" y="121" width="39" height="39" fill="rgb(160,160,160)" stroke="var(--cv-line)" />
+<text x="76.5" y="147" fill="var(--cv-on-light)">160</text>
+<rect x="96" y="121" width="39" height="39" fill="rgb(160,160,160)" stroke="var(--cv-line)" />
+<text x="115.5" y="147" fill="var(--cv-on-light)">160</text>
+<rect x="18" y="82" width="117" height="39" fill="var(--cv-clear)" stroke="var(--cv-ochre)" stroke-width="3"/>
+<text x="232" y="32" font-weight="650">Correlation</text>
+<rect x="178" y="41" width="36" height="34" fill="var(--cv-warm)" stroke="var(--cv-ochre)" />
+<text x="196" y="64">−1</text>
+<rect x="214" y="41" width="36" height="34" fill="var(--cv-pixel)" stroke="var(--cv-line)" />
+<text x="232" y="64">0</text>
+<rect x="250" y="41" width="36" height="34" fill="var(--cv-signal)" stroke="var(--cv-accent)" />
+<text x="268" y="64">+1</text>
+<path d="M304 58h23m-7-7 7 7-7 7" fill="none" stroke="var(--cv-line)" stroke-width="2"/>
+<text x="372" y="67" font-size="25" font-weight="750">+120</text>
+<text x="232" y="105" font-weight="650">Convolution</text>
+<rect x="178" y="114" width="36" height="34" fill="var(--cv-signal)" stroke="var(--cv-accent)" />
+<text x="196" y="137">+1</text>
+<rect x="214" y="114" width="36" height="34" fill="var(--cv-pixel)" stroke="var(--cv-line)" />
+<text x="232" y="137">0</text>
+<rect x="250" y="114" width="36" height="34" fill="var(--cv-warm)" stroke="var(--cv-ochre)" />
+<text x="268" y="137">−1</text>
+<path d="M304 131h23m-7-7 7 7-7 7" fill="none" stroke="var(--cv-line)" stroke-width="2"/>
+<text x="372" y="140" font-size="25" font-weight="750">−120</text>
+</g>
+</svg><figcaption>原圖中央的一個輸出由九個鄰格決定。對同一組左右差分權重，相關得到 +120，卷積因旋轉權重得到 −120。</figcaption></figure>
+<p>若九個權重都是 1/9，中央輸出是 (40 × 4 + 100 × 2 + 160 × 3)/9 = 840/9 ≈ 93.33。等值影像在完整視窗內仍維持原值。這類均值濾波會拉近鄰格的差異，所以可以減弱細小變動，也可能模糊邊緣。</p></section>
+<section id="correlation-convolution"><h2 data-topic-terms="correlation|convolution|相關|卷積">相關照放，卷積先旋轉 180°</h2>
+<p>固定同一個中心和對齊方式。相關直接使用給定的核，左格乘 −1，右格乘 +1，其餘為零。中央得到 160 − 40 = +120。卷積把核旋轉 180°，同一位置得到 40 − 160 = −120。核若旋轉後一模一樣，例如九格均值核，兩種運算對任何影像都給相同結果。只改函式名稱無法判斷符號方向，應先查清它是否翻核。</p></section>
+<section id="boundaries"><h2 data-topic-terms="zero padding|replicate padding|valid|邊界填補">走到左上角，缺的五格怎麼處理？</h2>
+<p>先決定邊界規則。<strong>補零</strong>把超出影像的位置視為 0。<strong>複製邊界</strong>把超界座標移到最近的有效列與欄。<strong>只算完整視窗</strong>則略過所有權重伸出原圖的位置。選擇不同，輸出尺寸和邊緣讀值都可能改變。</p>
+<p>同一個九格均值核放到左上角，補零時四個有效值是 40、40、40、100，得到 220/9 ≈ 24.44。複製邊界補出五個 40，得到 420/9 ≈ 46.67。只算完整視窗時，這張 3×3 圖只剩中央一個有效輸出。</p></section>
+<section id="self-check" data-reader-check><h2>自查｜哪一種核看得出翻轉？</h2>
+<p>把相關換成卷積，中央的均值會改嗎？左右差分的符號會改嗎？</p>
+<details><summary>核對答案</summary><p>均值核旋轉後不變，所以仍是 840/9。左右差分核旋轉後兩端權重交換，所以 +120 變成 −120。兩次都要採相同的邊界和位置規約。</p></details></section>
+<section id="references"><h2>參考教材</h2><p>Gonzalez 與 Woods 4e Global §§3.4–3.5（空間相關、卷積與平滑），以及 MIT《Foundations of Computer Vision》第 15 章。 <a href="https://www.pearson.com/en-gb/subject-catalog/p/digital-image-processing-global-edition/P200000004313?view=educator">Pearson 版次與章目</a> · <a href="https://visionbook.mit.edu/linear_image_filtering.html">MIT 線性影像濾波</a>。本文的九格圖與數值為自製教學資料。</p></section>
+<noscript><nav aria-label="課程導覽"><a href="/principle-explorer-pages/computer-vision/histogram-equalization/">上一篇</a> · <a href="/principle-explorer-pages/computer-vision/spatial-filtering-unit/#article-directory">單元目錄</a> <a href="/principle-explorer-pages/computer-vision/sobel-edges/">下一篇 · Sobel：用兩個方向的灰階差找邊緣</a></nav></noscript>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

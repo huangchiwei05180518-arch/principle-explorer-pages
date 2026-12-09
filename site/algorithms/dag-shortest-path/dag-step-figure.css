@@ -1,0 +1,19 @@
+#dag-relaxation-trace .dag-trace-graphic {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 33.75rem;
+  block-size: auto;
+  margin-inline: auto;
+  font: 650 1rem system-ui, sans-serif;
+  text-anchor: middle;
+}
+#dag-relaxation-trace .dag-trace-graphic [data-step-mark] {
+  fill: inherit;
+  stroke: none;
+}
+#dag-relaxation-trace .step-figure-controls {
+  gap: .35rem;
+}
+#dag-relaxation-trace .step-figure-controls button {
+  padding-inline: .52rem;
+}

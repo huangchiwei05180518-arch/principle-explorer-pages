@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mordell 方程的整數點與無解證明｜原理探索所</title><meta name="description" content="比較找到一組整數解、掃描有限區間，以及用同餘和因式分解證明 Mordell 方程無整數解。"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head>
+<body><a class="skip" href="#main">跳至本文內容</a><header><a class="brand" href="/principle-explorer-pages/courses/">原理探索所</a><a href="/principle-explorer-pages/mathematics/units/divisibility/#extension">文章目錄</a></header>
+<main data-article-body id="main">
+<section class="hero"><div class="eyebrow">數論 / 整除與最大公因數 / 選讀</div><h1 data-search-alias="Mordell 方程|莫德爾方程|巴歇方程|Mordell equation|Bachet and Mordell curves">Mordell 方程的整數點與無解證明</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/number-theory-mordell-equations.svg" width="520" height="152" alt="三的立方減二恰好落在平方數 25，二的立方加七則落在平方數 9 與 16 之間。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">把立方數 27 減去 2，剛好得到平方數 25，所以 3 和 5 配成一組解。若改問「有沒有平方數比某個立方數大 7」，情況就不同。這題掃過一排數還不能下結論，需要用同餘與因式分解排除所有整數。</p>
+</section>
+
+<section id="mordell-search"><h2 data-topic-terms="Mordell 方程整數解|巴歇方程|Bachet equation|bounded integer search">找到一組解，到底證明了什麼？</h2>
+<p>固定整數 <i>k</i>，形如 <i>y</i>²＝<i>x</i>³＋<i>k</i> 的等式叫作 <strong>Mordell 方程</strong>。本篇問的是哪些點的兩個座標都是整數。取 <i>k</i>＝−2 時，<i>x</i>≤1 會使右邊為負，所以從 <i>x</i>＝2 開始，算立方減去 2，再看結果是不是平方。</p>
+<table data-reading-table="standard"><caption><i>y</i>²＝<i>x</i>³−2 的前四個待查值</caption><thead><tr><th scope="col"><i>x</i></th><th scope="col"><i>x</i>³−2</th><th scope="col">與平方數比較</th></tr></thead><tbody><tr><th scope="row">2</th><td>6</td><td>4＜6＜9</td></tr><tr><th scope="row">3</th><td>25</td><td>5²</td></tr><tr><th scope="row">4</th><td>62</td><td>49＜62＜64</td></tr><tr><th scope="row">5</th><td>123</td><td>121＜123＜144</td></tr></tbody></table>
+<p>表上得到 (3, 5) 與 (3, −5)，兩點都確實在曲線上。這張表查完了 <i>x</i>≤5 的情形。要知道更右邊是否也有解，需要另外證明。下一節換一個常數，練習怎麼排除整條曲線上的整數點。</p>
+</section>
+
+<section id="mordell-mod-four"><h2 data-topic-terms="Mordell 模 4|Mordell congruence obstruction">模 4 先把四類縮成一類</h2>
+<p>假設 <i>y</i>²＝<i>x</i>³＋7 有整數解。模 4 的平方只有 0 和 1。把 <i>x</i> 的四種餘數代入右邊，只有 <i>x</i>≡1 時還能通過。</p>
+<table data-reading-table="standard"><caption>四個整數餘數類都在表中</caption><thead><tr><th scope="col"><i>x</i> 除以 4 的餘數</th><th scope="col"><i>x</i>³＋7 除以 4 的餘數</th><th scope="col">可能是平方？</th></tr></thead><tbody><tr><th scope="row">0</th><td>3</td><td>否</td></tr><tr><th scope="row">1</th><td>0</td><td>保留，<i>y</i> 須為偶數</td></tr><tr><th scope="row">2</th><td>3</td><td>否</td></tr><tr><th scope="row">3</th><td>2</td><td>否</td></tr></tbody></table>
+<p>「保留」只代表模 4 還看不出矛盾。例如 <i>x</i>＝1 時，右邊是 8，除以 4 餘 0，卻仍介於 4 和 9 之間。要一次排掉這一整類，得從原式找新的整除條件。</p>
+</section>
+
+<section id="mordell-no-integer-points"><h2 data-topic-terms="Mordell 無整數解|Mordell 7 無解|Mordell no integer solutions">最後一類，卡在 −1 的平方根</h2>
+<p>把兩邊加上 1，右邊就能用立方和分解。</p>
+<p class="eq"><i>y</i>²＋1＝<i>x</i>³＋8＝(<i>x</i>＋2)(<i>x</i>²−2<i>x</i>＋4)。</p>
+<p>左邊為正，所以 <i>x</i>³＋8＞0，得到 <i>x</i>＋2＞0。又因 <i>x</i>≡1（mod 4），<i>x</i>＋2≡3（mod 4）。一個正整數如果除以 4 餘 3，必含至少一個也除以 4 餘 3 的質因數 <i>p</i>。否則它的所有質因數都除以 4 餘 1，乘起來也只會餘 1。</p>
+<p><i>p</i> 整除 <i>x</i>＋2，故整除 <i>y</i>²＋1。這會給出 <i>y</i>²≡−1（mod <i>p</i>），但<a href="../quadratic-supplements/#minus-one">−1 的補充律</a>說明：當 <i>p</i>≡3（mod 4），這個平方根不存在。至此最後一類也被排掉，所以 <i>y</i>²＝<i>x</i>³＋7 無整數解。</p>
+<details id="mordell-sign-check" data-reading-details><summary>自查｜為什麼要先證明 x＋2 是正數？</summary><p>「餘 3 必有餘 3 的質因數」用的是正整數的質因數分解。反例是 −5，它除以 4 餘 3，但絕對值的唯一質因數 5 除以 4 餘 1。本題由 <i>y</i>²＋1＞0 先排除了這個正負號問題。</p></details>
+</section>
+
+<section id="mordell-general-family"><h2 data-topic-terms="Mordell 無解家族|Mordell general obstruction">換常數後，哪幾步還能用？</h2>
+<p>原教材把這招推到一族方程。取整數 <i>M</i>、<i>N</i>，其中 <i>M</i>≡2（mod 4）、<i>N</i> 為奇數，且 |<i>N</i>| 的每個質因數都除以 4 餘 1。這時 <i>y</i>²＝<i>x</i>³＋(<i>M</i>³−<i>N</i>²) 也無整數解。上題用的是 <i>M</i>＝2、<i>N</i>＝1。</p>
+<details id="mordell-family-proof" data-reading-details><summary>展開證明｜試著把 +7 換成 −17</summary>
+<p><i>M</i>³−<i>N</i>²≡3（mod 4），所以同一張表仍只留下 <i>x</i>≡1。移項得 <i>y</i>²＋<i>N</i>²＝<i>x</i>³＋<i>M</i>³＞0，因此 <i>x</i>＋<i>M</i>＞0。又 <i>x</i>＋<i>M</i>≡3（mod 4），其中必有 <i>p</i>≡3（mod 4）的質因數。由立方和分解，<i>p</i> 整除 <i>y</i>²＋<i>N</i>²。因 <i>p</i> 不整除 <i>N</i>，可乘上 <i>N</i><sup>−2</sup>，得到 (<i>yN</i><sup>−1</sup>)²≡−1（mod <i>p</i>），再次矛盾。</p>
+<p>取 <i>M</i>＝2、<i>N</i>＝5，常數是 8−25＝−17。5 是除以 4 餘 1 的質數，所以新方程也無整數解。</p>
+</details>
+</section>
+
+<section id="sources"><h2>教材與回讀</h2>
+<p>第 15.3 節的無解判準與推廣見 <a href="https://math.gordon.edu/ntic/ntic/section-mordell-curves.html">Karl-Dieter Crisman〈Bachet and Mordell Curves〉</a>。使用 <i>x</i>＋2 作因數及其正值檢查，可對照 <a href="https://kconrad.math.uconn.edu/blurbs/gradnumthy/mordelleqn1.pdf">Keith Conrad〈Examples of Mordell’s Equation〉定理 2.1 後的另一證法</a>。</p>
+<p><a href="../quadratic-supplements/#minus-one">回讀 −1 的補充律</a> · <a href="../rational-points-on-conics/">比較有理點與整數點</a> · <a href="/principle-explorer-pages/mathematics/units/divisibility/#extension">返回單元選讀</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

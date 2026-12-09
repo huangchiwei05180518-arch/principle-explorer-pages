@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PRP／PRF 切換界：有限次查詢能分清函數與排列嗎？｜原理探索所</title><meta name="description" content="固定正向查詢，推導理想函數與理想排列的切換界。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/symmetric-encryption/">PRF、PRP 與對稱加密</a></p>
+<h1>PRP／PRF 切換界：有限次查詢能分清函數與排列嗎？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/covers/prp-prf-switching-bound.svg" width="650" height="166" alt="固定正向查詢，推導理想函數與理想排列的切換界。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">理想函數與理想排列都是先抽定一張表。重複查詢同一輸入會得到原答案。對不同輸入，理想函數允許輸出重值，理想排列則排除重值。在大小為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> 的共同定義域和值域中，只看正向查詢時，區分優勢至多為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo form="prefix" stretchy="false">(</mo><mi>q</mi><mo>−</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mi>N</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">q(q-1)/(2N)</annotation></semantics></math>，其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> 是不同查詢輸入的上限，且不超過 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math>。</p></header>
+<section id="shared-draw-for-function-and-permutation">
+<h2 data-topic-terms="PRP PRF 切換">讓兩張表共用抽樣</h2>
+<p>查到新輸入時，理想函數從全部值中均勻抽答案，理想排列從未用過的值中均勻抽。重複的輸入只讀表。我們可以把兩個實驗放在同一個隨機過程裡，讓函數先抽。若抽到尚未用過的值，排列也用這個值。若函數抽到用過的值，排列改從未用過的值中均勻抽。若已用過 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 個值，某個未用值有兩條路徑被選中：函數直接抽中，機率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>N</mi></mrow><annotation encoding="application/x-tex">1/N</annotation></semantics></math>；或者函數抽到已用值，排列重抽時再抽中，機率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mi>i</mi><mi>/</mi><mi>N</mi><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mo form="prefix" stretchy="false">(</mo><mi>N</mi><mo>−</mo><mi>i</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(i/N)/(N-i)</annotation></semantics></math>。相加得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo form="prefix" stretchy="false">(</mo><mi>N</mi><mo>−</mo><mi>i</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">1/(N-i)</annotation></semantics></math>，正好是未用值上的均勻抽樣。</p>
+<p>在第一次重值以前，兩側的紀錄一致。即使查詢者根據前面的答案選下一個輸入，只要兩側使用同一份查詢者亂數，紀錄相同便會做出相同的下一次選擇。第一次重值後，各自按原規則繼續。</p>
+
+
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 119" role="img" aria-label="A new query shares its answer if the function draws an unused value. A reused value separates the two experiments." data-lesson-diagram>
+<text x="172" y="26" fill="#234638" font-family="system-ui,sans-serif" font-size="18" text-anchor="middle">A fresh query</text>
+<text x="87" y="63" fill="#2c7261" font-family="system-ui,sans-serif" font-size="17" text-anchor="middle">Unused value</text>
+<text x="257" y="63" fill="#a34b30" font-family="system-ui,sans-serif" font-size="17" text-anchor="middle">Already used</text>
+<text x="87" y="99" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Same answer</text>
+<text x="257" y="99" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Different answers</text>
+<polyline points="172.00,35.00 87.00,47.00" fill="none" stroke="#2c7261" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="172.00,35.00 257.00,47.00" fill="none" stroke="#2c7261" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg><figcaption>新抽樣若遇到已用值，理想函數與理想排列才可能分開。</figcaption></figure>
+</section>
+<section id="switching-probability-bound">
+<h2 data-topic-terms="切換界|switching lemma">相加得到第一次分開的機率上界</h2>
+<p>若已有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 個相異答案且兩份紀錄仍相同，下一個函數輸出落到已用值的機率是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mi>/</mi><mi>N</mi></mrow><annotation encoding="application/x-tex">i/N</annotation></semantics></math>。第一次分開的機率至多是各步機率上界的總和。紀錄相同時判定也相同，故接受機率差的絕對值至多為</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>q</mi><mo>−</mo><mn>1</mn></mrow></munderover><mfrac><mi>i</mi><mi>N</mi></mfrac><mo>=</mo><mfrac><mrow><mi>q</mi><mo form="prefix" stretchy="false">(</mo><mi>q</mi><mo>−</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow><mrow><mn>2</mn><mi>N</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\sum_{i=0}^{q-1}\frac{i}{N}=\frac{q(q-1)}{2N}.
+</annotation></semantics></math></p>
+<p>右側若超過 1，只剩機率差至多 1 的平凡界。以安全區塊密碼論證時，先用 PRP 安全假設換成理想排列，再加上這個界換成理想函數。這裡只給正向介面，任意函數沒有排列的全域反向介面。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜第三次到底查了什麼？</h2>
+<p>令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">N=4</annotation></semantics></math>。先查兩個不同輸入，第三次重新查第一個輸入。這時上界是多少？改成第三次查另一個新輸入呢？</p>
+<details class="note"><summary>核對答案</summary><p>第一種只有兩個不同輸入，上界為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math>。第二種有三個不同輸入，上界為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn><mo>+</mo><mn>2</mn><mi>/</mi><mn>4</mn><mo>=</mo><mn>3</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4+2/4=3/4</annotation></semantics></math>。實際分開機率可以比上界小。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Boneh–Shoup v0.6 §§4.4.1–4.4.3，本地 PDF 第 148–153 頁，特別是引理 4.4 和定理 4.6。共同抽樣依教材改寫，按不同新輸入逐步相加得到較教材的平方界更緊的版本。自查為自編。<a href="/principle-explorer-pages/mathematics/modern-cryptography/keyed-functions-and-permutations/#function-table">回讀四列函數表</a>。</p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/symmetric-encryption/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/keyed-functions-and-permutations/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/aes-round-transformations/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

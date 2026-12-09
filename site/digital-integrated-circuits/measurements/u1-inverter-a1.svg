@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 216 231" role="img" aria-label="同一個 CMOS 電路的上拉與下拉"><style>text{fill:#35453f;font:600 13px system-ui,sans-serif}
+ .builder-small{font-size:10px}
+ .channel,.gate-plate,.gate-bubble{fill:none;stroke:#35453f;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+ .mos-device[data-type=p][data-state=on] .channel{stroke:#21665b;stroke-width:3.5}
+ .mos-device[data-type=n][data-state=on] .channel{stroke:#9a4e2d;stroke-width:3.5}</style><text x="108" y="24" text-anchor="middle">VDD</text><line x1="92" y1="32" x2="124" y2="32" stroke="#35453f" stroke-width="2"/><line x1="108" y1="32" x2="108" y2="49" stroke="#35453f" stroke-width="2"/><line x1="108" y1="81" x2="108" y2="98" stroke="#35453f" stroke-width="2"/><line x1="32" y1="65" x2="56" y2="65" stroke="#35453f" stroke-width="2"/><g class="mos-device" data-device="P1" data-type="p" data-state="off" transform="translate(108 65)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g><text x="118" y="63" class="builder-label">P1</text><text x="118" y="77" class="builder-small device-state">OFF</text><line x1="32" y1="65" x2="32" y2="159" stroke="#35453f" stroke-width="2"/><line x1="14" y1="112" x2="32" y2="112" stroke="#35453f" stroke-width="2"/><circle cx="32" cy="112" r="3" fill="#35453f"/><text x="3" y="116" class="builder-label">A</text><line x1="108" y1="98" x2="108" y2="126" stroke="#35453f" stroke-width="2"/><line x1="108" y1="112" x2="150" y2="112" stroke="#35453f" stroke-width="2"/><circle cx="108" cy="112" r="3" fill="#35453f"/><text x="155" y="116" class="builder-label">Y</text><line x1="108" y1="126" x2="108" y2="143" stroke="#35453f" stroke-width="2"/><line x1="108" y1="175" x2="108" y2="192" stroke="#35453f" stroke-width="2"/><line x1="32" y1="159" x2="70" y2="159" stroke="#35453f" stroke-width="2"/><g class="mos-device" data-device="N1" data-type="n" data-state="on" transform="translate(108 159)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+
+ </g><text x="118" y="157" class="builder-label">N1</text><text x="118" y="171" class="builder-small device-state">ON</text><line x1="108" y1="192" x2="108" y2="199" stroke="#35453f" stroke-width="2"/><line x1="93" y1="199" x2="123" y2="199" stroke="#35453f" stroke-width="2"/><line x1="98" y1="204" x2="118" y2="204" stroke="#35453f" stroke-width="2"/><line x1="103" y1="209" x2="113" y2="209" stroke="#35453f" stroke-width="2"/><text x="108" y="225" text-anchor="middle">GND</text></svg>

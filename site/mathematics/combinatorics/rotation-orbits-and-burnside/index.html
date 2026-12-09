@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四顆珠轉一圈，為什麼不能直接除以四？｜原理探索所</title><meta name="description" content="比較相鄰紅珠與相對紅珠，數出兩個旋轉等價類。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/combinatorics/">組合數學</a> / <a href="/principle-explorer-pages/mathematics/combinatorics/rotation-equivalence/">旋轉等價與 Burnside 引理</a></p>
+<h1>四顆珠轉一圈，為什麼不能直接除以四？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/combinatorics/previews/rotation-orbits-and-burnside.svg" width="650" height="166" alt="比較相鄰紅珠與相對紅珠，數出兩個旋轉等價類。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">把四顆珠排成一圈，其中恰有兩顆紅珠。只允許旋轉，兩個排法若轉得成同一種，就算同一條珠串。先看為什麼一條珠串可能對應四個排法，也可能只有兩個。</p></header>
+<section id="rotation-orbits">
+<h2 data-topic-terms="旋轉等價|rotation orbit">先取代表，再看看轉出了什麼</h2>
+<p>暫時把四個位置編號，紅色記 R，另一色記 B。六種排法分成兩類。以 RRBB 為代表，旋轉後共有 RRBB、BRRB、BBRR、RBBR 四種。以 RBRB 為代表，只會得到 RBRB 和 BRBR。第二類轉半圈就回到原排法。</p>
+<p>把一種排法在各次旋轉下能到達的集合叫作<strong>軌道</strong>。軌道大小不同時，不能用六種排法直接除以旋轉數。可以改數「某次旋轉讓某個排法維持不變」的配對。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 144" role="img" aria-label="Adjacent red beads have an orbit of size four. Opposite red beads have an orbit of size two." data-lesson-diagram>
+<circle cx="91.0" cy="34.0" r="8" fill="#a34b30"/>
+<circle cx="91.0" cy="34.0" r="2.6" fill="#f5e7d4"/>
+<circle cx="121.0" cy="64.0" r="8" fill="#a34b30"/>
+<circle cx="121.0" cy="64.0" r="2.6" fill="#f5e7d4"/>
+<circle cx="91.0" cy="94.0" r="8" fill="#2c7261"/>
+<circle cx="61.0" cy="64.0" r="8" fill="#2c7261"/>
+<circle cx="256.0" cy="34.0" r="8" fill="#a34b30"/>
+<circle cx="256.0" cy="34.0" r="2.6" fill="#f5e7d4"/>
+<circle cx="286.0" cy="64.0" r="8" fill="#2c7261"/>
+<circle cx="256.0" cy="94.0" r="8" fill="#a34b30"/>
+<circle cx="256.0" cy="94.0" r="2.6" fill="#f5e7d4"/>
+<circle cx="226.0" cy="64.0" r="8" fill="#2c7261"/>
+<text x="91" y="120" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">4 distinct rotations</text>
+<text x="256" y="120" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">2 distinct rotations</text>
+</svg><figcaption>帶圓點的珠是紅珠。相鄰紅珠可轉出 4 種排法，相對紅珠可轉出 2 種。</figcaption></figure>
+</section>
+<section id="rotation-fixed-points">
+<h2 data-topic-terms="旋轉固定點">改數固定住的排法</h2>
+<div class="table-scroll"><table aria-label="比較相鄰紅珠與相對紅珠，數出兩個旋轉等價類。" data-reading-table="standard">
+<thead>
+<tr>
+<th scope="col">旋轉</th>
+<th scope="col">讓排法維持原樣的條件</th>
+<th scope="col" style="text-align: right;">數量</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">0 格</th>
+<td>原樣不動</td>
+<td style="text-align: right;">6</td>
+</tr>
+<tr>
+<th scope="row">1 格</th>
+<td>四格顏色都相同</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<th scope="row">2 格</th>
+<td>每對相對位置同色</td>
+<td style="text-align: right;">2</td>
+</tr>
+<tr>
+<th scope="row">3 格</th>
+<td>四格顏色都相同</td>
+<td style="text-align: right;">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>一共 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mo>+</mo><mn>0</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>0</mn><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">6+0+2+0=8</annotation></semantics></math> 個配對。除以四種旋轉，得到兩個軌道。</p>
+</section>
+<section id="burnside-count">
+<h2 data-topic-terms="Burnside 引理|Burnside lemma">每個軌道怎麼貢獻四個配對？</h2>
+<p>若某個排法靠旋轉能到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> 個不同排法，把它送往同一個目的地的旋轉數量皆相同。理由是接上任意一個能把目的地轉到另一處的旋轉，就能建立這些旋轉間的雙射。四種旋轉因此分成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> 堆，每堆 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>/</mi><mi>s</mi></mrow><annotation encoding="application/x-tex">4/s</annotation></semantics></math> 種，其中返回原樣的一堆就是固定它的旋轉。</p>
+<p>同一軌道的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> 個排法，每個都有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>/</mi><mi>s</mi></mrow><annotation encoding="application/x-tex">4/s</annotation></semantics></math> 種旋轉固定它，因此這條珠串恰好貢獻 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo form="prefix" stretchy="false">(</mo><mn>4</mn><mi>/</mi><mi>s</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">s(4/s)=4</annotation></semantics></math> 個配對。用旋轉數除固定點總和得到軌道數，就是 Burnside 引理在這個例子中的形式。換成有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> 種旋轉的圓環，只要把推導中的 4 換成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>。</p>
+</section>
+<section id="symmetry-closure">
+<h2 data-topic-terms="置換群封閉性|對稱的合成">哪些轉法能放在同一次平均裡？</h2>
+<p>要用 Burnside 引理，允許的置換必須包含恆等、能反向復原，兩個允許的置換接著做也必須仍在集合中。這樣，用其中任何一個置換能互相到達的排法，才會分成互不重疊的等價類。證明裡把一個目的地接著轉到另一個目的地，也仰賴合成後的轉法仍然允許。</p>
+<p>四珠若只列不動、正轉一格和反轉一格，就缺了半圈。RRBB 正轉一次可到 BRRB，再轉一次可到 BBRR，但單用表裡的一個轉法無法從 RRBB 到 BBRR。此時「一次允許的轉法能到達」不具傳遞性。若想讓正轉一格所產生的排法都等價，就要把重複旋轉可產生的半圈也納入。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜四顆珠只放一顆紅</h2>
+<p>四個位置恰有一顆紅珠。依序列出旋轉 0、1、2、3 格的固定點數，再算旋轉等價類。</p>
+<p>四珠若只允許不動和轉半圈，這兩種轉法能不能用 Burnside 平均？恰好兩顆紅珠時有幾類？</p>
+<details class="note"><summary>核對答案</summary><p>固定點為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">4,0,0,0</annotation></semantics></math>；任何非零旋轉都把唯一的紅珠搬到不同位置。平均得到一類。它有四個帶位置編號的排法。</p><p>可以。兩次半圈接起來是不動，半圈也是自己的逆。不動固定全部 6 種，半圈固定交錯的 2 種，平均得到 4 類。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p><a href="https://www.appliedcombinatorics.org/book/s_polya_burnside.html">Keller–Trotter §15.3 Burnside’s Lemma</a>，置換群條件見 §15.2，本地 PDF 第 318–320 頁。固定點平均見本地 PDF 第 321–323 頁，半圈自查為本站自編。<a href="https://www.appliedcombinatorics.org/book/s_polya_polya.html">延伸閱讀 §15.4 的循環指標</a>。</p><p><a href="/principle-explorer-pages/mathematics/combinatorics/rotation-equivalence/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/combinatorics/labelled-exponential-generating-functions/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/combinatorics/cycle-index-and-fixed-colorings/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

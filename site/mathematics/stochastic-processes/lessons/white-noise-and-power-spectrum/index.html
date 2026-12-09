@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>兩點平均怎麼消掉每格交替的訊號？｜原理探索所</title>
+<meta name="description" content="工程選讀。從自共變異和頻率響應兩條路算兩點平均的功率頻譜。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot">
+<main data-article-body id="main">
+<header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/stochastic-processes/">隨機過程</a> / <a href="/principle-explorer-pages/mathematics/stochastic-processes/signal-spectrum/">從延遲相關到功率頻譜</a></p>
+<h1>兩點平均怎麼消掉每格交替的訊號？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/stochastic-processes/covers/white-noise-and-power-spectrum.svg" width="650" height="160" alt="工程選讀。從自共變異和頻率響應兩條路算兩點平均的功率頻譜。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">兩點平均會把每格交替的 ＋1、−1
+抵消。本篇用同一算式觀察，隨機輸入的功率分布在哪些頻率改變。這是工程選讀，先備是上一單元的自共變異、複數指數、線性時不變系統和離散時間傅立葉轉換。</p>
+</header>
+<section id="shared-sample">
+<h2 data-topic-terms="白雜訊|white noise">時間域先找共享的那一格</h2>
+<p>令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mi>t</mi></msub><annotation encoding="application/x-tex">X_t</annotation></semantics></math>
+是零均值、變異數 1
+的離散白雜訊。這裡「白」指不同時刻的共變異為零，計算無須假設獨立或高斯。輸出定為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mi>t</mi></msub><mo>=</mo><mo form="prefix" stretchy="false">(</mo><msub><mi>X</mi><mi>t</mi></msub><mo>+</mo><msub><mi>X</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">Y_t=(X_t+X_{t-1})/2</annotation></semantics></math>。兩個不相關的輸入各帶來
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math>
+的變異數，所以
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>γ</mi><mi>Y</mi></msub><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">\gamma_Y(0)=1/2</annotation></semantics></math>。</p>
+<figure id="reader-visual" data-reader-visual>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 318 164" role="img" aria-label="白雜訊輸入的功率譜水平。兩點平均後以零頻率為高點，正負 π 處都為零。" data-lesson-diagram>
+<polyline points="39.00,126.00 279.00,126.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="159.00,126.00 159.00,28.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="254" y="23" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">PSD</text>
+<text x="25" y="130" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">0</text>
+<text x="25" y="50" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">1</text>
+<text x="243" y="163" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">rad/slot</text>
+<polyline points="39.00,46.00 279.00,46.00" fill="none" stroke="#a34b30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="77" y="37" fill="#a34b30" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Input</text>
+<text x="214" y="80" fill="#2c7261" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Output</text>
+<polyline points="39.00,126.00 44.00,125.66 49.00,124.64 54.00,122.96 59.00,120.64 64.00,117.73 69.00,114.28 74.00,110.35 79.00,106.00 84.00,101.31 89.00,96.35 94.00,91.22 99.00,86.00 104.00,80.78 109.00,75.65 114.00,70.69 119.00,66.00 124.00,61.65 129.00,57.72 134.00,54.27 139.00,51.36 144.00,49.04 149.00,47.36 154.00,46.34 159.00,46.00 164.00,46.34 169.00,47.36 174.00,49.04 179.00,51.36 184.00,54.27 189.00,57.72 194.00,61.65 199.00,66.00 204.00,70.69 209.00,75.65 214.00,80.78 219.00,86.00 224.00,91.22 229.00,96.35 234.00,101.31 239.00,106.00 244.00,110.35 249.00,114.28 254.00,117.73 259.00,120.64 264.00,122.96 269.00,124.64 274.00,125.66 279.00,126.00" fill="none" stroke="#2c7261" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="39" y="148" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">−π</text>
+<text x="159" y="148" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">0</text>
+<text x="279" y="148" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">π</text>
+</svg>
+<figcaption>白雜訊輸入的功率譜水平。兩點平均後以零頻率為高點，正負 π 處都為零。</figcaption>
+</figure>
+<p>把輸出移一格，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Y</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">Y_{t+1}</annotation></semantics></math>
+使用
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mrow><mi>t</mi><mo>+</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">X_{t+1}</annotation></semantics></math>
+與
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mi>t</mi></msub><annotation encoding="application/x-tex">X_t</annotation></semantics></math>，和原來共享
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mi>t</mi></msub><annotation encoding="application/x-tex">X_t</annotation></semantics></math>。共變異展開時，只有這一項保留，每邊乘著
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math>，所以
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>γ</mi><mi>Y</mi></msub><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">\gamma_Y(1)=1/4</annotation></semantics></math>。反方向也一樣。相隔兩格或更多時，沒有共享輸入，所有交叉項都為零。平均後的輸出變得相關。</p>
+</section>
+<section id="power-spectral-density">
+<h2 data-topic-terms="功率頻譜|power spectral density|PSD">用同一組三個數畫頻譜</h2>
+<p>對零均值寬平穩過程，若自共變異在所有整數延遲可絕對加總，功率譜密度為
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>X</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>ω</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>k</mi><mo>∈</mo><mi mathvariant="double-struck">ℤ</mi></mrow></munder><msub><mi>γ</mi><mi>X</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>k</mi><mo form="postfix" stretchy="false">)</mo><msup><mi>e</mi><mrow><mi>−</mi><mi>i</mi><mi>ω</mi><mi>k</mi></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+S_X(\omega)=\sum_{k\in\mathbb Z}\gamma_X(k)e^{-i\omega k}.
+</annotation></semantics></math> 對本例的輸出
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>，非零項只有
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>0</mn><mo>,</mo><mi>±</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">k=0,\pm1</annotation></semantics></math>。把它們代入同一公式，得到
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>Y</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>ω</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo>+</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mi>ω</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+S_Y(\omega)=\tfrac12+\tfrac12\cos\omega .
+</annotation></semantics></math> 在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ω</mi><mo>=</mo><mi>π</mi></mrow><annotation encoding="application/x-tex">\omega=\pi</annotation></semantics></math>
+時為零。這一點對應每格正負交替，恰好被兩點平均抵消。角頻率單位是弧度／格，頻譜每
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>π</mi></mrow><annotation encoding="application/x-tex">2\pi</annotation></semantics></math>
+重複一次。在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">[</mo><mi>−</mi><mi>π</mi><mo>,</mo><mi>π</mi><mo form="postfix" stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[-\pi,\pi]</annotation></semantics></math>
+平均此譜，餘弦項消失，剩下的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math>
+也等於輸出的變異數。</p>
+</section>
+<section id="lti-response">
+<h2 data-topic-terms="頻率響應|frequency response">從系統頻率響應再算一次</h2>
+<p>對零均值寬平穩輸入，若自共變異可絕對加總，且 LTI 系統的脈衝響應
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+絕對可和，輸出仍寬平穩，並有
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>Y</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>ω</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mo form="prefix" stretchy="false">|</mo><mi>H</mi><mo form="prefix" stretchy="false">(</mo><mi>ω</mi><mo form="postfix" stretchy="false">)</mo><msup><mo form="prefix" stretchy="false">|</mo><mn>2</mn></msup><msub><mi>S</mi><mi>X</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>ω</mi><mo form="postfix" stretchy="false">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+S_Y(\omega)=|H(\omega)|^2 S_X(\omega).
+</annotation></semantics></math>
+這來自輸出的自共變異展開成兩次加權求和，取離散時間傅立葉轉換後，一個權重給
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>，另一個給其複共軛。兩點平均只有兩個有限係數，符合以上條件。其頻率響應為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo form="prefix" stretchy="false">(</mo><mi>ω</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>+</mo><msup><mi>e</mi><mrow><mi>−</mi><mi>i</mi><mi>ω</mi></mrow></msup><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">H(\omega)=(1+e^{-i\omega})/2</annotation></semantics></math>。白雜訊的譜為常數
+1，因此得到與時間域相同的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>+</mo><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mi>ω</mi><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">(1+\cos\omega)/2</annotation></semantics></math>。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜把加號改成減號</h2>
+<p>若輸出改成
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Y</mi><mi>t</mi></msub><mo>=</mo><mo form="prefix" stretchy="false">(</mo><msub><mi>X</mi><mi>t</mi></msub><mo>−</mo><msub><mi>X</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">Y_t=(X_t-X_{t-1})/2</annotation></semantics></math>，求延遲
+0 格及 1 格的共變異，並指出消掉的是哪個頻率。</p>
+<details class="note"><summary>核對答案</summary><p>兩項平方後的貢獻沒變，延遲 0 格仍為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math>。相鄰兩筆輸出共享同一個輸入，前後係數一正一負，得延遲
+1 格
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">-1/4</annotation></semantics></math>。頻譜變成
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mrow><mi mathvariant="normal">cos</mi><mo>⁡</mo></mrow><mi>ω</mi><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">(1-\cos\omega)/2</annotation></semantics></math>，在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ω</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\omega=0</annotation></semantics></math>
+為零，對應不隨時間改變的輸入。</p></details>
+</section>
+
+<footer>
+<h2>來源與回讀</h2>
+<p>陳伯寧《隨機過程》Chapter 9 §§9.2–9.4，Hajek《Random
+Processes for Engineers》第 7–8 章。 <a href="https://ocw.nycu.edu.tw/?p=62855&post_type=course_page">陽明交大隨機過程</a></p>
+<p><a href="/principle-explorer-pages/mathematics/stochastic-processes/stationarity/">平穩性與延遲相關</a></p>
+<p><a href="/principle-explorer-pages/mathematics/stochastic-processes/signal-spectrum/">回單元目錄</a></p>
+</footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="288" viewBox="0 0 420 288" role="img" aria-labelledby="title desc">
+  <title id="title">Two points in the disk fold onto the same point in the fundamental cell</title>
+  <desc id="desc">A lies in F and B lies in F − b₁. Translating B by b₁ returns it to F at the point A.</desc>
+  <defs><marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#194b66"/></marker></defs>
+  <rect width="420" height="288" rx="12" fill="#fafbf9"/>
+  <path d="M114 67L216 112V213L114 168Z" fill="#e4eae6" stroke="#5a6c65" stroke-width="2"/>
+  <path d="M216 112L318 157V258L216 213Z" fill="#e4eef4" stroke="#527387" stroke-width="2"/>
+  <circle cx="216" cy="112" r="72" fill="#e6c585" fill-opacity=".21" stroke="#8b6433" stroke-width="2" stroke-dasharray="5 4"/>
+  <path d="M159 102L249 141" stroke="#194b66" stroke-width="2.8" marker-end="url(#arrow)" fill="none"/>
+  <circle cx="153" cy="99" r="5" fill="#194b66" stroke="#fff" stroke-width="1.5"/>
+  <circle cx="255" cy="144" r="5" fill="#194b66" stroke="#fff" stroke-width="1.5"/>
+  <circle cx="216" cy="112" r="2.8" fill="#33433f"/>
+  <g fill="#273a40" font-family="system-ui,sans-serif" font-weight="600" font-size="19">
+    <text x="141" y="65">B</text><text x="265" y="121">A</text><text x="204" y="104">O</text>
+    <text x="222" y="66" fill="#714d20">D</text>
+    <text x="276" y="218">F</text><text x="129" y="151">F − b₁</text>
+    <text x="198" y="149" fill="#194b66">b₁</text>
+  </g>
+</svg>

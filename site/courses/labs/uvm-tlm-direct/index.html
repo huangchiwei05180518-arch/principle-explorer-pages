@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UVM 圖 4／5｜直接 put、get</title><style>
+body{margin:0;color:#17463c;background:#f4f7f4;font:17px system-ui,sans-serif}main{max-width:920px;margin:auto;padding:20px 17px}a{color:inherit}h1{margin:14px 0 7px}p{line-height:1.55;margin:8px 0}svg{width:100%;height:auto;display:block}article{border:1px solid #b8cbc3;border-radius:12px;background:#fffdf8;padding:10px 13px;margin:11px 0}.buttons{display:flex;gap:9px;flex-wrap:wrap}button,.tool,select{border:1px solid #668d80;border-radius:6px;padding:6px 10px;background:#fffdf8;color:#17463c;font:inherit}button:not(:disabled),select,.tool{cursor:pointer}button:disabled{opacity:.55}code{font-size:.94em}ol{padding-left:24px}</style></head><body><main>
+<a href="/principle-explorer-pages/systemverilog/uvm-agent/#tlm-direct-put-get">返回 UVM Agent 課文</a>
+<h1>圖 4／5｜直接呼叫 put() 或 get()</h1>
+<p>沒有 FIFO，只有發起呼叫的流程。流程進入提供方的 task，等它返回才執行呼叫者的下一行。</p>
+<div class="buttons"><label>圖例 <select id="mode"><option value="put">圖 4：put()</option><option value="get">圖 5：get()</option></select></label><label><input type="checkbox" id="delay">加一個自編的提供方等待點</label></div>
+<article id="graph" aria-label="直接 TLM 接線和資料方向"></article>
+<article id="endpoints"></article>
+<div class="buttons"><button id="step">走下一步</button><button id="reset">重來</button><a class="tool" id="export" download>下載 SVG</a></div>
+<article><strong>同一流程的紀錄</strong><ol id="steps" aria-live="polite"></ol></article>
+<p>選擇額外等待只用來區分「阻塞」與「一定花時間」：取消也仍是阻塞呼叫。這是依 Accellera UVM 1.2 圖 4／5 重製的流程示意，不是 SystemVerilog 編譯或模擬。</p>
+<script type="module" src="./run.mjs"></script>
+</main></body></html>

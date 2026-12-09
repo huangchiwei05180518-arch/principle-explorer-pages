@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>誤差的正負抵銷後，為什麼平方還是離不開它？｜原理探索所</title><meta name="description" content="用三種誤差值看見相關為零仍可以相依。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/probability/">機率</a> / <a href="/principle-explorer-pages/mathematics/probability/joint-distributions/">聯合分布、變換與卷積</a></p>
+<h1>誤差的正負抵銷後，為什麼平方還是離不開它？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/probability/previews/zero-covariance-dependent.svg" width="650" height="166" alt="用三種誤差值看見相關為零仍可以相依。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">某裝置的帶符號誤差 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> 等可能地取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">-1,0,1</annotation></semantics></math>。紀錄器同時存下 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><msup><mi>X</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">Y=X^2</annotation></semantics></math>。若誤差方向對稱，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math> 的共變異數是多少？這個數字能不能說明兩份紀錄互相獨立？</p></header>
+<section id="centered-products">
+<h2 data-topic-terms="零共變異">從中心化後的乘積開始</h2>
+<p>共變異數是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Cov</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mo form="prefix" stretchy="false">(</mo><mi>X</mi><mo>−</mo><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mi>X</mi><mo form="postfix" stretchy="false">]</mo><mo form="postfix" stretchy="false">)</mo><mo form="prefix" stretchy="false">(</mo><mi>Y</mi><mo>−</mo><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mi>Y</mi><mo form="postfix" stretchy="false">]</mo><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">\operatorname{Cov}(X,Y)=E[(X-E[X])(Y-E[Y])]</annotation></semantics></math>，展開得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mi>X</mi><mi>Y</mi><mo form="postfix" stretchy="false">]</mo><mo>−</mo><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mi>X</mi><mo form="postfix" stretchy="false">]</mo><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mi>Y</mi><mo form="postfix" stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">E[XY]-E[X]E[Y]</annotation></semantics></math>。</p>
+<div class="table-scroll"><table aria-label="用三種誤差值看見相關為零仍可以相依。" data-reading-table="standard">
+<thead>
+<tr>
+<th scope="col" style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math></th>
+<th scope="col" style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math></th>
+<th scope="col" style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">XY</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math></th>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math></td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math></td>
+</tr>
+<tr>
+<th scope="row" style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math></th>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math></td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math></td>
+</tr>
+<tr>
+<th scope="row" style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math></th>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math></td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+<p>左右兩筆的乘積抵銷，所以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mi>X</mi><mi>Y</mi><mo form="postfix" stretchy="false">]</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">E[XY]=0</annotation></semantics></math>。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mi>X</mi><mo form="postfix" stretchy="false">]</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">E[X]=0</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mi>Y</mi><mo form="postfix" stretchy="false">]</mo><mo>=</mo><mn>2</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">E[Y]=2/3</annotation></semantics></math>，共變異數恰好是 0。兩個變數的變異數都大於 0，所以除以標準差之後，相關係數也為 0。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 153" role="img" aria-label="Zero covariance" data-lesson-diagram>
+<polyline points="55.00,113.00 282.00,113.00" fill="none" stroke="#234638" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="166.00,121.00 166.00,19.00" fill="none" stroke="#234638" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="81" y="133" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">−1</text>
+<text x="166" y="133" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">0</text>
+<text x="251" y="133" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">1</text>
+<text x="291" y="117" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">X</text>
+<text x="151" y="22" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Y</text>
+<circle cx="81" cy="42" r="5" fill="#a34b30"/>
+<circle cx="166" cy="113" r="5" fill="#2c7261"/>
+<circle cx="251" cy="42" r="5" fill="#a34b30"/>
+<text x="145" y="46" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">1</text>
+</svg><figcaption>左右兩點的 X 方向相反，Y 卻相同。知道 X 仍然能確定 Y。</figcaption></figure>
+</section>
+<section id="dependency-test">
+<h2 data-topic-terms="不相關但相依|uncorrelated but dependent">找一格就能排除獨立</h2>
+<p>若知道 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">X=0</annotation></semantics></math>，便立刻知道 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">Y=0</annotation></semantics></math>。因此 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>Y</mi><mo>=</mo><mn>0</mn><mo>∣</mo><mi>X</mi><mo>=</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">P(Y=0\mid X=0)=1</annotation></semantics></math>，和邊際機率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>Y</mi><mo>=</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>1</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">P(Y=0)=1/3</annotation></semantics></math> 不同。這兩個變數有明確的函數依賴，卻沒有線性相關。</p>
+<p>反方向有用：若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>,</mo><mi>Y</mi></mrow><annotation encoding="application/x-tex">X,Y</annotation></semantics></math> 獨立且有有限二階動差，就有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mi>X</mi><mi>Y</mi><mo form="postfix" stretchy="false">]</mo><mo>=</mo><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mi>X</mi><mo form="postfix" stretchy="false">]</mo><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mi>Y</mi><mo form="postfix" stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">E[XY]=E[X]E[Y]</annotation></semantics></math>，所以共變異數為零。要判斷是否獨立，應回頭查聯合分布能否分解。這個方向差異也會影響加總模型。展開平方可得</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>X</mi><mo>+</mo><mi>Y</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mrow><mi mathvariant="normal">Var</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>X</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mrow><mi mathvariant="normal">Var</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>Y</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mn>2</mn><mrow><mi mathvariant="normal">Cov</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo form="postfix" stretchy="false">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">\operatorname{Var}(X+Y)=\operatorname{Var}(X)+\operatorname{Var}(Y)+2\operatorname{Cov}(X,Y).</annotation></semantics></math></p>
+<p>只要共變異數恰好為 0，這條變異數式就能直接相加，即使兩者仍然相依。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜只改誤差出現的機率</h2>
+<p>把 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">X=-1,0,1</annotation></semantics></math> 的機率改成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>4</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/4,1/4,1/2</annotation></semantics></math>，仍令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><msup><mi>X</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">Y=X^2</annotation></semantics></math>。算共變異數，看看原本的抵銷還剩多少。</p>
+<details class="note"><summary>核對答案</summary><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mi>X</mi><mo form="postfix" stretchy="false">]</mo><mo>=</mo><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">E[X]=1/4</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mi>Y</mi><mo form="postfix" stretchy="false">]</mo><mo>=</mo><mn>3</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">E[Y]=3/4</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mi>X</mi><mi>Y</mi><mo form="postfix" stretchy="false">]</mo><mo>=</mo><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">E[XY]=1/4</annotation></semantics></math>。共變異數是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn><mo>−</mo><mn>3</mn><mi>/</mi><mn>16</mn><mo>=</mo><mn>1</mn><mi>/</mi><mn>16</mn></mrow><annotation encoding="application/x-tex">1/4-3/16=1/16</annotation></semantics></math>。原先的抵銷取決於兩端等可能。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math> 仍由 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> 決定，兩者依舊相依。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Bertsekas 與 Tsitsiklis，Introduction to Probability 第 2 版 §4.2，本地 PDF 第 227 頁起。<a href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/pages/unit-ii/">MIT 6.041SC 一般隨機變數單元</a>。</p><p><a href="/principle-explorer-pages/mathematics/probability/joint-distributions/#article-directory">回單元文章目錄</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

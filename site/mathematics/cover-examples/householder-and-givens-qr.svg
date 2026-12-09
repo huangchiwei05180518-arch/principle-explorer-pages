@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<title>Householder reflection sends (3, 4) to (−5, 0). The vector lengths are equal, and the line joining their tips is perpendicular to the mirror.</title>
+<defs>
+<marker id="tip0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#7ae0c9" stroke-width="2"/></marker>
+<marker id="tip1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#f8ca8a" stroke-width="2"/></marker>
+<marker id="tip2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#ff9988" stroke-width="2"/></marker>
+</defs>
+<rect x="0.00" y="0.00" width="640.00" height="262.00" fill="#10202b" stroke="none" stroke-width="2"/>
+<path d="M121.00 173.00L526.00 173.00" fill="none" stroke="#34505b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M350.00 42.00L350.00 232.00" fill="none" stroke="#34505b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M283.30 39.60L376.10 225.20" fill="none" stroke="#acc2c8" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M437.00 57.00L205.00 173.00" fill="none" stroke="#acc2c8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="6 6"/>
+<path d="M350.00 173.00L437.00 57.00" fill="none" stroke="#7ae0c9" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip0)"/>
+<path d="M350.00 173.00L205.00 173.00" fill="none" stroke="#f8ca8a" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#tip1)"/>
+<text x="463.00" y="52.00" text-anchor="middle" font-size="29" fill="#7ae0c9" font-weight="620">x</text>
+<text x="179.00" y="182.00" text-anchor="middle" font-size="29" fill="#f8ca8a" font-weight="620">Hx</text>
+<text x="252.00" y="45.00" text-anchor="middle" font-size="25" fill="#acc2c8" font-weight="620">v⊥</text>
+<circle cx="350.00" cy="173.00" r="4" fill="#f1f5eb" stroke="none" stroke-width="2"/>
+</svg>

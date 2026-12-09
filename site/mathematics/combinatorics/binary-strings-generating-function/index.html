@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>六格放三個 1，怎麼從生成函數讀出 4？｜原理探索所</title><meta name="description" content="拆出開頭的 0 或 10，按長度與 1 的個數取係數。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/combinatorics/">組合數學</a> / <a href="/principle-explorer-pages/mathematics/combinatorics/ordinary-generating-functions/">受限結構的普通生成函數</a></p>
+<h1>六格放三個 1，怎麼從生成函數讀出 4？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/combinatorics/previews/binary-strings-generating-function.svg" width="650" height="166" alt="拆出開頭的 0 或 10，按長度與 1 的個數取係數。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">回到第一單元的題目。六格恰有三個 1，相鄰不能同為 1。這次讓長度和 1 的個數都可以變。先寫出所有合法字串共用的一條分解規則，最後才挑出想數的那一格。</p></header>
+<section id="prefix-cases">
+<h2 data-topic-terms="受限字串遞迴">讀字串的開頭</h2>
+<p>合法字串只有四種開頭情況：空字串、單獨的 1、以 0 開頭、以 10 開頭。以 1 開頭且後面還有字元時，第二格只能是 0。去掉 0 或 10 後，餘下仍是任意合法字串。反向加回這兩段前綴也一定合法，因為兩段皆以 0 結尾。這四類互斥，拆法唯一。</p>
+<p>用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mrow><mi>n</mi><mo>,</mo><mi>k</mi></mrow></msub><annotation encoding="application/x-tex">a_{n,k}</annotation></semantics></math> 表示長 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>、恰有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 個 1 的合法字串數。對 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n\ge2</annotation></semantics></math>，以 0 開頭給 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>k</mi></mrow></msub><annotation encoding="application/x-tex">a_{n-1,k}</annotation></semantics></math>，以 10 開頭給 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>a</mi><mrow><mi>n</mi><mo>−</mo><mn>2</mn><mo>,</mo><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">a_{n-2,k-1}</annotation></semantics></math>。所以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>a</mi><mrow><mi>n</mi><mo>,</mo><mi>k</mi></mrow></msub><mo>=</mo><msub><mi>a</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>k</mi></mrow></msub><mo>+</mo><msub><mi>a</mi><mrow><mi>n</mi><mo>−</mo><mn>2</mn><mo>,</mo><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">a_{n,k}=a_{n-1,k}+a_{n-2,k-1}</annotation></semantics></math>。初值由長度 0 和 1 直接讀出，負的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 或 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>&gt;</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">k&gt;n</annotation></semantics></math> 的格設為 0。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 144" role="img" aria-label="The four valid six-bit strings are 101010, 101001, 100101 and 010101." data-lesson-diagram>
+<rect x="102" y="15" width="22" height="21" fill="#eaf1e7" stroke="#789386"/>
+<text x="113" y="30" fill="#a34b30" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">1</text>
+<rect x="127" y="15" width="22" height="21" fill="none" stroke="#789386"/>
+<text x="138" y="30" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">0</text>
+<rect x="152" y="15" width="22" height="21" fill="#eaf1e7" stroke="#789386"/>
+<text x="163" y="30" fill="#a34b30" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">1</text>
+<rect x="177" y="15" width="22" height="21" fill="none" stroke="#789386"/>
+<text x="188" y="30" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">0</text>
+<rect x="202" y="15" width="22" height="21" fill="#eaf1e7" stroke="#789386"/>
+<text x="213" y="30" fill="#a34b30" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">1</text>
+<rect x="227" y="15" width="22" height="21" fill="none" stroke="#789386"/>
+<text x="238" y="30" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">0</text>
+<rect x="102" y="40" width="22" height="21" fill="#eaf1e7" stroke="#789386"/>
+<text x="113" y="55" fill="#a34b30" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">1</text>
+<rect x="127" y="40" width="22" height="21" fill="none" stroke="#789386"/>
+<text x="138" y="55" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">0</text>
+<rect x="152" y="40" width="22" height="21" fill="#eaf1e7" stroke="#789386"/>
+<text x="163" y="55" fill="#a34b30" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">1</text>
+<rect x="177" y="40" width="22" height="21" fill="none" stroke="#789386"/>
+<text x="188" y="55" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">0</text>
+<rect x="202" y="40" width="22" height="21" fill="none" stroke="#789386"/>
+<text x="213" y="55" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">0</text>
+<rect x="227" y="40" width="22" height="21" fill="#eaf1e7" stroke="#789386"/>
+<text x="238" y="55" fill="#a34b30" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">1</text>
+<rect x="102" y="65" width="22" height="21" fill="#eaf1e7" stroke="#789386"/>
+<text x="113" y="80" fill="#a34b30" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">1</text>
+<rect x="127" y="65" width="22" height="21" fill="none" stroke="#789386"/>
+<text x="138" y="80" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">0</text>
+<rect x="152" y="65" width="22" height="21" fill="none" stroke="#789386"/>
+<text x="163" y="80" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">0</text>
+<rect x="177" y="65" width="22" height="21" fill="#eaf1e7" stroke="#789386"/>
+<text x="188" y="80" fill="#a34b30" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">1</text>
+<rect x="202" y="65" width="22" height="21" fill="none" stroke="#789386"/>
+<text x="213" y="80" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">0</text>
+<rect x="227" y="65" width="22" height="21" fill="#eaf1e7" stroke="#789386"/>
+<text x="238" y="80" fill="#a34b30" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">1</text>
+<rect x="102" y="90" width="22" height="21" fill="none" stroke="#789386"/>
+<text x="113" y="105" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">0</text>
+<rect x="127" y="90" width="22" height="21" fill="#eaf1e7" stroke="#789386"/>
+<text x="138" y="105" fill="#a34b30" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">1</text>
+<rect x="152" y="90" width="22" height="21" fill="none" stroke="#789386"/>
+<text x="163" y="105" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">0</text>
+<rect x="177" y="90" width="22" height="21" fill="#eaf1e7" stroke="#789386"/>
+<text x="188" y="105" fill="#a34b30" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">1</text>
+<rect x="202" y="90" width="22" height="21" fill="none" stroke="#789386"/>
+<text x="213" y="105" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">0</text>
+<rect x="227" y="90" width="22" height="21" fill="#eaf1e7" stroke="#789386"/>
+<text x="238" y="105" fill="#a34b30" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">1</text>
+<text x="176" y="132" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">Length 6 · weight 3</text>
+</svg><figcaption>六格恰有三個 1 且不相鄰，四種合法排列都在圖中。</figcaption></figure>
+</section>
+<section id="two-markers">
+<h2 data-topic-terms="雙變數生成函數|bivariate generating function">把長度和重量分開記</h2>
+<p>每個 0 貢獻 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>，每個 1 貢獻 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">xy</annotation></semantics></math>。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 記長度，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> 記 1 的數量。令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msub><mo>∑</mo><mrow><mi>n</mi><mo>,</mo><mi>k</mi><mo>≥</mo><mn>0</mn></mrow></msub><msub><mi>a</mi><mrow><mi>n</mi><mo>,</mo><mi>k</mi></mrow></msub><msup><mi>x</mi><mi>n</mi></msup><msup><mi>y</mi><mi>k</mi></msup></mrow><annotation encoding="application/x-tex">F(x,y)=\sum_{n,k\ge0}a_{n,k}x^ny^k</annotation></semantics></math>，四類分解給出</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>1</mn><mo>+</mo><mi>x</mi><mi>y</mi><mo>+</mo><mi>x</mi><mi>F</mi><mo>+</mo><msup><mi>x</mi><mn>2</mn></msup><mi>y</mi><mi>F</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">F=1+xy+xF+x^2yF,</annotation></semantics></math></p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mfrac><mrow><mn>1</mn><mo>+</mo><mi>x</mi><mi>y</mi></mrow><mrow><mn>1</mn><mo>−</mo><mi>x</mi><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup><mi>y</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">F=\frac{1+xy}{1-x-x^2y}.</annotation></semantics></math></p>
+<p>在形式冪級數中，只要計算到指定次方就夠了。把 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>x</mi><mo>−</mo><msup><mi>x</mi><mn>2</mn></msup><mi>y</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">1/(1-x-x^2y)</annotation></semantics></math> 寫為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mrow><mi>j</mi><mo>≥</mo><mn>0</mn></mrow></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>+</mo><msup><mi>x</mi><mn>2</mn></msup><mi>y</mi><msup><mo form="postfix" stretchy="false">)</mo><mi>j</mi></msup></mrow><annotation encoding="application/x-tex">\sum_{j\ge0}(x+x^2y)^j</annotation></semantics></math>。要取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mn>6</mn></msup><msup><mi>y</mi><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">x^6y^3</annotation></semantics></math>，分子取 1 時要恰好三段 10，只有一種。分子取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">xy</annotation></semantics></math> 時，剩兩段 10 和一段 0，把 0 放在三個位置之一，得到三種。總共 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>3</mn><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">1+3=4</annotation></semantics></math>。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜邊界情況與取係數</h2>
+<p>用分解求 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">[</mo><msup><mi>x</mi><mn>0</mn></msup><msup><mi>y</mi><mn>0</mn></msup><mo form="postfix" stretchy="false">]</mo><mi>F</mi></mrow><annotation encoding="application/x-tex">[x^0y^0]F</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">[</mo><msup><mi>x</mi><mn>4</mn></msup><msup><mi>y</mi><mn>3</mn></msup><mo form="postfix" stretchy="false">]</mo><mi>F</mi></mrow><annotation encoding="application/x-tex">[x^4y^3]F</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">[</mo><msup><mi>x</mi><mn>5</mn></msup><msup><mi>y</mi><mn>3</mn></msup><mo form="postfix" stretchy="false">]</mo><mi>F</mi></mrow><annotation encoding="application/x-tex">[x^5y^3]F</annotation></semantics></math>，其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">[</mo><msup><mi>x</mi><mi>n</mi></msup><msup><mi>y</mi><mi>k</mi></msup><mo form="postfix" stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[x^ny^k]</annotation></semantics></math> 表示取該項係數。</p>
+<details class="note"><summary>核對答案</summary><p>依序為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1,0,1</annotation></semantics></math>。空字串是唯一長度 0 的字串。三個 1 至少需要兩個隔開的 0。長度剛好 5 時只能是 10101。</p></details>
+<p>再算 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><mtext>[</mtext><msup><mi>x</mi><mn>9</mn></msup><msup><mi>y</mi><mn>4</mn></msup><mtext>]</mtext><mi>F</mi></math>：長度 9、恰有四個 1，且任兩個 1 不相鄰。先分開算分子兩項各貢獻幾個，再加總。</p>
+<details class="note"><summary>核對取係數</summary><p>分子選 1：末尾沒有單獨的 1。四個 <code>10</code> 用去 8 格，還要一個 <code>0</code>；把它放在五個區塊中的任一個位置，有 5 種。</p><p>分子選 <var>xy</var>：末尾留一格給單獨的 1。剩下 8 格要放三個 <code>10</code> 和兩個 <code>0</code>；從五個區塊位置選三個給 <code>10</code>，有 10 種。兩類按末尾是 0 或 1 分開，不會重複，因此共有 5 + 10 = 15 種。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Waterloo MATH 239 本地原講義 §2.2、§§2.8–2.9。<a href="https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/combinatorics/restricted-binary-strings/">回讀第一單元的壓縮雙射</a>及<a href="https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/generating-functions/#coefficient">取係數</a>。</p><p><a href="/principle-explorer-pages/mathematics/combinatorics/ordinary-generating-functions/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/combinatorics/surjections-by-missing-labels/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/combinatorics/catalan-first-return/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

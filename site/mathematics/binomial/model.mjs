@@ -1,0 +1,3 @@
+export function choose(n,k){if(!Number.isInteger(n)||n<0||n>50||!Number.isInteger(k))throw Error('integer n 0..50 and integer k required');if(k<0||k>n)return 0n;k=Math.min(k,n-k);let v=1n;for(let i=1;i<=k;i++)v=v*BigInt(n-k+i)/BigInt(i);return v;}
+export function words(n,k){if(!Number.isInteger(n)||n<0||n>8||!Number.isInteger(k)||k<0||k>n)throw Error('enumeration n 0..8, k 0..n');return Array.from({length:2**n},(_,m)=>Array.from({length:n},(_,i)=>(m>>i)&1?'b':'a').join('')).filter(w=>[...w].filter(c=>c==='b').length===k);}
+export function row(n){if(!Number.isInteger(n)||n<0||n>50)throw Error('integer n 0..50 required');return Array.from({length:n+1},(_,k)=>choose(n,k));}

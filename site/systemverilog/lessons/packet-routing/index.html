@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>封包交換器與停等｜原理探索所</title>
+<meta name="description" content="一包資料已選定出口 1。最後一拍已提出，下游卻暫停接收。交換器得把哪幾件事保留到下一個上升緣？">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+<link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/packet-switch/course.css">
+</head>
+<body class="bond"><main class="bond-page sv-foundation sv-merged sv-packet" data-article-body>
+<header data-sv-next="讓入口與兩個出口各自重組封包，再核對它是否走對出口。"><p class="eyebrow ui-eyebrow"><a href="/principle-explorer-pages/systemverilog/units/packet-switch/">驗證一進二出封包交換器</a></p>
+<h1 data-search-alias="Packet Switch 封包交換器|Ready Valid 握手|封包路由|backpressure 停等|單格緩衝器">封包交換器與停等</h1>
+<p class="lede">一包資料已選定出口 1。最後一拍已提出，下游卻暫停接收。交換器得把哪幾件事保留到下一個上升緣？</p></header>
+<p class="sv-lesson-goal"><strong>這課要會</strong> 依首部與握手規則，逐拍推出出口、有效訊號與緩衝格的內容。</p>
+
+<section id="packet-spec">
+<h2 data-topic-terms="封包規格|Packet Switch|封包選路">一進二出交換器的規格</h2>
+<p>一個入口通往出口 0 或出口 1。每條連線的 <code>data</code> 是 8 位元。送端用 <code>valid</code> 表示資料已備妥，收端用 <code>ready</code> 表示可收。只有兩者都為 1 的時脈上升緣，該字節才完成交接。</p>
+<div class="table-scroll"><table data-reading-table="standard">
+<caption>這個教學交換器對合法封包的規則</caption>
+<thead><tr><th scope="col">項目</th><th scope="col">規則</th></tr></thead>
+<tbody>
+<tr><th scope="row">首部</th><td>第一個字節的最高位選出口，低七位給資料長度。長度為 1–4，單位是資料拍。</td></tr>
+<tr><th scope="row">轉送</th><td>首部與後續資料按順序走同一個出口。每包結束後，下一個入口字節才視為新首部。</td></tr>
+<tr><th scope="row">緩衝</th><td>入口先把一個字節存進格子。已有字節可在本拍交付時，入口也可以在同一拍存入下一個。</td></tr>
+<tr><th scope="row">停等與重設</th><td>格子滿且選中出口未就緒時，保留格內的出口、<code>valid</code> 和 <code>data</code>。在 <code>rst_n=0</code> 的上升緣清空格子並回到等待首部。</td></tr>
+</tbody>
+</table></div>
+<p>送端在尚未交接時，會維持同一筆有效資料。交換器記的 <code>remaining</code> 是入口還欠幾拍資料。它等入口真的交接才減一。</p>
+</section>
+
+<section id="packet-stall">
+<h2 data-topic-terms="slot_dst|封包有效訊號|packet handshake">用格內的出口決定能不能收新資料</h2>
+<p>入口收到首部時，<code>packet_dst</code> 記下這一整包的出口，後續資料沿用它；<code>slot_dst</code> 記的是目前格內這一個字節要走的出口。入口已收完一包時，格內可能還有該包最後一個字節，仍要依 <code>slot_dst</code> 送出。</p>
+<p>格子空就能收新資料；格子滿就看 <code>out_ready[slot_dst]</code>。<code>?:</code> 依條件選值，<code>2'b10</code> 表示出口 1 有效、出口 0 無效。</p>
+<pre tabindex="0" data-language="systemverilog" aria-label="緩衝格的出口有效與入口就緒"><code>assign out_valid = !full ? 2'b00 : (slot_dst ? 2'b10 : 2'b01);
+assign in_ready = !full || out_ready[slot_dst];</code></pre>
+</section>
+
+<section id="packet-timing" data-sv-worked="逐拍追出口 1 的封包">
+<h2 data-topic-terms="packet backpressure|封包停等|封包逐拍表">第二拍資料在哪一拍交付？</h2>
+<p>從空格開始。入口先送十進位 130，它的最高位是 1、低七位是 2，因此後面的 21、34 都走出口 1。T4 時入口已提出下一包的首部 2，該首部指定出口 0。出口 0 一直就緒，出口 1 只在 T4 暫停一拍。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="封包交換器的五拍紀錄">
+<table data-reading-table="standard" class="packet-timing">
+<caption>T1 是重設解除後的第一個上升緣，起初格子為空。時脈上升緣同時有效且就緒才交接。數值為十進位。</caption>
+<thead><tr><th scope="col">上升緣</th><th scope="col">入口</th><th scope="col">出口 1</th><th scope="col">緣後格內</th></tr></thead>
+<tbody>
+<tr><th scope="row">T1</th><td>收下首部 130</td><td>閒置</td><td>存 130，鎖定出口 1</td></tr>
+<tr><th scope="row">T2</th><td>收下資料 21</td><td>交付 130</td><td>存 21</td></tr>
+<tr><th scope="row">T3</th><td>收下資料 34</td><td>交付 21</td><td>存 34</td></tr>
+<tr data-held><th scope="row">T4</th><td>首部 2 等待</td><td>34 等待，<code>ready=0</code></td><td>保留 34，走出口 1</td></tr>
+<tr><th scope="row">T5</th><td>收下首部 2</td><td>交付 34</td><td>存 2，走出口 0</td></tr>
+</tbody>
+</table>
+</div>
+<p>T3 過後，<code>remaining=0</code>，入口回到等待首部，但最後的 34 仍在格內，<code>slot_dst=1</code>。T4 即使出口 0 就緒，入口還是要看 <code>out_ready[1]</code>；它是 0，所以 <code>in_ready=0</code>，34 和首部 2 都得等。T5 同一個上升緣交出 34、接下首部 2，緣後格子才改存給出口 0 的首部。</p>
+</section>
+
+<section id="worked-check"><h2>自我檢查</h2>
+<p>T4 時仍有 34 在格內，入口仍提出首部 2。若這一拍改為只有出口 1 就緒，T4 能完成哪些交接？緣後格子會存什麼？</p>
+<details class="reading-check"><summary>核對推理</summary><p>格內的 34 選的是出口 1，所以出口 1 收下 34，入口也可同拍接下首部 2。緣後格子存的是 2，接下來由出口 0 就緒時接走。</p></details>
+</section>
+
+<details data-reading-details><summary>選做實作｜核對停等與同拍收送</summary>
+<section id="packet-routing-run" data-sv-unit-practice data-toc-omit>
+<h3>從逐拍紀錄核對交換器</h3>
+<p>下載 <a href="/principle-explorer-pages/systemverilog/packet-switch/packet_switch.sv" download>交換器 RTL</a>和 <a href="/principle-explorer-pages/systemverilog/packet-switch/packet_switch_tb.sv" download>共用測試台</a>，把兩檔放在同一資料夾。使用支援 C++20 的編譯器、make，以及命令列可執行的 Z3。本例原用 Verilator 5.032，現行檔案已用 5.054 搭配 Z3 4.13.3 複驗。</p>
+<pre tabindex="0" aria-label="編譯封包交換器與共用測試台" data-language="bash"><code>verilator --binary --timing --assert -j 2 --top-module packet_switch_tb packet_switch.sv packet_switch_tb.sv</code></pre>
+<pre tabindex="0" aria-label="執行五拍轉送主例" data-language="bash"><code>./obj_dir/Vpacket_switch_tb +TRACE</code></pre>
+<p>紀錄中 <code>take</code> 表示上升緣已交接，<code>hold</code> 表示已提出資料但還在等。測試台接著提出出口 0 的首部 2，用來驗證兩個出口及同拍收送。先看 T4 和 T5。</p>
+<pre tabindex="0" aria-label="停等前後的預期紀錄" data-language="text"><code>TRACE tick=4 in=hold(2) out0=idle out1=hold(34)
+TRACE tick=5 in=take(2) out0=idle out1=take(34)
+MATCH tick=5 port=1 dst=1 len=2
+MATCH tick=8 port=0 dst=0 len=2
+ENV_PASS accepted=2 matched=2 port0=1 port1=1 pending=0</code></pre>
+<p>程式也用斷言核對兩個出口的有效位元，以及等待之後的資料是否維持。試著把 RTL 的 <code>out_ready[slot_dst]</code> 改成 <code>out_ready[0]</code>，重新編譯。T4 的出口 1 仍在等，RTL 卻會覆寫格子。應看到 <code>SWITCH_FAIL output 1 changed while stalled</code>。</p>
+</section>
+</details>
+
+<section id="resources"><h2>教材與參考</h2>
+<ul><li>本單元使用自製的封包格式與單格 RTL。可回讀<a href="/principle-explorer-pages/systemverilog/lessons/ready-valid-buffer/#elastic-buffer-replace">單格緩衝器的同拍收送</a>與<a href="/principle-explorer-pages/systemverilog/lessons/sva/#stall-assertion-assertion">等待後的持穩斷言</a>。</li></ul>
+</section>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body></html>

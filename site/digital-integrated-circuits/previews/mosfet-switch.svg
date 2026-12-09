@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 214" width="520" height="214" lang="en" role="img" aria-labelledby="title desc">
+  <title id="title">CMOS inverter schematic in both logic states</title>
+  <desc id="desc">The PMOS gate has a circle and the NMOS gate has none. At input zero the PMOS connects the output to VDD. At input one the NMOS connects it to ground.</desc>
+  <defs>
+    <path id="input" d="M39 120h33 M96 84H72v72h38 M110 73v22 M110 145v22"/>
+    <circle id="pmos-bubble" cx="103" cy="84" r="7"/>
+    <path id="pmos" d="M131 49h34 M148 49v18h-20v32h20v21"/>
+    <path id="nmos" d="M148 120v21h-20v32h20v16 M134 189h28 M139 194h18 M144 199h8"/>
+    <path id="output" d="M148 120h39"/>
+    <g id="terminals">
+      <text x="148" y="43" text-anchor="middle">VDD</text>
+      <text x="169" y="198">GND</text>
+      <text x="23" y="125">A</text>
+    </g>
+  </defs>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <g stroke-width="2.3" stroke="#35453f">
+      <use href="#input"/><use href="#pmos-bubble"/>
+      <use href="#input" x="260"/><use href="#pmos-bubble" x="260"/>
+    </g>
+    <g stroke-width="2.2" stroke="#63716b">
+      <use href="#nmos"/><use href="#pmos" x="260"/>
+    </g>
+    <g stroke-width="3.3">
+      <g stroke="#21665b"><use href="#pmos"/><use href="#output"/></g>
+      <g stroke="#9a4e2d"><use href="#nmos" x="260"/><use href="#output" x="260"/></g>
+    </g>
+  </g>
+  <g>
+    <circle cx="72" cy="120" r="3.1" fill="#35453f"/>
+    <circle cx="332" cy="120" r="3.1" fill="#35453f"/>
+    <circle cx="148" cy="120" r="3.5" fill="#21665b"/>
+    <circle cx="408" cy="120" r="3.5" fill="#9a4e2d"/>
+  </g>
+  <g fill="#233c36" font-family="system-ui, sans-serif" font-size="17" font-weight="600">
+    <use href="#terminals"/><use href="#terminals" x="260"/>
+    <g font-size="21" font-weight="700">
+      <text x="128" y="20" text-anchor="middle">A = 0</text>
+      <text x="388" y="20" text-anchor="middle">A = 1</text>
+      <text x="194" y="126" fill="#1b594f">Y = 1</text>
+      <text x="454" y="126" fill="#8b4324">Y = 0</text>
+    </g>
+    <text x="159" y="89" fill="#1b594f">PMOS ON</text>
+    <text x="159" y="161" fill="#52645d">NMOS OFF</text>
+    <text x="419" y="89" fill="#52645d">PMOS OFF</text>
+    <text x="419" y="161" fill="#8b4324">NMOS ON</text>
+  </g>
+</svg>

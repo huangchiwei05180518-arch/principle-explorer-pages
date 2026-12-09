@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>通用雜湊與有限域碰撞界｜原理探索所</title><meta name="description" content="固定兩個訊息，從有限域差多項式的根數算碰撞上界。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/hashing-and-key-derivation/">雜湊、MAC 與 HKDF</a></p>
+<h1>通用雜湊與有限域碰撞界</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/covers/universal-hashing-collision-bound.svg" width="650" height="166" alt="固定兩個訊息，從有限域差多項式的根數算碰撞上界。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead"><strong>通用雜湊</strong>用一族由金鑰索引的函數估計碰撞風險。先固定兩個不同輸入 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>,</mo><msup><mi>m</mi><mo>′</mo></msup></mrow><annotation encoding="application/x-tex">m,m'</annotation></semantics></math>，再均勻抽一把金鑰 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>。若每對不同輸入都滿足 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mrow><mi mathvariant="normal">Pr</mi><mo>⁡</mo></mrow><mi>A</mi></msub><mo form="prefix" stretchy="false">[</mo><msub><mi>h</mi><mi>A</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>m</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msub><mi>h</mi><mi>A</mi></msub><mo form="prefix" stretchy="false">(</mo><msup><mi>m</mi><mo>′</mo></msup><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">]</mo><mo>≤</mo><mi>ε</mi></mrow><annotation encoding="application/x-tex">\Pr_A[h_A(m)=h_A(m')]\le\varepsilon</annotation></semantics></math>，這個函數族就有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math> 的通用碰撞界。這裡的機率來自選函數，兩個輸入已經固定。</p></header>
+<section id="polynomial-collision-bound">
+<h2 data-topic-terms="通用雜湊|universal hashing|finite-field collision bound">把兩份訊息的碰撞換成找根</h2>
+<p>取質數 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math>，在有限域 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="double-struck">𝔽</mi><mi>p</mi></msub><annotation encoding="application/x-tex">\mathbb F_p</annotation></semantics></math> 做模 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> 的加乘。訊息域是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi mathvariant="double-struck">𝔽</mi><mi>p</mi><mi>d</mi></msubsup><annotation encoding="application/x-tex">\mathbb F_p^d</annotation></semantics></math>，輸入是固定長度的域元素向量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mo form="prefix" stretchy="false">(</mo><msub><mi>m</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>m</mi><mi>d</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">m=(m_1,\ldots,m_d)</annotation></semantics></math>，令金鑰 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> 在域內均勻取樣。取</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mi>a</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>m</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msub><mi>m</mi><mn>1</mn></msub><mi>a</mi><mo>+</mo><msub><mi>m</mi><mn>2</mn></msub><msup><mi>a</mi><mn>2</mn></msup><mo>+</mo><mi>⋯</mi><mo>+</mo><msub><mi>m</mi><mi>d</mi></msub><msup><mi>a</mi><mi>d</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+h_a(m)=m_1a+m_2a^2+\cdots+m_da^d.
+</annotation></semantics></math></p>
+<p>兩份輸入若雜湊相同，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> 必為差多項式 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>D</mi><mo form="prefix" stretchy="false">(</mo><mi>X</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>d</mi></msubsup><mo form="prefix" stretchy="false">(</mo><msub><mi>m</mi><mi>i</mi></msub><mo>−</mo><msubsup><mi>m</mi><mi>i</mi><mo>′</mo></msubsup><mo form="postfix" stretchy="false">)</mo><msup><mi>X</mi><mi>i</mi></msup></mrow><annotation encoding="application/x-tex">D(X)=\sum_{i=1}^d(m_i-m_i')X^i</annotation></semantics></math> 的根。至少有一個係數不同，因此 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math> 非零。若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> 是根，就能提出因式 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>−</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">X-\alpha</annotation></semantics></math>。在域上除以這個因式後，其他根仍是商多項式的根。重複一次就少一階，因此最多有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">deg</mi><mo>⁡</mo></mrow><mi>D</mi><mo>≤</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">\deg D\le d</annotation></semantics></math> 個不同的根。均勻抽取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> 時得到</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Pr</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">[</mo><msub><mi>h</mi><mi>A</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>m</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msub><mi>h</mi><mi>A</mi></msub><mo form="prefix" stretchy="false">(</mo><msup><mi>m</mi><mo>′</mo></msup><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">]</mo><mo>≤</mo><mrow><mi mathvariant="normal">min</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>,</mo><mi>d</mi><mi>/</mi><mi>p</mi><mo form="postfix" stretchy="false">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\Pr[h_A(m)=h_A(m')]\le\min(1,d/p).
+</annotation></semantics></math></p>
+<p>當 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>≥</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">d\ge p</annotation></semantics></math>，這個界只能給出 1。若要處理不同長度，還要明確編碼長度，才能保證不同輸入對應不同多項式。</p>
+
+</section>
+<section id="five-key-example">
+<h2 data-topic-terms="有限域碰撞界">五個金鑰中，哪三個會碰撞？</h2>
+<p>取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">p=5</annotation></semantics></math>，兩份輸入選 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(2,2,1)</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(0,0,0)</annotation></semantics></math>。前者的多項式為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>X</mi><mo>+</mo><mn>2</mn><msup><mi>X</mi><mn>2</mn></msup><mo>+</mo><msup><mi>X</mi><mn>3</mn></msup></mrow><annotation encoding="application/x-tex">2X+2X^2+X^3</annotation></semantics></math>，也就是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo form="prefix" stretchy="false">(</mo><mi>X</mi><mo>−</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mo form="prefix" stretchy="false">(</mo><mi>X</mi><mo>−</mo><mn>2</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">X(X-1)(X-2)</annotation></semantics></math> 在模 5 下的展開。後者值恆為零。只需找前者的根：</p>
+<div class="table-scroll"><table aria-label="固定兩個訊息，從有限域差多項式的根數算碰撞上界。" data-reading-table="standard">
+<thead>
+<tr>
+<th scope="col">金鑰 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math></th>
+<th scope="col">0</th>
+<th scope="col">1</th>
+<th scope="col">2</th>
+<th scope="col">3</th>
+<th scope="col">4</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">差多項式的值</th>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>4</td>
+</tr>
+</tbody>
+</table></div>
+<p>這一對輸入恰有三個碰撞金鑰，碰撞機率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>/</mi><mn>5</mn></mrow><annotation encoding="application/x-tex">3/5</annotation></semantics></math> 達到上界。若在抽樣後根據金鑰挑輸入，就超出了這個固定訊息對的界線。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 172" role="img" aria-label="Five key values give residues zero, zero, zero, one and four. The first three are collisions with the zero polynomial." data-lesson-diagram>
+<polyline points="61.00,27.00 61.00,115.00 322.00,115.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="31" y="25" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Value</text>
+<text x="313" y="138" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Key</text>
+<polyline points="56.00,115.00 61.00,115.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="42" y="119" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">0</text>
+<polyline points="56.00,95.00 61.00,95.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="42" y="99" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">1</text>
+<polyline points="56.00,75.00 61.00,75.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="42" y="79" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">2</text>
+<polyline points="56.00,55.00 61.00,55.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="42" y="59" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">3</text>
+<polyline points="56.00,35.00 61.00,35.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="42" y="39" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">4</text>
+<circle cx="88" cy="115" r="6" fill="#a34b30"/>
+<text x="88" y="138" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">0</text>
+<circle cx="139" cy="115" r="6" fill="#a34b30"/>
+<text x="139" y="138" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">1</text>
+<circle cx="190" cy="115" r="6" fill="#a34b30"/>
+<text x="190" y="138" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">2</text>
+<circle cx="241" cy="95" r="6" fill="#2c7261"/>
+<text x="241" y="138" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">3</text>
+<circle cx="292" cy="35" r="6" fill="#2c7261"/>
+<text x="292" y="138" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">4</text>
+<text x="149" y="163" fill="#a34b30" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">Three collision keys</text>
+</svg><figcaption>五個金鑰各對應一個點。橘點的值為零，恰好是與零多項式碰撞的三把金鑰。</figcaption></figure>
+</section>
+<section id="affine-pairwise-independence" data-reader-check>
+<h2 data-topic-terms="成對獨立|有限域|仿射函數|pairwise independence">成對獨立：任取兩個值都獨立，為什麼三個值不一定？</h2>
+<p>若任意兩個不同位置的隨機變數，其聯合機率都等於兩個邊際機率的乘積，就叫<strong>成對獨立</strong>。這只保證兩個位置，不保證三個位置也能各自挑值。以下用一條隨機直線在有限域中的取值來看差別。</p>
+<h3>任意指定兩個位置的值，恰好選定一條直線</h3>
+<p>令 <var>p</var> 是質數，全部計算取模 <var>p</var>。從 0 到 <var>p</var> − 1 獨立均勻選 <var>a</var>、<var>b</var>，包含 <var>a</var> = 0，再定義 <var>Y</var><sub><var>x</var></sub> = <var>ax</var> + <var>b</var>。總共有 <var>p</var><sup>2</sup> 組等可能的係數。這是一個抽完係數後固定的函數，不是每換一個 <var>x</var> 都重新抽係數。</p>
+<ol>
+<li><strong>看單一位置。</strong>固定位置 <var>x</var> 與指定值 <var>u</var>。任給 <var>a</var>，恰有一個 <var>b</var> ≡ <var>u</var> − <var>ax</var> 會使 <var>Y</var><sub><var>x</var></sub> = <var>u</var>。因此符合的係數有 <var>p</var> 組，所求機率是 1/<var>p</var>。</li>
+<li><strong>看兩個不同的位置。</strong>要在 <var>x</var>、<var>z</var> 分別得到 <var>u</var>、<var>v</var>，便要解 <var>ax</var> + <var>b</var> ≡ <var>u</var> 與 <var>az</var> + <var>b</var> ≡ <var>v</var>。兩式相減得 <var>a</var>(<var>z</var> − <var>x</var>) ≡ <var>v</var> − <var>u</var>。由於位置在模 <var>p</var> 下不同，<var>z</var> − <var>x</var> 是有反元素的非零餘數；它唯一決定 <var>a</var>，代回也唯一決定 <var>b</var>。</li>
+<li><strong>比較機率。</strong>一組合格係數的機率是 1/<var>p</var><sup>2</sup>，恰等於單點的 1/<var>p</var> 乘上另一點的 1/<var>p</var>。這對所有 <var>u</var>、<var>v</var> 都成立，而不只是兩個值相等的時候，因此成對獨立。</li>
+</ol>
+<p>但當至少有三個不同位置，前兩個值就已經決定整條直線，第三個值沒有辦法再任意指定。若三者互相獨立且各自均勻，每一組三個值都應有機率 1/<var>p</var><sup>3</sup>；這裡不合直線的組合卻完全不會出現。</p>
+<h3>算例｜模 5 的三個位置</h3>
+<p>指定 <var>Y</var><sub>0</sub> = 1、<var>Y</var><sub>2</sub> = 4。第一個條件得 <var>b</var> = 1，第二個得 2<var>a</var> ≡ 3。2 的反元素是 3，所以 <var>a</var> ≡ 9 ≡ 4。任選到這組係數的機率是 1/25。</p>
+<p>同一組係數給出 <var>Y</var><sub>1</sub> ≡ 4 + 1 ≡ 0。若除了前兩個條件，還要 <var>Y</var><sub>1</sub> = 1，三個條件同時發生的機率就是 0，並非三個邊際機率相乘得到的 1/125。</p>
+<div class="lesson-check"><p><strong>自查｜兩點定了，第三點還能指定嗎？</strong>用同樣方法在模 7 下獨立均勻選係數。若指定 <var>Y</var><sub>1</sub> = 4、<var>Y</var><sub>3</sub> = 3，請解出唯一的係數，算這兩個條件同時成立的機率，再判斷能否另外要求 <var>Y</var><sub>2</sub> = 1，並說明理由。</p>
+<details class="note"><summary>核對答案</summary><p>相減得 2<var>a</var> ≡ −1 ≡ 6。2 的反元素是 4，故 <var>a</var> ≡ 24 ≡ 3；代回得 <var>b</var> = 1。兩個指定條件同時成立的機率是 1/49。此時 <var>Y</var><sub>2</sub> ≡ 2 × 3 + 1 ≡ 0，所以不能再要求它為 1；三個條件的共同機率是 0，不是 1/343。</p></details></div>
+<p class="source-note" data-teaching-source="affine-pairwise-independence">教材對照：UC San Diego CSE 290-B，<a href="https://cseweb.ucsd.edu/classes/fa13/cse290-b/notes-lecture2.pdf#page=1">《Constructing k-wise Independent Variables》§1、§2.1（PDF 1）</a>。沿用講義的成對獨立定義與模質數仿射構造；三點不可任意指定的推理及兩個數值例子在此補寫。</p>
+</section>
+
+<section id="practice" data-reader-check>
+<h2>自查｜改成模 6 會怎麼樣？</h2>
+<p>同樣用一次多項式。把兩個輸入設成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>3</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(3)</annotation></semantics></math> 與 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(0)</annotation></semantics></math>，金鑰在 0 至 5 均勻取樣。根有幾個？哪一步不再適用？</p>
+<details class="note"><summary>核對答案</summary><p>差值 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>a</mi></mrow><annotation encoding="application/x-tex">3a</annotation></semantics></math> 在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">a=0,2,4</annotation></semantics></math> 時都是 0，機率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math>。模 6 下有非零元素乘起來等於零，例如 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>⋅</mo><mn>2</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">3\cdot2=0</annotation></semantics></math>。提出一個因式後，不能用另一個因子非零來保證商仍為零，根數證明因此失效。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Boneh–Shoup《A Graduate Course in Applied Cryptography》v0.6，§7.1、§7.2.1，本地 PDF 第 269–273 頁。本站固定三格與模 6 自查為自編。<a href="/principle-explorer-pages/mathematics/modern-cryptography/hashes-and-message-authentication/#hash-properties">回讀雜湊的碰撞定義</a>。</p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/hashing-and-key-derivation/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/sha2-sha3-and-shake/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/one-time-authentication-difference-bound/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

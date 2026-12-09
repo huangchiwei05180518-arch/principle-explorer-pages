@@ -1,0 +1,10 @@
+/* One catalog of runnable templates, not a second list of course links. */
+.template-picker{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:.3rem .55rem;align-items:end;flex:1 1 min(100%,28rem);min-width:0}
+.template-picker select{width:100%;min-width:0}
+.template-picker #template-help{grid-column:1/-1;font-size:.84rem;margin:0}
+.template-picker #template-help[hidden]{display:none}
+.template-picker button{white-space:nowrap}
+@media(max-width:390px){
+ .template-picker{grid-template-columns:minmax(0,1fr)}
+ .template-picker button{justify-self:start}
+}

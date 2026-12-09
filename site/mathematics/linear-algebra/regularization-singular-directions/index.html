@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>正則化如何縮小奇異方向？｜原理探索所</title><meta name="description" content="從 SVD 看不同奇異方向的縮減，並驗證權重趨零時的偽逆極限。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/linear-algebra/">線性代數</a> / <a href="/principle-explorer-pages/mathematics/units/svd-applications-unit/">SVD 幾何、低秩近似與偽逆</a> / 選修第 4 篇</p>
+<h1>正則化如何縮小奇異方向？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/linear-regularization-singular-directions.svg" width="650" height="185" alt="從 SVD 看不同奇異方向的縮減，並驗證權重趨零時的偽逆極限。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">前篇把兩個感測方向分開解，權重增加時兩個分量都變小。不過，兩者縮小的程度不同。換到奇異向量的座標，即使原矩陣不是對角的，也能逐個方向看懂差異。</p></header>
+<section id="singular-gain">
+<h2 data-topic-terms="奇異值縮減|singular value shrinkage">每個奇異方向都有自己的係數</h2>
+<p>令矩陣的奇異分解為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mi>U</mi><mi mathvariant="normal">Σ</mi><msup><mi>V</mi><mi mathvariant="sans-serif">𝖳</mi></msup></mrow><annotation encoding="application/x-tex">A=U\Sigma V^\mathsf{T}</annotation></semantics></math>。若
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>i</mi></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sigma_i&gt;0</annotation></semantics></math>，記
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>u</mi><mi>i</mi></msub><annotation encoding="application/x-tex">u_i</annotation></semantics></math>
+為第
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+個左奇異向量、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>i</mi></msub><annotation encoding="application/x-tex">v_i</annotation></semantics></math>
+為相應的右奇異向量。寫
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>i</mi></msub><mo>=</mo><msubsup><mi>u</mi><mi>i</mi><mi mathvariant="sans-serif">𝖳</mi></msubsup><mi>b</mi></mrow><annotation encoding="application/x-tex">c_i=u_i^\mathsf{T}b</annotation></semantics></math>
+及
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>i</mi></msub><mo>=</mo><msubsup><mi>v</mi><mi>i</mi><mi mathvariant="sans-serif">𝖳</mi></msubsup><mi>x</mi></mrow><annotation encoding="application/x-tex">z_i=v_i^\mathsf{T}x</annotation></semantics></math>。在這一對方向上，資料項只看
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>σ</mi><mi>i</mi></msub><msub><mi>z</mi><mi>i</mi></msub><mo>−</mo><msub><mi>c</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">\sigma_i z_i-c_i</annotation></semantics></math>，正則化項則加上
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><msubsup><mi>z</mi><mi>i</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\lambda z_i^2</annotation></semantics></math>。</p>
+<p>將這一維的常態方程整理，可以讀出
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>i</mi></msub><mo>=</mo><mfrac><msub><mi>σ</mi><mi>i</mi></msub><mrow><msubsup><mi>σ</mi><mi>i</mi><mn>2</mn></msubsup><mo>+</mo><mi>λ</mi></mrow></mfrac><mspace width="0.167em"></mspace><msub><mi>c</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+z_i=\frac{\sigma_i}{\sigma_i^2+\lambda}\,c_i.
+</annotation></semantics></math>
+大於零的奇異值都可以這樣逐一處理。右零空間的方向只留下
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><msubsup><mi>z</mi><mi>i</mi><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">\lambda z_i^2</annotation></semantics></math>，當
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda&gt;0</annotation></semantics></math>
+時最小值落在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">z_i=0</annotation></semantics></math>。資料在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+的欄空間正交補上的分量只留下固定殘差。左奇異向量在輸出量測空間，右奇異向量在待估的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+空間。</p>
+</section>
+<section id="noise">
+<h2 data-topic-terms="噪聲放大">小奇異值的方向縮得更多</h2>
+<p>原本非零奇異值用
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msub><mi>σ</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">1/\sigma_i</annotation></semantics></math>
+乘資料分量。將正則化係數除以這個原係數，得到縮減比例
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>σ</mi><mi>i</mi><mn>2</mn></msubsup><mi>/</mi><mo form="prefix" stretchy="false">(</mo><msubsup><mi>σ</mi><mi>i</mi><mn>2</mn></msubsup><mo>+</mo><mi>λ</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\sigma_i^2/(\sigma_i^2+\lambda)</annotation></semantics></math>。用前篇
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mrow><mi mathvariant="normal">diag</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">A=\operatorname{diag}(2,1)</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mn>4</mn><mo>,</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">b=(4,1)</annotation></semantics></math>，取
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\lambda=1</annotation></semantics></math>，兩個比例為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>/</mi><mn>5</mn></mrow><annotation encoding="application/x-tex">4/5</annotation></semantics></math>
+和
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math>。乘回原本的解分量
+2、1，便得到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mi>/</mi><mn>5</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">8/5,1/2</annotation></semantics></math>。</p>
+<p>再把較弱的第二個奇異值變成
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>10</mn></mrow><annotation encoding="application/x-tex">1/10</annotation></semantics></math>，只比較第二筆讀值多出
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>10</mn></mrow><annotation encoding="application/x-tex">1/10</annotation></semantics></math>
+時解的改變量。不加正則化時，該擾動要除以
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>10</mn></mrow><annotation encoding="application/x-tex">1/10</annotation></semantics></math>，解的第二分量因此多
+1。若取
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\lambda=1</annotation></semantics></math>，用新係數乘這筆擾動，得到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>101</mn></mrow><annotation encoding="application/x-tex">1/101</annotation></semantics></math>。這說明資料噪聲在弱方向的放大會被壓低。同一係數也會縮小真實訊號在該方向的貢獻，權重仍須按資料尺度與噪聲考慮。</p>
+</section>
+<section id="pseudoinverse-limit">
+<h2 data-topic-terms="偽逆極限|pseudoinverse limit">讓權重逼近零，缺秩的方向怎麼辦？</h2>
+<p>固定
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>，令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>
+從正側趨近 0。每個正奇異值的係數趨近
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msub><mi>σ</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">1/\sigma_i</annotation></semantics></math>，屬於右零空間的分量則一直為零。把各方向加回來，極限是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>A</mi><mo>+</mo></msup><mi>b</mi></mrow><annotation encoding="application/x-tex">A^+b</annotation></semantics></math>，也就是原最小平方的最短解。因為原最小平方在正奇異方向已決定需要的座標，而額外的零空間分量只會增加長度，故此極限正好選出其中長度最短的那一個。</p>
+<p>這裡矩陣和資料是固定的。對很小但大於零的奇異值，權重降得夠小之後，係數仍會回到較大的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><msub><mi>σ</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">1/\sigma_i</annotation></semantics></math>。因此「<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>
+很小」要放在與
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>σ</mi><mi>i</mi><mn>2</mn></msubsup><annotation encoding="application/x-tex">\sigma_i^2</annotation></semantics></math>
+同一尺度下讀。</p>
+<figure id="reader-visual" data-reader-visual>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 185" role="img" aria-label="權重為 1，奇異值為 1 時保留一半，奇異值為 2 時保留五分之四。" data-lesson-diagram>
+<polyline points="46.00,22.00 46.00,140.00 304.00,140.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="178" y="171" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Singular value</text>
+<text x="80" y="18" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Relative gain</text>
+<polyline points="46.00,140.00 49.04,139.88 52.08,139.53 55.11,138.94 58.15,138.14 61.19,137.12 64.23,135.90 67.26,134.50 70.30,132.93 73.34,131.22 76.38,129.37 79.41,127.40 82.45,125.35 85.49,123.21 88.53,121.02 91.56,118.78 94.60,116.52 97.64,114.24 100.68,111.96 103.71,109.70 106.75,107.45 109.79,105.23 112.83,103.04 115.86,100.90 118.90,98.80 121.94,96.75 124.98,94.76 128.01,92.82 131.05,90.94 134.09,89.12 137.12,87.35 140.16,85.65 143.20,84.01 146.24,82.42 149.28,80.89 152.31,79.42 155.35,78.00 158.39,76.63 161.43,75.32 164.46,74.06 167.50,72.85 170.54,71.68 173.57,70.56 176.61,69.48 179.65,68.45 182.69,67.45 185.72,66.50 188.76,65.58 191.80,64.69 194.84,63.85 197.88,63.03 200.91,62.24 203.95,61.49 206.99,60.76 210.03,60.07 213.06,59.39 216.10,58.75 219.14,58.12 222.18,57.52 225.21,56.95 228.25,56.39 231.29,55.85 234.33,55.34 237.36,54.84 240.40,54.36 243.44,53.89 246.47,53.44 249.51,53.01 252.55,52.59 255.59,52.19 258.62,51.80 261.66,51.43 264.70,51.06 267.74,50.71 270.77,50.37 273.81,50.04 276.85,49.72 279.89,49.41 282.93,49.11 285.96,48.83 289.00,48.55" fill="none" stroke="#2c7261" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="136" cy="88.0" r="5" fill="#a34b30"/>
+<text x="136" y="76.0" fill="#a34b30" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">1/2</text>
+<circle cx="226" cy="56.8" r="5" fill="#a34b30"/>
+<text x="226" y="44.8" fill="#a34b30" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">4/5</text>
+</svg>
+<figcaption>權重為 1，奇異值為 1 時保留一半，奇異值為 2 時保留五分之四。</figcaption>
+</figure>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜用奇異座標重驗三個權重</h2>
+<p>用
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mrow><mi mathvariant="normal">diag</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">A=\operatorname{diag}(2,1)</annotation></semantics></math>
+與
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mn>4</mn><mo>,</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">b=(4,1)</annotation></semantics></math>
+重算
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\lambda=0,1,4</annotation></semantics></math>
+的分量。接著把第二奇異值改成 0，求
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda&gt;0</annotation></semantics></math>
+的解與
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>→</mo><msup><mn>0</mn><mo>+</mo></msup></mrow><annotation encoding="application/x-tex">\lambda\to0^+</annotation></semantics></math>
+的極限。</p>
+<details class="note"><summary>核對答案</summary><p>此例的左右奇異方向都沿座標軸，直接把 4 和 1
+各乘對應的係數，三組解依序為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(2,1)</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>8</mn><mi>/</mi><mn>5</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(8/5,1/2)</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>5</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(1,1/5)</annotation></semantics></math>。缺秩時，第二座標為零，第一座標為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mi>/</mi><mo form="prefix" stretchy="false">(</mo><mn>4</mn><mo>+</mo><mi>λ</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">8/(4+\lambda)</annotation></semantics></math>。其極限為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mo>,</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(2,0)</annotation></semantics></math>。任意的第二座標都無法讓第二筆預測從
+0 變成 1。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Stanford EE263，2026 夏季，第 17 講 p.16、第 11 講
+pp.6–9。噪聲擾動與取捨例為本站自編。 <a href="https://ee263.stanford.edu/lectures/26q3/original/17_svd.pdf#page=16">Stanford EE263 講義</a></p>
+<p><a href="/principle-explorer-pages/mathematics/linear-algebra/regularized-least-squares/">回讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/units/svd-applications-unit/">回單元目錄</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

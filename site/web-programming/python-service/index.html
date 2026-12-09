@@ -1,0 +1,50 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Python 服務邏輯與輸入驗證｜原理探索所</title><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="../web.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"><style>.flow{display:none;grid-template-columns:repeat(3,1fr);gap:12px}.flow div,.lab{padding:18px;background:#e5eee2;border-radius:12px}button,select{font:inherit;max-width:100%;padding:12px;margin:8px 0}:focus-visible{outline:3px solid #ad5428;outline-offset:3px}#result{overflow-wrap:anywhere}figure{margin:20px 0}.flow-diagram{display:block;width:100%;height:auto}.flow-caption{font-size:1rem}@media(max-width:650px){.flow{display:grid;grid-template-columns:1fr}.flow-desktop{display:none}}</style></head><body><main data-article-body><header><p class="ui-eyebrow">網頁程式設計 / Python服務邏輯</p><h1 data-search-alias="把活動規則交給Python，先不要急著開伺服器">Python 服務邏輯與輸入驗證</h1><p class="lead">純函式負責驗證輸入、計算並回傳結果，把網路與儲存留給外層程式。觀星活動有 20 席、已預約 8 席。先用這個例子算出剩餘席次，再判斷指定人數能否容納。</p><p>先備：JavaScript函式、物件與條件判斷，以及<a href="../http-messages/">HTTP方法與狀態碼</a>。這是從已會的前端語言轉入Python的完整橋接單元。完成後，你會有可執行的名額查詢、輸入契約和自動測試；本篇不開HTTP服務、不扣名額，也不要求先懂Django或類別。</p><a class="button" href="#python">先寫會回傳12的函式 →</a></header>
+<section id="map"><h2>1. 先拆出不依賴網頁的規則</h2><figure class="flow-desktop"><img class="flow-diagram" src="flow.svg" width="800" height="400" alt="由路徑與方法分派，驗證文字3，計算12席，回傳查詢結果；未接HTTP"><figcaption class="flow-caption">先看右上角的文字轉整數，再沿箭頭看計算與回傳；這是函式責任圖，不是網路傳輸圖。</figcaption></figure><div class="flow flow-mobile" role="group" aria-label="路徑分派、驗證、計算三階段"><div><strong>① 選哪個處理</strong><p>方法GET、路徑/activity，交給名額查詢。</p></div><div><strong>② 輸入可用嗎</strong><p>文字「3」能轉成合法人數；「0」不行。</p></div><div><strong>③ 算出結果</strong><p>剩12席；3人放得下。這是查詢，不是訂位。</p></div></div><p>圖與窄版文字序列分的是責任，不是三台電腦。今天把三段寫成同一台電腦裡的Python函式。往後的HTTP接線才會把請求拆成方法、路徑和參數，並將結果編成回應。</p></section>
+<section id="python"><h2>2. 相同的計算，換一種寫法</h2><pre aria-label="2. 相同的計算，換一種寫法" data-language="python"><code>def remaining_seats(capacity, reserved):
+    return capacity - reserved
+
+print(remaining_seats(20, 8))</code></pre><p>Python用def定義函式；capacity與reserved是兩個參數，呼叫時依序收到20與8。冒號後換行，函式內統一縮排四個空格。這不是美觀而已：縮排決定哪些行屬於函式，取代JavaScript的區塊大括號。不要混用Tab與空格。</p><p>return把12交給呼叫位置；print才把12印在終端機，不會寫進網站。函式執行到結尾而未回傳值，或只寫return而沒有值時，會得到None，類似「沒有提供結果」，不能當成0席。Python通常不寫分號，也不用let或const宣告變數。</p><pre aria-label="2. 相同的計算，換一種寫法" data-language="python"><code>capacity = 20
+packed = False
+note = None</code></pre><p>=是指定，==是比較是否相等；布林值寫True、False，空值寫None，大小寫和JavaScript不同。#後面是單行註解。先另存為hello.py，再執行它；完整下載與執行步驟在後面，別把Python貼進瀏覽器的JavaScript主控台。</p><details><summary>把return那行移到最左邊會怎樣？</summary><p>它不再屬於函式，而return不能寫在函式外，會出現語法錯誤。若只是少打一個空格，也可能破壞區塊。先看錯誤指出的行與縮排，不要急著改計算公式。</p></details></section>
+<section id="dict"><h2>3. 用字典交回不只一個答案</h2><pre aria-label="3. 用字典交回不只一個答案" data-language="python"><code>activity = {'title': '週六觀星', 'remaining': 12}
+print(activity['title'])
+print(activity.get('missing'))</code></pre><p>Python的dict（字典）用鍵對應值，這裡兩個鍵都是字串。用['title']讀取已存在的鍵，不是activity.title。讀不存在的鍵會產生KeyError；get找不到時預設回None。它不是JSON字串：Python可以用單引號，布林寫True，JSON卻用雙引號與true。真正輸出JSON還需要序列化，今天先回Python字典。</p><p>名額判斷也要放進結果：remaining是剩幾席，requested是詢問人數，fits是能不能容納。fits=False不代表查詢壞掉；它可能正確回答「人數超過剩餘席次」。</p></section>
+<section id="types"><h2>4. 不是任何看起來像數字的值都能減</h2><pre aria-label="4. 不是任何看起來像數字的值都能減" data-language="python"><code>def remaining_seats(capacity, reserved):
+    if type(capacity) is not int or type(reserved) is not int:
+        raise ValueError('capacity與reserved必須是整數，不接受布林值')
+    if capacity &lt; 0 or reserved &lt; 0 or reserved &gt; capacity:
+        raise ValueError('需符合0 &lt;= reserved &lt;= capacity')
+    return capacity - reserved</code></pre><p>type取得值的型別；int表示Python整數，str表示文字。is not用於此處比對型別物件是否不同，不拿它取代一般數字的==。or表示任一條件成立。if後有冒號，裡面的raise再多縮排四格。</p><p>raise主動發出例外，立即離開這條正常流程；ValueError是內建的「值不符合要求」例外，不是HTTP狀態碼。這裡刻意要求精確int型別：Python的bool是int子型別，但True不是我們要的容量。不能先int(True)把它變1，就宣稱驗證成功；int(1.8)也會截成1，而非拒絕小數。</p><details><summary>20席已滿，該回錯誤還是0？</summary><p>remaining_seats(20,20)回0，合法。reserved=21才違反「已占不超過容量」。判斷非負整數不能靠if值是否為真，否則容易把合法0當錯誤。</p></details></section>
+<section id="input"><h2>5. 網址裡的「3」，先當文字檢查</h2><p>先訂明確契約：只接受1至2個ASCII數字，轉換後是1至99。前導0允許，所以01等於1；空白、正負號、小數、全形數字都拒絕。不替使用者猜測或悄悄修正。</p><pre aria-label="5. 網址裡的「3」，先當文字檢查" data-language="python"><code>def parse_people(raw):
+    if type(raw) is not str:
+        raise ValueError('人數參數必須是文字')
+    if len(raw) &lt; 1 or len(raw) &gt; 2:
+        raise ValueError('人數需為1至99的ASCII數字文字')
+    for char in raw:
+        if char not in '0123456789':
+            raise ValueError('人數需為1至99的ASCII數字文字')
+    people = int(raw)
+    if people &lt; 1:
+        raise ValueError('人數至少1人')
+    return people</code></pre><p>len讀取長度；for char in raw逐字讀取字串，not in檢查字元不在允許集合中。檢查完才用int轉換，不是先轉換再試圖還原原文。本函式也拒絕None，讓未提供參數有明確結果。</p><p>這是小範圍的產品規則，不是所有數字輸入都應這樣設計。Python字串len通常按Unicode碼點計，不是前篇JavaScript的UTF-16單位；但本篇先限定ASCII數字，兩種長度計數不會影響此契約。</p></section>
+<section id="route"><h2>6. 路由只選處理方式，不替你驗證人數</h2><p>路由是把請求的位置與方法交給對應處理的規則。本篇的dispatch接收已拆好的method、path、raw_people，不解析完整網址。順序固定：先路徑，再方法，再人數。它回的是字典模型，不是真正送出HTTP。</p><pre aria-label="6. 路由只選處理方式，不替你驗證人數" data-language="python"><code>def dispatch(method, path, raw_people):
+    if path != '/activity':
+        return {'status': 404, 'body': {'error': '找不到資源'}}
+    if method != 'GET':
+        return {'status': 405, 'body': {'error': '此模型只接受GET'}}
+    try:
+        people = parse_people(raw_people)
+    except ValueError as error:
+        return {'status': 400, 'body': {'error': str(error)}}
+    available = remaining_seats(20, 8)
+    return {'status': 200, 'body': {
+        'title': '週六觀星', 'remaining': available,
+        'requested': people, 'fits': people &lt;= available
+    }}</code></pre><p>!=表示不相等；&lt;=包含等於。try嘗試執行，except接住指定的ValueError，as error為收到的例外命名，str把它變成文字。只接預期的人數錯誤，不把所有程式錯誤都偽裝成使用者輸入問題。</p><p>404是不支援的路徑，405是此路徑不接受該方法，400是輸入不合約，200是查詢完成。這是本例選擇的狀態映射，不代表所有服務一樣。真正HTTP的405還要有Allow: GET等正確標頭；未來HTTP介面也須拆解query、處理重複參數、編碼JSON，今天沒有做。</p></section>
+<section id="lab"><h2>7. 先預測流程，再對照結果</h2><div class="lab"><label for="case">固定案例</label><select id="case"><option value="valid">3人：查詢成功</option><option value="full">13人：席次不足</option><option value="invalid">0人：輸入錯誤</option><option value="method">POST：方法不接受</option><option value="missing">/missing：路徑不存在</option></select><button type="button" id="run">揭曉流程</button><pre id="call" data-code-exempt="interactive">先選情境，預測狀態與席次。</pre><ol id="trace"></ol><p id="result" role="status"></p></div><p>這是JavaScript呈現的固定參考，不執行Python、不發出請求；真正的Python結果要在終端機驗證。13人應回200且fits=False，不是錯誤頁，也沒有替這13人扣除名額。</p></section>
+<section id="run-local"><h2>8. 四個檔案，從執行到自動測試</h2><p><a href="practice.zip" download>下載完整Python練習</a>：service.py放邏輯、demo.py呼叫範例、test_service.py檢查邊界、README.txt記錄啟動與契約。無第三方套件，不需pip，也不開連接埠。</p><ol><li>解壓後用VS Code「開啟資料夾」，再開「終端機→新增終端機」。確認四檔在這個資料夾。</li><li>Windows執行py --version；macOS/Linux用python3 --version。應是Python 3；已有python指向Python3也可用python。未安裝時可先操作固定教具，再從<a href="https://www.python.org/downloads/">Python官方網站</a>取得，不需尋找不明一鍵環境。</li><li>執行py demo.py（其他系統用python3 demo.py）。依序看到狀態200、200、400、405、404；前兩筆fits分別True、False。</li><li>執行py test_service.py。全部符合才印PASS；有AssertionError就讀錯誤行號，不把它刪掉以求通過。不要加-O，因為它會停用assert。</li></ol><pre aria-label="8. 四個檔案，從執行到自動測試" data-language="python"><code>from service import dispatch
+result = dispatch('GET', '/activity', '12')
+assert result['status'] == 200
+assert result['body']['fits'] is True</code></pre><p>from service import dispatch從同資料夾的service.py匯入函式，不會啟動服務。assert檢查條件，失敗拋AssertionError，成功不出聲。對True／False這種固定布林物件可以用is。測試檔把多組輸入放在list（中括號序列），用for逐組檢查，pair[0]與pair[1]取出兩格，不需要先懂類別或測試框架。</p><p>測試的expect_invalid把函式當參數傳入，呼叫function(value)；except接到預期ValueError便return。若未拋錯則raise AssertionError。repr只用於顯示可辨識的失敗值；pass表示這一支不再做事；try的else只在try未拋例外時執行，因此用它報「該拒絕卻成功」。這些是測試輔助，不是新業務規則。</p></section>
+<section id="exercise"><h2>9. 改容量時，讓測試跟著說話</h2><p>獨立任務：活動改成10席，已占8席不變。查2人與3人應有什麼差別？先改測試預期，再改dispatch使用的容量，不能只改畫面文字。</p><details><summary>完整修改與檢查答案</summary><p>將dispatch內remaining_seats(20,8)改成remaining_seats(10,8)。現在2人回200、remaining=2、fits=True；3人仍回200但fits=False。test_service.py中直接測remaining_seats(20,8)==12的純函式測試可以保留，因為那仍正確；dispatch部分的remaining預期改2，符合邊界改測1與2為True、3與99為False。最後一條「修改回傳不影響下一次查詢」的預期也改2。demo的前兩筆3與13人都應fits=False。</p></details><p>驗收還要包含：空字串、0、100、負號、小數、全形數字被拒絕；True不能當容量；滿額回0；未知路徑不計算；重複查詢不扣名額。完整測試也修改一次回傳字典，再查一次，證明呼叫者沒有改掉共用活動狀態。</p></section>
+<section><h2>從這裡接到真正服務</h2><p>現在你能獨立解釋「輸入→驗證→計算→結果」。接下來才加入HTTP介面，讓網址到函式的接線真的運作，再談模板、資料保存與並發。fits只是查詢當下的估計，真正訂位需要原子性的名額更新、資料庫交易及授權，不可把本例當成能防超賣的訂位系統。</p><p>來源：已參考<a href="https://cs50.harvard.edu/web/notes/2/">CS50 Web・Python</a>的函式與模組教學銜接，以及<a href="https://cs50.harvard.edu/web/notes/3/">Django Routes</a>的路徑分派概念；本篇未照搬框架範例，活動契約、固定互動與測試均為本站原創。<a href="https://docs.python.org/3/tutorial/errors.html">Python官方例外教學</a>及<a href="https://docs.python.org/3/library/stdtypes.html">標準型別</a>供核對raise、except與bool/int差異。Python語法與此處完整作品是進入服務接線的先備，不代表完成所有Python或Django內容。</p></section><footer><a href="../origin-boundaries/">← 跨來源與安全邊界</a> · <a href="../">返回課程</a></footer><section id="continue-http"><h2>接著把函式接到網址</h2><p><a href="../local-http/">本機HTTP與輸入驗證 →</a></p></section></main><script src="app.js" defer></script><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script><script defer src="/principle-explorer-pages/courses/code-blocks.js"></script></body></html>

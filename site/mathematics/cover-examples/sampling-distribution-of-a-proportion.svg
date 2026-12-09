@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<title>With the true proportion fixed at one-half, increasing the sample size from 4 to 16 concentrates the sampling distribution around its center.</title>
+<defs><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#7ce2cb" stroke-width="2"/></marker><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#ff9b80" stroke-width="2"/></marker><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#f9cc8b" stroke-width="2"/></marker></defs>
+<rect x="0" y="0" width="640" height="262" fill="#10202b"/>
+<path d="M341.00 53.00L341.00 229.00" fill="none" stroke="#acbfc6" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 5"/>
+<text x="341.00" y="33.00" text-anchor="middle" font-size="25" font-weight="625" fill="#acbfc6">p = 1/2</text>
+<path d="M99.00 110.00L582.00 110.00" fill="none" stroke="#324951" stroke-width="2" stroke-linecap="round"/>
+<text x="63.00" y="96.00" text-anchor="middle" font-size="24" font-weight="625" fill="#f1f5e9">n=4</text>
+<path d="M99.00 110.00L99.00 101.38" fill="none" stroke="#7ce2cb" stroke-width="3" stroke-linecap="round"/>
+<circle cx="99.00" cy="101.38" r="4" fill="#7ce2cb" stroke="none" stroke-width="2"/>
+<path d="M219.75 110.00L219.75 75.50" fill="none" stroke="#7ce2cb" stroke-width="3" stroke-linecap="round"/>
+<circle cx="219.75" cy="75.50" r="4" fill="#7ce2cb" stroke="none" stroke-width="2"/>
+<path d="M340.50 110.00L340.50 58.25" fill="none" stroke="#7ce2cb" stroke-width="3" stroke-linecap="round"/>
+<circle cx="340.50" cy="58.25" r="4" fill="#f9cc8b" stroke="none" stroke-width="2"/>
+<path d="M461.25 110.00L461.25 75.50" fill="none" stroke="#7ce2cb" stroke-width="3" stroke-linecap="round"/>
+<circle cx="461.25" cy="75.50" r="4" fill="#7ce2cb" stroke="none" stroke-width="2"/>
+<path d="M582.00 110.00L582.00 101.38" fill="none" stroke="#7ce2cb" stroke-width="3" stroke-linecap="round"/>
+<circle cx="582.00" cy="101.38" r="4" fill="#7ce2cb" stroke="none" stroke-width="2"/>
+<path d="M99.00 217.00L582.00 217.00" fill="none" stroke="#324951" stroke-width="2" stroke-linecap="round"/>
+<text x="63.00" y="203.00" text-anchor="middle" font-size="24" font-weight="625" fill="#f1f5e9">n=16</text>
+<path d="M99.00 217.00L99.00 217.00" fill="none" stroke="#7ce2cb" stroke-width="3" stroke-linecap="round"/>
+<path d="M129.19 217.00L129.19 216.97" fill="none" stroke="#7ce2cb" stroke-width="3" stroke-linecap="round"/>
+<path d="M159.38 217.00L159.38 216.75" fill="none" stroke="#7ce2cb" stroke-width="3" stroke-linecap="round"/>
+<path d="M189.56 217.00L189.56 215.82" fill="none" stroke="#7ce2cb" stroke-width="3" stroke-linecap="round"/>
+<circle cx="189.56" cy="215.82" r="4" fill="#7ce2cb" stroke="none" stroke-width="2"/>
+<path d="M219.75 217.00L219.75 213.17" fill="none" stroke="#7ce2cb" stroke-width="3" stroke-linecap="round"/>
+<circle cx="219.75" cy="213.17" r="4" fill="#7ce2cb" stroke="none" stroke-width="2"/>
+<path d="M249.94 217.00L249.94 207.80" fill="none" stroke="#7ce2cb" stroke-width="3" stroke-linecap="round"/>
+<circle cx="249.94" cy="207.80" r="4" fill="#7ce2cb" stroke="none" stroke-width="2"/>
+<path d="M280.12 217.00L280.12 200.14" fill="none" stroke="#7ce2cb" stroke-width="3" stroke-linecap="round"/>
+<circle cx="280.12" cy="200.14" r="4" fill="#7ce2cb" stroke="none" stroke-width="2"/>
+<path d="M310.31 217.00L310.31 192.91" fill="none" stroke="#7ce2cb" stroke-width="3" stroke-linecap="round"/>
+<circle cx="310.31" cy="192.91" r="4" fill="#7ce2cb" stroke="none" stroke-width="2"/>
+<path d="M340.50 217.00L340.50 189.90" fill="none" stroke="#7ce2cb" stroke-width="3" stroke-linecap="round"/>
+<circle cx="340.50" cy="189.90" r="4" fill="#f9cc8b" stroke="none" stroke-width="2"/>
+<path d="M370.69 217.00L370.69 192.91" fill="none" stroke="#7ce2cb" stroke-width="3" stroke-linecap="round"/>
+<circle cx="370.69" cy="192.91" r="4" fill="#7ce2cb" stroke="none" stroke-width="2"/>
+<path d="M400.88 217.00L400.88 200.14" fill="none" stroke="#7ce2cb" stroke-width="3" stroke-linecap="round"/>
+<circle cx="400.88" cy="200.14" r="4" fill="#7ce2cb" stroke="none" stroke-width="2"/>
+<path d="M431.06 217.00L431.06 207.80" fill="none" stroke="#7ce2cb" stroke-width="3" stroke-linecap="round"/>
+<circle cx="431.06" cy="207.80" r="4" fill="#7ce2cb" stroke="none" stroke-width="2"/>
+<path d="M461.25 217.00L461.25 213.17" fill="none" stroke="#7ce2cb" stroke-width="3" stroke-linecap="round"/>
+<circle cx="461.25" cy="213.17" r="4" fill="#7ce2cb" stroke="none" stroke-width="2"/>
+<path d="M491.44 217.00L491.44 215.82" fill="none" stroke="#7ce2cb" stroke-width="3" stroke-linecap="round"/>
+<circle cx="491.44" cy="215.82" r="4" fill="#7ce2cb" stroke="none" stroke-width="2"/>
+<path d="M521.62 217.00L521.62 216.75" fill="none" stroke="#7ce2cb" stroke-width="3" stroke-linecap="round"/>
+<path d="M551.81 217.00L551.81 216.97" fill="none" stroke="#7ce2cb" stroke-width="3" stroke-linecap="round"/>
+<path d="M582.00 217.00L582.00 217.00" fill="none" stroke="#7ce2cb" stroke-width="3" stroke-linecap="round"/>
+<text x="99.00" y="247.00" text-anchor="middle" font-size="22" font-weight="625" fill="#acbfc6">0</text>
+<text x="582.00" y="247.00" text-anchor="middle" font-size="22" font-weight="625" fill="#acbfc6">1</text>
+<text x="341.00" y="247.00" text-anchor="middle" font-size="22" font-weight="625" fill="#acbfc6">Sample proportion</text>
+</svg>

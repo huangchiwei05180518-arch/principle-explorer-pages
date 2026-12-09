@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AES 輪結構：替代、移位、混合與加輪金鑰｜原理探索所</title><meta name="description" content="沿一格狀態看 SubBytes、ShiftRows 和 MixColumns 的分工。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/symmetric-encryption/">PRF、PRP 與對稱加密</a></p>
+<h1>AES 輪結構：替代、移位、混合與加輪金鑰</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/covers/aes-round-transformations.svg" width="650" height="166" alt="沿一格狀態看 SubBytes、ShiftRows 和 MixColumns 的分工。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">AES 是把 128 位元區塊映到 128 位元區塊的鍵控排列。它把 16 個輸入位元組依欄填成四乘四的狀態。金鑰可為 128、192 或 256 位元，對應 10、12 或 14 輪。每輪操作同樣大小的狀態，輪金鑰由原金鑰展開。</p></header>
+<section id="finite-field-polynomial-remainders" data-reader-check>
+<h2 data-topic-terms="有限域|不可約多項式|多項式餘數|finite field">多項式餘數：不可約為什麼保證每個非零元素都可除？</h2>
+<p>在質數 <var>p</var> 的餘數域上，可把多項式也拿來做「取餘數」：固定一個 <var>m</var> 次多項式 <var>F</var>，把每個多項式換成除以 <var>F</var> 後、次數小於 <var>m</var> 的餘式。每一個係數有 <var>p</var> 種選擇，共有 <var>p</var><sup><var>m</var></sup> 個餘式，包含零。要讓非零餘式都能做除法，必要且充分的條件是 <var>F</var> <strong>不可約</strong>，也就是不能拆成兩個正次數多項式的乘積。</p>
+<h3>不可約與可逆，為什麼互相等價？</h3>
+<ol>
+<li><strong>先確定運算只看餘式。</strong>兩個代表式的差如果是 <var>F</var> 的倍數，那麼加同一個多項式或乘同一個多項式後，差仍是 <var>F</var> 的倍數。因此先取餘再計算，與先計算再取餘，結果一致。</li>
+<li><strong>不可約時，每個非零餘式都有反元素。</strong>對次數小於 <var>m</var> 的非零餘式 <var>A</var>，若 <var>F</var> 不可約，<var>A</var> 與 <var>F</var> 就沒有正次數的公因子。把多項式歐幾里得除法倒著代回，就會把最大公因式寫成兩者的多項式組合。最大公因式取首項係數為 1 時就是常數 1，故有 <var>UA</var> + <var>VF</var> = 1。除以 <var>F</var> 取餘後只剩 <var>UA</var> ≡ 1，因此 <var>U</var> 的餘式是 <var>A</var> 的反元素。</li>
+<li><strong>可約時，有些非零餘式乘起來卻是 0。</strong>如果 <var>F</var> = <var>BC</var>，兩個因子的次數都在 1 到 <var>m</var> − 1，因此它們都是非零餘式。可是 <var>BC</var> 取餘為 0。若 <var>B</var> 有反元素，就能在兩側乘回去推出 <var>C</var> ≡ 0，矛盾。因此不是域。</li>
+</ol>
+<p>這就是為什麼教材說明位元係數的多項式運算時，會特別標明模多項式「不可約」；只有固定次數、讓表示長度相同，還不能保證可除。</p>
+<h3>算例｜同為二次模多項式，為什麼一個可除、一個不可？</h3>
+<p>係數都取模 2。<var>F</var>(<var>x</var>) = <var>x</var><sup>2</sup> + <var>x</var> + 1 代入 0 與 1 都不為 0。二次式若能拆，必有一次因子，也就必有 0 或 1 作根，因此這個 <var>F</var> 不可約。四個餘式是 0、1、<var>x</var>、<var>x</var> + 1。由 <var>x</var>(<var>x</var> + 1) = <var>F</var> + 1 可知，<var>x</var> 的反元素是 <var>x</var> + 1（1 的反元素則是 1）。</p>
+<p>改用同為二次的 <var>G</var>(<var>x</var>) = <var>x</var><sup>2</sup> + 1 = (<var>x</var> + 1)<sup>2</sup>，餘式的列表一樣，乘法卻不同：<var>x</var> + 1 不是零，但它平方後餘 0。因此它沒有反元素，這四個餘式不再構成域。這裡的平方展開使用模 2，交叉項 2<var>x</var> 等於 0。</p>
+<div class="lesson-check"><p><strong>自查｜把模多項式升為三次，<var>x</var> 還能反轉嗎？</strong>係數仍取模 2，改用 <var>H</var>(<var>x</var>) = <var>x</var><sup>3</sup> + <var>x</var> + 1。請檢查它是否不可約、算出不同餘式的個數，並找出 <var>x</var> 的乘法反元素。提示：三次式若可拆，至少有一個一次因子；求反元素時，把等式 <var>H</var> ≡ 0 的常數項移到另一側。</p>
+<details class="note"><summary>核對答案</summary><p><var>H</var>(0) = 1、<var>H</var>(1) = 1（模 2），所以沒有一次因子，也就不可約。三個係數各有 0、1 兩種選擇，合計 8 個餘式。由 <var>x</var><sup>3</sup> + <var>x</var> ≡ 1，得 <var>x</var>(<var>x</var><sup>2</sup> + 1) ≡ 1；反元素為 <var>x</var><sup>2</sup> + 1。</p></details></div>
+<p class="source-note" data-teaching-source="finite-field-polynomial-remainders">教材對照：Boneh 與 Shoup《A Graduate Course in Applied Cryptography》v0.6，<a href="https://crypto.stanford.edu/~dabo/cryptobook/BonehShoup_0_6.pdf#page=135">有限域的多項式表示（印 119／PDF 135）</a>；不可約與成域的數學根據參考 Harvard《Notes on Finite Fields》<a href="https://people.math.harvard.edu/~landesman/assets/finite-fields.pdf#page=5">Lemma 2.11、Example 2.13（PDF 5）</a>。沿用講義的不可約二次式並補算其反元素；可約對照與三次自查為自編。</p>
+</section>
+
+<section id="gf256-addition-and-reduction" data-reader-check>
+<h2 data-topic-terms="有限域加法|有限域乘法|多項式約減|GF(256)">同樣寫成位元組，為什麼有限域乘法不是整數乘法？</h2>
+<p>把八個位元看成次方由高到低的八個係數，而不是整數的位值。例如十六進位 <code>57</code> 對應 <var>x</var><sup>6</sup> + <var>x</var><sup>4</sup> + <var>x</var><sup>2</sup> + <var>x</var> + 1。這裡每個係數都在模 2 下運算。加法逐項相加、不進位，所以恰是 XOR；乘法先展開多項式，再取除以 <var>M</var>(<var>x</var>) = <var>x</var><sup>8</sup> + <var>x</var><sup>4</sup> + <var>x</var><sup>3</sup> + <var>x</var> + 1 的餘式，不能把超出八位的項直接丟掉。</p>
+<h3>乘 <var>x</var> 時，哪一種情況需要約減？</h3>
+<ol>
+<li><strong>沒有八次項。</strong>若原式沒有 <var>x</var><sup>7</sup>，每個次方加一後最高仍不超過七次，已是餘式。以位元表示，只需把原來的每個係數往高次方向移一格。</li>
+<li><strong>有八次項。</strong>若原式含 <var>x</var><sup>7</sup>，乘 <var>x</var> 會出現一項 <var>x</var><sup>8</sup>。因為 <var>M</var> 在取餘時等於 0，而且係數的加減在模 2 下相同，故 <var>x</var><sup>8</sup> 等同於 <var>x</var><sup>4</sup> + <var>x</var><sup>3</sup> + <var>x</var> + 1。在其餘七次以下的部分加回這個式子，就是 XOR <code>1b</code>，不是忽略八次項。</li>
+<li><strong>乘其他多項式。</strong>先看它由哪些次方相加而成，再用分配律，逐個求乘上那些次方的結果，最後相加。中間可以先取餘：若把一個式子換成餘式，兩者只差 <var>M</var> 的倍數，後續再乘 <var>x</var>，差仍是 <var>M</var> 的倍數。</li>
+</ol>
+<h3>標準算例｜用同一個 <code>57</code> 對照加法與乘法</h3>
+<p>加法算 <code>57</code> + <code>83</code>。兩數的 <var>x</var> 和常數項係數都為 1，相加後消成 0；其餘留下 <var>x</var><sup>7</sup>、<var>x</var><sup>6</sup>、<var>x</var><sup>4</sup>、<var>x</var><sup>2</sup>，所以得到 <code>d4</code>。</p>
+<p>乘法算 <code>57</code> × <code>13</code>。從 <code>57</code> 每次乘一次 <var>x</var>，依序得到 <code>ae</code>、<code>47</code>、<code>8e</code>、<code>07</code>。例如 <code>ae</code> 乘 <var>x</var> 時，先看七次以下那部分是 <code>5c</code>，還有八次項應替換為 <code>1b</code>，合起來是 <code>47</code>；從 <code>8e</code> 乘 <var>x</var> 同理，由 <code>1c</code> XOR <code>1b</code> 得 <code>07</code>。</p>
+<p>因為 <code>13</code> 代表 <var>x</var><sup>4</sup> + <var>x</var> + 1，取剛才的四次、一次與原值三項相加：<code>07</code> XOR <code>ae</code> XOR <code>57</code> = <code>fe</code>。</p>
+<div class="lesson-check"><p><strong>自查｜有八次項時，<code>83</code> 乘 <code>03</code> 得多少？</strong>沿用本節的 <var>M</var>(<var>x</var>)。請將 <code>83</code> 與 <code>03</code> 寫成多項式，先求 <code>83</code> 乘 <var>x</var> 的餘式，再求原乘積的十六進位結果。指出直接刪掉八次項會漏掉什麼。</p>
+<details class="note"><summary>核對答案</summary><p><code>83</code> 是 <var>x</var><sup>7</sup> + <var>x</var> + 1，<code>03</code> 是 <var>x</var> + 1。乘 <var>x</var> 得 <var>x</var><sup>8</sup> + <var>x</var><sup>2</sup> + <var>x</var>，其中八次項要換成 <var>x</var><sup>4</sup> + <var>x</var><sup>3</sup> + <var>x</var> + 1；兩個 <var>x</var> 抵消，得 <var>x</var><sup>4</sup> + <var>x</var><sup>3</sup> + <var>x</var><sup>2</sup> + 1，即 <code>1d</code>。最後 <code>1d</code> XOR <code>83</code> = <code>9e</code>。刪掉八次項就漏加 <code>1b</code>，會誤得 <code>85</code>。</p></details></div>
+<p class="source-note" data-teaching-source="gf256-addition-and-reduction">教材對照：NIST FIPS 197（2023 更新版），<a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.197-upd1.pdf#page=16">§4.1–4.2，式 (4.1)–(4.6) 與相鄰乘法例（印 8–9／PDF 16–17）</a>。沿用標準算例補出多項式約減；自查為自編。</p>
+</section>
+
+<section id="finite-field-circulant-matrix" data-reader-check>
+<h2 data-topic-terms="循環矩陣|有限域矩陣乘法|circulant matrix">循環矩陣：為什麼每列的係數只轉一格？</h2>
+<p>四個有限域元素可以排成一個向量。FIPS 197 §4.3 的數學結構是：用四個係數 <var>a</var><sub>0</sub> 到 <var>a</var><sub>3</sub> 決定一個固定矩陣，每一列都是前一列向右循環移一格。矩陣乘向量時，各乘積與加總都在同一個有限域內；若係數是模 2 的多項式餘數，這裡的加法不進位，而是係數逐項相加。</p>
+<h3>四列都可從同一個規則推出</h3>
+<p>把向量暫記為多項式 <var>B</var>(<var>t</var>) = <var>b</var><sub>0</sub> + <var>b</var><sub>1</sub><var>t</var> + <var>b</var><sub>2</sub><var>t</var><sup>2</sup> + <var>b</var><sub>3</sub><var>t</var><sup>3</sup>，固定係數也按同樣次序寫成 <var>A</var>(<var>t</var>)。展開 <var>A</var>(<var>t</var>)<var>B</var>(<var>t</var>)，再依 <var>t</var><sup>4</sup> = 1 的規則（即取模 <var>t</var><sup>4</sup> − 1）把次方繞回 0 到 3。例如 <var>a</var><sub>3</sub><var>b</var><sub>1</sub><var>t</var><sup>4</sup> 繞回常數項；<var>a</var><sub>3</sub><var>b</var><sub>2</sub><var>t</var><sup>5</sup> 繞回一次項。這個 <var>t</var> 只用來記位置，不是上一節表示單一域元素的變數 <var>x</var>。</p>
+<p>要求第 <var>i</var> 個輸出 <var>d</var><sub><var>i</var></sub>，就把所有下標和等於 <var>i</var>（模 4）的乘積相加。因此對每個輸入欄 <var>b</var><sub><var>j</var></sub>，乘上的係數下標是 <var>i</var> − <var>j</var> 取模 4。固定第 0 列，四個下標依序是 0、3、2、1；走到下一列，每個下標加 1，所以整列係數向右循環移一格。各列如下：</p>
+<table aria-label="四列四欄循環矩陣">
+<thead><tr><th scope="col">輸出</th><th scope="col"><var>b</var><sub>0</sub></th><th scope="col"><var>b</var><sub>1</sub></th><th scope="col"><var>b</var><sub>2</sub></th><th scope="col"><var>b</var><sub>3</sub></th></tr></thead>
+<tbody>
+<tr><th scope="row"><var>d</var><sub>0</sub></th><td><var>a</var><sub>0</sub></td><td><var>a</var><sub>3</sub></td><td><var>a</var><sub>2</sub></td><td><var>a</var><sub>1</sub></td></tr>
+<tr><th scope="row"><var>d</var><sub>1</sub></th><td><var>a</var><sub>1</sub></td><td><var>a</var><sub>0</sub></td><td><var>a</var><sub>3</sub></td><td><var>a</var><sub>2</sub></td></tr>
+<tr><th scope="row"><var>d</var><sub>2</sub></th><td><var>a</var><sub>2</sub></td><td><var>a</var><sub>1</sub></td><td><var>a</var><sub>0</sub></td><td><var>a</var><sub>3</sub></td></tr>
+<tr><th scope="row"><var>d</var><sub>3</sub></th><td><var>a</var><sub>3</sub></td><td><var>a</var><sub>2</sub></td><td><var>a</var><sub>1</sub></td><td><var>a</var><sub>0</sub></td></tr>
+</tbody></table>
+<p>例如 <var>d</var><sub>0</sub> 是第 0 列對四個輸入做乘加，並不是只乘上同位置的 <var>b</var><sub>0</sub>。這個推導只在說明矩陣的排列，不表示任選四個係數都會得到可逆矩陣。</p>
+<h3>算例｜用四元素域手算四列</h3>
+<p>為了把乘積算完，這裡用前面介紹的二次多項式餘數做小例子。記 α 為 <var>x</var> 的餘式，所以 α<sup>2</sup> = α + 1，α(α + 1) = 1，且同一元素加上自己得到 0。取 <var>a</var> = (1, α, 1, 0)、<var>b</var> = (α, 1, 0, α + 1)。按表各列乘加：</p>
+<ul>
+<li><var>d</var><sub>0</sub> = α + α(α + 1) = α + 1。</li>
+<li><var>d</var><sub>1</sub> = α<sup>2</sup> + 1 + (α + 1) = 1。</li>
+<li><var>d</var><sub>2</sub> = α + α = 0。</li>
+<li><var>d</var><sub>3</sub> = 1 + (α + 1) = α。</li>
+</ul>
+<div class="lesson-check"><p><strong>自查｜只換輸入，四列會得到什麼？</strong>沿用四元素域與係數 <var>a</var> = (1, α, 1, 0)，改用 <var>b</var> = (1, 0, α, 1)。請求四個輸出，並寫出第 3 列中 α<sup>2</sup> 是從哪一項乘積來的。</p>
+<details class="note"><summary>核對答案</summary><p>第 0 列得 1 + α + α = 1；第 1 列得 α + 1；第 2 列也得 1 + α。第 3 列的係數依序是 0、1、α、1，乘輸入後是 α × α + 1 = α<sup>2</sup> + 1 = α。輸出為 (1, α + 1, α + 1, α)，平方來自 <var>a</var><sub>1</sub> × <var>b</var><sub>2</sub>。</p></details></div>
+<p class="source-note" data-teaching-source="finite-field-circulant-matrix">教材對照：NIST FIPS 197（2023 更新版），<a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.197-upd1.pdf#page=17">§4.3，式 (4.8)–(4.9)（印 9–10／PDF 17–18）</a>。矩陣排列保留標準的列欄次序；次方繞回的解釋、四元素域算例和自查為本文補寫。</p>
+</section>
+
+<section id="gf256-inverse-exponent" data-reader-check>
+<h2 data-topic-terms="有限域乘法反元素|冪次反元素|finite-field inverse">有限域反元素：為什麼指數是 254？</h2>
+<p>乘法反元素是與原元素相乘後得到 1 的元素。前面已用不可約多項式證明，在含 256 個元素的域裡，只有零沒有反元素；非零元素的反元素是唯一的。NIST FIPS 197 §4.4 給出兩種求法：用 <var>b</var><sup>254</sup>，或找出多項式等式 <var>b</var>(<var>x</var>)<var>U</var>(<var>x</var>) + <var>M</var>(<var>x</var>)<var>V</var>(<var>x</var>) = 1，再取 <var>U</var> 的餘式。</p>
+<h3>從 255 個非零元素，得出 254 次方</h3>
+<ol>
+<li><strong>每項乘 <var>b</var> 只是重排。</strong>取非零的 <var>b</var>。有限域中非零乘積仍非零；若 <var>bu</var> = <var>bv</var>，就可乘上 <var>b</var> 的反元素，得 <var>u</var> = <var>v</var>。所以把 255 個非零元素全乘 <var>b</var>，仍得到相同的 255 個值，沒有漏掉或重複。</li>
+<li><strong>將重排前後的乘積相等。</strong>設原清單的總乘積為 <var>P</var>，重排後的總乘積仍是 <var>P</var>；另一方面，每項都多乘一次 <var>b</var>，故總乘積是 <var>b</var><sup>255</sup><var>P</var>。<var>P</var> 非零可消去，因此 <var>b</var><sup>255</sup> = 1。將最後一次乘法分出來，就得到 <var>b</var> × <var>b</var><sup>254</sup> = 1。這裡的 255 是非零元素數，不是說每個元素都要乘 255 次才第一次回到 1。</li>
+<li><strong>多項式等式也會給同一個反元素。</strong>若找到 <var>bU</var> + <var>MV</var> = 1，模 <var>M</var> 時第二項餘 0，因此 <var>bU</var> ≡ 1。這與次方公式各自都滿足同一定義，故結果相同。零不能使用任一法：零乘任意值都還是零。</li>
+</ol>
+<h3>算例｜求 <var>x</var> 的反元素</h3>
+<p>沿用 <var>M</var> = <var>x</var><sup>8</sup> + <var>x</var><sup>4</sup> + <var>x</var><sup>3</sup> + <var>x</var> + 1。把 <var>M</var> 除以 <var>x</var>，常數項餘 1；其他各項合成 <var>x</var>(<var>x</var><sup>7</sup> + <var>x</var><sup>3</sup> + <var>x</var><sup>2</sup> + 1)。因係數模 2 時加減相同，這給出 1 = <var>M</var> + <var>x</var>(<var>x</var><sup>7</sup> + <var>x</var><sup>3</sup> + <var>x</var><sup>2</sup> + 1)。所以反元素為 <var>x</var><sup>7</sup> + <var>x</var><sup>3</sup> + <var>x</var><sup>2</sup> + 1，也就是十六進位 <code>8d</code>。乘回去得 <var>M</var> + 1，取餘確為 1。</p>
+<div class="lesson-check"><p><strong>自查｜改除以 <var>x</var> + 1，會得到哪個反元素？</strong>請用本節的 <var>M</var> 除以 <var>x</var> + 1，寫出商與餘式，再說明商為何是 <var>x</var> + 1 的反元素。最後判斷 1 的反元素是否一定要使用 254 次方公式才能知道。係數運算全在模 2。</p>
+<details class="note"><summary>核對答案</summary><p>消去最高次項時，依序從商取 <var>x</var><sup>7</sup>、<var>x</var><sup>6</sup>、<var>x</var><sup>5</sup>、<var>x</var><sup>4</sup>、<var>x</var><sup>2</sup>、<var>x</var>，最後餘 1。驗算方法是把商 <var>U</var> 乘回 <var>x</var> + 1：相同項互消，留下 <var>x</var><sup>8</sup> + <var>x</var><sup>4</sup> + <var>x</var><sup>3</sup> + <var>x</var>，也就是 <var>M</var> + 1。故 <var>U</var> 即反元素（十六進位 <code>f6</code>）。1 與自己相乘就等於 1，不需用次方算式。</p></details></div>
+<p class="source-note" data-teaching-source="gf256-inverse-exponent">教材對照：NIST FIPS 197（2023 更新版），<a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.197-upd1.pdf#page=18">§4.4，式 (4.10)–(4.12)（印 10／PDF 18）</a>。沿用兩種求法，補出指數與非零元素數的關係；算例及自查為多項式餘數的自編練習。</p>
+</section>
+
+<section id="aes-standard-round">
+<h2 data-topic-terms="AES 輪結構|ShiftRows|MixColumns">一個位元組沿著一輪怎麼移動</h2>
+<p>先做起始的 AddRoundKey，將狀態和起始輪金鑰逐位 XOR。接著的普通輪依序有四步。</p>
+<ol type="1">
+<li><strong>SubBytes</strong> 逐格做可逆的非線性替代。位置保持原樣，位元組的值依替代表更新。</li>
+<li><strong>ShiftRows</strong> 將第 0、1、2、3 列分別向左循環移 0、1、2、3 格。以零起算的第 1 列、第 0 欄那格，移到第 1 列、第 3 欄。</li>
+<li><strong>MixColumns</strong> 用有限域上的線性變換混合每欄的四個位元組。剛移到第 3 欄的那格會影響第 3 欄各輸出位置。</li>
+<li><strong>AddRoundKey</strong> 將狀態與當輪金鑰逐位 XOR。同一個輪金鑰再次 XOR 就能還原這一步。</li>
+</ol>
+<p>下一輪還會移列，原先一格的影響能進入更多欄。最後一輪依序做 SubBytes、ShiftRows、AddRoundKey，省去 MixColumns。</p>
+
+
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 145" role="img" aria-label="One change in row 1 column 0 moves to row 1 column 3, then spreads through column 3." data-lesson-diagram>
+<text x="65" y="27" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">SubBytes</text>
+<rect x="33" y="43" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="49" y="43" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="65" y="43" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="81" y="43" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="33" y="59" width="16" height="16" fill="#a34b30" stroke="#2c7261"/>
+<polyline points="37.00,71.00 45.00,63.00" fill="none" stroke="#f8f0db" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="49" y="59" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="65" y="59" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="81" y="59" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="33" y="75" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="49" y="75" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="65" y="75" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="81" y="75" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="33" y="91" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="49" y="91" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="65" y="91" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="81" y="91" width="16" height="16" fill="none" stroke="#2c7261"/>
+<text x="172" y="27" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">ShiftRows</text>
+<rect x="140" y="43" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="156" y="43" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="172" y="43" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="188" y="43" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="140" y="59" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="156" y="59" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="172" y="59" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="188" y="59" width="16" height="16" fill="#a34b30" stroke="#2c7261"/>
+<polyline points="192.00,71.00 200.00,63.00" fill="none" stroke="#f8f0db" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="140" y="75" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="156" y="75" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="172" y="75" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="188" y="75" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="140" y="91" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="156" y="91" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="172" y="91" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="188" y="91" width="16" height="16" fill="none" stroke="#2c7261"/>
+<text x="279" y="27" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">MixColumns</text>
+<rect x="247" y="43" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="263" y="43" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="279" y="43" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="295" y="43" width="16" height="16" fill="#a34b30" stroke="#2c7261"/>
+<polyline points="299.00,55.00 307.00,47.00" fill="none" stroke="#f8f0db" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="247" y="59" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="263" y="59" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="279" y="59" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="295" y="59" width="16" height="16" fill="#a34b30" stroke="#2c7261"/>
+<polyline points="299.00,71.00 307.00,63.00" fill="none" stroke="#f8f0db" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="247" y="75" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="263" y="75" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="279" y="75" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="295" y="75" width="16" height="16" fill="#a34b30" stroke="#2c7261"/>
+<polyline points="299.00,87.00 307.00,79.00" fill="none" stroke="#f8f0db" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="247" y="91" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="263" y="91" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="279" y="91" width="16" height="16" fill="none" stroke="#2c7261"/>
+<rect x="295" y="91" width="16" height="16" fill="#a34b30" stroke="#2c7261"/>
+<polyline points="299.00,103.00 307.00,95.00" fill="none" stroke="#f8f0db" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="101.00,74.00 135.00,74.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="129.00,69.00 135.00,74.00 129.00,79.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="208.00,74.00 242.00,74.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="236.00,69.00 242.00,74.00 236.00,79.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="172" y="130" fill="#2c7261" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">One changed byte before SubBytes</text>
+</svg><figcaption>斜線標出有差異的格。從零起算，差異由第 1 列第 0 欄移到第 1 列第 3 欄，接著進入整個第 3 欄。</figcaption></figure>
+</section>
+<section id="aes-block-and-mode-boundary">
+<h2>從可逆單區塊到整則訊息</h2>
+<p>固定金鑰後，替代有反表、移列有反向移位、欄混合有逆變換，加輪金鑰也可逆。將可逆操作接起來，整個區塊變換也可逆。整則通知可能有多個區塊，還需定義區塊怎麼接續、如何帶入每次訊息的公開參數，以及何時驗證輸入。這些屬於模式或認證加密介面。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜移完列，哪一欄先受影響？</h2>
+<p>普通輪開始時，只改變第 1 列、第 0 欄那格。經過 SubBytes 和 ShiftRows，差異移到哪裡？緊接的 MixColumns 會將差異帶到哪些位置？若是最後一輪呢？</p>
+<details class="note"><summary>核對答案</summary><p>替代後仍在原格，移列後到第 1 列、第 3 欄。普通輪的混合會在第 3 欄四個位置留下差異。原因是 MixColumns 矩陣中，乘到該欄第 1 列輸入的四個十六進位係數依序為 03、02、01、01，全都非零。在有限域中，非零係數乘非零差仍為非零。末輪省去欄混合，隨後加同一輪金鑰會保留差異所在的位置。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p><a href="https://csrc.nist.gov/pubs/fips/197/final">FIPS 197-upd1 §§3.4、5.1–5.3</a> 定義狀態、輪與金鑰展開。Boneh–Shoup v0.6 §4.2.4（PDF 第 133–137 頁）及 Paar–Pelzl《Understanding Cryptography》§§4.3–4.4（PDF 第 105–124 頁）補充輪結構。位置圖與自查為自編。</p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/symmetric-encryption/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/prp-prf-switching-bound/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/repeated-messages-and-nonces/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

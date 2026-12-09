@@ -1,0 +1,13 @@
+html[data-a5-fig847] :is(.phase-figure,.phase-status){max-width:720px}
+html[data-a5-fig847] .phase-figure svg{display:block;width:100%;height:auto;max-width:none;margin:.35rem 0}
+html[data-a5-fig847] [data-phase="samples"]{max-width:720px;overflow:auto}
+html[data-a5-fig847] [data-phase="samples"] table{font-variant-numeric:tabular-nums}
+@media(max-width:600px){html[data-a5-fig847] [data-phase="samples"] td,html[data-a5-fig847] [data-phase="samples"] th{padding:.32rem .2rem;font-size:.83rem}}
+
+.phase-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:1rem;align-items:start}
+.phase-readings{min-width:0;padding-top:.35rem}
+.phase-readings table{table-layout:fixed}
+.phase-readings :is(th,td){white-space:normal;text-align:center;padding:.38rem .23rem}
+.phase-readings th:first-child{width:19%}
+.phase-readings p{margin-top:.65rem}
+@media(max-width:800px){.phase-layout{grid-template-columns:1fr}}

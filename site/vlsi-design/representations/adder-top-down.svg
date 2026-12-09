@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 312" role="img" aria-labelledby="title desc">
+<title id="title">由上而下的加法器描述路線</title>
+<desc id="desc">外圈行為向右合成到外圈結構。外圈結構沿本軸向下細化成內圈結構。內圈結構向左回查內圈行為，或往下進行幾何生成；幾何框只是待辦，沒有提供版圖。</desc>
+<defs><marker id="td-arrow" viewBox="0 0 10 10" markerWidth="7" markerHeight="7" refX="8.5" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#1c5a58"/></marker></defs>
+<rect x="1" y="1" width="358" height="310" rx="12" fill="#f7fafb" stroke="#b8cacc"/>
+<g fill="#e5f2f0" stroke="#547779" stroke-width="1.2">
+<rect x="13" y="45" width="139" height="47" rx="7"/><rect x="208" y="45" width="139" height="47" rx="7"/>
+<rect x="13" y="150" width="139" height="50" rx="7"/><rect x="208" y="150" width="139" height="50" rx="7"/>
+<rect x="208" y="248" width="139" height="46" rx="7" fill="#f7fafb" stroke-dasharray="4 3"/>
+</g>
+<g fill="none" stroke="#1c5a58" stroke-width="2">
+<path d="M152 71H207" marker-end="url(#td-arrow)"/><path d="M277.5 92V149" marker-end="url(#td-arrow)"/><path d="M208 176H153" marker-end="url(#td-arrow)"/><path d="M277.5 200V247" marker-end="url(#td-arrow)" stroke-dasharray="4 4"/>
+</g>
+<g font-family="sans-serif" fill="#19373c" text-anchor="middle">
+<g font-size="15" font-weight="700">
+<text x="82" y="29">行為域</text><text x="277" y="29">結構域</text>
+<text x="82" y="64">外圈：取樣契約</text><text x="277" y="64">外圈：方塊接法</text>
+<text x="82" y="171">內圈：回查行為</text><text x="277" y="171">內圈：閘級接法</text>
+<text x="277" y="267">幾何域（後續）</text>
+</g>
+<g font-size="13">
+<text x="82" y="82">k 取樣、k+1 讀回</text><text x="277" y="82">暫存器、加法方塊</text>
+<text x="82" y="190">值和拍數仍要對</text><text x="277" y="190">展開加法、保留暫存器</text>
+<text x="277" y="285">擺置與繞線</text>
+</g>
+<g fill="#204c4b" font-size="13" font-weight="700">
+<text x="180" y="61">合成</text><text x="310" y="125">細化</text><text x="180" y="166">分析</text><text x="310" y="228">生成</text>
+</g>
+</g>
+</svg>

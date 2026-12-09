@@ -1,0 +1,122 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>條件機率｜原理探索所</title>
+<meta name="description" content="由條件機率的定義與重新正規化依序推導乘法、全機率與貝氏定理，用同一組擲幣結果核對。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head><body class="reading-width-pilot"><main data-article-body id="main">
+<header><p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/discrete-math/">離散數學</a> / <a href="/principle-explorer-pages/mathematics/units/probability/">機率入門</a></p>
+<h1 data-search-alias="條件機率 重新正規化 乘法法則 全機率 貝氏定理">條件機率</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/lesson-conditional-probability.svg" width="640" height="262" alt="在已知事件 B 後，分母縮為 B 的面積，分子是 A 與 B 交集的面積。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">條件機率把已知事件當成新的範圍，只計算這個範圍內的比例。關鍵是分母：它不再是全體的機率 1，而是已知事件原本的機率。</p>
+</header>
+
+<section id="formula"><h2 data-topic-terms="條件機率|重新正規化">已知什麼，就從哪裡算</h2>
+<p><i>P</i>(<i>A</i> | <i>B</i>) 讀成「已知 <i>B</i> 發生，<i>A</i> 發生的機率」。右邊的 <i>B</i> 決定保留範圍；在裡面符合 <i>A</i> 的才是 <i>A</i> ∩ <i>B</i>。</p>
+<p>篩完後的總機率是 <i>P</i>(<i>B</i>)，不一定是 1。把留下的每份機率都除以 <i>P</i>(<i>B</i>)，相對比例不變，總和回到 1，這叫<strong>重新正規化</strong>。所以：</p>
+<p class="eq"><i>P</i>(<i>A</i> | <i>B</i>) = <i>P</i>(<i>A</i> ∩ <i>B</i>) ÷ <i>P</i>(<i>B</i>)，其中 <i>P</i>(<i>B</i>) &gt; 0。</p>
+<p>若 <i>B</i> 內的結果原本等可能，分子、分母才可把共同機率約掉，直接用件數相除。若 <i>B</i> 有正機率但交集為零，答案是 0；若 <i>P</i>(<i>B</i>) = 0，則比值未定義，不是 0。</p>
+<p>這仍是一套機率：<i>B</i> 裡的權重合計為 1；兩個互斥事件留下的部分也不重疊，先相加再除以 <i>P</i>(<i>B</i>) 和分開除後再加相同。</p>
+<h3>沿用前篇的兩次擲幣</h3>
+<p>H 是正面，T 是反面，依先、後記錄。沿用<a href="/principle-explorer-pages/mathematics/finite-probability/#coin-model">前篇非等可能的擲幣模型</a>；下表只是題目給定的分布，不假設兩次擲幣互不影響。</p>
+<table data-reading-table="standard"><caption>同一組擲幣記錄的原機率</caption><thead><tr><th scope="col">結果</th><th scope="col">HH</th><th scope="col">HT</th><th scope="col">TH</th><th scope="col">TT</th></tr></thead><tbody><tr><th scope="row">原機率</th><td>3/8</td><td>1/8</td><td>1/8</td><td>3/8</td></tr></tbody></table>
+<p>已知第一擲正面，只留 HH、HT，合計 4/8；第二擲也為正面的只剩 HH，占 3/8。所以所求是 (3/8) ÷ (4/8) = <strong>3/4</strong>，不是 1/2，因為留下的兩項不等重。</p>
+<div id="conditional-coin-reversal-check">
+<p><strong>自查｜交集相同，對調後答案一樣嗎？</strong></p>
+<p>兩次擲幣依序記錄，H 是正面、T 是反面。沿用上表：HH、HT、TH、TT 的機率依序是 3/8、1/8、1/8、3/8，不另假設兩擲獨立。</p>
+<p>分別求（1）已知第一擲正面時，兩擲都是正面的機率；（2）已知兩擲都是正面時，第一擲正面的機率。兩式的分母各是哪個事件？</p>
+<details class="note"><summary>查看解答</summary>
+<p>兩式的分子都是 HH 的機率 3/8。（1）分母是第一擲正面的機率，包含 HH 和 HT，所以是 4/8，所求為 (3/8) ÷ (4/8)＝3/4。（2）分母只包含 HH，是 3/8，所求為 (3/8) ÷ (3/8)＝1。已知兩擲都是正面，第一擲就一定是正面。</p>
+</details>
+</div>
+</section>
+<section id="conditional-law-axioms">
+<h2 data-topic-terms="條件機率公理|條件機率加法|固定條件的新機率">固定同一個條件，原來的機率公理還能用嗎？</h2>
+<p>可以。固定一個 <i>P</i>(<i>B</i>) &gt; 0 的事件，先把每個事件 <i>A</i> 的新機率寫成 <i>Q</i>(<i>A</i>)＝<i>P</i>(<i>A</i> | <i>B</i>)。重點是：比較的每一項都要用<strong>同一個</strong>條件 <i>B</i>。這不是一個可以隨項改分母的算式。</p>
+<ol>
+<li><strong>非負：</strong><i>P</i>(<i>A</i> ∩ <i>B</i>) ≥ 0，除以正的 <i>P</i>(<i>B</i>) 後，<i>Q</i>(<i>A</i>) 仍非負。</li>
+<li><strong>總量為 1：</strong>全樣本空間 Ω 跟 <i>B</i> 的交集就是 <i>B</i>，所以 <i>Q</i>(Ω)＝<i>P</i>(<i>B</i>)／<i>P</i>(<i>B</i>)＝1。同樣 <i>Q</i>(<i>B</i>)＝1，<i>B</i> 外的部分在這套機率下權重為 0。</li>
+<li><strong>互斥可加：</strong>把互斥的事件各自與 <i>B</i> 相交，留下的部分仍互斥；而先取聯集再與 <i>B</i> 相交，留下的是同一批結果。因此先加原機率再除以 <i>P</i>(<i>B</i>)，等於各自除以這個共同分母再相加。對可數多個互斥事件，原機率的可數可加性也給出相同結論。</li>
+</ol>
+<p>因此，在固定條件下仍能用補事件與容斥。要判斷兩個事件能不能直接相加，實際上只要看它們<strong>在 <i>B</i> 裡</strong>是否重疊；若重疊部分的條件機率為 0，也不必扣掉正的機率。</p>
+<h3>算例｜本來有交集，篩完卻不必扣交集</h3>
+<p>保留前面的擲幣權重：HH、HT、TH、TT 的原機率依序為 3/8、1/8、1/8、3/8。改成條件 <i>B</i>「至少一擲是反面」，總重為 5/8；重新分配後，HT、TH、TT 的權重依序是 1/5、1/5、3/5。</p>
+<p>取 <i>A</i> 為「第一擲正面」，<i>C</i> 為「第二擲正面」。原本兩者的交集是 HH，機率 3/8；但 HH 已被 <i>B</i> 刪去，所以 <i>Q</i>(<i>A</i> ∩ <i>C</i>)＝0。兩事件在 <i>B</i> 內只留下 HT 和 TH，因此 <i>Q</i>(<i>A</i> ∪ <i>C</i>)＝1/5＋1/5＝2/5。反過來用補事件也會得到 1−3/5＝2/5，因為 <i>B</i> 內沒有正面的結果只剩 TT。</p>
+<div id="conditional-law-axioms-check">
+<p><strong>自查｜交集篩完還在，能不能直接相加？</strong></p>
+<p>擲一次公平六面骰子，令 <i>B</i>＝{2, 4, 6}、<i>A</i>＝{1, 2, 4}、<i>C</i>＝{3, 4, 6}。固定條件 <i>B</i>，記 <i>Q</i> 為這套條件機率。</p>
+<p>算出 <i>Q</i>(<i>A</i> ∩ <i>C</i>) 和 <i>Q</i>(<i>A</i> ∪ <i>C</i>)，並說明直接把 <i>Q</i>(<i>A</i>) 和 <i>Q</i>(<i>C</i>) 相加為甚麼不對。再比較 <i>A</i> 在全樣本空間的補集 {3, 5, 6} 與在 <i>B</i> 內的補集 {6}：它們的 <i>Q</i> 各是多少？</p>
+<details class="note"><summary>查看解答</summary>
+<p><i>A</i> 和 <i>C</i> 在 <i>B</i> 內的交集是 {4}，所以交集的條件機率為 1/3；聯集剛好含 <i>B</i> 中三個點，故為 1。兩者直接相加得到 2/3＋2/3＝4/3，重複計入點 4 一次。全樣本空間中的補集雖然還含 3 和 5，篩到 <i>B</i> 內只剩 6，兩種補集的 <i>Q</i> 都是 1/3。不能用原機率 <i>P</i> 的分母或補集比率取代 <i>Q</i>。</p>
+</details>
+</div>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/d7abbd52c69fab0187039ccac8fcddc7_MITRES_6_012S18_L02.pdf#page=4">MIT RES.6-012 第 2 講，PDF 第 4 頁</a>；<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/d973b10c2587781f86ca4f2aff49098f_MITRES_6_012S18_Textbook.pdf#page=5">Bertsekas、Tsitsiklis 第 2 版 §1.3，官網教材摘錄 PDF 第 5 頁</a>。算例沿用本站擲幣權重，自查另編。</p>
+</section>
+<section id="multiplication"><h2 data-topic-terms="機率乘法法則|乘法法則">乘法法則：把條件的原機率乘回去</h2>
+<p>將條件機率的等式乘回正的 <i>P</i>(<i>B</i>)，得 <i>P</i>(<i>A</i> ∩ <i>B</i>) = <i>P</i>(<i>B</i>)<i>P</i>(<i>A</i> | <i>B</i>)。例如 HH 的機率是 (1/2)(3/4) = 3/8；第二個因子是給定第一擲正面後的機率，不是第二擲正面的原機率。</p>
+<p>若 <i>P</i>(<i>B</i> ∩ <i>A</i>) &gt; 0，再加一件事 <i>C</i> 時，可將前一步的交集乘上 <i>P</i>(<i>C</i> | <i>B</i> ∩ <i>A</i>)；條件須保留前兩件事，不能只留最近的 <i>A</i>。若中途交集機率已是 0，後續交集也只能是 0，不必再求未定義的條件機率。</p>
+<details id="probability-tree" class="note"><summary>選讀：機率樹怎麼讀？</summary>
+<ol>
+<li><strong>列結果。</strong> 起點表示還沒開始；每一步先列全互斥的可能結果，再各畫一枝。從起點走到一個終點（葉），得到一項完整結果。</li>
+<li><strong>定事件。</strong> 找出哪些葉符合要算的條件。</li>
+<li><strong>算葉的機率。</strong> 枝上的數是給定前面整條路後，走上這一枝的條件機率。若同一個節點的到達機率大於 0，從它出去的各枝加起來是 1；沿一條路把枝上的機率相乘，就是該葉的機率。若前段機率已為 0，不必再標那之後的條件機率。</li>
+<li><strong>算事件的機率。</strong> 不同葉是互斥結果，把符合的葉機率加起來。</li>
+</ol>
+<p>將原擲幣表改畫成樹。H 是正面、T 是反面；括號內是往這一枝走的機率。</p>
+<ul><li>第一擲 H（1/2）<ul><li>第二擲 H（3/4）→ HH</li><li>第二擲 T（1/4）→ HT</li></ul></li><li>第一擲 T（1/2）<ul><li>第二擲 H（1/4）→ TH</li><li>第二擲 T（3/4）→ TT</li></ul></li></ul>
+<p>要算「第二擲是正面」，加的是 HH 和 TH 兩個葉：1/2 × 3/4 ＋ 1/2 × 1/4 = 1/2；不是把不同節點伸出的枝權重直接相加。</p>
+<p class="article-source">教材：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/56a41986aa7ab49261e3ff80017e8cf4_ln12.pdf#page=2">MIT 6.042J，第 12 週 §§1.1–1.6（頁 2–10）</a>與<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/56a41986aa7ab49261e3ff80017e8cf4_ln12.pdf#page=15">§3.2（頁 15–16）</a>。分枝示意沿用本站原擲幣資料。</p>
+</details>
+<details id="random-threshold" class="note"><summary>選讀：用隨機門檻判斷看到的數是較大還是較小</summary>
+<p>兩個數就算早已固定，隨機性仍可來自判斷方法。等機率揭露其中一個值，並以獨立選出的隨機門檻判斷，答對率可以超過一半。</p>
+<p><strong>條件與做法。</strong> 已知兩個固定但未知、互不相同的整數 <i>L</i> &lt; <i>H</i> 都在 0 到 <i>N</i> 之間（包括兩端，<i>N</i> 是已知正整數）。從 0.5、1.5、…、<i>N</i> − 0.5 中等機率選門檻 <i>x</i>，恰有 <i>N</i> 個選項，不會與整數相等。獨立於門檻的選取，等機率揭露其中一個值。若看到的值大於 <i>x</i>，判它是較大的數；若小於 <i>x</i>，判另一個數較大。</p>
+<p><strong>依門檻分枝。</strong> 機率樹先分門檻在兩數之間或之外，再分看到較小或較大的數。兩數之間恰有 <i>H</i> − <i>L</i> 個門檻，因此第一枝的機率 <i>q</i> = (<i>H</i> − <i>L</i>)/<i>N</i>。門檻在中間時，兩種揭露都答對；每個落在外側的門檻，都只有兩種等可能的揭露之一會答對。若外側沒有門檻，該枝的貢獻就是 0。</p>
+<p class="eq"><i>P</i>(答對) = <i>q</i> + (1 − <i>q</i>)/2 = 1/2 + (<i>H</i> − <i>L</i>)/(2<i>N</i>)。</p>
+<p>兩數相鄰時恰達最低答對率 1/2 + 1/(2<i>N</i>)，仍比 1/2 大；兩數為 0 與 <i>N</i> 時必然答對。<i>N</i> = 1 時，這兩種情況是同一組數。這個保證用到已知範圍、門檻等機率，以及等機率且與門檻獨立的揭露。</p>
+<p class="article-source">教材：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/06dba63da750099c8fcb3f994d3db0d8_ln13.pdf#page=8">MIT 6.042J，第 13 週 §§3.3–3.3.2（頁 8–11）</a>。</p>
+</details>
+</section><section id="bayes"><h2 data-topic-terms="全機率定律|貝氏定理|先驗機率|後驗機率">全機率與貝氏定理：先合起來，再反推來源</h2>
+<h3 id="total-probability">全機率：先求線索總機率</h3>
+<p>設各組 <i>G</i><sub>1</sub>, …, <i>G</i><sub>n</sub> 互不重疊，且恰好分完所有結果。觀察事件 <i>E</i> 也就分成互不重疊的 <i>E</i> ∩ <i>G</i><sub>i</sub>。先相加，再用乘法法則寫出每塊的機率：</p>
+<p class="eq"><i>P</i>(<i>E</i>) = ∑<sub>i</sub> <i>P</i>(<i>E</i> ∩ <i>G</i><sub>i</sub>) = ∑<sub>i: P(Gᵢ)&gt;0</sub> <i>P</i>(<i>G</i><sub>i</sub>)<i>P</i>(<i>E</i> | <i>G</i><sub>i</sub>)。</p>
+<p>組機率乘上組內的線索機率，才是該組對全體的貢獻；零機率組貢獻為零，直接略過。</p>
+<h3 id="conditional-partition">已知一個事件後，也能在裡面分組</h3>
+<p>已知 <i>C</i> 發生且 <i>P</i>(<i>C</i>) &gt; 0，現在只在 <i>C</i> 內分組。各組 <i>B</i><sub>i</sub> 都是 <i>C</i> 的子事件，互不重疊，合起來恰為 <i>C</i>。若手上是原樣本空間的分組 <i>G</i><sub>i</sub>，就先取 <i>B</i><sub>i</sub> = <i>G</i><sub>i</sub> ∩ <i>C</i>。</p>
+<p class="eq"><i>P</i>(<i>A</i> | <i>C</i>) = ∑<sub><i>i</i>: <i>P</i>(<i>B</i><sub>i</sub>) &gt; 0</sub> <i>P</i>(<i>B</i><sub>i</sub> | <i>C</i>) <i>P</i>(<i>A</i> | <i>B</i><sub>i</sub>)。</p>
+<p>把 <i>A</i> ∩ <i>C</i> 拆成互斥的 <i>A</i> ∩ <i>B</i><sub>i</sub>，加總其機率後除以 <i>P</i>(<i>C</i>)，各組的原比重就變成 <i>P</i>(<i>B</i><sub>i</sub> | <i>C</i>)。因為 <i>B</i><sub>i</sub> 已經在 <i>C</i> 裡，給定 <i>B</i><sub>i</sub> 時不必再另加 <i>C</i>；零機率組直接略過。不能只把各組的條件機率相加，要乘回它們在同一個 <i>C</i> 裡的比重。</p>
+<p>同樣固定 <i>C</i> 時，也能照常用容斥：兩個事件聯集的條件機率，等於各自在 <i>C</i> 下的機率相加，再扣掉交集在 <i>C</i> 下的機率。條件要保持相同。</p>
+<p class="article-source">教材：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/56a41986aa7ab49261e3ff80017e8cf4_ln12.pdf#page=22">MIT 6.042J，第 12 週 §3.7（頁 22，至 §4 前）</a>示範固定條件的容斥；本站再結合同講義<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/56a41986aa7ab49261e3ff80017e8cf4_ln12.pdf#page=17">§3.3（頁 17）</a>推出上面的分組式。</p>
+<h3>貝氏定理：把目標組的貢獻除以全部貢獻</h3>
+<p>要反推 <i>P</i>(<i>G</i><sub>j</sub> | <i>E</i>)，分母就是已觀察到的 <i>P</i>(<i>E</i>)，分子是 <i>G</i><sub>j</sub> 與 <i>E</i> 同時發生的機率。若 <i>P</i>(<i>E</i>) &gt; 0、<i>P</i>(<i>G</i><sub>j</sub>) &gt; 0，可寫成：</p>
+<p class="eq"><i>P</i>(<i>G</i><sub>j</sub> | <i>E</i>) = <i>P</i>(<i>G</i><sub>j</sub>)<i>P</i>(<i>E</i> | <i>G</i><sub>j</sub>) ÷ ∑<sub>i: P(Gᵢ)&gt;0</sub> <i>P</i>(<i>G</i><sub>i</sub>)<i>P</i>(<i>E</i> | <i>G</i><sub>i</sub>)。</p>
+<p><i>P</i>(<i>G</i><sub>j</sub>) 是觀察前的<strong>先驗機率</strong>，左側是觀察後的<strong>後驗機率</strong>。若觀察有正機率、但目標組的機率為零，只用交集公式即可得到 0；若觀察本身為零，不用這個比值。</p>
+<h3>仍用原擲幣表：已知第二擲正面</h3>
+<table data-reading-table="standard"><caption>觀察事件 E：第二擲是正面</caption><thead><tr><th scope="col">按第一擲分組</th><th scope="col">原組別機率</th><th scope="col">組內線索機率</th><th scope="col">對全體的貢獻</th></tr></thead><tbody><tr><th scope="row">正面</th><td>1/2</td><td>3/4</td><td>3/8</td></tr><tr><th scope="row">反面</th><td>1/2</td><td>1/4</td><td>1/8</td></tr></tbody></table>
+<p>先加最後一欄得 <i>P</i>(<i>E</i>) = 1/2，再用第一列的 3/8 除以 1/2，得到「第一擲是正面」的後驗機率 3/4。原表剛好對稱，反向也等於 3/4；不能把兩個方向當成總是一樣。</p>
+<div id="conditional-prior-change-check">
+<p><strong>自查｜只改各組原本的比例</strong></p>
+<p>改用一組新的分布：第一擲為正面、反面的機率分別是 1/4、3/4。兩組內第二擲正面的機率維持不變：第一擲為正面時是 3/4，第一擲為反面時是 1/4。</p>
+<p>先算第二擲正面的總機率，再求已知第二擲正面時，第一擲正面的機率。</p>
+<details class="note"><summary>查看解答</summary>
+<p>第一擲正面的組別貢獻 (1/4)(3/4)＝3/16；第一擲反面的組別貢獻 (3/4)(1/4)＝3/16。兩組相加得第二擲正面的總機率 3/8。於是後驗機率為 (3/16) ÷ (3/8)＝1/2。</p>
+</details>
+</div>
+</section>
+<section id="window"><h2>選讀互動：同一個條件，兩種抽法</h2><details class="note"><summary>用抽卡驗算條件機率</summary>
+<p>甲盒只有一張星牌；乙盒有一張星牌和兩張月亮牌。已知抽到星牌，它來自甲盒的機率是多少？先選抽法，再用抽到星牌的總機率當分母。</p>
+<div id="pair"><p><strong>兩種抽法：</strong>「先公平選盒」讓兩盒各分到一半機會，盒內再均分；「四張合抽」讓每張牌各分到四分之一。圖上用 12 個等大的格子表示全部機會。</p></div>
+<div id="lab" class="lab" hidden>
+<div class="chooser"><label for="rule-choice">這一次的抽法</label><select id="rule-choice"><option value="box">先公平選盒</option><option value="pool">四張合抽</option></select></div>
+<p id="rule-note"></p>
+<div id="raw-board" class="board"></div>
+<form id="guess-form"><fieldset><legend>已知是星星，猜卡片的來源：</legend><div class="picks"><label><input type="radio" name="guess" value="A">甲盒較可能</label><label><input type="radio" name="guess" value="B">乙盒較可能</label><label><input type="radio" name="guess" value="tie">兩盒一樣</label></div></fieldset>
+<button id="next" type="submit">第 1 步：只留星星</button> <button id="restart-trial" type="button" class="secondary">重來</button></form>
+<p id="lab-note" role="status" aria-atomic="true">先選一個預測，再留下和圖案相符的部分。</p><div id="new-board" class="board" hidden></div>
+</div>
+<details class="note"><summary>核對兩種抽法</summary><p>先選盒：甲星佔 1/2，乙星佔 (1/2)(1/3) = 1/6。兩張星牌不等重，所以答案是 (1/2)/(1/2 + 1/6) = 3/4。四張合抽：甲星、乙星各佔 1/4；這次答案是 (1/4)/(1/4 + 1/4) = 1/2。</p></details></details></section>
+<section id="transfer"><h2>自查：交集為零，還是分母為零？</h2><p id="zero">沿用兩次擲幣的表。已知兩擲都是反面，第一擲是正面的機率是多少？若改成「已知兩擲共出現三次正面」，還能代入同一個公式嗎？</p><details class="note"><summary>核對分母</summary><p>兩擲反面的機率為 3/8，其中沒有第一擲正面的結果，所以答案是 0 ÷ (3/8) = 0。「兩擲共三次正面」是不可能事件，分母為 0，這個條件機率未定義。</p></details></section>
+<section id="readback"><h2>回讀與數學依據</h2><p>不確定能否直接數結果時，可回看<a href="/principle-explorer-pages/mathematics/finite-probability/#refine">等可能的條件</a>。計算條件機率時，先確認分母是你已經知道的事件。</p>
+<details class="note"><summary>教材來源：篩選後為什麼要重新縮放？</summary><p><a href="https://ocw.mit.edu/courses/6-1200j-mathematics-for-computer-science-spring-2024/mit6_1200j_s24_lec19.pdf">MIT OpenCourseWare，6.1200J，Lecture 19: Conditional Probability，§2（PDF）</a>：條件機率的定義與記法。<a href="https://www.probabilitycourse.com/chapter1/1_4_0_conditional_probability.php">H. Pishro-Nik，§1.4 Conditional Probability</a>：限制樣本範圍、使剩餘份額總和為 1，以及零分母的限制。擲幣數字、抽卡互動與自查為本站自編，並非教材原題。</p></details><details class="note"><summary>教材來源：貝氏定理怎麼組合前兩條規則？</summary><p><a href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/pages/unit-i/lecture-2/">MIT 6.041SC，第 2 講</a>以乘法公式、全機率和貝氏定理相接，對應本節的「先乘、再加、最後除」。<a href="https://seeing-theory.brown.edu/bayesian-inference/">Brown University，Seeing Theory：Bayesian Inference</a>用改變先驗來解釋後驗為何改變；本篇用同一組擲幣結果比較觀察前後的機率。</p></details><nav class="probability-nav" aria-label="機率入門篇目導覽"><p><a href="/principle-explorer-pages/mathematics/finite-probability/">上一篇：有限機率與等可能</a> · <a href="/principle-explorer-pages/mathematics/independent-events/">下一篇：獨立事件</a> · <a href="/principle-explorer-pages/mathematics/units/probability/">回到機率入門</a> · <a href="/principle-explorer-pages/mathematics/units/counting/#extension">回到有限計數延伸入口</a></p></nav></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script><script type="module" src="app.mjs"></script></body></html>

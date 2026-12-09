@@ -1,0 +1,15 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>複合 Domino：兩組 4 選 1｜數位積體電路</title>
+<style>
+body{margin:0;background:#f4f7f1;color:#26483f;font:16px/1.43 system-ui,sans-serif}main{max-width:1420px;padding:13px 16px;margin:auto}h1{margin:.3em 0;font-size:1.55em}p{margin:.4em 0}nav{display:flex;flex-wrap:wrap;align-items:center;gap:.6em;margin:.5em 0}.grid{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:10px}section{min-width:0;background:#fffdf7;border:1px solid #ccdbd0;border-radius:8px;padding:8px;overflow:auto}svg{width:100%;height:auto;display:block;max-height:67vh}button,select{font:inherit;padding:.3em}a{color:#265947}table{border-collapse:collapse;width:100%;font-size:.86em}td,th{padding:.2em .35em;text-align:right;border-bottom:1px solid #d3e0d7}th:first-child,td:first-child{text-align:left}.small{font-size:.88em}[hidden]{display:none!important}
+@media(max-width:830px){.grid{grid-template-columns:1fr}#circuit svg{min-width:585px}}
+</style><script src="../schematic.js"></script>
+<main><a href="/principle-explorer-pages/digital-integrated-circuits/domino-cascade/#a5-fig929-compound-domino">返回課文</a>
+<h1>複合 Domino：兩組 4 選 1</h1>
+<p>從兩組動態節點 W0、W1 看輸出 Y。每次預充前，全部 D 先回低，避免無底部開關的下拉路徑與預充同時導通。</p>
+<nav><label>案例 <select id="case"></select></label><button id="run" type="button">重跑模擬</button><a id="circuit-export">匯出接線 SVG</a><a id="deck-export" hidden>匯出網表</a><a id="plot-export" hidden>匯出波形 SVG</a><a id="csv-export" hidden>匯出原始資料</a></nav>
+<div class="grid"><section id="circuit" aria-label="兩組電路的接線圖"></section>
+<section><p id="status" role="status"></p><div id="wave"></div>
+<table id="samples" hidden><thead><tr><th>ns</th><th>φ (V)</th><th>W0 (V)</th><th>W1 (V)</th><th>Y (V)</th></tr></thead><tbody></tbody></table>
+<p class="small">模型只對照這組接法與輸入條件；尺寸和時刻為示意設定，不比較速度。</p></section></div></main>
+<script type="module" src="./run.mjs"></script></html>

@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<title>Three groups are shown on one scale. Segments show within-group spread, diamonds mark group means, and the dashed line is the grand mean.</title>
+<defs>
+<marker id="tip0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#7ae0c9" stroke-width="2"/></marker>
+<marker id="tip1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#f8ca8a" stroke-width="2"/></marker>
+<marker id="tip2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#ff9988" stroke-width="2"/></marker>
+</defs>
+<rect x="0.00" y="0.00" width="640.00" height="262.00" fill="#10202b" stroke="none" stroke-width="2"/>
+<path d="M327.67 38.00L327.67 222.00" fill="none" stroke="#acc2c8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="7 6"/>
+<text x="327.67" y="32.00" text-anchor="middle" font-size="24" fill="#acc2c8" font-weight="620">Grand mean</text>
+<text x="91.00" y="83.00" text-anchor="middle" font-size="25" fill="#7ae0c9" font-weight="620">A</text>
+<path d="M161.00 76.00L261.00 76.00" fill="none" stroke="#7ae0c9" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="161.00" cy="76.00" r="8" fill="#10202b" stroke="#7ae0c9" stroke-width="2"/>
+<path d="M211 65L222 76L211 87L200 76Z" fill="#7ae0c9" stroke="#7ae0c9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="261.00" cy="76.00" r="8" fill="#10202b" stroke="#7ae0c9" stroke-width="2"/>
+<text x="91.00" y="143.00" text-anchor="middle" font-size="25" fill="#f8ca8a" font-weight="620">B</text>
+<path d="M261.00 136.00L361.00 136.00" fill="none" stroke="#f8ca8a" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="261.00" cy="136.00" r="8" fill="#10202b" stroke="#f8ca8a" stroke-width="2"/>
+<path d="M311 125L322 136L311 147L300 136Z" fill="#f8ca8a" stroke="#f8ca8a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="361.00" cy="136.00" r="8" fill="#10202b" stroke="#f8ca8a" stroke-width="2"/>
+<text x="91.00" y="203.00" text-anchor="middle" font-size="25" fill="#ff9988" font-weight="620">C</text>
+<path d="M411.00 196.00L511.00 196.00" fill="none" stroke="#ff9988" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="411.00" cy="196.00" r="8" fill="#10202b" stroke="#ff9988" stroke-width="2"/>
+<path d="M461 185L472 196L461 207L450 196Z" fill="#ff9988" stroke="#ff9988" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="511.00" cy="196.00" r="8" fill="#10202b" stroke="#ff9988" stroke-width="2"/>
+<path d="M154.00 222.00L520.00 222.00" fill="none" stroke="#34505b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="161.00" y="250.00" text-anchor="middle" font-size="21" fill="#acc2c8" font-weight="620">1</text>
+<text x="211.00" y="250.00" text-anchor="middle" font-size="21" fill="#acc2c8" font-weight="620">2</text>
+<text x="261.00" y="250.00" text-anchor="middle" font-size="21" fill="#acc2c8" font-weight="620">3</text>
+<text x="311.00" y="250.00" text-anchor="middle" font-size="21" fill="#acc2c8" font-weight="620">4</text>
+<text x="361.00" y="250.00" text-anchor="middle" font-size="21" fill="#acc2c8" font-weight="620">5</text>
+<text x="411.00" y="250.00" text-anchor="middle" font-size="21" fill="#acc2c8" font-weight="620">6</text>
+<text x="461.00" y="250.00" text-anchor="middle" font-size="21" fill="#acc2c8" font-weight="620">7</text>
+<text x="511.00" y="250.00" text-anchor="middle" font-size="21" fill="#acc2c8" font-weight="620">8</text>
+</svg>

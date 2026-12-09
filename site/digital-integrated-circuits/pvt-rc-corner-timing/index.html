@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PVT 與 RC 角落：同一條加法器路徑為何在慢角落超時？｜原理探索所</title>
+<meta name="description" content="用三組標準元件角落與一個 RC 敏感度例，分辨資料與時鐘一起變的結果。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body data-topic-terms="PVT|RC 角落|SPEF|setup|hold">
+<h1>PVT 與 RC 角落：同一條加法器路徑為何在慢角落超時？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/pvt-rc-corner-timing-cover.svg" width="520" height="152" alt="用三組標準元件角落與一個 RC 敏感度例，分辨資料與時鐘一起變的結果。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">上一節把 500 ps 的週期縮短，使截止時間提前。這次把週期留在 500
+ps，換一份元件的延遲與約束資料。若同一條路徑變成違規，從報告上要看的是資料何時到達，以及接收暫存器的截止時間怎麼變。</p>
+<section class="level2" id="元件角落與連線角落來自不同的檔案">
+<h2>元件角落與連線角落來自不同的檔案</h2>
+<p>PVT 是製程、電壓和溫度。Liberty
+的一個元件角落把它們合成一組表格，例如 <code>DFF_X1</code> 的
+clock-to-Q、setup、hold，以及組合閘的傳播延遲。SPEF
+記錄的是這個版圖抽出的網線電阻和電容。換元件角落及換寄生條件各有自己的輸入檔，這裡分開做兩次比較。</p>
+<p>沿用逐位進位加法器的繞線網表與時鐘樹。三個元件角落使用同一套
+Nangate45 NLDM 元件庫的 fast、typical、slow，並共用原始典型
+SPEF。時鐘週期 500 ps、不確定性 25
+ps，保留已傳播的時鐘。比較範圍是暫存器到暫存器。</p>
+<div class="table-scroll"><table data-reading-table="standard"><caption>固定寄生時三個元件角落的比較</caption>
+<thead>
+<tr>
+<th scope="col">元件角落</th>
+<th scope="col" style="text-align: right;">名義電壓</th>
+<th scope="col" style="text-align: right;">溫度</th>
+<th scope="col" style="text-align: right;">最緊 setup 餘裕</th>
+<th scope="col" style="text-align: right;">最緊 hold 餘裕</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Fast</td>
+<td style="text-align: right;">1.25 V</td>
+<td style="text-align: right;">0 °C</td>
+<td style="text-align: right;">+279.68 ps</td>
+<td style="text-align: right;">+34.07 ps</td>
+</tr>
+<tr>
+<td>Typical</td>
+<td style="text-align: right;">1.10 V</td>
+<td style="text-align: right;">25 °C</td>
+<td style="text-align: right;">+143.82 ps</td>
+<td style="text-align: right;">+76.40 ps</td>
+</tr>
+<tr>
+<td>Slow</td>
+<td style="text-align: right;">0.95 V</td>
+<td style="text-align: right;">125 °C</td>
+<td style="text-align: right;">−640.11 ps</td>
+<td style="text-align: right;">+283.69 ps</td>
+</tr>
+</tbody>
+</table></div>
+<p>這三份庫的製程、電壓和溫度成組變動，表格無法把三者個別的影響拆開。課程原有的
+typical 庫也用同一流程重跑，在本例的兩個檢查得出相同餘裕。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 205" role="img" aria-label="OpenSTA setup and hold slack across cell corners and RC sensitivity"><title>OpenSTA setup and hold slack across cell corners and RC sensitivity</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="10" y="25" font-weight="700">Condition</text><text x="9" y="63" >Fast</text><text x="9" y="98" >Typical</text><rect x="0" y="113" width="492" height="30" fill="#e5efeb"/><text x="9" y="133" font-weight="700">Slow</text><text x="9" y="168" >RC × 1.25</text><text x="111" y="25" font-weight="700">Setup (ps)</text><path d="M197.8 43V177" fill="none" stroke="#a6b7af" stroke-width="1.65" stroke-dasharray="4 4"/><text x="111" y="195" text-anchor="middle">-700</text><text x="197.8" y="195" text-anchor="middle">0</text><text x="235" y="195" text-anchor="middle">300</text><path d="M197.8 58H232.48032" fill="none" stroke="#087366" stroke-width="1.65" style="stroke-width:5"/><circle cx="232.48032" cy="58" r="3.5" fill="#087366"/><text x="281" y="63" text-anchor="end">279.7</text><path d="M197.8 93H215.63368" fill="none" stroke="#087366" stroke-width="1.65" style="stroke-width:5"/><circle cx="215.63368" cy="93" r="3.5" fill="#087366"/><text x="281" y="98" text-anchor="end">143.8</text><path d="M197.8 128H118.42636" fill="none" stroke="#a4432d" stroke-width="1.65" style="stroke-width:5"/><circle cx="118.42636" cy="128" r="3.5" fill="#a4432d"/><text x="281" y="133" text-anchor="end">-640.1</text><path d="M197.8 163H215.07319999999999" fill="none" stroke="#087366" stroke-width="1.65" style="stroke-width:5"/><circle cx="215.07319999999999" cy="163" r="3.5" fill="#087366"/><text x="281" y="168" text-anchor="end">139.3</text><text x="314" y="25" font-weight="700">Hold (ps)</text><path d="M314 43V177" fill="none" stroke="#a6b7af" stroke-width="1.65" stroke-dasharray="4 4"/><text x="314" y="195" text-anchor="middle">0</text><text x="376.5" y="195" text-anchor="middle">150</text><text x="439" y="195" text-anchor="middle">300</text><path d="M314 58H328.1958333333333" fill="none" stroke="#087366" stroke-width="1.65" style="stroke-width:5"/><circle cx="328.1958333333333" cy="58" r="3.5" fill="#087366"/><text x="488" y="63" text-anchor="end">34.1</text><path d="M314 93H345.8333333333333" fill="none" stroke="#087366" stroke-width="1.65" style="stroke-width:5"/><circle cx="345.8333333333333" cy="93" r="3.5" fill="#087366"/><text x="488" y="98" text-anchor="end">76.4</text><path d="M314 128H432.20416666666665" fill="none" stroke="#087366" stroke-width="1.65" style="stroke-width:5"/><circle cx="432.20416666666665" cy="128" r="3.5" fill="#087366"/><text x="488" y="133" text-anchor="end">283.7</text><path d="M314 163H345.8625" fill="none" stroke="#087366" stroke-width="1.65" style="stroke-width:5"/><circle cx="345.8625" cy="163" r="3.5" fill="#087366"/><text x="488" y="168" text-anchor="end">76.5</text></g></svg><figcaption>同一加法器的最緊 setup 和 hold 餘裕。Slow 的 setup 跨過零線進入負值，Fast 的 hold 正餘裕最小。圖也加入 typical 元件庫與放大 RC 的結果。</figcaption></figure>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=digital-ic&amp;lab=u6&amp;report=corners&amp;condition=slow">在工程實驗工作區重開並匯出這張圖</a>。工作區從這組 LEF 資料或 EDA 工具報告產生圖解，附件保留原始數值與重跑方式。</p>
+</section>
+<section class="level2" id="一樣-500-psslow-到底是在哪裡慢">
+<h2>一樣 500 ps，slow 到底是在哪裡慢？</h2>
+<p>三組的最緊 setup 都是 <code>_50_/Q → _57_/D</code>。Typical 資料約在
+365.94 ps 到，截止約 509.77 ps。Slow 資料直到約 1,248.79 ps 才到，截止約
+608.68 ps，兩者相減得到 −640.11
+ps。雖然週期相同，時鐘樹的路徑延遲和接收暫存器的 setup
+要求也會隨元件庫變動，所以截止時間可以跟著變。這次截止多出的約 99
+ps，遠小於資料多花的約 883 ps。</p>
+<p>最緊 hold 則是另一條 <code>_63_/Q → _54_/D</code>。Fast
+時資料到得早，餘裕從 typical 的 +76.40 ps 降到 +34.07
+ps。這兩個實測結果說明了為何要同時檢查最大延遲和最小延遲，不過哪一個角落最緊仍要由各路徑的時鐘、資料與約束共同決定。</p>
+</section>
+<section class="level2" id="只調-rc-時哪個數字動了">
+<h2>只調 RC 時，哪個數字動了？</h2>
+<p>把元件庫切回 typical。僅把 SPEF 的網線 R 和 C 都乘
+1.25，保留網表、引腳電容模型與時鐘約束。這是同一版圖上的敏感度測試，25%
+是本例指定的倍率。</p>
+<div class="table-scroll"><table data-reading-table="standard"><caption>固定元件庫時同一路徑的 RC 敏感度</caption>
+<thead>
+<tr>
+<th scope="col">同一條 setup 路徑</th>
+<th scope="col" style="text-align: right;">到達時間</th>
+<th scope="col" style="text-align: right;">截止時間</th>
+<th scope="col" style="text-align: right;">Setup 餘裕</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>原始典型 SPEF</td>
+<td style="text-align: right;">365.94 ps</td>
+<td style="text-align: right;">509.77 ps</td>
+<td style="text-align: right;">+143.82 ps</td>
+</tr>
+<tr>
+<td>SPEF 的 R、C 都乘 1.25</td>
+<td style="text-align: right;">373.22 ps</td>
+<td style="text-align: right;">512.52 ps</td>
+<td style="text-align: right;">+139.30 ps</td>
+</tr>
+</tbody>
+</table></div>
+<p>資料多花約 7.28 ps，截止也延後約 2.75 ps，setup 餘裕因而淨減 4.52
+ps。差到 0.01 ps 時以工具內部精度為準。由於 SPEF
+包括時鐘與訊號網路，不能把看到的餘裕差都歸給資料線。這一組沒有拿製程抽取規則重抽一份正式
+RC 角落。</p>
+<p><strong>自查</strong>　若只看典型報告，能不能確定這個 500 ps
+選擇可用？本例典型通過，但 slow 的 setup 失敗。再看三份 hold
+報告，最小的餘裕反而來自 fast。兩種檢查都要搭配流程指定的元件角落、RC
+條件與操作模式；本例的同 SPEF
+比較用來分辨原因，還沒有做這些條件的完整組合。</p>
+<p>教材對照為周世傑 NCTU_DIC A7 PDF 第 18–19
+頁的時序最佳化與寄生抽取。角落條件可核對 Nangate 原始資料手冊的 <a href="https://www.cs.upc.edu/~jpetit/CellRouting/nangate/Front_End/Doc/Databook/Cells/DFF_X1_NangateOpenCellLibrary_fast_fast.html">Fast
+DFF_X1</a> 與 <a href="https://www.cs.upc.edu/~jpetit/CellRouting/nangate/Front_End/Doc/Databook/Cells/DFF_X1_NangateOpenCellLibrary_slow_slow.html">Slow
+DFF_X1</a>。附 <a download="" href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-U6-corner-readback.zip">OpenSTA
+報告、輸入摘要與重跑腳本</a>。</p>
+</section>
+
+<p>本篇沿用課程的<a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-U6-adder-routed.zip" download>四位元加法器繞線資料</a>。</p>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/rtl-to-layout/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/adder-switching-power/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

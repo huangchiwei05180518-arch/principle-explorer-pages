@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>用邏輯努力選反相器級數｜原理探索所</title>
+<meta name="description" content="用邏輯努力選反相器級數">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>用邏輯努力選反相器級數</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/logical-effort-cover.svg" width="520" height="152" alt="逐級放大的反相器鏈，以較大的後級驅動負載。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">一顆小反相器要驅動大負載時，可以逐級接上更大的反相器。代價是每加一級，都多一個閘自己的延遲。要判斷值不值得，先把每級的負載比算出來。</p>
+<section id="section-1"><h2>把每級延遲拆成兩項</h2><p>邏輯努力模型把單級延遲寫成 <span class="math-inline">d=gh+p</span>。<span class="math-inline">g</span> 描述閘型的驅動代價，以反相器為基準，取 <span class="math-inline">g=1</span>。<span class="math-inline">h=C<sub>out</sub>/C<sub>in</sub></span> 是這級的負載與輸入電容之比。<span class="math-inline">p</span> 是寄生延遲，表示外部負載以外的成本。本例採常見的反相器近似 <span class="math-inline">p=1</span>，用模型的正規化時間單位比較。</p>
+<p>沒有支路時，整條路徑的負載比 <span class="math-inline">H</span> 是最後負載除以第一級的輸入電容。各級 <span class="math-inline">h</span> 乘起來，中間的電容會相消，結果就是 <span class="math-inline">H</span>。對固定級數的反相器鏈，把各級負載比設成一樣，可以降低總延遲。以三段為例，三個正數乘積固定時，三數相等的和最小。</p>
+</section><section id="section-2"><h2>同樣的輸入負擔與輸出極性</h2><p>固定第一級輸入電容為 1 個單位，最後負載為 27 個單位。比較一級與三級。兩種接法都是奇數級，輸出都會反相。</p>
+<div class="table-scroll"><table data-reading-table="standard" aria-label="各緩衝級接法、負載與模型延遲">
+<thead>
+<tr>
+<th>接法</th>
+<th>依序要驅動的下一級或末端電容</th>
+<th>模型延遲</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>一級</td>
+<td>27</td>
+<td><span class="math-inline">27+1=28</span></td>
+</tr>
+<tr>
+<td>三級，每級負載比為 3</td>
+<td>3、9、27</td>
+<td><span class="math-inline">3(3+1)=12</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>第一級的輸入電容在兩個方案中都維持 1。三級方案透過中間兩級逐步增加驅動能力，在這個模型與負載條件下較快。數字 28 和 12 是正規化值，不能直接讀成 ps。</p>
+</section><section id="section-3"><h2>支線也要算進當級的負載</h2><p>若某級同時驅動主路徑的 9 單位與支線的 3 單位，這級輸出要供應的總負載是 12，分支係數是 <span class="math-inline">b=12/9=4/3</span>。若以只沿主路徑的電容算負載比，就要另乘分支係數。把主路徑每級的邏輯努力乘起來，得到 <span class="math-inline">G=∏g<sub>i</sub></span>。把每級的分支係數乘起來，得到 <span class="math-inline">B=∏b<sub>i</sub></span>。<span class="math-inline">H=C<sub>末端</sub>/C<sub>入口</sub></span> 只用主路徑末端的負載與第一級輸入電容。<span class="math-inline">F=GBH</span>。用 <span class="math-inline">d=gh+p</span> 算單級時，<span class="math-inline">h</span> 的分子已包含該級支線電容，直接代入即可。前面的反相器鏈沒有支路，所以 <span class="math-inline">B=1</span>。</p>
+<p><b>自我檢查</b>　若末端負載從 27 降到 1，三級鏈還有優勢嗎？等大小的一級模型延遲為 2，三級為 6。當負載不重，多出的兩級寄生延遲就成為代價。</p>
+<p>教材對照採周世傑 A4.2《Logical Effort》PDF 第 4、12–17 頁的單級延遲、路徑努力、分支與尺寸反推。</p>
+</section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/">返回課程</a> </nav>
+<nav aria-label="下一單元"><a href="/principle-explorer-pages/digital-integrated-circuits/branched-gate-sizing/">下一篇：分支路徑尺寸</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

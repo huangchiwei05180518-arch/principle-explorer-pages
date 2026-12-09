@@ -1,0 +1,10 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>共用進位｜原理探索所</title>
+<style>body{margin:24px auto;padding:0 16px;max-width:1050px;color:#182234;font:16px/1.55 system-ui,sans-serif;background:#f5f6f8}h1{margin:.2em 0}p{margin:.45em 0}#controls{display:flex;align-items:center;gap:12px 18px;flex-wrap:wrap;margin:14px 0}select,button{font:inherit}#circuit svg{width:100%;height:auto;max-height:435px;display:block}#results{font-variant-numeric:tabular-nums;font-weight:650}#flags,#expected{color:#38495e}</style>
+<main><h1>同一條接線，讀出四個進位</h1><p>數位積體電路 A5，第 5-15 頁 Fig. 8.44；只示範導通與放電路徑，不是電壓或延遲量測。</p>
+<div id="controls"><label>A <select id="a"></select></label><label>B <select id="b"></select></label>
+<label>輸入進位 <select id="c"><option>0</option><option>1</option></select></label>
+<label>時鐘 <select id="phase"><option value="0">φ=0 預充</option><option value="1">φ=1 評估</option></select></label>
+<label>接線 <select id="branch"><option value="shared">共用網路</option><option value="1">獨立 C₁</option><option value="2">獨立 C₂</option><option value="3">獨立 C₃</option><option value="4">獨立 C₄</option></select></label>
+<label><input type="checkbox" id="force">強制 p₂=g₂=1</label><button id="download">下載目前電路 SVG</button></div>
+<p id="status"></p><p id="flags"></p><div id="circuit"></div><div aria-live="polite"><p id="results"></p><p id="expected"></p></div>
+<p>讀圖：藍線標預充路徑、紅線標放電路徑；也可讀上方 φ 和下方的節點值／元件路徑。開關圖簡化電晶體符號，保留導通端點和控制端。</p></main><script type="module" src="./app.mjs"></script>

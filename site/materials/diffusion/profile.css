@@ -1,0 +1,25 @@
+.profile [hidden]{display:none!important}
+.profile .bench{background:white;padding:clamp(.8rem,3vw,1.4rem)}
+.profile-fields,.profile .p-actions{display:flex;gap:.55rem 1.1rem;align-items:end;flex-wrap:wrap}
+.profile .bench label{display:block;font-weight:650}
+.profile-fields label select{display:block;margin-top:.25rem}
+.profile .bench select,.profile .bench button{max-width:100%;font-size:1rem;line-height:1.4}
+.profile .bench button[type=submit]{background:#185647;color:#fff;border-color:#185647;font-weight:650}
+.profile .bench figure{margin:.9rem auto;max-width:32rem}
+.profile .bench svg{width:100%;height:auto}
+.profile .bench svg text{font:14px/1.3 system-ui,sans-serif;fill:#23473e}
+.profile .bench figcaption{line-height:1.65;margin-top:.3rem}
+.profile .p-actions{margin-top:.35rem}
+.profile .feedback{border-left:3px solid #327461;background:#edf5ee;padding:.6rem .8rem;margin:.7rem 0}
+.profile .feedback:empty{border:0;padding:0;margin:0}
+.profile table{border-collapse:collapse;margin:.8rem 0;max-width:100%;font-variant-numeric:tabular-nums}
+.profile caption{text-align:left;font-weight:650;padding-bottom:.35rem}
+.profile th,.profile td{text-align:left;padding:.35rem .65rem;border-bottom:1px solid #b5c5ba}
+.profile th{background:#e9f1ea}
+@media(max-width:480px){.profile-fields{display:grid;grid-template-columns:1fr}.profile .bench svg text{font-size:15px}.profile td,.profile th{padding:.35rem .4rem}}
+
+#profile-chart{scroll-margin-top:4.5rem}#profile-chart:focus-visible{outline:2px solid #93501e;outline-offset:2px}
+
+.profile .profile-reading-figure {margin:1rem auto}
+.profile .profile-reading-figure svg {display:block;width:100%;max-width:32rem;height:auto;margin-inline:auto}
+.profile .profile-reading-figure svg text {font:14px/1.3 system-ui,sans-serif;fill:#23473e}

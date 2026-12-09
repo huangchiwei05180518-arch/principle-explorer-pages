@@ -1,0 +1,162 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+  <channel>
+    <title>原理探索所 · SystemVerilog 設計與驗證</title>
+    <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/courses/updates/</link>
+    <description>原理探索所新上架的文章與 Lab</description>
+    <language>zh-TW</language>
+    <atom:link href="https://gpt-course-crystal-lab.nchuee.chatgpt.site/courses/updates/systemverilog.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>多埠監看與封包比對</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/packet-scoreboard/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/packet-scoreboard/</guid>
+      <category>SystemVerilog 設計與驗證</category>
+      <description>SystemVerilog 設計與驗證 · 文章</description>
+      <pubDate>Mon, 23 Nov 2026 18:27:22 +0000</pubDate>
+    </item>
+    <item>
+      <title>封包交換器與停等</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/packet-routing/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/packet-routing/</guid>
+      <category>SystemVerilog 設計與驗證</category>
+      <description>SystemVerilog 設計與驗證 · 文章</description>
+      <pubDate>Mon, 23 Nov 2026 18:27:22 +0000</pubDate>
+    </item>
+    <item>
+      <title>封包、約束繼承與快照</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/packet-model/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/packet-model/</guid>
+      <category>SystemVerilog 設計與驗證</category>
+      <description>SystemVerilog 設計與驗證 · 文章</description>
+      <pubDate>Mon, 23 Nov 2026 18:27:22 +0000</pubDate>
+    </item>
+    <item>
+      <title>驗證環境與測試收尾</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/packet-environment/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/packet-environment/</guid>
+      <category>SystemVerilog 設計與驗證</category>
+      <description>SystemVerilog 設計與驗證 · 文章</description>
+      <pubDate>Mon, 23 Nov 2026 18:27:22 +0000</pubDate>
+    </item>
+    <item>
+      <title>SVA 斷言與時序規格</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/sva/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/sva/</guid>
+      <category>SystemVerilog 設計與驗證</category>
+      <description>SystemVerilog 設計與驗證 · 文章</description>
+      <pubDate>Sat, 21 Nov 2026 11:47:13 +0000</pubDate>
+    </item>
+    <item>
+      <title>時序邏輯與有限狀態機</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/sequential-fsm/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/sequential-fsm/</guid>
+      <category>SystemVerilog 設計與驗證</category>
+      <description>SystemVerilog 設計與驗證 · 文章</description>
+      <pubDate>Sat, 21 Nov 2026 11:47:13 +0000</pubDate>
+    </item>
+    <item>
+      <title>函式、工作與名稱範圍</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/routines-and-scope/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/routines-and-scope/</guid>
+      <category>SystemVerilog 設計與驗證</category>
+      <description>SystemVerilog 設計與驗證 · 文章</description>
+      <pubDate>Sat, 21 Nov 2026 11:47:13 +0000</pubDate>
+    </item>
+    <item>
+      <title>Ready/Valid 與緩衝器</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/ready-valid-buffer/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/ready-valid-buffer/</guid>
+      <category>SystemVerilog 設計與驗證</category>
+      <description>SystemVerilog 設計與驗證 · 文章</description>
+      <pubDate>Sat, 21 Nov 2026 11:47:13 +0000</pubDate>
+    </item>
+    <item>
+      <title>多拍輸出與 Scoreboard</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/pipeline-scoreboard/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/pipeline-scoreboard/</guid>
+      <category>SystemVerilog 設計與驗證</category>
+      <description>SystemVerilog 設計與驗證 · 文章</description>
+      <pubDate>Sat, 21 Nov 2026 11:47:13 +0000</pubDate>
+    </item>
+    <item>
+      <title>類別、物件與交易快照</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/objects-and-transactions/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/objects-and-transactions/</guid>
+      <category>SystemVerilog 設計與驗證</category>
+      <description>SystemVerilog 設計與驗證 · 文章</description>
+      <pubDate>Sat, 21 Nov 2026 11:47:13 +0000</pubDate>
+    </item>
+    <item>
+      <title>數值、位寬與運算</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/numbers-and-operators/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/numbers-and-operators/</guid>
+      <category>SystemVerilog 設計與驗證</category>
+      <description>SystemVerilog 設計與驗證 · 文章</description>
+      <pubDate>Sat, 21 Nov 2026 11:47:13 +0000</pubDate>
+    </item>
+    <item>
+      <title>模組、測試台與波形</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/modules-and-waves/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/modules-and-waves/</guid>
+      <category>SystemVerilog 設計與驗證</category>
+      <description>SystemVerilog 設計與驗證 · 文章</description>
+      <pubDate>Sat, 21 Nov 2026 11:47:13 +0000</pubDate>
+    </item>
+    <item>
+      <title>介面與測試台分工</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/interface-testbench/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/interface-testbench/</guid>
+      <category>SystemVerilog 設計與驗證</category>
+      <description>SystemVerilog 設計與驗證 · 文章</description>
+      <pubDate>Sat, 21 Nov 2026 11:47:13 +0000</pubDate>
+    </item>
+    <item>
+      <title>功能覆蓋與補測</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/functional-coverage/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/functional-coverage/</guid>
+      <category>SystemVerilog 設計與驗證</category>
+      <description>SystemVerilog 設計與驗證 · 文章</description>
+      <pubDate>Sat, 21 Nov 2026 11:47:13 +0000</pubDate>
+    </item>
+    <item>
+      <title>定向測試與取樣</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/directed-sampling/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/directed-sampling/</guid>
+      <category>SystemVerilog 設計與驗證</category>
+      <description>SystemVerilog 設計與驗證 · 文章</description>
+      <pubDate>Sat, 21 Nov 2026 11:47:13 +0000</pubDate>
+    </item>
+    <item>
+      <title>約束式隨機刺激</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/constrained-random/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/constrained-random/</guid>
+      <category>SystemVerilog 設計與驗證</category>
+      <description>SystemVerilog 設計與驗證 · 文章</description>
+      <pubDate>Sat, 21 Nov 2026 11:47:13 +0000</pubDate>
+    </item>
+    <item>
+      <title>並行程序與交易交接</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/concurrent-handoff/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/concurrent-handoff/</guid>
+      <category>SystemVerilog 設計與驗證</category>
+      <description>SystemVerilog 設計與驗證 · 文章</description>
+      <pubDate>Sat, 21 Nov 2026 11:47:13 +0000</pubDate>
+    </item>
+    <item>
+      <title>組合邏輯與分支</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/combinational/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/combinational/</guid>
+      <category>SystemVerilog 設計與驗證</category>
+      <description>SystemVerilog 設計與驗證 · 文章</description>
+      <pubDate>Sat, 21 Nov 2026 11:47:13 +0000</pubDate>
+    </item>
+    <item>
+      <title>陣列與自訂型別</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/arrays-and-types/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/arrays-and-types/</guid>
+      <category>SystemVerilog 設計與驗證</category>
+      <description>SystemVerilog 設計與驗證 · 文章</description>
+      <pubDate>Sat, 21 Nov 2026 11:47:13 +0000</pubDate>
+    </item>
+  </channel>
+</rss>

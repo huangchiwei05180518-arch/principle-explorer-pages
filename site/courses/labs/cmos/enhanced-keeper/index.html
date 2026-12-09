@@ -1,0 +1,11 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>比較兩種回授保持器｜數位積體電路</title>
+<style>
+body{margin:0;background:#f5f7f3;color:#29483f;font:16px/1.45 system-ui,sans-serif}main{max-width:1460px;padding:12px 18px;margin:auto}h1{font-size:1.55rem;margin:.3em 0}p{margin:.4em 0}nav{display:flex;flex-wrap:wrap;align-items:center;gap:.6em;margin:.55em 0}a{color:#245748}button,select{font:inherit;padding:.3em}.grid{display:grid;grid-template-columns:minmax(0,1.32fr) minmax(0,1fr);gap:8px}section{min-width:0;background:#fffdf7;border:1px solid #c7d7ce;border-radius:9px;padding:9px;overflow:auto}svg{display:block;width:100%;height:auto}table{width:100%;border-collapse:collapse;font-size:.85rem}td,th{padding:.15em .25em;text-align:right;border-bottom:1px solid #d2ded5}td:first-child,th:first-child{text-align:left}.small{font-size:.89em}[hidden]{display:none!important}@media(max-width:930px){.grid{grid-template-columns:1fr}#schem svg{min-width:650px}}
+</style><script src="../schematic.js"></script>
+<main><a href="/principle-explorer-pages/digital-integrated-circuits/dynamic-charge-sharing/#a5-fig834-enhanced-keeper">返回課文</a><h1>比較兩種回授保持器</h1>
+<p>兩組共用時脈和輸入，負載與反相器設定相同。右圖多一個中間節點 K；Y 只接下方的短通道 PMOS。</p>
+<nav><label>波形閱讀焦點<select id="focus"><option value="single">(a) 單顆長通道</option><option value="series">(b) 串接保持器</option></select></label><button id="run" type="button">重跑比較</button><a id="schem-out">匯出接線</a><a id="wave-out" hidden>匯出波形</a><a id="deck-out" hidden>匯出網表</a><a id="csv-out" hidden>匯出原始資料</a></nav>
+<div class="grid"><section id="schem" aria-label="圖 8.34 接線比較"></section><section><p id="status" role="status"></p><div id="wave"></div>
+<table id="samples" hidden><thead><tr><th>ns</th><th>φ (V)</th><th>A (V)</th><th>X(a) (V)</th><th>Y(a) (V)</th><th>X(b) (V)</th><th>Y(b) (V)</th></tr></thead><tbody></tbody></table></section></div>
+<p class="small">模擬只檢查狀態，未量測洩漏、閘極電容或速度。由尺寸估計回授管閘極面積：相同 Wmin 時，Y 由驅動長 L 改成驅動 Lmin；不等於整個 Y 負載的比例。</p>
+</main><script type="module" src="./run.mjs"></script></html>

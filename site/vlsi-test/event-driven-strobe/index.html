@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>事件驅動模擬：一條短脈衝會在哪個時刻被取樣？｜原理探索所</title>
+<meta name="description" content="零延遲模擬給出每組輸入的穩態答案。測試器卻在指定的時刻讀腳位。若兩條路徑的延遲不同，輸出可能先短暫變動再回到原值。事件驅動模擬記錄這些變動的時刻，讓我們能對同一份波形試不同的取樣時間（strobe time）。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="事件驅動|Event-driven simulation|Strobe|取樣">事件驅動模擬：一條短脈衝會在哪個時刻被取樣？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-test/previews/event-driven-strobe.svg" width="520" height="140" alt="事件驅動模擬：一條短脈衝會在哪個時刻被取樣？" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">零延遲模擬給出每組輸入的穩態答案。測試器卻在指定的時刻讀腳位。若兩條路徑的延遲不同，輸出可能先短暫變動再回到原值。事件驅動模擬記錄這些變動的時刻，讓我們能對同一份波形試不同的取樣時間（strobe time）。</p>
+<section id="event-queue"><h2>按時間處理實際變動</h2>
+<p>沿用上一課的多工器。B=C=1，A 先穩定在 0，於 t=0 切成 1。教學模型令 N 的反相延遲為 1 ns，W 的 AND 延遲為 1 ns，U 的 AND 延遲為 4 ns，Y 的 OR 延遲為 1 ns。這裡使用固定傳輸延遲。當閘的理想輸出發生變化，就在「目前時間 + 該閘延遲」排入事件。本例每次理想輸出跳變，都會按排定時間到達輸出。若模型使用慣性延遲，脈寬太短的事件可能被消掉。</p>
+<p>事件表用時間排序。同一時間有多個訊號變動時，先把這些變動套用，再重新計算受影響的閘。新輸出事件只傳給實際相連的下游，不需要重算整張網表。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="按時間處理實際變動"><table data-reading-table="standard" aria-label="按時間處理實際變動">
+<thead>
+<tr>
+<th style="text-align:right" scope="col">時刻（ns）</th>
+<th scope="col">套用的事件</th>
+<th scope="col">計算後加入佇列</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td>A：0→1</td>
+<td>N 在 1 ns 變 0。U 在 4 ns 變 1。</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td>N：1→0</td>
+<td>W 在 2 ns 變 0。</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td>W：1→0</td>
+<td>此時 U=0，Y 在 3 ns 變 0。</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td>Y：1→0</td>
+<td>Y 是這個例子的輸出，無下游閘。</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td>U：0→1</td>
+<td>Y 在 5 ns 變 1。</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td>Y：0→1</td>
+<td>佇列清空。</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="sample-waveform"><h2>把取樣點放回輸出波形</h2>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 418 246" role="img" aria-label="A 於 0 ns 上升，Y 從 3 到 5 ns 短暫降為 0，2、4、6 ns 的讀值依序為 1、0、1" width="418" height="246" data-lesson-diagram=""><title>Mux timing and three strobes</title><desc>The output drops from 3 ns to 5 ns. Strobes at 2, 4, and 6 ns read 1, 0, and 1.</desc><g font-family="Arial,sans-serif" font-size="15" fill="#243e3a"><text x="9" y="20" font-size="17" font-weight="700">One input transition</text><rect x="237" y="158" width="96" height="32" fill="#f2d6c5"/><path d="M93 31v158" stroke="#c4cdc6"/><text x="93" y="210" text-anchor="middle">0</text><path d="M141 31v158" stroke="#c4cdc6"/><text x="141" y="210" text-anchor="middle">1</text><path d="M189 31v158" stroke="#c4cdc6"/><text x="189" y="210" text-anchor="middle">2</text><path d="M237 31v158" stroke="#c4cdc6"/><text x="237" y="210" text-anchor="middle">3</text><path d="M285 31v158" stroke="#c4cdc6"/><text x="285" y="210" text-anchor="middle">4</text><path d="M333 31v158" stroke="#c4cdc6"/><text x="333" y="210" text-anchor="middle">5</text><path d="M381 31v158" stroke="#c4cdc6"/><text x="381" y="210" text-anchor="middle">6</text><text x="9" y="49">A</text><path d="M45 53H93V36H398" fill="none" stroke="#23665a" stroke-width="2.6"/><text x="9" y="81">N</text><path d="M45 68H141V85H398" fill="none" stroke="#23665a" stroke-width="2.6"/><text x="9" y="113">W</text><path d="M45 100H189V117H398" fill="none" stroke="#23665a" stroke-width="2.6"/><text x="9" y="145">U</text><path d="M45 149H285V132H398" fill="none" stroke="#23665a" stroke-width="2.6"/><text x="9" y="177">Y</text><path d="M45 164H237V181H333V164H398" fill="none" stroke="#a84b25" stroke-width="2.6"/><circle cx="189" cy="164" r="4.7" fill="#f9f5eb" stroke="#a84b25" stroke-width="2"/><text x="189" y="232" text-anchor="middle" fill="#a84b25" font-weight="700">1</text><circle cx="285" cy="181" r="4.7" fill="#f9f5eb" stroke="#a84b25" stroke-width="2"/><text x="285" y="232" text-anchor="middle" fill="#a84b25" font-weight="700">0</text><circle cx="381" cy="164" r="4.7" fill="#f9f5eb" stroke="#a84b25" stroke-width="2"/><text x="381" y="232" text-anchor="middle" fill="#a84b25" font-weight="700">1</text><text x="9" y="210">ns</text><text x="9" y="232">Read</text></g></svg><figcaption>A 於 0 ns 上升，Y 從 3 到 5 ns 短暫降為 0，2、4、6 ns 的讀值依序為 1、0、1</figcaption></figure>
+<p>按穩態規格，切換前後 Y 都應為 1。2 ns 時 Y 仍為 1，4 ns 剛好落在低脈衝裡，6 ns 時 Y 已回到 1。如果只看 2 ns 的取樣，會讀到對的數字，仍無法知道後面是否會出現短脈衝。比較實際測試結果時也須知道測試器的時間誤差、預期值和資料表條件。本例只用整數時刻說明因果，刻意避開在事件同一時刻取樣。</p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>把 U 的延遲降成 2 ns，還會出現低脈衝嗎？</p><details><summary>看解答</summary><p>U 的上升與 W 的下降都在 2 ns。這個模型先一併更新，再評估 OR，更新前後都得到 1，所以沒有低脈衝。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>李建模《VLSI Test》2.4 PDF 第 2–6 頁，2.6 第 4–5 頁。事件順序與固定延遲為自製算例。</p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-test/three-valued-simulation/">上一篇</a> <a href="/principle-explorer-pages/vlsi-test/logic-simulation-fault-models/">返回單元</a> <a href="/principle-explorer-pages/vlsi-test/fault-models/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

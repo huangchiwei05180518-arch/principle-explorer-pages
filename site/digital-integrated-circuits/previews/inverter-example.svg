@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 152" width="520" height="152" lang="en" role="img">
+<title>High input to low output</title>
+<g fill="none" stroke-linejoin="round" stroke-linecap="round" stroke-width="4">
+<path stroke="#ffc18f" d="M42 57H188"/>
+<path fill="#e5efe6" stroke="#a6c3bc" d="M188 24V90L267 57Z"/>
+<circle stroke="#a6c3bc" cx="276" cy="57" r="9"/>
+<path stroke="#8de4d0" d="M285 57H478"/>
+</g>
+<g font-family="system-ui,sans-serif" font-size="22" font-weight="650">
+<text x="45" y="116" fill="#ffc18f">Input High</text>
+<text x="461" y="116" fill="#8de4d0" text-anchor="end">Output Low</text>
+</g>
+</svg>

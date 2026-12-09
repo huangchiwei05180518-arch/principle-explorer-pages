@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>技術映射：用元件庫匹配同一個多工器｜原理探索所</title>
+<meta name="description" content="邏輯最佳化得到的式子描述輸出該算出什麼。技術映射則從一份元件庫選出可以實際接線的元件，並決定每條網路接到哪個腳位。這一步至少要過兩關：接出來的功能必須符合規格，然後才能用面積、到達時間等成本比較可行的接法。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="技術映射|Technology Mapping|元件庫|布林匹配|MUX2">技術映射：用元件庫匹配同一個多工器</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-design/previews/cell-matching.svg" width="520" height="140" alt="技術映射：用元件庫匹配同一個多工器" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">邏輯最佳化得到的式子描述輸出該算出什麼。技術映射則從一份元件庫選出可以實際接線的元件，並決定每條網路接到哪個腳位。這一步至少要過兩關：接出來的功能必須符合規格，然後才能用面積、到達時間等成本比較可行的接法。</p>
+<section id="library"><h2>先列出候選元件</h2>
+<p>延用上一單元的共用節點 Q=A′C+AB。令 N=A′、U=NC、V=AB，則 Q=U+V。教材中的元件庫可能有許多尺寸。這裡先固定一個教學用元件庫，面積為相對單位，延遲為每一輸入腳都相同的簡化值。所有主要輸入在 0 ps 可用，先忽略繞線、電容及轉換斜率。下一課會沿用這張表。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="先列出候選元件"><table data-reading-table="standard" aria-label="先列出候選元件">
+<thead>
+<tr>
+<th scope="col">元件</th>
+<th scope="col">腳位功能</th>
+<th style="text-align:right" scope="col">面積</th>
+<th style="text-align:right" scope="col">延遲（ps）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>INV</td>
+<td>y=x′</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">20</td>
+</tr>
+<tr>
+<td>AND2</td>
+<td>y=x₁x₂</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">30</td>
+</tr>
+<tr>
+<td>OR2</td>
+<td>y=x₁+x₂</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">30</td>
+</tr>
+<tr>
+<td>AO21</td>
+<td>y=x₁x₂+x₃</td>
+<td style="text-align:right">3</td>
+<td style="text-align:right">55</td>
+</tr>
+<tr>
+<td>MUX2</td>
+<td>y=s′d₀+sd₁</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">45</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="matching"><h2>找一組接法，把功能驗過再說</h2>
+<p>匹配（matching）要先決定一段網路的邊界，再列出邊界輸入到元件腳位的對應。從 Q 往回包含 U，邊界輸入是 N、C、V。這段直接符合 AO21，腳位依序接 N、C、V。它取代 U 和末級 OR，保留產生 N、V 的元件。也可以把整個 Q 表示成三輸入函數，拿 MUX2 做布林匹配。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 396 209" role="img" aria-label="AO21 的 x1、x2 分別接 N、C，x3 接 V。" width="396" height="209" data-lesson-diagram=""><title>AO21 covers U + Q</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="12" y="23" font-size="18" font-weight="bold">AO21 covers U + Q</text><rect x="132" y="53" width="146" height="111" rx="2" fill="#e0eee7" stroke="#065e54"/><text x="205" y="113.5" text-anchor="middle" font-size="15">AO21</text><text x="25" y="78" text-anchor="middle" font-size="15">N</text><path d="M39 73H132" fill="none" stroke="#065e54" stroke-width="1.65"/><text x="153" y="78" text-anchor="middle" font-size="15">x1</text><text x="25" y="113" text-anchor="middle" font-size="15">C</text><path d="M39 108H132" fill="none" stroke="#065e54" stroke-width="1.65"/><text x="153" y="113" text-anchor="middle" font-size="15">x2</text><text x="25" y="148" text-anchor="middle" font-size="15">V</text><path d="M39 143H132" fill="none" stroke="#065e54" stroke-width="1.65"/><text x="153" y="148" text-anchor="middle" font-size="15">x3</text><path d="M278 109H368" fill="none" stroke="#065e54" stroke-width="1.65"/><text x="380" y="114" text-anchor="middle" font-size="15">Q</text><text x="14" y="198" font-size="16" font-weight="bold">Total area 6 · Q arrival 85 ps</text></g></svg><figcaption>AO21 的 x1、x2 分別接 N、C，x3 接 V。</figcaption></figure>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 396 209" role="img" aria-label="同一個 Q 用 MUX2 實現時，A 接選擇腳 S，C 接 D0，B 接 D1。" width="396" height="209" data-lesson-diagram=""><title>MUX2 covers Q</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="12" y="23" font-size="18" font-weight="bold">MUX2 covers Q</text><rect x="132" y="53" width="146" height="111" rx="2" fill="#e0eee7" stroke="#065e54"/><text x="205" y="113.5" text-anchor="middle" font-size="15">MUX2</text><text x="25" y="78" text-anchor="middle" font-size="15">A</text><path d="M39 73H132" fill="none" stroke="#065e54" stroke-width="1.65"/><text x="153" y="78" text-anchor="middle" font-size="15">S</text><text x="25" y="113" text-anchor="middle" font-size="15">C</text><path d="M39 108H132" fill="none" stroke="#065e54" stroke-width="1.65"/><text x="153" y="113" text-anchor="middle" font-size="15">D0</text><text x="25" y="148" text-anchor="middle" font-size="15">B</text><path d="M39 143H132" fill="none" stroke="#065e54" stroke-width="1.65"/><text x="153" y="148" text-anchor="middle" font-size="15">D1</text><path d="M278 109H368" fill="none" stroke="#065e54" stroke-width="1.65"/><text x="380" y="114" text-anchor="middle" font-size="15">Q</text><text x="14" y="198" font-size="16" font-weight="bold">Total area 7 · Q arrival 45 ps</text></g></svg><figcaption>同一個 Q 用 MUX2 實現時，A 接選擇腳 S，C 接 D0，B 接 D1。</figcaption></figure>
+<div class="table-scroll" tabindex="0" role="region" aria-label="找一組接法，把功能驗過再說"><table data-reading-table="standard" aria-label="找一組接法，把功能驗過再說">
+<thead>
+<tr>
+<th scope="col">待替換範圍</th>
+<th scope="col">候選</th>
+<th scope="col">腳位接法</th>
+<th scope="col">驗證</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U 和 Q 的末級 OR</td>
+<td>AO21</td>
+<td>x₁=N，x₂=C，x₃=V</td>
+<td>y=NC+V</td>
+</tr>
+<tr>
+<td>整段 Q</td>
+<td>MUX2</td>
+<td>s=A，d₀=C，d₁=B</td>
+<td>A=0 時都輸出 C，A=1 時都輸出 B</td>
+</tr>
+<tr>
+<td>整段 Q</td>
+<td>MUX2</td>
+<td>s=A，d₀=B，d₁=C</td>
+<td>A=0、B=1、C=0 時，元件輸出 1，規格輸出 0</td>
+</tr>
+</tbody>
+</table></div>
+<p>最後兩列試的是同一個元件，只有腳位不同。分別代入 A=0 和 A=1 已涵蓋八組二進位輸入，因為每個分支中的 B、C 都可以任取。實際工具也可用真值表或同變數順序的 ROBDD 檢查等價。</p>
+<p>布林匹配允許元件內部長得和原網路不一樣，只要邊界函數一致。需要顛倒某腳位極性時，要先確認訊號已可用，或把反相器和它的代價算進去。像 MUX2 的兩個資料腳就不能隨手對調。實際庫中，邏輯上對稱的腳位仍可能有不同延遲。</p>
+
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=mapping&amp;mapping=u">在工作台重跑</a></p>
+
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=mapping&amp;mapping=mux">在工作台重跑</a></p>
+</section>
+<section id="comparison"><h2>用同一張表手算</h2>
+<p>展開接法用一個 INV、兩個 AND2 和一個 OR2，面積為 7。A 經反相再走 U 這條路，需要 20+30+30=80 ps。A 經 V 的路徑只要 60 ps，因此 Q 的到達時間由 80 ps 的那條決定。直接用 MUX2 面積也為 7，到達時間為 45 ps。這些數字只代表表中的抽象成本。量產元件庫會依時序角落、輸入斜率和輸出負載提供不同時序值。</p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>交換 AO21 的 x₁ 和 x₂，邏輯是否改變？交換 x₃ 和 x₂ 呢？</p><details><summary>看解答</summary><p>這兩腳同屬乘積 x₁x₂，交換不影響功能。若把它的 x₃ 和 x₂ 換掉，便成了 NV+C，可用 N=0、V=0、C=1 找出反例。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>L17《Libraries and Mapping》PDF 第 3、6–14、18–19、35–38 頁。多工器、元件面積與延遲為自製教學資料。</p><p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=lecture-mapping-cover">重做講義的元件覆蓋和輸入相容</a></p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-design/multilevel-sharing/">上一篇</a> <a href="/principle-explorer-pages/vlsi-design/technology-mapping/">返回單元</a> <a href="/principle-explorer-pages/vlsi-design/tree-covering/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>圖搜尋與最短路徑｜演算法｜原理探索所</title>
+  <link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+  <link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+</head>
+<body class="unit-index" data-atlas-domain="domain-cs">
+<main class="unit-page unit-roadmap">
+<header class="unit-intro">
+<h1>圖搜尋與最短路徑</h1>
+<p class="unit-summary">先比較 BFS、Dijkstra 與 Bellman–Ford。接著用 DFS 找有向環、排出拓樸順序，在無環圖中計算最短路徑。最後用 Johnson 求任意兩點的最短距離。</p>
+<p class="unit-count">7 篇文章＋1 篇選讀</p>
+</header>
+<section class="unit-section unit-directory" id="route">
+<h2 id="article-directory">文章目錄</h2>
+<ol id="curriculum-directory" data-directory="articles" aria-label="文章目錄">
+<li><a class="directory-row" href="/principle-explorer-pages/algorithms/bfs-shortest-path/"><span class="directory-number">01</span><span class="directory-copy"><strong>廣度優先搜尋（BFS）與無權圖最短路徑</strong><span class="directory-note">在每段成本相同的路網中逐層搜尋，找回段數最少的路線。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/algorithms/dijkstra-shortest-path/"><span class="directory-number">02</span><span class="directory-copy"><strong>Dijkstra 演算法與非負權重最短路徑</strong><span class="directory-note">路段費用不同但皆非負時，逐站確定最低總費用。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/algorithms/bellman-ford/"><span class="directory-number">03</span><span class="directory-copy"><strong>Bellman–Ford 演算法與負環偵測</strong><span class="directory-note">有負權重時逐輪更新距離，並判斷可達的負環會影響哪些目的地。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/algorithms/dfs-directed-cycles/"><span class="directory-number">04</span><span class="directory-copy"><strong>深度優先搜尋（DFS）與有向環偵測</strong><span class="directory-note">區分還在探索和已完成的頂點，找出可逐邊核對的有向環。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/algorithms/topological-sort/"><span class="directory-number">05</span><span class="directory-copy"><strong>拓樸排序：把有向圖的先後限制排成順序</strong><span class="directory-note">先檢查每條邊的先後限制，再把 DFS 的完成順序反過來。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/algorithms/dag-shortest-path/"><span class="directory-number">06</span><span class="directory-copy"><strong>有向無環圖的最短路徑：依拓樸順序鬆弛</strong><span class="directory-note">依先後順序逐點更新，算出有負邊的無環圖最短成本。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/algorithms/johnson-all-pairs-shortest-path/"><span class="directory-number">07</span><span class="directory-copy"><strong>Johnson 演算法與全點對最短路徑</strong><span class="directory-note">即使有負權邊，也能用同一套換權重法求任意兩點的最短距離。</span></span></a></li>
+</ol>
+</section>
+<section class="unit-section unit-extension" id="extension">
+<h2>延伸閱讀</h2>
+<ol data-directory="extensions" aria-label="延伸閱讀">
+<li><a class="directory-row" href="/principle-explorer-pages/algorithms/shortest-path-method-check/"><span class="directory-number">01</span><span class="directory-copy"><strong>最短路徑演算法的選擇與結果判讀</strong><span class="directory-note">比較三種路網條件，選擇適用的方法並解讀不可達與無下界。</span></span></a></li>
+</ol>
+</section>
+<footer class="unit-footer"><a class="curriculum-next" href="/principle-explorer-pages/algorithms/units/minimum-spanning-trees/"><span>下一單元</span><strong>最小生成樹與並查集</strong></a>
+<noscript><a href="/principle-explorer-pages/algorithms/foundations/" class="unit-link">返回課程</a></noscript></footer>
+</main>
+<script defer src="/principle-explorer-pages/course-ui.js"></script>
+</body>
+</html>

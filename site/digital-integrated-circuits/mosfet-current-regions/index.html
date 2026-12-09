@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>從偏壓算出 MOSFET 的電流｜原理探索所</title>
+<meta name="description" content="依 VGS、VDS 判斷工作區，算出反相器的下拉電流。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>從偏壓算出 MOSFET 的電流</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/mosfet-current-regions-cover.svg" width="520" height="152" alt="依 VDS 變化，電流先上升，再進入飽和。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">開關模型可以判斷反相器最後會把輸出接向哪條電源。要解釋負載為什麼放電得快或慢，還要知道輸出電壓下降時，NMOS 能送走多少電荷。先在一顆 NMOS 上把偏壓和電流連起來。</p>
+<section id="先判工作區" class="level2">
+<h2>先判工作區</h2>
+<p>以源極為參考。令過驅電壓 Vov＝VGS−VT。在長通道強反轉模型中，取 VDS ≥ 0、基體與源極相接，先忽略通道長度調變及漏電。令 β＝μnCox W/L。</p>
+<div class="table-scroll"><table data-reading-table="standard" aria-label="不同偏壓下的 MOSFET 工作區與汲極電流">
+<thead>
+<tr>
+<th>偏壓</th>
+<th>工作區</th>
+<th>電流 ID</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>VGS ≤ VT</td>
+<td>截止近似</td>
+<td>0</td>
+</tr>
+<tr>
+<td>VGS &gt; VT 且 0 ≤ VDS &lt; Vov</td>
+<td>三極區</td>
+<td>β(Vov VDS − VDS²/2)</td>
+</tr>
+<tr>
+<td>VGS &gt; VT 且 VDS ≥ Vov</td>
+<td>飽和區</td>
+<td>β Vov²/2</td>
+</tr>
+</tbody>
+</table></div>
+<p>靠近汲極時，閘極控制通道的有效電壓是 VGD＝VGS−VDS。當 VDS 增加到 Vov，VGD 剛好等於 VT，汲極端的反轉電荷趨近零。代入三極區電流式，得到 βVov²/2，兩段在邊界接上。理想模型裡，VDS 再升高時，電流約維持原值。</p>
+</section>
+<section id="算同一顆反相器的下拉電流" class="level2">
+<h2>算同一顆反相器的下拉電流</h2>
+<p>取 Lab 的 NMOS 寬度 1 µm、長度 0.18 µm、KP＝110 µA/V²、VT＝0.45 V，所以 β 約為 611.11 µA/V²。先固定輸入 0.9 V，此時 Vov 為 0.45 V。</p>
+<ul>
+<li>輸出 0.20 V 時，VDS 小於 Vov。三極區電流約為 42.78 µA。</li>
+<li>輸出 0.90 V 時，VDS 大於 Vov。飽和區電流約為 61.88 µA。</li>
+</ul>
+<p>這是在兩個指定偏壓下算 NMOS 支路電流。反相器的 DC 輸出仍要加上 PMOS 的電流平衡。暫態時輸出從高處往下移，可能跨過工作區的邊界，所以用單一電阻估延遲時，等效電阻必須指定工作點。</p>
+</section>
+<section id="channel-length-modulation" class="level2">
+<h2>進入飽和後，電流還會增加嗎？</h2>
+<p>在上一節的理想模型裡，固定閘源電壓，進入飽和後再提高汲源電壓，電流不變。這裡的源極和基體接在一起，所以提高汲源電壓，也會提高汲極與基體接面的反向偏壓。汲極側的空乏區向通道伸入，有效通道長度就從 <i>L</i> 縮成 <i>L</i> − <i>L</i><sub>d</sub>；即使仍在飽和區，汲極電流也可能略增。這稱為通道長度調變。</p>
+<figure id="clm-effective-channel" data-reader-visual><img src="clm-section.svg" width="304" height="253" alt="源極與 p 型基體同接零伏。從原通道 L 的右端扣掉汲極側空乏區伸入部分 Ld，剩下有效通道 Leff。"><figcaption>概念剖面，不按比例。圖上 L＝L<sub>eff</sub>＋L<sub>d</sub>；虛線是汲極側空乏區的示意邊界。</figcaption></figure>
+
+<p>在飽和區，用一階近似把理想電流乘上 (1＋λ<i>V</i><sub>DS</sub>)，其中 λ 是用電流曲線擬合的係數，單位是 V⁻¹，不是製程尺寸。固定閘源電壓時，理想電流不變，所以 λ 越大，電流隨汲源電壓上升得越快。令 λ＝0 即回到原先的平坦模型。這是本節的長通道近似，不能取代短通道模型。</p>
+<p>還是拿上一節的 NMOS：<i>V</i><sub>GS</sub>＝0.90 V、<i>V</i><sub>T</sub>＝0.45 V、β≈611.11 µA/V²。汲源電壓取 0.45 V 與 0.90 V，前者剛到飽和邊界，後者在飽和區。理想公式兩點都是 61.875 µA；取 λ＝0.04 V⁻¹ 時，分別乘 1.018 與 1.036，得到約 62.989 與 64.103 µA。電流增加並不表示離開了飽和區。</p>
+
+<figure id="clm-fixed-gate-curves" data-reader-visual><img src="clm-current.svg" width="304" height="260" alt="固定閘壓 0.90 V，從飽和邊界 0.45 V 起，λ 為零的曲線近乎水平，λ 為 0.04 V⁻¹ 的曲線隨汲源電壓緩升。"><figcaption>同一電路模型的 ngspice 模擬，只放大飽和區，不是實測。模擬的絕對值和前面的手算略有差異；這裡比較的是改變汲源電壓後的斜率。<a href="/principle-explorer-pages/courses/labs/cmos/clm/">重跑固定閘壓實驗與匯出數據</a>。</figcaption></figure>
+<h3>自我檢查</h3>
+<p>沿用同一顆 NMOS，固定 <i>V</i><sub>GS</sub>＝0.90 V，<i>V</i><sub>T</sub>＝0.45 V、β≈611.11 µA/V²。現在把 <i>V</i><sub>DS</sub> 從 0.60 V 提到 1.20 V。請先判兩點的工作區，再求 λ＝0.04 V⁻¹ 時電流多多少。若 λ＝0，答案有何不同？</p>
+<details><summary>看解答</summary>
+<p>過驅電壓是 0.45 V，兩個汲源電壓都大於它，所以兩點都在飽和區。理想電流 61.875 µA 不變；加入調變後，差值為 61.875 × 0.04 × (1.20−0.60) µA，約 1.485 µA。λ＝0 時，兩點仍都在飽和區，差值為 0。</p>
+</details>
+</section>
+<section id="接回課程裡的-1755-kω" class="level2">
+<h2>接回課程裡的 1.755 kΩ</h2>
+<p>把輸入改為 1.8 V，取輸出 0.9 V。Vov＝1.35 V，這時反而落在三極區。代入得到約 0.495 mA。沿用 Lab 教學模型的三極區修正因子 (1＋λVDS)，取 λ＝0.04 V⁻¹，得到 0.5128 mA。以 0.9 V 除以此電流，得 1.755 kΩ。這就是後面 RC 課文使用的工作點近似。</p>
+<p><strong>自查</strong>　保持 VGS＝0.9 V，只把寬度加倍。工作區分界還在 VDS＝0.45 V，模型電流則加倍。放回反相器時，還要留意尺寸也會改變電容。</p>
+<p>主教材：周世傑《數位積體電路》A2 第 2–5 頁；第 10–11 頁 §2.5 項 3「通道長度調變」。參照 Weste、Harris《CMOS VLSI Design》第 4 版 §2.4.2（第 78 頁）及 <a href="https://pages.hmc.edu/harris/cmosvlsi/4e/lect/lect4.pdf#page=12">作者第 4 講，第 12–13 頁</a>。深次微米元件的速度飽和、體效應與漏電要用能描述這些效應的模型。</p>
+</section>
+
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

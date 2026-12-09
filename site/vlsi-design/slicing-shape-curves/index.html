@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>切割樹與形狀曲線：沿子樹算出最小外框｜原理探索所</title>
+<meta name="description" content="分割只有兩區有哪些元件。平面規劃還要決定長寬、方向和相對位置。本課固定一棵切割樹，讓讀者手算每個內部節點可能的外框，再從根選符合限制的形狀。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="切割樹|Slicing tree|形狀曲線|Shape curve">切割樹與形狀曲線：沿子樹算出最小外框</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-design/previews/slicing-shape-curves.svg" width="520" height="140" alt="切割樹與形狀曲線：沿子樹算出最小外框" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">分割只有兩區有哪些元件。平面規劃還要決定長寬、方向和相對位置。本課固定一棵切割樹，讓讀者手算每個內部節點可能的外框，再從根選符合限制的形狀。</p>
+<section id="slicing-tree"><h2>從兩個子區得到一個外框</h2>
+<p>垂直切線 V 把兩個區塊左右分放。父區寬是兩子寬相加，高取兩者較大。水平切線 H 把兩個區塊上下疊放。父區寬取較大，高相加。本文約定式子中的第一棵子樹在左側或下側。兩種合成都允許空白，因較短的一側不一定填滿父區。</p>
+<p>令 A 可在 (2,4)、(4,2) 兩種長寬之間切換，B 固定 (3,2)，C 固定 (6,2)。維度順序一律是（寬，高）。後序式 <code>ABVCH</code> 讀成：將 A、B 左右併成一個區塊，再把 C 疊在上方。讀到字母就推入堆疊，讀到 V 或 H 就彈出兩個子區並合成。每次運算前要有兩個項目，結尾剩一棵樹。</p>
+</section>
+<section id="shape-curve"><h2>沿同一棵樹枚舉並去除劣解</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="沿同一棵樹枚舉並去除劣解"><table data-reading-table="standard" aria-label="沿同一棵樹枚舉並去除劣解">
+<thead>
+<tr>
+<th scope="col">A 的形狀</th>
+<th scope="col">A、B 的外框</th>
+<th scope="col">加上 C 的外框</th>
+<th style="text-align:right" scope="col">根面積</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>(2,4)</td>
+<td>(2+3,max(4,2))=(5,4)</td>
+<td>(max(5,6),4+2)=(6,6)</td>
+<td style="text-align:right">36</td>
+</tr>
+<tr>
+<td>(4,2)</td>
+<td>(4+3,max(2,2))=(7,2)</td>
+<td>(max(7,6),2+2)=(7,4)</td>
+<td style="text-align:right">28</td>
+</tr>
+</tbody>
+</table></div>
+<p>形狀曲線保留每棵子樹可用的外框。若另一個外框寬、高都不大於某候選，且至少一項更小，就可以刪掉被壓過的候選。因為相加和取最大都對寬、高單調，從它們往上合成也不會讓較大的外框反勝。這個剪枝適合外框尺寸限制與面積目標。若要同時看引腳和線長，不能只靠寬高判斷兩個擺法是否可替換。</p>
+<p>這個例子的 (6,6) 與 (7,4) 各有一項較小，兩個都保留。若只看面積選 (7,4)。若規格要求寬不超過 6，也可從根的曲線找回 (6,6)，並回溯 A 要選哪個方向。</p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>外框最多寬 6、高 4，這棵樹有可行解嗎？</p><details><summary>看解答</summary><p>(6,6) 高度超標，(7,4) 寬度超標。就這棵樹和兩種 A 的形狀而言沒有可行組合，須換切法或擴充可選形狀。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>L08《Floorplanning 1》PDF 第 12、17–21、25–29 頁。長寬與三矩形切割為自製例。</p><p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=floorplan&amp;floor=shape">重做講義的七區切割與九種形狀組合</a></p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-design/balanced-partition/">上一篇</a> <a href="/principle-explorer-pages/vlsi-design/partitioning-and-floorplanning/">返回單元</a> <a href="/principle-explorer-pages/vlsi-design/sequence-pair-annealing/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

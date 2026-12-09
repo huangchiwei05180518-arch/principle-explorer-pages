@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ready/Valid 實作舊入口｜原理探索所</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="/principle-explorer-pages/systemverilog/lessons/ready-valid-buffer/">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+<link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="bond"><main class="bond-page sv-foundation sv-practice">
+<header>
+<p class="eyebrow ui-eyebrow"><a href="/principle-explorer-pages/systemverilog/units/data-flow/#article-directory">驗證跨拍的資料流</a></p>
+<h1>Ready/Valid 實作舊入口</h1>
+<p>交易比對和四拍補測已放回課文。</p>
+<nav class="hardware-quick-links" aria-label="實作的課文位置">
+<a data-reading-destination data-keep-unmapped-fragments href="/principle-explorer-pages/systemverilog/lessons/ready-valid-buffer/#buffer-practice">第 09 篇｜交易比對</a>
+<a href="/principle-explorer-pages/systemverilog/lessons/functional-coverage/#coverage-closure-run">第 11 篇｜四拍補測</a>
+</nav>
+</header>
+<section id="coverage-ready-early" data-moved-to="/principle-explorer-pages/systemverilog/lessons/functional-coverage/#coverage-ready-early"><h3>加做：只改下游就緒</h3>
+<p>把第 15 拍改成下游就緒，還會命中缺項嗎？保留第 14 拍送入資料 6、第 16 拍重設和第 17 拍查出口。先預測 6 在第 15 拍會怎麼處理，再推算最後的交付與取消筆數，以及 <code>wait_cancel</code>。</p>
+<details><summary>核對推理與實測</summary><p>第 15 拍交付 6，第 16 拍重設時已經空了。共收 6、交 5、取消 1，交易比對仍通過。<code>wait_cancel</code> 維持 0，所以具名計畫仍是 <code>PLAN 3/4</code>。</p>
+<p>想驗證時，將第 15 拍的 <code>observe(0, 0, 4'd0, 0)</code> 最後一個參數改成 <code>1</code>，重新編譯後跑 <code>vvp buffer.vvp +COVER_TARGET</code>。核對第 15 拍的 <code>OUT 6</code> 和第 16 拍的 <code>reset drops 0</code>，完成後復原第 15 拍的設定。</p></details></section>
+<details id="coverage-native" data-moved-to="/principle-explorer-pages/systemverilog/lessons/functional-coverage/#coverage-native"><summary>選讀：多個種子的覆蓋與原生交叉報表</summary>
+<section id="coverage-closure-before" data-moved-to="/principle-explorer-pages/systemverilog/lessons/functional-coverage/#coverage-closure-before" data-toc-omit=""><h3>兩個種子都能通過，但合起來只有三項</h3>
+<p>這個延伸範例使用另一份程式，在定向前綴後加入<a href="/principle-explorer-pages/systemverilog/lessons/constrained-random/">第 13 篇的可重播刺激</a>。它用同一組具名驗證目標，再比較合併不同輪次後的計數。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="各種子命中的功能覆蓋，可左右捲動"><table data-reading-table="standard">
+<caption>單格緩衝器。每輪先同步重設空格、送同一段定向前綴，再做 16 拍隨機刺激與排空。各數字是該輪事件筆數，最右欄只算曾經等過、尚未交付就被同步重設取消的資料。最後一列在種子 42 原刺激後另加四拍。</caption>
+<thead><tr><th scope="col">配置</th><th scope="col">等 1 再交</th><th scope="col">等 ≥2 再交</th><th scope="col">同拍進出</th><th scope="col">等後取消</th></tr></thead>
+<tbody><tr data-suite="42"><th scope="row">種子 42</th><td>0</td><td>3</td><td>3</td><td>0</td></tr>
+<tr data-suite="43"><th scope="row">種子 43</th><td>2</td><td>2</td><td>5</td><td>0</td></tr>
+<tr data-suite="42target"><th scope="row">42 加補測</th><td>0</td><td>3</td><td>3</td><td>1</td></tr>
+</tbody>
+</table></div>
+<p>第一輪種子 42 的正常交易全數相符，卻沒出現「等 1 拍再交付」。換成 43 可以補到這一項。最右欄則是<strong>刺激根本不會產生</strong>的情境：開頭重設時格內是空的，之後整段沒有重設。再換種子也不會改這一點，要補的是刺激的種類。</p>
+<p class="key-note"><strong>合併不是看某一輪有沒有全部命中。</strong>基準先合併種子 42、43，得到 3/4；再加入補測輪得到 4/4。補測輪自己仍沒有「等 1 拍再交付」，那一項的證據來自 43。</p>
+</section>
+<section id="coverage-closure-cross" data-moved-to="/principle-explorer-pages/systemverilog/lessons/functional-coverage/#coverage-closure-cross" data-toc-omit=""><h3>把等待與取消寫成同一次交叉取樣</h3>
+
+<p>這張表依照<a href="/principle-explorer-pages/systemverilog/lessons/functional-coverage/#covergroup-basics-bins">前面的交叉取樣定義</a>，只數每筆已交付或取消的交易。補測和<a href="/principle-explorer-pages/systemverilog/lessons/functional-coverage/#coverage-closure-run">第 11 篇的四個動作</a>相同。這份延伸程式在種子 42 的基準 25 拍後追加，拍號是第 26–29 拍。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="四種交叉取樣的計數，可左右捲動"><table data-reading-table="standard">
+<caption>兩次都使用種子 42、43、42。箭頭是補測前到補測後，每筆已交付或取消的交易只取樣一次。</caption>
+<thead><tr><th scope="col">是否等過</th><th scope="col">正常交付</th><th scope="col">重設取消</th></tr></thead>
+<tbody><tr data-cross="no_wait"><th scope="row">沒等過</th><td>12 → 12</td><td>0 → 0</td></tr>
+<tr data-cross="had_wait"><th scope="row">等過</th><td>10 → 10</td><td>0 → 1</td></tr></tbody>
+</table></div>
+<p>原生交叉格的非零格數從 2/4 增至 3/4。前面的具名驗證計畫從 3/4 增至 4/4，它另外把等 1 拍和等至少 2 拍分開，也把同拍進出列為一項。兩張報表各自對應不同的驗證問題。</p>
+<p id="coverage-tools" data-moved-to="/principle-explorer-pages/systemverilog/lessons/functional-coverage/#coverage-tools">要複核上表的種子與原生交叉格，可查<a href="/principle-explorer-pages/systemverilog/labs/ready-valid/coverage-report.txt">原生報表指令</a>和<a href="/principle-explorer-pages/systemverilog/coverage-closure/buffer_coverage_closure.sv">對應範例程式</a>。</p>
+</section>
+</details>
+<details><summary>延伸：屬性覆蓋</summary>
+<section id="stall-assertion-coverage" data-moved-to="/principle-explorer-pages/systemverilog/lessons/sva/#stall-assertion-coverage"><h3>用屬性覆蓋追蹤等待接著持穩</h3>
+<p>如果整個測試從未在上升緣遇到 <code>out_valid=1</code>、<code>out_ready=0</code>，斷言就沒被要求比較下一拍。沒有錯誤不代表這個分支已驗過。要問「這種情境有沒有發生？」，可以另寫 <code>cover property</code>。</p>
+<p>我們要看到的不只是單一等待的上升緣，還要真的走到下一拍並看到值不變。<code>##1</code> 在這個序列表示「隔一個採樣上升緣」；兩邊的條件都實際符合才記一次。這裡直接覆蓋序列，而不是把一條可能因左邊不成立而空泛通過的蘊涵拿去當證據。</p>
+<pre tabindex="0" aria-label="覆蓋一次等待接著下一拍持穩" data-language="systemverilog"><code>c_stall_to_hold: cover property (
+  @(posedge clk) disable iff (rst)
+  (out_valid &amp;&amp; !out_ready)
+    ##1 (out_valid &amp;&amp; $stable(out_data))
+) cover_hits++;</code></pre>
+<p>回到原 13 拍，可手算第 3→4、4→5、10→11 拍三組配對。預設範例中的三次停等是刺激計數，與屬性覆蓋結果有不同的取樣條件。</p></section>
+</details>
+<div hidden>
+<a id="execute" href="/principle-explorer-pages/systemverilog/lessons/ready-valid-buffer/#buffer-checkpoint" data-practice-destination>交易比對</a>
+<a id="run-buffer" href="/principle-explorer-pages/systemverilog/lessons/ready-valid-buffer/#buffer-checkpoint" data-practice-destination>交易比對指令</a>
+<a id="check" href="/principle-explorer-pages/systemverilog/lessons/ready-valid-buffer/#buffer-checkpoint" data-practice-destination>交易比對結果</a>
+<a id="coverage-closure-run" href="/principle-explorer-pages/systemverilog/lessons/functional-coverage/#coverage-closure-run" data-practice-destination>四拍覆蓋補測</a>
+<a id="pipeline-scoreboard-files" href="/principle-explorer-pages/systemverilog/lessons/pipeline-scoreboard/#pipeline-scoreboard-two-stage-example" data-practice-destination>pipeline-scoreboard-files</a>
+<a id="testbench-containers-files" href="/principle-explorer-pages/systemverilog/lessons/pipeline-scoreboard/#testbench-containers-containers" data-practice-destination>testbench-containers-files</a>
+<a id="due-queue-files" href="/principle-explorer-pages/systemverilog/lessons/pipeline-scoreboard/#pipeline-scoreboard-three-stage-example" data-practice-destination>due-queue-files</a>
+<a id="ready-valid-files" href="/principle-explorer-pages/systemverilog/lessons/ready-valid-buffer/#ready-valid-wave" data-practice-destination>ready-valid-files</a>
+<a id="elastic-buffer-files" href="/principle-explorer-pages/systemverilog/lessons/ready-valid-buffer/#buffer-commands" data-practice-destination>elastic-buffer-files</a>
+<a id="resources-ready-valid" href="/principle-explorer-pages/systemverilog/lessons/ready-valid-buffer/#buffer-practice" data-practice-destination>resources-ready-valid</a>
+<a id="resources-scoreboard" href="/principle-explorer-pages/systemverilog/lessons/ready-valid-buffer/#buffer-practice" data-practice-destination>resources-scoreboard</a>
+<a id="assertion-basics-files" href="/principle-explorer-pages/systemverilog/lessons/sva/#assertion-basics-timing" data-practice-destination>assertion-basics-files</a>
+<a id="sampled-values-files" href="/principle-explorer-pages/systemverilog/lessons/sva/#sampled-values-history" data-practice-destination>sampled-values-files</a>
+<a id="assertion-window-files" href="/principle-explorer-pages/systemverilog/lessons/sva/#assertion-window-syntax" data-practice-destination>assertion-window-files</a>
+<a id="property-coverage-tools" href="/principle-explorer-pages/systemverilog/lessons/sva/#stall-assertion-coverage" data-practice-destination>property-coverage-tools</a>
+<a id="covergroup-basics-files" href="/principle-explorer-pages/systemverilog/lessons/functional-coverage/#covergroup-basics-bins" data-practice-destination>covergroup-basics-files</a>
+<a id="data-flow-practice-check" href="/principle-explorer-pages/systemverilog/lessons/ready-valid-buffer/#buffer-checkpoint" data-practice-destination>data-flow-practice-check</a>
+<a id="more-coverage" href="/principle-explorer-pages/systemverilog/lessons/functional-coverage/#coverage-closure-run" data-practice-destination>more-coverage</a>
+<a id="lesson-practice" href="/principle-explorer-pages/systemverilog/lessons/functional-coverage/#coverage-closure-run" data-practice-destination>lesson-practice</a>
+<a id="reference-examples" href="/principle-explorer-pages/systemverilog/lessons/functional-coverage/#coverage-closure-run" data-practice-destination>reference-examples</a>
+<a id="resources-sva" href="/principle-explorer-pages/systemverilog/lessons/sva/#stall-hold-run" data-practice-destination>resources-sva</a>
+<a id="resources-functional-coverage" href="/principle-explorer-pages/systemverilog/lessons/functional-coverage/#coverage-closure-run" data-practice-destination>resources-functional-coverage</a>
+<a id="bind-practice" href="/principle-explorer-pages/systemverilog/lessons/sva/#bind-practice" data-practice-destination>bind-practice</a>
+<a id="measure-spec" href="/principle-explorer-pages/systemverilog/lessons/sva/#measure-spec" data-practice-destination>measure-spec</a>
+<a id="measure-exercise" href="/principle-explorer-pages/systemverilog/lessons/sva/#measure-exercise" data-practice-destination>measure-exercise</a>
+<a id="measure-commands" href="/principle-explorer-pages/systemverilog/lessons/sva/#measure-commands" data-practice-destination>measure-commands</a>
+<a id="measure-check" href="/principle-explorer-pages/systemverilog/lessons/sva/#measure-check" data-practice-destination>measure-check</a>
+<a id="header" href="/principle-explorer-pages/systemverilog/lessons/ready-valid-buffer/#buffer-checkpoint" data-practice-destination>header</a>
+<a id="predict" href="/principle-explorer-pages/systemverilog/lessons/ready-valid-buffer/#elastic-buffer-replace" data-practice-destination>predict</a>
+<a id="buffer-commands" href="/principle-explorer-pages/systemverilog/lessons/ready-valid-buffer/#buffer-commands" data-practice-destination>buffer-commands</a>
+<a id="buffer-blocks" href="/principle-explorer-pages/systemverilog/lessons/ready-valid-buffer/#elastic-buffer-one-slot" data-practice-destination>buffer-blocks</a>
+<a id="buffer-handshake-wave" href="/principle-explorer-pages/systemverilog/lessons/ready-valid-buffer/#elastic-buffer-replace" data-practice-destination>buffer-handshake-wave</a>
+<a id="lab-resources" href="/principle-explorer-pages/systemverilog/lessons/functional-coverage/#coverage-closure-run" data-practice-destination>lab-resources</a>
+<a id="stall-hold-run" href="/principle-explorer-pages/systemverilog/lessons/sva/#stall-hold-run" data-practice-destination>stall-hold-run</a>
+<a id="stall-assertion-files" href="/principle-explorer-pages/systemverilog/lessons/sva/#stall-hold-run" data-practice-destination>stall-assertion-files</a>
+<a id="coverage-closure-files" href="/principle-explorer-pages/systemverilog/lessons/functional-coverage/#coverage-closure-run" data-practice-destination>coverage-closure-files</a>
+<a id="coverage-no-wait-reset" href="/principle-explorer-pages/systemverilog/lessons/functional-coverage/#coverage-closure-cross" data-practice-destination>coverage-no-wait-reset</a>
+</div>
+</main>
+<script src="/principle-explorer-pages/systemverilog/legacy-reading.js" defer></script>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body></html>

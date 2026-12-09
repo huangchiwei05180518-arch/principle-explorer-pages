@@ -1,0 +1,129 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>二補數加減器：同一條進位鏈怎麼同時算 A＋B 和 A−B？｜原理探索所</title>
+<meta name="description" content="用同一條進位鏈做加減，分別判讀低四位、無號借位與有號溢位。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body data-topic-terms="二補數|加減器|borrow|overflow">
+<h1>二補數加減器：同一條進位鏈怎麼同時算 A＋B 和 A−B？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/shared-twos-complement-addsub-cover.svg" width="520" height="152" alt="A、B 共用加減器，送出同一個結果端。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">前一篇分開了進位與有號溢位。這裡把減法也接進同一顆加法器。讀完後，你應該能從一個減法的輸出同時指出低四位結果、無號借位和有號溢位。</p>
+<section class="level2" id="減法只改-b-和最低位的進位">
+<h2>減法只改 B 和最低位的進位</h2>
+<p>四位元的逐位反相 <code>~B</code> 等於 15 −
+B。將它放進加法器，再把最低位的進位設成 1，整條加法鏈就會算出：</p>
+<p><strong>A + (~B) + 1 = A − B + 16。</strong></p>
+<p>保留低四位時，加上的 16 會被丟掉，所以得到 A − B 對 16 取模的結果。以
+n 位元推廣，公式中的 16 換成 2ⁿ。用一根 <code>subtract</code>
+同時控制兩件事，就能共用原來的加法鏈。</p>
+<div class="table-scroll"><table data-reading-table="standard"><caption>加法與減法的共用控制</caption>
+<thead>
+<tr>
+<th>模式</th>
+<th>送進加法器的 B′</th>
+<th style="text-align: right;">最低位進位 C₀</th>
+<th>低四位結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>加法 <code>subtract = 0</code></td>
+<td>B</td>
+<td style="text-align: right;">0</td>
+<td>A + B</td>
+</tr>
+<tr>
+<td>減法 <code>subtract = 1</code></td>
+<td>逐位反相 B</td>
+<td style="text-align: right;">1</td>
+<td>A − B</td>
+</tr>
+</tbody>
+</table></div>
+<p>在 RTL 中，B 的每一位和 <code>subtract</code> 做 XOR。控制為 0
+時原值通過，為 1 時逐位反相。最低位進位 C₀ 也直接接同一條控制。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 442 257" role="img" aria-label="SUB feeds the XOR gates and C0. Carry runs from bit zero to bit three. C3 and C4 enter the overflow XOR."><title>SUB feeds the XOR gates and C0. Carry runs from bit zero to bit three. C3 and C4 enter the overflow XOR.</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="12" y="17" font-weight="700">Four-bit adder/subtractor</text><text x="358" y="17" font-weight="700">SUB = 1</text><path d="M90 57H424V135" fill="none" stroke="#59447b" stroke-width="1.65" /><circle cx="424" cy="57" r="2.6" fill="#59447b"/><text x="308" y="39" text-anchor="middle">A₀ 1</text>
+<text x="354" y="39" text-anchor="middle">B₀ 1</text><path d="M308 43V116H334V122 M354 43V69" fill="none" stroke="#415b54" stroke-width="1.65" /><path d="M372 57V67L367 69" fill="none" stroke="#59447b" stroke-width="1.65" /><circle cx="372" cy="57" r="2.6" fill="#59447b"/><rect x="342" y="69" width="28" height="22" fill="#f3f5ef" stroke="#415b54"/><text x="356" y="84" text-anchor="middle" font-size="12">XOR</text><path d="M356 91V122" fill="none" stroke="#415b54" stroke-width="1.65" /><text x="361" y="111" font-size="12">B′ 0</text><rect x="319" y="122" width="50" height="28" fill="#f3f5ef" stroke="#415b54"/><text x="344" y="141" text-anchor="middle">FA₀</text><path d="M344 150V171" fill="none" stroke="#415b54" stroke-width="1.65" /><text x="344" y="187" text-anchor="middle">S₀ = 0</text><path d="M424 135H369m6 -4l-6 4l6 4" fill="none" stroke="#087366" stroke-width="1.65" /><text x="396.5" y="130" text-anchor="middle" font-size="12">C₀=1</text><text x="214" y="39" text-anchor="middle">A₁ 1</text>
+<text x="260" y="39" text-anchor="middle">B₁ 0</text><path d="M214 43V116H240V122 M260 43V69" fill="none" stroke="#415b54" stroke-width="1.65" /><path d="M278 57V67L273 69" fill="none" stroke="#59447b" stroke-width="1.65" /><circle cx="278" cy="57" r="2.6" fill="#59447b"/><rect x="248" y="69" width="28" height="22" fill="#f3f5ef" stroke="#415b54"/><text x="262" y="84" text-anchor="middle" font-size="12">XOR</text><path d="M262 91V122" fill="none" stroke="#415b54" stroke-width="1.65" /><text x="267" y="111" font-size="12">B′ 1</text><rect x="225" y="122" width="50" height="28" fill="#f3f5ef" stroke="#415b54"/><text x="250" y="141" text-anchor="middle">FA₁</text><path d="M250 150V171" fill="none" stroke="#415b54" stroke-width="1.65" /><text x="250" y="187" text-anchor="middle">S₁ = 1</text><path d="M319 135H275m6 -4l-6 4l6 4" fill="none" stroke="#087366" stroke-width="1.65" /><text x="297" y="130" text-anchor="middle" font-size="12">C₁=1</text><text x="120" y="39" text-anchor="middle">A₂ 0</text>
+<text x="166" y="39" text-anchor="middle">B₂ 1</text><path d="M120 43V116H146V122 M166 43V69" fill="none" stroke="#415b54" stroke-width="1.65" /><path d="M184 57V67L179 69" fill="none" stroke="#59447b" stroke-width="1.65" /><circle cx="184" cy="57" r="2.6" fill="#59447b"/><rect x="154" y="69" width="28" height="22" fill="#f3f5ef" stroke="#415b54"/><text x="168" y="84" text-anchor="middle" font-size="12">XOR</text><path d="M168 91V122" fill="none" stroke="#415b54" stroke-width="1.65" /><text x="173" y="111" font-size="12">B′ 0</text><rect x="131" y="122" width="50" height="28" fill="#f3f5ef" stroke="#415b54"/><text x="156" y="141" text-anchor="middle">FA₂</text><path d="M156 150V171" fill="none" stroke="#415b54" stroke-width="1.65" /><text x="156" y="187" text-anchor="middle">S₂ = 1</text><path d="M225 135H181m6 -4l-6 4l6 4" fill="none" stroke="#087366" stroke-width="1.65" /><text x="203" y="130" text-anchor="middle" font-size="12">C₂=1</text><text x="26" y="39" text-anchor="middle">A₃ 0</text>
+<text x="72" y="39" text-anchor="middle">B₃ 0</text><path d="M26 43V116H52V122 M72 43V69" fill="none" stroke="#415b54" stroke-width="1.65" /><path d="M90 57V67L85 69" fill="none" stroke="#59447b" stroke-width="1.65" /><circle cx="90" cy="57" r="2.6" fill="#59447b"/><rect x="60" y="69" width="28" height="22" fill="#f3f5ef" stroke="#415b54"/><text x="74" y="84" text-anchor="middle" font-size="12">XOR</text><path d="M74 91V122" fill="none" stroke="#415b54" stroke-width="1.65" /><text x="79" y="111" font-size="12">B′ 1</text><rect x="37" y="122" width="50" height="28" fill="#f3f5ef" stroke="#415b54"/><text x="62" y="141" text-anchor="middle">FA₃</text><path d="M62 150V171" fill="none" stroke="#415b54" stroke-width="1.65" /><text x="62" y="187" text-anchor="middle">S₃ = 1</text><path d="M131 135H87m6 -4l-6 4l6 4" fill="none" stroke="#087366" stroke-width="1.65" /><text x="109" y="130" text-anchor="middle" font-size="12">C₃=0</text><path d="M37 135H15V220H45m-6-4l6 4l-6 4 M109 135V220H79m6-4l-6 4l6 4" fill="none" stroke="#087366" stroke-width="1.65" /><circle cx="109" cy="135" r="2.6" fill="#087366"/><text x="19" y="163" font-size="12">C₄=0</text><rect x="45" y="209" width="34" height="22" fill="#f3f5ef" stroke="#415b54"/><text x="62" y="224" text-anchor="middle" font-size="12">XOR</text><path d="M62 231V245" fill="none" stroke="#415b54" stroke-width="1.65" /><text x="71" y="250" font-weight="700">V = 0</text><text x="325" y="230" font-weight="700">Borrow = 1</text></g></svg><figcaption>從右側看 SUB。它分接到四個 B 輸入的 XOR，也直接送到 C₀。進位從右往左穿過四個全加器。最左端的 C₃ 和 C₄ 另接到下方 XOR，產生有號溢位 V。</figcaption></figure><p><a href="/principle-explorer-pages/courses/labs/workspace/?course=digital-ic&amp;lab=u7&amp;mode=addsub&amp;a=3&amp;b=5&amp;op=sub">在工程實驗工作區重開這組算例</a></p>
+</section>
+<section class="level2" id="先看最後進位再判讀借位和溢位">
+<h2>先看最後進位，再判讀借位和溢位</h2>
+<p>從上面的等式可知，無號減法若 A ≥ B，整個加法值至少為 16，最後進位 C₄
+為 1。若 A &lt; B，整個值小於 16，C₄ 為 0。因此本電路在減法模式定義
+<strong>借位 = 1 − C₄</strong>。加法模式則把借位腳固定為 0，C₄
+表示無號加法溢出四位元範圍。</p>
+<p>若把輸入解讀為有號二補數，四位元的範圍是 −8 到 +7。符號位的進位入為
+C₃，進位出為
+C₄。把符號位複製到第五位再做同一運算，可以檢查低四位的符號是否仍對。原符號位與這一個延伸位只在
+C₃、C₄ 不同時產生不同結果，所以硬體以 <strong>V = C₃ XOR C₄</strong>
+判斷有號溢位，加減都可用這一式。</p>
+<div class="table-scroll"><table data-reading-table="standard"><caption>四組加減運算與輸出旗標</caption>
+<thead>
+<tr>
+<th>位元運算</th>
+<th>低四位</th>
+<th style="text-align: right;">C₄</th>
+<th style="text-align: right;">無號借位</th>
+<th style="text-align: right;">V</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0011 − 0101</td>
+<td>1110</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>0111 − 1111</td>
+<td>1000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">1</td>
+</tr>
+<tr>
+<td>1111 ＋ 0001</td>
+<td>0000</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<td>0111 ＋ 0001</td>
+<td>1000</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">0</td>
+<td style="text-align: right;">1</td>
+</tr>
+</tbody>
+</table></div>
+<p>第二列若按有號讀，是 7 − (−1) = 8，超出範圍。若按無號讀，是 7 −
+15，需要借位。低四位完全相同，旗標回應的是兩種不同問題。</p>
+</section>
+<section class="level2" id="自查">
+<h2>自查</h2>
+<p><code>1000 − 0001</code> 的低四位是什麼？無號 8 − 1 得 7，再看有號是
+−8 − 1 得 −9。因此低四位是 0111，C₄ = 1、借位 = 0、V = 1。</p>
+<p>附 <a download="" href="/principle-explorer-pages/digital-integrated-circuits/measurements/DIC-U7-arithmetic.zip">RTL、測試與重跑指令</a>。Icarus
+Verilog 逐一檢查 256
+組輸入的加法和減法，對每組核對低四位、進位、借位與有號溢位。這份測試驗證四位元功能，實際延遲一律要另看實作與時序報告。</p>
+<p>教材對照為周世傑 NCTU_DIC B2 PDF 第 7–8 頁的二補數加減器（Fig. 8.12）。旗標對照與
+RTL 窮舉為本課自編。</p>
+</section>
+
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/arithmetic-datapath/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/carry-lookahead/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

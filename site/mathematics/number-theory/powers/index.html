@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模冪與重複平方法｜原理探索所</title>
+<meta name="description" content="從 49 個點的餘數出發，自己拆開指數、建立平方表，用小整數算出大次方的餘數。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head><body class="reading-width-pilot"><main data-article-body id="main">
+<header><p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/number-theory/">數論</a> / 同餘的應用</p>
+<h1 data-search-alias="每個點變成七個，第十三輪還餘幾個？">模冪與重複平方法</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/powers.svg" width="640" height="262" alt="連續平方並取模 11。七的一、二、四、八次方的餘數依序為 7、5、3、9。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">要求一個大次方的餘數，不必先求出大次方。先用平方取得指數 1、2、4、8… 的餘數，再用二進位挑出相乘的項。</p></header>
+<section id="predict"><h2>模冪要求的是哪個餘數？</h2>
+<p>固定正整數模數 m ≥ 2、整數底數 a 與非負整數指數 e。目標是找 a<sup>e</sup> 在模 m 下的標準餘數，不要求底數與模數互質。</p>
+</section>
+<section id="why"><h2>平方時，指數加倍</h2>
+<p>a<sup>2k</sup> = (a<sup>k</sup>)²。若 a<sup>k</sup> 和 r 同餘，依<a href="/principle-explorer-pages/mathematics/number-theory/congruence/#operations">同餘乘法</a>，兩邊的平方仍同餘。起始列 r₀ 是 a 的餘數；第 i 列的 rᵢ 對應 a 的 2<sup>i</sup> 次方，下一列只需把 rᵢ 平方後再取餘數。</p>
+</section>
+<section id="split"><h2>依二進位只乘需要的列</h2>
+<p>用二進位把 e 寫成不重複的 2 的次方之和。指數相加，對應同底數次方相乘。從累積值 1 開始，位元為 1 就乘入該列後取餘數，為 0 就跳過。每一步的累積值都與「已選指數總和」所對應的次方同餘；所以取完最後一列就得到答案。e = 0 時沒有選列，依本演算法的空乘積約定為 1，底數為 0 時也用這個約定。e &gt; 0 時，平方和選乘的次數隨 e 的位元數增加。</p>
+</section>
+<section id="ledger"><h2>例題：求 7 的 13 次方模 11</h2>
+<p>13 = 8 ＋ 4 ＋ 1，所以只選指數 8、4、1。右欄是餘數，由上一列平方得到。</p><figure class="ledger"><table data-reading-table="standard"><caption>以 7 為底、模 11 的平方表</caption><thead><tr><th scope="col">指數</th><th scope="col">這次怎麼算</th><th scope="col">餘數</th></tr></thead><tbody>
+<tr><th scope="row">1</th><td>7 = 0 × 11 ＋ 7</td><td>7</td></tr>
+<tr><th scope="row">2</th><td>7² = 49 = 4 × 11 ＋ 5</td><td>5</td></tr>
+<tr><th scope="row">4</th><td>5² = 25 = 2 × 11 ＋ 3</td><td>3</td></tr>
+<tr><th scope="row">8</th><td>3² = 9 = 0 × 11 ＋ 9</td><td>9</td></tr>
+</tbody></table><figcaption>指數 2 不選乘，但要先算出該列才能平方得到指數 4。建表時會用到，不等於最後要乘進去。</figcaption></figure><p>所選餘數相乘：9 × 3 × 7 ≡ <strong>2</strong>（mod 11）。選列看指數，不看餘數值；也不能因為模數是 11 就把指數 13 直接換成 2。</p><details class="note"><summary>選讀：驗算表中的第四次方</summary><div class="lab" id="warmup" hidden><fieldset><legend>選一種算法，看看它在算什麼</legend><div class="choices">
+<label><input type="radio" name="predict" value="add">5 ＋ 5</label><label><input type="radio" name="predict" value="product">5 × 5</label><label><input type="radio" name="predict" value="keep">直接留 5</label></div></fieldset><p id="warm-message" role="status"></p></div><p>平方 5 得 25，模 11 餘 3。</p></details>
+</section>
+<section id="practice"><h2>自查：兩列都餘 4，哪一列要乘？</h2>
+
+<p>求 2¹¹ 除以 18 的餘數。已知指數 1、2、4、8 對應的餘數是 2、4、16、4。先選哪些指數加起來等於 11，再把所選的餘數相乘。</p>
+<div class="lab" id="practice-ui" hidden>
+<fieldset><legend>哪些輪數能湊到 11？可複選。</legend><div class="choices">
+<label><input type="checkbox" name="tile" value="8">8 輪 · 餘 4</label><label><input type="checkbox" name="tile" value="4">4 輪 · 餘 16</label><label><input type="checkbox" name="tile" value="2">2 輪 · 餘 4</label><label><input type="checkbox" name="tile" value="1">1 輪 · 餘 2</label>
+</div></fieldset><p id="tile-message" role="status">尚未選列。</p>
+<fieldset><legend>你預測第 11 輪餘幾個？</legend><div class="choices">
+<label><input type="radio" name="transfer" value="8">8 個</label><label><input type="radio" name="transfer" value="10">10 個</label><label><input type="radio" name="transfer" value="14">14 個</label></div></fieldset><p id="transfer-message" role="status"></p>
+</div>
+<details class="note"><summary>核對所選的列、乘式與餘數</summary><p>11 = 8 ＋ 2 ＋ 1，故 2<sup>11</sup> = 2<sup>8</sup> × 2<sup>2</sup> × 2。兩個「餘 4」來自不同因數，兩個都要留。餘數相乘得 4 × 4 × 2 = 32，除以 18 後<strong>餘 14</strong>。也可用這道小題獨立驗算：2<sup>11</sup> = 2048 = 18 × 113 ＋ 14。2 和 18 有公因數 2 也無妨，整個方法只用乘法，沒有約分或除掉某個因數。</p></details>
+</section>
+<section id="readback"><h2>下次遇到更大的指數</h2>
+
+<p>先寫出不超過目標的 1、2、4、8……；從底數的餘數起，每次平方並取餘數，替每個指數做一列。最後只選<strong>指數和</strong>剛好等於目標的列，將它們的<strong>餘數相乘</strong>，每乘一次都可以再取餘數。這個方法叫<strong>重複平方法</strong>。只要能解釋某一列怎麼從上一列長出來，就不必背整張表。</p>
+<p>若卡在「先換餘數為什麼沒事」，回看<a href="/principle-explorer-pages/mathematics/number-theory/congruence/#operations">為什麼加、乘之前可以先換成較小的整數？</a> <a href="/principle-explorer-pages/mathematics/number-theory/">回數論課程</a>。</p>
+<details class="note"><summary>數學依據與延伸閱讀</summary><p><a href="https://mathstats-materials.uncg.edu/mat253/web/section-rep-square.html">北卡羅來納大學格林斯伯勒分校，Repeated Squaring §5.2.3</a>：比較逐次相乘與平方，並證明指數加倍時只需一次模乘。<a href="https://crypto.stanford.edu/pbc/notes/numbertheory/exp.html">史丹佛大學，Modular Exponentiation</a>：開頭的例子示範如何選取平方後的餘數，再乘回所需因數。點陣情境、數值和練習為本課自編。</p></details><p>教材主線：<a href="https://math.gordon.edu/ntic/ntic/ntic.html">Crisman《Number Theory》</a>（2024） §4.5.2（印刷頁 50–51），Fact 4.5.5、Algorithm 4.5.8。本站從第 0 位寫起以涵蓋奇指數，數值表為本站編排。</p>
+</section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script><script type="module" src="app.mjs"></script></body></html>

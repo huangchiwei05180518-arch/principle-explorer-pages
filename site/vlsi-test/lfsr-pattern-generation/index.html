@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LFSR 測試樣式產生：從回授算週期，從想要的位元反推種子｜原理探索所</title>
+<meta name="description" content="線性回授移位暫存器（LFSR）每拍把舊狀態移一格，並用若干舊位元的 XOR 補入新位。BIST 可用它產生受控的測試樣式。先要寫清楚暫存器的位元順序、移位方向、回授接點與取樣時機，因為同一多項式可有不同硬體實現，看到的位元順序也可能不同。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="LFSR|Linear feedback shift register|種子|本原多項式">LFSR 測試樣式產生：從回授算週期，從想要的位元反推種子</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-test/previews/lfsr-pattern-generation.svg" width="520" height="140" alt="LFSR 測試樣式產生：從回授算週期，從想要的位元反推種子" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">線性回授移位暫存器（LFSR）每拍把舊狀態移一格，並用若干舊位元的 XOR 補入新位。BIST 可用它產生受控的測試樣式。先要寫清楚暫存器的位元順序、移位方向、回授接點與取樣時機，因為同一多項式可有不同硬體實現，看到的位元順序也可能不同。</p>
+<section id="feedback-period"><h2>逐拍算出回授與週期</h2>
+<p>沿用講義的 type-1。狀態由左到右寫 Q₃Q₂Q₁Q₀，舊 Q₃、Q₂、Q₁ 分別移到 Q₂、Q₁、Q₀。多項式 x⁴+x³+1 使新 Q₃=舊 Q₃ XOR 舊 Q₀。每拍保留一份舊值，四個新位同時生效。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="逐拍算出回授與週期"><table data-reading-table="standard" aria-label="逐拍算出回授與週期">
+<thead>
+<tr>
+<th style="text-align:right" scope="col">拍號</th>
+<th scope="col">Q₃Q₂Q₁Q₀</th>
+<th scope="col">下一個回授位</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td>1000</td>
+<td>1</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td>1100</td>
+<td>1</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td>1110</td>
+<td>1</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td>1111</td>
+<td>0</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td>0111</td>
+<td>1</td>
+</tr>
+</tbody>
+</table></div>
+<p>繼續到第 14 拍得到 0001，第 15 拍回到 1000。中間 15 個非零狀態各出現一次，這個種子的週期是 15。全零下所有回授也為 0，下一拍仍是 0000。換成 x⁴+x²+1 時，新 Q₃ 改由 Q₂ XOR Q₀。相同種子依序走 1000→0100→1010→0101→0010→0001→1000，週期只有 6。可見四級的非零狀態上限為 15，是否真的走滿要看回授與種子。若對應多項式是 GF(2) 上的 n 次本原多項式，正確實現該轉移的 n 級 LFSR，任何非零種子都有 2ⁿ−1 的週期。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 396 218" role="img" aria-label="每級 FF 的輸出送往右側下一級，Q₀ 回到 XOR，和 Q₃ 合成下一拍的 Q₃。" width="396" height="218" data-lesson-diagram=""><title>Type-1 LFSR · Clock 1</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="12" y="24" font-size="18" font-weight="bold">Type-1 LFSR · Clock 1</text><path d="M97 106H133" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M128 102l5 4-5 4" fill="none" stroke="#065e54" stroke-width="1.65"/><rect x="48" y="87" width="49" height="38" rx="2" fill="#e0eee7" stroke="#065e54"/><text x="72.5" y="102" text-anchor="middle" font-size="15">Q3</text><text x="72.5" y="119" text-anchor="middle" font-size="16">1</text><path d="M182 106H218" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M213 102l5 4-5 4" fill="none" stroke="#065e54" stroke-width="1.65"/><rect x="133" y="87" width="49" height="38" rx="2" fill="#e0eee7" stroke="#065e54"/><text x="157.5" y="102" text-anchor="middle" font-size="15">Q2</text><text x="157.5" y="119" text-anchor="middle" font-size="16">1</text><path d="M267 106H303" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M298 102l5 4-5 4" fill="none" stroke="#065e54" stroke-width="1.65"/><rect x="218" y="87" width="49" height="38" rx="2" fill="#e0eee7" stroke="#065e54"/><text x="242.5" y="102" text-anchor="middle" font-size="15">Q1</text><text x="242.5" y="119" text-anchor="middle" font-size="16">0</text><path d="M352 106H379" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M374 102l5 4-5 4" fill="none" stroke="#065e54" stroke-width="1.65"/><rect x="303" y="87" width="49" height="38" rx="2" fill="#e0eee7" stroke="#065e54"/><text x="327.5" y="102" text-anchor="middle" font-size="15">Q0</text><text x="327.5" y="119" text-anchor="middle" font-size="16">0</text><path d="M352 106H366V53H21V85" fill="none" stroke="#a24928" stroke-width="1.65"/><circle cx="366" cy="106" r="2.7" fill="#a24928"/><path d="M112 106V69H29q-8 -9 -16 0H6V106H12" fill="none" stroke="#a24928" stroke-width="1.65"/><circle cx="112" cy="106" r="2.7" fill="#a24928"/><path d="M21 85V97M30 106H48" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M43 102l5 4-5 4" fill="none" stroke="#065e54" stroke-width="1.65"/><circle cx="21" cy="106" r="9" fill="#f9f6ee" stroke="#065e54"/><text x="21" y="111" text-anchor="middle" font-size="16">⊕</text><text x="204" y="48" text-anchor="middle" font-size="15">Q0 feedback</text><text x="71" y="87" text-anchor="middle" font-size="15">Q3 tap</text><path d="M12 145H382" fill="none" stroke="#c9d5cc" stroke-width="1.65"/><text x="15" y="171" font-size="17">Next Q3 = Q3 XOR Q0 = 1</text><text x="15" y="201" font-size="17" font-weight="bold">Period: 15 clocks</text></g></svg><figcaption>每級 FF 的輸出送往右側下一級，Q₀ 回到 XOR，和 Q₃ 合成下一拍的 Q₃。</figcaption></figure>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-test&amp;lab=bist&amp;mode=lfsr&amp;variant=p3&amp;step=1">在工作台重現這一步</a></p>
+</section>
+<section id="seed-equations"><h2>把樣式條件寫成模二方程</h2>
+<p>若每拍在更新前從 Q₀ 取一個位元，頭四拍的輸出正好依序是種子的 Q₀、Q₁、Q₂、Q₃。若 ATPG 要最早四位為 0、0、0、1，就能直接回填種子 1000。第五位不是獨立的自由度，它等於初始的 Q₃ XOR Q₀，也就是 1。若還要求第五位為 0，這套回授就無法同時滿足五個條件。</p>
+<p>一般可用列向量表示讀出、用矩陣 T 表示更新。第 k 拍未更新前的讀值由讀出列乘 Tᵏ 再乘種子，四則在 GF(2) 進行。只為 ATPG 已指定的位元加等式，未指定的可不列。消去後若出現 0=1，這組限制必須換回授、用多個種子或增加自由度。</p>
+<p>週期長也不保證少量隨機樣式就能測完。對 n 輸入 AND 的輸出 SA0，所有輸入須同時為 1 才能偵測。若每一位均為獨立且均勻，單次機率為 2⁻ⁿ。這個機率模型不用來估算某個短 LFSR 週期內的實際偵測率。後者要用確定的樣式序列跑故障模擬。</p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>前四個讀值固定為 0001，第五個可任填嗎？</p><details><summary>看解答</summary><p>不能。第四拍讀完後，第五個讀值已由初始 Q₃ XOR Q₀ 決定為 1。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>李建模《VLSI Test》13.2 PDF 第 2、10–12 頁，13.3 第 2–3 頁，13.4 第 2、6 頁，14.6 第 8 頁。LFSR 兩個週期採講義原例。</p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-test/boundary-scan-and-tap/">上一篇</a> <a href="/principle-explorer-pages/vlsi-test/bist-and-compression/">返回單元</a> <a href="/principle-explorer-pages/vlsi-test/misr-signatures-and-aliasing/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

@@ -1,0 +1,15 @@
+CMOS inverter teaching model
+Vdd VDD 0 1.8
+VinputA A 0 1.8
+Vin B 0 PULSE(0 1.8 1n 80p 80p 3n 7n)
+MP1 Y A VDD VDD PDEV L=0.18u W=2u
+MP2 Y B VDD VDD PDEV L=0.18u W=2u
+MN1 Y A Nint1 0 NDEV L=0.18u W=1u
+MN2 Nint1 B 0 0 NDEV L=0.18u W=1u
+Cload Y 0 20f
+.model PDEV PMOS (LEVEL=1 VTO=-0.45 KP=55u LAMBDA=0.04)
+.model NDEV NMOS (LEVEL=1 VTO=0.45 KP=110u LAMBDA=0.04)
+.temp 25
+.tran 5p 7n 0 5p
+.save v(b) v(y)
+.end

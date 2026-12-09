@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>時序約束 SDC：從時鐘與 I/O 預算讀出 STA 餘裕｜原理探索所</title>
+<meta name="description" content="固定同一份繞線，實測時鐘與 I/O 預算改變時的路徑餘裕。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body data-topic-terms="SDC|setup|hold|時鐘約束">
+<h1>時序約束 SDC：從時鐘與 I/O 預算讀出 STA 餘裕</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/sdc-constraints-and-slack-cover.svg" width="520" height="152" alt="固定同一份繞線，實測時鐘與 I/O 預算改變時的路徑餘裕。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">同一個加法器，如果時鐘從 500 ps 改成 350
+ps，會是哪一條路徑先趕不上？這次固定繞線後的網表、Liberty 和
+SPEF，只改時序約束。報告裡的到達時間與截止時間會直接指出變動發生在哪一側。</p>
+<section class="level2" id="先畫出-sta-的三類路徑">
+<h2>先畫出 STA 的三類路徑</h2>
+<p>本例的四位元加法器前後各有一排暫存器。輸入腳 <code>b[1]</code>
+走到第一排暫存器，第一排到第二排走進位邏輯，第二排另有路徑到
+<code>result[2]</code>。三類路徑分別用輸入、時鐘和輸出約束來界定外部時間預算。</p>
+<div class="sourceCode" id="cb1"><pre aria-label="加法器時鐘與 I/O 的 SDC 指令" data-language="text"><code><span id="cb1-1"><a aria-hidden="true" href="#cb1-1" tabindex="-1"></a>create_clock -<span class="ot">name</span> clk -period <span class="fl">0.500</span> <span class="kw">[</span>get_ports clk<span class="kw">]</span></span>
+<span id="cb1-2"><a aria-hidden="true" href="#cb1-2" tabindex="-1"></a>set_clock_uncertainty <span class="fl">0.025</span> <span class="kw">[</span>get_clocks clk<span class="kw">]</span></span>
+<span id="cb1-3"><a aria-hidden="true" href="#cb1-3" tabindex="-1"></a>set_input_delay <span class="fl">0.050</span> -<span class="kw">clock</span> clk <span class="kw">[</span>get_ports <span class="kw">{</span>a<span class="op">*</span> b<span class="op">*</span> cin<span class="kw">}]</span></span>
+<span id="cb1-4"><a aria-hidden="true" href="#cb1-4" tabindex="-1"></a>set_output_delay <span class="fl">0.050</span> -<span class="kw">clock</span> clk <span class="kw">[</span>get_ports <span class="kw">{</span>result<span class="op">*</span><span class="kw">}]</span></span></code></pre></div>
+<p>這些時間使用本例的 ns 單位。<code>create_clock</code> 把時鐘放在
+<code>clk</code> 輸入，週期設為 500 ps。
+<code>set_clock_uncertainty</code> 設 25 ps，這條 setup
+報告在截止時間側扣除它。 <code>set_input_delay</code> 的 50 ps
+是由外部時鐘參考緣到資料抵達輸入腳的預算。 <code>set_output_delay</code>
+的 50 ps 是替輸出腳之外的資料路徑與接收要求保留的預算。</p>
+<p>以上簡寫用同一個數字設定各埠的最早與最晚延遲。接真實外部元件時，分開填
+<code>-min</code> 與
+<code>-max</code>，依外部發射暫存器、板上走線以及接收端的 setup／hold
+推算。輸出負載是另外的電容條件，和輸出延遲是兩項不同的資料。</p>
+</section>
+<section class="level2" id="週期縮短哪一條先超時">
+<h2>週期縮短，哪一條先超時？</h2>
+<p>重跑使用上一節的逐位進位加法器，Nangate45 typical Liberty、同一份繞線
+SPEF、已傳播時鐘。500 ps 的報告裡，最緊的暫存器間 setup 路徑是
+<code>_50_/Q → _57_/D</code>。資料約在 365.94 ps
+到達。下一拍時鐘抵達接收端的時間先加上約 65.21 ps 的時鐘網路延遲，再扣
+25.00 ps 不確定性與約 30.44 ps 的 library setup，得到約 509.77 ps
+的截止時間。</p>
+<p>對這條單週期 setup 路徑，<strong>餘裕＝截止時間 −
+到達時間</strong>。固定資料路徑、時鐘網路和其餘條件時，週期減少多少，下一拍的截止時間就提早多少。hold
+在同一拍比較最早到達與保持窗口，餘裕採相反方向的減法。以下實測的最緊
+hold 路徑是 <code>_63_/Q → _54_/D</code>。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 200" role="img" aria-label="Arrival and required time from four OpenSTA reports"><title>Arrival and required time from four OpenSTA reports</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="100" y="27" fill="#087366">Arrival</text><text x="428" y="27" fill="#a4432d" text-anchor="end">Required</text><text x="8" y="62" >500 ps</text><path d="M100 57H428" fill="none" stroke="#a6b7af" stroke-width="1.65" /><path d="M314.33628571428574 45v13" fill="none" stroke="#087366" stroke-width="1.65" style="stroke-width:3"/><path d="M398.5795714285714 57v13" fill="none" stroke="#a4432d" stroke-width="1.65" style="stroke-width:3"/><text x="8" y="96" >400 ps</text><path d="M100 91H428" fill="none" stroke="#a6b7af" stroke-width="1.65" /><path d="M314.33628571428574 79v13" fill="none" stroke="#087366" stroke-width="1.65" style="stroke-width:3"/><path d="M340.00814285714284 91v13" fill="none" stroke="#a4432d" stroke-width="1.65" style="stroke-width:3"/><rect x="0" y="110" width="449" height="31" fill="#e5efeb"/><text x="8" y="130" font-weight="700">350 ps</text><path d="M100 125H428" fill="none" stroke="#a6b7af" stroke-width="1.65" /><path d="M314.33628571428574 113v13" fill="none" stroke="#087366" stroke-width="1.65" style="stroke-width:3"/><path d="M310.72242857142857 125v13" fill="none" stroke="#a4432d" stroke-width="1.65" style="stroke-width:3"/><text x="8" y="164" >I/O budget</text><path d="M100 159H428" fill="none" stroke="#a6b7af" stroke-width="1.65" /><path d="M314.33628571428574 147v13" fill="none" stroke="#087366" stroke-width="1.65" style="stroke-width:3"/><path d="M398.5795714285714 159v13" fill="none" stroke="#a4432d" stroke-width="1.65" style="stroke-width:3"/><text x="100" y="191" >0</text><text x="428" y="191" text-anchor="end">560 ps</text></g></svg><figcaption>固定同一資料到達時刻。時鐘週期 500 ps 時，截止在資料之後；週期 350 ps 時，截止提前到資料之前。</figcaption></figure>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=digital-ic&amp;lab=u6&amp;report=sta&amp;condition=0.350">在工程實驗工作區重開並匯出這張圖</a>。工作區從這組 LEF 資料或 EDA 工具報告產生圖解，附件保留原始數值與重跑方式。</p>
+<div class="table-scroll"><table data-reading-table="standard"><caption>只縮短週期時的 setup 與 hold</caption>
+<thead>
+<tr>
+<th scope="col" style="text-align: right;">週期</th>
+<th scope="col" style="text-align: right;">暫存器間最緊 setup</th>
+<th scope="col" style="text-align: right;">暫存器間最緊 hold</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">500 ps</td>
+<td style="text-align: right;">+143.82 ps</td>
+<td style="text-align: right;">+76.40 ps</td>
+</tr>
+<tr>
+<td style="text-align: right;">400 ps</td>
+<td style="text-align: right;">+43.82 ps</td>
+<td style="text-align: right;">+76.40 ps</td>
+</tr>
+<tr>
+<td style="text-align: right;">350 ps</td>
+<td style="text-align: right;">−6.18 ps</td>
+<td style="text-align: right;">+76.40 ps</td>
+</tr>
+</tbody>
+</table></div>
+<p>350 ps 時到達時間沒變，截止卻已提前到約 359.77
+ps。表中的餘裕由工具用未四捨五入的內部值算出，和相減兩個顯示值可能差
+0.01 ps。這份補充報告使用 <strong>OpenSTA
+2.0.17</strong>；原課文繞線後的 OpenROAD 報告在 500 ps 列出 +143.5
+ps。兩者使用各自的工具報告，以下對照都出自同一個 OpenSTA 重跑。</p>
+</section>
+<section class="level2" id="改外部預算觀察路徑方向">
+<h2>改外部預算，觀察路徑方向</h2>
+<p>把週期留在 500 ps。輸入從 50 ps 改成 80 ps，代表資料晚 30 ps
+才到輸入腳；輸出從 50 ps 改成 30 ps，代表只需替外部保留 30 ps，內部多了
+20 ps。以下比較同一個網表的三類 setup 路徑。</p>
+<div class="table-scroll"><table data-reading-table="standard"><caption>只改輸入和輸出預算時的 setup</caption>
+<thead>
+<tr>
+<th scope="col">報告中的路徑</th>
+<th scope="col" style="text-align: right;">原預算</th>
+<th scope="col" style="text-align: right;">改 I/O 預算</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>輸入 <code>b[1]</code> → 第一排 <code>_51_</code></td>
+<td style="text-align: right;">440.33 ps</td>
+<td style="text-align: right;">410.33 ps</td>
+</tr>
+<tr>
+<td>第一排 <code>_50_</code> → 第二排 <code>_57_</code></td>
+<td style="text-align: right;">143.82 ps</td>
+<td style="text-align: right;">143.82 ps</td>
+</tr>
+<tr>
+<td>第二排 <code>_56_</code> → 輸出 <code>result[2]</code></td>
+<td style="text-align: right;">266.81 ps</td>
+<td style="text-align: right;">286.81 ps</td>
+</tr>
+</tbody>
+</table></div>
+<p>數字大幅改善時，先問是不是放寬了規格。輸出多出的 20 ps
+來自外部預算改變，繞線沒有重做。對未指定的輸入或輸出，還要檢查路徑是否有約束，不能從報表沒出現就判定通過。</p>
+</section>
+<section class="level2" id="一份典型報告可以證明到哪裡">
+<h2>一份典型報告可以證明到哪裡</h2>
+<p>以上只重跑了同一組元件庫和寄生資料。若要下正式時序結論，要用流程要求的
+PVT 元件庫、RC 條件和各種操作模式重跑
+setup／hold，並檢查所有約束與路徑覆蓋。PVT
+是製程、電壓和溫度。調整時鐘週期是改設計要求，換 PVT 或 RC
+條件則改元件與連線怎麼延遲，兩者經由不同檔案進入 STA。</p>
+<p><strong>自查</strong>　固定其餘條件，只把週期從 350 ps 拉回到 360
+ps，相同 setup 路徑的餘裕預估是多少？原來是 −6.18 ps，多 10 ps 後約
++3.82 ps。該路徑通過後仍需核對其他路徑和分析條件。</p>
+<p>附 <a download="" href="/principle-explorer-pages/digital-integrated-circuits/measurements/a7/ripple-0.500.rpt">500 ps 報告</a>、<a download="" href="/principle-explorer-pages/digital-integrated-circuits/measurements/a7/ripple-0.400.rpt">400 ps 報告</a>、<a download="" href="/principle-explorer-pages/digital-integrated-circuits/measurements/a7/ripple-0.350.rpt">350
+ps 報告</a>、<a download="" href="/principle-explorer-pages/digital-integrated-circuits/measurements/a7/ripple-io-budgets.rpt">變更 I/O 預算報告</a>與 <a download="" href="/principle-explorer-pages/digital-integrated-circuits/measurements/a7/constraints-and-paths.tcl">Tcl 指令</a>。教材對照為周世傑 NCTU_DIC
+A7 PDF 第 8–9、18–19 頁。分析檔案與時序角落的角色可對照 <a href="https://openroad.readthedocs.io/en/latest/main/openroad/sta/doc/Examples.html">OpenSTA
+官方案例</a>。</p>
+</section>
+
+<p>本篇沿用課程的<a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-U6-adder-routed.zip" download>四位元加法器繞線資料</a>。</p>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/rtl-to-layout/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/pvt-rc-corner-timing/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script><script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dijkstra 演算法與非負權重最短路徑｜原理探索所</title>
+<link rel="stylesheet" href="dijkstra.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"><link rel="stylesheet" href="/principle-explorer-pages/algorithms/figure-palette.css">
+<link rel="stylesheet" href="/principle-explorer-pages/algorithms/graph-step-figure.css"><link rel="stylesheet" href="/principle-explorer-pages/algorithms/network-flow/flow-figures.css">
+</head>
+<body><header><a href="/principle-explorer-pages/courses/">原理探索所</a> / 資工 / <a href="/principle-explorer-pages/algorithms/foundations/">演算法</a></header>
+<main id="main" data-article-body><h1 data-search-alias="先看到 12 點的直達票，為什麼還不能結帳？">Dijkstra 演算法與非負權重最短路徑</h1>
+<p>所有邊的費用都非負時，Dijkstra 每次取出暫定成本最低的頂點，那一刻才確定它的最短成本。先看從 S 到 T 的 12 點直達票，後面再比較轉乘能不能把費用降下來。</p>
+<section id="map"><h2 data-topic-terms="加權有向圖">加權有向圖的路徑成本</h2>
+<p>從 S 進園，到 T 出園。下圖每條箭頭都是單行路，旁邊的數字是通行點數；一條路線的成本是沿途點數的和。票閘 C 有免費入口：A → C 的 0 是一條真的路，不是「兩站之間沒有路」。X 沒有任何連線。</p>
+<figure class="algorithm-map"><svg class="algorithm-map-graphic" viewBox="0 0 350 163" width="350" height="163" role="img" aria-labelledby="fare-title fare-desc"><title id="fare-title">收費園區的八條單行路</title><desc id="fare-desc">S 到 A、B、T 分別為 9、2、12 點。B 到 A 為 3 點，到 C 為 4 點。A 到 C 免費，到 T 為 6 點。C 到 T 為 2 點。X 孤立。</desc>
+<rect width="350" height="163" fill="var(--algorithm-plot)"/><defs><marker id="fare-arrow" markerWidth="5" markerHeight="5" refX="4.6" refY="2.5" orient="auto"><path d="M0 0 5 2.5 0 5z"/></marker></defs>
+<g class="algorithm-edges" marker-end="url(#fare-arrow)">
+<path data-edge="S-A" d="M49 71 108 44"/><path data-edge="S-B" d="M48 88 95 120"/><path data-edge="S-T" d="M36 61 C34 3 280 0 286 32"/>
+<path data-edge="B-A" d="M112 113 121 55"/><path data-edge="B-C" d="M127 126 203 111"/><path data-edge="A-C" d="M138 47 205 98"/><path data-edge="A-T" d="M141 39 269 47"/><path data-edge="C-T" d="M233 97 273 59"/></g>
+<g class="algorithm-costs" font-size="14" text-anchor="middle"><text x="77" y="52">9</text><text x="65" y="116">2</text><text x="188" y="15">12</text><text x="105" y="84">3</text><text x="169" y="136">4</text><text x="169" y="64">0</text><text x="207" y="37">6</text><text x="259" y="91">2</text></g>
+<g class="algorithm-nodes" font-size="15" text-anchor="middle" dominant-baseline="central"><g><circle cx="35" cy="79" r="14"/><text x="35" y="79">S</text></g><g><circle cx="124" cy="38" r="14"/><text x="124" y="38">A</text></g><g><circle cx="110" cy="130" r="14"/><text x="110" y="130">B</text></g><g><circle cx="220" cy="108" r="14"/><text x="220" y="108">C</text></g><g><circle cx="286" cy="48" r="14"/><text x="286" y="48">T</text></g><g><circle cx="326" cy="142" r="14"/><text x="326" y="142">X</text></g></g></svg>
+<figcaption>圖 1｜順箭頭走，每通過一條路才加一次費用。上方彎線是 S → T 的 12 點直達路。</figcaption></figure>
+<p>先比兩張真的能買的票：S → B → C → T 花 2 + 4 + 2 = <strong>8 點</strong>。若從 B 改往 A，再走免費入口，S → B → A → C → T 花 2 + 3 + 0 + 2 = <strong>7 點</strong>。後者比直達便宜，也比三段票便宜。但只比較這三張還不足以證明 7 是最低價。</p></section>
+<section id="relax"><h2 data-topic-terms="Dijkstra|暫定距離|鬆弛操作">Dijkstra 演算法的暫定距離、鬆弛與定案</h2>
+<p><strong>暫定距離 d[v]</strong> 是目前已找到、從 S 到 v 最便宜的路線價格。有限的 d[v] 背後一定有一條真的走法；它是最低價的<strong>上界</strong>，有機會再降。起初 d[S] = 0，別站記成 ∞，意思是「尚無已知路線」，不是已證明走不到。</p>
+<p><strong>Dijkstra 演算法</strong>適用於每段成本都非負的圖。它不是照進隊順序服務，而是反覆做這兩件事：</p>
+<ol><li><strong>選站：</strong>在未定案而且價格有限的站裡，挑暫定價最小的 u，將它定案。若只查某個終點，輪到該終點在此步被挑出才可停止，不能在第一次報價時就停。</li>
+<li><strong>比價：</strong>對 u 的每一條出邊 u → v，比較舊 d[v] 與「d[u] 加這段費用」。新價嚴格較低才改寫 d[v]，並把前驅 pred[v] 改成 u。這個改進候選路線的步驟稱為<strong>鬆弛（relaxation）</strong>；同價時這裡保留原前驅。</li></ol>
+<p>為什麼鬆弛不會把價錢報得比真正的最低價還低？一開始，起點的 0 有一條不走任何邊的路，其餘站都沒有報價。若到 u 的有限報價已對應一條真的走法，接上 u → v，就得到一條到 v 的走法，成本正是新報價。不更新的格子也照舊。因此每個有限報價都仍有路可走，不可能低於最低成本。這對負費用的邊也成立；要所有邊都非負，才能保證 Dijkstra 挑出的站已經定案。</p><p>例如從 S 先看到 A 的 9 點、B 的 2 點、T 的 12 點。即使 A 和 T 都已經被看見，下一站仍要選 B，因為 2 最小。B → A 花 3，所以 A 的暫定價由 9 降為 2 + 3 = 5，前驅從 S 換成 B。把「已看見」當作「已定案」，就會漏掉這次降價。</p></section>
+<section id="proof"><h2 data-topic-terms="Dijkstra 正確性證明|Dijkstra 證明|Dijkstra correctness">Dijkstra 正確性證明：為什麼最小暫定距離能定案？</h2>
+<p>先抓住關鍵：<strong>沒被處理的岔路可以很便宜，但走過去不會讓已經花掉的點數變少。</strong>回到圖 1，沿 S → B → A 已花 2 + 3 = 5 點，接著走免費的 A → C，累計仍是 5 點。這條路無論再走多遠，累計費用至少都是 5 點。以下的證明用到的正是這個下界。</p>
+<p>設這次挑出 u，它的暫定價是 m，而且先前各個已定案站的價格都正確。反過來假設有一條從 S 到 u 的路，總價竟然小於 m：</p>
+<ol><li>沿這條假想路線，找第一個<strong>還沒定案</strong>的站 y。除了起點 S 的初始步外，y 的前一站 x 已經定案，所以當時必定檢查過 x → y。</li>
+<li>那次比價已使 d[y] 不高於這條路「從 S 走到 y」的成本：到 x 的定案價不比該路的前段貴，再加同一條 x → y 即可。</li>
+<li>因為後續邊費用均非負，走到 y 的成本不會大於走完整條路的成本。於是 d[y] 也小於 m。但 u 是所有未定案站中暫定價最低的，矛盾。</li></ol>
+<p>d[u] 本來就對應一條可走路線，又不可能有更便宜的路，它就是最低價。S 的 0 點由空路線取得，非負邊不可能把它降到負數，正好是整個推論的起點。若最低價有數站平手，任選其一都可定案。</p></section>
+<section id="limits"><h2 data-topic-terms="負權邊的反例|Dijkstra 負權邊">負權邊的反例與演算法的適用條件</h2>
+<figure id="dijkstra-negative-edge" data-reader-visual><img src="dijkstra-negative-edge.svg" width="540" height="186" loading="lazy" decoding="async" alt="從 S 到 A 直達成本 2。經 B 的兩段成本為 5 和負 4，合計 1。"><figcaption>先看直達的 2，再沿 S → B → A 把 5 和 −4 加起來。</figcaption></figure>
+<p>看一張只有三站的單行圖：S → A 是 2，S → B 是 5，B → A 是 −4。照剛才的規則，S 展開後先選 A，把 2 當答案；可是 S → B → A 的總價是 5 − 4 = 1。圖甚至沒有迴路，錯誤仍會發生。問題就在證明第三步：路線先花 5，後面可能降成 1，前段成本不再是全程成本的下界。<strong>有負邊時，不可套用這個定案保證。</strong></p>
+<h3>這個手算版本需要多少工作？</h3>
+<p>設 V 是站數、E 是單行邊數。每輪掃一遍所有站找最小暫定價，至多定案 V 站，選站共 O(V²)。每站只展開一次，其出邊合計檢查至多 E 條，所以用鄰接串列的<strong>這個版本</strong>總時間 O(V² + E)，距離、前驅、定案記號的額外空間 O(V)，不含輸入圖。找一條有 k 段的路線另需 O(k + 1) 時間。教具保留快照才能倒帶，這不是演算法本身的必要記憶體。</p></section>
+<section id="tight-edge-reconstruction">
+<h2>已知距離，怎樣重建最短路樹？</h2>
+<p>若已算出從起點到各點的最短距離，即使沒記下前驅，也能重建一棵最短路樹。先找出「沿它走不會多花費用」的邊，再從起點決定前驅。</p>
+<p>令 δ[v] 是從 S 到 v 的<strong>真正最短距離</strong>，不是中途的暫定價。只比較兩端距離都有限的邊 u → v。若從 S 最短走到 u，再接上 u → v，花費正好等於 v 的最短距離，這條邊稱為<strong>緊邊</strong>：</p>
+<p class="formula" role="math" aria-label="頂點 v 的最短距離等於頂點 u 的最短距離加上邊 u 到 v 的權重">δ[v] = δ[u] + w(u, v)</p>
+<p>沿用上面的園區圖，假設距離表已算出 B 是 2、A 是 5，所以 B → A 的費用 3 恰好補上差額，是緊邊。S → A 要花 9，大於 A 的 5，不是緊邊。孤立的 X 距離無限大，不進入樹。</p>
+<p>從 S 開始，只沿緊邊做廣度優先或深度優先搜尋。<strong>第一次到 v 才記錄前驅</strong>，已到過就不改，包括 S 自己。若兩個同距離頂點之間有一圈費用為 0 的邊，這些邊可能全都符合等式；但先訪問的頂點不會回頭認後訪問者當前驅，所以樹不會繞圈。</p>
+<p>為什麼不會漏掉可達點？走到任一可達點的最短路，走到每個中途點的那段也必須最短，否則換成更短的一段就能降低全程費用。因此那條路上的邊都是緊邊。為什麼回推出來的路也最短？沿樹從 S 走，每段費用恰是後一點與前一點的距離差；相加後，中途距離一正一負抵銷，只剩 δ[v] − δ[S] = δ[v]。找緊邊與搜尋各至多掃一次全部邊；用鄰接串列時，整體時間是 O(V + E)。</p>
+<div id="check-tight-edge-reconstruction" data-reader-check>
+<h3>自查｜零費用的兩條邊都能當前驅嗎？</h3>
+<p>邊與費用：S → U 為 2、U → V 為 0、V → U 為 0、S → V 為 3、V → W 為 1。X 是孤立點。最短距離已知：S = 0、U = 2、V = 2、W = 3、X = ∞。</p>
+<p>列出緊邊。如果同時把 U 的前驅記為 V、V 的前驅記為 U，能否從 W 回推到 S？依照第一次抵達才記前驅的做法，寫出重建後的 S 到 W 路線。</p>
+<details><summary>核對緊邊與路線</summary><p>緊邊是 S → U、U → V、V → U、V → W。S → V 的 3 比 V 的最短距離 2 大，不是緊邊。若 U 和 V 互當前驅，從 W 回推就會在兩點之間循環。從 S 沿緊邊搜尋，先到 U 再到 V，V → U 不會改已記錄的前驅。重建路線是 S → U → V → W，總費用 2 + 0 + 1 = 3。</p></details>
+</div>
+<p class="figure-note">教材：<a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/aa57a9785adf925bc85c1920f53755a0_MIT6_006S20_lec11.pdf#page=3">MIT 6.006（2020 春季）第 11 講，第 2–3 頁</a>。正文用從起點遍歷緊邊的等價做法，與講義先指定前驅再拆零權環的步驟不同。</p>
+</section>
+<section id="zero-weight-cycle-order">
+<h2>距離由近到遠，為什麼還不一定是拓樸順序？</h2>
+<p>非負權圖上，沿最短路走，離起點的距離<strong>不會下降</strong>。若已知各點由近到遠的順序，就可以排除逆著距離走的邊。但「不下降」包含「不變」：零費用邊可以在同一距離內來回走，仍然形成環。</p>
+<p>例如 S → A 花 2，A → B 與 B → A 都免費，B → T 花 3。從 S 到 A、B 的最低費用都為 2；把 A 排前，B → A 就會指回去，把 B 排前則換 A → B 指回去。<strong>同距離不能隨意打破平手，再把反向邊刪掉。</strong>若錯刪 A → B，此例甚至到不了 T。</p>
+<p>可先把<strong>沿零費用邊能互相到達</strong>的站合為一點。從這組裡的任一站進入，就能免費到達其他成員，所以所有成員的最低價相同。保留通往其他組的原邊及其費用；不必把一條單向免費通道的兩端合併。</p>
+<p>只處理從 S 可達的站，其餘距離仍為 ∞。更精確地說，假如事先給的是<strong>真實最短距離的分組次序</strong>，而不是實際價錢：刪掉從較遠組指向較近組的邊，也可刪掉同一距離內的正費用邊。剩下的任何環都只能待在同一距離，且全由零費用邊組成；把上面能免費互達的站合併後，就不再有環。可在合併後的圖做 <a href="/principle-explorer-pages/algorithms/dag-shortest-path/">DAG 最短路</a>，再把一組的結果給各成員。本例縮成 S → {A, B} → T，費用仍是 2 + 3 = 5。</p>
+<p>這個說法用來說明「零權邊與拓樸順序」的差別。一般做 Dijkstra 時，事前不知道分組，也<strong>不用</strong>先做上述合併；前面取最小暫定價的流程照樣適用零權邊。</p>
+<div id="check-zero-weight-cycle-order" data-reader-check>
+<h3>自查｜單向免費也能合併嗎？</h3>
+<p>已知距離分組依序是 {S}、{A, B, C}、{T}。邊有 S → B（4）、A → B（0）、B → A（0）、B → C（0）、C → T（2）、T → A（1）。哪一組站能合成一點？B → C 和 T → A 各要保留還是刪掉？合併後從 S 到 T 要花多少？</p>
+<details><summary>核對合併與最低費用</summary><p>A、B 能免費互達，合成一點。B → C 只有一個方向，保留為 {A, B} → C；不要把 C 併進去。T → A 指回較近的距離組，可刪。縮圖沿 S → {A, B} → C → T，費用是 4 + 0 + 2 = 6。</p></details>
+</div>
+<p class="figure-note">教材：<a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/d819e7f4568aced8d5b59e03db6c7b67_MIT6_006S20_lec13.pdf#page=1">MIT 6.006（2020 春季）第 13 講，第 1 頁</a>。沿用原講義的非負權單調性、已知次序與零權環收縮兩個觀察；兩例自製。</p>
+</section>
+<section id="trace"><h2>選讀｜追蹤同一張票從 12 點降到 7 點</h2>
+<details><summary>展開逐站紀錄與調價模擬</summary>
+<p>定案 A 時，到 A 的 5 點已不能再降。從 A 去 T 的候選是 5 + 6 = 11，比直達的 12 好；從 A 免費到 C 是 5 + 0 = 5，比原本從 B 到 C 的 6 好。此刻 T 雖已降價，仍不是下一個最小值。</p>
+<details><summary>展開完整紙上紀錄：每列只定案一站</summary>
+<table id="fare-paper" data-reading-table="standard"><caption>表 1｜每站定案並檢查完其出邊後的 d 值。S 始終為 0，孤立的 X 始終為 ∞。</caption>
+<thead><tr><th scope="col">本步定案</th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th><th scope="col">T</th></tr></thead><tbody>
+<tr><th scope="row">尚未選站</th><td>∞</td><td>∞</td><td>∞</td><td>∞</td></tr>
+<tr><th scope="row">S（0）</th><td>9</td><td>2</td><td>∞</td><td>12</td></tr>
+<tr><th scope="row">B（2）</th><td>5</td><td>2</td><td>6</td><td>12</td></tr>
+<tr><th scope="row">A（5）</th><td>5</td><td>2</td><td>5</td><td>11</td></tr>
+<tr><th scope="row">C（5）</th><td>5</td><td>2</td><td>5</td><td>7</td></tr>
+<tr><th scope="row">T（7）</th><td>5</td><td>2</td><td>5</td><td>7</td></tr></tbody></table></details>
+<p>從 C 報給 T 的新價是 5 + 2 = 7。<strong>這是一次改價；下一步 T 被選為最低的未定案站，才是定案。</strong>順前驅往回查是 T ← C ← A ← B ← S，反轉便是那張 7 點票的路線。最後已無有限的未定案站，此時 X 的 ∞ 才可解讀為從 S 無法到達。</p>
+<div id="fare-lab" class="fare-lab" hidden><h3>如果免費通道改收 1 點，最低票價會怎樣？</h3>
+<p>調整 A → C 費用會從頭重算；更換要觀察的站不影響當前步驟。每按一次只定案一站，並更新它的出邊報價。圖 1 和紙上表保持原例的 0 點。</p>
+<div class="fare-inputs"><label for="fare-fee">A → C 費用<select id="fare-fee"><option value="0">0 點（原例）</option><option value="1">1 點</option><option value="2">2 點</option></select></label>
+<label for="fare-target">觀察哪一站？<select id="fare-target"><option>T</option><option>A</option><option>C</option><option>X</option></select></label></div>
+<div class="fare-actions"><button type="button" id="fare-prev">上一步</button><button type="button" id="fare-next">定案下一站</button></div>
+<p id="fare-status" role="status" aria-atomic="true"></p><div class="fare-cards"><div><strong>本步比較到的報價</strong><p id="fare-changes"></p></div><div><strong>仍可考慮的有限暫定價</strong><p id="fare-front"></p></div></div><p><strong>觀察站的已知路線：</strong><span id="fare-route"></span></p></div>
+<details><summary>紙上調價答案：0、1、2 點分別走哪條？</summary><p>若 A → C 為 0，原例最低 7 點。改收 1 點時，經 B 直接到 C 要 6 點，經 B、A 到 C 也是 6 點，兩路再到 T 都是 8 點；因平手不換前驅，這裡回推出 S → B → C → T。收 2 點時，經 A 到 C 要 7 而非 6，所以同樣保留經 B 直接到 C 的路，最低仍為 8 點。</p></details></details></section>
+<section id="practice"><h2>換圖自測：哪一次改價之後才可停止？</h2>
+<p>從 P 到 Z，單行費用為 P → Q：7，P → R：2，R → Q：1，R → Z：9，Q → Z：4。先寫下 R 定案之後 Q 和 Z 的暫定價，再寫出 Z 的最後價格、定案時機與實際路線。</p>
+<details><summary>核對暫定價與前驅</summary><p>從 P 得 Q = 7、R = 2，所以先定案 R。經 R 到 Q 是 2 + 1 = 3，於是 Q 變成 3，前驅改為 R；到 Z 是 2 + 9 = 11，這時不能停。下一步先定案 Q，經 Q 到 Z 是 3 + 4 = 7，前驅改為 Q。再下一步 Z 被選出才可停止，回推 P → R → Q → Z，總價 7。</p></details>
+<details><summary>若把 Q → Z 改為 10，還要不要走 Q？</summary><p>Q 依然會以 3 點先定案，但它報給 Z 的是 3 + 10 = 13，比既有的 11 貴，前驅不換。最後路線是 P → R → Z，共 11 點。較早定案的站不一定會出現在目的站的最便宜路線上。</p></details></section>
+<section id="priority-queue">
+<h2 data-topic-terms="Dijkstra 最小堆|優先佇列|priority queue|Dijkstra heap|過期報價">選讀｜用最小堆管理報價</h2>
+<p>前面的做法每次掃過所有站，找未定案的最低票價。<strong>優先佇列</strong>提供「放入一筆報價」和「取出最低的一筆」兩個操作。最小堆可以實作這兩個操作，其他報價不必全部排好。</p>
+<p>沿用同一張票。S 先報 A 9 點、B 2 點、T 12 點。取出 B 的 2 點後，它重新向 A 報 5 點。把新的 5 點放進堆裡，舊的 9 點先留著。取出 A 的 5 點之後，免費入口又把 C 從 6 點降到 5 點。看圖中先後取出的三筆報價。</p>
+<figure id="heap-quote-steps" class="algorithm-step-figure flow-step-figure" data-reader-visual data-step-figure data-step-workspace="sequential">
+<div class="algorithm-trace-graphic flow-frames">
+<img data-step-mark="1" src="/principle-explorer-pages/algorithms/lesson-visuals/dijkstra-heap-take-c.svg" width="640" height="234" alt="取出 C 的 5 點，與距離表相同，所以展開 C。">
+<img data-step-mark="2" src="/principle-explorer-pages/algorithms/lesson-visuals/dijkstra-heap-skip-c.svg" width="640" height="234" alt="取出 C 的 6 點，但距離表已是 5 點，這筆報價過期。">
+<img data-step-mark="3" src="/principle-explorer-pages/algorithms/lesson-visuals/dijkstra-heap-take-t.svg" width="640" height="234" alt="取出 T 的 7 點，與距離表相同，T 以 7 點定案。">
+</div>
+<ol class="step-figure-panels">
+<li data-step-label="取出 C 的 5 點"><p data-step-summary>C 的 5 點仍有效，展開後把 T 降到 7 點。</p></li>
+<li data-step-label="略過舊報價"><p data-step-summary>C 的 6 點已過期，略過這一筆。</p></li>
+<li data-step-label="T 定案"><p data-step-summary>取出 T 的有效報價 7 點。只找 T 時可在這裡停止。</p></li>
+</ol>
+</figure>
+<p>每個未定案且已有報價的站，都有一筆與距離表相同的候選。跳過過期報價後，第一筆有效報價就是未定案站中的最低價。任一邊費用都非負時，沿用前面<a href="#proof">定案的證明</a>。同價維持原前驅，和逐站版本一樣。</p>
+<p>兩種版本可能先展開不同的平手站。假設 S 經 A 或 B 到 T，每段都收 1 點。站的順序是 S、A、B、T，S 的出邊先列 B 再列 A。逐站版查站時先選 A，會先把 T 的前驅記成 A。最小堆先登記 B 的報價，會先取出 B，T 的前驅就先記成 B。後到的同價報價都不改前驅，兩條路的最低費用同為 2 點。</p>
+<details><summary>展開最小堆的 Python 實作</summary>
+<p><code>heapq</code> 依元組的順序比較。第一格是票價，第二格是遞增編號。遇到同價就用編號決定先後，所以站名可以用不同型別。彈出後先對照距離表，過期就跳過。</p>
+<pre data-language="python" aria-label="Dijkstra 最小堆 Python 程式"><code>from heapq import heappop, heappush
+from itertools import count
+from math import inf
+
+
+def dijkstra_heap(graph, source):
+    &quot;&quot;&quot;Use adjacency lists over known vertices and nonnegative edge weights.&quot;&quot;&quot;
+    best = {vertex: inf for vertex in graph}
+    previous = {}
+    serial = count()
+    best[source] = 0
+    pending = [(0, next(serial), source)]
+
+    while pending:
+        cost, _, vertex = heappop(pending)
+        if cost != best[vertex]:
+            continue
+        for neighbor, weight in graph[vertex]:
+            offered = cost + weight
+            if offered &lt; best[neighbor]:
+                best[neighbor] = offered
+                previous[neighbor] = vertex
+                heappush(pending, (offered, next(serial), neighbor))
+    return best, previous
+
+
+def ticket_example(fee=0):
+    return {
+        &quot;S&quot;: [(&quot;A&quot;, 9), (&quot;B&quot;, 2), (&quot;T&quot;, 12)],
+        &quot;A&quot;: [(&quot;C&quot;, fee), (&quot;T&quot;, 6)],
+        &quot;B&quot;: [(&quot;A&quot;, 3), (&quot;C&quot;, 4)],
+        &quot;C&quot;: [(&quot;T&quot;, 2)],
+        &quot;T&quot;: [],
+        &quot;X&quot;: [],
+    }
+
+
+if __name__ == &quot;__main__&quot;:
+    best, previous = dijkstra_heap(ticket_example(), &quot;S&quot;)
+    route = [&quot;T&quot;]
+    while route[-1] != &quot;S&quot;:
+        route.append(previous[route[-1]])
+    print(best[&quot;T&quot;], &quot; -&gt; &quot;.join(reversed(route)))
+</code></pre>
+<p><a href="/principle-explorer-pages/algorithms/dijkstra-shortest-path/dijkstra_heap.py" download>下載 Python 範例</a>，執行 <code>python dijkstra_heap.py</code>，會印出 7 點和 S→B→A→C→T。</p>
+<p>每條邊至多帶來一筆新候選，連起點最多 E+1 筆。每筆至多進堆、出堆各一次，堆的工作量為 O((E+1) log(E+2))，再加上 O(V) 的初始化。報價最多占 O(E+1) 空間，距離和前驅表占 O(V)。簡單圖可以把 log(E+2) 界為 O(log(V+1))。</p>
+</details>
+<h3 id="keyed-priority-queue">另一種優先佇列：直接降低既有鍵值</h3>
+<p>原地更新的佇列只替每個未定案頂點保留一筆，鍵值是目前的暫定距離。這和上面的 Python <code>heapq</code> 做法不同：<code>heapq</code> 範例把較低報價另外推入，等舊報價彈出再跳過。</p>
+<ol>
+<li>開頭把各頂點各放一筆進佇列：起點的鍵值為 0，其餘為 ∞。</li>
+<li>取出並刪除最小鍵值的頂點。如果最小值已是 ∞，剩下的頂點都不可達，可以停止。否則定案並檢查它的出邊。</li>
+<li>若鬆弛找到通往某個未定案頂點的更短距離，更新距離與前驅，再用 <code>DECREASE-KEY</code> 改掉該頂點在佇列裡的舊鍵值。支援這個操作的二元最小堆要能依頂點找到目前的堆位置；只改距離表而不調整堆，下一次不一定取到最小值。</li>
+</ol>
+<p>兩種做法都要求邊權非負，使用同一個定案規則。差別在報價何時清掉：原地更新當場取代舊值，佇列最多保留 |V| 筆；延後清理允許同一頂點暫時保留多筆報價。</p>
+<h4 id="check-keyed-priority-queue">自查｜改鍵值，還是多放一筆？</h4>
+<p>從 S 出發。圖中只有四條有向邊：S → A 權重 10、S → B 權重 2、B → A 權重 3、A → T 權重 4。已取出 S 和 B 並檢查完它們的出邊，尚未取出 A。請列出兩種佇列中 A 的所有鍵值，再寫出從 S 到 T 的最短路徑與成本。不必列出其他頂點的鍵值。</p>
+<details><summary>核對兩種佇列和最短路徑</summary><p>經 B 到 A 的新報價是 2 + 3 = 5，比 10 小。原地更新只有 A 的 5；延後清理同時留著 A 的 5 和 10。兩種做法都用 5 定案 A，接著把 T 的距離更新為 5 + 4 = 9。因此最短路徑是 S → B → A → T，成本 9。如果繼續跑到佇列清空，延後清理法彈出 A 的 10 時才會跳過它。</p></details>
+<p>鬆弛保留上界的推導對照 <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/6277a1f06100c26a7ff21031af6757b5_MIT6_006F11_lec16.pdf#page=1">MIT 6.006（2011 秋）第 16 講，第 1 頁</a>；原地更新的操作順序對照 <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/6277a1f06100c26a7ff21031af6757b5_MIT6_006F11_lec16.pdf#page=4">MIT 6.006（2011 秋）第 16 講，頁 4–5</a>；自查題為自編。</p>
+<p>參考 <a href="https://www.cs.cmu.edu/~15210/notes/dijkstra.pdf#page=3">CMU 15-210 最短路講義 §2.1</a>。</p>
+</section>
+<section id="dijkstra-queue-costs">
+<h2>Dijkstra 的時間成本：掃陣列，還是用最小堆？</h2>
+<p>Dijkstra 每一輪都要找「還沒定案、暫定距離最小」的頂點。用陣列就逐格找；用能定位頂點的最小堆，則可直接取出最小值，但每次縮短距離時要調整堆。兩種做法的答案一樣，快慢取決於圖有多少條邊。</p>
+<p>設 <strong>V</strong> 是頂點數，<strong>E</strong> 是有向邊數。以下用鄰接串列，且每個未定案頂點只有一筆報價：建表一次；每個頂點最多取出一次，共至多 V 次；每條出邊最多檢查一次，只有找到較短距離時才改鍵值，所以降低鍵值至多 E 次。最小距離若已是 ∞，其餘點都不可達，可提早停止。</p>
+<table>
+<thead><tr><th scope="col">佇列實作</th><th scope="col">建表一次</th><th scope="col">取最小一次</th><th scope="col">降鍵一次</th><th scope="col">最壞總時間（含掃邊）</th></tr></thead>
+<tbody>
+<tr><th scope="row">未排序陣列</th><td>O(V)</td><td>O(V)</td><td>O(1)</td><td>O(V² + E)</td></tr>
+<tr><th scope="row">有位置表的二元最小堆</th><td>O(V)</td><td>O(log V)</td><td>O(log V)</td><td>O((V + E) log V)</td></tr>
+<tr><th scope="row">Fibonacci 堆（理論比較）</th><td>O(V)</td><td>O(log V)，攤銷</td><td>O(1)，攤銷</td><td>O(V log V + E)，整趟</td></tr>
+</tbody>
+</table>
+<p>最小堆的那一欄，要把 <strong>V 次取最小</strong>和<strong>最多 E 次降鍵</strong>的成本加起來，不能只算取最小。位置表記「頂點目前在堆的哪一格」，交換兩格時也更新它，才不必為了改價再掃整個堆。這張表算的是改掉同一筆舊鍵，不是把新舊報價都推入堆的做法。攤銷表示把一串操作的總成本一起算，不表示每個單一操作都在欄內的時間完成；這裡不實作 Fibonacci 堆。</p>
+<p>簡單有向圖若每個頂點只連少量出邊，E 與 V 同階，二元堆的上界是 O(V log V)，小於陣列的 O(V²)。反過來，若接近每對頂點都有邊，E 與 V² 同階，陣列的上界是 O(V²)，而二元堆的通用上界是 O(V² log V)。這是在比最壞上界，不保證任何一張圖或任何程式都照這個順序跑得快。</p>
+<div id="check-dijkstra-queue-costs" data-reader-check>
+<h3>自查｜每個頂點不只連一條邊，還值得用堆嗎？</h3>
+<p>有一族簡單有向圖，V ≥ 2，每張圖從起點可達所有頂點，邊權都非負，邊數 E 與 V√V 同階。以未排序陣列和有位置表的二元最小堆各跑一次 Dijkstra：兩者的最壞時間上界各化簡成什麼？當 V 逐漸變大，哪一個上界長得比較慢？</p>
+<details><summary>核對兩種上界</summary><p>陣列為 O(V² + V√V) = O(V²)；二元堆為 O((V + V√V) log V) = O(V√V log V)。由於 log V 長得比 √V 慢，二元堆的這個上界長得比較慢。這個結論仍是上界比較，不是實測跑分。</p></details>
+</div>
+<p>教材：<a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/d819e7f4568aced8d5b59e03db6c7b67_MIT6_006S20_lec13.pdf#page=4">MIT 6.006（2020 春）第 13 講，頁 4</a>。操作與成本表依講義重組；自查為自編。</p>
+</section>
+<section id="reading"><h2>延伸閱讀</h2><p>想對照正式證明，可讀 <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/resources/mit6_006s20_lec13/">MIT 6.006 的 Dijkstra 講義</a>；要看加權有向圖與鬆弛操作的其他例子，可讀 <a href="https://algs4.cs.princeton.edu/44sp/">Princeton《Algorithms》第 4.4 節</a>。</p></section><noscript><nav aria-label="課程導覽"><a href="/principle-explorer-pages/algorithms/bfs-shortest-path/">← 上一篇：BFS 的最少段數路線</a> · <a href="/principle-explorer-pages/algorithms/bellman-ford/">下一篇：Bellman–Ford 的逐輪成本</a> · <a href="/principle-explorer-pages/algorithms/foundations/">回演算法課程</a></nav></noscript>
+</main><script type="module" src="dijkstra-app.mjs"></script><script src="/principle-explorer-pages/courses/code-blocks.js" defer></script><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

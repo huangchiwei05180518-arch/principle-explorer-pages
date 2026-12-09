@@ -1,0 +1,171 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>延伸 Hamming 碼與 SECDED｜原理探索所</title><meta name="description" content="延伸距離、SECDED 判讀、射影欄取法與三元症候"><link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="/principle-explorer-pages/mathematics/number-theory/lesson-signposts.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head><body class="reading-width-pilot"><main data-article-body id="main"><header><p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/coding-theory/">編碼理論</a> / <a href="/principle-explorer-pages/mathematics/units/extended-and-perfect-codes-unit/">延伸 Hamming、完美碼與 Reed–Muller 碼</a> / 選修第 1 篇</p><h1>延伸 Hamming 碼與 SECDED</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/lesson-extended-hamming-and-q-ary-codes.svg" width="640" height="262" alt="並排比較無錯、單錯和雙錯的症候與整體同位元。單錯改變整體同位，雙錯不會。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">二元 Hamming 碼加一位全域偶同位後，最小距離從 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3</mn><annotation encoding="application/x-tex">3</annotation></semantics></math> 升到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>4</mn><annotation encoding="application/x-tex">4</annotation></semantics></math>。解碼器可以同時保證修正任一單位元錯誤、將任一雙位元錯誤標為不可修正。這種保證稱為 SECDED（single-error correction, double-error detection）。後半再看多元碼。那時一格有多種錯法，因此得同時找出錯在哪一格、錯了多少。</p></header>
+<section id="extended-distance"><h2 data-topic-terms="延伸漢明碼|Extended Hamming code">讓重量三的碼字增加一位</h2>
+<p>把 Hamming 碼的一個二元碼字 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math> 延伸為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mi>c</mi><mo>,</mo><mi>p</mi><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(c,p)</annotation></semantics></math>，其中新增位元在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝔽</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\mathbb F_2</annotation></semantics></math> 中計算。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>n</mi></munderover><msub><mi>c</mi><mi>i</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+p=\sum_{i=1}^n c_i.
+</annotation></semantics></math></p>
+<p>因為新增位元由原碼字唯一決定，維度不變。每個延伸碼字的總重量是偶數，原本非零碼字重量至少 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3</mn><annotation encoding="application/x-tex">3</annotation></semantics></math>，延伸後至少 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>4</mn><annotation encoding="application/x-tex">4</annotation></semantics></math>。原碼中確有重量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3</mn><annotation encoding="application/x-tex">3</annotation></semantics></math> 的碼字，延伸後是重量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>4</mn><annotation encoding="application/x-tex">4</annotation></semantics></math>，所以距離恰為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>4</mn><annotation encoding="application/x-tex">4</annotation></semantics></math>。例如 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mrow><mo stretchy="true" form="prefix">[</mo><mn>7</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>3</mn><mo stretchy="true" form="postfix">]</mo></mrow><mn>2</mn></msub><annotation encoding="application/x-tex">[7,4,3]_2</annotation></semantics></math> 延伸為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mrow><mo stretchy="true" form="prefix">[</mo><mn>8</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">]</mo></mrow><mn>2</mn></msub><annotation encoding="application/x-tex">[8,4,4]_2</annotation></semantics></math>。</p>
+</section>
+<section id="secded-table"><h2 data-topic-terms="單錯更正與雙錯偵測|Single-error correction, double-error detection">同時看原症候與全域同位</h2>
+<p>記前七位的 Hamming 症候為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>，八位的 XOR 為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>。原檢查矩陣每欄都是相異的非零向量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>h</mi><mi>j</mi></msub><annotation encoding="application/x-tex">h_j</annotation></semantics></math>。若原碼區第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 位出錯，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><msub><mi>h</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">s=h_j</annotation></semantics></math>。若只錯在新增位，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s=0</annotation></semantics></math>。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> 則是錯誤重量的奇偶性。至多兩位錯誤時，這兩項檢查決定下表的處置。</p>
+<div class="table-scroll"><table data-reading-table="standard"><caption>以症候及全域同位檢查判斷更正、偵測與處置</caption>
+<thead>
+<tr class="header">
+<th scope="col">症候</th>
+<th scope="col">全域 XOR</th>
+<th scope="col">處置</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s=0</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">b=0</annotation></semantics></math></td>
+<td>在假設範圍內判為無錯</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s\ne0</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">b=1</annotation></semantics></math></td>
+<td>翻轉原碼區中欄值為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> 的一位</td>
+</tr>
+<tr class="odd">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s=0</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">b=1</annotation></semantics></math></td>
+<td>翻轉全域同位位元</td>
+</tr>
+<tr class="even">
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s\ne0</annotation></semantics></math></td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">b=0</annotation></semantics></math></td>
+<td>回報雙錯，保留接收資料供上層處理</td>
+</tr>
+</tbody>
+</table></div>
+<p>兩個不同原碼區錯位的欄值和非零，原碼區加同位區的雙錯也有非零症候，兩種情形的全域 XOR 都是零。若發生三位以上錯誤，這套表的分類可能失效。特別是重量四的錯誤若本身就是碼字，兩項檢查都會通過。</p>
+</section>
+<section id="secded-hill-decode">
+<h2 data-topic-terms="SECDED|延伸 Hamming|Hill 原例|雙錯偵測">用原書欄序解碼三個八位接收字</h2>
+<p>判斷 SECDED 的兩個線索時，要使用同一張實際檢查矩陣。這裡按 Hill 的 <i>Ham</i>(3, 2) 延伸例，把前七欄的上三位排成 001、010、011、100、101、110、111；第八欄的上三位是 000。每欄的最後一位都是 1。<b>非零症候恰可讀成位置</b>，是因為本例採用這個欄序，不是 SECDED 的通則。</p>
+<table>
+<caption>把原書四橫列改寫為「哪些位置要做 XOR」；位置由左至右，從 1 數到 8。</caption>
+<thead><tr><th scope="col">檢查結果</th><th scope="col">取 XOR 的位元位置</th></tr></thead>
+<tbody>
+<tr><th scope="row"><i>s</i><sub>1</sub></th><td>4、5、6、7</td></tr>
+<tr><th scope="row"><i>s</i><sub>2</sub></th><td>2、3、6、7</td></tr>
+<tr><th scope="row"><i>s</i><sub>3</sub></th><td>1、3、5、7</td></tr>
+<tr><th scope="row"><i>b</i>（全域）</th><td>1 到 8 全部</td></tr>
+</tbody>
+</table>
+<p>把接收字中為 1 的位元位置找出來，將這些位置的上三位欄值做 XOR，就得到 <i>s</i>；1 的個數為奇數時 <i>b</i> = 1，為偶數時 <i>b</i> = 0。對同一張矩陣，這和逐橫列按上表檢查是同一項運算。</p>
+<ol>
+<li><b>收到 <code>01110000</code>：</b>第 2、3、4 位為 1，所以 <i>s</i> = 010 ⊕ 011 ⊕ 100 = 101，且 <i>b</i> = 1。至多雙錯時只能翻第 5 位，得到 <code>01111000</code>；新症候是 101 ⊕ 101 = 000，1 的個數變成偶數，驗回通過。</li>
+<li><b>收到 <code>11100000</code>：</b>第 1、2、3 位為 1，所以 <i>s</i> = 001 ⊕ 010 ⊕ 011 = 000，且 <i>b</i> = 1。原碼區症候為零，但全域不過；應翻第 8 位，得到 <code>11100001</code>。第 8 位不改 <i>s</i>，只讓總 XOR 歸零。</li>
+<li><b>收到 <code>11000000</code>：</b>第 1、2 位為 1，所以 <i>s</i> = 001 ⊕ 010 = 011，且 <i>b</i> = 0。不能只看 011 就翻第 3 位：那樣雖會讓 <i>s</i> 歸零，卻讓 <i>b</i> 變為 1。這次應回報無法更正；若錯誤至多兩位，就是偵測到雙錯。</li>
+</ol>
+<details class="reading-check">
+<summary>自查｜收到 00110011，兩項檢查都過就能斷定沒錯嗎？</summary>
+<p>第 3、4、7、8 位為 1，所以 <i>s</i> = 011 ⊕ 100 ⊕ 111 ⊕ 000 = 000，且四個 1 使 <i>b</i> = 0。因此它本身是合法碼字。若送出的就是 <code>00110011</code>，可以完全沒錯；若送出 <code>00000000</code> 再翻這四位，也會收到同一字。兩者無法單靠檢查區分；「無錯」只在至多雙錯的假設下成立。</p>
+</details>
+<p>教材：Raymond Hill，<i>A First Course in Coding Theory</i>，Ch. 8 <a href="https://sites.math.rutgers.edu/~zeilberg/akherim/RHcoding.pdf#page=96">Example 8.3（印 85／PDF 96）</a>的檢查矩陣及 <a href="https://sites.math.rutgers.edu/~zeilberg/akherim/RHcoding.pdf#page=104">Exercise 8.2（印 93／PDF 104）</a>的接收字；上表、重算步驟與限制說明為本站整理。</p>
+</section>
+<section id="minimum-distance-from-columns">
+<h2 data-topic-terms="最小距離|最小相依欄集|同位檢查矩陣|parity-check matrix">從檢查矩陣的相依欄算最小距離</h2>
+<p>延伸 Hamming 碼已知距離是 4，但手上的生成矩陣未必屬於這個家族。對任何至少有一個非零碼字的線性碼，<strong>最小距離就是檢查矩陣中最少幾欄會線性相依</strong>。要確定距離恰好是 <var>d</var>，必須同時排除所有更小的相依欄集，並找出一組恰有 <var>d</var> 欄的相依例。</p>
+<p>把碼字寫成橫向的向量 <var>c</var>，檢查矩陣第 <var>i</var> 欄記為 <var>h<sub>i</sub></var>。式子 <var>Hc</var><sup>T</sup> = 0 就是 ∑ <var>c<sub>i</sub>h<sub>i</sub></var> = 0。若非零碼字有 <var>w</var> 個非零座標，對應的 <var>w</var> 欄便相依。反過來，任取一組相依欄，把不全為零的相依係數填到相應座標，其餘填 0，就得到一個非零碼字，重量不超過取用的欄數。兩個方向合起來，最小非零重量等於最小相依欄數；線性碼的任兩碼字之差仍在碼內，所以這也等於最小距離。這個判準適用於任何有限體；下例只用二元算術。</p>
+<h3>算例｜系統式生成矩陣不保證距離是 4</h3>
+<p>Hill 習題 8.6 給的生成矩陣是 <var>G</var> = [<var>I</var><sub>7</sub> | <var>P</var>]。資料 <var>u</var> 編成 (<var>u</var>, <var>uP</var>)；因此檢查矩陣為 <var>H</var> = [<var>P</var><sup>T</sup> | <var>I</var><sub>4</sub>]。前七欄各是 <var>P</var> 的對應列轉成直欄，後四欄用來檢查各同位元。驗算時，<var>H</var>(<var>u</var>, <var>uP</var>)<sup>T</sup> = (<var>uP</var>)<sup>T</sup> + (<var>uP</var>)<sup>T</sup> = 0，而後四欄有秩 4，零空間維度恰是 11 − 4 = 7，所以 <var>H</var> 檢查的就是原碼，不是更大的集合。</p>
+<table class="compact-table">
+<caption>原題矩陣轉為逐欄讀法：每串四位依 <var>H</var> 的第一至第四列排列</caption>
+<thead><tr><th scope="col">欄位</th><th scope="col">檢查欄</th></tr></thead>
+<tbody>
+<tr><th scope="row">1、2、3</th><td><code>1100</code>、<code>1010</code>、<code>0110</code></td></tr>
+<tr><th scope="row">4、5、6、7</th><td><code>1111</code>、<code>1101</code>、<code>0101</code>、<code>1001</code></td></tr>
+<tr><th scope="row">8、9、10、11</th><td><code>1000</code>、<code>0100</code>、<code>0010</code>、<code>0001</code></td></tr>
+</tbody></table>
+<p>這 11 欄都非零，沒有重量 1；也兩兩相異，而二元體的非零係數只有 1，所以任兩欄相加不為 0，沒有重量 2。但第 8、9 欄逐位相加得 <code>1000</code> + <code>0100</code> = <code>1100</code>，恰為第 1 欄，三欄和為 0。把第 1、8、9 位設成 1 就得到重量 3 的碼字 <code>1000000</code> | <code>1100</code>：前七位是第一個單位資料向量，後四位也正是 <var>P</var> 第一列。上下界相同，故 <strong>最小距離是 3</strong>。</p>
+<details class="mini-answer"><summary>自查｜只把第 3 欄改成 <code>1100</code>，新的最小距離是多少？</summary>
+<p><strong>最小距離是 2。</strong> 改後第 1、3 欄相等，兩欄相加為 0，因此在第 1、3 位填 1、其餘填 0，得到新碼的重量 2 碼字 <code>1010000</code> | <code>0000</code>。所有欄仍非零，不可能降到 1。雖然第 8 至 11 欄未改、秩仍為 4，維度沒變，最小距離卻下降；只看矩陣的秩不能判定距離。</p>
+</details>
+<p>教材：Raymond Hill，《A First Course in Coding Theory》，第 8 章<a href="https://sites.math.rutgers.edu/~zeilberg/akherim/RHcoding.pdf#page=96">定理 8.4（印刷頁 85–86／PDF 96–97）</a>、<a href="https://sites.math.rutgers.edu/~zeilberg/akherim/RHcoding.pdf#page=104">習題 8.6（印刷頁 93／PDF 104）</a>。欄表由原題矩陣重排；改欄自查為自編。</p>
+</section>
+<section id="q-ary-hamming"><h2 data-topic-terms="多元漢明碼|q-ary Hamming code">多元 Hamming 碼用一維子空間取欄</h2><p>選讀。前文的 SECDED 是二元碼。本節換到 q 元符號，會同時計算錯誤的位置與大小。</p>
+<p>在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝔽</mi><mi>q</mi></msub><annotation encoding="application/x-tex">\mathbb F_q</annotation></semantics></math> 上，單一位置 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 的錯誤量可能是任意 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">a\ne0</annotation></semantics></math>，症候為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><msub><mi>h</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">a h_j</annotation></semantics></math>。所以每一欄必須非零，不同欄也不能互為非零倍數。取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>𝔽</mi><mi>q</mi><mi>r</mi></msubsup><annotation encoding="application/x-tex">\mathbb F_q^r</annotation></semantics></math> 中每個一維子空間恰好一個代表，可分成每組 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">q-1</annotation></semantics></math> 個向量，共 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>q</mi><mi>r</mi></msup><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>q</mi><mo>−</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">n=(q^r-1)/(q-1)</annotation></semantics></math> 組。欄張成整個 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>𝔽</mi><mi>q</mi><mi>r</mi></msubsup><annotation encoding="application/x-tex">\mathbb F_q^r</annotation></semantics></math>，維度為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mi>n</mi><mo>−</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">k=n-r</annotation></semantics></math>。任兩欄獨立，而 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>e</mi><mn>1</mn></msub><mo>,</mo><msub><mi>e</mi><mn>2</mn></msub><mo>,</mo><msub><mi>e</mi><mn>1</mn></msub><mo>+</mo><msub><mi>e</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">e_1,e_2,e_1+e_2</annotation></semantics></math> 所代表的三欄相依（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>≥</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">r\ge2</annotation></semantics></math>），所以最小距離是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3</mn><annotation encoding="application/x-tex">3</annotation></semantics></math>。</p>
+<p>例如 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>3</mn><mo>,</mo><mi>r</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">q=3,r=2</annotation></semantics></math> 時，可用欄 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝖳</mi></msup><mo>,</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝖳</mi></msup><mo>,</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝖳</mi></msup><mo>,</mo><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝖳</mi></msup></mrow><annotation encoding="application/x-tex">(1,0)^{\mathsf T},(0,1)^{\mathsf T},(1,1)^{\mathsf T},(1,2)^{\mathsf T}</annotation></semantics></math>。症候 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>𝖳</mi></msup><annotation encoding="application/x-tex">(2,2)^{\mathsf T}</annotation></semantics></math> 等於第三欄乘 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math>，單錯時應在第三位減掉 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math>。二元延伸的偶重量論證依賴「非零符號只有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>」，多元加總為零仍可有奇重量碼字。</p>
+</section>
+<section id="hamming-bsc-word-error">
+<h2 data-topic-terms="二元對稱通道|字錯誤率|最近碼字|完整解碼">加一個同位位，字錯誤率為什麼可以不變？</h2>
+<p>前面的 SECDED 只在距離 0 或 1 時接受或更正，碰到雙錯則回報，不猜原碼字。現在換成<strong>完整最近碼字解碼</strong>：每次都輸出一個最近碼字，遇到平手要先訂取捨。假設二元對稱通道各位獨立、翻轉機率同為 <i>p</i>，其中 0＜<i>p</i>＜1/2，這時距離越小，收到該字的概似越高。字錯誤率是整個輸出不等於送出的碼字的機率，不是某一位翻轉的機率。</p>
+<p>長度 <i>n</i> 的一般二元 Hamming 碼，每個接收字都有唯一的距離 ≤1 的碼字。只有前 <i>n</i> 位零錯或一錯時，原碼字才是這個唯一的候選。因此字錯誤率為 1 − (1−<i>p</i>)<sup><i>n</i></sup> − <i>n</i><i>p</i>(1−<i>p</i>)<sup><i>n</i>−1</sup>。</p>
+<p>對延伸碼，先忽略第 <i>n</i>＋1 位，用前 <i>n</i> 位找到唯一的距離 ≤1 候選，再替候選補上正確同位位。若候選的前 <i>n</i> 位距離為 0，延伸後至多是 1，其他碼字在前 <i>n</i> 位就已至少差 3 格；若候選的前 <i>n</i> 位距離為 1，延伸後至多差 2 格，其他碼字在前 <i>n</i> 位已至少差 2 格。故所選一定是全字的最近碼字之一。</p>
+<p>用這個平手規則，對每個送出碼字，解對與否只看前 <i>n</i> 位，所以加同位位前後的字錯誤率相同。若各碼字等機率送出，每個接收字的最近候選都有相同後驗機率，換另一種最近碼字平手規則也不改平均字錯誤率，但不保證每個個別碼字的錯誤率仍相同。</p>
+<h3>算例：兩個候選都差兩格</h3>
+<p>在上面的 [8,4,4] 碼送出 00000000，只翻第 5、8 位，收到 00001001。前七位的症候是第 5 欄的 101，翻第 5 位後回到全零，再補第 8 位的 0。全零輸出距接收字 2；另一合法碼字 10011001 也距接收字 2（差第 1、4 位；第 1、4、5 欄 XOR 為 0，全字重量 4）。上述完整解碼選回全零；SECDED 則回報雙錯，不從平手候選中猜一個。</p>
+<p><i>n</i>＝7、<i>p</i>＝0.1 時，兩種碼在上述完整解碼下的字錯誤率都是 1−0.9<sup>7</sup>−7×0.1×0.9<sup>6</sup>＝0.1496944。若延伸碼仍只接受距離 ≤1，並把拒收和判錯都算「未正確交付」，就要算八位至少錯兩位的機率：1−0.9<sup>8</sup>−8×0.1×0.9<sup>7</sup>＝0.18689527。這不是「錯而未檢出」的機率，因為它也包含已回報的雙錯。</p>
+<details class="note" data-reading-details><summary>自查｜把第 8 位翻轉改成第 1 位翻轉</summary><p>接收字為 10001000；前七位的症候 001 XOR 101＝100。翻第 4 位並補 1，輸出 10011001，不再是全零。它仍是距離 2 的候選；差別是這次兩錯都在原來七位。SECDED 仍回報雙錯。</p></details>
+<p>教材：<a href="https://sites.math.rutgers.edu/~zeilberg/akherim/RHcoding.pdf#page=104">Hill，第 8 章第 8.4 題</a>（印第 93 頁／PDF 第 104 頁）。本文證明與算例為本站自編。</p>
+</section>
+<section id="nonbinary-extension-distance">
+<h2 data-topic-terms="延伸碼|最小距離|非二元同位檢查|nonbinary parity extension">非二元延伸：加一格校驗不一定提高距離</h2>
+<p>對非零線性碼，把每個碼字 <var>c</var> 加上一格總和校驗 <var>p</var>(<var>c</var>)，使新碼字的符號總和在有限體中為 0。原有座標都保留，所以最小距離不會降低；<strong>最小距離升一，當且僅當每個原本重量恰等於最小距離的碼字，在新的一格都非零</strong>。</p>
+<p>理由是延伸仍是線性碼，最小距離等於非零碼字的最小重量。新座標 <var>p</var>(<var>c</var>) 是原有符號總和的相反數；總和若為 0，重量不變，否則加 1。設原距離為 <var>d</var>。重量大於 <var>d</var> 的碼字原本就至少有 <var>d</var>＋1 格非零，不影響這個判斷。二元碼的每個非零符號都是 1，重量等於奇數時總和必為 1，所以前面的二元 Hamming 碼從 3 升到 4。其他有限體不能用重量的奇偶性判斷符號總和。</p>
+<h3>算例｜三元 Hamming 碼仍有重量 3</h3>
+<p>採用 Hill 例 8.5(i) 的四欄順序，與上文相比只交換前兩欄：(0, 1)、(1, 0)、(1, 1)、(1, 2)。在模 3 下，四欄各自非零，方向互異，所以不可能有重量 1 或 2 的非零碼字。取 <code>0111</code>，檢查矩陣的兩列分別得到 0＋1＋1＋1＝3、0＋0＋1＋2＝3，都等於 0（模 3）。因此它是重量 3 的碼字，原最小距離恰為 3。</p>
+<p>現在加總和校驗。<code>0111</code> 的符號總和是 3，模 3 為 0，所以第五格只能填 0。新碼字 <code>01110</code> 仍只有三格非零。延伸沒有降距離，也沒有把這個重量 3 的碼字提升；新距離仍是 3。</p>
+<p><strong>自查｜另一個重量 3 的碼字變成重量 4，距離就升了嗎？</strong> 用同一張模 3 檢查矩陣驗證 <code>1120</code> 是碼字，求它的總和校驗格，再判斷這個結果能不能證明新距離為 4。</p>
+<details class="note" data-reading-details><summary>查看延伸碼自查解答</summary>
+<p>兩列都給出 1＋2＝3，故 <code>1120</code> 是碼字。四格總和 1＋1＋2＋0＝4 ≡ 1，所以校驗格是 2，新碼字 <code>11202</code> 的重量為 4。但 <code>01110</code> 仍是重量 3 的碼字；只看某一個碼字增加重量，不能證明最小距離增加。</p></details>
+<p>教材：Raymond Hill，<a href="https://sites.math.rutgers.edu/~zeilberg/akherim/RHcoding.pdf#page=101">《A First Course in Coding Theory》Ch. 8 結語第 2 點，印第 90 頁／PDF 第 101 頁</a>；三元欄對照 <a href="https://sites.math.rutgers.edu/~zeilberg/akherim/RHcoding.pdf#page=98">例 8.5(i)，印第 87 頁／PDF 第 98 頁</a>。增距判準的推導及兩個碼字驗算為本站依教材原理編寫。</p>
+</section>
+<section id="q-ary-full-decoding">
+<h2 data-topic-terms="q 元 Hamming|三元碼|單符號錯誤|症候正規化">q 元 Hamming 碼：從接收字找出錯位與錯值</h2>
+<p>可把每一個一維子空間的代表欄都選成<strong>第一個非零分量為 1</strong>。設收到的非零症候為 <i>s</i>，它的第一個非零分量是 <i>a</i>。若只錯一個符號，<i>s</i> = <i>a h</i><sub>j</sub>；因此先在有限體內除以 <i>a</i>，得到的 <i>s</i>/<i>a</i> 恰好是第 <i>j</i> 欄，而 <i>a</i> 就是錯值。最後在第 <i>j</i> 位<strong>減去</strong> <i>a</i>，不是把原符號換成 <i>a</i>。這個讀法以欄已正規化為前提；欄的順序仍以實際矩陣為準。</p>
+<p>為什麼每個非零症候都找得到唯一的單錯解釋？欄涵蓋所有一維方向，每個方向有 <i>q</i> − 1 個非零倍數，且不同方向不能共用同一個非零向量。幾何上，每個碼字周圍半徑 1 的球有 1 + <i>n</i>(<i>q</i> − 1) = <i>q</i><sup><i>r</i></sup> 個向量。最小距離 3 保證球互不相交，而 <i>q</i><sup><i>n</i>−<i>r</i></sup> 個球合起來有 <i>q</i><sup><i>n</i></sup> 個向量，剛好占滿接收空間。這就是「完美單錯更正」；不是說多錯也能還原。</p>
+<h3>走完整次五元單錯更正</h3>
+<p>用 <i>q</i> = 5、<i>r</i> = 2。依照實際位序，六欄依次為 (0, 1)、(1, 0)、(1, 1)、(1, 2)、(1, 3)、(1, 4)；每一對數都代表一個直欄。收到 203031 後，用每個接收符號乘上所對應的欄，再把非零項相加：</p>
+<p><i>s</i> = 2(0, 1) + 3(1, 1) + 3(1, 3) + 1(1, 4) = (7, 18) ≡ (2, 3)（模 5）。</p>
+<p>第一個非零分量是 2。在 GF(5) 裡除以 2 等於乘以 3，因此 <i>s</i>/2 = (1, 4)，對應第 6 欄。把第 6 位的 1 減去 2，模 5 後得到 4。候選碼字是 203034；重新檢查得到 (2, 3) − 2(1, 4) ≡ (0, 0)。在至多一個錯誤符號的前提下，這才保證找回送出的碼字。</p>
+<p>若從全零碼字出發，第 1、2 位各加 1，收到 110000，症候就等於第 3 欄。單錯解碼會在第 3 位減去 1，輸出合法的 114000，卻不是原字。驗回只證明更正結果在碼裡，不能反推實際只錯一位。</p>
+<p>教材：Raymond Hill，<a href="https://sites.math.rutgers.edu/~zeilberg/akherim/RHcoding.pdf#page=98">《A First Course in Coding Theory》Ch.8，印刷 pp.87–89／PDF pp.98–100</a>。欄正規化、完美碼（Theorem 8.6）與五元接收字來自教材；雙錯反例及自查為本站自編。</p>
+</section>
+<section id="shortened-hamming-transposition">
+<h2 data-topic-terms="縮短 Hamming 碼|換位錯誤|shortening|transposition">縮短 Hamming 碼：有些症候不再代表單錯</h2>
+<p><strong>縮短</strong>不是直接刪一格。先只保留指定位置全為 0 的碼字，再刪掉這些位置；留下的座標就是原有校驗式的其餘項。因此，校驗矩陣可以直接刪去對應欄。若只是把所有原碼字的那幾格刪去（稱為刪餘），被刪座標原先不一定是 0，就不能用這個理由保留原校驗式。</p>
+<p>依 Hill 的例子，在模 11 的二列 Hamming 碼中，12 欄可取 (0,1) 和 (1,<var>j</var>)，其中 <var>j</var>＝0,…,10。把 (0,1)、(1,0) 對應的兩格固定為 0 再刪掉，便只留下 <var>h</var><sub>j</sub>＝(1,<var>j</var>)，<var>j</var>＝1,…,10。任兩欄都線性獨立：兩欄的行列式是非零的索引差，所以矩陣秩為 2，縮短碼長 10、維度 8，且沒有重量 1 或 2 的非零碼字。重量 3 的碼字 <span class="codeword">(1, 9, 1, 0, 0, 0, 0, 0, 0, 0)</span> 兩道校驗都通過：符號和 11、加權和 22 皆為 0（模 11）。因此距離恰為 3。</p>
+<h3>算例｜改一格，或把兩格交換</h3>
+<p>把兩道校驗結果記為 (<var>s</var><sub>0</sub>, <var>s</var><sub>1</sub>)：各符號的和，以及把第 <var>j</var> 格乘 <var>j</var> 後的和。若只有第 <var>j</var> 格多了非零值 <var>b</var>，症候就是 (<var>b</var>, <var>bj</var>)，所以先用 <var>s</var><sub>1</sub>/<var>s</var><sub>0</sub> 找位置，再減掉 <var>s</var><sub>0</sub>。以上面的碼字為例，第 4 格多了 3，症候是 (3, 12 mod 11)＝(3, 1)。因為 3×4≡1，位置是第 4 格；把那格由 3 減回 0，兩道校驗就都通過。</p>
+<p>若 <var>s</var><sub>0</sub> 非零卻算出位置 0，同樣拒收，因為那一欄已被刪除。兩個分量都為 0 只表示通過校驗，不保證沒傳錯。</p>
+<p>若改為交換前兩格的 1 與 9，普通符號和不變，加權和從 22 變 14，因此症候是 (0, 3)。更一般地，第 <var>i</var>、<var>j</var> 格原本是相異值 <var>a</var>、<var>b</var>，交換後在這兩格分別加 <var>b</var>−<var>a</var> 與 <var>a</var>−<var>b</var>；兩者相消，但加權差 (<var>i</var>−<var>j</var>)(<var>b</var>−<var>a</var>) 在模 11 非零。看到 (0, 非零)，可以判定不是單錯並拒收；單靠它不能確認真的是哪兩格互換。相同值互換則根本不改變接收字。</p>
+<details class="reading-check"><summary>自查｜一般的兩格錯誤，也都能用此規則拒收嗎？</summary><p>不一定。送出全零，第 1、3 格都變成 1，得到症候 (2, 4)，和第 2 格單獨多 2 完全一樣。照單錯規則會把第 2 格從 0 減 2 得 9，輸出 (1, 9, 1, 0, 0, 0, 0, 0, 0, 0)。兩道校驗雖通過，卻不是送出的字。保證偵測的是「兩個相異值互換」的模式，不能推成更正單錯的同時拒收任意雙錯。</p></details>
+<p>教材：<a href="https://sites.math.rutgers.edu/~zeilberg/akherim/RHcoding.pdf#page=100">Hill 第 8 章例 8.8，印第 89 頁／PDF 第 100 頁</a>、<a href="https://sites.math.rutgers.edu/~zeilberg/akherim/RHcoding.pdf#page=87">第 7 章例 7.12，印第 76 頁／PDF 第 87 頁</a>。保留教材欄序；接收字與反例為本站自編。</p>
+</section>
+<section id="shortened-hamming-optimal-size" data-reader-depth="core">
+<h2 data-topic-terms="最佳碼大小|縮短 Hamming|Singleton 界|射影點">縮短 Hamming 碼何時達到最大碼字數？</h2>
+<p>令 <var>A</var><sub><var>q</var></sub>(<var>n</var>,3) 表示長度 <var>n</var>、字母數 <var>q</var>、最小距離至少 3 的碼最多有幾個碼字。這個最大值把非線性碼也算在內。若 <var>q</var> 是質數冪且 3 ≤ <var>n</var> ≤ <var>q</var>＋1，答案正是 <var>q</var><sup><var>n</var>−2</sup>。要證明「正是」，上界與能達到它的構造缺一不可。</p>
+<h3>上界：任刪兩格仍能分辨所有碼字</h3>
+<p>若兩個不同碼字在刪除兩個指定座標後變成相同，它們原本至多在那兩格不同，距離便不超過 2，矛盾。因此刪位是單射；剩餘 <var>n</var>−2 格最多有 <var>q</var><sup><var>n</var>−2</sup> 種型態。這是 <a href="../sphere-packing-and-singleton-bounds/">Singleton 刪位界</a>在距離 3 的情形，不需要線性，也不需要 <var>n</var> ≤ <var>q</var>＋1。</p>
+<h3>構造：兩道檢查中取互不成比例的欄</h3>
+<p>在有限體 GF(<var>q</var>) 選取代表欄 (0,1)<sup>⊤</sup> 及 (1,<var>a</var>)<sup>⊤</sup>（<var>a</var> 取遍 GF(<var>q</var>)）。任一非零二維向量可除以第一個非零分量，恰落到其中一個代表，所以共有 <var>q</var>＋1 欄，彼此不成比例。選 <var>n</var> 欄保留 (1,0)<sup>⊤</sup> 與 (0,1)<sup>⊤</sup>，得到秩為 2 的檢查矩陣 <var>H</var>。被刪的欄相當於先規定對應碼字座標為 0，再移除該座標，也就是縮短而不是任意刪位。</p>
+<p>核空間有 <var>n</var>−2 個自由座標，恰有 <var>q</var><sup><var>n</var>−2</sup> 個碼字。每欄非零、任兩欄獨立，故非零碼字不可能只在一格或兩格非零。由於 <var>n</var> ≥ 3，取任意三欄會線性相依；又不能只靠兩欄完成該相依，所以出現重量恰為 3 的碼字。因此本構造的距離恰為 3，碼字數達到上界。</p>
+<p><strong>算例｜GF(5) 的四格碼：</strong> 取四欄 (1,0)、(0,1)、(1,1)、(1,2)，分別作為檢查矩陣的直欄。檢查式是 <var>c</var><sub>1</sub>＋<var>c</var><sub>3</sub>＋<var>c</var><sub>4</sub>＝0 和 <var>c</var><sub>2</sub>＋<var>c</var><sub>3</sub>＋2<var>c</var><sub>4</sub>＝0，運算皆模 5。任選末兩格便唯一決定前兩格；例如末兩格 (4,0) 給出 (1,1,4,0)，驗得兩個檢查和都是 5，且重量為 3。共有 5²＝25 個碼字；任何同長且距離至少 3 的碼刪兩格後最多也只能有 25 種型態。</p>
+<p><strong>自查｜改成三元：</strong> <var>n</var>＝3 時能有幾個碼字？若改為 <var>n</var>＝5，能直接套等式得到 27 嗎？用半徑 1 的球檢查。</p>
+<details class="note"><summary>核對縮短碼的大小與適用範圍</summary><p>三元長度 3 的最大值是 <strong>3 個碼字</strong>：刪兩格後至多三種，而 000、111、222 彼此相差三格。長度 5 超出 <var>q</var>＋1＝4；距離至少 3 時半徑 1 的球互不相交，每球有 1＋5×2＝11 個向量，故至多 ⌊3⁵/11⌋＝22 個碼字，不可能有 27 個。這個 22 是上界，不宣稱達得到。</p></details>
+<p class="note">教材：Raymond Hill《A First Course in Coding Theory》<a href="https://sites.math.rutgers.edu/~zeilberg/akherim/RHcoding.pdf#page=105">第 8 章習題 8.10（印 94／PDF 105）</a>，承接<a href="https://sites.math.rutgers.edu/~zeilberg/akherim/RHcoding.pdf#page=100">例 8.8 與次頁評註（印 89–90／PDF 100–101）</a>。兩邊證明、GF(5) 算例及三元自查為本站改寫或自編。</p>
+</section>
+<section id="practice" data-reader-check><h2>自查</h2>
+<p>二元 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>8</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[8,4,4]</annotation></semantics></math> 的一個原碼區位元與新增同位位元同時出錯。解碼器看到什麼？可以翻回原碼區位元嗎？</p>
+<details class="reading-check">
+<summary>展開解答</summary>
+<p>原碼區症候就是那個原碼區位元的欄 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mi>j</mi></msub><mo>≠</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">h_j\ne0</annotation></semantics></math>，全域 XOR 因為總共兩位錯誤而為零。分類結果是雙錯，只回報不可修正。只翻回原碼區位元會留下同位位元的一個錯誤，而且單錯假設也與全域 XOR 不符。</p>
+</details>
+<details class="reading-check">
+<summary>仍用以上五元欄序，若收到 141000，且至多錯一個符號，應改哪一位、改成多少？</summary>
+<p>症候是 1(0, 1) + 4(1, 0) + 1(1, 1) = (5, 2) ≡ (0, 2)。第一個<strong>非零</strong>分量是第二個分量 2。除以 2 得到 (0, 1)，對應第 1 欄。把第 1 位 1 減去 2，模 5 得 4，解為 441000；症候減去 2(0, 1) 後為零。</p>
+</details>
+</section>
+<section id="sources"><h2>教材對照</h2>
+<p>Hill Ch.8 pp.81–88，延伸二元 Hamming 碼及 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> 元構造與單錯定位。表格和三元例為本站推導。<a href="https://sites.math.rutgers.edu/~zeilberg/akherim/RHcoding.pdf#page=92">教材影本</a> · <a href="/principle-explorer-pages/mathematics/coding-theory/binary-hamming-codes/">回讀 Hamming 碼的症候</a></p>
+</section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

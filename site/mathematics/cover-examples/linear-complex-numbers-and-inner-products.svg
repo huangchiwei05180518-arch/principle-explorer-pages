@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<defs>
+<marker id="arrow0" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#1a6e60" stroke-width="2"/></marker>
+<marker id="arrow1" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#995029" stroke-width="2"/></marker>
+<marker id="arrow2" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#a04444" stroke-width="2"/></marker>
+<marker id="arrow3" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#49655b" stroke-width="2"/></marker>
+</defs>
+<rect width="640" height="262" fill="#edf4ef"/>
+<line x1="150.00" y1="134.00" x2="493.00" y2="134.00" stroke="#49655b" stroke-width="2" stroke-linecap="round"/>
+<line x1="316.00" y1="28.00" x2="316.00" y2="242.00" stroke="#49655b" stroke-width="2" stroke-linecap="round"/>
+<ellipse cx="316" cy="134" rx="85" ry="85" transform="rotate(0 316 134)" fill="none" stroke="#49655b" stroke-width="3"/>
+<circle cx="401.00" cy="134.00" r="6" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<text x="424.00" y="141.00" fill="#1a6e60" font-size="25" font-weight="600" text-anchor="middle">1</text>
+<circle cx="316.00" cy="49.00" r="6" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<text x="338.00" y="43.00" fill="#1a6e60" font-size="25" font-weight="600" text-anchor="middle">i</text>
+<circle cx="231.00" cy="134.00" r="6" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<text x="206.00" y="141.00" fill="#1a6e60" font-size="25" font-weight="600" text-anchor="middle">−1</text>
+<circle cx="316.00" cy="219.00" r="6" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<text x="338.00" y="226.00" fill="#1a6e60" font-size="25" font-weight="600" text-anchor="middle">−i</text>
+<polyline points="402.00,125.00 389.00,91.00 363.00,62.00 326.00,50.00" fill="none" stroke="#995029" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="361.00" y1="61.00" x2="326.00" y2="50.00" stroke="#995029" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow1)"/>
+<text x="488.00" y="67.00" fill="#995029" font-size="27" font-weight="600" text-anchor="middle">× i</text>
+</svg>

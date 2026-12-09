@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>用 bind 驗證量測控制器｜原理探索所</title><meta name="robots" content="noindex">
+<meta name="description" content="選做：用 bind 將斷言接到兩個量測控制器。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+<link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="/principle-explorer-pages/systemverilog/lessons/sva/">
+<script src="/principle-explorer-pages/systemverilog/legacy-reading.js" defer></script>
+</head>
+<body class="bond"><main class="bond-page sv-foundation sv-practice">
+<header><h1>用 bind 驗證量測控制器</h1>
+<p><a data-reading-destination href="/principle-explorer-pages/systemverilog/lessons/sva/#bind-practice">前往 SVA 課文的選做實作</a></p></header>
+<details id="bind-practice" data-moved-to="/principle-explorer-pages/systemverilog/lessons/sva/#bind-practice" data-reading-details open><summary>完整操作步驟</summary>
+<p>兩個通道各有一個量測控制器。A 的接收端還沒就緒，控制器卻提早把結果有效訊號拉低。用同一份斷言模組檢查兩個通道，再從報錯追到出問題的通道和拍次。</p>
+<nav class="hardware-quick-links" aria-label="用 bind 驗證量測控制器">
+<a href="sv-lab03-measurement-bind.zip" data-lab-bundle download>下載實作包（ZIP）</a>
+<a href="#measure-commands" data-lab-command-link>模擬指令</a>
+<a href="#measure-check" data-lab-check-link>核對結果</a>
+</nav>
+<section id="measure-spec" data-moved-to="/principle-explorer-pages/systemverilog/lessons/sva/#measure-spec"><h2>先讀一趟量測如何完成</h2>
+<p>這個自編案例只模擬時序控制。從等待 <code>IDLE</code> 收到 <code>start</code> 後，進入擷取 <code>CAPTURE</code>，再進入回報 <code>REPORT</code>。回報時 <code>result_valid=1</code>，必須等上升緣取樣到 <code>result_ready=1</code> 才能回到等待。低有效重設 <code>rst_n=0</code> 在上升緣把控制器帶回 <code>IDLE</code>。</p>
+<div class="table-scroll"><table data-reading-table="standard">
+<caption>合法狀態碼與輸出</caption>
+<colgroup><col style="width:7rem"><col style="width:4rem"><col></colgroup>
+<thead><tr><th scope="col">階段</th><th scope="col">碼</th><th scope="col">輸出</th></tr></thead><tbody>
+<tr><th scope="row"><code>IDLE</code></th><td><code>001</code></td><td>等待啟動，兩個輸出為 0。</td></tr>
+<tr><th scope="row"><code>CAPTURE</code></th><td><code>010</code></td><td><code>sample_en=1</code>，通知擷取。</td></tr>
+<tr><th scope="row"><code>REPORT</code></th><td><code>100</code></td><td><code>result_valid=1</code>，等待交付。</td></tr>
+</tbody></table></div>
+<p>每個合法狀態碼恰有一個位元為 1，稱為 one-hot。假設 <code>CAPTURE</code> 被寫成 <code>011</code>，<code>sample_en</code> 仍然是 1。此時檢查外部擷取訊號會看到預期的值，檢查內部的 <code>phase</code> 則能抓到編碼錯誤。</p>
+</section>
+
+<section id="measure-exercise" data-moved-to="/principle-explorer-pages/systemverilog/lessons/sva/#measure-exercise"><h2>接上 checker，再補一條停等斷言</h2>
+<p>打開 <code>measurement_rules_exercise.sv</code>。測試台已建立兩個 <code>measurement_ctrl</code> 實例，命名為 <code>probe_a</code> 和 <code>probe_b</code>。</p>
+<ol>
+<li>練習檔的 <code>bind</code> 已指定控制器模組與 checker。將 <code>.phase('0)</code> 改接到控制器內的 <code>phase</code>，讓 one-hot 斷言能看見真正的狀態。</li>
+<li>新增 <code>a_wait_holds_valid</code>。若某個上升緣取樣到 <code>result_valid=1</code>、<code>result_ready=0</code>，下一個上升緣仍須取樣到 <code>result_valid=1</code>，即使接收端在這一拍已就緒。</li>
+<li>用低有效重設停用這兩條規則。失敗訊息加上 <code>%m</code>，讓模擬器印出 checker 的階層路徑。</li>
+</ol>
+<details class="reading-check"><summary>提示｜bind 指定的三個名稱</summary>
+<p><code>bind measurement_ctrl measurement_rules rules (...);</code> 依序指定目標模組型別、要接上的 checker 模組，以及 checker 的實例名稱。<code>.phase(phase)</code> 左邊是 checker 的埠，括號裡是在每個目標實例內找到的同名訊號。用型別綁定會同時接上 A、B；故障訊息末端會有對應的 <code>probe_a.rules</code> 或 <code>probe_b.rules</code>。</p>
+</details>
+<details class="reading-check"><summary>提示｜下一拍要讀什麼</summary>
+<p>先找出停等當拍的兩個條件，再用 <code>|=&gt;</code> 指定下一次取樣。即使下一拍可以交付，該拍仍需要看見有效值。</p>
+</details>
+<details class="reading-check"><summary>解答｜比較 bind 接線與 SVA</summary>
+<pre tabindex="0" aria-label="停等有效位元的斷言解答" data-language="systemverilog"><code>a_wait_holds_valid: assert property (
+  @(posedge clk) disable iff (!rst_n)
+    (result_valid &amp;&amp; !result_ready) |=&gt; result_valid
+) else $fatal(1, "WAIT_HOLDS_VALID %m at %0t: sampled valid=%b",
+              $time, $sampled(result_valid));</code></pre>
+<p><code>$sampled</code> 讓失敗訊息印出斷言用來判斷的值。完整接線與 one-hot 規則可查實作包內的 <code>measurement_rules.sv</code>。</p>
+</details>
+</section>
+
+<section id="measure-commands" data-moved-to="/principle-explorer-pages/systemverilog/lessons/sva/#measure-commands"><h2>編譯並重現兩種故障</h2>
+<p>需要 <span data-lab-tools>Verilator 5.048、支援 C++20 的編譯器與 Make</span>。在解壓縮的資料夾執行。<code>--assert</code> 啟用斷言，<code>--trace</code> 啟用 VCD 波形。每組指令編譯一份 checker，模擬頂層都是 <code>measurement_tb</code>。</p>
+<details><summary>逐一下載原始碼</summary>
+<ul>
+<li><a href="measurement_ctrl.sv" download>量測控制器 measurement_ctrl.sv</a></li>
+<li><a href="measurement_rules_exercise.sv" download>練習版 measurement_rules_exercise.sv</a></li>
+<li><a href="measurement_rules.sv" download>解答版 measurement_rules.sv</a></li>
+<li><a href="measurement_tb.sv" download>共用測試台 measurement_tb.sv</a></li>
+</ul>
+</details>
+<h3>先跑練習版</h3>
+<pre tabindex="0" aria-label="編譯並執行練習版 checker" data-lab-start data-language="bash"><code>verilator --binary --timing --assert --trace -j 2 --top-module measurement_tb --Mdir obj_exercise measurement_ctrl.sv measurement_rules_exercise.sv measurement_tb.sv
+./obj_exercise/Vmeasurement_tb +TRACE=exercise.vcd</code></pre>
+<p>原始練習檔把 <code>phase</code> 接到常數 0，會在重設解除後的第一個上升緣（15 ns）報 <code>PHASE_ONEHOT</code>。改接並補完第二條斷言後，正常測試應通過。</p>
+<details data-reading-details><summary>執行解答與兩種故障版</summary>
+<h3>用解答版建立基準</h3>
+<pre tabindex="0" aria-label="編譯並執行解答版 checker" data-lab-step="解答版｜兩個通道正常交付" data-language="bash"><code>verilator --binary --timing --assert --trace -j 2 --top-module measurement_tb --Mdir obj_normal measurement_ctrl.sv measurement_rules.sv measurement_tb.sv
+./obj_normal/Vmeasurement_tb +TRACE=normal.vcd</code></pre>
+<p>正常版最後印出 <code data-lab-expected>PASS: A delivered once after two waits; B delivered once</code>。</p>
+<h3>只讓 A 出現非法狀態碼</h3>
+<pre tabindex="0" aria-label="執行非法狀態碼的故障版" data-lab-step="故障版｜非法狀態碼" data-language="bash"><code>verilator --binary --timing --assert --trace -j 2 --top-module measurement_tb -DMEASURE_BAD_ENCODING --Mdir obj_encoding measurement_ctrl.sv measurement_rules.sv measurement_tb.sv
+./obj_encoding/Vmeasurement_tb +TRACE=encoding.vcd</code></pre>
+<h3>只讓 A 在停等時提早撤回</h3>
+<pre tabindex="0" aria-label="執行停等提早撤回的故障版" data-lab-step="故障版｜停等時撤回結果" data-language="bash"><code>verilator --binary --timing --assert --trace -j 2 --top-module measurement_tb -DMEASURE_DROP_ON_STALL --Mdir obj_stall measurement_ctrl.sv measurement_rules.sv measurement_tb.sv
+./obj_stall/Vmeasurement_tb +TRACE=stall.vcd</code></pre>
+<p>要驗證自己的 checker 是否能抓到這兩種故障，將以上兩組編譯指令的 <code>measurement_rules.sv</code> 換成完成的 <code>measurement_rules_exercise.sv</code> 再執行。</p>
+</details>
+</section>
+
+<section id="measure-check" data-moved-to="/principle-explorer-pages/systemverilog/lessons/sva/#measure-check"><h2>從報錯找出第一次違規</h2>
+<p>波形中展開 <code>measurement_tb</code> 的 <code>probe_a</code>，追蹤 <code>phase</code>、<code>result_valid</code> 與 <code>result_ready</code>。控制器在上升緣後才寫入新狀態，斷言用的是該緣更新前的取樣值。比如 25 ns 的上升緣，正常版先取樣到 <code>010</code>，接著才寫入 <code>100</code>。</p>
+<p>終端機每列也會印出上升緣取樣的值。<code>A=0/1/0</code> 依序表示擷取為 0、結果有效為 1、接收端就緒為 0。B 的接收端固定就緒，因此只列擷取與結果有效。</p>
+<div class="table-scroll"><table data-lab-results data-reading-table="standard">
+<caption>正常及兩種故障的驗收證據</caption>
+<colgroup><col style="width:4.4rem"><col><col style="width:4.2rem"></colgroup>
+<thead><tr><th scope="col">情境</th><th scope="col">應看到的證據</th><th scope="col">回讀</th></tr></thead><tbody>
+<tr><th scope="row">正常</th><td>A 在 35、45 ns 等待，55 ns 交付。B 在 65 ns 交付。</td><td><a href="/principle-explorer-pages/systemverilog/lessons/ready-valid-buffer/#ready-valid-wave">握手</a></td></tr>
+<tr><th scope="row">編碼錯</th><td>A 在 15 ns 更新成 <code>011</code>。25 ns 由 <code>probe_a.rules</code> 回報 <code>PHASE_ONEHOT</code>。</td><td><a href="/principle-explorer-pages/systemverilog/lessons/sequential-fsm/#fsm-encoding-check-encoding">狀態編碼</a></td></tr>
+<tr><th scope="row">提早撤回</th><td>A 在 35 ns 取樣到停等，隨後錯誤撤回有效位。45 ns 由 <code>probe_a.rules</code> 回報 <code>WAIT_HOLDS_VALID</code>。</td><td><a href="/principle-explorer-pages/systemverilog/lessons/sva/#stall-assertion-assertion">跨拍持穩</a></td></tr>
+</tbody></table></div>
+<p>兩種故障都應以斷言失敗停止。若程式只在最後印出 <code>EXPECTED_TRANSFERS</code>，回頭檢查斷言是否已接到 DUT、已啟用並涵蓋該情境。<code>$onehot</code> 在本題用於檢查 0／1 編碼。要驗證四態模擬中的 X／Z，可另用支援四態的工具與未知值檢查。</p>
+<p>工具說明見 <a href="https://verilator.org/guide/latest/languages.html#bind">Verilator 的 bind 支援</a>。</p>
+</section>
+</details>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body></html>

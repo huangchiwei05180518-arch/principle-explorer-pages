@@ -1,0 +1,121 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>加權區間排程與動態規劃｜原理探索所</title>
+<link rel="stylesheet" href="weighted.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"><link rel="stylesheet" href="/principle-explorer-pages/algorithms/figure-palette.css">
+</head>
+<body><header><a href="/principle-explorer-pages/courses/">原理探索所</a> / 資工 / <a href="/principle-explorer-pages/algorithms/foundations/">演算法</a></header>
+<main data-article-body id="main"><h1 data-search-alias="要的是總租金，還該先接最早結束的活動嗎？">加權區間排程與動態規劃</h1>
+<p>算到一場活動時，只要比較兩個選項。不接這場，就沿用前面已算好的最佳點數。接這場，就把它的點數加上結束得夠早的那一段的最佳點數。接著用同一間教室的申請表算一遍。</p>
+<section id="requests"><h2>六張申請單，多了一欄租金</h2>
+<p>仍然只有一間教室，活動不能拆開、改時間或重疊；一場結束時可以馬上開始下一場。<strong>[2, 5)</strong> 表示時段從刻度 2 開始、到 5 已讓出教室。每場都有正長度。現在每接成一場，就得到申請單上寫的非負租金（以點計），目標是這些點數的<strong>總和最高</strong>。這個版本叫「加權區間排程」；權重就是每場的租金。</p>
+<table data-reading-table="standard"><caption>表 1｜已依結束時間由早到晚排列。列號不是申請的先後順序。</caption><thead><tr><th scope="col">列號</th><th scope="col">活動</th><th scope="col">時段</th><th scope="col">租金</th></tr></thead><tbody>
+<tr><td>1</td><th scope="row">甲</th><td>[0, 2)</td><td>4</td></tr><tr><td>2</td><th scope="row">乙</th><td>[1, 4)</td><td>8</td></tr>
+<tr><td>3</td><th scope="row">丙</th><td>[2, 5)</td><td>3</td></tr><tr><td>4</td><th scope="row">丁</th><td>[4, 6)</td><td>5</td></tr>
+<tr><td>5</td><th scope="row">戊</th><td>[5, 7)</td><td>9</td></tr><tr><td>6</td><th scope="row">己</th><td>[6, 8)</td><td>3</td></tr></tbody></table>
+<p><a href="/principle-explorer-pages/algorithms/interval-scheduling/">上一篇的最早結束規則</a>依序接甲、丙、戊。它對「場數」的保證還在，對「租金」卻沒有保證。這次不能靠最早結束來固定第一場。我們改從清單尾端問一個一定答得出來的問題：<strong>最佳排法裡，有沒有這一場？</strong></p></section>
+<section id="prefix"><h2>先找分界：接戊的話，前面最多能看到哪一列？</h2>
+<p>戊在刻度 5 開始。沿表 1 的結束時間 <strong>2、4、5、6、7、8</strong> 看：前三場結束得不晚於 5，丁結束在 6，已接不上戊。於是戊前面能考慮的是<strong>第 1 到第 3 列</strong>。這段從表頭開始的一串列叫「前綴」。</p>
+<p>用 <strong>p(i)</strong> 記這段前綴的最後一列：只在第 <i>i</i> 列之前找，取「結束時間 ≤ 第 <i>i</i> 場開始時間」的最大列號，一列也沒有就記 0。因為已按結束時間排過序，一旦某列太晚，後面的列只會更晚。特別注意等號：丙在 5 結束、戊在 5 開始，因此 p(5) = 3，不是 2。</p>
+<table data-reading-table="standard"><caption>表 2｜用開始時間往回找相容前綴</caption><thead><tr><th scope="col">要接哪場</th><th scope="col">先前不晚於開場的結束刻度</th><th scope="col">p(i)</th></tr></thead><tbody>
+<tr><th scope="row">1 甲（0 開始）</th><td>無</td><td>0</td></tr><tr><th scope="row">2 乙（1 開始）</th><td>無</td><td>0</td></tr>
+<tr><th scope="row">3 丙（2 開始）</th><td>2</td><td>1</td></tr><tr><th scope="row">4 丁（4 開始）</th><td>2、4</td><td>2</td></tr>
+<tr><th scope="row">5 戊（5 開始）</th><td>2、4、5</td><td>3</td></tr><tr><th scope="row">6 己（6 開始）</th><td>2、4、5、6</td><td>4</td></tr></tbody></table>
+<p><strong>p(5) = 3 不是「戊一定搭丙」。</strong>它只說明甲、乙、丙都可以分別接在戊前面，不表示這三場彼此相容。前三列可以只選乙拿 8 點，比選甲、丙拿 7 點更好。</p></section>
+<section id="two-cases"><h2>不是先猜要不要接，而是把兩個候選都算出來</h2>
+<p>定義 <strong>OPT(i)</strong> 為「只准從前 <i>i</i> 列選，最多可收的總租金」，<strong>w(i)</strong> 是第 <i>i</i> 場自己的租金。OPT(i) 不要求選到第 <i>i</i> 場。沒有申請時 OPT(0) = 0，這讓第一列也能沿用同一套算法。</p>
+<ol><li><strong>不接第 i 場：</strong>剩下可以用前 i − 1 列裡的任何排法；最好的租金就是 OPT(i − 1)。</li>
+<li><strong>接第 i 場：</strong>先拿 w(i)。之前的選擇全部必須在第 p(i) 列以內；反過來，前 p(i) 列的任何可行排法都能加上這場。因此這一支能達到的最佳租金恰為 w(i) + OPT(p(i))。</li></ol>
+<p class="equation"><strong>OPT(i) = max(OPT(i − 1), w(i) + OPT(p(i)))</strong></p>
+<p>max 表示取兩者中較大的值。這不是「比較哪一場租金高」：兩邊比較的是<strong>整份排法</strong>的價值。每張可行清單不是有第 i 場，就是沒有，不會有第三種；兩支又都能排得出來，所以取較大者不會漏掉最佳解。</p>
+<p>例如算到戊（第 5 列），不接戊時可以選乙、丁拿 13；接戊就去查前三列的最佳排法，只選乙拿 8，再加戊的 9，得到 17。<strong>13 對 17</strong>，不是「前一場的租金 5 對這場的租金 9」。</p>
+<figure class="weight-figure algorithm-chart">
+<figcaption>圖 1｜算到戊時，比的是兩份完整排法。兩排使用同一把時間尺。</figcaption>
+<div class="algorithm-chart-plot">
+<div class="comparison-scale" aria-hidden="true"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div>
+<p>不接戊：乙、丁，共 13 點</p>
+<div class="comparison-rail" aria-hidden="true"><span style="--at:1;--until:4">乙</span><span data-original style="--at:4;--until:6">丁</span></div>
+<p>接戊：乙、戊，共 17 點</p>
+<div class="comparison-rail" aria-hidden="true"><span style="--at:1;--until:4">乙</span><span data-replacement style="--at:5;--until:7">戊</span></div>
+</div>
+</figure>
+<details id="iterative-table" data-reading-details><summary>逐列核對：從 OPT(0) 填到 OPT(6)</summary>
+<table data-reading-table="standard"><caption>表 3｜「接」欄查的是前綴最佳值，不是前一場租金</caption><thead><tr><th scope="col">活動</th><th scope="col">不接</th><th scope="col">接</th><th scope="col">最佳值</th></tr></thead><tbody>
+<tr><th scope="row">甲</th><td>0</td><td>4 + 0</td><td>4</td></tr><tr><th scope="row">乙</th><td>4</td><td>8 + 0</td><td>8</td></tr>
+<tr><th scope="row">丙</th><td>8</td><td>3 + 4</td><td>8</td></tr><tr><th scope="row">丁</th><td>8</td><td>5 + 8</td><td>13</td></tr>
+<tr><th scope="row">戊</th><td>13</td><td>9 + 8</td><td>17</td></tr><tr><th scope="row">己</th><td>17</td><td>3 + 13</td><td>17</td></tr></tbody></table>
+<p>排序、租金和相容分界已備好時，用迴圈填的是同一張 OPT 表。<code>opt[i]</code> 存前 <i>i</i> 場的最佳值，之後也能用它找回清單。</p>
+<pre data-language="python" aria-label="加權區間排程由小到大填表"><code>def fill_opt_table(rent, previous):
+    opt = [0] * len(rent)
+    for i in range(1, len(rent)):
+        skip = opt[i - 1]
+        take = rent[i] + opt[previous[i]]
+        opt[i] = max(skip, take)
+    return opt
+
+rent = [0, 4, 8, 3, 5, 9, 3]
+previous = [0, 0, 0, 1, 2, 3, 4]
+assert fill_opt_table(rent, previous) == [0, 4, 8, 8, 13, 17, 17]</code></pre>
+</details>
+<p>每個 OPT 只依賴較早的列，按照列號由小到大填一次，把已算出的答案存起來供不同選擇重用。這種把原問題拆成可重用的小問題、按依賴順序求最佳值的方法，就是<strong>動態規劃</strong>。</p></section>
+<section id="memoization"><h2 data-topic-terms="加權區間排程記憶化|weighted interval scheduling memoization|重疊子問題|overlapping subproblems">兩條路都要算 OPT(3)，答案只算一次</h2>
+<p>從 OPT(6) 開始，先用列號 <i>i</i> 查有沒有存好的 OPT(i)。找到就直接用；第一次碰到才遞迴求值，再把結果存下來。這種由大問題往下查、算、存的做法叫<strong>記憶化</strong>（memoization）。</p>
+<p>「略過己、接戊」和「接己、略過丁」最後都要查 OPT(3)。兩條分支都在問「只用前三場，最多收多少」，因此能共用同一份答案 8。這就是<strong>重疊子問題</strong>。</p>
+<figure class="algorithm-chart"><img src="/principle-explorer-pages/algorithms/weighted-interval-scheduling/weighted-memo-paths.svg" width="420" height="184" alt="略過己再接戊，以及接己再略過丁，都連到 OPT(3)。" loading="lazy"><figcaption>圖解｜兩條分支查的是同一份前三場排程。</figcaption></figure>
+<p>下方使用 Python 3.9 起提供的 <a href="https://docs.python.org/3.12/library/functools.html#functools.cache"><code>@cache</code></a>。場次很多時，第一次沿著 OPT(i − 1) 往回查仍可能超過遞迴深度，出現 <code>RecursionError</code>。這時可直接用<a href="#iterative-table">前面的迴圈填表程式</a>套用同一條遞推式。</p>
+<details><summary>看同一組資料的 Python 寫法</summary>
+<pre data-language="python" aria-label="加權區間排程的記憶化 Python 範例"><code>from functools import cache
+
+rent = [0, 4, 8, 3, 5, 9, 3]
+previous = [0, 0, 0, 1, 2, 3, 4]
+
+@cache
+def opt(i):
+    if i == 0:
+        return 0
+    skip = opt(i - 1)
+    take = rent[i] + opt(previous[i])
+    return max(skip, take)
+
+assert opt(6) == 17</code></pre>
+<p><code>@cache</code> 用參數 <code>i</code> 查找已存結果。這組資料的 0 到 6 各只進入函式本體一次。每個非零狀態只發出兩次查詢，因此前處理後花 O(n) 時間，快取和遞迴堆疊各占 O(n) 空間。若換了場次或租金，要為新資料建立新的快取。</p></details></section>
+<section id="lecture-first-interval"><h2>如果改問「哪一場排第一」呢？</h2>
+<p><a href="https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/ff2a7015ff913fc01f0381d8f5126a9a_MIT6_046JS15_lec01.pdf#page=4">MIT Lecture 1 第 4–5 頁</a>用同一個問題從另一頭想。令 <strong>G(x)</strong> 是「教室從刻度 <i>x</i> 起才空出來，接下來能收的最高租金」。先列開始時間不早於 <i>x</i> 的申請；如果決定第 <i>j</i> 場排第一，接下來只允許在它結束的 <i>f(j)</i> 或更晚開始。</p>
+<p class="equation"><strong>G(x) = max(不接任何場的 0，以及所有符合 s(j) ≥ x 的 w(j) + G(f(j)))</strong></p>
+<p>任何非空排法必有第一場。先拿它的租金，剩下是從它的結束時間起的最佳排法；反過來，把這兩段接起來也完全合法。允許空排法，所以沒有合格場次就回傳 0。每場有正長度，因此新起點 <i>f(j)</i> 嚴格晚於 <i>x</i>，不會反過來依賴舊狀態。</p>
+<p>用表 1 原資料：從刻度 5 往後，先接戊得 9＋G(7)＝9，先接己得 3＋G(8)＝3，因此 G(5)＝9。G(4) 再多一個先接丁的候選 5＋G(6)＝8，仍以戊的 9 點最佳，所以若第一場選乙，可得 8＋G(4)＝17。其餘第一場選甲、丙、丁、戊、己分別得 16、12、8、9、3；全局最高仍是乙、戊的 17 點。</p>
+<p>講義記住各門檻的答案，最多有各場結束時間再加初始門檻這 <i>n</i>＋1 種狀態；逐一試所有可能的第一場，每個狀態最多試 <i>n</i> 次，總時間 O(n²)。本篇前半依 <a href="https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/7c15f31b5a1aa1991313d1b4544cc137_MIT6_046JS15_Recitation1.pdf#page=1">MIT 討論課第 1 頁</a>的寫法，按結束時間排序、每列只比較接或不接，並用二分求相容前綴，整體 O(n log n)。兩種方法算的是同一份排程的最高價值，<strong>不是說 G(x) 等於同一數字下標的 OPT(x)</strong>。</p>
+<p><strong>自查：</strong>表 1 只把己的時段改成 <strong>[7, 8)</strong>，所有租金照舊。先列出 G(7) 的合格場次與點數，再比較 G(5) 的兩個第一場選項。指出哪個等號讓結果改變。</p>
+<details><summary>核對門檻與第一場</summary><p>G(7) 可接己、得 3 點，因為己從 7 開始，符合開始時間 ≥ 7 的等號。G(5) 先接己是 3＋G(8)＝3；先接戊是 9＋G(7)＝12。戊在 7 結束，己恰在 7 開始，所以現在能接成戊、己；原先己從 6 開始，不在 G(7) 的候選內。</p></details></section>
+<section id="readback"><h2>知道最高是 17，怎麼找回是哪幾場？</h2>
+<p>從最後一列倒著走。若「接」嚴格大於「不接」，將這場圈起，<strong>跳到 p(i)</strong>；若「不接」較大，移到 <strong>i − 1</strong>。平手時兩支都能得到最佳值，為了讓這裡每次列出同一份答案，我們約定平手走「不接」。</p>
+<figure id="weighted-schedule-readback" data-reader-visual><img src="weighted-schedule-readback.svg" width="540" height="186" loading="lazy" decoding="async" alt="從第 6 列依序回到第 5、3、2、0 列，收下第 5 列戊和第 2 列乙。"><figcaption>照箭頭倒查。橘色是選中的第 5 列與第 2 列，最後按上場時間排回來。</figcaption></figure>
+<ol><li>第 6 列己：不接有 17，接是 3 + 13 = 16。略過己，回到第 5 列。</li>
+<li>第 5 列戊：接有 17，比不接的 13 高。選戊，跳到 p(5) = 3，不是跳到丁。</li>
+<li>第 3 列丙：不接有 8，接只有 7。略過丙，回到第 2 列。</li>
+<li>第 2 列乙：接有 8，比不接的 4 高。選乙，跳到 p(2) = 0，停止。</li></ol>
+<p>倒著圈出戊、乙，按上場順序便是<strong>乙 [1, 4)、戊 [5, 7)</strong>，共 17 點。沒有規定教室必須填滿，4 到 5 空一格完全合法。</p>
+<div class="weight-lab" id="weight-lab" hidden><h3>只改戊的租金，哪個選擇會翻轉？</h3>
+<p>表 1 的時段不動，其他五場的租金也不動。先猜：把戊降到 7 點，最後會保留乙、戊，還是改排三場？</p>
+<label for="weight-pick">戊的租金</label><select id="weight-pick"><option value="9">9 點（原例）</option><option value="8">8 點</option><option value="7">7 點</option></select>
+<div class="weight-actions"><button type="button" id="weight-prev">上一步</button><button type="button" id="weight-next">下一步</button></div>
+<div id="weight-status" role="status" aria-atomic="true"></div><div class="weight-candidates" id="weight-candidates" hidden><div><strong>候選一｜不接這場</strong><p id="without-plan"></p></div><div><strong>候選二｜接這場</strong><p id="with-plan"></p></div></div><p class="weight-note">次序：先重算戊，再比較最後一場己，最後從表尾回推。平手只顯示依約定取出的其中一解。</p></div>
+<details><summary>紙上也能試：戊收 9、8、7 點有何不同？</summary>
+<p>前三列最佳值是 8，前四列是 13。戊改收 8 時，乙＋戊與乙＋丁＋己同為 16，表尾平手走「不接己」，會列出乙＋戊。戊改收 7 時，乙＋戊降為 15，乙＋丁＋己的 16 反而勝出。戊收原本的 9 時，乙＋戊是 17。只有租金變動，所以相容分界 p(i) 完全沒動。</p></details></section>
+<section id="cost"><h2>哪些步驟是線性的？哪一步需要二分搜尋？</h2>
+<p>若有 n 場，先花 O(n log n) 時間按結束時間排序。若每次都往前逐列找 p(i)，總檢查可能達 O(n²)。實作時可在已排序的前 i − 1 個結束時間中做<a href="/principle-explorer-pages/algorithms/divide/#binary-insertion">找「第一個嚴格大於」的二分法</a>：找<strong>第一個嚴格大於</strong>開始時間的位置，它的前一列就是 p(i)；若全都不大於，就取 i − 1；若全都大於，就取 0。這裡不能找「第一個大於或等於」後再減一，否則頭尾相接的活動會被誤刪。</p>
+<h3 id="predecessor-binary-trace">有兩場同時結束，分界要越過兩場</h3>
+<p>列號從 1 開始。若前四列的結束刻度為 2、4、4、7，而第 5 場從刻度 4 開始，待查列號起初是 [1, 5)。右端 5 是「前四列都相容」時才會回傳的邊界，不拿第 5 列來比。每次取中點向下取整：</p>
+<ol>
+<li>第 3 列在 4 結束，<strong>相等也相容</strong>，所以繼續往右，待查範圍成為 [4, 5)。</li>
+<li>第 4 列在 7 結束，太晚，將右端縮到 4。左右端都等於 4，這就是第一個太晚的列號。</li>
+</ol>
+<p>因此 p(5)＝4−1＝3：第 2、3 列都留在可考慮的前綴裡。這不等於兩場都要接；最佳排法仍由前綴的 OPT 決定。</p>
+<h4 id="predecessor-binary-check">自查｜同一個開場時間前，有三筆同時結束</h4>
+<p>某場是第 6 列，從刻度 5 開始，前五列按結束時間排列，依序為 2、5、5、5、8。沿用上面的半開區間和由 1 開始的列號，請寫出依序比較的列號、第一個太晚的列號與 p(6)。若誤找第一個「不小於 5」後再減一，會算出多少？</p>
+<details><summary>看分界與比較步驟</summary><p>先比第 3 列（5，可接），再比第 5 列（8，太晚），最後比第 4 列（5，可接）。第一個太晚的是第 5 列，所以 p(6)＝4。若誤找第一個不小於 5，就會停在第 2 列，得到 1，漏掉第 2、3、4 列。</p></details>
+<p>每一列找分界最多 O(log n)，全部共 O(n log n)。p 表備好後，每個 OPT 只比兩個已知值，填表 O(n)；倒著回推，列號每次至少減一，因此至多再走 O(n) 步。<strong>總時間 O(n log n)，儲存各列分界與最佳值需 O(n) 空間。</strong>已經排好序只省下排序；若 p 表還沒算好，不能因此直接把整個流程說成 O(n)。</p></section>
+<section id="practice"><h2>自己排：最佳租金一樣，場數也一定一樣嗎？</h2>
+<p>換四張申請，已按結束時間排序：紅 [0, 2) 收 4 點、藍 [1, 3) 收 8 點、綠 [2, 4) 收 4 點、白 [4, 5) 收 2 點。請寫出四個 p 值與四個 OPT 值。再倒著找一份最佳清單；在哪一列改走另一支，能找出場數不同、總租金卻一樣的答案？</p>
+<details><summary>先核對分界與最佳值</summary><p>p 依序為 0、0、1、3。紅與藍互斥；紅結束的 2 恰好接上綠，綠結束的 4 恰好接上白。OPT 依序為 4、8、8、10。第三列的「不接」是 8，「接」也是 4 + 4 = 8；第四列接白為 2 + 8 = 10，大於略過的 8。</p></details>
+<details><summary>再核對回推與兩份最佳清單</summary><p>從白開始，選白後跳到第 3 列。平手若不接綠，就回到藍，得到「藍、白」兩場，共 10 點；若接綠，跳回 p(3) = 1 再選紅，得到「紅、綠、白」三場，也是 10 點。題目只要求總租金最高，兩份答案都正確。</p></details></section>
+<section id="references"><h2>教材對照</h2><p><a href="https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/7c15f31b5a1aa1991313d1b4544cc137_MIT6_046JS15_Recitation1.pdf#page=1">MIT 6.046J Spring 2015，Recitation 1 §1.1，第 1 頁</a>：按結束時間排序、相容前綴、動態規劃轉移與回推；本站將前綴分界的二分步驟展開，例題與自查自編。</p></section><noscript><nav aria-label="課程導覽"><a href="/principle-explorer-pages/algorithms/interval-scheduling/">← 上一篇：區間排程的貪婪選擇</a> · <a href="/principle-explorer-pages/algorithms/foundations/">回演算法課程</a></nav></noscript>
+</main><script type="module" src="weight-app.mjs"></script><script src="/principle-explorer-pages/courses/code-blocks.js" defer></script><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

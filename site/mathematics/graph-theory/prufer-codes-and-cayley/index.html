@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Prüfer 編碼與 Cayley 的標號樹公式｜原理探索所</title><meta name="description" content="用同一棵四點樹來回驗 Prüfer 編碼，再由標號序列證 Cayley 公式。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/graph-theory/">圖論</a> / <a href="/principle-explorer-pages/mathematics/graph-theory/spanning-trees-and-counting/">生成樹與計數</a></p>
+<h1>Prüfer 編碼與 Cayley 的標號樹公式</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/graph-theory/covers/prufer-codes-and-cayley.svg" width="650" height="166" alt="用同一棵四點樹來回驗 Prüfer 編碼，再由標號序列證 Cayley 公式。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead"><strong>Prüfer 編碼</strong>把一棵有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n\ge2</annotation></semantics></math> 個不同標號的樹，變成長度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n-2</annotation></semantics></math> 的標號序列。先固定標號的順序，例如 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>&lt;</mo><mn>2</mn><mo>&lt;</mo><mi>⋯</mi><mo>&lt;</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">1&lt;2&lt;\cdots&lt;n</annotation></semantics></math>。方法是反覆刪掉目前最小的葉，記下它唯一的鄰居，直到只剩兩點。知道所有標號與這串記錄，就能還原原樹。</p></header>
+<section id="prufer-leaf-decoding">
+<h2 data-topic-terms="Prüfer 編碼|Prüfer code">看哪個點在剩餘的序列裡沒出現</h2>
+<p>任何頂點最後只會剩一條邊。原來接到它的邊，每少掉一條就代表另一端的葉被刪，這時它的標號會被記一次。當它在自己成為葉時被刪，或留到最後兩點時，那最後一條邊不再記它。因此一個頂點出現的次數恰是它的度數減 1。同一推理也適用於每次刪葉後剩下的樹與序列。</p>
+<p>解碼時，從還沒用完的標號中，挑最小且不在剩餘序列裡的點。這點應該是要刪的葉。讓它接到序列第一項，移除這個葉的標號，並把第一項用掉。只剩兩點時，把兩點連起來。</p>
+
+</section>
+<section id="degree-generating-polynomial">
+<h2 data-topic-terms="Cayley 公式|Cayley formula">為什麼每一串記錄都解得出來</h2>
+<p>給定任意一串長度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n-2</annotation></semantics></math> 的序列，每一項都可以從原來的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 個標號中選。每一步，尚未移除的標號比剩下的序列長度多兩個，總有不在序列裡的標號可選。曾經移除的點當時就不在剩餘序列，所以序列第一項還在手上，且和選出的葉不同。把全部記下的邊從最後兩點往回加，每次只加入一個新葉，得到的必是樹。這棵樹最初的葉正是沒在序列中出現的標號，因為每點的度數等於它被寫成鄰居的次數加上最後那一條邊。照相同規則再編碼，就會每一步回到原序列。</p>
+<p>因此標號樹和長度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n-2</annotation></semantics></math> 的序列一一對應。每個位置有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 種選擇，得到 Cayley 公式 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>n</mi><mrow><mi>n</mi><mo>−</mo><mn>2</mn></mrow></msup><annotation encoding="application/x-tex">n^{n-2}</annotation></semantics></math>。若每記一次標號 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 就乘上一個 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math>，則一棵樹的權重由各點的度數決定。把所有序列的選法用多項式記下，就是</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mi>T</mi></munder><munder><mo>∏</mo><mi>i</mi></munder><msubsup><mi>x</mi><mi>i</mi><mrow><msub><mrow><mi mathvariant="normal">deg</mi><mo>⁡</mo></mrow><mi>T</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>i</mi><mo form="postfix" stretchy="false">)</mo><mo>−</mo><mn>1</mn></mrow></msubsup><mo>=</mo><mo form="prefix" stretchy="false">(</mo><msub><mi>x</mi><mn>1</mn></msub><mo>+</mo><mi>⋯</mi><mo>+</mo><msub><mi>x</mi><mi>n</mi></msub><msup><mo form="postfix" stretchy="false">)</mo><mrow><mi>n</mi><mo>−</mo><mn>2</mn></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">\sum_T\prod_i x_i^{\deg_T(i)-1}=(x_1+\cdots+x_n)^{n-2}.</annotation></semantics></math></p>
+<p>左式的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math> 遍歷所有標號樹。若要求各點度數 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>d</mi><mi>i</mi></msub><annotation encoding="application/x-tex">d_i</annotation></semantics></math>，其中每個 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>i</mi></msub><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">d_i\ge1</annotation></semantics></math>，總和是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>n</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2n-2</annotation></semantics></math>，讀取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>i</mi></msub><annotation encoding="application/x-tex">x_i</annotation></semantics></math> 的指數各為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mi>i</mi></msub><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">d_i-1</annotation></semantics></math> 的係數，就得到</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mo form="prefix" stretchy="false">(</mo><mi>n</mi><mo>−</mo><mn>2</mn><mo form="postfix" stretchy="false">)</mo><mi>!</mi></mrow><mrow><munder><mo>∏</mo><mi>i</mi></munder><mo form="prefix" stretchy="false">(</mo><msub><mi>d</mi><mi>i</mi></msub><mo>−</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mi>!</mi></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{(n-2)!}{\prod_i (d_i-1)!}.</annotation></semantics></math></p>
+</section>
+<section id="prufer-encoding-example">
+<h2 data-topic-terms="Prüfer 編碼算例">來回驗一棵四點骨架</h2>
+<p>上一課選過 AB、AC、BD。最小葉是 C，記 A 後刪 C。剩下 A–B–D，最小葉是 A，記 B 後刪 A，所以編碼為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mi>A</mi><mo>,</mo><mi>B</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(A,B)</annotation></semantics></math>。反過來解碼，第一步沒出現的標號為 C、D，挑 C 接 A。下一步剩餘記錄只含 B，挑 A 接 B。最後接 B 和 D，回到原來的三條邊。</p>
+<p>Cayley 是固定一組標號、允許任意邊的計數。若像前一課的校園圖限制只有某幾條路能走，解出來的標號樹可能用到禁用的邊，不能把所有編碼都算進原圖的生成樹。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 151" role="img" aria-label="Remove leaves C and A to record A and B, then join the last two" data-lesson-diagram>
+<text x="77" y="24" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">Remaining path</text>
+<text x="269" y="24" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">Record</text>
+<polyline points="27.00,51.00 76.00,51.00 125.00,51.00 174.00,51.00" fill="none" stroke="#2c7261" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="27" cy="51" r="10" fill="#eff3e8" stroke="#a34b30"/>
+<text x="27" y="55" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">C</text>
+<circle cx="76" cy="51" r="10" fill="#eff3e8" stroke="#2c7261"/>
+<text x="76" y="55" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">A</text>
+<circle cx="125" cy="51" r="10" fill="#eff3e8" stroke="#2c7261"/>
+<text x="125" y="55" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">B</text>
+<circle cx="174" cy="51" r="10" fill="#eff3e8" stroke="#2c7261"/>
+<text x="174" y="55" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">D</text>
+<text x="269" y="56" fill="#a34b30" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">A</text>
+<polyline points="27.00,94.00 76.00,94.00 125.00,94.00" fill="none" stroke="#2c7261" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="27" cy="94" r="10" fill="#eff3e8" stroke="#a34b30"/>
+<text x="27" y="98" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">A</text>
+<circle cx="76" cy="94" r="10" fill="#eff3e8" stroke="#2c7261"/>
+<text x="76" y="98" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">B</text>
+<circle cx="125" cy="94" r="10" fill="#eff3e8" stroke="#2c7261"/>
+<text x="125" y="98" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">D</text>
+<text x="269" y="99" fill="#a34b30" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">B</text>
+<polyline points="27.00,136.00 76.00,136.00" fill="none" stroke="#2c7261" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="27" cy="136" r="10" fill="#eff3e8" stroke="#2c7261"/>
+<text x="27" y="140" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">B</text>
+<circle cx="76" cy="136" r="10" fill="#eff3e8" stroke="#2c7261"/>
+<text x="76" y="140" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">D</text>
+<text x="269" y="141" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">End</text>
+</svg><figcaption>前兩列的橘框是即將移除的最小葉。移除 C 時記 A，移除 A 時記 B。剩下 B、D，最後兩點直接相連。</figcaption></figure>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜把兩個記錄都改成 B</h2>
+<p>四個標號仍為 A、B、C、D。解碼 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mi>B</mi><mo>,</mo><mi>B</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(B,B)</annotation></semantics></math>，並在接邊前先說出 B 的度數。</p>
+<details class="note"><summary>核對答案</summary><p>B 出現兩次，度數為 3。先把 A 接到 B，再把 C 接到 B，最後接 B 和 D。三條邊都從 B 散出。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Chartrand–Zhang《A First Course in Graph Theory》§4.4，本地 PDF 第 131–132 頁給 Cayley 公式。編碼、解碼、度生成多項式與係數計數依 MIT 18.212 第 23 講第 1–4 頁改寫，四點主例和自查為自編。<a href="https://ocw.mit.edu/courses/18-212-algebraic-combinatorics-spring-2019/f6113618a3e085ba86b799f65934886d_MIT18_212S19_lec23.pdf">MIT 18.212 第 23 講</a></p><p><a href="/principle-explorer-pages/mathematics/graph-theory/spanning-trees-and-counting/#article-directory">回單元文章目錄</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

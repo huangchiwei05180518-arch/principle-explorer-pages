@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>功能測試與結構測試：先說清楚每組向量證明什麼｜原理探索所</title>
+<meta name="description" content="功能測試從規格出發，給輸入或操作序列，檢查外部輸出是否符合契約。結構測試從閘級或其他故障模型出發，找能激發故障並觀測差異的向量。兩者可以使用同一組數字，但覆蓋率的分母與結論不同。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="Functional test|Structural test|功能測試|局部窮舉">功能測試與結構測試：先說清楚每組向量證明什麼</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-test/previews/functional-structural-testing.svg" width="520" height="140" alt="功能測試與結構測試：先說清楚每組向量證明什麼" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">功能測試從規格出發，給輸入或操作序列，檢查外部輸出是否符合契約。結構測試從閘級或其他故障模型出發，找能激發故障並觀測差異的向量。兩者可以使用同一組數字，但覆蓋率的分母與結論不同。</p>
+<section id="static-transition"><h2>分開數單一向量與轉換</h2>
+<p>三輸入的組合多工器一共 2³=8 組靜態二進位向量。若要求窮舉「先施加哪組、下一組換什麼」，則有 8×8=64 對有序組合，包含 8 組維持不變。若只計確實變化的轉換，剩下 56 對。把八組向量各跑一次，只會實作相鄰七次轉換，無法宣稱已測全部轉換。</p>
+<p>以 A 選 B 或 C 的多工器為例，011→111 時，兩組的正常 Y 都是 1。010→110 時，Y 則由 0 變 1。功能的靜態真值表可以預測這些端點，但若要判定新值在某個時間前是否出現，還需要鎖定 launch 與 capture。時序電路還要加上初態與可達序列，不能直接把 8 個單一向量當作對所有行為的窮舉。</p>
+</section>
+<section id="input-cones"><h2>只對每個輸出相關的輸入窮舉</h2>
+<p>若已證明 F 只依賴 A、B，G 只依賴 B、C，可令 A=C，選 000、010、101、111 這四組。F 看到的 AB 依序為 00、01、10、11；G 看到的 BC 為 00、10、01、11。兩個輸出各自遍歷全部相關輸入，只花四組。如果另一個輸出 H 也依賴 A、C，這份樣式就沒有測到 AC=01、10。是否可以縮減取決於實際邏輯依賴，必須先證明或從可信網表抽取，不能單憑區塊數量猜。</p>
+<p>結構測試可用固定故障清單列偵測集合，再從測序求覆蓋率。功能窮舉只在已遍歷的條件和比較點，確認受測輸出與參考規格一致。若缺陷讓原本無關的接腳影響某輸出，名義邏輯的依賴範圍不能保證未施加的向量仍等價。故障模擬也只對列出的模型和觀測條件負責。報告中應分別列 8 組靜態功能比較、成對轉換的比較，以及檢出的模型故障數。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 396 207" role="img" aria-label="四組樣式覆蓋 F、G 各自的四種投影，H 只測到兩種。" width="396" height="207" data-lesson-diagram=""><title>Input combinations by logic cone</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="12" y="24" font-size="18" font-weight="bold">Input combinations by logic cone</text><text x="12" y="62" font-size="17" font-weight="bold">Applied vectors: 4</text><path d="M12 76H382" fill="none" stroke="#c9d5cc" stroke-width="1.65"/><text x="12" y="105" font-size="17">F</text><text x="100" y="105" font-size="16">A, B</text><text x="225" y="105" font-size="16">4/4 combinations</text><text x="12" y="143" font-size="17">G</text><text x="100" y="143" font-size="16">B, C</text><text x="225" y="143" font-size="16">4/4 combinations</text><text x="12" y="181" font-size="17">H</text><text x="100" y="181" font-size="16">A, C</text><text x="225" y="181" font-size="16">2/4 combinations</text></g></svg><figcaption>四組樣式覆蓋 F、G 各自的四種投影，H 只測到兩種。</figcaption></figure>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-test&amp;lab=test-summary&amp;mode=cones&amp;opt=1">在工作台重現這一步</a></p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>對 H=A XOR C，四組 A=C 的向量測得到 H=1 嗎？</p><details><summary>看解答</summary><p>沒有。這四組都固定 A=C，H 永遠為 0。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>李建模《VLSI Test》17.1 PDF 第 6 頁，17.2 第 2 頁，17.3 第 2、4–6 頁。三輸入的局部窮舉與多工器轉換為本站算例。</p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-test/mbist-controller-and-diagnostics/">上一篇</a> <a href="/principle-explorer-pages/vlsi-test/advanced-test-capstone/">返回單元</a> <a href="/principle-explorer-pages/vlsi-test/defect-oriented-timing-power/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

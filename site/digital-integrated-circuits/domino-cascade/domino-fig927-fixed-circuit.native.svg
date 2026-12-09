@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wired-experiment" data-circuit="domino-fig927-fixed" viewBox="0 0 630 413" role="img" aria-label="圖 9.27：兩級動態閘直接相接。共用 φ；A 固定高，X 直接控制第二級 N1，Y 為動態輸出。"><style>.wire,.channel,.gate-plate,.gate-bubble{fill:none;stroke:#34534b;stroke-width:2.3;stroke-linejoin:round}.gate-bubble{fill:#fffdf7}.clock{stroke:#315780}.feedback{stroke:#875727} text{font:18px system-ui;fill:#233e38}.part{font-size:14px}.clock-label{font-weight:700}</style><rect width="630" height="413" fill="#fffdf7"/><path class="wire clock" d="M37 48H381"/><text class="clock-label" x="36" y="36" text-anchor="middle">φ</text><g class="mos-device" data-device="Mpre1" data-type="p" data-state="off" transform="translate(164 112)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g><path class="wire " d="M164 96v-12 M164 128v12"/><text class="part" x="196" y="107" text-anchor="middle">Mpre1</text><text class="part" x="196" y="127" text-anchor="middle">2 µm</text><path class="wire " d="M112 112h-12"/><g class="mos-device" data-device="Meval1" data-type="n" data-state="off" transform="translate(164 245)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><path class="wire " d="M164 229v-12 M164 261v12"/><text class="part" x="196" y="240" text-anchor="middle">Meval1</text><text class="part" x="196" y="260" text-anchor="middle">1 µm</text><path class="wire " d="M126 245h-12"/><g class="mos-device" data-device="Mfoot1" data-type="n" data-state="off" transform="translate(164 340)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><path class="wire " d="M164 324v-12 M164 356v12"/><text class="part" x="196" y="335" text-anchor="middle">Mfoot1</text><text class="part" x="196" y="355" text-anchor="middle">1 µm</text><path class="wire " d="M126 340h-12"/><path class="wire " d="M164 84v-10m-13 0h26"/><text class="" x="164" y="67" text-anchor="middle">VDD</text><path class="wire " d="M164 368v10m-13 0h26m-9 6h18m-5 6h8"/><path class="wire " d="M164 140V217M164 273V312"/><path class="wire clock" d="M63 48V340H114 M63 112H100"/><circle cx="63" cy="112" r="3.5" fill="#34534b"/><circle cx="63" cy="48" r="3.5" fill="#34534b"/><circle cx="164" cy="190" r="3.5" fill="#34534b"/><path class="wire " d="M164 190H233"/><path class="wire " d="M233 190V233m-10 0h20 M223 243h20m-10 0V286"/><text class="part" x="270" y="243" text-anchor="middle">45 fF</text><path class="wire " d="M233 286v10m-13 0h26m-9 6h18m-5 6h8"/><circle cx="233" cy="190" r="3.5" fill="#34534b"/><text class="" x="189" y="177" text-anchor="middle">X</text><path class="wire " d="M86 245H114"/><text class="" x="90" y="234" text-anchor="middle">A = 1</text><g class="mos-device" data-device="Mpre2" data-type="p" data-state="off" transform="translate(495 112)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g><path class="wire " d="M495 96v-12 M495 128v12"/><text class="part" x="527" y="107" text-anchor="middle">Mpre2</text><text class="part" x="527" y="127" text-anchor="middle">2 µm</text><path class="wire " d="M443 112h-12"/><g class="mos-device" data-device="Meval2" data-type="n" data-state="off" transform="translate(495 245)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><path class="wire " d="M495 229v-12 M495 261v12"/><text class="part" x="527" y="240" text-anchor="middle">Meval2</text><text class="part" x="527" y="260" text-anchor="middle">1 µm</text><path class="wire " d="M457 245h-12"/><g class="mos-device" data-device="Mfoot2" data-type="n" data-state="off" transform="translate(495 340)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><path class="wire " d="M495 324v-12 M495 356v12"/><text class="part" x="527" y="335" text-anchor="middle">Mfoot2</text><text class="part" x="527" y="355" text-anchor="middle">1 µm</text><path class="wire " d="M457 340h-12"/><path class="wire " d="M495 84v-10m-13 0h26"/><text class="" x="495" y="67" text-anchor="middle">VDD</text><path class="wire " d="M495 368v10m-13 0h26m-9 6h18m-5 6h8"/><path class="wire " d="M495 140V217M495 273V312"/><path class="wire clock" d="M381 48V340H445 M381 112H431"/><circle cx="381" cy="112" r="3.5" fill="#34534b"/><circle cx="381" cy="48" r="3.5" fill="#34534b"/><circle cx="495" cy="190" r="3.5" fill="#34534b"/><path class="wire " d="M495 190H570"/><path class="wire " d="M570 190V233m-10 0h20 M560 243h20m-10 0V286"/><text class="part" x="607" y="243" text-anchor="middle">12 fF</text><path class="wire " d="M570 286v10m-13 0h26m-9 6h18m-5 6h8"/><circle cx="570" cy="190" r="3.5" fill="#34534b"/><text class="" x="520" y="177" text-anchor="middle">Y</text><path class="wire " d="M318 245H445"/><text class="part" x="466" y="222" text-anchor="middle">N1</text><path class="wire feedback" d="M233 190H318V245"/><path class="wire " d="M570 190H613"/></svg>

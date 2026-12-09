@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>更新過程的計數與長期速率｜原理探索所</title><meta name="description" content="用更新時刻數出時窗內的更新，再證明長期速率。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/stochastic-processes/">隨機過程</a> / <a href="/principle-explorer-pages/mathematics/stochastic-processes/renewal-processes/">更新過程與長期報酬</a></p>
+<h1>更新過程的計數與長期速率</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/stochastic-processes/covers/renewal-counting-and-rate.svg" width="650" height="166" alt="用更新時刻數出時窗內的更新，再證明長期速率。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead"><strong>更新過程</strong>用相同分布、彼此獨立的時間間隔描述重複事件。令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mn>1</mn></msub><mo>,</mo><msub><mi>X</mi><mn>2</mn></msub><mo>,</mo><mi>…</mi></mrow><annotation encoding="application/x-tex">X_1,X_2,\ldots</annotation></semantics></math> 為嚴格正的間隔，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>n</mi></msub><mo>=</mo><msub><mi>X</mi><mn>1</mn></msub><mo>+</mo><mi>⋯</mi><mo>+</mo><msub><mi>X</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">S_n=X_1+\cdots+X_n</annotation></semantics></math> 為第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 次更新的時刻，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">S_0=0</annotation></semantics></math>。從更新後的一刻開始觀察，令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">N(t)</annotation></semantics></math> 計算 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>,</mo><mi>t</mi><mo form="postfix" stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">(0,t]</annotation></semantics></math> 裡完成的更新。間隔可固定、可取數個值，也可以是指數分布。讀完應能從間隔求某個時窗的計數，並推出長期平均每單位時間的更新數。</p></header>
+<section id="renewal-count">
+<h2 data-topic-terms="更新過程|renewal process">把計數問題改寫成時刻問題</h2>
+<p>第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 次更新已經發生，等價於 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>n</mi></msub><mo>≤</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">S_n\le t</annotation></semantics></math>。因此 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>N</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>≥</mo><mi>n</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>P</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>S</mi><mi>n</mi></msub><mo>≤</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(N(t)\ge n)=P(S_n\le t)</annotation></semantics></math>。若要恰好 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 次，再扣掉已經完成第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n+1</annotation></semantics></math> 次的事件：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>N</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>n</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>P</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>S</mi><mi>n</mi></msub><mo>≤</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>−</mo><mi>P</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>S</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>≤</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">P(N(t)=n)=P(S_n\le t)-P(S_{n+1}\le t).</annotation></semantics></math></p>
+<p>例如每次維護間隔獨立等可能為 1 或 3 小時。到第 3 小時一定至少更新一次。要恰好兩次，前兩個間隔須都是 1，但第三個須為 3，讓第 3 次更新落在第 5 小時。因此 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>N</mi><mo form="prefix" stretchy="false">(</mo><mn>3</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>2</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>1</mn><mi>/</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">P(N(3)=2)=1/8</annotation></semantics></math>。如果第三個間隔也是 1，第 3 小時整的更新要算入。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 168" role="img" aria-label="Renewal times" data-lesson-diagram>
+<polyline points="32.00,84.00 312.00,84.00" fill="none" stroke="#234638" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="196.00,43.00 196.00,92.00" fill="none" stroke="#a34b30" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="196" y="32" fill="#a34b30" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Observe</text>
+<text x="172" y="136" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Time (hours)</text>
+<text x="34" y="107" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">0</text>
+<text x="88" y="107" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">1</text>
+<circle cx="88" cy="84" r="5" fill="#2c7261"/>
+<text x="142" y="107" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">2</text>
+<circle cx="142" cy="84" r="5" fill="#2c7261"/>
+<text x="196" y="107" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">3</text>
+<text x="250" y="107" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">4</text>
+<text x="304" y="107" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">5</text>
+<circle cx="304" cy="84" r="5" fill="#2c7261"/>
+<text x="88" y="67" fill="#2c7261" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">S₁</text>
+<text x="142" y="67" fill="#2c7261" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">S₂</text>
+<text x="304" y="67" fill="#2c7261" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">S₃</text>
+</svg><figcaption>此路徑的間隔依序為 1、1、3 小時，更新時刻在第 1、2、5 小時。到第 3 小時已更新兩次。</figcaption></figure>
+</section>
+<section id="renewal-count-law" data-topic-terms="更新計數分布|更新過程卷積|renewal count distribution">
+<h2>用相鄰兩個更新時刻求計數分布</h2>
+<p>截至時間 <var>t</var>，恰好有 <var>n</var> 次更新，表示第 <var>n</var> 次已到、第 <var>n</var>＋1 次還沒到。後者的「已經到」包含在前者的「已經到」之內，所以可用兩個機率相減：</p>
+<p class="formula">P(<var>N</var>(<var>t</var>)＝<var>n</var>)＝P(<var>S</var><sub><var>n</var></sub> ≤ <var>t</var>) − P(<var>S</var><sub><var>n</var>＋1</sub> ≤ <var>t</var>)。</p>
+<p>恰好在 <var>t</var> 發生的更新也計入。令 <var>S</var><sub>0</sub>＝0 只當作起算記號，不另算一次更新；此時 <var>t</var> ≥ 0 的零次機率就是 P(<var>S</var><sub>1</sub> &gt; <var>t</var>)。</p>
+<p>怎麼算右邊？由 <var>S</var><sub><var>n</var>＋1</sub>＝<var>S</var><sub><var>n</var></sub>＋<var>X</var><sub><var>n</var>＋1</sub>。假如下一段等 <var>x</var>，前 <var>n</var> 次只剩 <var>t</var>−<var>x</var> 時間。新等待與先前等待獨立，故可用 P(<var>S</var><sub><var>n</var></sub> ≤ <var>t</var>−<var>x</var>)，再按 <var>x</var> 的分布加權。這叫卷積：離散等待把各項加起來，有密度時則用密度加權積分。若 <var>t</var>−<var>x</var> &lt; 0，這一項為 0。</p>
+<h3>例題：每段等 1 或 3 小時，到第 4 小時有幾次？</h3>
+<p>各段獨立，1 小時、3 小時各半。令 <var>F</var><sub><var>n</var></sub>(<var>t</var>)＝P(<var>S</var><sub><var>n</var></sub> ≤ <var>t</var>)。依上面的卷積，<var>F</var><sub>2</sub>(4) 是 <var>F</var><sub>1</sub>(3) 和 <var>F</var><sub>1</sub>(1) 的平均，也就是 (1＋1/2)/2＝3/4。三段時必須全是 1，機率 1/8；四段也只能全是 1，機率 1/16；五段至少要五小時，機率為 0。</p>
+<table><caption>本列的到達機率減下一列，得到恰好次數</caption><thead><tr><th scope="col">次數 <var>n</var></th><th scope="col">P(<var>S</var><sub><var>n</var></sub> ≤ 4)</th><th scope="col">P(<var>N</var>(4)＝<var>n</var>)</th></tr></thead><tbody>
+<tr><td>0</td><td>1</td><td>0</td></tr><tr><td>1</td><td>1</td><td>1/4</td></tr><tr><td>2</td><td>3/4</td><td>5/8</td></tr><tr><td>3</td><td>1/8</td><td>1/16</td></tr><tr><td>4</td><td>1/16</td><td>1/16</td></tr><tr><td>5 或更多</td><td>0</td><td>0</td></tr>
+</tbody></table>
+<p>機率合計為 1。兩次剛好完成的機率不是 3/4，因為其中還包含第三次已到的 1/8。</p>
+<div class="reading-check-prompt" id="renewal-three-hour-coin-check"><p><strong>自查｜每小時擲一次硬幣，正面就更新</strong></p><p>從第 1 小時起，每小時獨立擲一次公平硬幣，每次擲到正面就完成一次更新。第 3 小時的擲幣也計入。求截至第 3 小時<strong>恰好更新兩次</strong>的機率：先用兩個到達尾機率相減，再直接數得到正面的擲幣位置。</p><details class="note"><summary>查看解答</summary><p><strong>核對：</strong>正面之間的間隔服從<a href="/principle-explorer-pages/mathematics/stochastic-processes/lessons/bernoulli-and-random-walk/#first-arrival">幾何等待</a>，包含成功那一擲。三次中至少有兩個正面的機率是 4/8，三次全正面的機率是 1/8，相減為 3/8。直接數：唯一的反面能放在三個時槽中的任一個，共 3 種，各有 1/8。第 3 小時的正面也計入。</p></details></div>
+<p>來源：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/931ffa0940899c27f34b71ad64fd2bb0_MIT6_262S11_chap04.pdf#page=1">Gallager，MIT 6.262，第 4 章 §4.1 式 (4.1) 與 §4.6</a>（印刷第 156、189 頁；PDF 第 1、34 頁）。例題與自查為本站自編。</p>
+</section>
+<section id="long-run-rate">
+<h2 data-topic-terms="更新過程的長期速率">用兩個更新時刻把時間夾起來</h2>
+<p>假設平均間隔 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mi>E</mi><mo form="prefix" stretchy="false">[</mo><msub><mi>X</mi><mn>1</mn></msub><mo form="postfix" stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">\mu=E[X_1]</annotation></semantics></math> 有限且為正。強大數法則給出 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>n</mi></msub><mi>/</mi><mi>n</mi><mo>→</mo><mi>μ</mi></mrow><annotation encoding="application/x-tex">S_n/n\to\mu</annotation></semantics></math> 幾乎必然成立，因此 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>n</mi></msub><mo>→</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">S_n\to\infty</annotation></semantics></math>，更新不會在有限時間內無限次發生，且 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>→</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">N(t)\to\infty</annotation></semantics></math>。對已完成至少一次更新的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>，利用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mrow><mi>N</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo></mrow></msub><mo>≤</mo><mi>t</mi><mo>&lt;</mo><msub><mi>S</mi><mrow><mi>N</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">S_{N(t)}\le t&lt;S_{N(t)+1}</annotation></semantics></math>，除以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">N(t)</annotation></semantics></math> 得</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><msub><mi>S</mi><mrow><mi>N</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo></mrow></msub><mrow><mi>N</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo></mrow></mfrac><mo>≤</mo><mfrac><mi>t</mi><mrow><mi>N</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo></mrow></mfrac><mo>&lt;</mo><mfrac><msub><mi>S</mi><mrow><mi>N</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mn>1</mn></mrow></msub><mrow><mi>N</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{S_{N(t)}}{N(t)}\le\frac{t}{N(t)}&lt;\frac{S_{N(t)+1}}{N(t)}.</annotation></semantics></math></p>
+<p>兩邊都趨近 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>，右邊只比大數法則的分母多一個趨近 1 的倍率。因此</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>N</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo></mrow><mi>t</mi></mfrac><mo>→</mo><mfrac><mn>1</mn><mi>μ</mi></mfrac><mspace width="1.0em"></mspace><mtext mathvariant="normal">幾乎必然成立。</mtext></mrow><annotation encoding="application/x-tex">\frac{N(t)}{t}\to\frac{1}{\mu}\quad\text{幾乎必然成立。}</annotation></semantics></math></p>
+<p>這說的是沿一條長路徑的平均速率。1 或 3 小時的例子平均間隔為 2 小時，因此長期每小時更新約半次。有限時窗的計數也可能相依。例如 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo form="postfix" stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">(1,2]</annotation></semantics></math> 有一次更新的機率是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math>，需要前兩個間隔都是 1 小時。若已知 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo form="postfix" stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">(0,1]</annotation></semantics></math> 沒有更新，第一個間隔必為 3 小時，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo form="postfix" stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">(1,2]</annotation></semantics></math> 有更新的條件機率便是零。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜第 2 小時整要不要計入？</h2>
+<p>沿用 1 或 3 小時的例子，求 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>N</mi><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(N(2)=0)</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>N</mi><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>2</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(N(2)=2)</annotation></semantics></math>。把更新規則改成每次固定 2 小時，這兩個機率與長期速率會如何變化？</p>
+<details class="note"><summary>核對答案</summary><p>原例零次表示第一個間隔是 3，機率是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math>。兩次表示前兩個間隔都是 1，機率是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math>。改成固定 2 小時後，第 2 小時整完成一次，兩個事件的機率都變成零。兩個模型的平均間隔同為 2 小時，長期速率同為每小時半次。</p></details>
+</section>
+<section id="renewal-count-clt">
+<h2
+id="更新次數的中央極限定理平均速率一樣波動呢">更新次數的中央極限定理：平均速率一樣，波動呢？</h2>
+<p>上一節用大數法則得到每小時長期約更新
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>μ</mi></mrow><annotation encoding="application/x-tex">1/\mu</annotation></semantics></math>
+次。但若要問「在第 80 小時，更新 41
+次以下的機率是多少？」，知道平均速率還不夠。要估計隨機次數的波動，可以把問題改問成「第
+42 次更新是否還沒到」。</p>
+<h3 id="把隨機計數換成固定項數的和">把隨機計數換成固定項數的和</h3>
+<p>設各次等待
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mi>i</mi></msub><annotation encoding="application/x-tex">X_i</annotation></semantics></math>
+獨立同分布且為正，平均
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>、標準差
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>σ</mi><mo>&lt;</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">0&lt;\sigma&lt;\infty</annotation></semantics></math>；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>n</mi></msub><mo>=</mo><msub><mi>X</mi><mn>1</mn></msub><mo>+</mo><mi>⋯</mi><mo>+</mo><msub><mi>X</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">S_n=X_1+\cdots+X_n</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(t)</annotation></semantics></math>
+包含恰在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+發生的更新。要算
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">N(t)\le k</annotation></semantics></math>，只須確認第
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k+1</annotation></semantics></math>
+次更新在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+之後：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>S</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>&gt;</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">P(N(t)\le k)=P(S_{k+1}&gt;t).</annotation></semantics></math></p>
+<p>不能改用
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>k</mi></msub><annotation encoding="application/x-tex">S_k</annotation></semantics></math>，也不能用
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>≥</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">\ge t</annotation></semantics></math>。若第
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k+1</annotation></semantics></math>
+次正好在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+發生，計數已經超過
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>。</p>
+<p>令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mi>σ</mi><msup><mi>μ</mi><mrow><mi>−</mi><mn>3</mn><mi>/</mi><mn>2</mn></mrow></msup></mrow><annotation encoding="application/x-tex">a=\sigma\mu^{-3/2}</annotation></semantics></math>，對任意固定
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+取
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mo stretchy="false" form="prefix">⌊</mo><mi>t</mi><mi>/</mi><mi>μ</mi><mo>+</mo><mi>z</mi><mi>a</mi><msqrt><mi>t</mi></msqrt><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">k=\lfloor t/\mu+za\sqrt t\rfloor</annotation></semantics></math>，並設
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mi>k</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n=k+1</annotation></semantics></math>。則事件「標準化的計數不超過
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>」就是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">N(t)\le k</annotation></semantics></math>。現在的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+是由
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>,</mo><mi>z</mi></mrow><annotation encoding="application/x-tex">t,z</annotation></semantics></math>
+決定的整數，不是隨機項數。因為取整只帶來至多一個計數的誤差，所以</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>μ</mi><mo>=</mo><mi>t</mi><mo>+</mo><mi>z</mi><mi>a</mi><mi>μ</mi><msqrt><mi>t</mi></msqrt><mo>+</mo><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="2.0em"></mspace><msqrt><mi>n</mi></msqrt><mi>/</mi><msqrt><mi>t</mi></msqrt><mo>→</mo><mn>1</mn><mi>/</mi><msqrt><mi>μ</mi></msqrt><mi>.</mi></mrow><annotation encoding="application/x-tex">n\mu=t+za\mu\sqrt t+O(1),\qquad \sqrt{n}/\sqrt t\to1/\sqrt\mu.</annotation></semantics></math></p>
+<p>因此
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>n</mi></msub><annotation encoding="application/x-tex">S_n</annotation></semantics></math>
+標準化後所面對的門檻趨近</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>t</mi><mo>−</mo><mi>n</mi><mi>μ</mi></mrow><mrow><mi>σ</mi><msqrt><mi>n</mi></msqrt></mrow></mfrac><mo>→</mo><mi>−</mi><mi>z</mi><mo>,</mo></mrow><annotation encoding="application/x-tex">\frac{t-n\mu}{\sigma\sqrt n}\longrightarrow -z,</annotation></semantics></math></p>
+<p>其中負號表示：同一個時間內想完成更多次，這些等待的總和就得偏短。對固定項數的和套用中央極限定理；由於標準常態的分布函數
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Φ</mi><annotation encoding="application/x-tex">\Phi</annotation></semantics></math>
+連續，移動門檻也可取極限（用
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>z</mi><mo>±</mo><mi>ε</mi></mrow><annotation encoding="application/x-tex">-z\pm\varepsilon</annotation></semantics></math>
+夾住）。取右尾並利用常態對稱，得到</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>lim</mo><mrow><mi>t</mi><mo>→</mo><mi>∞</mi></mrow></munder><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mfrac><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mi>t</mi><mi>/</mi><mi>μ</mi></mrow><mrow><mi>σ</mi><msup><mi>μ</mi><mrow><mi>−</mi><mn>3</mn><mi>/</mi><mn>2</mn></mrow></msup><msqrt><mi>t</mi></msqrt></mrow></mfrac><mo>≤</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn><mo>−</mo><mi>Φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>Φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>z</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">\lim_{t\to\infty}P\left(\frac{N(t)-t/\mu}{\sigma\mu^{-3/2}\sqrt t}\le z\right)=1-\Phi(-z)=\Phi(z).</annotation></semantics></math></p>
+<p>所以計數的常態近似中心是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mi>/</mi><mi>μ</mi></mrow><annotation encoding="application/x-tex">t/\mu</annotation></semantics></math>，波動尺度是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><msqrt><mrow><mi>t</mi><mi>/</mi><msup><mi>μ</mi><mn>3</mn></msup></mrow></msqrt></mrow><annotation encoding="application/x-tex">\sigma\sqrt{t/\mu^3}</annotation></semantics></math>，不是單次等待的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math>。這是長時間的分布近似，不表示任何有限
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+的平均或變異數剛好等於這兩個參數。若間隔固定（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sigma=0</annotation></semantics></math>），直接用
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mo stretchy="false" form="prefix">⌊</mo><mi>t</mi><mi>/</mi><mi>μ</mi><mo stretchy="false" form="postfix">⌋</mo></mrow><annotation encoding="application/x-tex">N(t)=\lfloor t/\mu\rfloor</annotation></semantics></math>，不能除以零來套此式。</p>
+<h3
+id="完整算例等機率的-1-或-3-小時第-80-小時至多-41-次">完整算例｜等機率的
+1 或 3 小時，第 80 小時至多 41 次？</h3>
+<p>每次間隔平均
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\mu=2</annotation></semantics></math>、變異數
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>σ</mi><mn>2</mn></msup><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\sigma^2=1</annotation></semantics></math>，因此近似中心是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>80</mn><mi>/</mi><mn>2</mn><mo>=</mo><mn>40</mn></mrow><annotation encoding="application/x-tex">80/2=40</annotation></semantics></math>，標準差取
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>80</mn><mi>/</mi><mn>8</mn></mrow></msqrt><mo>=</mo><msqrt><mn>10</mn></msqrt></mrow><annotation encoding="application/x-tex">\sqrt{80/8}=\sqrt{10}</annotation></semantics></math>。把整數計數「至多
+41」的常態截止值移到 41.5（連續性修正），得到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>41.5</mn><mo>−</mo><mn>40</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><msqrt><mn>10</mn></msqrt><mo>≈</mo><mn>0.47434</mn></mrow><annotation encoding="application/x-tex">z=(41.5-40)/\sqrt{10}\approx0.47434</annotation></semantics></math>，所以近似機率是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.47434</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mn>0.68237</mn></mrow><annotation encoding="application/x-tex">\Phi(0.47434)\approx0.68237</annotation></semantics></math>。</p>
+<p>也可直接算：令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+是前 42 個間隔中取到 3 小時的個數，則
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>∼</mo><mrow><mi mathvariant="normal">B</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">n</mi></mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>42</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">B\sim\mathrm{Bin}(42,1/2)</annotation></semantics></math>
+且
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>42</mn></msub><mo>=</mo><mn>42</mn><mo>+</mo><mn>2</mn><mi>B</mi></mrow><annotation encoding="application/x-tex">S_{42}=42+2B</annotation></semantics></math>。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>42</mn></msub><mo>&gt;</mo><mn>80</mn></mrow><annotation encoding="application/x-tex">S_{42}&gt;80</annotation></semantics></math>
+等價於
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>≥</mo><mn>20</mn></mrow><annotation encoding="application/x-tex">B\ge20</annotation></semantics></math>；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>19</mn></mrow><annotation encoding="application/x-tex">B=19</annotation></semantics></math>
+恰在第 80 小時完成第 42 次，不能算進去。因此精確機率是</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mrow><mi>−</mi><mn>42</mn></mrow></msup><munderover><mo>∑</mo><mrow><mi>b</mi><mo>=</mo><mn>20</mn></mrow><mn>42</mn></munderover><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mn>42</mn><mi>b</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mn>0.67802</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">2^{-42}\sum_{b=20}^{42}\binom{42}{b}\approx0.67802.</annotation></semantics></math></p>
+<p>兩者相差約 0.44 個百分點，不應把近似值當成精確值。</p>
+<section id="renewal-count-clt-check" data-reader-check>
+<h3 id="自查第-50-小時至多-25-次">自查｜第 50 小時至多 25 次</h3>
+<p>同樣每段獨立且以各半機率等 1 或 3 小時，第 50
+小時整發生的更新也計入。求
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>50</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>≤</mo><mn>25</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(N(50)\le25)</annotation></semantics></math>：先轉成某個
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>n</mi></msub><annotation encoding="application/x-tex">S_n</annotation></semantics></math>
+的事件，再寫出精確二項式和。最後用同一套連續性修正估一次常態近似。</p>
+<details class="note">
+<summary>
+核對答案
+</summary>
+<p>看
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>26</mn></msub><mo>&gt;</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">S_{26}&gt;50</annotation></semantics></math>。若前
+26 段有
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+個 3 小時，則
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>26</mn><mo>+</mo><mn>2</mn><mi>B</mi><mo>&gt;</mo><mn>50</mn></mrow><annotation encoding="application/x-tex">26+2B&gt;50</annotation></semantics></math>，所以
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>≥</mo><mn>13</mn></mrow><annotation encoding="application/x-tex">B\ge13</annotation></semantics></math>；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>12</mn></mrow><annotation encoding="application/x-tex">B=12</annotation></semantics></math>
+恰等於 50，不算入。精確值
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mrow><mi>−</mi><mn>26</mn></mrow></msup><msubsup><mo>∑</mo><mrow><mi>b</mi><mo>=</mo><mn>13</mn></mrow><mn>26</mn></msubsup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mn>26</mn><mi>b</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mn>0.57749</mn></mrow><annotation encoding="application/x-tex">2^{-26}\sum_{b=13}^{26}\binom{26}{b}\approx0.57749</annotation></semantics></math>。常態中心
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>50</mn><mi>/</mi><mn>2</mn><mo>=</mo><mn>25</mn></mrow><annotation encoding="application/x-tex">50/2=25</annotation></semantics></math>，標準差
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mrow><mn>50</mn><mi>/</mi><mn>8</mn></mrow></msqrt><mo>=</mo><mn>2.5</mn></mrow><annotation encoding="application/x-tex">\sqrt{50/8}=2.5</annotation></semantics></math>，故用
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>25.5</mn><mo>−</mo><mn>25</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2.5</mn><mo>=</mo><mn>0.2</mn></mrow><annotation encoding="application/x-tex">z=(25.5-25)/2.5=0.2</annotation></semantics></math>
+得
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Φ</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>0.2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>≈</mo><mn>0.57926</mn></mrow><annotation encoding="application/x-tex">\Phi(0.2)\approx0.57926</annotation></semantics></math>。</p>
+</details>
+</section>
+<p>
+延伸教材：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/931ffa0940899c27f34b71ad64fd2bb0_MIT6_262S11_chap04.pdf#page=11">Robert
+Gallager, MIT 6.262, Chapter 4 §4.3，定理 4.3.2（印刷 p.166／PDF 第 7
+頁）</a>。取整推導補齊講義的提綱，例題與自查為自編。
+</p>
+</section>
+<section id="renewal-wald-first-crossing">
+<h2 id="更新計數與-wald-等式為什麼要數到第一個越界">更新計數與 Wald
+等式：為什麼要數到第一個越界？</h2>
+<p>在第 2 小時截住時間軸，最後一次更新可能在第 1 小時，也可能剛好在第 2
+小時。但若我們是逐筆取得更新時刻，只看到第 1 小時更新，還不能知道 2
+小時內到底有幾次。看到第一個超過 2
+小時的時刻，才知道哪些更新已計入。這個差別決定 Wald
+等式能用在哪一個隨機項數。</p>
+<h3
+id="決定要不要讀這一項只能用前面的資料">決定要不要讀這一項，只能用前面的資料</h3>
+<p>對獨立同分布且
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>X</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mo>&lt;</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">E[|X_1|]&lt;\infty</annotation></semantics></math>
+的序列，若讀完第
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+項就能判斷是否在這裡停，這樣的索引
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math>
+稱為停止試驗（以試驗次數為單位的停止時刻）。若
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>J</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>&lt;</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">E[J]&lt;\infty</annotation></semantics></math>，把總和寫成</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>J</mi></msub><mo>=</mo><munder><mo>∑</mo><mrow><mi>i</mi><mo>≥</mo><mn>1</mn></mrow></munder><msub><mi>X</mi><mi>i</mi></msub><mspace width="0.167em"></mspace><msub><mn>𝟏</mn><mrow><mo stretchy="false" form="prefix">{</mo><mi>J</mi><mo>≥</mo><mi>i</mi><mo stretchy="false" form="postfix">}</mo></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">S_J=\sum_{i\ge1} X_i\,\mathbf{1}_{\{J\ge i\}}.</annotation></semantics></math></p>
+<p>第
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+項會納入，等價於前
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">i-1</annotation></semantics></math>
+項讀完還沒停。因此
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">{</mo><mi>J</mi><mo>≥</mo><mi>i</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">\{J\ge i\}</annotation></semantics></math>
+只由前
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">i-1</annotation></semantics></math>
+項決定，與
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mi>i</mi></msub><annotation encoding="application/x-tex">X_i</annotation></semantics></math>
+獨立；「恰在第
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+項停」則可以依賴
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mi>i</mi></msub><annotation encoding="application/x-tex">X_i</annotation></semantics></math>。先對絕對值套用非負和的交換法。這些期望值加起來是</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mi>i</mi></munder><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>X</mi><mi>i</mi></msub><mo stretchy="true" form="postfix">|</mo></mrow><mspace width="0.167em"></mspace><msub><mn>𝟏</mn><mrow><mo stretchy="false" form="prefix">{</mo><mi>J</mi><mo>≥</mo><mi>i</mi><mo stretchy="false" form="postfix">}</mo></mrow></msub><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\sum_i E[|X_i|\,\mathbf{1}_{\{J\ge i\}}]</annotation></semantics></math></p>
+<p>也就是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mrow><mo stretchy="true" form="prefix">|</mo><msub><mi>X</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">|</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>J</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">E[|X_1|]E[J]</annotation></semantics></math>，結果有限，所以有正有負時也可交換期望與總和。先利用每項與它的納入條件獨立，得到</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>S</mi><mi>J</mi></msub><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>X</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">]</mo></mrow><munder><mo>∑</mo><mrow><mi>i</mi><mo>≥</mo><mn>1</mn></mrow></munder><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>J</mi><mo>≥</mo><mi>i</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">E[S_J]=E[X_1]\sum_{i\ge1}P(J\ge i).</annotation></semantics></math></p>
+<p>右式的機率和是整數尾和
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>J</mi><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">E[J]</annotation></semantics></math>。因此</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>S</mi><mi>J</mi></msub><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>X</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">]</mo></mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>J</mi><mo stretchy="true" form="postfix">]</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">E[S_J]=E[X_1]E[J].</annotation></semantics></math></p>
+<p>這不需要把
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math>
+與所有
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mi>i</mi></msub><annotation encoding="application/x-tex">X_i</annotation></semantics></math>
+當成獨立；每一項只用到「會不會讀到這項」與該項獨立。</p>
+<h3 id="首次越界多算一個間隔">首次越界：多算一個間隔</h3>
+<p>回到正間隔更新過程，設
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">S_0=0</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>X</mi><mn>1</mn></msub><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">\mu=E[X_1]</annotation></semantics></math>。若恰在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+的更新也計入，則首次越界索引是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><mo>min</mo><mo stretchy="false" form="prefix">{</mo><mi>i</mi><mo>≥</mo><mn>1</mn><mo>:</mo><msub><mi>S</mi><mi>i</mi></msub><mo>&gt;</mo><mi>t</mi><mo stretchy="false" form="postfix">}</mo></mrow><annotation encoding="application/x-tex">J=\min\{i\ge1:S_i&gt;t\}</annotation></semantics></math>，也就是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">N(t)+1</annotation></semantics></math>。從
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mrow><mi>i</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>≤</mo><mi>t</mi><mo>&lt;</mo><msub><mi>S</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">S_{i-1}\le t&lt;S_i</annotation></semantics></math>
+就可判斷在第
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+項停。即使間隔沒有正下界，仍可找
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ε</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\varepsilon&gt;0</annotation></semantics></math>，使
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>X</mi><mi>i</mi></msub><mo>≥</mo><mi>ε</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">p=P(X_i\ge\varepsilon)&gt;0</annotation></semantics></math>。累積
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mo stretchy="false" form="prefix">⌊</mo><mi>t</mi><mi>/</mi><mi>ε</mi><mo stretchy="false" form="postfix">⌋</mo><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">b=\lfloor t/\varepsilon\rfloor+1</annotation></semantics></math>
+個這種間隔必已越界；等到第
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+個的平均試驗數是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mi>/</mi><mi>p</mi></mrow><annotation encoding="application/x-tex">b/p</annotation></semantics></math>，所以
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>J</mi><mo stretchy="true" form="postfix">]</mo></mrow><mo>≤</mo><mi>b</mi><mi>/</mi><mi>p</mi><mo>&lt;</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">E[J]\le b/p&lt;\infty</annotation></semantics></math>。</p>
+<p>令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">m(t)=E[N(t)]</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><msub><mi>S</mi><mi>J</mi></msub><mo>−</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">Y(t)=S_J-t</annotation></semantics></math>
+為還要等多久，用 Wald 等式移項：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>S</mi><mi>J</mi></msub><mo stretchy="true" form="postfix">]</mo></mrow></mrow><mi>μ</mi></mfrac><mo>−</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">m(t)=\frac{E[S_J]}{\mu}-1.</annotation></semantics></math></p>
+<p>把
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>J</mi></msub><mo>=</mo><mi>t</mi><mo>+</mo><mi>Y</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">S_J=t+Y(t)</annotation></semantics></math>
+代回去，得到</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mfrac><mrow><mi>t</mi><mo>+</mo><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>Y</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><mi>μ</mi></mfrac><mo>−</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">m(t)=\frac{t+E[Y(t)]}{\mu}-1.</annotation></semantics></math></p>
+<p>右邊的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math>
+去掉的是第一個超過
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+的更新。因為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">Y(t)&gt;0</annotation></semantics></math>，還可讀出
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>t</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>&gt;</mo><mi>t</mi><mi>/</mi><mi>μ</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">m(t)&gt;t/\mu-1</annotation></semantics></math>，但不知道餘壽時，不能把均值直接視為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mi>/</mi><mi>μ</mi></mrow><annotation encoding="application/x-tex">t/\mu</annotation></semantics></math>。</p>
+<h3 id="完整算例第-2-小時最後一次與下一次有何不同">完整算例｜第 2
+小時，最後一次與下一次有何不同？</h3>
+<p>各間隔獨立，等機率是 1 或 3 小時。看見第一筆為 1 時，下一筆若是
+3，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">N(2)=1</annotation></semantics></math>；若是
+1，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">N(2)=2</annotation></semantics></math>。看完同一個第一項無法判定
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(2)</annotation></semantics></math>
+是否等於 1，故不能以
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(2)</annotation></semantics></math>
+代入 Wald 等式。下面只列到第一次嚴格超過 2
+的前綴，各列互斥，每條樣本路徑正好落在一列。</p>
+<table>
+<thead>
+<tr class="header">
+<th style="text-align: left;">讀到的間隔</th>
+<th style="text-align: left;">機率</th>
+<th style="text-align: left;">已更新
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(2)</annotation></semantics></math></th>
+<th style="text-align: left;">越界時刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>J</mi></msub><annotation encoding="application/x-tex">S_J</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: left;">3</td>
+<td style="text-align: left;">1/2</td>
+<td style="text-align: left;">0</td>
+<td style="text-align: left;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1、3</td>
+<td style="text-align: left;">1/4</td>
+<td style="text-align: left;">1</td>
+<td style="text-align: left;">4</td>
+</tr>
+<tr class="odd">
+<td style="text-align: left;">1、1、1</td>
+<td style="text-align: left;">1/8</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">3</td>
+</tr>
+<tr class="even">
+<td style="text-align: left;">1、1、3</td>
+<td style="text-align: left;">1/8</td>
+<td style="text-align: left;">2</td>
+<td style="text-align: left;">5</td>
+</tr>
+</tbody>
+</table>
+<p>將各列機率乘上更新次數再相加：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>0</mn><mi>/</mi><mn>2</mn><mo>+</mo><mn>1</mn><mi>/</mi><mn>4</mn><mo>+</mo><mn>2</mn><mi>/</mi><mn>8</mn><mo>+</mo><mn>2</mn><mi>/</mi><mn>8</mn><mo>=</mo><mn>3</mn><mi>/</mi><mn>4</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">m(2)=0/2+1/4+2/8+2/8=3/4.</annotation></semantics></math></p>
+<p>同理，越界時刻的平均是</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>S</mi><mi>J</mi></msub><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mn>3</mn><mi>/</mi><mn>2</mn><mo>+</mo><mn>4</mn><mi>/</mi><mn>4</mn><mo>+</mo><mn>3</mn><mi>/</mi><mn>8</mn><mo>+</mo><mn>5</mn><mi>/</mi><mn>8</mn><mo>=</mo><mn>7</mn><mi>/</mi><mn>2</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">E[S_J]=3/2+4/4+3/8+5/8=7/2.</annotation></semantics></math></p>
+<p>所以
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>Y</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mn>7</mn><mi>/</mi><mn>2</mn><mo>−</mo><mn>2</mn><mo>=</mo><mn>3</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">E[Y(2)]=7/2-2=3/2</annotation></semantics></math>。用
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\mu=2</annotation></semantics></math>
+代入 Wald 的關係式同樣得到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>7</mn><mi>/</mi><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mn>2</mn><mo>−</mo><mn>1</mn><mo>=</mo><mn>3</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">(7/2)/2-1=3/4</annotation></semantics></math>。若錯用截點前的更新，表中
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow></msub><annotation encoding="application/x-tex">S_{N(2)}</annotation></semantics></math>
+依序是 0、1、2、2，其平均
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">3/4</annotation></semantics></math>
+並不等於
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mi>m</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>3</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">\mu m(2)=3/2</annotation></semantics></math>。</p>
+<section id="renewal-wald-first-crossing-check" data-reader-check>
+<h3 id="自查改在第-1-小時截住">自查｜改在第 1 小時截住</h3>
+<p>各段仍獨立且等機率為 1 或 3 小時，恰在第 1
+小時的更新也要計入。列出直到首次越界的所有可能前綴，求
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>S</mi><mi>J</mi></msub><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">E[S_J]</annotation></semantics></math>
+與
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>Y</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow></mrow><annotation encoding="application/x-tex">E[Y(1)]</annotation></semantics></math>，再用
+Wald 的關係式求
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">m(1)</annotation></semantics></math>。</p>
+<details class="note">
+<summary>
+核對答案
+</summary>
+<p>第一個超過 1 的前綴為「3」、「1、1」、「1、3」，機率依序為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>4</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/2,1/4,1/4</annotation></semantics></math>，越界時刻是
+3、2、4。將三個越界時刻加權，得到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><msub><mi>S</mi><mi>J</mi></msub><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">E[S_J]=3</annotation></semantics></math>
+和
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mrow><mo stretchy="true" form="prefix">[</mo><mi>Y</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">]</mo></mrow><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">E[Y(1)]=2</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>3</mn><mi>/</mi><mn>2</mn><mo>−</mo><mn>1</mn><mo>=</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">m(1)=3/2-1=1/2</annotation></semantics></math>。只有第一段是
+1 小時時才在第 1 小時完成一次，直接數也得到一樣的平均。</p>
+</details>
+</section>
+<p>
+延伸教材：Robert Gallager，MIT 6.262，第 4 章
+<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/931ffa0940899c27f34b71ad64fd2bb0_MIT6_262S11_chap04.pdf#page=21">§4.5
+定義與 Wald 等式（印刷 p.175–177／PDF 第 20–22
+頁）</a>、<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/931ffa0940899c27f34b71ad64fd2bb0_MIT6_262S11_chap04.pdf#page=24">§4.5.2
+首次越界（印刷 p.178–179／PDF 第 23–24 頁）</a>；算例及自查為自編。
+</p>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Ross《Introduction to Probability Models》第 10 版 §§7.1–7.3，本地 PDF 第 438–440、445 頁。計數對應及長期速率證明依教材改寫，維護例題與自查為自編。</p><p><a href="/principle-explorer-pages/mathematics/stochastic-processes/renewal-processes/#article-directory">回單元文章目錄</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

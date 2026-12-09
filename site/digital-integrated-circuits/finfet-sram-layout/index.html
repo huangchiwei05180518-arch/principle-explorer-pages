@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FinFET 6T SRAM 如何配置鰭片和共享接點？｜原理探索所</title>
+<meta name="description" content="FinFET 6T SRAM 如何配置鰭片和共享接點？">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>FinFET 6T SRAM 如何配置鰭片和共享接點？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/finfet-sram-layout-cover.svg" width="520" height="152" alt="相鄰兩顆 6T SRAM 共用邊界接點。以一鰭和兩鰭對照核心管的配置。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">一顆 6T SRAM 的六顆電晶體負責兩件事。四顆組成兩個交叉耦合的反相器，維持 Q 和 QB 的相反電位。另兩顆由字線 WL 控制，決定 Q、QB 何時接上位線 BL、BLB。換成 FinFET 之後，接線可以沿用，但每顆管子的寬度要用整數片鰭來配置。</p>
+<section id="track-six-devices"><h2>先在接線圖上找出六顆管子</h2>
+<p>WL 拉低時，兩端的存取管斷開，兩個反相器以回授保存資料。WL 拉高後，左端的存取管接通 BL 與 Q，右端的接通 BLB 與 QB。在俯視示意中，A1 和 A2 就是這兩顆管。P1、N1 與 P2、N2 分別是左右兩組反相器。</p>
+<figure><img src="/principle-explorer-pages/digital-integrated-circuits/previews/finfet-6t-density-schematic.svg" width="420" height="214" alt="高密度 FinFET 6T SRAM 接線，中央是兩個交叉耦合的反相器，每顆核心管一鰭。外側兩顆雙鰭存取管同受字線 WL 控制。"><figcaption>沿 WL 追到兩顆存取管的閘極，再沿兩側的訊號線找到 Q、QB。</figcaption></figure>
+</section>
+<section id="compare-fin-count"><h2>同一個閘極跨過幾片鰭？</h2>
+<p>紫線代表閘極，綠線代表鰭。講義的高密度示例在各顆核心管用一鰭，兩顆存取管各用兩鰭。切到高效能比較時，四顆核心管各加一鰭。這個教學比較把存取管固定在兩鰭，只觀察核心管改變。</p>
+<figure><img src="/principle-explorer-pages/digital-integrated-circuits/previews/finfet-6t-density-layout.svg" width="413" height="186" alt="高密度配置俯視示意。P1、P2、N1、N2 各有一條綠色鰭片。A1、A2 各有兩條，上方相鄰單元經同一個 VDD 接點連到本單元。"><figcaption>看每條紫線跨過幾條綠線。虛線框與接點用來辨認單元的重複方式，上方兩段線共用同一個 VDD 接點。圖未按比例繪製。</figcaption></figure>
+<p>沿用本單元的幾何模型，一片鰭的等效寬度是 2 × 35 ＋ 4＝74 nm。兩鰭就是 148 nm。若讀取時 Q 原本為低，位線會經 A1 和 N1 放電。核心管從一鰭變兩鰭，這條路上的 N1 變寬，A1 維持原寬。幾何圖只能指出哪一段改了，要量 Q 的擾動與穩定性，還需要元件的電性與偏壓。</p>
+<p><a href="/principle-explorer-pages/courses/labs/cmos/?experiment=finfet-sram&amp;cell=density&amp;focus=core">開啟高密度配置</a>，再切到高效能，對照兩張圖上的四顆核心管。<a href="/principle-explorer-pages/digital-integrated-circuits/sram-static-noise-margin/">回看 6T SRAM 的保持與讀取雜訊容限</a>。</p>
+</section>
+<section id="share-cell-contacts"><h2>單元的邊界為什麼穿過接點？</h2>
+<p>講義 Figure 27 的虛線框量出 164 nm × 64 nm，面積約 0.010 µm²。把相同單元排列成陣列時，可以在相鄰單元間安排共用的供電、字線與資料線接點。字線沿所在列接到多顆單元，位線沿所在欄接到多顆單元。同一個接點可服務相鄰電路，單一框內就不用為每個訊號各留一份完整接點面積。</p>
+<p>這個面積是講義所示 Microwind 版圖的數字。站內俯視圖重建器件與接點配置，以簡圖顯示可比較的鰭片數，省略金屬繞線與實際間距。<a href="/principle-explorer-pages/courses/labs/cmos/?experiment=finfet-sram&amp;cell=density&amp;focus=shared">標示共享接點</a>。<a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-A8-finfet-6t.zip" download>下載兩種配置、可重開設定與同源 SVG</a>。</p>
+<p><strong>自查</strong>　只把 N1 從一鰭改成兩鰭，BL 通往地的路上，哪一顆還維持原寬？A1 仍是兩鰭，這次只改核心反相器的 N1。</p>
+<p>資料採自 A8 指定教材 Étienne Sicard《Introducing 7-nm FinFET technology in Microwind》，PDF 第 21 頁（內頁第 20 頁）Figure 27 及 Section 7。74／148 nm 是從本單元的幾何參數換算。</p>
+</section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/process-layout/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/mos-parasitic-capacitance/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

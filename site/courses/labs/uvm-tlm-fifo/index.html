@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UVM 圖 6｜深度一的 TLM FIFO</title><style>
+body{margin:0;color:#17463c;background:#f4f7f4;font:17px system-ui,sans-serif}main{max-width:900px;margin:auto;padding:20px 17px}a{color:inherit}h1{margin:14px 0 7px}p{line-height:1.55;margin:8px 0}svg{width:100%;height:auto;display:block}article{border:1px solid #b8cbc3;border-radius:12px;background:#fffdf8;padding:10px 13px;margin:11px 0}.buttons{display:flex;gap:8px;flex-wrap:wrap}button,.tool,select{border:1px solid #668d80;border-radius:6px;padding:6px 10px;background:#fffdf8;color:#17463c;font:inherit}button:not(:disabled),select,.tool{cursor:pointer}button:disabled{opacity:.55}.status{display:grid;grid-template-columns:1fr 1fr;gap:6px 18px}ol{padding-left:25px}code{font-size:.92em}</style></head><body><main>
+<a href="/principle-explorer-pages/systemverilog/uvm-agent/#tlm-fifo-blocking">返回一般 TLM FIFO 課文</a>
+<h1>圖 6｜深度一的 TLM FIFO</h1>
+<p>一次只選一個動作。阻塞呼叫標為等待，另一方補上必要動作後，示意器接著完成等待中的呼叫；這不是模擬器的多執行緒排程結果。</p>
+<article id="graph" aria-label="TLM FIFO 接線圖"></article>
+<div class="buttons"><label>起始佇列 <select id="preset"><option value="empty">空</option><option value="full">滿：t1</option></select></label> <button id="reset">重新開始</button> <a id="export" class="tool" download="uvm-fig6-tlm-fifo.svg">下載 SVG</a></div>
+<article class="status" aria-live="polite"><div><strong>佇列（容量 1）</strong><p id="queue"></p></div><div><strong>等待中的呼叫</strong><p id="pending"></p></div></article>
+<article><strong>producer</strong><div class="buttons"><button data-action="put">put()</button><button data-action="try_put">try_put()</button></div><p id="next"></p></article>
+<article><strong>get_consumer</strong><div class="buttons"><button data-action="get">get()</button><button data-action="try_get">try_get()</button><button data-action="peek">peek()</button><button data-action="try_peek">try_peek()</button></div><p>本練習只在非空時開放 <code>peek()</code>；真實的阻塞 <code>peek()</code> 在空時也會等待。<code>peek</code> 不會取走或複製物件。</p></article>
+<article><strong>本輪動作</strong><ol id="events" aria-live="polite"></ol></article>
+<p>原圖角色依 Accellera UVM 1.2 §2.3.1.4–.5；同版 <code>uvm_tlm_fifo</code> 預設容量 1，只有容量參數設 0 才表示不設上限。</p>
+<script type="module" src="./run.mjs"></script>
+</main></body></html>

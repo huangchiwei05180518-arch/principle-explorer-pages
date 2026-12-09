@@ -1,0 +1,540 @@
+[
+  {
+    "course": "discrete-math",
+    "courseTitle": "離散數學",
+    "title": "真值表與等價反例",
+    "slug": "truth-table-counterexamples",
+    "href": "/principle-explorer-pages/mathematics/labs/discrete-math/truth-table-counterexamples/",
+    "unit": "/principle-explorer-pages/mathematics/logic-proof/",
+    "unitTitle": "邏輯與證明",
+    "summary": "改變命題的寫法與真值指派，找出推翻等價的一列。",
+    "related": [
+      {
+        "href": "/principle-explorer-pages/logic/propositions/#l2",
+        "label": "回讀條件句與反例"
+      },
+      {
+        "href": "/principle-explorer-pages/logic/depth.html#entail",
+        "label": "回讀逐列檢查與反例"
+      }
+    ],
+    "sources": [
+      {
+        "label": "Oscar Levin《Discrete Mathematics: An Open Introduction》第 4 版 §1.3.3",
+        "note": "採用定義 1.3.5 的逐列判準與定理 1.3.6 的逆否等價。參數控制與比較步驟為本站編寫。",
+        "href": "https://discrete.openmathbooks.org/dmoi4/sec_logic-rules.html"
+      }
+    ],
+    "keywords": [
+      "真值表",
+      "邏輯等價",
+      "反例",
+      "逆否命題",
+      "truth table"
+    ],
+    "takeaway": "你找到一列兩式都為假。這一列能證明等價、推翻等價，還是要繼續檢查？"
+  },
+  {
+    "course": "discrete-math",
+    "courseTitle": "離散數學",
+    "title": "一筆畫的連通與度數實驗",
+    "slug": "euler-trail-design",
+    "href": "/principle-explorer-pages/mathematics/labs/discrete-math/euler-trail-design/",
+    "unit": "/principle-explorer-pages/mathematics/units/graphs/",
+    "unitTitle": "圖論入門：圖的結構與連通",
+    "summary": "增減無向圖的邊，分辨圖不連通、起終點不同和可以繞回起點的情況。",
+    "related": [
+      {
+        "href": "/principle-explorer-pages/mathematics/graph-euler-trails/#parity",
+        "label": "回讀歐拉路徑的奇偶判準"
+      },
+      {
+        "href": "/principle-explorer-pages/mathematics/graph-euler-trails/#splice",
+        "label": "回讀如何接合兩段迴路"
+      }
+    ],
+    "sources": [
+      {
+        "label": "Oscar Levin《Discrete Mathematics: An Open Introduction》第 4 版 §2.4",
+        "note": "§2.4.2 的進出配對與迴路接合提供推論依據。沿用本站課文明示的連通前提，將雙三角形延伸成跨接與刪邊實驗。",
+        "href": "https://discrete.openmathbooks.org/dmoi4/sec_gt-paths.html"
+      }
+    ],
+    "keywords": [
+      "歐拉路徑",
+      "歐拉迴路",
+      "一筆畫",
+      "連通",
+      "Euler trail"
+    ],
+    "takeaway": "若一張圖所有頂點的度數都是偶數，還要檢查什麼，才能保證走成歐拉迴路？"
+  },
+  {
+    "course": "number-theory",
+    "courseTitle": "數論",
+    "title": "線性同餘的解數與間距",
+    "slug": "linear-congruence-solutions",
+    "href": "/principle-explorer-pages/mathematics/labs/number-theory/linear-congruence-solutions/",
+    "unit": "/principle-explorer-pages/mathematics/units/divisibility/",
+    "unitTitle": "整除與最大公因數",
+    "summary": "移動目標線，看四個解怎麼一起消失。",
+    "related": [
+      {
+        "href": "/principle-explorer-pages/mathematics/number-theory/linear/#exist",
+        "label": "回讀有解的條件"
+      },
+      {
+        "href": "/principle-explorer-pages/mathematics/number-theory/linear/#reduce",
+        "label": "回讀怎麼列齊所有解"
+      }
+    ],
+    "sources": [
+      {
+        "label": "Karl-Dieter Crisman《Number Theory: In Context and Interactive》2024 年 6 月版 §5.1–§5.2",
+        "note": "§5.1 命題 5.1.1、5.1.3（書頁 55–56）支持有解判準與解數。§5.2（書頁 57 起）說明同時約去係數、右端與模數。本實驗另造參數組比較。",
+        "href": "https://www.math.gordon.edu/ntic/ntic/section-solve-lin-cong.html"
+      }
+    ],
+    "keywords": [
+      "線性同餘",
+      "最大公因數",
+      "模逆元",
+      "linear congruence"
+    ],
+    "takeaway": "若只知道 gcd(a,m) = 4，能斷定方程有四個餘數解嗎？需要再知道什麼？"
+  },
+  {
+    "course": "number-theory",
+    "courseTitle": "數論",
+    "title": "模冪從哪一步開始循環？",
+    "slug": "modular-power-cycles",
+    "href": "/principle-explorer-pages/mathematics/labs/number-theory/modular-power-cycles/",
+    "unit": "/principle-explorer-pages/mathematics/units/divisibility/",
+    "unitTitle": "整除與最大公因數",
+    "summary": "同樣乘 2，換個模數就會走出不同循環。",
+    "related": [
+      {
+        "href": "/principle-explorer-pages/mathematics/number-theory/order/#order",
+        "label": "回讀乘法階的存在條件"
+      },
+      {
+        "href": "/principle-explorer-pages/mathematics/number-theory/order/#boundary",
+        "label": "回讀有重複但回不到 1 的原因"
+      }
+    ],
+    "sources": [
+      {
+        "label": "Karl-Dieter Crisman《Number Theory: In Context and Interactive》2024 年 6 月版 §8.3.3.5、§9.1",
+        "note": "定義 8.3.10（書頁 116）及 §9.1（書頁 122 起）提供可逆元素與乘法階的背景。前段與循環的比較依本站〈模乘法階與冪的週期〉延伸。",
+        "href": "https://www.math.gordon.edu/ntic/ntic/section-intro-groups.html"
+      }
+    ],
+    "keywords": [
+      "模冪",
+      "乘法階",
+      "循環",
+      "週期",
+      "multiplicative order"
+    ],
+    "takeaway": "模 6 時，底數 2 在第 1、3 步都餘 2。能直接用「指數除以 2 的餘數」查任意正次方嗎？"
+  },
+  {
+    "course": "linear-algebra",
+    "courseTitle": "線性代數",
+    "title": "線性映射下的方格與秩",
+    "slug": "matrix-grid-rank",
+    "href": "/principle-explorer-pages/mathematics/labs/linear-algebra/matrix-grid-rank/",
+    "unit": "/principle-explorer-pages/mathematics/units/linear-maps-and-bases-unit/",
+    "unitTitle": "線性映射與換基底",
+    "summary": "換一個矩陣，看看方格會保有面積、壓成線段，還是縮到原點。",
+    "related": [
+      {
+        "href": "/principle-explorer-pages/mathematics/linear-algebra/linear-maps-kernel-image/#rank-nullity",
+        "label": "線性映射的像與秩"
+      },
+      {
+        "href": "/principle-explorer-pages/mathematics/linear-algebra/matrix-representations-change-of-basis/#basis-images",
+        "label": "從基底向量讀矩陣的各欄"
+      }
+    ],
+    "sources": [
+      {
+        "label": "Gilbert Strang《Introduction to Linear Algebra》第 5 版 §8.1，頁 401–403",
+        "note": "參考線性映射如何保留向量組合及線段關係。"
+      },
+      {
+        "label": "Gilbert Strang《Introduction to Linear Algebra》第 5 版 §5.3，頁 273、277–278",
+        "note": "參考平行四邊形面積與行列式。矩陣組合與變形格線為本站自編。"
+      },
+      {
+        "label": "MIT 18.06SC｜Linear Transformations and Their Matrices",
+        "href": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/pages/positive-definite-matrices-and-applications/linear-transformations-and-their-matrices/",
+        "note": "參考把矩陣視為整個輸入空間的映射。"
+      }
+    ],
+    "keywords": [
+      "線性變換",
+      "矩陣方格",
+      "matrix transformation",
+      "行列式",
+      "rank"
+    ],
+    "takeaway": "兩個案例的行列式都是零。怎麼分辨方格會壓成線段還是原點？"
+  },
+  {
+    "course": "linear-algebra",
+    "courseTitle": "線性代數",
+    "title": "最小平方解與正交殘差",
+    "slug": "least-squares-projection",
+    "href": "/principle-explorer-pages/mathematics/labs/linear-algebra/least-squares-projection/",
+    "unit": "/principle-explorer-pages/mathematics/units/least-squares-unit/",
+    "unitTitle": "最小平方法",
+    "summary": "拖動直線上的候選點，找出離目標最近的位置。",
+    "related": [
+      {
+        "href": "/principle-explorer-pages/mathematics/linear-algebra/least-squares-line-fit/#least-squares",
+        "label": "從殘差平方看最小平方法"
+      },
+      {
+        "href": "/principle-explorer-pages/mathematics/linear-algebra/subspace-projection-normal-equations/#normal-equations",
+        "label": "從殘差正交得到常態方程"
+      }
+    ],
+    "sources": [
+      {
+        "label": "Gilbert Strang《Introduction to Linear Algebra》第 5 版 §§4.2–4.3，頁 206–209、219–220",
+        "note": "參考直線上的投影係數、殘差正交與平方長度分解。候選向量與比較題為本站自編。"
+      },
+      {
+        "label": "MIT 18.06SC｜Projection Matrices and Least Squares，Problems 16.2–16.4",
+        "href": "https://ocw.mit.edu/courses/18-06sc-linear-algebra-fall-2011/33fdb9f7b7787e26752169e249def994_MIT18_06SCF11_Ses2.3prob.pdf",
+        "note": "參考比較目標在欄空間內、外時的殘差，改成一維候選空間的操作。"
+      }
+    ],
+    "keywords": [
+      "最小平方",
+      "least squares",
+      "正交投影",
+      "殘差",
+      "投影矩陣"
+    ],
+    "takeaway": "找到最佳點後，為什麼有時還看得到一段殘差？"
+  },
+  {
+    "course": "statistics",
+    "courseTitle": "統計",
+    "title": "移動一筆資料，右鬚會去哪？",
+    "slug": "outliers-and-robust-summaries",
+    "href": "/principle-explorer-pages/mathematics/labs/statistics/outliers-and-robust-summaries/",
+    "unit": "/principle-explorer-pages/mathematics/units/statistical-exploration-and-design-unit/",
+    "unitTitle": "資料探索與研究設計",
+    "summary": "只移動第九筆，看看平均數、中位數和箱鬚各怎麼變。",
+    "related": [
+      {
+        "href": "/principle-explorer-pages/mathematics/statistics/descriptive-distributions-and-robust-summaries/#quartiles-and-boxplots",
+        "label": "由四分位數與 1.5 IQR 讀出箱形圖"
+      },
+      {
+        "href": "/principle-explorer-pages/mathematics/statistics/descriptive-distributions-and-robust-summaries/#location-and-spread",
+        "label": "平均數、中位數與散布的定義"
+      }
+    ],
+    "sources": [
+      {
+        "label": "David M. Lane 等《Introduction to Statistics》頁 92–96、131–135、144–148",
+        "href": "https://www.onlinestatbook.com/Online_Statistics_Education.pdf#page=92",
+        "note": "參考箱形圖、中心量與散布量的定義。本 Lab 固定同一種四分位數規約，資料與比較題為本站自編。"
+      },
+      {
+        "label": "Online Statistics Education｜Mean and Median Demonstration",
+        "href": "https://www.onlinestatbook.com/2/summarizing_distributions/mean_median_sim.html",
+        "note": "參考讓讀者修改資料再比較中心量的設計。"
+      }
+    ],
+    "keywords": [
+      "離群值",
+      "箱形圖",
+      "四分位距",
+      "median",
+      "robust statistics"
+    ],
+    "takeaway": "最大值從 26 移到 27，右鬚為什麼縮回 13？"
+  },
+  {
+    "course": "statistics",
+    "courseTitle": "統計",
+    "title": "Wilson 信賴區間與實際涵蓋率",
+    "slug": "wilson-interval-coverage",
+    "href": "/principle-explorer-pages/mathematics/labs/statistics/wilson-interval-coverage/",
+    "unit": "/principle-explorer-pages/mathematics/units/robust-statistical-inference-unit/",
+    "unitTitle": "不等變異、比例與多重推論",
+    "summary": "把每次抽樣的筆數加倍，看看區間寬度和涵蓋率怎麼變。",
+    "related": [
+      {
+        "href": "/principle-explorer-pages/mathematics/statistics/proportion-score-intervals-and-testing/#wilson-score",
+        "label": "由分數檢定反解 Wilson 區間"
+      },
+      {
+        "href": "/principle-explorer-pages/mathematics/statistics/confidence-interval-coverage/#coverage",
+        "label": "從重複抽樣讀出涵蓋率"
+      }
+    ],
+    "sources": [
+      {
+        "label": "David M. Lane 等《Introduction to Statistics》頁 337–338、358–359",
+        "href": "https://www.onlinestatbook.com/Online_Statistics_Education.pdf#page=337",
+        "note": "參考重複抽樣下的信賴區間涵義與比例估計的抽樣模型。"
+      },
+      {
+        "label": "NIST/SEMATECH e-Handbook §7.2.4.1｜Wilson interval",
+        "href": "https://www.itl.nist.gov/div898/handbook/prc/section2/prc241.htm",
+        "note": "參考 Wilson 端點，本站用二項機率逐項加總得到其有限樣本涵蓋率。"
+      },
+      {
+        "label": "Online Statistics Education｜Confidence Interval Demonstration",
+        "href": "https://onlinestatbook.com/mobile/estimation/ci_sim.html",
+        "note": "參考以橫線顯示區間、用母體參數的固定位置比對涵蓋，計算改為二項枚舉。"
+      }
+    ],
+    "keywords": [
+      "Wilson 信賴區間",
+      "涵蓋率",
+      "覆蓋率",
+      "coverage",
+      "二項分布"
+    ],
+    "takeaway": "為什麼從 5 筆改成 10 筆後，平均區間縮短，涵蓋率也下降？"
+  },
+  {
+    "course": "information-theory",
+    "courseTitle": "資訊理論",
+    "title": "改變符號機率，Huffman 平均碼長怎麼變？",
+    "slug": "huffman-weight-experiment",
+    "href": "/principle-explorer-pages/mathematics/labs/information-theory/huffman-weight-experiment/",
+    "unit": "/principle-explorer-pages/mathematics/units/advanced-lossless-information-unit/",
+    "unitTitle": "資料處理與無失真壓縮",
+    "summary": "讓 A 更常出現，看它的碼字會不會變短。",
+    "related": [
+      {
+        "href": "/principle-explorer-pages/mathematics/information-theory/huffman-and-block-coding/#huffman-steps",
+        "label": "從合併紀錄讀回 Huffman 碼字"
+      }
+    ],
+    "sources": [
+      {
+        "label": "陳伯寧《資訊理論》第 3 章 §3.3.3(A)，印刷 I:3-63–70",
+        "href": "https://video.ocw.nycu.edu.tw/pub/inft072/handout/Chapter%203.pdf#page=64",
+        "note": "最佳前綴碼、逐次合併及同權重選擇。本 Lab 的四符號資料由本站編寫。"
+      },
+      {
+        "label": "MIT 6.02 Problem Set 1，Python Task 1",
+        "href": "https://ocw.mit.edu/courses/6-02-introduction-to-eecs-ii-digital-communication-systems-fall-2012/ade7157c7f80238dececc3788d97c147_MIT6_02F12_ps1.pdf#page=6",
+        "note": "參考由符號機率核對各符號碼長的作業形式。"
+      }
+    ],
+    "keywords": [
+      "Huffman Lab",
+      "霍夫曼",
+      "前綴碼",
+      "平均碼長",
+      "無失真壓縮"
+    ],
+    "takeaway": "A 變短時有些碼字變長了，平均為什麼還是變短？"
+  },
+  {
+    "course": "information-theory",
+    "courseTitle": "資訊理論",
+    "title": "同一條二元通道，換輸入會改變什麼？",
+    "slug": "binary-channel-input-experiment",
+    "href": "/principle-explorer-pages/mathematics/labs/information-theory/binary-channel-input-experiment/",
+    "unit": "/principle-explorer-pages/mathematics/units/discrete-channels-and-capacity/",
+    "unitTitle": "離散通道與容量",
+    "summary": "先保持翻轉率，改變送出 1 的比例。看互資訊會不會跟著變。",
+    "related": [
+      {
+        "href": "/principle-explorer-pages/mathematics/information-theory/binary-symmetric-channel-capacity/#binary-symmetric-channel",
+        "label": "二元對稱通道的互資訊與容量"
+      }
+    ],
+    "sources": [
+      {
+        "label": "陳伯寧《資訊理論》第 4 章 §4.2、§4.5.1，印刷 I:4-8–9、I:4-48–50",
+        "href": "https://video.ocw.nycu.edu.tw/pub/inft072/handout/Chapter%204.pdf#page=9",
+        "note": "二元對稱通道定義、條件熵與 Example 4.18 的容量。滑桿組合由本站編寫。"
+      }
+    ],
+    "keywords": [
+      "BSC Lab",
+      "二元對稱通道",
+      "通道容量",
+      "互資訊",
+      "翻轉機率"
+    ],
+    "takeaway": "比較 50% 與 100% 翻轉的結果。為什麼翻得更頻繁，反而可以讓接收端完全還原？"
+  },
+  {
+    "course": "coding-theory",
+    "courseTitle": "編碼理論",
+    "title": "最近的碼字一定是原本送出的嗎？",
+    "slug": "nearest-neighbor-recovery",
+    "href": "/principle-explorer-pages/mathematics/labs/coding-theory/nearest-neighbor-recovery/",
+    "unit": "/principle-explorer-pages/mathematics/units/hamming-distance-and-error-control/",
+    "unitTitle": "Hamming 距離與偵錯更正",
+    "summary": "改變翻轉位元，比較最近鄰唯一、平手與誤判的情形。",
+    "related": [
+      {
+        "href": "/principle-explorer-pages/mathematics/coding-theory/hamming-distance-and-nearest-neighbor/#nearest-neighbor",
+        "label": "回讀最近鄰解碼"
+      },
+      {
+        "href": "/principle-explorer-pages/mathematics/coding-theory/minimum-distance-and-error-guarantees/#correction",
+        "label": "回讀最小距離與更正保證"
+      }
+    ],
+    "sources": [
+      {
+        "label": "Raymond Hill，《A First Course in Coding Theory》第 1 章，印刷頁 3–8",
+        "note": "例 1.5 的五位元碼本，以及定理 1.9、推論 1.10 的偵錯與更正界線。翻轉設定與比較表為本站編寫。"
+      }
+    ],
+    "keywords": [
+      "漢明距離",
+      "Hamming 距離",
+      "最近鄰",
+      "碼本",
+      "更正保證"
+    ],
+    "takeaway": "在「再翻第 1 位」的設定中，只驗碼本會報錯。為什麼最近鄰還是會輸出一個錯的碼字？"
+  },
+  {
+    "course": "coding-theory",
+    "courseTitle": "編碼理論",
+    "title": "用同一組規則編碼和驗碼",
+    "slug": "encode-and-check",
+    "href": "/principle-explorer-pages/mathematics/labs/coding-theory/encode-and-check/",
+    "unit": "/principle-explorer-pages/mathematics/units/parity-checks-and-syndromes/",
+    "unitTitle": "同位檢查與症候解碼",
+    "summary": "從生成矩陣取得碼字，再找出哪些位元變動連同位檢查都看不出來。",
+    "related": [
+      {
+        "href": "/principle-explorer-pages/mathematics/coding-theory/parity-check-matrices/#five-bit-checks",
+        "label": "回讀五位元碼的三組檢查"
+      },
+      {
+        "href": "/principle-explorer-pages/mathematics/coding-theory/binary-linear-codes-and-generator-matrix/#generator-matrix",
+        "label": "回讀生成矩陣與 XOR"
+      }
+    ],
+    "sources": [
+      {
+        "label": "Raymond Hill，《A First Course in Coding Theory》第 5–7 章",
+        "note": "印刷頁 50–51、55 的系統形與編碼，第 6 章習題 6.1 的線性碼操作，以及印刷頁 70–71 定理 7.6 的同位檢查矩陣。使用本站現有的五位元碼順序，改為比較多組翻轉的影響。"
+      },
+      {
+        "label": "IIIT Hyderabad Virtual Labs，Generator Matrix",
+        "href": "https://ecc-iiith.vlabs.ac.in/exp/generator-matrix/index.html",
+        "note": "參考把編碼、生成碼本和同位檢查放在同一實驗的設計。"
+      }
+    ],
+    "keywords": [
+      "生成矩陣",
+      "同位檢查矩陣",
+      "奇偶檢查",
+      "XOR",
+      "二元線性碼"
+    ],
+    "takeaway": "兩次都翻到了第 2 位。請用三組的檢查位置，解釋只翻第 2 位會報錯，翻第 2、3、5 位卻會通過。"
+  },
+  {
+    "course": "coding-theory",
+    "courseTitle": "編碼理論",
+    "title": "為什麼檢查全過，資料還是錯的？",
+    "slug": "hamming-miscorrection",
+    "href": "/principle-explorer-pages/mathematics/labs/coding-theory/hamming-miscorrection/",
+    "unit": "/principle-explorer-pages/mathematics/units/hamming-codes-and-bounds/",
+    "unitTitle": "Hamming 碼與距離界",
+    "summary": "讓 Hamming 解碼器遇到一位、兩位與三位翻轉，追蹤它做出的決定。",
+    "related": [
+      {
+        "href": "/principle-explorer-pages/mathematics/coding-theory/binary-hamming-codes/#column-order",
+        "label": "回讀這組 Hamming 碼的實際欄序"
+      },
+      {
+        "href": "/principle-explorer-pages/mathematics/coding-theory/single-error-syndrome-decoding/#columns",
+        "label": "回讀為什麼單錯症候對應一欄"
+      }
+    ],
+    "sources": [
+      {
+        "label": "Raymond Hill，《A First Course in Coding Theory》第 8 章，印刷頁 81–84、93",
+        "note": "定理 8.2 前後的二元 Hamming 碼建構與症候解碼，習題 8.1 比較單錯與多錯。本站使用［7,4］碼的既有欄序及自行設計的翻轉設定。"
+      },
+      {
+        "label": "IIIT Hyderabad Virtual Labs，Hamming Codes",
+        "href": "https://virtual-labs.github.io/exp-hamming-codes-iiith/procedure.html",
+        "note": "參考逐位翻轉和提交的操作，本站另加入多位錯誤的實驗。"
+      },
+      {
+        "label": "MIT 6.02，Problem Set 2，Python Task #2",
+        "href": "https://ocw.mit.edu/courses/6-02-introduction-to-eecs-ii-digital-communication-systems-fall-2012/e152b00717ecd56108896ad71c310c29_MIT6_02F12_ps2.pdf#page=7",
+        "note": "參考無錯與所有單錯位置的測試設計。函式介面、資料和多錯對照為本站編寫。"
+      }
+    ],
+    "keywords": [
+      "Hamming 碼",
+      "漢明碼",
+      "症候",
+      "單錯更正",
+      "雙錯",
+      "誤更正",
+      "Python"
+    ],
+    "takeaway": "固定原碼字時，為什麼「只翻第 3 位」和「翻第 2、5 位」都會讓解碼器翻第 3 位？"
+  },
+  {
+    "course": "coding-theory",
+    "courseTitle": "編碼理論",
+    "title": "兩格消失和一格錯誤，哪個能救？",
+    "slug": "reed-solomon-recovery",
+    "href": "/principle-explorer-pages/mathematics/labs/coding-theory/reed-solomon-recovery/",
+    "unit": "/principle-explorer-pages/mathematics/units/reed-solomon-codes/",
+    "unitTitle": "Reed–Solomon 碼",
+    "summary": "控制擦除、錯值與容許範圍，觀察 Reed–Solomon 何時能唯一還原。",
+    "related": [
+      {
+        "href": "/principle-explorer-pages/mathematics/coding-theory/reed-solomon-evaluation/#evaluation",
+        "label": "回讀用有限體取值編碼"
+      },
+      {
+        "href": "/principle-explorer-pages/mathematics/coding-theory/reed-solomon-errors-and-erasures/#uniqueness-bound",
+        "label": "回讀擦除與未知錯誤的判準"
+      }
+    ],
+    "sources": [
+      {
+        "label": "Raymond Hill，《A First Course in Coding Theory》第 3 章，印刷頁 31–36",
+        "note": "模質數的有限體運算。採用本站課文的模 5 算例。"
+      },
+      {
+        "label": "CMU《Introduction to Coding Theory》，Notes 6，Definition 1、Theorem 2",
+        "href": "https://www.cs.cmu.edu/~venkatg/teaching/codingtheory/notes/notes6.pdf",
+        "note": "Reed–Solomon 的取值編碼和距離。"
+      },
+      {
+        "label": "CMU《Introduction to Coding Theory》，Notes 7，§§3.2–3.3、§5.2",
+        "href": "https://www.cs.cmu.edu/~venkatg/teaching/codingtheory/notes/notes7.pdf#page=5",
+        "note": "參考用保留點插值及錯誤與擦除的可解範圍。本頁用 25 個小例候選直接核對。"
+      }
+    ],
+    "keywords": [
+      "Reed–Solomon",
+      "Reed-Solomon",
+      "RS 碼",
+      "擦除",
+      "有限體",
+      "插值",
+      "更正半徑"
+    ],
+    "takeaway": "容許一格錯值又擦除一格時，為什麼有時會找到多個候選，有時仍可找出唯一候選？"
+  }
+]

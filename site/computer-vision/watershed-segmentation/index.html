@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>形態分水嶺：從高度圖找到區域邊界｜原理探索所</title><meta name="description" content="逐層淹沒同一張高度圖，比較保留所有低點與只放兩個標記時的分割。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/computer-vision/processing-figures.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head><body data-course-subject="資訊">
+<main id="main" data-article-body>
+<h1>形態分水嶺：從高度圖找到區域邊界</h1>
+<p class="lead">分水嶺用來找相鄰區域之間的分界。把影像當成高度圖，從標記開始逐層填入，兩區快相接時留下界線。下面比較三個低點和兩個指定標記得到的結果。</p>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/computer-vision/previews/watershed-segmentation.svg" width="520" height="152" alt="相接的兩塊前景用不同標記分成兩個區域。" fetchpriority="high" decoding="async">
+  <a class="article-cover-link" href="#flooding">看圖解</a>
+</div>
+<!-- article-cover:end -->
+<section id="flooding">
+  <h2 data-topic-terms="形態分水嶺|浸水模擬|梯度高度圖|集水區|morphological watershed|watershed flooding">水位升高時，分界在哪裡出現？</h2>
+  <p>原圖的灰階描述亮暗，這裡的高度用來控制何時能跨過一格。實際分割常取<a href="/principle-explorer-pages/computer-vision/sobel-edges/#magnitude-direction">梯度強度</a>當高度。平坦區內部通常較低，亮暗突然改變的邊緣通常較高。先看一列 11 格的例子，只允許走到左右的鄰格。</p>
+<figure id="flood-figure" class="cv-static-comparison" data-reader-visual>
+<svg data-cv-diagram xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 344" width="420" height="344" lang="en" role="img" aria-labelledby="flood-figure-title flood-figure-desc">
+<title id="flood-figure-title">A height profile flooded at three levels</title><desc id="flood-figure-desc">Eleven pixels have heights 3, 1, 2, 4, 2, 3, 5, 3, 2, 1, 3. At level 3, three basins are separate. At level 4, a ridge forms at pixel 4. At level 5, a second ridge forms at pixel 7.</desc>
+
+<g font-family="system-ui,sans-serif" fill="var(--cv-ink)" font-size="16" text-anchor="middle">
+<text x="30" y="23" text-anchor="start" font-weight="650">Height profile</text>
+<path d="M30 85H390" fill="none" stroke="var(--cv-line)" stroke-dasharray="4 4"/>
+<path d="M30 66H390" fill="none" stroke="var(--cv-line)" stroke-dasharray="4 4"/>
+<path d="M30 47H390" fill="none" stroke="var(--cv-line)" stroke-dasharray="4 4"/>
+<polyline points="45,85 78,123 111,104 144,66 177,104 210,85 243,47 276,85 309,104 342,123 375,85" fill="none" stroke="var(--cv-accent)" stroke-width="2.6" stroke-linejoin="round"/>
+<g data-height-position="1" data-height="3"><circle cx="45" cy="85" r="4.2" fill="var(--cv-accent)"/><text x="45" y="76" font-weight="650">3</text><text x="45" y="151" font-size="14" fill="var(--cv-muted)">1</text></g>
+<g data-height-position="2" data-height="1"><circle cx="78" cy="123" r="4.2" fill="var(--cv-accent)"/><text x="78" y="114" font-weight="650">1</text><text x="78" y="151" font-size="14" fill="var(--cv-muted)">2</text></g>
+<g data-height-position="3" data-height="2"><circle cx="111" cy="104" r="4.2" fill="var(--cv-accent)"/><text x="111" y="95" font-weight="650">2</text><text x="111" y="151" font-size="14" fill="var(--cv-muted)">3</text></g>
+<g data-height-position="4" data-height="4"><circle cx="144" cy="66" r="4.2" fill="var(--cv-accent)"/><text x="144" y="57" font-weight="650">4</text><text x="144" y="151" font-size="14" fill="var(--cv-muted)">4</text></g>
+<g data-height-position="5" data-height="2"><circle cx="177" cy="104" r="4.2" fill="var(--cv-accent)"/><text x="177" y="95" font-weight="650">2</text><text x="177" y="151" font-size="14" fill="var(--cv-muted)">5</text></g>
+<g data-height-position="6" data-height="3"><circle cx="210" cy="85" r="4.2" fill="var(--cv-accent)"/><text x="210" y="76" font-weight="650">3</text><text x="210" y="151" font-size="14" fill="var(--cv-muted)">6</text></g>
+<g data-height-position="7" data-height="5"><circle cx="243" cy="47" r="4.2" fill="var(--cv-accent)"/><text x="243" y="38" font-weight="650">5</text><text x="243" y="151" font-size="14" fill="var(--cv-muted)">7</text></g>
+<g data-height-position="8" data-height="3"><circle cx="276" cy="85" r="4.2" fill="var(--cv-accent)"/><text x="276" y="76" font-weight="650">3</text><text x="276" y="151" font-size="14" fill="var(--cv-muted)">8</text></g>
+<g data-height-position="9" data-height="2"><circle cx="309" cy="104" r="4.2" fill="var(--cv-accent)"/><text x="309" y="95" font-weight="650">2</text><text x="309" y="151" font-size="14" fill="var(--cv-muted)">9</text></g>
+<g data-height-position="10" data-height="1"><circle cx="342" cy="123" r="4.2" fill="var(--cv-accent)"/><text x="342" y="114" font-weight="650">1</text><text x="342" y="151" font-size="14" fill="var(--cv-muted)">10</text></g>
+<g data-height-position="11" data-height="3"><circle cx="375" cy="85" r="4.2" fill="var(--cv-accent)"/><text x="375" y="76" font-weight="650">3</text><text x="375" y="151" font-size="14" fill="var(--cv-muted)">11</text></g>
+</g>
+<g data-stage="level-3" transform="translate(0 182)" font-family="system-ui,sans-serif" text-anchor="middle" fill="var(--cv-ink)">
+<text x="30" y="-9" text-anchor="start" font-size="17" font-weight="650">Water level 3</text>
+<g data-position="1" data-state="A" transform="translate(30 0)"><rect width="30" height="28" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">A</text></g>
+<g data-position="2" data-state="A" transform="translate(63 0)"><rect width="30" height="28" fill="var(--cv-signal)" stroke="var(--cv-line)"/><rect x="2" y="2" width="26" height="24" fill="none" stroke="var(--cv-ochre)" stroke-width="2.1"/><text x="15" y="20" font-size="18" font-weight="650">A</text></g>
+<g data-position="3" data-state="A" transform="translate(96 0)"><rect width="30" height="28" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">A</text></g>
+<g data-position="4" data-state="X" transform="translate(129 0)"><rect width="30" height="28" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">·</text></g>
+<g data-position="5" data-state="B" transform="translate(162 0)"><rect width="30" height="28" fill="var(--cv-alternate)" stroke="var(--cv-line)"/><rect x="2" y="2" width="26" height="24" fill="none" stroke="var(--cv-ochre)" stroke-width="2.1"/><text x="15" y="20" font-size="18" font-weight="650">B</text></g>
+<g data-position="6" data-state="B" transform="translate(195 0)"><rect width="30" height="28" fill="var(--cv-alternate)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">B</text></g>
+<g data-position="7" data-state="X" transform="translate(228 0)"><rect width="30" height="28" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">·</text></g>
+<g data-position="8" data-state="C" transform="translate(261 0)"><rect width="30" height="28" fill="var(--cv-slate)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">C</text></g>
+<g data-position="9" data-state="C" transform="translate(294 0)"><rect width="30" height="28" fill="var(--cv-slate)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">C</text></g>
+<g data-position="10" data-state="C" transform="translate(327 0)"><rect width="30" height="28" fill="var(--cv-slate)" stroke="var(--cv-line)"/><rect x="2" y="2" width="26" height="24" fill="none" stroke="var(--cv-ochre)" stroke-width="2.1"/><text x="15" y="20" font-size="18" font-weight="650">C</text></g>
+<g data-position="11" data-state="C" transform="translate(360 0)"><rect width="30" height="28" fill="var(--cv-slate)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">C</text></g>
+</g>
+<g data-stage="level-4" transform="translate(0 242)" font-family="system-ui,sans-serif" text-anchor="middle" fill="var(--cv-ink)">
+<text x="30" y="-9" text-anchor="start" font-size="17" font-weight="650">Water level 4</text>
+<g data-position="1" data-state="A" transform="translate(30 0)"><rect width="30" height="28" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">A</text></g>
+<g data-position="2" data-state="A" transform="translate(63 0)"><rect width="30" height="28" fill="var(--cv-signal)" stroke="var(--cv-line)"/><rect x="2" y="2" width="26" height="24" fill="none" stroke="var(--cv-ochre)" stroke-width="2.1"/><text x="15" y="20" font-size="18" font-weight="650">A</text></g>
+<g data-position="3" data-state="A" transform="translate(96 0)"><rect width="30" height="28" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">A</text></g>
+<g data-position="4" data-state="W" transform="translate(129 0)"><rect width="30" height="28" fill="var(--cv-warm)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">│</text></g>
+<g data-position="5" data-state="B" transform="translate(162 0)"><rect width="30" height="28" fill="var(--cv-alternate)" stroke="var(--cv-line)"/><rect x="2" y="2" width="26" height="24" fill="none" stroke="var(--cv-ochre)" stroke-width="2.1"/><text x="15" y="20" font-size="18" font-weight="650">B</text></g>
+<g data-position="6" data-state="B" transform="translate(195 0)"><rect width="30" height="28" fill="var(--cv-alternate)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">B</text></g>
+<g data-position="7" data-state="X" transform="translate(228 0)"><rect width="30" height="28" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">·</text></g>
+<g data-position="8" data-state="C" transform="translate(261 0)"><rect width="30" height="28" fill="var(--cv-slate)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">C</text></g>
+<g data-position="9" data-state="C" transform="translate(294 0)"><rect width="30" height="28" fill="var(--cv-slate)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">C</text></g>
+<g data-position="10" data-state="C" transform="translate(327 0)"><rect width="30" height="28" fill="var(--cv-slate)" stroke="var(--cv-line)"/><rect x="2" y="2" width="26" height="24" fill="none" stroke="var(--cv-ochre)" stroke-width="2.1"/><text x="15" y="20" font-size="18" font-weight="650">C</text></g>
+<g data-position="11" data-state="C" transform="translate(360 0)"><rect width="30" height="28" fill="var(--cv-slate)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">C</text></g>
+</g>
+<g data-stage="level-5" transform="translate(0 302)" font-family="system-ui,sans-serif" text-anchor="middle" fill="var(--cv-ink)">
+<text x="30" y="-9" text-anchor="start" font-size="17" font-weight="650">Water level 5</text>
+<g data-position="1" data-state="A" transform="translate(30 0)"><rect width="30" height="28" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">A</text></g>
+<g data-position="2" data-state="A" transform="translate(63 0)"><rect width="30" height="28" fill="var(--cv-signal)" stroke="var(--cv-line)"/><rect x="2" y="2" width="26" height="24" fill="none" stroke="var(--cv-ochre)" stroke-width="2.1"/><text x="15" y="20" font-size="18" font-weight="650">A</text></g>
+<g data-position="3" data-state="A" transform="translate(96 0)"><rect width="30" height="28" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">A</text></g>
+<g data-position="4" data-state="W" transform="translate(129 0)"><rect width="30" height="28" fill="var(--cv-warm)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">│</text></g>
+<g data-position="5" data-state="B" transform="translate(162 0)"><rect width="30" height="28" fill="var(--cv-alternate)" stroke="var(--cv-line)"/><rect x="2" y="2" width="26" height="24" fill="none" stroke="var(--cv-ochre)" stroke-width="2.1"/><text x="15" y="20" font-size="18" font-weight="650">B</text></g>
+<g data-position="6" data-state="B" transform="translate(195 0)"><rect width="30" height="28" fill="var(--cv-alternate)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">B</text></g>
+<g data-position="7" data-state="W" transform="translate(228 0)"><rect width="30" height="28" fill="var(--cv-warm)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">│</text></g>
+<g data-position="8" data-state="C" transform="translate(261 0)"><rect width="30" height="28" fill="var(--cv-slate)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">C</text></g>
+<g data-position="9" data-state="C" transform="translate(294 0)"><rect width="30" height="28" fill="var(--cv-slate)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">C</text></g>
+<g data-position="10" data-state="C" transform="translate(327 0)"><rect width="30" height="28" fill="var(--cv-slate)" stroke="var(--cv-line)"/><rect x="2" y="2" width="26" height="24" fill="none" stroke="var(--cv-ochre)" stroke-width="2.1"/><text x="15" y="20" font-size="18" font-weight="650">C</text></g>
+<g data-position="11" data-state="C" transform="translate(360 0)"><rect width="30" height="28" fill="var(--cv-slate)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">C</text></g>
+</g>
+</svg><figcaption>上方曲線是同一列像素的高度，下方三排是水位 3、4、5。橘框標出起點，小點表示尚未淹到，直線表示兩個集水區相遇的分界格。</figcaption></figure>
+  <p>第 2、5、10 格是各自比鄰格低的起點。水位到 3 時，三區之間還有第 4、7 格隔開。水位到 4 時，一旦淹進第 4 格，A 和 B 就會相接，因此保留第 4 格為分界。水位到 5 時，第 7 格也會讓 B 和 C 相接，因此留下第二個分界。</p>
+  <p>在這個一維例子，每次碰面都只有一個連接格。實際影像遇到同高的一片區域時，要明訂同層如何擴張與處理相遇，掃描順序本身無法決定可靠的分界。</p>
+</section>
+<section id="marker-watershed">
+  <h2 data-topic-terms="標記控制分水嶺|過度分割|區域最低點|marker controlled watershed|oversegmentation">只留下兩個起點，中間還會被切開嗎？</h2>
+  <p>保持同一張高度圖，只把第 2、10 格標成起點。中間的第 5 格本身很低，但這次不讓它先長出自己的區域。水位到 4 時，A 可以沿著沒有其他標記的第 4、5、6 格向右填入。直到水位 5，A 和 C 才會在第 7 格相遇。</p>
+<figure id="markers-figure" class="cv-static-comparison" data-reader-visual>
+<svg data-cv-diagram xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 158" width="420" height="158" lang="en" role="img" aria-labelledby="markers-figure-title markers-figure-desc">
+<title id="markers-figure-title">All minima versus two markers</title><desc id="markers-figure-desc">Both rows use the same height profile. With all minima as seeds, ridges lie at pixels 4 and 7. With markers only at pixels 2 and 10, the first six pixels share region A, and only pixel 7 stays as a ridge.</desc>
+
+<g data-stage="all-minima" transform="translate(0 41)" font-family="system-ui,sans-serif" text-anchor="middle" fill="var(--cv-ink)">
+<text x="30" y="-9" text-anchor="start" font-size="17" font-weight="650">All minima</text>
+<g data-position="1" data-state="A" transform="translate(30 0)"><rect width="30" height="28" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">A</text></g>
+<g data-position="2" data-state="A" transform="translate(63 0)"><rect width="30" height="28" fill="var(--cv-signal)" stroke="var(--cv-line)"/><rect x="2" y="2" width="26" height="24" fill="none" stroke="var(--cv-ochre)" stroke-width="2.1"/><text x="15" y="20" font-size="18" font-weight="650">A</text></g>
+<g data-position="3" data-state="A" transform="translate(96 0)"><rect width="30" height="28" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">A</text></g>
+<g data-position="4" data-state="W" transform="translate(129 0)"><rect width="30" height="28" fill="var(--cv-warm)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">│</text></g>
+<g data-position="5" data-state="B" transform="translate(162 0)"><rect width="30" height="28" fill="var(--cv-alternate)" stroke="var(--cv-line)"/><rect x="2" y="2" width="26" height="24" fill="none" stroke="var(--cv-ochre)" stroke-width="2.1"/><text x="15" y="20" font-size="18" font-weight="650">B</text></g>
+<g data-position="6" data-state="B" transform="translate(195 0)"><rect width="30" height="28" fill="var(--cv-alternate)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">B</text></g>
+<g data-position="7" data-state="W" transform="translate(228 0)"><rect width="30" height="28" fill="var(--cv-warm)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">│</text></g>
+<g data-position="8" data-state="C" transform="translate(261 0)"><rect width="30" height="28" fill="var(--cv-slate)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">C</text></g>
+<g data-position="9" data-state="C" transform="translate(294 0)"><rect width="30" height="28" fill="var(--cv-slate)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">C</text></g>
+<g data-position="10" data-state="C" transform="translate(327 0)"><rect width="30" height="28" fill="var(--cv-slate)" stroke="var(--cv-line)"/><rect x="2" y="2" width="26" height="24" fill="none" stroke="var(--cv-ochre)" stroke-width="2.1"/><text x="15" y="20" font-size="18" font-weight="650">C</text></g>
+<g data-position="11" data-state="C" transform="translate(360 0)"><rect width="30" height="28" fill="var(--cv-slate)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">C</text></g>
+</g>
+<g data-stage="two-markers" transform="translate(0 111)" font-family="system-ui,sans-serif" text-anchor="middle" fill="var(--cv-ink)">
+<text x="30" y="-9" text-anchor="start" font-size="17" font-weight="650">Two markers</text>
+<g data-position="1" data-state="A" transform="translate(30 0)"><rect width="30" height="28" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">A</text></g>
+<g data-position="2" data-state="A" transform="translate(63 0)"><rect width="30" height="28" fill="var(--cv-signal)" stroke="var(--cv-line)"/><rect x="2" y="2" width="26" height="24" fill="none" stroke="var(--cv-ochre)" stroke-width="2.1"/><text x="15" y="20" font-size="18" font-weight="650">A</text></g>
+<g data-position="3" data-state="A" transform="translate(96 0)"><rect width="30" height="28" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">A</text></g>
+<g data-position="4" data-state="A" transform="translate(129 0)"><rect width="30" height="28" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">A</text></g>
+<g data-position="5" data-state="A" transform="translate(162 0)"><rect width="30" height="28" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">A</text></g>
+<g data-position="6" data-state="A" transform="translate(195 0)"><rect width="30" height="28" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">A</text></g>
+<g data-position="7" data-state="W" transform="translate(228 0)"><rect width="30" height="28" fill="var(--cv-warm)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">│</text></g>
+<g data-position="8" data-state="C" transform="translate(261 0)"><rect width="30" height="28" fill="var(--cv-slate)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">C</text></g>
+<g data-position="9" data-state="C" transform="translate(294 0)"><rect width="30" height="28" fill="var(--cv-slate)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">C</text></g>
+<g data-position="10" data-state="C" transform="translate(327 0)"><rect width="30" height="28" fill="var(--cv-slate)" stroke="var(--cv-line)"/><rect x="2" y="2" width="26" height="24" fill="none" stroke="var(--cv-ochre)" stroke-width="2.1"/><text x="15" y="20" font-size="18" font-weight="650">C</text></g>
+<g data-position="11" data-state="C" transform="translate(360 0)"><rect width="30" height="28" fill="var(--cv-slate)" stroke="var(--cv-line)"/><text x="15" y="20" font-size="18" font-weight="650">C</text></g>
+</g>
+</svg><figcaption>高度圖維持一樣。上排從三個低點出發，下排只留下第 2、10 格為起點。第 4 格的分界因此消失，第 7 格的分界保留。</figcaption></figure>
+  <p>雜訊和紋理常帶來額外的區域低點，讓同一個物件被切成好幾塊，這叫過度分割。標記控制的做法可以改造高度圖，讓指定標記成為區域最低點，並抑制其餘非指定低點。上圖把這個效果簡化成只允許指定起點開始淹水。標記漏掉一個物件，或把多個物件一起標為同一區，也可能讓結果合得過頭。</p>
+  <p>上一課的<a href="/principle-explorer-pages/computer-vision/graph-cut-segmentation/#cut-cost">圖割</a>由標籤與鄰接代價決定割的位置。這裡的分水嶺則沿高度圖擴張，標記決定擴張從哪裡開始。</p>
+</section>
+<section id="self-check" data-reader-check>
+  <h2>自查｜若只保留第 2 和第 5 格的標記</h2>
+  <p>高度不變。水位到 5 後，第 4 與第 7 格哪一個仍是分界？</p>
+  <details><summary>核對答案</summary><p>只剩第 4 格。A、B 仍會在第 4 格第一次相遇。右方沒有標記，水位到 5 時，只有 B 從左邊跨過第 7 格再填進右側，所以第 7 格不再是分界。</p></details>
+</section>
+<p><a href="/principle-explorer-pages/computer-vision/segmentation-comparison/#comparison">實拍練習：兩枚相接的硬幣</a>。到實拍照片從一顆種子換成兩顆，看看接觸處如何分出兩個區域。</p>
+<section id="references">
+  <h2>參考教材</h2>
+  <p>González、Woods《Digital Image Processing》第四版 §10.7 介紹形態分水嶺與標記。Vincent 與 Soille 說明浸水法、過度分割和修改梯度低點的標記做法。此處的 11 格高度和逐層擴張是站內一維算例。 <a href="https://imageprocessingplace.com/downloads_V3/dip4e_downloads/dip4e_sample_book_material/dip4e_detailed_TOC.pdf">第四版目錄</a> · <a href="https://people.cmm.minesparis.psl.eu/users/marcoteg/cv/publi_pdf/MM_refs/vincent/1991_PAMI_VincentSoille_watershed.pdf">Watersheds in Digital Spaces 原論文</a></p>
+</section>
+<noscript><nav aria-label="課程導覽"><a href="/principle-explorer-pages/computer-vision/graph-cut-segmentation/">上一篇</a> · <a href="/principle-explorer-pages/computer-vision/thresholding-unit/#article-directory">單元目錄</a> · <a href="/principle-explorer-pages/computer-vision/frame-differencing/">下一篇</a></nav></noscript>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

@@ -1,0 +1,86 @@
+#hierarchy-editor[hidden]{display:none}
+html[data-hier] main>:not(header):not(#hierarchy-editor){display:none!important}
+html[data-hier] main{display:block;width:min(1320px,calc(100% - 1.25rem));margin:1rem auto}
+html[data-hier] main>header{display:flex;align-items:baseline;flex-wrap:wrap;gap:.4rem .8rem}
+html[data-hier] main>header :is(p,h1){margin:0}
+#hierarchy-editor{font-size:.95rem}
+.hier-app :is(h2,h3,p){margin:.35rem 0}
+.hier-head,.hier-links,.hier-actions,.hier-path,.hier-inputs{display:flex;align-items:center;flex-wrap:wrap;gap:.38rem .8rem}
+.hier-head{justify-content:space-between}
+.hier-inputs label{white-space:nowrap}
+.hier-total{font-weight:700;display:block;color:#164f47;margin:.4rem 0;font-size:1.08rem}
+.hier-status{min-height:1.7rem;color:#294f47}
+.hier-path{margin:.55rem 0}
+.hier-path [aria-current]{font-weight:700}
+.hier-work{display:grid;grid-template-columns:minmax(0,2.25fr) minmax(230px,1fr);gap:.55rem}
+.hier-canvas,.hier-panel{background:var(--panel,#fff);border:1px solid #d0dfd7;border-radius:.65rem;padding:.6rem}
+.hier-canvas{min-width:0}
+.hier-panel label{display:block;margin:.4rem 0}
+.hier-panel label>select{max-width:100%}
+.hier-values{display:flex;flex-wrap:wrap;gap:.2rem .45rem}
+.hier-values span{font:500 .9rem/1.4 ui-monospace,monospace;padding:.06rem .3rem;border:1px solid #e1e9e5;border-radius:.3rem}
+.hier-canvas details,.hier-panel details{margin:.42rem 0}
+.hier-actions{margin:.55rem 0}
+html[data-hier] main>header>p{display:none}
+.hier-graph-scroll{overflow:auto;max-width:100%;background:#f9fcfa;border-radius:.55rem;margin:.35rem 0}
+.hier-graph{width:100%;min-width:0;height:auto;display:block}
+.hier-g-name{font:700 15px system-ui,sans-serif;pointer-events:none}
+.hier-graph g[tabindex]{cursor:pointer}
+.hier-graph g[tabindex]:focus-visible rect{stroke:#125a96;stroke-width:3}
+.hier-graph-note{font:600 .92rem ui-monospace,monospace;overflow-wrap:anywhere}
+.hier-g-pin{font:650 10.5px ui-monospace,monospace;fill:#233f37;pointer-events:none;paint-order:stroke;stroke:#f9fcfa;stroke-width:2px;stroke-linejoin:round}
+.hier-orthogonal{vector-effect:non-scaling-stroke;stroke-linejoin:miter;stroke-linecap:square}
+.hier-legend{font-size:.88rem;color:#34594f}
+.hier-options{margin:.6rem 0}
+.hier-options .hier-inputs{margin:.5rem 0}
+.hier-graph g[tabindex]:focus-visible :is(.hier-module-outline,.hier-gate){stroke:#125a96;stroke-width:3}
+@media(min-width:741px){
+ .hier-graph{max-height:min(53vh,445px)}
+}
+@media(max-width:740px){
+ html[data-hier] main{width:calc(100% - .65rem);margin:.35rem auto}
+ .hier-work{grid-template-columns:minmax(0,1fr)}
+ .hier-canvas{padding:.35rem}
+ .hier-canvas :is(h3,.hier-legend,.hier-graph-note){margin:.23rem 0}
+ .hier-graph-scroll{overflow:hidden}
+ .hier-app h2{font-size:1.15rem}
+}
+
+/* Hierarchy waveform companion */
+.hier-mode-selector{display:flex;gap:.35rem;margin:.26rem 0 .45rem}
+.hier-mode-selector button{min-height:2rem;padding:.2rem .58rem}
+.hier-app :is(#hier-schematic,#hier-wave,.hier-path,.hier-status)[hidden]{display:none!important}
+.hier-wave-params{display:flex;gap:.5rem;flex-wrap:wrap;margin:.4rem 0}
+.hier-wave-result{min-width:0}
+#hier-wave{min-width:0}
+#hier-wave .hier-wave-plot{max-width:100%;margin:.42rem 0 .52rem}
+#hier-wave .hier-wave-plot svg{width:100%;min-width:420px;height:auto;display:block}
+#hier-wave .wave-measure-row{flex-wrap:wrap}
+.hier-wave-summary{font-weight:650}
+.hier-wave-run{min-height:2.2rem}
+@media(max-width:740px){
+ #hier-wave .hier-wave-params label{min-width:min(10rem,100%);flex:1}
+ #hier-wave .hier-wave-plot{overflow:auto}
+ #hier-wave .wave-measure{min-width:0;max-width:100%;box-sizing:border-box}
+}
+
+/* Current hierarchy netlist */
+#hier-netlist[hidden]{display:none}
+.hier-net-controls{display:flex;flex-wrap:wrap;gap:.45rem .8rem;margin:.35rem 0}
+.hier-net-controls label{min-width:min(100%,11rem);max-width:100%}
+.hier-net-controls select{min-width:0;width:100%}
+.hier-net-body p,.hier-net-body li{overflow-wrap:anywhere}
+.hier-net-body ul{padding-inline-start:1.3rem;margin:.4rem 0 .55rem}
+.hier-net-body details{margin:.45rem 0}
+.hier-net-stats{color:#365e54;font-size:.93rem}
+#hier-netlist>p:last-child{font-size:.88rem;color:#365e54}
+
+.hier-net-body li>button{min-height:1.8rem;padding:.15rem .38rem;font-size:.82rem;margin:.15rem 0 .15rem .3rem}
+.hier-panel>button+button{margin-inline-start:.35rem}
+
+.hier-wave-downloads{display:flex;flex-wrap:wrap;gap:.35rem .6rem;margin:.38rem 0}
+
+.hier-wave-ab{display:flex;flex-wrap:wrap;align-items:center;gap:.3rem .5rem;margin:.4rem 0}
+.hier-wave-ab button{min-height:2.1rem;padding:.2rem .52rem}
+.hier-wave-compare{flex:1 1 100%;margin:.16rem 0;font-size:.9rem;overflow-wrap:anywhere}
+.hier-wave-ab [hidden]{display:none}

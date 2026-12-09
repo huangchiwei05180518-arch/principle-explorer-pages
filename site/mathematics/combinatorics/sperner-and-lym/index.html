@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sperner 定理與 LYM 不等式｜原理探索所</title><meta name="description" content="以極大鏈計數推出 LYM 界，證明六個位置的最大反鏈有二十點。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/combinatorics/">組合數學</a> / <a href="/principle-explorer-pages/mathematics/combinatorics/posets-and-antichains/">偏序與反鏈</a></p>
+<h1>Sperner 定理與 LYM 不等式</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/combinatorics/covers/sperner-and-lym.svg" width="650" height="166" alt="以極大鏈計數推出 LYM 界，證明六個位置的最大反鏈有二十點。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">把 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 個位置的所有子集按包含關係排序，得到<strong>布林格</strong>。其中挑出一族集合，若任兩個不同集合都互不包含，就是一個反鏈。<strong>Sperner 定理</strong>給出這種反鏈的最大大小，是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="true">(</mo><mfrac linethickness="0"><mi>n</mi><mrow><mo form="prefix" stretchy="false">⌊</mo><mi>n</mi><mi>/</mi><mn>2</mn><mo form="postfix" stretchy="false">⌋</mo></mrow></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><annotation encoding="application/x-tex">\binom n{\lfloor n/2\rfloor}</annotation></semantics></math>。所有大小為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">⌊</mo><mi>n</mi><mi>/</mi><mn>2</mn><mo form="postfix" stretchy="false">⌋</mo></mrow><annotation encoding="application/x-tex">\lfloor n/2\rfloor</annotation></semantics></math> 的集合達到這個值，因為兩個不同、大小相同的集合不可能互相包含。</p></header>
+<section id="chains-and-permutations">
+<h2 data-topic-terms="布林格的極大鏈">用排列替每一條極大鏈編號</h2>
+<p>一條<strong>極大鏈</strong>已無法再加入其他點。在完整的子集格中，它要從空集合走到全集，每一步剛好加入一個新元素。若直接跳過兩個以上的元素，就還能插入中間一點。依次加入元素的次序是一個排列，反過來，給一個排列也能唯一畫出這條鏈。因此共有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>!</mi></mrow><annotation encoding="application/x-tex">n!</annotation></semantics></math> 條極大鏈。</p>
+<p>固定大小為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 的集合 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>。一條鏈要經過它，排列的前 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 個位置必須正好是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> 裡的元素，次序任意。後面的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">n-k</annotation></semantics></math> 個則填其餘元素，次序也任意。因此恰有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mi>!</mi><mo form="prefix" stretchy="false">(</mo><mi>n</mi><mo>−</mo><mi>k</mi><mo form="postfix" stretchy="false">)</mo><mi>!</mi></mrow><annotation encoding="application/x-tex">k!(n-k)!</annotation></semantics></math> 條鏈經過 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>。</p>
+
+</section>
+<section id="sperner-bound">
+<h2 data-topic-terms="Sperner 定理|LYM 不等式|Sperner theorem">同一條鏈最多碰到反鏈一次</h2>
+<p>令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="script">𝒜</mi><annotation encoding="application/x-tex">\mathcal A</annotation></semantics></math> 是任意反鏈。一條極大鏈至多經過其中一個集合。於是把每個 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>∈</mo><mi mathvariant="script">𝒜</mi></mrow><annotation encoding="application/x-tex">A\in\mathcal A</annotation></semantics></math> 經過的鏈數相加，總數不超過 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>!</mi></mrow><annotation encoding="application/x-tex">n!</annotation></semantics></math>。除掉 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>!</mi></mrow><annotation encoding="application/x-tex">n!</annotation></semantics></math> 得到 <strong>LYM 不等式</strong>：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mrow><mi>A</mi><mo>∈</mo><mi mathvariant="script">𝒜</mi></mrow></munder><mfrac><mn>1</mn><mrow><mo form="prefix" stretchy="true">(</mo><mfrac linethickness="0"><mi>n</mi><mrow><mo form="prefix" stretchy="false">|</mo><mi>A</mi><mo form="prefix" stretchy="false">|</mo></mrow></mfrac><mo form="postfix" stretchy="true">)</mo></mrow></mfrac><mo>≤</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">\sum_{A\in\mathcal A}\frac1{\binom n{|A|}}\le1.</annotation></semantics></math></p>
+<p>因為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo form="prefix" stretchy="true">(</mo><mfrac linethickness="0"><mi>n</mi><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><mi>/</mi><mrow><mo form="prefix" stretchy="true">(</mo><mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mi>n</mi><mo>−</mo><mi>k</mi><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mo form="prefix" stretchy="false">(</mo><mi>k</mi><mo>+</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\binom n{k+1}/\binom n k=(n-k)/(k+1)</annotation></semantics></math>，二項式係數往中間變大，越過中央後變小。每一項的分母都不超過 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="true">(</mo><mfrac linethickness="0"><mi>n</mi><mrow><mo form="prefix" stretchy="false">⌊</mo><mi>n</mi><mi>/</mi><mn>2</mn><mo form="postfix" stretchy="false">⌋</mo></mrow></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><annotation encoding="application/x-tex">\binom n{\lfloor n/2\rfloor}</annotation></semantics></math>，所以上式給出 Sperner 定理的上界，和中央層達到的下界相同。</p>
+<p>回到六格。全部三元素集合構成 20 點反鏈。一個三元素集合經過 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>!</mi><mn>3</mn><mi>!</mi><mo>=</mo><mn>36</mn></mrow><annotation encoding="application/x-tex">3!3!=36</annotation></semantics></math> 條鏈，20 個集合合計正好覆蓋 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi>!</mi><mo>=</mo><mn>720</mn></mrow><annotation encoding="application/x-tex">6!=720</annotation></semantics></math> 條鏈，每條一次。若想加進一個兩元素集合，就必須移除包含它的四個三元素集合。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 182" role="img" aria-label="The three-element level has twenty subsets" data-lesson-diagram>
+<polyline points="24.00,137.00 321.00,137.00" fill="none" stroke="#789386" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="172" y="18" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">Subsets by size</text>
+<text x="172" y="173" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Subset size</text>
+<rect x="26" y="132.2" width="24" height="4.800000000000011" fill="#2c7261" stroke="#2c7261"/>
+<text x="38" y="127.19999999999999" fill="#2c7261" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">1</text>
+<text x="38" y="155" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">0</text>
+<rect x="71" y="108.2" width="24" height="28.799999999999997" fill="#2c7261" stroke="#2c7261"/>
+<text x="83" y="103.2" fill="#2c7261" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">6</text>
+<text x="83" y="155" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">1</text>
+<rect x="116" y="65.0" width="24" height="72.0" fill="#2c7261" stroke="#2c7261"/>
+<text x="128" y="60.0" fill="#2c7261" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">15</text>
+<text x="128" y="155" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">2</text>
+<rect x="161" y="41.0" width="24" height="96.0" fill="#a34b30" stroke="#a34b30"/>
+<text x="173" y="36.0" fill="#a34b30" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">20</text>
+<text x="173" y="155" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">3</text>
+<rect x="206" y="65.0" width="24" height="72.0" fill="#2c7261" stroke="#2c7261"/>
+<text x="218" y="60.0" fill="#2c7261" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">15</text>
+<text x="218" y="155" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">4</text>
+<rect x="251" y="108.2" width="24" height="28.799999999999997" fill="#2c7261" stroke="#2c7261"/>
+<text x="263" y="103.2" fill="#2c7261" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">6</text>
+<text x="263" y="155" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">5</text>
+<rect x="296" y="132.2" width="24" height="4.800000000000011" fill="#2c7261" stroke="#2c7261"/>
+<text x="308" y="127.19999999999999" fill="#2c7261" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">1</text>
+<text x="308" y="155" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">6</text>
+</svg><figcaption>橫軸是子集大小。六格的三元素層有 20 個集合。Sperner 定理說明，即使混合不同大小，互不包含的集合也不能超過 20 個。</figcaption></figure>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜混合兩個大小</h2>
+<p>六格中固定保留 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mo form="prefix" stretchy="false">{</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo form="postfix" stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">A=\{1,2\}</annotation></semantics></math>，再加入所有不包含 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> 的三元素集合。結果是不是反鏈？總共有幾個集合？</p>
+<details class="note"><summary>核對答案</summary><p>三元素集合彼此不可比；它們也都不包含 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>，而較小的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> 不可能包含任何三元素集合。所以仍是反鏈。包含 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> 的三元素集合有四個，各從剩餘四個位置選第三點，須全部移除。最後保留 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>20</mn><mo>−</mo><mn>4</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>17</mn></mrow><annotation encoding="application/x-tex">20-4+1=17</annotation></semantics></math> 個集合。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Keller–Trotter《Applied Combinatorics》2017，§§6.5–6.5.1，本地 PDF 第 150–152 頁。極大鏈計數、LYM 型不等式和 Sperner 上界依教材改寫，六格算例與混合層自查為自編。</p><p><a href="/principle-explorer-pages/mathematics/combinatorics/posets-and-antichains/#article-directory">回單元文章目錄</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

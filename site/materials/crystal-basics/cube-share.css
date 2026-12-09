@@ -1,0 +1,52 @@
+[data-cube-share] [hidden]{display:none!important}
+[data-cube-share]{--cs-ink:var(--ink,#ebf4ff);--cs-border:#46677e;--cs-blue:#50b6e6;--cs-gold:#ffbc65;--cs-lime:#a8e393;color:var(--cs-ink)}
+[data-cube-share] .cs-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.6rem;margin:.7rem 0 1rem}
+[data-cube-share] button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:1px solid var(--cs-border);background:rgba(21,44,61,.49);border-radius:.65rem;padding:.4rem .55rem;text-align:center}
+[data-cube-share] button[aria-pressed=true]{outline:2px solid var(--cs-blue);outline-offset:-2px;background:#17394b;color:#fff}
+[data-cube-share] button:focus-visible{outline:3px solid var(--cs-gold);outline-offset:2px}
+[data-cube-share] .cs-controls strong,[data-cube-share] .cs-controls small{display:block}
+[data-cube-share] .cs-controls small{font-size:.875rem}
+[data-cube-share] .cs-thumb{display:block;width:min(100%,6rem);height:auto;margin:0 auto .25rem}
+[data-cube-share] .cs-panes{display:grid;grid-template-columns:1fr 1fr;gap:.65rem;align-items:stretch}
+[data-cube-share] .cs-panel{min-width:0;border:1px solid var(--cs-border);border-radius:.7rem;padding:.75rem;background:rgba(13,31,46,.60)}
+[data-cube-share] .cs-panel h4{margin:0 0 .45rem;font-size:1rem}
+[data-cube-share] .cs-panel p{margin:.28rem 0 0;font-size:.92rem}
+[data-cube-share] .cs-panel svg{display:block;width:min(100%,22rem);height:clamp(180px,28vw,245px);margin:auto;overflow:visible}
+[data-cube-share] .cs-site-controls{display:flex;flex-wrap:wrap;gap:.45rem;margin:.55rem 0}
+[data-cube-share] .cs-edge{stroke:#91cae5;stroke-width:1.5;stroke-linecap:round;vector-effect:non-scaling-stroke}
+[data-cube-share] .cs-hidden-edge{stroke-dasharray:4 3;opacity:.6}
+[data-cube-share] .cs-neighbor{stroke:#5b8499;stroke-width:1.2;vector-effect:non-scaling-stroke}
+[data-cube-share] .cs-atom{stroke:#062031;stroke-width:1.2}
+[data-cube-share] .cs-corner{fill:var(--cs-blue)}
+[data-cube-share] .cs-face{fill:var(--cs-gold)}
+[data-cube-share] .cs-body{fill:var(--cs-lime)}
+[data-cube-share] .cs-back .cs-atom,[data-cube-share] .cs-back-atom{fill:#233d52;stroke:var(--cs-gold);stroke-dasharray:2 1.1}
+[data-cube-share] .cs-marker{cursor:pointer}
+[data-cube-share] .cs-hit{fill:transparent;stroke:transparent}
+[data-cube-share] .cs-selected .cs-hit,[data-cube-share] .cs-share-halo{fill:#b8ee5426;stroke:#eaffad;stroke-width:1.2}
+[data-cube-share] .cs-marker:focus-visible{outline:none}
+[data-cube-share] .cs-marker:focus-visible .cs-hit{stroke:#fff;stroke-width:2.2}
+[data-cube-share] .cs-legend{font-size:.9rem;margin:.45rem 0 .7rem}
+[data-cube-share] .cs-reveal{margin-top:.65rem}
+[data-cube-share] #countResult{font-weight:650;margin:.65rem 0 0}
+[data-cube-share] .cs-fallback figure{margin:0;text-align:center;border:1px solid var(--cs-border);border-radius:.65rem;padding:.3rem}
+[data-cube-share] .cs-fallback figcaption{font-size:.875rem}
+@media(max-width:580px){[data-cube-share] .cs-controls{grid-template-columns:repeat(2,minmax(0,1fr))}[data-cube-share] .cs-panes{grid-template-columns:minmax(0,1fr)}[data-cube-share] .cs-panel svg{height:185px}}
+[data-cube-share] .cs-ab-label{fill:#fff;font:700 10px system-ui,sans-serif;paint-order:stroke;stroke:#132c40;stroke-width:2px;pointer-events:none}
+[data-cube-share] .cs-share-plane{fill:#ffbc6530;stroke:#ffbc65;stroke-width:1.6;vector-effect:non-scaling-stroke}
+[data-cube-share] button:disabled{opacity:1;cursor:default}
+/* Match the reading page. Colour encodes species only; glyph shape encodes site. */
+[data-cube-share]{--cs-ink:#253b30;--cs-border:#b7cbbd;--cs-blue:#286754;--cs-gold:#994d15;--cs-species:#386bb5}
+[data-cube-share] button{background:#f6f8f2;color:#253b30}
+[data-cube-share] button[aria-pressed=true]{background:#e3efe6;color:#164632}
+[data-cube-share] .cs-panel{background:#f0f5ef}
+[data-cube-share] .cs-edge{stroke:#416a56;stroke-width:1.55}
+[data-cube-share] .cs-hidden-edge{stroke:#68796e;opacity:.9}
+[data-cube-share] .cs-neighbor{stroke:#9cae9e}
+[data-cube-share] .cs-atom{stroke:#163f72;stroke-width:.8;fill:var(--cs-species)}
+[data-cube-share] .cs-species-b{fill:#a25718;stroke:#68360c}
+[data-cube-share] .cs-back .cs-atom,[data-cube-share] .cs-back-atom{fill:#eaf0fa;stroke:#345f98;stroke-width:1.4}
+[data-cube-share] .cs-selected .cs-hit,[data-cube-share] .cs-share-halo{fill:#47705218;stroke:#163d33;stroke-width:1.55}
+[data-cube-share] .cs-marker:focus-visible .cs-hit{stroke:#9b4d12;stroke-width:2}
+[data-cube-share] .cs-share-plane{fill:#5ea57b39;stroke:#3a7e55}
+[data-cube-share] .cs-ab-label{fill:#182f24;stroke:#f2f6ed}

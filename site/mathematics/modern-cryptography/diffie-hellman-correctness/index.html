@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>為什麼雙方會算出同一個共享值？｜原理探索所</title><meta name="description" content="用小群驗兩端一致，再分清等式與安全假設。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/public-key-and-key-establishment/">數論、公鑰與金鑰建立</a></p>
+<h1>為什麼雙方會算出同一個共享值？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/previews/diffie-hellman-correctness.svg" width="650" height="166" alt="用小群驗兩端一致，再分清等式與安全假設。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">課程平台和學生還沒共享對稱金鑰，但想各自從一次交換算出同一份材料。Diffie–Hellman 的核心是一個交換次序的性質：在同一個群裡，先把底數取某個次方，再取第二個次方，與反過來做的結果相同。</p></header>
+<section id="group-operations">
+<h2 data-topic-terms="模指數|modular exponentiation">模運算讓兩個人用同一套規則</h2>
+<p>同餘 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>≡</mo><mi>b</mi><mrow><mspace width="0.222em"></mspace><mo form="prefix" stretchy="false">(</mo><mrow><mi mathvariant="normal">mod</mi><mo>⁡</mo></mrow><mspace width="0.222em"></mspace><mi>p</mi><mo form="postfix" stretchy="false">)</mo></mrow></mrow><annotation encoding="application/x-tex">a\equiv b\pmod p</annotation></semantics></math> 表示兩數除以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> 的餘數相同。若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> 是質數，非零餘數在模 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> 的乘法下形成一個群：乘完仍在集合內，乘法結合，1 是單位元，每個值都有乘法反元素。群的階是元素總數，此處為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">p-1</annotation></semantics></math>。元素 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> 的階是最小的正整數 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>，使 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>g</mi><mi>r</mi></msup><mo>≡</mo><mn>1</mn><mrow><mspace width="0.222em"></mspace><mo form="prefix" stretchy="false">(</mo><mrow><mi mathvariant="normal">mod</mi><mo>⁡</mo></mrow><mspace width="0.222em"></mspace><mi>p</mi><mo form="postfix" stretchy="false">)</mo></mrow></mrow><annotation encoding="application/x-tex">g^r\equiv1\pmod p</annotation></semantics></math>。它的冪在這個週期內構成循環子群。</p>
+<p>在教學模數 23 中，例子取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">g=5</annotation></semantics></math>，兩方分別持有未公開的指數 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mn>6</mn><mo>,</mo><mi>b</mi><mo>=</mo><mn>15</mn></mrow><annotation encoding="application/x-tex">a=6,b=15</annotation></semantics></math>。平台送出 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>g</mi><mi>a</mi></msup><mrow><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">mod</mi><mo>⁡</mo></mrow><mspace width="0.222em"></mspace><mn>23</mn></mrow><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">g^a\bmod23=8</annotation></semantics></math>，學生送出 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>g</mi><mi>b</mi></msup><mrow><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">mod</mi><mo>⁡</mo></mrow><mspace width="0.222em"></mspace><mn>23</mn></mrow><mo>=</mo><mn>19</mn></mrow><annotation encoding="application/x-tex">g^b\bmod23=19</annotation></semantics></math>。公開的是算出的群元素，指數各自保留。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 133" role="img" aria-label="Public shares / Local computation / Same shared value" data-lesson-diagram>
+<rect x="12.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="60.0" y="40" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Public shares</text>
+<text x="60.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">8 and 19</text>
+<rect x="124.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="172.0" y="40" fill="#a34b30" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Local</text>
+<text x="172.0" y="54" fill="#a34b30" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">computation</text>
+<text x="172.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">Two ways</text>
+<rect x="236.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="284.0" y="40" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Same shared</text>
+<text x="284.0" y="54" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">value</text>
+<text x="284.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">2 and 2</text>
+<polyline points="110.00,56.00 122.00,56.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="118.00,52.00 122.00,56.00 118.00,60.00" fill="none" stroke="#2c7261" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="222.00,56.00 234.00,56.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="230.00,52.00 234.00,56.00 230.00,60.00" fill="none" stroke="#2c7261" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg><figcaption>用小群驗兩端一致，再分清等式與安全假設。</figcaption></figure>
+</section>
+<section id="order-of-a-power" data-reader-check>
+<h2 data-topic-terms="元素的階|循環子群|生成元|order of a power">同樣是非零餘數，為什麼有的三步就回到 1？</h2>
+<p>在模質數 <var>p</var> 的乘法群，群的階是 <var>p</var> − 1，因為共有這麼多非零餘數。<strong>元素的階</strong>則是從 1 出發，每步乘同一個非零餘數 <var>g</var>，第一次回到 1 所需的步數 <var>r</var>。兩者不一定相同；只有走遍整個群的元素才叫生成元。</p>
+<h3>為什麼回到 1 的步數都是 <var>r</var> 的倍數？</h3>
+<p>對任意非負整數 <var>t</var>，用除法把它寫成 <var>t</var> = <var>qr</var> + <var>s</var>，其中 0 ≤ <var>s</var> &lt; <var>r</var>。因為 <var>g</var><sup><var>r</var></sup> ≡ 1，所以 <var>g</var><sup><var>t</var></sup> ≡ <var>g</var><sup><var>s</var></sup>。若這一項是 1，則 <var>s</var> 只能是 0：否則就比第一次回到 1 的 <var>r</var> 步更早。反過來，<var>s</var> = 0 也保證回到 1。</p>
+<p>前 <var>r</var> 個值（從 <var>g</var><sup>0</sup> 到 <var>g</var><sup><var>r</var>−1</sup>）彼此不同：如果第 <var>i</var> 步和第 <var>j</var> 步相同，且 0 ≤ <var>i</var> &lt; <var>j</var> &lt; <var>r</var>，乘上 <var>g</var><sup>−<var>i</var></sup> 就會得到 <var>g</var><sup><var>j</var>−<var>i</var></sup> ≡ 1，與最短週期矛盾。因此這個元素能走遍的子群恰有 <var>r</var> 個值。</p>
+<h3>一次跨 <var>k</var> 步，週期會變多長？</h3>
+<p>取正整數 <var>k</var>。改成每步乘 <var>g</var><sup><var>k</var></sup>，走 <var>m</var> 步就等於原先走 <var>km</var> 步。要回到 1，條件正是 <var>r</var> 整除 <var>km</var>。令 <var>d</var> = gcd(<var>r</var>, <var>k</var>)，也就是兩者的最大公因數；寫成 <var>r</var> = <var>da</var>、<var>k</var> = <var>db</var> 後，條件簡化為 <var>a</var> 整除 <var>bm</var>。因為 <var>a</var>、<var>b</var> 互質，這又等價於 <var>a</var> 整除 <var>m</var>：若 <var>xa</var> + <var>yb</var> = 1，乘上 <var>m</var> 就可看出 <var>a</var> 整除 <var>m</var>；反方向可直接乘回 <var>b</var>。所以最小的正 <var>m</var> 是 <var>a</var>，新週期就是 <var>r</var>/gcd(<var>r</var>, <var>k</var>)。</p>
+<h3>教材例｜同一圈，改成隔一格走</h3>
+<p>模 7 時，反覆乘 3 的餘數是 1 → 3 → 2 → 6 → 4 → 5 → 1。例如 3 × 3 除以 7 餘 2，2 × 3 餘 6，6 × 3 餘 4，4 × 3 餘 5，5 × 3 才餘 1。所以 3 的階是 6，也是生成元。</p>
+<p>因為 3<sup>2</sup> ≡ 2（模 7），每步乘 2 就是沿原路每次跨兩格：1 → 2 → 4 → 1。用公式算同樣是 6/gcd(6, 2) = 3。這也反駁了「每個非零餘數都能生成整個群」：3 和 2 都非零，但乘 2 只走到三個值。</p>
+<div class="lesson-check"><p><strong>自查｜群有十個值，一定得走十步嗎？</strong>在模 11 的乘法群中，已知 2 的階是 10。令 <var>h</var> ≡ 2<sup>4</sup>（模 11）。請先算出 <var>h</var>，再不用逐項列冪求它的階；最後從 1 反覆乘 <var>h</var> 驗算，並判斷它是不是整個群的生成元。</p>
+<details class="note"><summary>核對答案</summary><p>2<sup>4</sup> = 16，所以 <var>h</var> ≡ 5。最短週期為 10/gcd(10, 4) = 5。逐步取模得到 1 → 5 → 3 → 4 → 9 → 1（依序用 5、25、15、20、45 取模）。只有五種餘數，不是整個十元素群的生成元。這裡要代入的是原元素 2 的階，不是模數 11。</p></details></div>
+<p class="source-note" data-teaching-source="order-of-a-power">教材對照：Boneh 與 Shoup《A Graduate Course in Applied Cryptography》v0.6，<a href="https://crypto.stanford.edu/~dabo/cryptobook/BonehShoup_0_6.pdf#page=1111">附錄 A.2.2，第 1–4 點（印 1097／PDF 1111）</a>。模 7 的兩個元素沿用教材；以除法與互質性補出週期推導，模 11 自查為自編。</p>
+</section>
+
+<section id="lagrange-order-divides-group-size" data-reader-check>
+<h2 data-topic-terms="拉格朗日定理|元素的階|陪集|Lagrange theorem">元素的階為什麼一定整除群的大小？</h2>
+<p>在模質數 <var>p</var> 的非零餘數乘法群，若 <var>g</var> 的階是 <var>r</var>，則 <var>r</var> 一定整除 <var>p</var> − 1。這是拉格朗日定理用在「由單一元素生成的子群」的情形。前面知道 <var>g</var> 的冪會走完一個 <var>r</var> 格的循環；還需要證明群裡剩下的值也能排成同樣大小的循環。</p>
+<h3>把每個餘數放進一個等長循環</h3>
+<ol>
+<li><strong>任選起點。</strong>從任意非零餘數 <var>x</var> 出發，每步乘 <var>g</var>。它在第 <var>t</var> 步回到 <var>x</var>，恰好等價於 <var>xg</var><sup><var>t</var></sup> ≡ <var>x</var>，也就是 <var>g</var><sup><var>t</var></sup> ≡ 1：因為 <var>x</var> 有乘法反元素，可以在等式兩側消去。因此它第一次回到起點也在第 <var>r</var> 步，前 <var>r</var> 站不重複。</li>
+<li><strong>重疊就不是兩個循環。</strong>若從兩個起點走到同一個餘數，從這個共同點再乘 <var>g</var> 走完一圈，就會經過原來兩個起點的全部站點。因此兩圈若有交集，就是同一圈。</li>
+<li><strong>整群剛好分完。</strong>每個非零餘數都可當起點，所以沒有漏掉任何值；不同圈也不重疊。若共有 <var>q</var> 圈，就有 <var>p</var> − 1 = <var>qr</var>。從 1 出發那圈是子群；從其他起點沿用同一套步伐得到的集合，叫作它的陪集。</li>
+</ol>
+<p>因此 <var>g</var><sup><var>p</var>−1</sup> = (<var>g</var><sup><var>r</var></sup>)<sup><var>q</var></sup> ≡ 1，這就是教材指出的費馬小定理推論。反過來，「第 <var>p</var> − 1 步會回到 1」只代表走了整圈的倍數，不能說那是第一次回到 1。上述消去靠的是反元素；不能把 0 也算進這個乘法群。</p>
+<h3>算例｜模 13 的十二個值怎麼分？</h3>
+<p>取 <var>g</var> = 5，每次乘 5 後取模 13。三個起點得到：</p>
+<ul>
+<li>從 1 出發：1 → 5 → 12 → 8 → 回到 1。</li>
+<li>從尚未走到的 2 出發：2 → 10 → 11 → 3 → 回到 2。</li>
+<li>再從尚未走到的 4 出發：4 → 7 → 9 → 6 → 回到 4。</li>
+</ul>
+<p>例如第二圈的中間一步是 10 × 5 = 50，除以 13 餘 11；最後一站則是 3 × 5 = 15，餘 2。三圈各有 4 站，沒有重複，合計正好 12 站。所以 5 的階是 4；5<sup>12</sup> 確實等於 1（模 13），卻已是第三次回到 1。</p>
+<div class="lesson-check"><p><strong>自查｜看到回到 1，能確定是第一次嗎？</strong>模 11 時，令 <var>g</var> = 3。請從 1 出發，反覆乘 3 並取模，寫出第一次回到 1 的完整循環。再從 2 出發寫出第二個循環，確認兩圈是否重疊、有沒有分完所有非零餘數。最後判斷「3<sup>10</sup> ≡ 1（模 11），所以 3 的階是 10」是否正確，並說明理由。</p>
+<details class="note"><summary>核對答案</summary><p>從 1 出發：1 → 3 → 9 → 5 → 4 → 1。從 2 出發：2 → 6 → 7 → 10 → 8 → 2。兩圈不重疊，各有 5 站，恰好分完 10 個非零餘數。3 的階是 5，不是 10；第 10 步雖然會回到 1，但已走了兩圈。</p></details></div>
+<p class="source-note" data-teaching-source="lagrange-order-divides-group-size">教材對照：Boneh 與 Shoup《A Graduate Course in Applied Cryptography》v0.6，<a href="https://crypto.stanford.edu/~dabo/cryptobook/BonehShoup_0_6.pdf#page=1111">附錄 A.2.2，第 4 點（印 1097／PDF 1111）</a>。元素的階整除群大小、費馬小定理的推論依教材；等長循環證明、模 13 算例與模 11 自查為本文補寫。</p>
+</section>
+
+<section id="shared-value">
+<h2 data-topic-terms="Diffie–Hellman|diffie hellman">為什麼兩邊相同？</h2>
+<p>平台收到 19，算 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>19</mn><mn>6</mn></msup><mrow><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">mod</mi><mo>⁡</mo></mrow><mspace width="0.222em"></mspace><mn>23</mn></mrow><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">19^6\bmod23=2</annotation></semantics></math>。學生收到 8，算 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>8</mn><mn>15</mn></msup><mrow><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">mod</mi><mo>⁡</mo></mrow><mspace width="0.222em"></mspace><mn>23</mn></mrow><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">8^{15}\bmod23=2</annotation></semantics></math>。一般而言，兩邊分別算 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><msup><mi>g</mi><mi>b</mi></msup><msup><mo form="postfix" stretchy="false">)</mo><mi>a</mi></msup></mrow><annotation encoding="application/x-tex">(g^b)^a</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><msup><mi>g</mi><mi>a</mi></msup><msup><mo form="postfix" stretchy="false">)</mo><mi>b</mi></msup></mrow><annotation encoding="application/x-tex">(g^a)^b</annotation></semantics></math>，所以 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><msup><mi>g</mi><mi>b</mi></msup><msup><mo form="postfix" stretchy="false">)</mo><mi>a</mi></msup><mo>=</mo><msup><mi>g</mi><mrow><mi>b</mi><mi>a</mi></mrow></msup><mo>=</mo><msup><mi>g</mi><mrow><mi>a</mi><mi>b</mi></mrow></msup><mo>=</mo><mo form="prefix" stretchy="false">(</mo><msup><mi>g</mi><mi>a</mi></msup><msup><mo form="postfix" stretchy="false">)</mo><mi>b</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+(g^b)^a=g^{ba}=g^{ab}=(g^a)^b .
+</annotation></semantics></math> 這等式證明兩方對有效的同一套交換資料能算出同值。它和安全性分開。計算 Diffie–Hellman（CDH）假設談的是：在適當選定的群，只給公開群元素時，求出相應共享值對有效率的算法很困難。小模數只讓本篇能手算，保證不能由小例子的等式推出。</p>
+<p>另外，共享值一致沒有提供對方身分的證據。要把交換中的公開值連到正確的服務或使用者，協定還得提供認證。實際協定也會按規格把共享材料交給金鑰衍生介面。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜換掉其中一個指數</h2>
+<p>保留 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>23</mn><mo>,</mo><mi>g</mi><mo>=</mo><mn>5</mn><mo>,</mo><mi>a</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">p=23,g=5,a=6</annotation></semantics></math>，把另一方的指數改成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">b=3</annotation></semantics></math>。求兩個公開值與共享值，並說這一題有沒有確認身分。</p>
+<details class="note"><summary>核對答案</summary><p>第一個公開值仍是 8，第二個為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>5</mn><mn>3</mn></msup><mrow><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">mod</mi><mo>⁡</mo></mrow><mspace width="0.222em"></mspace><mn>23</mn></mrow><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">5^3\bmod23=10</annotation></semantics></math>。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>10</mn><mn>6</mn></msup><mrow><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">mod</mi><mo>⁡</mo></mrow><mspace width="0.222em"></mspace><mn>23</mn></mrow><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">10^6\bmod23=6</annotation></semantics></math>，另一邊 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>8</mn><mn>3</mn></msup><mrow><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">mod</mi><mo>⁡</mo></mrow><mspace width="0.222em"></mspace><mn>23</mn></mrow></mrow><annotation encoding="application/x-tex">8^3\bmod23</annotation></semantics></math> 也是 6。這只是驗同值的代數條件，沒有認證任何一方。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Boneh 與 Shoup《A Graduate Course in Applied Cryptography》附錄 A、第 10 章。 <a href="https://crypto.stanford.edu/~dabo/cryptobook/">Boneh–Shoup 參考書</a></p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/public-key-and-key-establishment/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/aead-verify-before-release/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/diffie-hellman-three-problems/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

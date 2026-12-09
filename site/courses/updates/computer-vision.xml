@@ -1,0 +1,130 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+  <channel>
+    <title>原理探索所 · 電腦視覺與數位影像處理</title>
+    <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/courses/updates/</link>
+    <description>原理探索所新上架的文章與 Lab</description>
+    <language>zh-TW</language>
+    <atom:link href="https://gpt-course-crystal-lab.nchuee.chatgpt.site/courses/updates/computer-vision.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>實拍練習：兩枚相接的硬幣</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/computer-vision/segmentation-comparison/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/computer-vision/segmentation-comparison/</guid>
+      <category>電腦視覺與數位影像處理</category>
+      <description>電腦視覺與數位影像處理 · 文章</description>
+      <pubDate>Sun, 29 Nov 2026 06:12:25 +0000</pubDate>
+    </item>
+    <item>
+      <title>從相位變化讀出影格位移</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/computer-vision/motion-frequency/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/computer-vision/motion-frequency/</guid>
+      <category>電腦視覺與數位影像處理</category>
+      <description>電腦視覺與數位影像處理 · 文章</description>
+      <pubDate>Sun, 29 Nov 2026 05:29:10 +0000</pubDate>
+    </item>
+    <item>
+      <title>影格差分與參考背景</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/computer-vision/frame-differencing/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/computer-vision/frame-differencing/</guid>
+      <category>電腦視覺與數位影像處理</category>
+      <description>電腦視覺與數位影像處理 · 文章</description>
+      <pubDate>Sun, 29 Nov 2026 05:17:38 +0000</pubDate>
+    </item>
+    <item>
+      <title>形態分水嶺：從高度圖找到區域邊界</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/computer-vision/watershed-segmentation/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/computer-vision/watershed-segmentation/</guid>
+      <category>電腦視覺與數位影像處理</category>
+      <description>電腦視覺與數位影像處理 · 文章</description>
+      <pubDate>Sun, 29 Nov 2026 05:04:26 +0000</pubDate>
+    </item>
+    <item>
+      <title>圖割分割：把影像切成前景和背景</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/computer-vision/graph-cut-segmentation/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/computer-vision/graph-cut-segmentation/</guid>
+      <category>電腦視覺與數位影像處理</category>
+      <description>電腦視覺與數位影像處理 · 文章</description>
+      <pubDate>Sun, 29 Nov 2026 04:50:05 +0000</pubDate>
+    </item>
+    <item>
+      <title>從 K-means 分群到 SLIC 超像素</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/computer-vision/clustering-superpixels/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/computer-vision/clustering-superpixels/</guid>
+      <category>電腦視覺與數位影像處理</category>
+      <description>電腦視覺與數位影像處理 · 文章</description>
+      <pubDate>Sun, 29 Nov 2026 04:35:29 +0000</pubDate>
+    </item>
+    <item>
+      <title>區域成長與切分合併</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/computer-vision/region-growing/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/computer-vision/region-growing/</guid>
+      <category>電腦視覺與數位影像處理</category>
+      <description>電腦視覺與數位影像處理 · 文章</description>
+      <pubDate>Sun, 29 Nov 2026 04:22:06 +0000</pubDate>
+    </item>
+    <item>
+      <title>光照不均時，讓門檻跟著位置走</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/computer-vision/local-thresholding/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/computer-vision/local-thresholding/</guid>
+      <category>電腦視覺與數位影像處理</category>
+      <description>電腦視覺與數位影像處理 · 文章</description>
+      <pubDate>Sat, 28 Nov 2026 19:30:48 +0000</pubDate>
+    </item>
+    <item>
+      <title>從直方圖選門檻：反覆分組與 Otsu</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/computer-vision/global-thresholding/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/computer-vision/global-thresholding/</guid>
+      <category>電腦視覺與數位影像處理</category>
+      <description>電腦視覺與數位影像處理 · 文章</description>
+      <pubDate>Sat, 28 Nov 2026 19:30:48 +0000</pubDate>
+    </item>
+    <item>
+      <title>空間濾波：鄰域、相關與卷積</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/computer-vision/spatial-filtering/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/computer-vision/spatial-filtering/</guid>
+      <category>電腦視覺與數位影像處理</category>
+      <description>電腦視覺與數位影像處理 · 文章</description>
+      <pubDate>Sun, 29 Nov 2026 02:19:27 +0800</pubDate>
+    </item>
+    <item>
+      <title>Sobel：用兩個方向的灰階差找邊緣</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/computer-vision/sobel-edges/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/computer-vision/sobel-edges/</guid>
+      <category>電腦視覺與數位影像處理</category>
+      <description>電腦視覺與數位影像處理 · 文章</description>
+      <pubDate>Sun, 29 Nov 2026 02:19:27 +0800</pubDate>
+    </item>
+    <item>
+      <title>直方圖、累積分布與等化</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/computer-vision/histogram-equalization/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/computer-vision/histogram-equalization/</guid>
+      <category>電腦視覺與數位影像處理</category>
+      <description>電腦視覺與數位影像處理 · 文章</description>
+      <pubDate>Sun, 29 Nov 2026 02:19:27 +0800</pubDate>
+    </item>
+    <item>
+      <title>灰階映射與對比拉伸</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/computer-vision/gray-level-mapping/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/computer-vision/gray-level-mapping/</guid>
+      <category>電腦視覺與數位影像處理</category>
+      <description>電腦視覺與數位影像處理 · 文章</description>
+      <pubDate>Sun, 29 Nov 2026 02:19:27 +0800</pubDate>
+    </item>
+    <item>
+      <title>區域面積與外接框</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/computer-vision/region-measurement/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/computer-vision/region-measurement/</guid>
+      <category>電腦視覺與數位影像處理</category>
+      <description>電腦視覺與數位影像處理 · 文章</description>
+      <pubDate>Fri, 20 Nov 2026 02:19:46 +0800</pubDate>
+    </item>
+    <item>
+      <title>灰階門檻、像素連通性與連通元件</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/computer-vision/pixel-connectivity/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/computer-vision/pixel-connectivity/</guid>
+      <category>電腦視覺與數位影像處理</category>
+      <description>電腦視覺與數位影像處理 · 文章</description>
+      <pubDate>Fri, 20 Nov 2026 01:18:02 +0800</pubDate>
+    </item>
+  </channel>
+</rss>

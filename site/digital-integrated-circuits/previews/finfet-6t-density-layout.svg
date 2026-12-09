@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 413 186" role="img" aria-label="6T SRAM 的配置示意。四顆核心管各 1 鰭，兩顆存取管各 2 鰭。標示 WL、BL、BLB、VDD 和 VSS 接點。"><style>
+        text{fill:#213e3b;font:14px system-ui,sans-serif}
+        .title{font-weight:650} .fin{stroke:#087366;stroke-width:3.3;stroke-linecap:round}
+        .neighbor{fill:#edf4f0;stroke:#829791;stroke-dasharray:3 2} .stub{stroke:#3b7167;stroke-width:1.9}
+        .gate{stroke:#654a89;stroke-width:5} .dim{fill:#3c5c55}
+        .zone{fill:#eef4f0;stroke:#adbfba} .shared{fill:#eef4f0;stroke:#3b7167;stroke-width:1.6}
+        .active .zone,.active .shared{fill:#fff0dc;stroke:#a8462b;stroke-width:2.4}
+    </style>
+        <text class="title" x="17" y="19">Fin and contact placement</text>
+        <path class="neighbor" d="M152 37V26H256V37"/>
+        <path class="stub" d="M206 26v22"/>
+        <text x="271" y="35">Adjacent cell</text>
+        <rect x="25" y="37" width="363" height="116" fill="none" stroke="#829791" stroke-dasharray="4 3"/>
+        <g transform="translate(117 62)" data-device="P1" class="active">
+            <rect class="zone" x="-23" y="-15" width="46" height="30" rx="3"/><path class="fin" d="M-16 0H16"/>
+            <path class="gate" d="M0 -11V11" opacity=".76"/><text x="29" y="5">P1</text>
+        </g><g transform="translate(269 62)" data-device="P2" class="active">
+            <rect class="zone" x="-23" y="-15" width="46" height="30" rx="3"/><path class="fin" d="M-16 0H16"/>
+            <path class="gate" d="M0 -11V11" opacity=".76"/><text x="29" y="5">P2</text>
+        </g><g transform="translate(117 124)" data-device="N1" class="active">
+            <rect class="zone" x="-23" y="-15" width="46" height="30" rx="3"/><path class="fin" d="M-16 0H16"/>
+            <path class="gate" d="M0 -11V11" opacity=".76"/><text x="29" y="5">N1</text>
+        </g><g transform="translate(269 124)" data-device="N2" class="active">
+            <rect class="zone" x="-23" y="-15" width="46" height="30" rx="3"/><path class="fin" d="M-16 0H16"/>
+            <path class="gate" d="M0 -11V11" opacity=".76"/><text x="29" y="5">N2</text>
+        </g><g transform="translate(56 93)" data-device="A1">
+            <rect class="zone" x="-23" y="-15" width="46" height="30" rx="3"/><path class="fin" d="M-16 -4H16"/><path class="fin" d="M-16 4H16"/>
+            <path class="gate" d="M0 -11V11" opacity=".76"/><text x="29" y="5">A1</text>
+        </g><g transform="translate(330 93)" data-device="A2">
+            <rect class="zone" x="-23" y="-15" width="46" height="30" rx="3"/><path class="fin" d="M-16 -4H16"/><path class="fin" d="M-16 4H16"/>
+            <path class="gate" d="M0 -11V11" opacity=".76"/><text x="29" y="5">A2</text>
+        </g><g data-contact="BL">
+            <rect class="shared" x="20" y="88" width="10" height="10"/>
+            <text x="25" y="113" text-anchor="middle">BL</text>
+        </g><g data-contact="BLB">
+            <rect class="shared" x="383" y="88" width="10" height="10"/>
+            <text x="388" y="113" text-anchor="middle">BLB</text>
+        </g><g data-contact="VDD">
+            <rect class="shared" x="201" y="32" width="10" height="10"/>
+            <text x="206" y="57" text-anchor="middle">VDD</text>
+        </g><g data-contact="VSS">
+            <rect class="shared" x="201" y="148" width="10" height="10"/>
+            <text x="206" y="142" text-anchor="middle">VSS</text>
+        </g><g data-contact="WL">
+            <rect class="shared" x="332" y="148" width="10" height="10"/>
+            <text x="337" y="142" text-anchor="middle">WL</text>
+        </g>
+        <path class="fin" d="M20 171h16"/><text x="44" y="176">Fin</text>
+        <path class="gate" d="M94 171h16"/><text x="118" y="176">Gate</text>
+        <rect class="shared" x="170" y="166" width="10" height="10"/><text x="187" y="176">Shared contacts</text>
+    </svg>

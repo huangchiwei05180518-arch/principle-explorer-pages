@@ -1,0 +1,250 @@
+/* Standalone unit entrances share the same column, sections, and link styles. */
+body.unit-index {
+  --unit-width:min(52rem,100%);
+  --unit-gutter:clamp(1rem,3vw,1.75rem);
+  background:var(--course-paper,#f5f4ee);
+  color:var(--atlas-ink,#173c38);
+  font:17px/1.7 var(--course-font,system-ui,sans-serif);
+  margin:0;
+}
+body.unit-index .ui-location,
+body.unit-index main.unit-page {
+  box-sizing:border-box;
+  width:var(--unit-width);
+  margin-inline:auto;
+  padding-inline:var(--unit-gutter);
+}
+.unit-page {padding-bottom:clamp(2rem,6vw,4rem)}
+body.unit-index main.unit-page > .unit-intro {
+  margin-block:var(--course-space-2) var(--course-space-3);
+  padding:.15rem 0 .25rem clamp(.65rem,2vw,1.05rem);
+  border-inline-start:3px solid var(--atlas-accent,#285d4b);
+}
+body.unit-index .unit-page h1 {
+  font:760 clamp(1.9rem,4vw,2.85rem)/1.23 var(--course-display);
+  letter-spacing:-.02em;
+  margin:0 0 .55rem;
+}
+.unit-page h2 {font:730 clamp(1.3rem,2.3vw,1.55rem)/1.4 var(--course-display);margin:0 0 .55rem}
+.unit-page h3 {font-size:1.1rem;line-height:1.45;margin:.95rem 0 .25rem}
+.unit-page h4 {font-size:1rem;margin:.65rem 0 .25rem}
+.unit-page :is(p,ul) {margin:.45rem 0 .75rem}
+.unit-page .unit-summary {max-width:42rem;font-size:1.06rem}
+.unit-page .unit-count {color:var(--atlas-accent,#285d4b);font-size:.9rem;font-weight:650;margin:.45rem 0 0}
+html body main.unit-page .directory-actions {margin:.7rem 0 0}
+.unit-page .unit-section,.unit-page .unit-footer {border-top:1px solid var(--atlas-line,#b6c1b3);padding-block:1.25rem}
+.unit-page .unit-directory {padding-bottom:1rem}
+html body main.unit-page ol[data-directory] {margin:.55rem 0 0}
+html body main.unit-page .directory-row {padding-block:.68rem}
+.unit-page a {color:var(--atlas-accent,#285d4b);text-underline-offset:.18em}
+.unit-page a:visited {color:var(--atlas-accent,#285d4b)}
+.unit-page .unit-link {
+  display:inline-flex;
+  align-items:center;
+  min-height:44px;
+  font-weight:680;
+  box-sizing:border-box;
+}
+.unit-page :is(.unit-diagnostic,.unit-extension) > .unit-link {
+  padding:.42rem .75rem;
+  margin:.1rem .5rem .1rem 0;
+  border:1px solid var(--atlas-line,#b6c1b3);
+  border-radius:var(--course-radius);
+  background:var(--atlas-paper,#fffdf8);
+  text-decoration:none;
+}
+.unit-page :is(.unit-diagnostic,.unit-extension) > .unit-link:hover {background:var(--atlas-wash,#eaf0e6)}
+.unit-page :is(a,summary):focus-visible {outline:3px solid #984f30;outline-offset:2px}
+.unit-page details {
+  border:1px solid var(--atlas-line,#b6c1b3);
+  border-radius:var(--course-radius);
+  padding:.15rem .7rem;
+  background:var(--atlas-paper,#fffdf8);
+}
+.unit-page summary {
+  align-content:center;
+  min-height:44px;
+  padding-block:.35rem;
+  box-sizing:border-box;
+  cursor:pointer;
+  font-weight:680;
+}
+.unit-page .unit-reading-links {margin-top:.6rem}
+html body main.unit-page:has(.math-lab-list) .directory-actions a {
+  padding-inline:.16rem;border:0;border-radius:var(--course-radius);
+  color:var(--course-action);background:transparent;text-decoration:underline;
+}
+html body main.unit-page:has(.math-lab-list) .directory-actions a:is(:hover,:focus-visible) {
+  background:var(--course-selected);text-decoration:underline;
+}
+html body main.unit-page:has(.math-lab-list) .directory-actions a:focus-visible {
+  outline-color:var(--course-focus);outline-offset:2px;
+}
+.unit-page .math-lab-list {
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));gap:0 var(--course-space-3);
+  list-style:none;padding:0;margin:var(--course-space-1) 0 0;
+}
+.unit-page .math-lab-list > li {
+  min-inline-size:0;padding:.35rem .15rem .7rem;
+  border-block-start:1px solid var(--course-line);
+}
+.unit-page .math-lab-list > li:has(a:is(:hover,:focus-visible)) {border-color:var(--course-action)}
+.unit-page .math-lab-list .math-lab-link {display:inline-flex;min-height:44px;align-items:center;font-weight:700;overflow-wrap:anywhere}
+.unit-page .math-lab-list small {display:block;color:#50685c;font-size:.89rem}
+.unit-page .math-lab-list p {margin:.05rem 0 .3rem}
+.unit-page .unit-guide :is(section,figure) {margin:1rem 0}
+.unit-page .unit-guide-figure {
+  max-width:20rem;
+  padding:.65rem;
+  background:#21433d;
+  color:#fff7e8;
+  border-radius:var(--course-radius);
+}
+.unit-page .unit-guide-figure svg {display:block;width:100%;height:auto}
+@media(max-width:600px) {
+  .unit-page .unit-section,.unit-page .unit-footer {padding-block:1rem}
+}
+
+/* Course and unit lists share a label column for lesson numbers and Lab steps. */
+.unit-roadmap {--curriculum-label-width:2.35rem}
+.sv-course .unit-roadmap {--curriculum-label-width:4rem}
+.unit-page :is(.sv-lab-entry,.curriculum-next,.course-lab-directory a) {
+  display:grid;
+  grid-template-columns:4rem minmax(0,1fr);
+  gap:.35rem .68rem;
+  align-items:baseline;
+  box-sizing:border-box;
+  min-block-size:49px;
+  padding:.68rem .2rem;
+  border-block-end:1px solid var(--atlas-line,#b6c1b3);
+  text-decoration:none;
+  line-height:1.5;
+}
+.unit-page :is(.sv-lab-entry,.curriculum-next,.course-lab-directory a):is(:link,:visited) {
+  color:var(--atlas-ink,#193d38);
+}
+.unit-page :is(.sv-lab-entry,.curriculum-next,.course-lab-directory a) > span:first-child {
+  color:var(--atlas-accent,#285d4b);
+  font-size:.875rem;
+  font-weight:650;
+}
+.unit-page :is(.sv-lab-entry,.curriculum-next,.course-lab-directory a) strong {
+  color:inherit;
+  font-weight:670;
+  overflow-wrap:anywhere;
+}
+.unit-page :is(.sv-lab-entry,.curriculum-next,.course-lab-directory a):is(:hover,:focus-visible) {
+  background:var(--atlas-wash,#e8eee8);
+}
+.unit-page :is(.sv-lab-entry,.curriculum-next,.course-lab-directory a):hover strong {text-decoration:underline}
+.unit-page .curriculum-row-note {
+  display:block;
+  margin-block-start:.22rem;
+  color:#475950;
+  font-size:.96rem;
+  line-height:1.6;
+}
+
+html body.unit-index main.unit-roadmap > .unit-intro {
+  border:0;
+  margin-block:.65rem 1.5rem;
+  padding:0;
+}
+body.unit-index .unit-roadmap > .unit-intro h1 {
+  max-inline-size:26ch;
+  font-family:var(--course-display);
+  font-size:clamp(2rem,6.7vw,3.2rem);
+  text-wrap:balance;
+}
+.unit-roadmap .unit-summary {color:#43564e;line-height:1.58}
+.unit-roadmap .unit-count {color:#53665b;font-size:.875rem;font-weight:500}
+.unit-roadmap :is(.unit-prerequisites, .unit-reading-links, .unit-guide > details) {
+  max-inline-size:42rem;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  padding:0;
+  margin-block:.35rem 0;
+}
+.unit-roadmap :is(.unit-prerequisites, .unit-reading-links, .unit-guide > details) > summary {
+  width:fit-content;
+  color:var(--atlas-accent,#285d4b);
+  padding-inline-end:.55rem;
+  font-size:.94rem;
+}
+.unit-roadmap .unit-prerequisites[open] p {margin-inline-start:1.05rem}
+.unit-roadmap > .unit-directory {position:relative;border:0;padding:0}
+.unit-roadmap .unit-section > h2:not(.unit-brief-heading) {
+  margin-block-end:.55rem;
+  font-size:1.32rem;
+}
+.unit-roadmap .unit-directory-heading {
+  display:flex;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:0 .85rem;
+  margin-block-end:.3rem;
+}
+.unit-roadmap .unit-directory-heading h2 {margin:0;font-size:1.32rem}
+.unit-roadmap .unit-activity-jump {
+  display:inline-flex;
+  align-items:center;
+  min-block-size:44px;
+  font-size:.875rem;
+}
+.unit-roadmap .unit-directory + .unit-section {border-top:0}
+.unit-roadmap :is(.unit-diagnostic,.unit-extension) > a.unit-link {
+  display:flex;
+  margin:0;
+  padding:.42rem .2rem;
+  border:0;
+  border-block-end:1px solid var(--atlas-line,#b6c1b3);
+  border-radius:0;
+  background:transparent;
+  text-decoration:underline;
+}
+.unit-roadmap :is(.unit-diagnostic,.unit-extension) > a.unit-link:hover {
+  background:var(--atlas-wash,#e8eee8);
+}
+.unit-brief-heading {
+  position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);
+}
+html body main.unit-roadmap ol[data-directory="articles"] {margin:0}
+html body main:is(.unit-roadmap,.course-portal) ol:is([data-directory="articles"],[data-directory="extensions"]) a.directory-row {
+  grid-template-columns:var(--curriculum-label-width,4rem) minmax(0,1fr);
+  gap:.35rem .68rem;
+  padding:.68rem .2rem;
+}
+html body main:is(.unit-roadmap,.course-portal) ol:is([data-directory="articles"],[data-directory="extensions"]) .directory-number {
+  color:#52675c;
+  font-size:.875rem;
+}
+html body main.unit-roadmap .reading-overview {
+  border:0;
+  margin:0 0 .55rem;
+  padding-block:.2rem .45rem;
+}
+.unit-roadmap .unit-footer {margin-block-start:.75rem;border:0;padding:0}
+.unit-roadmap .unit-footer :is(.unit-link,.directory-search) {
+  display:inline-flex;align-items:center;min-height:44px;color:#485d55;font-size:.875rem;
+}
+.unit-roadmap .unit-footer .curriculum-next {border-block-start:1px solid var(--atlas-line,#b6c1b3)}
+body.unit-index:has(main.unit-roadmap) .ui-context .ui-return {
+  color:#485d55;text-decoration:none;font-size:.92rem;
+}
+body.unit-index:has(main.unit-roadmap) .ui-context .ui-return:hover {text-decoration:underline}
+body.unit-index:has(main.unit-roadmap) .ui-context .atlas-position {
+  color:#58685f;font-weight:500;
+}
+body.unit-index:has(main.unit-roadmap) .ui-context .atlas-position::before {
+  content:"·";margin-inline-end:.45rem;
+}
+body.unit-index:has(main.unit-roadmap) course-shell .ui-menu>summary {
+  border:0;background:transparent;
+}
+
+[data-course-portal="digital-integrated-circuits"] .course-preview > img {
+  display: block;
+  width: 100%;
+  height: auto;
+}

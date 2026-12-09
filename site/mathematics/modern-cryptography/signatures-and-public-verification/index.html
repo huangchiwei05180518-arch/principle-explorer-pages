@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>誰可以簽，誰可以驗？｜原理探索所</title><meta name="description" content="區分可公開驗簽、未簽新訊息與原樣轉寄。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/signatures-and-trust/">數位簽章與公鑰信任</a></p>
+<h1>誰可以簽，誰可以驗？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/previews/signatures-and-public-verification.svg" width="650" height="166" alt="區分可公開驗簽、未簽新訊息與原樣轉寄。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">課程公告可以讓全班都讀到。老師希望每位學生都能檢查公告是否出自同一把簽署金鑰，卻只讓發布方有能力產生新簽章。數位簽章將簽署和公開驗證分成兩個介面。</p></header>
+<section id="signature-interface">
+<h2 data-topic-terms="公開驗簽|public verification">把簽署用的祕密和驗證用的公開資料分開</h2>
+<p>金鑰生成給出簽署私鑰 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mi>k</mi></mrow><annotation encoding="application/x-tex">sk</annotation></semantics></math> 與驗證公鑰 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mi>k</mi></mrow><annotation encoding="application/x-tex">pk</annotation></semantics></math>。簽署者用私鑰和訊息得到簽章 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math>。學生取得訊息和簽章，只用公鑰就能驗證。正確性要求正常產生的簽章能在對應公鑰下通過。這是一個「是否通過」的結果，不會替訊息提供保密。</p>
+<p>不可偽造性的問題是：觀察者即使已能取得若干自己選擇的訊息的有效簽章，仍應無法在可行時間內，為模型定義的未簽新訊息產生可通過的簽章。已簽公告被原樣轉寄時，驗證可能仍成功。要判斷公告是否仍適用，還要檢查公告的時間、適用範圍或其他協定欄位。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 133" role="img" aria-label="Signing key / Signature / Public verification" data-lesson-diagram>
+<rect x="12.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="60.0" y="40" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Signing key</text>
+<text x="60.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">Private input</text>
+<rect x="124.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="172.0" y="40" fill="#a34b30" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Signature</text>
+<text x="172.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">Attached proof</text>
+<rect x="236.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="284.0" y="40" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Public</text>
+<text x="284.0" y="54" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">verification</text>
+<text x="284.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">Public key</text>
+<polyline points="110.00,56.00 122.00,56.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="118.00,52.00 122.00,56.00 118.00,60.00" fill="none" stroke="#2c7261" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="222.00,56.00 234.00,56.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="230.00,52.00 234.00,56.00 230.00,60.00" fill="none" stroke="#2c7261" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg><figcaption>區分可公開驗簽、未簽新訊息與原樣轉寄。</figcaption></figure>
+</section>
+<section id="ed25519-vector">
+<h2 data-topic-terms="Ed25519|RFC 8032">用 Ed25519 的公開範例驗介面</h2>
+<p>RFC 8032 §7.1 的 TEST 1 是空訊息的簽章向量。取標準中公開的驗證公鑰、空訊息，以及 64 位元組簽章，交給既有 Ed25519 驗證介面。驗證應通過。將訊息改成固定的單一測試位元組，保留同一組公鑰與簽章，結果應不通過。</p>
+<p>這只驗驗證介面對指定向量正常運作。它未驗證公鑰是誰的，也沒有驗憑證鏈或網站身分。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜老師公告原樣轉貼</h2>
+<p>如果上週的公告今天被原樣轉貼，公鑰驗證一定會拒絕嗎？簽章仍可通過時，驗證支持什麼結論？</p>
+<details class="note"><summary>核對答案</summary><p>不一定。相同訊息與簽章仍可用同一公鑰驗證。驗證支持「這份位元組和這個公鑰相符」及簽章的數學判準，公告仍否有效須從文件或協定的時間與上下文另行判斷。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Boneh 與 Shoup《A Graduate Course in Applied Cryptography》第 13 章。<a href="https://www.rfc-editor.org/rfc/rfc8032.html#section-7.1">RFC 8032 §7.1 TEST 1</a>。</p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/signatures-and-trust/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/elliptic-curve-diffie-hellman-shared-point/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/schnorr-signature-verification-equation/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

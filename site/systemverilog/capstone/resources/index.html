@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex"><title>實作已移至 Lab｜原理探索所</title>
+<link rel="canonical" href="/principle-explorer-pages/systemverilog/capstone/"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<script src="/principle-explorer-pages/systemverilog/legacy-reading.js" defer></script></head>
+<body><main><h1>實作已移至 Lab</h1>
+<p><a data-reading-destination data-preserve-query href="/principle-explorer-pages/systemverilog/capstone/">前往 Lab</a></p>
+<details><summary>舊段落對照</summary><ul>
+<li><a id="trace-practice" href="/principle-explorer-pages/systemverilog/capstone/#trace-practice">逐拍排錯</a></li>
+<li><a id="handshake-trace" href="/principle-explorer-pages/systemverilog/capstone/#handshake-trace">逐拍排錯｜停等覆寫與額外交付</a></li>
+<li><a id="trace-normal-title" href="/principle-explorer-pages/systemverilog/capstone/#trace-normal-title">先記正常版的進出</a></li>
+<li><a id="sv-beat-2-signals" href="/principle-explorer-pages/systemverilog/capstone/#sv-beat-2-signals">入口 1/1:2，出口 0/0:0。</a></li>
+<li><a id="sv-beat-2-note" href="/principle-explorer-pages/systemverilog/capstone/#sv-beat-2-note">sv-beat-2-note</a></li>
+<li><a id="sv-beat-34-signals" href="/principle-explorer-pages/systemverilog/capstone/#sv-beat-34-signals">入口 1/0:9，出口 1/0:2。</a></li>
+<li><a id="sv-beat-34-note" href="/principle-explorer-pages/systemverilog/capstone/#sv-beat-34-note">sv-beat-34-note</a></li>
+<li><a id="sv-beat-5-signals" href="/principle-explorer-pages/systemverilog/capstone/#sv-beat-5-signals">入口 1/1:9，出口 1/1:2。</a></li>
+<li><a id="sv-beat-5-note" href="/principle-explorer-pages/systemverilog/capstone/#sv-beat-5-note">sv-beat-5-note</a></li>
+<li><a id="sv-beat-6-signals" href="/principle-explorer-pages/systemverilog/capstone/#sv-beat-6-signals">入口 0/1:0，出口 1/1:9。</a></li>
+<li><a id="sv-beat-6-note" href="/principle-explorer-pages/systemverilog/capstone/#sv-beat-6-note">sv-beat-6-note</a></li>
+<li><a id="sv-beat-7-signals" href="/principle-explorer-pages/systemverilog/capstone/#sv-beat-7-signals">入口 0/1:0，出口 0/1:9。</a></li>
+<li><a id="sv-beat-7-note" href="/principle-explorer-pages/systemverilog/capstone/#sv-beat-7-note">sv-beat-7-note</a></li>
+<li><a id="stall-trace" href="/principle-explorer-pages/systemverilog/capstone/#trace-stall-activity">找出等待中的覆寫</a></li>
+<li><a id="trace-stall-title" href="/principle-explorer-pages/systemverilog/capstone/#trace-stall-title">找出等待中的覆寫</a></li>
+<li><a id="sv-stall-start-note" href="/principle-explorer-pages/systemverilog/capstone/#sv-stall-start-note">sv-stall-start-note</a></li>
+<li><a id="sv-stall-failure-note" href="/principle-explorer-pages/systemverilog/capstone/#sv-stall-failure-note">sv-stall-failure-note</a></li>
+<li><a id="trace-fault-title" href="/principle-explorer-pages/systemverilog/capstone/#trace-fault-title">再找故障版第一次多送</a></li>
+<li><a id="sv-fault-note" href="/principle-explorer-pages/systemverilog/capstone/#sv-fault-note">sv-fault-note</a></li>
+<li><a id="single-file-practice" href="/principle-explorer-pages/systemverilog/capstone/#single-file-practice">單檔練習與模擬指令</a></li>
+<li><a id="lab-start-title" href="/principle-explorer-pages/systemverilog/capstone/#lab-start-title">開始實作</a></li>
+<li><a id="lab" href="/principle-explorer-pages/systemverilog/capstone/#single-file-lab">實作步驟</a></li>
+<li><a id="lab-commands" href="/principle-explorer-pages/systemverilog/capstone/#single-file-commands">lab-commands</a></li>
+<li><a id="lab-evidence" href="/principle-explorer-pages/systemverilog/capstone/#single-file-evidence">完成時應能交出的證據</a></li>
+<li><a id="more-testbench" href="/principle-explorer-pages/systemverilog/capstone/#more-testbench">分工、回顧與 UVM 銜接</a></li>
+<li><a id="stage-1" href="/principle-explorer-pages/systemverilog/capstone/#stage-1">練習 A｜替同步暫存器寫預期值</a></li>
+<li><a id="stage-2" href="/principle-explorer-pages/systemverilog/capstone/#stage-2">練習 B｜三種證據各回答什麼</a></li>
+<li><a id="stage-3" href="/principle-explorer-pages/systemverilog/capstone/#stage-3">練習 C｜出口是 8，先查哪裡</a></li>
+<li><a id="split-testbench" href="/principle-explorer-pages/systemverilog/capstone/#split-testbench">把測試台拆成驅動、監看與比對</a></li>
+<li><a id="transfer" href="/principle-explorer-pages/systemverilog/capstone/#transfer">延伸｜換成兩格，哪些檢查還能用</a></li>
+<li><a id="stage-4" href="/principle-explorer-pages/systemverilog/capstone/#stage-4">接續 UVM</a></li>
+<li><a id="seed-replay" href="/principle-explorer-pages/systemverilog/capstone/#seed-replay">加入可重播的刺激</a></li>
+<li><a id="reference-examples" href="/principle-explorer-pages/systemverilog/capstone/#reference-examples">查找參考程式</a></li>
+<li><a id="class-basics-files" href="/principle-explorer-pages/systemverilog/capstone/#class-basics-files">類別、物件與 handle：從共用物件到多型</a></li>
+<li><a id="transaction-snapshot-files" href="/principle-explorer-pages/systemverilog/capstone/#transaction-snapshot-files">交易物件：保存快照，而不是只傳 handle</a></li>
+<li><a id="constrained-stimulus-files" href="/principle-explorer-pages/systemverilog/capstone/#constrained-stimulus-files">約束式隨機化：只送符合規則的交易</a></li>
+<li><a id="constraint-ordering-files" href="/principle-explorer-pages/systemverilog/capstone/#constraint-ordering-files">約束的求解順序：合法組合不變，抽到的機率會變</a></li>
+<li><a id="weighted-random-files" href="/principle-explorer-pages/systemverilog/capstone/#weighted-random-files">隨機刺激｜dist 加權與 randc 循環抽樣</a></li>
+<li><a id="seeded-stimulus-files" href="/principle-explorer-pages/systemverilog/capstone/#seeded-stimulus-files">可重播的隨機刺激：換種子，不換等待中的資料</a></li>
+<li><a id="process-coordination-files" href="/principle-explorer-pages/systemverilog/capstone/#process-coordination-files">並行程序：啟動、等待與結束</a></li>
+<li><a id="thread-signaling-files" href="/principle-explorer-pages/systemverilog/capstone/#thread-signaling-files">執行緒同步｜event 通知與 semaphore 互斥</a></li>
+<li><a id="mailbox-handoff-files" href="/principle-explorer-pages/systemverilog/capstone/#mailbox-handoff-files">Mailbox 的交接：出隊不等於握手，傳 handle 不等於複製</a></li>
+<li><a id="verification-roles-files" href="/principle-explorer-pages/systemverilog/capstone/#verification-roles-files">分工驗證：輸入計畫與 DUT 的交易比對</a></li>
+<li><a id="interface-roles-files" href="/principle-explorer-pages/systemverilog/capstone/#interface-roles-files">interface-roles-files</a></li>
+</ul></details>
+</main></body></html>

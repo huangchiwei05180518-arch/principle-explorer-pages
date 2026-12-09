@@ -1,0 +1,39 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Django 模板與動態 HTML｜原理探索所</title><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="../web.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"><style>.lab{padding:20px;background:#e5eee2;border-radius:12px}.flow{display:flex;gap:12px;flex-wrap:wrap}.flow span{padding:12px;background:#fff;border:1px solid #b5c7b3}button,select{font:inherit;min-height:44px;max-width:100%;padding:10px}#preview{background:#fff;padding:16px;overflow-wrap:anywhere}pre{overflow:auto}figure{margin:20px 0}:focus-visible{outline:3px solid #ad5428;outline-offset:3px}</style></head><body><main data-article-body><header><p class="ui-eyebrow">網頁程式設計 / Django模板</p><h1 data-search-alias="同一份資料，怎麼變成完整的活動頁？">Django 模板與動態 HTML</h1><p class="lead">Django 的 <code>view</code> 把資料交給模板，伺服器組成完整 HTML 後才送到瀏覽器。沿用觀星活動，這次讓名稱、攜帶清單與公布狀態填進同一個頁面。</p><p>先備：<a href="../django-routes/">Django路由、view與獨立環境</a>，以及<a href="../images-forms/">HTML標題和清單</a>。本篇完成只讀活動頁，不處理報名、帳號或資料庫。先下載獨立範例，不覆蓋上一份作業。</p></header>
+<section id="pipeline"><h2>1. 瀏覽器收到的是完成的HTML</h2><figure><div class="flow" role="img" aria-label="GET網址先找到view，view交付資料與模板，伺服器組合HTML，最後瀏覽器顯示"><span>GET /activity/board/</span><span>view準備資料</span><span>模板＋資料 → HTML</span><span>瀏覽器顯示</span></div><figcaption>讀取順序由左至右；窄畫面依序往下。模板處理發生在伺服器，不是把模板語法交給瀏覽器執行。</figcaption></figure><p>前篇JsonResponse把字典編成JSON，方便其他程式讀。這次render把資料填入模板，回傳HTML。兩者都先經過路由與view，只是回應的內容格式不同。HTML回應不需要前端再fetch一次才能出現清單。</p><p>模板是一份含有佔位位置的文字檔。這裡用HTML當骨架，把變動資料留給view；不要在Python裡用字串相加拼整頁，也不要在模板裡計算複雜的名額規則。</p></section>
+<section id="look"><h2>2. 再看同一個頁面如何換資料</h2><p>活動名稱是「週末觀星」時，標題顯示名稱，清單列出外套、水、筆記本。若活動還沒公布，畫面應說明狀態，而不是留下空白。先選一種資料，預測標題和清單會變成什麼，再揭曉。</p><div class="lab"><label for="scenario">固定資料</label><select id="scenario"><option value="normal">週末觀星：三項清單</option><option value="empty">尚未公布：空清單</option><option value="literal">名稱含HTML符號</option></select><button id="show" type="button">顯示結果</button><pre id="context-view" data-code-exempt="interactive"></pre><div id="preview" aria-label="固定資料呈現"></div><p id="feedback" role="status"></p></div><p>這是JavaScript固定教具，不是Django模板引擎，也不送出網路請求。它讓你比較輸入資料與畫面；真正框架結果要用後面的下載專案核對。</p></section>
+<section id="context"><h2>3. 先接上一個名稱，再加清單</h2><p>context是交給模板的資料字典。鍵名title就是模板要找的名字；它不是HTML標籤，也不會自動讀取網址中的同名參數。</p><pre aria-label="3. 先接上一個名稱，再加清單" data-language="python"><code>from django.shortcuts import render
+
+def board(request):
+    context = {'title': '週末觀星'}
+    return render(request, 'activities/board.html', context)</code></pre><p>這段只展示核心接線，完整下載版另檢查HTTP方法與固定情境。render的三個位置依序是本次request、模板路徑、context。模板中寫：</p><pre aria-label="3. 先接上一個名稱，再加清單" data-language="html"><code>&lt;h1&gt;{{ title }}&lt;/h1&gt;</code></pre><p>產出的HTML是&lt;h1&gt;週末觀星&lt;/h1&gt;。雙大括號代表輸出變數。請用瀏覽器「檢視網頁原始碼」核對：回應裡應已有名稱，而不是還留著雙大括號。若把title拼成titel，預設可能只呈現空字串，不一定拋錯；因此要測實際文字。</p></section>
+<section id="find"><h2>4. 模板放在哪裡，Django才找得到？</h2><pre aria-label="4. 模板放在哪裡，Django才找得到？" data-language="text"><code>activities/
+  views.py
+  templates/
+    activities/
+      board.html</code></pre><p>第二層activities是模板名稱的命名空間：不同app即使都叫board.html，也能用完整路徑區分。設定保留INSTALLED_APPS = ['activities']，將原本空的TEMPLATES改成：</p><pre aria-label="4. 模板放在哪裡，Django才找得到？" data-language="python"><code>TEMPLATES = [{
+    'BACKEND': 'django.template.backends.django.DjangoTemplates',
+    'DIRS': [],
+    'APP_DIRS': True,
+    'OPTIONS': {'context_processors': []},
+}]</code></pre><p>BACKEND選擇Django模板引擎，APP_DIRS讓它搜尋已安裝app的templates資料夾；DIRS空清單表示這份範例不另列共用搜尋目錄。context_processors此處留空，不自動加入帳戶或其他資料。檔案多放一層、少放一層，會造成找不到模板；先照完整專案樹確認，不要任意複製多份碰運氣。</p></section>
+<section id="loops"><h2>5. 一項資料產生一個li；沒有資料也要說明</h2><p>把context增加items清單。Python清單保存三個字串；模板的for每次取出一個，暫時命名為item。</p><pre aria-label="5. 一項資料產生一個li；沒有資料也要說明" data-language="python"><code>context = {'title': '週末觀星',
+           'items': ['外套', '水', '筆記本'], 'open': True}</code></pre><pre aria-label="5. 一項資料產生一個li；沒有資料也要說明" data-language="html"><code>&lt;ul&gt;
+{% for item in items %}
+  &lt;li&gt;{{ item }}&lt;/li&gt;
+{% empty %}
+  &lt;li&gt;清單尚未公布。&lt;/li&gt;
+{% endfor %}
+&lt;/ul&gt;</code></pre><p>百分號大括號是控制標記，不直接輸出文字。endfor結束迴圈；empty只在沒有任何項目時顯示。這不是JavaScript語法，也不是把任意Python貼進HTML。items是空清單時，顯示一句有意義的狀態，比留一個空ul更容易理解。</p><p>先預測：只剩['水']時會有幾個li？答案是1個，文字為水，不顯示空清單提示。不要用CSS把空白藏起來當成資料處理。</p></section>
+<section id="condition"><h2>6. 公布與否是資料，不是靠顏色猜</h2><pre aria-label="6. 公布與否是資料，不是靠顏色猜" data-language="html"><code>{% if open %}
+  &lt;p&gt;活動資訊已公布；本頁不受理報名。&lt;/p&gt;
+{% else %}
+  &lt;p&gt;活動資訊尚未公布。&lt;/p&gt;
+{% endif %}</code></pre><p>open是context裡的布林值True或False。if決定顯示哪一段，else是另一種情況，endif結束條件。清單為空與活動未公布是兩個不同判斷：活動可以已公布但清單尚待補。不要讓讀者只憑綠色或按鈕外觀推測是否能報名。</p></section>
+<section id="escape"><h2>7. 名稱裡的尖括號，為什麼不能當成標籤？</h2><p>假設活動名稱真的包含&lt;b&gt;觀星&lt;/b&gt;。它是資料，不是作者寫好的HTML。Django預設自動跳脫HTML特殊字元，使它在文字位置顯示成原本字樣，而不是把觀星變粗體。</p><pre aria-label="7. 名稱裡的尖括號，為什麼不能當成標籤？" data-language="text"><code>資料：&lt;b&gt;觀星&lt;/b&gt; &amp; 月亮
+回應原始碼：&amp;lt;b&amp;gt;觀星&amp;lt;/b&amp;gt; &amp;amp; 月亮
+畫面文字：&lt;b&gt;觀星&lt;/b&gt; &amp; 月亮</code></pre><p>選教具第三種情境，再用下載版?case=literal比較：清單中的script字樣也應是文字，不執行。不要為了讓資料「看起來像HTML」加safe或關閉autoescape。</p><p>這個防護的範圍是本篇的HTML文字位置，不代表任何位置都安全。不要把未知資料直接塞進JavaScript、CSS或不受限制的網址屬性。模板本身是受信任的程式檔，也不能讓訪客任意上傳模板來執行。</p></section>
+<section id="practice"><h2>8. 在自己的專案跑完整路線</h2><p><a href="practice.zip" download>下載完整專案與測試</a>（固定套件快照，供本機隔離練習。見<a href="../django-routes/#lock">依賴維護資訊</a>）。它保留前篇JSON路由，新增/activity/board/；不是覆蓋原作業。依<a href="../django-routes/#environment">前篇環境步驟</a>在允許安裝的獨立環境建立venv、安裝requirements.txt，再執行：</p><pre aria-label="8. 在自己的專案跑完整路線" data-language="powershell"><code>.\.venv\Scripts\python.exe manage.py check
+.\.venv\Scripts\python.exe manage.py test activities
+.\.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8766 --noreload</code></pre><p>macOS/Linux換成./.venv/bin/python。僅供本機練習，結束Ctrl+C；端口被占用時不要終止不明程序。依序開啟http://127.0.0.1:8766/activity/board/、同網址加?case=empty、?case=literal。用原始碼查看有沒有實際li與跳脫字元。原/activity/?people=3仍應回JSON，兩種回應不要混淆。</p><p>本篇固定資料來自views.py的CASES。case只接受normal、empty、literal，未知、空值或重複都回400，非GET回405；沒有接收自由輸入、沒有寫入報名。下載測試包含前篇6項及模板5項；框架測試客戶端不是真瀏覽器或真TCP測試。</p></section>
+<section id="exercise"><h2>9. 自己加第四件物品，但不重寫HTML</h2><p>把normal的items加上「手電筒」，保留空清單與literal情境。先說出應改哪個檔，再操作。驗收：normal有四個項目、empty仍只顯示提示、literal仍不產生script元素。</p><details><summary>完整修改位置與核對方式</summary><p>在activities/views.py的CASES['normal']裡，把items改為['外套', '水', '筆記本', '手電筒']。不在board.html手寫第四個li，否則其他情境也會多出手電筒。重跑測試並新增assertContains(response, '手電筒')，重新啟動runserver，查看normal的原始碼有四個清單項目。</p><p>再把normal的open改False：標題和四項清單仍在，但狀態改為尚未公布。這證明條件只控制它包住的段落，不會自動隱藏整份清單。要改規則時，先決定讀者應看到什麼，再調整模板範圍。</p></details><details><summary>完整模板參考</summary><pre id="full-template" data-code-exempt="interactive"></pre></details><p>下一個問題是資料從哪裡來、怎麼持久保存。這篇先把資料與呈現的邊界做清楚，尚未把固定清單變成資料庫。</p></section>
+<section id="sources"><h2>參考來源</h2><p><a href="https://cs50.harvard.edu/web/notes/3/#templates">CS50 Web：Django模板、條件與context</a>提供課程承接參考；<a href="https://docs.djangoproject.com/en/5.2/intro/tutorial03/">Django5.2入門第三部分</a>核對render與模板位置；<a href="https://docs.djangoproject.com/en/5.2/ref/templates/language/">Django模板語言</a>核對變數、迴圈與自動跳脫。觀星情境、教具與練習為本站編寫。</p></section><footer><a href="../django-routes/">← Django路由</a> · <a href="../django-sqlite/">接著學習：Django 模型、資料庫遷移與 SQLite →</a> · <a href="../">返回課程</a></footer></main><script src="app.js" defer></script><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script><script defer src="/principle-explorer-pages/courses/code-blocks.js"></script></body></html>

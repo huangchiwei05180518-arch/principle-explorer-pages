@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="580" height="378" viewBox="0 0 580 378" role="img" aria-labelledby="t ds">
+<title id="t">中心反射把左下的奇數欄點轉到右上的偶數欄</title>
+<desc id="ds">用 p 等於 7、q 等於 5 示意。大矩形的對角線是 7y 等於 5x；小矩形標出 x 至多 m、y 至多 n。以大矩形中心反射，把線下的點 (3,1) 配到線上的 (4,4)。</desc>
+<rect x="1" y="1" width="578" height="376" rx="15" fill="#f7fafb" stroke="#cbdce4"/>
+<rect x="69" y="45" width="392" height="250" fill="#f3f7fb" stroke="#496176" stroke-width="2"/>
+<rect x="69" y="195" width="168" height="100" fill="#deefee" stroke="#19746f" stroke-width="2.5"/>
+<g stroke="#d3dfe5" fill="none">
+<path d="M125 45V295M181 45V295M237 45V295M293 45V295M349 45V295M405 45V295M69 245H461M69 195H461M69 145H461M69 95H461"/>
+</g>
+<path d="M69 295L461 45" stroke="#345970" stroke-width="2.4"/>
+<path d="M237 245L293 95" stroke="#943c37" stroke-width="2.3" stroke-dasharray="6 5"/>
+<g fill="#58717e">
+<circle cx="125" cy="245" r="3"/><circle cx="181" cy="245" r="3"/><circle cx="293" cy="245" r="3"/><circle cx="349" cy="245" r="3"/><circle cx="405" cy="245" r="3"/>
+<circle cx="125" cy="195" r="3"/><circle cx="181" cy="195" r="3"/><circle cx="237" cy="195" r="3"/><circle cx="293" cy="195" r="3"/><circle cx="349" cy="195" r="3"/><circle cx="405" cy="195" r="3"/>
+<circle cx="125" cy="145" r="3"/><circle cx="181" cy="145" r="3"/><circle cx="237" cy="145" r="3"/><circle cx="293" cy="145" r="3"/><circle cx="349" cy="145" r="3"/><circle cx="405" cy="145" r="3"/>
+<circle cx="125" cy="95" r="3"/><circle cx="181" cy="95" r="3"/><circle cx="237" cy="95" r="3"/><circle cx="349" cy="95" r="3"/><circle cx="405" cy="95" r="3"/>
+</g>
+<circle cx="237" cy="245" r="8" fill="#087c81"/><path d="M293 86l9 9-9 9-9-9Z" fill="#a14f25"/>
+<circle cx="265" cy="170" r="6" fill="#fff" stroke="#943c37" stroke-width="2"/>
+<g font-family="system-ui,sans-serif" font-size="22" fill="#29465c">
+<text x="49" y="38">y</text><text x="474" y="304">x</text><text x="456" y="72">py = qx</text>
+<text x="446" y="329">p</text><text x="45" y="54">q</text>
+<text x="203" y="328">x = m</text><text x="7" y="202">y = n</text>
+<text x="307" y="90" fill="#8b4528">(p−x, q−y)</text><text x="248" y="266" fill="#066c72">(x, y)</text>
+<text x="277" y="182" font-size="18">中心 (p/2, q/2)</text>
+<text x="87" y="283" font-size="18" fill="#08706d">小矩形</text>
+</g>
+</svg>

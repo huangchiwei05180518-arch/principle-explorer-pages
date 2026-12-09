@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 927 359" role="img" aria-label="動態 INV、NAND2、NOR2 的接線與正規化寬度"><style>path,.gate-bubble{stroke:#274e43;stroke-width:2.25;fill:none;stroke-linecap:round;stroke-linejoin:round}.gate-bubble{fill:#fffdf7}text{font:17px system-ui,sans-serif;fill:#263d38}</style><rect width="927" height="359" fill="#fffdf7"/><g transform="translate(0 0)"><g data-gate="inv"><text x="153" y="23" text-anchor="middle" font-weight="700" font-size="21">INV</text><path d="M38 75V265" data-net="phi"/><circle cx="38" cy="75" r="3.5" fill="#274e43"/><path d="M24 75H38" data-net="phi"/><text x="13" y="80" >φ</text><path d="M148 45V59" data-net="vdd"/><text x="148" y="41" text-anchor="middle">VDD</text><path d="M148 281V301" data-net="0"/><path d="M136 301h24m-20 5h16m-12 5h8" data-net="0"/><path d="M148 91V141M148 116H242" data-net="y"/><circle cx="148" cy="116" r="3.5" fill="#274e43"/><path d="M148 173V249" data-net="tail"/><text x="250" y="121" >Y</text><g data-mos="MP" data-d="y" data-g="phi" data-s="vdd" data-w="1"><g class="mos-device" data-device="inv-MP" data-type="p" data-state="off" transform="translate(148 75)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g><text x="156" y="80" >1</text><path d="M38 75H96" data-net="phi"/></g><g data-mos="MA" data-d="y" data-g="a" data-s="tail" data-w="2"><g class="mos-device" data-device="inv-MA" data-type="n" data-state="off" transform="translate(148 157)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><text x="156" y="162" >2</text><path d="M110 157h-13" data-net="a"/><text x="90" y="162" text-anchor="end">A</text></g><g data-mos="MF" data-d="tail" data-g="phi" data-s="0" data-w="2"><g class="mos-device" data-device="inv-MF" data-type="n" data-state="off" transform="translate(148 265)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><text x="156" y="270" >2</text><path d="M38 265H110" data-net="phi"/></g><text x="153" y="340" text-anchor="middle">g<tspan baseline-shift="sub" font-size="12">d</tspan> = 2/3　p<tspan baseline-shift="sub" font-size="12">d</tspan> = 3/3</text> </g></g><g transform="translate(309 0)"><path d="M0 19V341" style="stroke:#ccd8d0;stroke-width:1"/><g data-gate="nand"><text x="153" y="23" text-anchor="middle" font-weight="700" font-size="21">NAND2</text><path d="M38 75V265" data-net="phi"/><circle cx="38" cy="75" r="3.5" fill="#274e43"/><path d="M24 75H38" data-net="phi"/><text x="13" y="80" >φ</text><path d="M148 45V59" data-net="vdd"/><text x="148" y="41" text-anchor="middle">VDD</text><path d="M148 281V301" data-net="0"/><path d="M136 301h24m-20 5h16m-12 5h8" data-net="0"/><path d="M148 91V141M148 116H242" data-net="y"/><circle cx="148" cy="116" r="3.5" fill="#274e43"/><path d="M148 173V193" data-net="mid"/><path d="M148 225V249" data-net="tail"/><text x="250" y="121" >Y</text><g data-mos="MP" data-d="y" data-g="phi" data-s="vdd" data-w="1"><g class="mos-device" data-device="nand-MP" data-type="p" data-state="off" transform="translate(148 75)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g><text x="156" y="80" >1</text><path d="M38 75H96" data-net="phi"/></g><g data-mos="MA" data-d="y" data-g="a" data-s="mid" data-w="3"><g class="mos-device" data-device="nand-MA" data-type="n" data-state="off" transform="translate(148 157)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><text x="156" y="162" >3</text><path d="M110 157h-13" data-net="a"/><text x="90" y="162" text-anchor="end">A</text></g><g data-mos="MB" data-d="mid" data-g="b" data-s="tail" data-w="3"><g class="mos-device" data-device="nand-MB" data-type="n" data-state="off" transform="translate(148 209)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><text x="156" y="214" >3</text><path d="M110 209h-13" data-net="b"/><text x="90" y="214" text-anchor="end">B</text></g><g data-mos="MF" data-d="tail" data-g="phi" data-s="0" data-w="3"><g class="mos-device" data-device="nand-MF" data-type="n" data-state="off" transform="translate(148 265)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><text x="156" y="270" >3</text><path d="M38 265H110" data-net="phi"/></g><text x="153" y="340" text-anchor="middle">g<tspan baseline-shift="sub" font-size="12">d</tspan> = 3/3　p<tspan baseline-shift="sub" font-size="12">d</tspan> = 4/3</text> </g></g><g transform="translate(618 0)"><path d="M0 19V341" style="stroke:#ccd8d0;stroke-width:1"/><g data-gate="nor"><text x="153" y="23" text-anchor="middle" font-weight="700" font-size="21">NOR2</text><path d="M38 75V265" data-net="phi"/><circle cx="38" cy="75" r="3.5" fill="#274e43"/><path d="M24 75H38" data-net="phi"/><text x="13" y="80" >φ</text><path d="M170 45V59" data-net="vdd"/><text x="170" y="41" text-anchor="middle">VDD</text><path d="M170 281V301" data-net="0"/><path d="M158 301h24m-20 5h16m-12 5h8" data-net="0"/><path d="M170 91V116M124 141V116H216V141M170 116H264" data-net="y"/><circle cx="170" cy="116" r="3.5" fill="#274e43"/><circle cx="216" cy="116" r="3.5" fill="#274e43"/><path d="M124 173V218H216V173M170 218V249" data-net="tail"/><circle cx="170" cy="218" r="3.5" fill="#274e43"/><text x="271" y="121" >Y</text><g data-mos="MP" data-d="y" data-g="phi" data-s="vdd" data-w="1"><g class="mos-device" data-device="nor-MP" data-type="p" data-state="off" transform="translate(170 75)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g><text x="178" y="80" >1</text><path d="M38 75H118" data-net="phi"/></g><g data-mos="MA" data-d="y" data-g="a" data-s="tail" data-w="2"><g class="mos-device" data-device="nor-MA" data-type="n" data-state="off" transform="translate(124 157)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><text x="132" y="162" >2</text><path d="M86 157h-13" data-net="a"/><text x="66" y="162" text-anchor="end">A</text></g><g data-mos="MB" data-d="y" data-g="b" data-s="tail" data-w="2"><g class="mos-device" data-device="nor-MB" data-type="n" data-state="off" transform="translate(216 157) scale(-1 1)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><text x="208" y="162" text-anchor="end">2</text><path d="M254 157h13" data-net="b"/><text x="274" y="162" >B</text></g><g data-mos="MF" data-d="tail" data-g="phi" data-s="0" data-w="2"><g class="mos-device" data-device="nor-MF" data-type="n" data-state="off" transform="translate(170 265)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><text x="178" y="270" >2</text><path d="M38 265H132" data-net="phi"/></g><text x="153" y="340" text-anchor="middle">g<tspan baseline-shift="sub" font-size="12">d</tspan> = 2/3　p<tspan baseline-shift="sub" font-size="12">d</tspan> = 5/3</text> </g></g></svg>

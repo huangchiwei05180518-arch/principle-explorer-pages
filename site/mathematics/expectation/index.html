@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>離散隨機變數的期望值與線性性｜原理探索所</title>
+<meta name="description" content="從離散分布定義期望，推導可加性；以指示變數與分段等待解分帽、集券問題。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/random-variables/style.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot">
+<main data-article-body id="main">
+<header><p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/discrete-math/">離散數學</a> / <a href="/principle-explorer-pages/mathematics/units/probability/">機率入門</a></p>
+<h1 data-search-alias="平均等候時間怎麼算？">離散隨機變數的期望值與線性性</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/lesson-expectation.svg" width="640" height="262" alt="取到零的機率是四分之一，取到四的機率是四分之三。加權平均落在三，靠近權重較高的四。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead"><strong>期望值</strong>用機率替每個可能取值加權，得到一個描述分布的平均數。若要求的是幾個量的總和，可以先分別取期望再相加，不必知道它們是否獨立。</p>
+<p class="reader-tag">先備：會算分數，知道怎麼從<a href="/principle-explorer-pages/mathematics/random-variables/#distribution">每個結果的機率整理出分布</a>。正文約 5–8 分鐘，動筆推導與練習另計。</p></header>
+<section id="weighted"><h2 tabindex="-1" data-topic-terms="期望值|數學期望|expected value|expectation|加權平均">定義｜用機率作權重</h2>
+<p>設 <i>X</i> 是離散隨機變數：試驗每個結果都對應到一個數。對每個可能的取值 <i>x</i>，記 <i>p</i>(<i>x</i>) = P(<i>X</i> = <i>x</i>)，所有取值的機率加起來為 1。它的期望值（expected value）為</p>
+<p class="eq"><strong>E[X] = ∑<sub>x</sub> x · p(x)。</strong></p>
+<p>∑ 表示把所有不同取值的貢獻加總。一個值若由好幾種結果產生，<i>p</i>(<i>x</i>) 已包含那些結果的機率，不再重複計算。有限分布一定能這樣算；下文若有無限多個取值，要得到有限期望，須有 ∑<sub>x</sub> |x|p(x) &lt; ∞。</p>
+<p><strong>一個短例。</strong> 公平硬幣獨立擲兩次，令 <i>H</i> 是正面次數。0、1、2 次的機率分別為 1/4、1/2、1/4，所以 E[H] = 0 × 1/4 ＋ 1 × 1/2 ＋ 2 × 1/4 = 1。這個平均不代表每次都有一個正面。</p>
+<p>上式用的是<strong>模型給的機率</strong>。若真的玩 100 局，單局拿 0、4、8 分的機率分別為 0.2、0.5、0.3，模型期望是 0×0.2＋4×0.5＋8×0.3＝4.4 分。若這一批分別出現 23、48、29 次，把機率換成觀察到的相對次數，算出的樣本平均是 (0×23＋4×48＋8×29)/100＝4.24 分。它不必等於 4.4；隨著<strong>獨立且同分布</strong>的重複次數增加，依<a href="/principle-explorer-pages/mathematics/statistics/weak-law-of-large-numbers/">大數法則</a>，樣本平均落在期望附近的機率趨近 1。期望有限所需的絕對可和條件見上段。</p><p class="source-note">教材對照：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/b7a4c6515a088e73c26c3583c5ca8a5a_MITRES_6_012S18_L05.pdf#page=11">MIT RES.6-012 第 5 講，PDF 第 11 頁</a>。數值例為本站自編。</p></section>
+<section id="uniform-expectation"><h2 tabindex="-1">整數等機率時：兩端的正中間就是平均</h2>
+<p>令 <var>X</var> 在整數 <var>a</var>、<var>a</var>＋1、⋯、<var>b</var> 之中等機率取值（<var>a</var> ≤ <var>b</var>）。每個值 <var>k</var> 都能配到另一個值 <var>a</var>＋<var>b</var>−<var>k</var>；兩者和一定是 <var>a</var>＋<var>b</var>。若有正中的一格，它配到自己。把同一串數正著寫一次、倒著寫一次，逐位置相加，有 <var>b</var>−<var>a</var>＋1 個 <var>a</var>＋<var>b</var>。除以項數、再除以 2：</p>
+<p class="eq"><strong>E[X] = (a＋b)/2。</strong></p>
+<p>例如從 −1、0、1、2、3 等機率抽一個：−1 和 3 配對、0 和 2 配對、正中的 1 配自己，所以每組平均都是 1。講義取 <var>a</var>＝0，就成了 0 到 <var>n</var> 的平均 <var>n</var>/2。若 <var>a</var>＝<var>b</var>，也得到固定的值 <var>a</var>。</p>
+<div class="lesson-check"><p><strong>自查。</strong> 從 −2 到 4 的所有整數等機率取一個，平均是多少？如果改成以 3/4 機率取到 −2、以 1/4 機率取到 4，還能取中點嗎？</p><details class="note probability-answer"><summary>看解答</summary><p>等機率時 (−2＋4)/2＝1。第二種權重不對稱，直接算 (−2)×3/4＋4×1/4＝−1/2，不能套用中點。</p></details></div>
+<p class="source-note">教材對照：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/b7a4c6515a088e73c26c3583c5ca8a5a_MITRES_6_012S18_L05.pdf#page=13">MIT RES.6-012 第 5 講，PDF 第 13 頁</a>。數值例為本站自編。</p></section>
+<section id="population-expectation"><h2 tabindex="-1">等機率抽的是人，不是不同的數值</h2>
+<p>有 <var>N</var> 個人，第 <var>i</var> 人的量測值是 <var>x</var><sub>i</sub>。每人被抽中的機率是 1/<var>N</var>，所以隨機抽一人的量測值 <var>X</var>，期望是 (x₁＋⋯＋x<sub>N</sub>)/N。就算有幾個人量到同一個值，也沒有少掉一個抽取結果。</p>
+<figure data-reader-visual style="margin:1rem 0"><svg viewBox="0 0 312 161" width="312" height="161" role="img" aria-label="四個等機率名單：甲乙兩人測到48，丙52，丁60。由人合併為數值後，48機率二分之一，52和60各四分之一。" data-lesson-diagram font-family="system-ui,sans-serif" style="max-width:100%;height:auto">
+<g font-size="16" text-anchor="middle" fill="#234638"><text x="156" y="20">每人各有 1/4 機率</text><text x="38" y="50">甲：48</text><text x="114" y="50">乙：48</text><text x="195" y="50">丙：52</text><text x="273" y="50">丁：60</text></g>
+<g stroke="#8aa39b" stroke-width="2" fill="none"><path d="M38 61 L77 101 M114 61 L77 101 M195 61 V101 M273 61 V101"/></g>
+<g fill="#16705e" text-anchor="middle" font-size="17"><text x="77" y="126">48</text><text x="195" y="126">52</text><text x="273" y="126">60</text><text x="77" y="150">1/2</text><text x="195" y="150">1/4</text><text x="273" y="150">1/4</text></g>
+</svg><figcaption>四個人等機率，三個可能數值不等機率。兩個人都量到 48，機率要加在一起。</figcaption></figure>
+<p>例如四人的體重是 48、48、52、60 公斤，照名單取平均是 (48＋48＋52＋60)/4＝52 公斤。也可以先按體重分組，再算 48×(2/4)＋52×(1/4)＋60×(1/4)＝52 公斤。一般而言，值 <var>x</var> 出現 <var>m</var><sub>x</sub> 次，就有 P(X＝x)＝m<sub>x</sub>/N，兩種算法只是重新分組。<strong>如果抽人不等機率</strong>，就不能用普通的母體平均，得按各人的抽中機率加權。</p>
+<div class="lesson-check"><p><strong>自查。</strong> 四台機器的耗電量分別是 2、2、2、10 度，等機率選一台。選到耗電量 2 度的機率與平均耗電量各是多少？為什麼不是把 2 和 10 直接平均？</p><details class="note probability-answer"><summary>看解答</summary><p>選到 2 度的機率是 3/4。平均為 2×3/4＋10×1/4＝4 度。若直接平均會得到 6 度，等於誤把兩種數值看成一樣常被選到。</p></details></div>
+<p class="source-note">教材對照：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/b7a4c6515a088e73c26c3583c5ca8a5a_MITRES_6_012S18_L05.pdf#page=14">MIT RES.6-012 第 5 講，PDF 第 14 頁</a>。數值例為本站自編。</p></section>
+<section id="expectation-bounds"><h2 tabindex="-1">平均值會落在取值範圍內</h2>
+<p>每項的權重都非負。若 <var>X</var> 的取值都非負，各項 <i>xp</i>(<i>x</i>) 也非負，所以 E[X] ≥ 0。若 <var>X</var> 固定等於 <var>c</var>，唯一的非零權重是 1，因此 E[X]＝<var>c</var>。</p>
+<p>若每個有正機率的 <var>x</var> 都滿足 <var>a</var> ≤ <var>x</var> ≤ <var>b</var>，三邊乘以 <i>p</i>(<i>x</i>) 再相加。因為 ∑<i>p</i>(<i>x</i>)＝1，左右就成了 <var>a</var> 和 <var>b</var>，得到 <strong><var>a</var> ≤ E[X] ≤ <var>b</var></strong>。要嚴格大於下界，至少得有一個大於 <var>a</var> 的取值帶正機率；否則每次都落在下界。上界同理。</p>
+<div class="lesson-check"><p><strong>自查。</strong> 已知每次量測 <var>X</var> 都在 0 和 6 之間（含端點），且 E[X]＝0。能不能有正機率量到大於 0 的值？為什麼？</p><details class="note probability-answer"><summary>看解答</summary><p>不能。若有某個正值 <var>x</var> 帶正機率，那一項對加權平均的貢獻就嚴格大於 0，其餘又不會扣分，因此 E[X] 必大於 0。</p></details></div>
+<p class="source-note">教材對照：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/b7a4c6515a088e73c26c3583c5ca8a5a_MITRES_6_012S18_L05.pdf#page=15">MIT RES.6-012 第 5 講，PDF 第 15 頁</a>。本文補寫端點等號與嚴格不等式的條件。</p></section>
+<section id="transformed-expectation"><h2 tabindex="-1" data-topic-terms="函數的期望|期望值法則|LOTUS|expected value rule">先變換每個值，再取平均</h2>
+<p>如果想求 <var>Y</var>＝<var>g</var>(<var>X</var>) 的期望，有兩條路。第一條是先<a href="/principle-explorer-pages/mathematics/random-variables/#discrete-pmf-transform">找出 <var>Y</var> 的分布</a>，再照定義加權；若只想求平均，可以走第二條：對每個原來的 <var>x</var> 算出 <var>g</var>(<var>x</var>)，直接用原本的機率加權。</p>
+<div class="eq form-lines"><p>E[g(X)] = ∑<sub>y</sub> y · P(Y＝y)</p><p>= ∑<sub>y</sub> y · (∑<sub>x：g(x)＝y</sub> p<sub>X</sub>(x))</p><p>= ∑<sub>x</sub> g(x) · p<sub>X</sub>(x)。</p></div>
+<p>第二行把送到同一個 <var>y</var> 的輸入放在一組。每組裏的 <var>y</var> 都等於各項的 <var>g</var>(<var>x</var>)，而每個輸入只算一次，所以攤開就是第三行。有限取值可直接分組；若有無限多個取值，要用這個推導求有限期望，須有 ∑<sub>x</sub> |g(x)|p<sub>X</sub>(x) &lt; ∞。光有 E[|X|] 有限，並不能保證變換後也有限。</p>
+<p><strong>算一遍。</strong> 漂移量 <var>X</var> 取 −2、0、2，機率分別為 1/4、1/2、1/4。若成本是 <var>X</var>²，兩個 ±2 都送到 4，合計機率 1/2，所以平均成本是 4×1/2＋0×1/2＝2。也可不先找分布，直接算 (−2)²×1/4＋0²×1/2＋2²×1/4＝2。但漂移量的平均 E[X]＝0，先平均再平方只得到 0。</p>
+<div class="lesson-check"><p><strong>自查。</strong> <var>X</var> 以 1/4 機率取 −1、1/4 機率取 1、1/2 機率取 3。若 <var>g</var>(<var>x</var>)＝<var>x</var>²，求 P(g(X)＝1) 與 E[g(X)]。若先算 E[X] 再平方，會得到同一個數嗎？</p><details class="note probability-answer"><summary>看解答</summary><p>−1 和 1 都送到 1，合計機率 1/2；餘下 1/2 送到 9，因此 E[g(X)]＝1×1/2＋9×1/2＝5。先平均得 (−1)/4＋1/4＋3/2＝3/2，再平方是 9/4，不是 5。</p></details></div>
+<p class="source-note">教材對照：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/b7a4c6515a088e73c26c3583c5ca8a5a_MITRES_6_012S18_L05.pdf#page=16">MIT RES.6-012 第 5 講，PDF 第 16 頁</a>。漂移與自查為本站自編。</p></section>
+<section id="joint-function-expectation"><h2 tabindex="-1" data-topic-terms="兩個變數的函數期望|聯合分布的期望值法則|joint expected value rule">兩個讀值合成一個量：先算每一對，再加權</h2>
+<p>同一次試驗記下 <var>X</var> 和 <var>Y</var>，再用兩個值算出 <var>Z</var>＝<var>g</var>(<var>X</var>, <var>Y</var>)。這和上一節的作法一樣，只是每個輸入現在是一對數。權重是這一對<strong>一起出現</strong>的機率 <var>p</var><sub><var>X,Y</var></sub>(<var>x,y</var>)。不知道兩個量是否獨立，就不能把這個權重換成兩個邊際機率的乘積。</p>
+<p>例如要找 <var>Z</var>＝<var>z</var> 的機率，就把所有送到 <var>z</var> 的格子相加。每格只會送到一個值，這些格子對應的事件也不重疊：</p>
+<div class="eq form-lines"><p><var>p</var><sub><var>Z</var></sub>(<var>z</var>)＝∑<sub>g(x,y)＝z</sub> p<sub>X,Y</sub>(x,y)</p><p>E[Z]＝∑<sub>z</sub> z · p<sub>Z</sub>(z)</p><p>＝∑<sub>z</sub> ∑<sub>g(x,y)＝z</sub> z · p<sub>X,Y</sub>(x,y)</p><p>＝∑<sub>x</sub> ∑<sub>y</sub> g(x,y) · p<sub>X,Y</sub>(x,y)。</p></div>
+<p>第三行是先按輸出分組；最後一行用每格自己的 <var>g</var>(<var>x,y</var>) 代回 <var>z</var>，攤成一張聯合表來加。若只問平均，可直接算最後一行；若要知道各結果的機率，仍要分組。以下是有限取值；可數無限取值時，要保證上面的重排給出有限期望，可要求 ∑<sub>x,y</sub> |g(x,y)| p<sub>X,Y</sub>(x,y) &lt; ∞。</p>
+<h3>例｜兩個讀值的平均平方差</h3>
+<p>兩個儀表在同一次試驗各回報一個值。<var>X</var> 取 0、1，<var>Y</var> 取 0、2；下表四列就是全體可能值組。要算的量是平方差 <var>Z</var>＝(<var>X</var>−<var>Y</var>)²。普通的差可能正負抵銷，平方後每一對讀值的差異都不會互相抵銷。</p>
+<div class="table-wrap"><table style="width:100%;min-width:0;text-align:center;font-variant-numeric:tabular-nums">
+<caption>每列的機率乘這一列的平方差，得到對總平均的貢獻。</caption>
+<thead><tr><th scope="col">(<var>x</var>, <var>y</var>)</th><th scope="col">聯合機率</th><th scope="col">平方差</th><th scope="col">貢獻</th></tr></thead>
+<tbody><tr><th scope="row">(0, 0)</th><td>3/10</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">(0, 2)</th><td>1/10</td><td>4</td><td>4/10</td></tr>
+<tr><th scope="row">(1, 0)</th><td>2/10</td><td>1</td><td>2/10</td></tr>
+<tr><th scope="row">(1, 2)</th><td>4/10</td><td>1</td><td>4/10</td></tr></tbody></table></div>
+<p><strong>先找分布：</strong>兩列的平方差等於 1，所以 <var>p</var><sub><var>Z</var></sub>(1)＝(2＋4)/10＝6/10；另外 <var>p</var><sub><var>Z</var></sub>(0)＝3/10、<var>p</var><sub><var>Z</var></sub>(4)＝1/10。確認三個機率合起來是 1，再加權得 0×3/10＋1×6/10＋4×1/10＝1。</p>
+<p><strong>直接算平均：</strong>把最後一欄相加：0＋4/10＋2/10＋4/10＝1。若先平均再做平方差，<var>E</var>[<var>X</var>]＝6/10、<var>E</var>[<var>Y</var>]＝1，得到 (6/10−1)²＝4/25，跟 1 不同。這也不是「只有平均值算錯」：即使把表上四列的機率分子改成 2、2、3、3，各自的邊際分布完全沒變，平方差的平均卻變成 (0×2＋4×2＋1×3＋1×3)/10＝14/10。</p>
+<div class="lesson-check"><p><strong>自查｜同一張表改問較大值。</strong>用上表原本的四列機率，把 <var>Z</var> 改成 <var>M</var>＝max(<var>X</var>,<var>Y</var>)。求 <var>P</var>(<var>M</var>＝2) 和 <var>E</var>[<var>M</var>]。若先求兩個儀表各自的平均，再取較大值，兩種作法會一樣嗎？</p><details class="note probability-answer"><summary>看解答</summary><p>按原表四列，<var>M</var> 依序是 0、2、1、2。值為 2 的兩個格子是 (0,2) 和 (1,2)，所以 <var>P</var>(<var>M</var>＝2)＝(1＋4)/10＝1/2。平均為 (0×3＋2×1＋1×2＋2×4)/10＝12/10＝6/5。先取兩個平均的較大者只得到 max(6/10, 1)＝1。</p></details></div>
+<p class="source-note">教材對照：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/d0e30522ad95534a22dcc40192964bf5_MITRES_6_012S18_L06.pdf#page=16">MIT RES.6-012 第 6 講，PDF 第 16 頁</a>與<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/3cbffffb5a1c32d0154035140763389f_7nu97OYx4X4.pdf#page=4">L06.7 講課逐字稿，PDF 第 4–5 頁</a>。儀表表格與例題為本站自編。若還不熟悉怎麼讀表，可先看<a href="/principle-explorer-pages/mathematics/conditional-expectation/#joint-marginal-slices">聯合機率與邊際機率</a>。</p>
+</section>
+<section id="serial"><h2 tabindex="-1">怎麼計算兩個量的和？</h2>
+<p>要算 E[X＋Y]，可以先找 X＋Y 的分布，也可以直接使用每次試驗的結果。把可能結果編為 <i>i</i>，機率記為 <i>p</i><sub>i</sub>；同一個結果下，兩個量分別為 <i>x</i><sub>i</sub> 和 <i>y</i><sub>i</sub>。該結果對總期望的貢獻就是 <i>p</i><sub>i</sub>(<i>x</i><sub>i</sub>＋<i>y</i><sub>i</sub>)。這裡用的是同一次結果的機率，沒有把兩個機率相乘。</p>
+</section>
+<section id="linearity"><h2 tabindex="-1" data-topic-terms="期望值的線性性|期望的線性性|linearity of expectation">推導｜期望值的線性性</h2>
+<div class="eq form-lines"><p>E[X＋Y] = ∑<sub>i</sub> p<sub>i</sub>(x<sub>i</sub>＋y<sub>i</sub>)</p><p>= ∑<sub>i</sub> p<sub>i</sub>x<sub>i</sub> ＋ ∑<sub>i</sub> p<sub>i</sub>y<sub>i</sub> = E[X] ＋ E[Y]。</p></div>
+<p>第一步按結果加權，第二步只用了乘法的分配律。這就是<strong>期望值的線性性</strong>。同理，若 <i>a</i>、<i>b</i> 為常數，E[aX＋bY] = aE[X]＋bE[Y]。有限取值可直接使用。若取值可數且無限，須能對個別隨機變數做絕對可和的期望加總，例如 E[|X|]、E[|Y|] 都有限。這個規則不要求獨立。</p>
+<p>仍看兩次擲幣。如果 <i>T</i> 是反面次數，由對稱可知 E[T] 也等於 1。雖然知道 <i>H</i> 就能確定 <i>T</i> = 2 − <i>H</i>，兩者並不獨立，E[H＋T] 仍是 1＋1 = 2，與每次總共擲兩次相符。</p>
+<h3 id="scale-shift" tabindex="-1">一個量的換算：乘常數再加常數</h3>
+<p>把上一節的函數取成 <var>g</var>(<var>x</var>)＝<var>a</var><var>x</var>＋<var>b</var>（<var>a</var>、<var>b</var> 為常數）：</p>
+<div class="eq form-lines"><p>E[aX＋b] = ∑<sub>x</sub> (ax＋b)p<sub>X</sub>(x)</p><p>= a∑<sub>x</sub> xp<sub>X</sub>(x) ＋ b∑<sub>x</sub> p<sub>X</sub>(x)</p><p>= aE[X] ＋ b。</p></div>
+<p>加上的 <var>b</var> 不會按取值數重複加，因為它的權重總共是 1。若 E[|X|] 有限，E[|aX＋b|] ≤ |a|E[|X|]＋|b|，所以可放心拆開；即使 <var>a</var> 是負數，等式也成立。</p>
+<div class="lesson-check"><p><strong>自查。</strong> 一個感測器的原始平均讀值是 5。校正把每次讀值 <var>X</var> 變成 12−2<var>X</var>，不必重算分布，校正後的平均是多少？</p><details class="note probability-answer"><summary>看解答</summary><p>E[12−2X]＝12−2E[X]＝12−2×5＝2。</p></details></div>
+<p class="source-note">教材對照：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/b7a4c6515a088e73c26c3583c5ca8a5a_MITRES_6_012S18_L05.pdf#page=17">MIT RES.6-012 第 5 講，PDF 第 17 頁</a>。</p>
+</section>
+<section id="parallel"><h2 tabindex="-1">適用界線｜取最大值不是相加</h2>
+<p>若問題問的量是 <strong>max(X,Y)</strong>（取兩者中較大者），就要替每個結果先取最大值，再按機率加權。分配律並不能把最大值移出期望。</p>
+<p><strong>自查。</strong> 公平硬幣獨立擲兩次，每次記下兩種面各出了幾次。取正、反面次數中較大的那個，它的期望也是 1 嗎？</p><details class="note probability-answer"><summary>看解答</summary><p>不是。兩次同面時較大值是 2，兩次不同面時是 1，各有 1/2 機率。所以 E[max(H,T)] = 3/2；先求平均再取大的 max(E[H],E[T]) 卻是 1。</p></details>
+</section>
+<section id="counts"><h2 tabindex="-1" data-topic-terms="指示變數|indicator variable">把「發生幾次」寫成 0 與 1 的和</h2>
+<p><strong>指示變數</strong>用 1 記事件發生、0 記未發生，期望就是 1×P(事件發生)＋0×P(事件未發生)，等於事件的機率；把這些記號相加，就能用線性性求發生次數的期望，不需要獨立。</p>
+<h3 id="hat-check" tabindex="-1" data-topic-terms="帽子問題|固定點的期望|帽子分配|hat check|expected fixed points">隨機分帽：平均有幾個人拿回自己的帽子？</h3>
+<p>有 <i>n</i> 個人、<i>n</i> 頂彼此可辨認的帽子（<i>n</i> ≥ 1），每頂只分給一人，每人也只拿一頂。若所有排列等機率，固定第 <i>i</i> 人拿回自己的帽子後，其他帽子還有 (<i>n</i> − 1)! 種排法；除以所有 <i>n</i>! 種，這個人拿回的機率就是 1/<i>n</i>。</p>
+<p>令 <i>I</i><sub><i>i</i></sub> 記第 <i>i</i> 人有沒有拿回。拿回的人數是這些 0、1 的總和，所以平均是 <i>n</i> 個 1/<i>n</i> 相加，結果是 <strong>1 人</strong>。不必假設各人的情況獨立。當 <i>n</i> = 1 時確實每次都拿回；一般情況的平均 1 不表示每次恰好 1 人。若問的是「無人拿回」的機率，要另數<a href="/principle-explorer-pages/mathematics/inclusion-exclusion/#derangements">沒有任何人拿回的排列</a>，光知道平均不夠。</p>
+
+</section>
+<section id="binomial-mean-indicators"><h2 tabindex="-1" data-topic-terms="二項分布的平均|二項分布期望值|指示變數加總|binomial mean">二項分布的平均：把成功總數拆成每次的 0 或 1</h2>
+<p>若做 <var>n</var> 次獨立的試驗，每次成功機率都是 <var>p</var>，成功總數 <var>S</var> 服從二項分布。要求平均不用先知道「恰好成功 <var>k</var> 次」的機率：每一次失敗對總數貢獻 0、成功貢獻 1，先求每次的平均貢獻就夠了。</p>
+<h3>為什麼每一次的平均可以直接相加？</h3>
+<p>對有限取值的 <var>X</var>、<var>Y</var>，把前面<a href="#joint-function-expectation">聯合表的期望值法則</a>用在 <var>g</var>(<var>x,y</var>)＝<var>x</var>＋<var>y</var>：</p>
+<div class="eq form-lines">
+<p>E[X＋Y]＝∑<sub>x,y</sub> (x＋y)p<sub>X,Y</sub>(x,y)</p>
+<p>＝∑<sub>x</sub> x(∑<sub>y</sub> p<sub>X,Y</sub>(x,y))</p>
+<p>　＋∑<sub>y</sub> y(∑<sub>x</sub> p<sub>X,Y</sub>(x,y))</p>
+<p>＝∑<sub>x</sub> x p<sub>X</sub>(x) ＋ ∑<sub>y</sub> y p<sub>Y</sub>(y)＝E[X]＋E[Y]。</p>
+</div>
+<p>分成兩項後，第一項只看 <var>X</var>，把 <var>Y</var> 加掉；第二項反過來。從頭到尾都沒有把聯合機率換成機率乘積，因此不要求獨立。對有限個變數，先把前 <var>n</var>−1 項視為一個量，再與最後一項分開，反覆用同一規則。例如 <var>E</var>[2<var>X</var>＋3<var>Y</var>−<var>Z</var>]＝2<var>E</var>[<var>X</var>]＋3<var>E</var>[<var>Y</var>]−<var>E</var>[<var>Z</var>]。</p>
+<h3>用在成功次數：從每一次加到整批</h3>
+<p>令 <var>I</var><sub><var>i</var></sub> 表示第 <var>i</var> 次成功與否。它在成功時為 1，失敗時為 0，所以 <var>E</var>[<var>I</var><sub><var>i</var></sub>]＝1×<var>p</var>＋0×(1−<var>p</var>)＝<var>p</var>。每次實驗都有 <var>S</var>＝<var>I</var><sub>1</sub>＋⋯＋<var>I</var><sub><var>n</var></sub>，所以 <var>E</var>[<var>S</var>]＝<var>p</var>＋⋯＋<var>p</var>＝<strong><var>np</var></strong>。這也涵蓋 <var>p</var>＝0（全失敗）與 <var>p</var>＝1（全成功）。</p>
+<p><strong>走一遍：</strong>三台裝置各獨立做一次試驗，每台成功率 1/4。先預測整批平均成功 <strong>3/4 次</strong>，不代表一次實驗能出現 3/4 次。再用完整分布核對。恰有一次成功時，成功可以出現在三個位置，每種結果的機率為 (1/4)(3/4)²，所以合計 27/64。同樣拆位置算出其他列：</p>
+<div class="table-wrap"><table style="width:100%;min-width:0;text-align:center;font-variant-numeric:tabular-nums">
+<caption>三次獨立試驗、每次成功率 1/4。後兩欄的分母都是 64。</caption>
+<thead><tr><th scope="col">成功數</th><th scope="col">位置數</th><th scope="col">機率分子</th><th scope="col">加權分子</th></tr></thead>
+<tbody><tr><th scope="row">0</th><td>1</td><td>27</td><td>0</td></tr>
+<tr><th scope="row">1</th><td>3</td><td>27</td><td>27</td></tr>
+<tr><th scope="row">2</th><td>3</td><td>9</td><td>18</td></tr>
+<tr><th scope="row">3</th><td>1</td><td>1</td><td>3</td></tr>
+</tbody></table></div>
+<p>機率欄共 (27＋27＋9＋1)/64＝1；加權欄合計 (0＋27＋18＋3)/64＝48/64＝3/4，與指示變數法相同。</p>
+<p><strong>界線：</strong>若三台改為共用同一個開關，開關有 1/4 機率開啟。開就三台全成功，不開就全失敗。每台的成功率仍為 1/4，總平均仍是 3/4，但全部成功的機率是 1/4，不是上表的 1/64。<strong>相同的成功率保住平均，不能保證總數仍服從二項分布。</strong>若各台成功率改為不同的 <var>p</var><sub><var>i</var></sub>，平均則是把這些成功率相加，不一定是 <var>np</var>。</p>
+<div class="lesson-check"><p><strong>自查｜平均一樣，全部成功也一樣嗎？</strong>兩盞燈有兩種接法。甲：兩燈獨立，每盞亮的機率是 2/3。乙：兩燈接同一個開關，開關以 2/3 機率打開；打開時兩燈一起亮，沒打開就兩燈都不亮。分別求亮燈數的期望與兩盞都亮的機率。哪組總數服從二項分布？</p>
+<details class="note probability-answer"><summary>看解答</summary><p>甲、乙每一盞亮的機率都是 2/3，所以兩組的平均都是 2/3＋2/3＝4/3。甲的兩盞獨立，全部亮的機率是 (2/3)²＝4/9，亮燈數服從參數為 2、2/3 的二項分布；乙要全部亮只須開關打開，機率為 2/3，且永遠不會恰好亮一盞，不服從該二項分布。</p></details></div>
+<p class="source-note">教材對照：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/d0e30522ad95534a22dcc40192964bf5_MITRES_6_012S18_L06.pdf#page=17">MIT RES.6-012 第 6 講 PDF 第 17–18 頁</a>與<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/resources/linearity-of-expectations-the-mean-of-the-binomial/">L06.8 線性性與二項平均</a>。照講義把成功總數拆成指示變數；裝置表與共用開關為自編。</p>
+</section>
+<section id="coupon-collector"><h2 tabindex="-1" data-topic-terms="集券問題|收集券|coupon collector|尾和公式|調和和">集齊所有種類：把等待拆成一段一段</h2><p>選讀。每多收集一種，就把這段等待記成一個變數，再加總它們的期望。可先回看<a href="/principle-explorer-pages/mathematics/tail-probability/#tail">尾端機率</a>。</p><details><summary>展開集券的等待時間推導</summary>
+<p>每次獨立、等機率地從 <i>n</i> 種取一種，允許抽到重複的種類。令 <i>T</i> 為第一次集齊時的總抽數。核心做法是把 <i>T</i> 拆成「每多收集一種要等幾抽」，再用期望的線性性加總。</p>
+<p>手上已有 <i>k</i> 種時，令 <i>W</i><sub>k</sub> 記等到下一種所需的抽數，包含抽到新種類的那一次（<i>k</i> 從 0 到 <i>n</i> − 1）。固定任何一段使我們剛好開始此階段的過去抽取紀錄。因為各抽獨立，之後仍然每次均勻抽取；不管手上是哪 <i>k</i> 種，下一抽中舊種類的機率都是 <i>k</i>/<i>n</i>。只要還沒抽中新種類，這個機率就不變。</p>
+<p><i>W</i><sub>k</sub> &gt; <i>m</i> 表示接下來連抽 <i>m</i> 次仍全是舊種類，機率為 (<i>k</i>/<i>n</i>)<sup><i>m</i></sup>（<i>m</i> = 0 時為 1）。因 <i>k</i>/<i>n</i> &lt; 1，這個機率趨近 0，各段幾乎必然結束，所以可以依序走完有限的 <i>n</i> 段。</p>
+<details id="countable-stopping-leaves" class="note"><summary>選讀：停止時刻沒有上限，怎麼加出事件機率？</summary>
+<p>沿用上一段，每抽只記「舊類」或「新類」，第一次抽到新類就停。令 <i>q</i> = <i>k</i>/<i>n</i> 為抽到舊類的機率。若 <i>q</i> = 0，首抽一定停止；以下看 0 &lt; <i>q</i> &lt; 1。第 <i>j</i> 抽才停止是機率樹的一片葉：先有 <i>j</i> − 1 抽舊類，再抽到新類。</p>
+<p>這些葉互斥，而且可按停止時刻 <i>j</i> = 1、2、… 列完。依可數可加性，加總所有停止葉的機率，再用等比級數：</p>
+<p class="eq"><i>P</i>(<i>W</i><sub>k</sub> &lt; ∞) = ∑<sub><i>j</i> = 1</sub><sup>∞</sup> <i>q</i><sup><i>j</i> − 1</sup>(1 − <i>q</i>) = 1。</p>
+<p>永遠抽不到新類時，記等待時間為無窮；這是一條沒有停止的路徑，不是一片葉。這條路徑必有前 <i>m</i> 抽都是舊類，所以它的機率至多是 <i>q</i><sup><i>m</i></sup>；讓 <i>m</i> 變大，上界趨近 0。這裡加的是各停止葉的機率，下文加的是「等超過幾抽」的機率。尾端事件彼此包含，不是用互斥可加性；那個和是用來算期望。</p>
+<p class="article-source">教材：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/56a41986aa7ab49261e3ff80017e8cf4_ln12.pdf#page=11">MIT 6.042J，第 12 週 §2（頁 11–12，至 §3 前）</a>；沿用本站原集券模型。</p>
+</details>
+<h3>先算一段，再把平均相加</h3>
+<p>正整數等待 <i>W</i> 可以寫成 <i>W</i> = ∑<sub><i>m</i> ≥ 0</sub> 1<sub><i>W</i> &gt; <i>m</i></sub>：例如等到第 3 抽，門檻 0、1、2 各算 1。各項非負，所以期望可用尾和 ∑<sub><i>m</i> ≥ 0</sub> P(<i>W</i> &gt; <i>m</i>)；套<a href="/principle-explorer-pages/mathematics/geometric-series/#partial-sums">等比級數</a>，每段平均為 1 ÷ (1 − <i>k</i>/<i>n</i>) = <i>n</i>/(<i>n</i> − <i>k</i>)。固定的過去紀錄不影響此值，因此不指定紀錄時，平均仍相同。</p>
+<p>每次完整抽取中 <i>T</i> 都是各段等待的和。線性性不要求各段獨立，故</p>
+<div class="reader-math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>E</mi><mo>[</mo><mi>T</mi><mo>]</mo><mo>=</mo><munderover><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></munderover><mfrac><mi>n</mi><mrow><mi>n</mi><mo>−</mo><mi>k</mi></mrow></mfrac><mo>=</mo><mi>n</mi><msub><mi>H</mi><mi>n</mi></msub></mrow></math></div>
+<p><i>H</i><sub>n</sub> = 1 + 1/2 + ⋯ + 1/<i>n</i> 是<a href="/principle-explorer-pages/mathematics/sums-growth/#harmonic">調和和</a>。每一段用的是等比級數，跨段加總才是調和和。當 <i>n</i> = 1 時第一抽就集齊；<i>n</i> 變大時平均抽數是 <i>n</i> ln <i>n</i> 的量級，但這不是保證集齊所需的抽數。各種類機率不相同，就不能只按已收集的種類數套用公式；有任何種類的機率為零便永遠集不齊。</p>
+<details class="note probability-answer"><summary>為什麼可以加總沒有固定上限的等待？</summary><p>先把每段截在 <i>M</i> 抽。截短後的等待都有有限取值，可以用前面的線性公式；每段從第 0 個門檻加到第 <i>M</i> − 1 個，恰好也是截短的等待。讓 <i>M</i> 增大時，各截短值和它們的和都只增不減，依非負隨機變數的單調收斂性取極限，便得到完整的線性加總與尾和。</p></details>
+<details class="note probability-answer"><summary>自查：只剩最後一種，平均還要抽幾次？</summary><p>每抽抽中指定的最後一種的機率為 1/<i>n</i>，所以平均還要抽 <i>n</i> 次，不表示第 <i>n</i> 抽必然集齊。</p></details>
+</details></section>
+<section id="reading"><h2 tabindex="-1">回讀與數學依據</h2>
+<p>要求一個和的平均，先找出它能分成哪些項，再逐項取期望。要求最大值或其他非線性的量，則先對每個結果計算該量，再用機率加權。</p>
+<details class="note probability-answer"><summary>教材、例題與圖解來源</summary><ul class="source-list"><li><a href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/pages/unit-i/lecture-5/">MIT 6.041SC，第 5 講：離散隨機變數、機率分布與期望</a>，對應由機率加權與按取值歸堆的方法。</li><li><a href="https://ocw.mit.edu/courses/18-600-probability-and-random-variables-fall-2019/ce85577aae7cf19082b8355bdbf55f2c_MIT18_600F19_lec9.pdf">MIT 18.600，第 9 講：Expectations of discrete random variables（PDF）</a>，對應由機率分布定義期望、以及先對取值套用函數再加權。</li><li><a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/6ad0342f836f80c219470870db432c18_ln14.pdf#page=4">MIT 6.042J Week 14 §§2–2.1，集券問題（PDF 第 4–6 頁）</a>，對應分段等待與調和和；本講 §1.1 亦給出期望可加性的推導。<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/6ad0342f836f80c219470870db432c18_ln14.pdf#page=3">§1.3，分帽問題（PDF 第 3–4 頁）</a>對應指示變數加總。</li><li><a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/06dba63da750099c8fcb3f994d3db0d8_ln13.pdf#page=19">MIT 6.042J Week 13 §5.3，尾和公式（PDF 第 19–21 頁）</a>，對應以超過門檻的機率計算期望。</li></ul><p>分帽與集券是 MIT 6.042J Week 14 的教材題型，本篇以中文重新推導。擲幣短例及最大值自查為本站編寫。</p></details>
+<nav class="probability-nav" aria-label="機率入門篇目導覽"><a href="/principle-explorer-pages/mathematics/random-variables/">上一篇：離散隨機變數與機率分布</a><a href="/principle-explorer-pages/mathematics/variance/">下一篇：變異數與標準差</a><a href="/principle-explorer-pages/mathematics/units/probability/#article-directory">回文章目錄</a><a href="/principle-explorer-pages/mathematics/units/counting/#extension">回到有限計數延伸入口</a></nav>
+</section></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

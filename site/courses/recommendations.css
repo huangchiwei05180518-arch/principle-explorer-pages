@@ -1,0 +1,69 @@
+/* The updates sit below the opening exhibit as a three-column article list
+   and one rotating Lab recommendation. */
+.home-updates {
+  display:grid;
+  grid-template-columns:minmax(0,2fr) minmax(16rem,1fr);
+  align-items:start;
+  gap:clamp(1.3rem,4.4vw,3.65rem);
+  padding-block:1rem clamp(1.5rem,3vw,2.55rem);
+  border-block-start:2px solid var(--course-ink);
+}
+.home-starting,.home-lab {min-width:0}
+.home-starting > .domain-heading {
+  display:flex;align-items:baseline;flex-wrap:wrap;justify-content:space-between;
+  gap:0 1rem;margin-block-end:.45rem;
+}
+.home-update-links {display:flex;flex-wrap:wrap;gap:0 .8rem}
+body.home-pilot .home-updates :is(.domain-heading h2,.home-lab h2) {
+  margin:0;color:var(--course-ink);
+  font:740 clamp(1.35rem,2.3vw,1.9rem)/1.35 var(--course-display);
+}
+.home-lab {
+  position:relative;
+  padding-inline-start:clamp(1rem,2.5vw,2.1rem);
+  border-inline-start:1px solid var(--course-line);
+}
+.home-recent {
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:0 clamp(.75rem,2vw,1.25rem);
+  list-style:none;padding:0;margin:0;
+}
+.home-recent li {min-width:0;border-block-start:1px solid var(--course-line)}
+.home-lab-link,
+.home-recent a {
+  display:grid;align-content:start;gap:.28rem;
+  min-inline-size:0;min-block-size:44px;padding-block:.62rem .5rem;
+  color:var(--course-ink);line-height:1.45;text-decoration:none;overflow-wrap:break-word;
+}
+.home-lab-link small,.home-recent small {color:var(--course-muted);font-size:.86rem}
+.home-lab-link strong,.home-recent strong {
+  font:720 clamp(1.08rem,1.65vw,1.35rem)/1.38 var(--course-display);
+  text-decoration:underline;text-underline-offset:.19em;
+  text-decoration-color:var(--course-control-line);
+  text-wrap:balance;
+}
+.home-lab-link strong {font-size:clamp(1.15rem,1.8vw,1.45rem)}
+:is(.home-lab-link,.home-recent a):is(:hover,:focus-visible) strong {text-decoration-color:currentColor}
+.home-lab-summary {margin:0 0 .38rem;color:var(--course-muted);font-size:.94rem;line-height:1.55}
+.home-lab-summary:empty {display:none}
+.home-lab-actions {display:flex;align-items:center;flex-wrap:wrap;gap:0 .95rem}
+.home-lab-actions :is(a,button) {
+  display:inline-flex;align-items:center;min-block-size:44px;
+  color:var(--course-action);font:660 .9rem/1.4 var(--course-font);
+  text-decoration:underline;text-underline-offset:.2em;
+}
+.home-lab-actions button {
+  border:0;border-radius:0;background:transparent;padding:0;cursor:pointer;
+}
+.home-lab-actions :is(button,a):hover {text-decoration-thickness:2px}
+.home-lab-actions [hidden] {display:none}
+.home-lab-announcement {
+  position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;
+}
+@media(max-width:860px) {
+  .home-recent {grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:650px) {
+  .home-updates {grid-template-columns:minmax(0,1fr);gap:1.3rem}
+  .home-lab {border-inline-start:0;border-block-start:1px solid var(--course-line);padding:.8rem 0 0}
+}

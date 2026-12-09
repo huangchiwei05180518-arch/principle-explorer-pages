@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ready/Valid 與緩衝器｜原理探索所</title>
+<meta name="description" content="下游可以停等。這時交付時間會變，但已經提出、還沒交付的資料仍有明確的保持規則。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+<link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<style>
+
+.sv-rv figure{margin:1rem 0;display:flex;flex-direction:column}.sv-rv figure>.figure-actions{order:2;align-self:flex-end;margin:.45rem 0 0}.sv-rv .rv-wave{display:block;width:100%;height:auto;max-width:30rem;margin-inline:auto;background:#f4f8f4;border-radius:.4rem}.sv-rv .rv-wave text{font:15px system-ui,sans-serif;fill:#18382e}.sv-rv .rv-wave .key{font-weight:700}.sv-rv .rv-wave .guide{stroke:#859a8d;stroke-width:1.15;stroke-dasharray:3 4}.sv-rv .rv-wave .trace{fill:none;stroke:#245b4a;stroke-width:2.3}.sv-rv .rv-wave .ready{stroke:#365d84}.sv-rv .rv-wave .bus{fill:none;stroke:#254c72;stroke-width:2.3}.sv-rv .rv-wave .axis{stroke:#8ca394;stroke-width:1.25}.sv-rv figcaption,.sv-rv caption{font-size:.96rem;line-height:1.62;color:#3d584d;text-align:left}.sv-rv figcaption{margin-top:.45rem}.sv-rv caption{padding-bottom:.5rem}.sv-rv .key-note{background:#edf5ee;border-left:3px solid #286652;padding:.64rem .8rem}.sv-rv .rv-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.sv-rv .rv-table :is(td,th){padding:.39rem .44rem;border-bottom:1px solid #cad8cf;vertical-align:top;text-align:left}.sv-rv .rv-table thead th,.sv-rv .rv-table th[scope=row]{white-space:nowrap}.sv-rv code{overflow-wrap:anywhere}.sv-rv pre{padding:.68rem .8rem;border:1px solid #c4d4cc;border-radius:.4rem;background:#f1f5f2;white-space:pre;overflow:auto;font-size:.9rem;line-height:1.5}.sv-rv pre code{overflow-wrap:normal}.sv-rv .output{white-space:pre-wrap;overflow-wrap:anywhere}.sv-rv .output code{overflow-wrap:anywhere}.sv-rv details{margin:.7rem 0}.sv-rv summary{font-weight:650;cursor:pointer}.sv-rv :is(pre,summary):focus-visible{outline:3px solid #92541e;outline-offset:2px}.sv-rv .scope{border-left:2px solid #a9bbac;padding-left:.8rem}@media(max-width:34rem){.sv-rv .rv-table :is(td,th){padding:.33rem .23rem;font-size:.875rem;line-height:1.44}}
+
+</style>
+<style>
+
+.sv-elastic figure{margin:1rem 0;display:flex;flex-direction:column}.sv-elastic figure>.figure-actions{order:2;align-self:flex-end;margin:.45rem 0 0}.sv-elastic .routes{display:block;width:100%;height:auto;max-width:30rem;margin-inline:auto;background:#f4f8f4;border-radius:.4rem}.sv-elastic .routes text{font:15px system-ui,sans-serif;fill:#18382e}.sv-elastic .routes .key{font-weight:700}.sv-elastic .routes .guide{stroke:#a6b8ac;stroke-width:1;stroke-dasharray:3 4}.sv-elastic .routes .accepted,.sv-elastic .routes .sent{stroke-width:1.5}.sv-elastic .routes .accepted{fill:#e3efe6;stroke:#316a54}.sv-elastic .routes .sent{fill:#e5edf5;stroke:#385f82}.sv-elastic .routes .waiting{fill:#f6f8f5;stroke:#6e8579;stroke-width:1.4;stroke-dasharray:4 3}.sv-elastic .routes .time-arrow{stroke:#476b5e;stroke-width:1.5;fill:none}.sv-elastic figcaption,.sv-elastic caption{font-size:.96rem;line-height:1.62;color:#3d584d;text-align:left}.sv-elastic figcaption{margin-top:.45rem}.sv-elastic caption{padding-bottom:.5rem}.sv-elastic .key-note{background:#edf5ee;border-left:3px solid #286652;padding:.64rem .8rem}.sv-elastic .elastic-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.sv-elastic .elastic-table :is(td,th){padding:.39rem .4rem;border-bottom:1px solid #cad8cf;vertical-align:top;text-align:left}.sv-elastic .elastic-table :is(thead th,th[scope=row]){white-space:nowrap}.sv-elastic code{overflow-wrap:anywhere}.sv-elastic pre{padding:.68rem .8rem;border:1px solid #c4d4cc;border-radius:.4rem;background:#f1f5f2;white-space:pre;overflow:auto;font-size:.9rem;line-height:1.5}.sv-elastic pre code{overflow-wrap:normal}.sv-elastic .output{white-space:pre-wrap;overflow-wrap:anywhere}.sv-elastic .output code{overflow-wrap:anywhere}.sv-elastic details{margin:.7rem 0}.sv-elastic summary{font-weight:650;cursor:pointer}.sv-elastic :is(pre,summary):focus-visible{outline:3px solid #92541e;outline-offset:2px}.sv-elastic .scope{border-left:2px solid #a9bbac;padding-left:.8rem}@media(max-width:34rem){.sv-elastic .elastic-table :is(td,th){padding:.33rem .19rem;font-size:.875rem;line-height:1.44}}
+
+</style></head>
+<body class="bond"><main class="bond-page sv-foundation sv-merged" data-article-body>
+<header data-sv-next="把「等候中的資料要保持」寫成跨拍斷言。"><p class="eyebrow ui-eyebrow"><a href="/principle-explorer-pages/systemverilog/units/data-flow/">驗證跨拍的資料流</a></p>
+<h1 data-search-alias="ready valid 握手 上升緣 接收 背壓 backpressure stall 持穩 傳輸 monitor|可變延遲 單格緩衝器 buffer elastic ready valid 同拍進出 scoreboard 停等 背壓 排空 交易順序">Ready/Valid 與緩衝器</h1>
+<p class="lede"><a href="/principle-explorer-pages/systemverilog/lessons/pipeline-scoreboard/#topic-3">上一課用固定延遲算出隊首的到期拍</a>。下游可以暫停。沒有重設，且 <code>valid</code> 和 <code>ready</code> 在上升緣同時為 1，才發生一次握手。先用單一連線數清握手，再回到單格緩衝器，看 Scoreboard 何時能移除隊首。</p></header>
+<p class="sv-lesson-goal"><strong>這課要會</strong> 從上升緣判斷入口何時收、出口何時交，並依兩側的握手更新 Scoreboard 的待核對佇列。</p>
+<section id="topic-1"><h2>在上升緣判斷是否握手</h2>
+<div class="sv-rv">
+<section id="ready-valid-wave" data-toc-omit=""><h3>先只看出口：舊資料 2 何時交付？</h3>
+<p>格內已有資料 2。出口的 <code>valid</code> 表示「這裡有一筆資料」，下游的 <code>ready</code> 表示「現在收得下」。在第 3、4 拍，下游都還沒準備好，2 要留在出口。第 5 拍兩個訊號都為 1，2 才在上升緣交付。</p><p><strong>先記一個判斷。</strong> 只要這一拍沒有重設，而且 <code>valid</code> 和 <code>ready</code> 在上升緣都為 1，就交付一筆。兩次上升緣都符合條件，就算兩筆，數值相同也一樣。</p><details><summary>單一握手連線練習｜兩拍都送數值 7，算幾筆？</summary><figure>
+<svg class="rv-wave" viewbox="0 0 360 209" role="img" aria-labelledby="ready-valid-rv-title ready-valid-rv-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="ready-valid-rv-title">第 3–6 拍：資料 7 等到兩側都準備好</title>
+<desc id="ready-valid-rv-desc">這段沒有重設。時脈在 35、45、55、65 奈秒上升。valid 從圖開始一直為 1。ready 在 35、45 奈秒上升緣為 0，50 奈秒才拉高，55、65 奈秒上升緣都為 1。data 在四個上升緣取樣前都是十進位 7，第 65 奈秒上升緣使傳送端更新後才變為 12。</desc>
+<path class="guide" d="M90 32V176 M161 32V176 M232 32V176 M303 32V176"></path>
+<g text-anchor="middle"><text x="90" y="23">35</text><text x="161" y="23">45</text><text x="232" y="23">55</text><text x="303" y="23">65</text></g><text x="7" y="23">ns</text>
+<g class="key"><text x="7" y="63">clk</text><text x="7" y="94">valid</text><text x="7" y="125">ready</text><text x="7" y="159">data</text></g>
+<path class="trace" d="M54 68H90V49H125V68H161V49H196V68H232V49H267V68H303V49H338V68H349 M54 85H349"></path>
+<path class="trace ready" d="M54 129H196V110H338V129H349"></path>
+<path class="bus" d="M54 154L59 143H298L303 154L298 165H59Z M303 154L308 143H344L349 154L344 165H308Z"></path>
+<g text-anchor="middle" class="key"><text x="125" y="159">7</text><text x="326" y="159">12</text></g>
+<path class="axis" d="M53 176H349"></path><g text-anchor="middle"><text x="90" y="199">第 3 拍</text><text x="161" y="199">第 4 拍</text><text x="232" y="199">第 5 拍</text><text x="303" y="199">第 6 拍</text></g>
+</svg>
+<figcaption>這四拍沒有重設，<code>clk</code> 從低跳高時才判定。上方刻度為 ns；<code>valid</code>、<code>ready</code> 線的高、低分別是 1、0。傳送端從圖開始就提供十進位 7。<code>ready</code> 在 50 ns 拉高；<code>data</code> 變成 12 的位置是第 6 拍判定之後的更新，不是這一拍收到 12。</figcaption>
+</figure>
+<p class="key-note"><strong>答案是第 5、6 拍，各收到一筆 7。</strong> <code>valid &amp;&amp; ready</code> 表示「兩者都是 1」。只有在未重設的<strong>上升緣</strong>符合這個條件才發生握手。50 ns 雖然已準備好，但不是上升緣；55、65 ns 都符合，所以是兩筆，即使 <code>valid</code> 沒降回 0、資料也一樣。</p>
+</details></section>
+<section id="ready-valid-rules" data-toc-omit=""><h3>等待不是下一筆：有效位元和資料都要留住</h3>
+<p>第 3、4 拍，<code>valid=1</code> 但 <code>ready=0</code>，接收端暫時接不下。這叫<strong>等待（stall）</strong>。傳送端既然已提出一筆，就不能在等待時撤掉 <code>valid</code>，也不能換掉 <code>data</code>。即使下一拍 <code>ready</code> 變成 1，這個上升緣收到的還得是原來那一筆。完成握手後，傳送端才可以推進。</p>
+<p>這不是「所有暫存器都凍結」：條件限制的是已提出的資料和有效位元。<code>ready=1</code> 但 <code>valid=0</code> 時，表示有空間卻沒人送，不算接收。傳送端在本例不必等 <code>ready</code> 為 1 才提出資料；接收端可以用 <code>ready</code> 決定在哪幾拍收。</p>
+<p><strong>重設規則另外定義。</strong>本例同步重設 <code>rst</code> 優先：重設上升緣不接收，就算那一刻看到 <code>valid=ready=1</code>；這一緣更新後 <code>valid=0</code>，先前等待中的資料也取消。解除重設後的第一個上升緣只讓本例的傳送端重新開始，後面再由頭提供 7、7、12。這是本例的重設及重啟約定，不是某一種匯流排的完整規格。</p>
+</section>
+<details data-reading-details><summary>單一握手連線練習｜核對資料 7 的完整紀錄</summary><section id="ready-valid-cases" data-toc-omit=""><h3>逐拍核對等待、兩次握手和重設</h3>
+<div class="table-scroll"><table class="rv-table" data-reading-table="standard" data-reading-rows="逐拍核對等待與握手">
+<caption>第 1 拍（15 ns）已同步重設，拍號往後每 10 ns 一拍。下表的 <code>valid</code>、<code>ready</code>、<code>data</code> 都是上升緣判定時、傳送端更新前的值。<code>valid</code> 由傳送端給，<code>ready</code> 由接收端給；資料為十進位，「不看」指這拍沒有有效資料。</caption>
+<thead><tr><th scope="col">拍</th><th scope="col"><code>valid</code></th><th scope="col"><code>ready</code></th><th scope="col"><code>data</code></th><th scope="col">判定</th></tr></thead>
+<tbody>
+<tr data-beat="2" data-valid="0" data-ready="1" data-data="" data-take="0"><th scope="row">2</th><td>0</td><td>1</td><td>不看</td><td>準備好，沒資料</td></tr>
+<tr data-beat="3" data-valid="1" data-ready="0" data-data="7" data-take="0"><th scope="row">3</th><td>1</td><td>0</td><td>7</td><td>等待</td></tr>
+<tr data-beat="4" data-valid="1" data-ready="0" data-data="7" data-take="0"><th scope="row">4</th><td>1</td><td>0</td><td>7</td><td>繼續等，仍是 7</td></tr>
+<tr data-beat="5" data-valid="1" data-ready="1" data-data="7" data-take="1"><th scope="row">5</th><td>1</td><td>1</td><td>7</td><td>收第一筆 7</td></tr>
+<tr data-beat="6" data-valid="1" data-ready="1" data-data="7" data-take="1"><th scope="row">6</th><td>1</td><td>1</td><td>7</td><td>再收一筆 7</td></tr>
+<tr data-beat="7" data-valid="1" data-ready="0" data-data="12" data-take="0"><th scope="row">7</th><td>1</td><td>0</td><td>12</td><td>下一筆等待</td></tr>
+<tr data-beat="8" data-valid="1" data-ready="1" data-data="12" data-take="0"><th scope="row">8</th><td>1</td><td>1</td><td>12</td><td>重設，取消不收</td></tr>
+</tbody></table></div>
+<p>第 8 拍是可看出重設優先的對照：若只比兩個位元，會把 12 誤計為接收；但本例的重設規則要求這一拍不接收。重設之後，第 9 拍仍未提供新資料；第 10、11、12 拍依序再收 7、7、12。第 13 拍已無資料。</p>
+</section>
+</details><section id="ready-valid-monitor" data-toc-omit=""><h3>接收測試要記什麼？</h3>
+<p>每一個上升緣檢查兩件事。第一，<strong>若上一拍在等，本拍還是不是同一筆？</strong>把上一拍的等待狀態記成 <code>held</code>，把那時的資料記成 <code>held_data</code>。第二，<strong>本拍是否接收、收到的值對不對？</strong>以 <code>take</code> 記下本拍是否握手，跟測試按規格寫下的 <code>expected_take</code> 和 <code>expected_data</code> 比。這個測試不讀 DUT 的資料位置 <code>index</code> 來當預期。</p>
+<p>等待檢查要<strong>先於</strong>本拍是否接收的判斷：上一拍在等，即使本拍 <code>ready=1</code>，傳送端也不能在接收前換一張新資料。<code>!==</code> 是包含未知值的比較，這裡能抓到原本應為 1 的 <code>valid</code> 變成 0 或未知，也能抓資料變動。</p>
+<pre tabindex="0" aria-label="先檢核等待的資料，再判斷是否接收" data-language="systemverilog"><code>if (held &amp;&amp; (valid !== 1'b1 || data !== held_data))
+  $fatal(1, "stalled offer changed");
+
+take = valid &amp;&amp; ready;
+// 依預期檢查 take；有接收時逐筆比資料、加一。
+
+held = valid &amp;&amp; !ready;
+if (held) held_data = data;</code></pre>
+<p>這段是<strong>未重設</strong>路徑的摘記；完整正本還會逐拍比對接收、印出詳細報錯。接收時讀的是<strong>上升緣這次交接所用的舊值</strong>，不等傳送端用非阻塞賦值更新到下一筆。只有重設分支才多等本例的 1 ns 查 <code>valid</code> 已歸零；不要把這個更新後的值當成原來握手時的值。</p>
+<p class="scope">本例檢查各上升緣的穩定性、接收與重設，不等於檢查兩個上升緣之間所有瞬間的毛刺，也不能證明任何等待都終會結束。</p>
+</section>
+</div>
+</section>
+<section id="topic-2"><h2>在單格緩衝器追兩筆交易</h2><p>這是單格接收／交付整合，使用另一份刺激和測試紀錄。本節第 5 拍交舊的 2、收新的 9，第 6 拍才交 9。前節的單一連線紀錄有自己的拍號和筆數。</p>
+<p>把入口和出口一起看。單格緩衝器即使已經存了一筆，仍可以在交付舊資料的那個上升緣收進下一筆。</p>
+<div class="sv-elastic">
+<section id="elastic-buffer-latency" data-toc-omit=""><h3>同一筆 2，為什麼有兩種交付時間？</h3>
+<p>這裡的<strong>緩衝器</strong>只有一格，入口到出口必須先存入這一格。比的是同一筆十進位 2：第 2 拍都已收進，上排下游從第 3 拍就可收；下排要等到第 5 拍才可收。請比較兩排<strong>實際交付</strong>的位置。</p>
+<figure>
+<svg class="routes" viewbox="0 0 360 182" role="img" aria-labelledby="elastic-buffer-elastic-title elastic-buffer-elastic-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="elastic-buffer-elastic-title">同於第 2 拍收進 2，無停等時第 3 拍交付，這次第 5 拍才交付</title>
+<desc id="elastic-buffer-elastic-desc">重設完的空緩衝器在第 2 拍收進十進位 2。上排比較沒有停等的情況，第 3 拍的 out_ready 為 1，立即交付。下排是本篇測試：第 3、4 拍的 out_ready 為 0，2 留在格內；第 5 拍 out_ready 為 1，才交付 2。兩排都以每個上升緣判定。</desc>
+<path class="guide" d="M138 26V148 M207 26V148 M276 26V148"></path>
+<g text-anchor="middle" class="key"><text x="104" y="22">第 2 拍</text><text x="173" y="22">第 3 拍</text><text x="242" y="22">第 4 拍</text><text x="311" y="22">第 5 拍</text></g>
+<g class="key"><text x="8" y="59">沒有停等</text><text x="8" y="116">本次停等</text></g>
+<defs><marker id="elastic-buffer-elastic-arrow" viewbox="0 0 6 6" refx="5" refy="3" markerwidth="6" markerheight="6" orient="auto" markerunits="userSpaceOnUse"><path d="M0 0L6 3L0 6Z" fill="#476b5e"></path></marker></defs>
+<path class="time-arrow" d="M131 52H145 M131 109H145 M200 109H214 M269 109H283" marker-end="url(#elastic-buffer-elastic-arrow)"></path>
+<g><rect class="accepted" x="77" y="35" width="54" height="34" rx="5"></rect><rect class="sent" x="146" y="35" width="54" height="34" rx="5"></rect><rect class="accepted" x="77" y="92" width="54" height="34" rx="5"></rect><rect class="waiting" x="146" y="92" width="54" height="34" rx="5"></rect><rect class="waiting" x="215" y="92" width="54" height="34" rx="5"></rect><rect class="sent" x="284" y="92" width="54" height="34" rx="5"></rect></g>
+<g class="key" text-anchor="middle"><text x="104" y="57">收 2</text><text x="173" y="57">交 2</text><text x="104" y="114">收 2</text><text x="173" y="114">等</text><text x="242" y="114">等</text><text x="311" y="114">交 2</text></g>
+<text x="180" y="166" text-anchor="middle">延後的是交付拍，不是資料順序</text>
+</svg>
+<figcaption>第 1 拍已重設，入口、出口都在上升緣交接，數值為十進位。第 2、3、4、5 拍分別是 25、35、45、55 ns。下排第 3、4 拍 <code>out_ready=0</code>（下游接不下），所以出口雖有有效的 2，仍未交付；第 5 拍 <code>out_ready=1</code> 才交 2。上排只對照這筆 2，其他輸入不畫。</figcaption>
+</figure>
+<p class="key-note"><strong>固定第 3 拍到期會誤報。</strong>本例規格允許下游停等，35 ns 沒交付並非缺件。真正要檢查的是：等待中仍提供原來的 2，並在出口真正完成握手時，送出最早還沒交付的那筆。</p>
+</section>
+<section id="elastic-buffer-one-slot" data-toc-omit=""><h3>單格規則：滿著也能同一拍交舊、收新</h3>
+<p><code>in_valid</code>、<code>in_ready</code> 是入口的有效與準備好；<code>out_valid</code>、<code>out_ready</code> 是出口那一側。入口是否接收和出口是否交付分開算，兩邊都用<strong>本上升緣更新前</strong>的值。</p>
+<table class="elastic-table" data-reading-table="standard">
+<caption>非重設上升緣前，先由格內資料和下游就緒判斷兩側訊號</caption>
+<thead><tr><th scope="col">格內狀態</th><th scope="col">下游</th><th scope="col">出口有效</th><th scope="col">入口可收</th></tr></thead>
+<tbody>
+<tr><th scope="row">空</th><td>皆可</td><td>0</td><td>1</td></tr>
+<tr><th scope="row">滿</th><td>不收</td><td>1</td><td>0</td></tr>
+<tr><th scope="row">滿</th><td>可收</td><td>1</td><td>1</td></tr>
+</tbody></table>
+<p>若格子是空的，入口的新資料先寫進去，下個上升緣才有機會交付。若格子已滿，只有在下游接走舊資料的那一拍，入口才有空間同拍存進新資料。</p>
+<p>因此 <code>out_valid = full</code> 只看有沒有舊資料。<code>in_ready = !full || out_ready</code> 則是把「現在已有空位」和「這一拍會空出一格」合在一起。這是本課採用的簡化線路，<code>out_ready</code> 可直接影響 <code>in_ready</code>。</p>
+</section>
+<section id="elastic-buffer-replace" data-sv-worked="看同拍收送例題" data-toc-omit=""><h3>第 5 拍出口交 2，入口同時接收 9</h3>
+<p>切換圖解的第 4、5 拍，先看出口的 <code>ready</code>。下游從接不下變成接得下，除了讓出口交出 2，也讓入口在同一拍收進 9。</p>
+<figure id="ready-valid-walkthrough" class="ready-valid-walkthrough" data-step-figure data-reader-visual aria-label="單格緩衝器逐拍交接">
+<ol class="step-figure-panels" aria-label="逐拍觀察入口與出口">
+<li data-step-label="45 ns 等待">
+<strong>第 4 拍 · 45 ns</strong>
+<dl class="handshake-lanes">
+<div><dt>入口</dt><dd><code>valid=1 · ready=0</code></dd><dd>提出 9，尚未收進</dd></div>
+<div><dt>單格</dt><dd>緣前 2</dd><dd>拍末仍是 2</dd></div>
+<div><dt>出口</dt><dd><code>valid=1 · ready=0</code></dd><dd>2 留著等候</dd></div>
+</dl>
+<p data-step-summary>下游接不下，格內又滿了。兩側都沒有握手，Scoreboard 的隊首仍是 2。</p>
+</li>
+<li data-step-label="55 ns 同拍收送">
+<strong>第 5 拍 · 55 ns</strong>
+<dl class="handshake-lanes">
+<div class="handshake-transfer"><dt>入口</dt><dd><code>valid=1 · ready=1</code></dd><dd>收進 9</dd></div>
+<div><dt>單格</dt><dd>緣前 2</dd><dd>更新後是 9</dd></div>
+<div class="handshake-transfer"><dt>出口</dt><dd><code>valid=1 · ready=1</code></dd><dd>交付 2</dd></div>
+</dl>
+<p data-step-summary>下游在上升緣取得原先存著的 2。Scoreboard 先核對並移除 2，再登記 9。暫存器更新後，格內留下 9。</p>
+</li>
+<li data-step-label="65 ns 交付 9">
+<strong>第 6 拍 · 65 ns</strong>
+<dl class="handshake-lanes">
+<div><dt>入口</dt><dd><code>valid=0 · ready=1</code></dd><dd>沒有新資料</dd></div>
+<div><dt>單格</dt><dd>緣前 9</dd><dd>拍末空格</dd></div>
+<div class="handshake-transfer"><dt>出口</dt><dd><code>valid=1 · ready=1</code></dd><dd>交付 9</dd></div>
+</dl>
+<p data-step-summary>下游收走 9，入口沒有補進資料，所以這一拍結束後格內為空。</p>
+</li>
+</ol>
+<figcaption>各側的 <code>valid</code> 和 <code>ready</code> 都在上升緣判定。單格的「拍末」欄則是更新後留下的資料。</figcaption>
+</figure>
+<div class="table-scroll"><table class="elastic-table" data-reading-table="standard" data-reading-rows="逐拍追蹤單格緩衝器">
+<caption>第 1 拍重設後格內為空；表內未重設，從第 2 拍（25 ns）起每 10 ns 一拍。「提出」是入口 <code>in_valid=1</code> 時的數值，未必接收；「下游可收」是 <code>out_ready</code>。接收與交付在上升緣判定，拍末一欄是更新後的格內值。「空」不是數字 0。</caption>
+<thead><tr><th scope="col">拍</th><th scope="col">提出</th><th scope="col">下游可收</th><th scope="col">收進</th><th scope="col">交付</th><th scope="col">拍末</th></tr></thead>
+<tbody>
+<tr data-beat="2" data-offer="2" data-permit="0" data-in="2" data-out="" data-held="2"><th scope="row">2</th><td>2</td><td>0</td><td>2</td><td>空</td><td>2</td></tr>
+<tr data-beat="3" data-offer="9" data-permit="0" data-in="" data-out="" data-held="2"><th scope="row">3</th><td>9</td><td>0</td><td>空</td><td>空</td><td>2</td></tr>
+<tr data-beat="4" data-offer="9" data-permit="0" data-in="" data-out="" data-held="2"><th scope="row">4</th><td>9</td><td>0</td><td>空</td><td>空</td><td>2</td></tr>
+<tr data-beat="5" data-offer="9" data-permit="1" data-in="9" data-out="2" data-held="9"><th scope="row">5</th><td>9</td><td>1</td><td>9</td><td>2</td><td>9</td></tr>
+<tr data-beat="6" data-offer="" data-permit="1" data-in="" data-out="9" data-held=""><th scope="row">6</th><td>空</td><td>1</td><td>空</td><td>9</td><td>空</td></tr>
+</tbody>
+</table></div>
+</section>
+<section id="elastic-buffer-scoreboard" data-toc-omit=""><h3>什麼時候能移除隊首？</h3>
+<p><code>waiting</code> 裡放的是<strong>入口已接收、出口還沒交付</strong>的資料。這個緩衝器按接收順序交付，所以一旦出口握手，就用實際的 <code>out_data</code> 跟隊首比。比對成功才移除。入口有握手，才把 <code>in_data</code> 加到隊尾。</p>
+<div class="table-scroll"><table data-reading-table="standard">
+<caption>把圖解的兩拍對到 Scoreboard 的動作。</caption>
+<thead><tr><th scope="col">拍次</th><th scope="col">上升緣的握手</th><th scope="col">怎麼更新佇列</th></tr></thead>
+<tbody>
+<tr><th scope="row">第 4 拍</th><td>出口提供 2，下游接不下。入口也在等。</td><td>2 留在隊首。</td></tr>
+<tr><th scope="row">第 5 拍</th><td>出口交付 2，入口同拍收進 9。</td><td>比對成功後移除 2，再把 9 加到隊尾。</td></tr>
+</tbody></table></div>
+<p><strong>Testbench｜Scoreboard</strong>。取樣點是 <code>@(posedge clk)</code>，當下暫存器還沒更新。第 5 拍拿來比的是這個時點的 <code>out_data=2</code>。等非阻塞賦值更新後，才會在出口看見 9。</p>
+<p>在下面這段程式之前，測試台會先確認本拍未重設，核對由佇列推算出的 <code>out_valid</code> 和 <code>in_ready</code>，以及停等中的資料是否保持。這些檢查通過才會進到這段。</p>
+<pre tabindex="0" aria-label="Scoreboard 先處理出口握手，再處理入口握手" data-language="systemverilog"><code>take_in  = in_valid &amp;&amp; in_ready;
+take_out = out_valid &amp;&amp; out_ready;
+
+if (take_out) begin  // 第 5 拍先核對 2
+  old_expected = waiting[0];
+  if (out_data !== old_expected)
+    $fatal(1, "wrong output");
+  old_expected = waiting.pop_front();
+end
+if (take_in)         // 第 5 拍再登記 9
+  waiting.push_back(in_data);</code></pre>
+<p>上面略去計數與診斷細節。若 DUT 不管入口是否準備好就寫入，第 4 拍會看見上一拍還在等的 2 變成 9。若 DUT 同拍交舊值時忘了收新值，第 5 拍雖然交了 2，第 6 拍的出口卻沒有應有的 9。</p>
+</section>
+<section id="elastic-buffer-end" data-toc-omit=""><h3>重設取消一筆，正常結束不能取消</h3>
+<p>本例同步重設優先。第 7 拍收進 12；第 8 拍即使下游可收、入口也提出 4，規格上都沒有交接。緩衝器清空，檢查器把那筆 12 分開計為重設取消，並檢查上升緣更新後的 <code>out_valid=0</code>。</p>
+<p>正常結束不一樣：第 9 拍接收 5，第 10 拍下游停等。<strong>現在沒交付不代表錯，但測試還沒做完。</strong>繼續提供下游可收的拍：第 11 拍交付 5、同拍收進數字 0，第 12 拍再交付 0，第 13 拍確認空著沒有多送。最後檢查佇列為空，並核對「接收數＝交付數＋重設取消數」。</p>
+<p class="scope">這份測試只觀察指定的 13 拍。若下游一直不開放，不能從「暫時沒交付」判定 DUT 遺失；測試結束時則要明確報仍未配對，不能清帳後印通過。對要求在一定時間內進展的介面，另依它的規格設定期限。</p>
+</section>
+</div>
+</section>
+<section id="worked-check"><h2>手算與自我檢查</h2>
+<fieldset data-sv-prediction hidden>
+<legend>單格原有 2，同一個上升緣送出一筆並收進 9。出口要核對哪個值？</legend>
+<label><input type="radio" name="buffer-prediction" data-feedback="對了。出口交的是緣前的 2。收進的 9 會在更新後留在格內。" data-correct>2</label>
+<label><input type="radio" name="buffer-prediction" data-feedback="9 是這一拍新收的值。先回到上升緣之前，看看當時格內是哪一筆。">9</label>
+<p role="status"></p>
+</fieldset>
+<p class="sv-prediction-fallback">單格內原本是 2。同一個上升緣接收 9，也交付一筆，出口該核對哪個值？</p><details><summary>核對推理</summary><p>先按入口與出口各自的握手條件確認兩件事都發生。出口交付的是緣前格內的 2。先核對並移除 2，再把新接收的 9 入帳。</p></details>
+</section>
+<details data-reading-details><summary>選做實作｜動手完成 Scoreboard</summary>
+<section id="buffer-practice" class="sv-elastic" data-sv-unit-practice data-toc-omit><h3>動手完成 Scoreboard</h3>
+<p>打開 <code>elastic_buffer_scoreboard_exercise.sv</code>，在 <code>observe</code> 裡找到 TODO。先核對並移除出口的舊資料，更新 <code>delivered</code> 並印出 <code>OUT</code>。接著登記入口的新資料，更新 <code>accepted</code> 並印出 <code>IN</code>。</p>
+<nav class="hardware-quick-links" aria-label="Scoreboard 實作">
+<a href="/principle-explorer-pages/systemverilog/labs/ready-valid/sv-lab03-ready-valid.zip" data-lab-bundle download>下載第 09 篇實作包</a>
+<a href="#buffer-commands" data-lab-command-link>模擬指令</a>
+<a href="#buffer-check" data-lab-check-link>核對結果</a>
+</nav>
+<h3 id="buffer-commands">執行測試</h3>
+<p>解壓縮後，在檔案所在的資料夾用 <span data-lab-tools>Icarus Verilog 12.0</span> 編譯並執行。</p>
+<pre tabindex="0" aria-label="編譯並執行 Ready/Valid 練習檔" data-lab-start data-language="bash"><code>iverilog -g2012 -s tb -o buffer.vvp elastic_buffer_scoreboard_exercise.sv
+vvp buffer.vvp</code></pre>
+<section id="buffer-check" data-toc-omit><h3>核對結果</h3>
+<p>第 5 拍先出現 <code>OUT 2</code>，再出現 <code>IN 9</code>。第 6 拍交付 9。</p>
+<div class="table-scroll"><table data-lab-results data-reading-table="standard">
+<caption>交易比對結果</caption>
+<thead><tr><th scope="col">情境</th><th scope="col">應看到的輸出</th><th scope="col">回讀</th></tr></thead>
+<tbody><tr><th scope="row">整輪測試</th><td><code data-lab-expected>PASS: 13 edges, 5 accepted, 4 delivered, 1 reset drop</code></td><td><a href="/principle-explorer-pages/systemverilog/lessons/ready-valid-buffer/#elastic-buffer-scoreboard">待交清單</a></td></tr></tbody>
+</table></div>
+</section>
+<details><summary>核對程式</summary><p>先用 <code>waiting[0]</code> 比對 <code>out_data</code>，相符才 <code>pop_front()</code>。接著如有入口成交，再用 <code>push_back(in_data)</code> 入帳。出入各自累計並印出紀錄。<a href="/principle-explorer-pages/systemverilog/elastic-buffer/elastic_buffer_scoreboard.sv" download>看完整解答檔</a>。</p></details>
+<p><a href="/principle-explorer-pages/systemverilog/elastic-buffer/elastic_buffer_scoreboard_exercise.sv" download>單獨下載練習檔</a>。通過 13 拍的測試後，保留你完成的 <code>elastic_buffer_scoreboard_exercise.sv</code>。下一篇直接用<a href="/principle-explorer-pages/systemverilog/lessons/sva/#stall-hold-run">這份完成檔重跑持穩斷言</a>。</p>
+<details id="buffer-checkpoint" data-reading-details>
+<summary>選做實作｜找出第一次交付錯誤</summary>
+<p>入口依序收下 4、4、9，出口卻依序交出 4、9、9。先指出首次不符的是第幾筆，再沿用上面編譯出的 <code>buffer.vvp</code> 核對。</p>
+<pre tabindex="0" aria-label="執行交易比對的正常版與故障版" data-language="bash"><code>vvp buffer.vvp +CHECKPOINT
+vvp buffer.vvp +CORRUPT_SECOND</code></pre>
+<details><summary>核對結果</summary>
+<p>第二筆交付在第 4 拍，預期是 4，故障版卻交出 9。</p>
+<ul>
+<li>正常版出現 <code>PASS: 6 edges, 3 accepted, 3 delivered, 0 reset drop</code>。</li>
+<li>故障版出現 <code>FAIL beat=4: expected output=4, got=9</code>。</li>
+</ul>
+</details></details>
+</section>
+</details>
+<section id="resources"><h2>教材與參考</h2>
+<ul><li><a href="https://developer.arm.com/-/media/Arm%20Developer%20Community/PDF/IHI0022H_amba_axi_protocol_spec.pdf">AMBA AXI and ACE Protocol Specification（IHI 0022H）</a></li><li><a href="https://link.springer.com/book/10.1007/978-1-4614-0715-7">SystemVerilog for Verification 第 3 版</a></li><li><a href="https://standards.ieee.org/ieee/1800/7743/">IEEE 1800-2023</a></li></ul>
+</section>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body></html>

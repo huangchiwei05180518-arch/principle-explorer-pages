@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 166" role="img" aria-label="Balancing the same six vertices into three groups adds one edge"><rect width="100%" height="100%" fill="#142a30"/>
+<circle cx="116" cy="85" r="5" fill="#ffc991"/>
+<circle cx="116" cy="66" r="5" fill="#ffc991"/>
+<circle cx="116" cy="47" r="5" fill="#ffc991"/>
+<circle cx="158" cy="85" r="5" fill="#82dcc0"/>
+<circle cx="158" cy="66" r="5" fill="#82dcc0"/>
+<circle cx="200" cy="85" r="5" fill="#789386"/>
+<circle cx="460" cy="85" r="5" fill="#ffc991"/>
+<circle cx="460" cy="66" r="5" fill="#ffc991"/>
+<circle cx="502" cy="85" r="5" fill="#82dcc0"/>
+<circle cx="502" cy="66" r="5" fill="#82dcc0"/>
+<circle cx="544" cy="85" r="5" fill="#789386"/>
+<circle cx="544" cy="66" r="5" fill="#789386"/>
+<text x="158" y="130" fill="#ffc991" font-family="system-ui,sans-serif" font-size="22" text-anchor="middle">3, 2, 1 → 11 edges</text>
+<text x="502" y="130" fill="#82dcc0" font-family="system-ui,sans-serif" font-size="22" text-anchor="middle">2, 2, 2 → 12 edges</text>
+<polyline points="288.00,65.00 362.00,65.00 350.00,57.00" fill="none" stroke="#789386" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="362.00,65.00 350.00,73.00" fill="none" stroke="#789386" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>

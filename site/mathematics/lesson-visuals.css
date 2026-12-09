@@ -1,0 +1,51 @@
+html body main[data-article-body] figure.math-lesson-visual {
+  margin-block:1rem 1.35rem;
+  padding:0;
+  border:0;
+  border-radius:0;
+  background:transparent;
+  box-shadow:none;
+}
+
+.math-lesson-visual > :is(svg, img, video) {
+  display:block;
+  inline-size:100%;
+  block-size:auto;
+  margin-inline:auto;
+}
+
+.math-lesson-visual > :is(svg, img) { max-inline-size:36rem; }
+.math-lesson-visual > video { background:#0f1b26; }
+.math-lesson-visual figcaption { margin-block:.45rem 0; text-align:start; }
+.math-lesson-visual [data-math-frame][hidden] { display:none; }
+
+.math-visual-controls {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:.3rem .75rem;
+  margin-block:.48rem .2rem;
+}
+.math-visual-controls[hidden] { display:none; }
+
+body .math-visual-controls button {
+  min-block-size:44px;
+  padding:.35rem .7rem;
+  border:1px solid #17594e;
+  border-radius:0;
+  background:#17594e;
+  color:white;
+  font:650 .92rem/1.35 system-ui,sans-serif;
+  cursor:pointer;
+}
+.math-visual-controls button:hover { background:#12443b; }
+.math-visual-controls output { color:var(--course-ink,#203e33); font-weight:650; font-size:.94rem; }
+
+.math-lesson-sr {
+  position:absolute;
+  inline-size:1px;
+  block-size:1px;
+  overflow:hidden;
+  clip-path:inset(50%);
+  white-space:nowrap;
+}

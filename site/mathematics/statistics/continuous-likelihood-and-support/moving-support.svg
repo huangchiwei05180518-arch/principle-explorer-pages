@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="236" viewBox="0 0 520 236" role="img" aria-labelledby="title desc">
+ <title id="title">概似上限是否取得到，取決於端點</title><desc id="desc">兩張概似圖只在門檻點不同。左圖含端點，於最大觀測值有實心最高點。右圖不含上端點，最高點空心，該參數的實際值為零。</desc>
+ <rect x="1" y="1" width="518" height="234" rx="15" fill="#f7fafb" stroke="#c8d7dc"/>
+ <g font-family="system-ui,sans-serif" fill="#183546">
+ <text x="27" y="33" font-size="21">含上端點：取到最大值</text><text x="285" y="33" font-size="21">不含上端點：取不到</text>
+ <path d="M49 56V175H232l-7-4m7 4-7 4 M307 56V175H490l-7-4m7 4-7 4" fill="none" stroke="#91a5b0" stroke-width="2"/>
+ <text x="35" y="68" font-size="18">L</text><text x="293" y="68" font-size="18">L</text>
+ <path d="M120 70V175 M378 70V175" stroke="#91a5b0" stroke-dasharray="4 5" stroke-width="1.5"/>
+ <path d="M52 175H120M120 70C143 110 181 132 228 148 M310 175H378M378 70C401 110 439 132 486 148" fill="none" stroke="#126e65" stroke-width="3"/>
+ <circle cx="120" cy="70" r="6" fill="#126e65"/><circle cx="120" cy="175" r="5" fill="#f7fafb" stroke="#126e65" stroke-width="2"/>
+ <circle cx="378" cy="70" r="6" fill="#f7fafb" stroke="#126e65" stroke-width="2"/><circle cx="378" cy="175" r="5" fill="#126e65"/>
+ <text x="120" y="209" font-size="17" text-anchor="middle">最大觀測值</text><text x="378" y="209" font-size="17" text-anchor="middle">最大觀測值</text>
+ <text x="225" y="211" font-size="18">θ</text><text x="483" y="211" font-size="18">θ</text>
+ </g>
+</svg>

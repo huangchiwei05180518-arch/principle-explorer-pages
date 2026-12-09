@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>6T SRAM 怎麼保持、讀取與寫入｜原理探索所</title>
+<meta name="description" content="6T SRAM 怎麼保持、讀取與寫入">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>6T SRAM 怎麼保持、讀取與寫入</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/sram-6t-cover.svg" width="520" height="152" alt="字線為低時，兩側位線與儲存節點隔開，交叉耦合反相器維持 Q 與 QB 的相反電位。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">6T SRAM 用六顆電晶體保存一個位元。四顆組成兩個交叉耦合的反相器，讓儲存節點 Q 與 QB 互相維持相反的電位。剩下兩顆是存取 NMOS，由同一條字線 WL 控制。WL 拉高時，左側位線 BL 接到 Q，右側位線 BLB 接到 QB。</p>
+<section id="先存-0再讀-0" class="level2">
+<h2>先存 0，再讀 0</h2>
+<p>當 Q＝0、QB＝1 且 WL 為低，兩顆存取電晶體截止。只要持續供電，反相器的回授就能維持這組狀態。</p>
+<p>讀之前先把 BL、BLB 充到高電位，再關掉預充電，最後打開 WL。原本存低電位的 Q 側，讓 BL 經存取管和下拉管放電。另一側的 BLB 維持在高電位附近。感測放大器可以從 BL 低於 BLB 判出 Q 原本是 0。讀取時，高電位的 BL 也會短暫把 Q 拉高一點。若 Q 抬得太高，可能意外翻轉儲存狀態，這就是讀取擾動。</p>
+<figure>
+<img src="/principle-explorer-pages/digital-integrated-circuits/previews/sram-6t-lab-1um.svg" width="420" height="214" alt="CMOS Lab 匯出的 6T 接線。由 WL 控制的兩顆存取管分別將 BL 接到 Q、BLB 接到 QB。">
+<figcaption>在左側從 BL 沿存取管走到 Q，再沿左下 NMOS 到地。兩條線交會時，圓點表示相接，小弧表示跨線。</figcaption>
+</figure>
+<p>此圖直接匯自 CMOS Lab，存取管寬為 1.00 µm。<a href="/principle-explorer-pages/courses/labs/cmos/?experiment=sram&amp;operation=read&amp;wa=1">重開這組接線與讀取波形</a> · <a href="/principle-explorer-pages/digital-integrated-circuits/previews/sram-6t-lab-1um.svg" download>下載原始 SVG</a> · <a href="/principle-explorer-pages/digital-integrated-circuits/measurements/sram-6t-read-1um.cir" download>下載 SPICE 網表</a></p>
+</section>
+<section id="read-snm" class="level2">
+<h2>蝴蝶圖怎麼讀</h2>
+<p>靜態雜訊容限（SNM）量的是單元在固定偏壓下，能承受多大的持續電壓擾動而仍保有原來的狀態。<strong>保持</strong>時，WL＝0 V，存取管關閉。<strong>讀取</strong>時，WL＝1.8 V，兩條位線都固定在預充的 1.8 V，讓存取管對儲存節點的影響納入直流掃描。</p>
+<p>先掃出一側反相器的轉移曲線。把相同單元另一側的輸入、輸出對調，畫在同一組 Q、QB 軸上，就會得到兩瓣。每瓣各放一個邊與電壓軸平行、能完全塞進兩曲線間的最大正方形。讀的是正方形的<strong>邊長</strong>。若兩瓣大小不同，取較小的邊長，因為它對應先失穩的儲存狀態。</p>
+<figure>
+<img src="/principle-explorer-pages/digital-integrated-circuits/previews/sram-6t-read-snm-1um.svg" width="315" height="182" alt="讀取的蝴蝶圖，兩個橘色方框各占一瓣。保持雜訊容限 642 mV，讀取雜訊容限 307 mV。">
+<figcaption>存取管寬 1.00 µm 時，從保持切到讀取，最大方框的邊長從 642 mV 縮到 307 mV。</figcaption>
+</figure>
+<p><a href="/principle-explorer-pages/courses/labs/cmos/?experiment=sram&amp;operation=snm&amp;wa=1&amp;snmView=hold">看保持蝴蝶圖</a> · <a href="/principle-explorer-pages/courses/labs/cmos/?experiment=sram&amp;operation=snm&amp;wa=1">看讀取蝴蝶圖</a></p>
+<p>回到上面的暫態讀取，預充電關閉後位線可以放電。這時量到的 <strong>Q 峰值 0.252 V</strong> 是一次讀取中節點抬到的最高電壓，會隨位線電容和字線脈衝改變。<strong>307 mV</strong> 則是位線固定在 1.8 V 時，從直流曲線算出的擾動容限。這兩項量測使用不同條件，無法直接相減來判斷讀取是否安全。</p>
+<p><a href="/principle-explorer-pages/digital-integrated-circuits/sram-static-noise-margin/">從半單元的 DC 掃描重算這個方形</a>。</p>
+</section>
+<section id="同一顆單元改寫成-1" class="level2">
+<h2>同一顆單元改寫成 1</h2>
+<p>先關掉預充電，用寫入驅動器把 BL 拉高、BLB 拉低，再打開 WL。低電位的 BLB 經存取管把 QB 拉低，反相器回授就把 Q 拉高。成功寫入後，先關 WL，再放開寫入驅動器，單元應保持 Q＝1。</p>
+<p>讀取希望下拉管夠強，避免 Q 被預充的位線抬高。寫入希望存取管與外部驅動器能壓過正在維持舊狀態的上拉。尺寸選擇要照顧兩種要求。</p>
+<p><b>自我檢查</b>　如果存的是 1，兩條位線預充為高後，哪一條先往下？BLB，因為它接到原本為低的 QB。</p>
+<p>教材對照採周世傑 B4《Shifter and Static Random Access Memory》PDF 第 2–4 頁（第 3 頁讀寫，第 4 頁蝴蝶圖）。</p>
+</section>
+
+<p><a href="/principle-explorer-pages/courses/labs/cmos/?experiment=sram">在 CMOS Lab 比較讀擾動、寫入與靜態雜訊容限</a></p>
+<p>延伸閱讀：<a href="/principle-explorer-pages/digital-integrated-circuits/finfet-sram-layout/">用鰭片重看同一顆 6T SRAM</a>。</p>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/sram/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/sram-read-write-sizing/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

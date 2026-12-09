@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VLSI 設計自動化｜原理探索所</title>
+<meta name="description" content="從註冊加法器出發，循設計建模、資源排程及邏輯最佳化追蹤工具的決策。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+</head>
+<body class="unit-index" data-atlas-domain="domain-engineering">
+
+<main id="main" class="unit-page course-portal" data-course-portal="vlsi-design">
+<header class="unit-intro" data-course-hero><div class="course-hero-copy">
+<h1>VLSI 設計自動化</h1><p class="unit-summary">從註冊加法器出發，循設計建模、資源排程及邏輯最佳化追蹤工具的決策。</p><p class="unit-count">8 個單元 · 24 篇課文</p><p>正課 U1–U8 已全部上線。</p>
+<nav class="directory-actions" aria-label="課程操作"><a href="#route" class="unit-link">單元目錄</a><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=u2" class="unit-link">U2 排程工作台</a></nav>
+<a class="course-resume" data-course-resume hidden href="#route"><span class="course-resume-label">繼續閱讀</span><strong data-resume-title></strong><span data-resume-section></span></a>
+</div><figure class="course-preview"><img src="/principle-explorer-pages/vlsi-design/previews/course.svg" width="520" height="140" alt="設計從 RTL 規格經過排程，再比較等價的邏輯實作。"><figcaption><a class="course-preview-link" href="/principle-explorer-pages/vlsi-design/representations/">開始閱讀</a></figcaption></figure></header>
+<section id="course-guide" class="unit-section"><h2>從設計描述走到工具的決策</h2>
+<p>同一個設計，如何從行為描述變成可以實作的電路？ 適合會讀真值表、知道正反器怎麼取樣，並能讀簡短 RTL 的讀者。八個單元從設計表示、排程與資源綁定起步，接著看邏輯最佳化與技術映射，再走到分割與平面規劃、擺置、繞線及實體結果檢查。</p></section>
+<section class="unit-section unit-directory" id="route"><h2>單元目錄</h2>
+<p class="directory-time-note">單元時間按正文文字量粗估，約以每分鐘 225 個中文字當量計算，不含選讀、逐步推導、程式操作與練習。</p>
+<ol id="curriculum-directory" data-directory="units" aria-label="單元目錄">
+<li><a class="directory-row" href="/principle-explorer-pages/vlsi-design/design-flow/"><span class="directory-number">01</span><span class="directory-copy"><strong>設計流程與建模</strong><span class="directory-note">從註冊加法器走到超圖，區分表示、分割限制與最佳化代價。</span></span><span class="directory-meta"><span class="directory-count">3 篇</span><span class="directory-estimate">正文 約 10–20 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/vlsi-design/scheduling-and-binding/"><span class="directory-number">02</span><span class="directory-copy"><strong>排程與資源綁定</strong><span class="directory-note">沿四數求和的相依圖排週期，再從綁定推出資料路徑。</span></span><span class="directory-meta"><span class="directory-count">3 篇</span><span class="directory-estimate">正文 約 10–25 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/vlsi-design/logic-optimization/"><span class="directory-number">03</span><span class="directory-copy"><strong>布林表示與邏輯最佳化</strong><span class="directory-note">用同一個多工器比較變數順序、積項覆蓋與子式共用。</span></span><span class="directory-meta"><span class="directory-count">4 篇</span><span class="directory-estimate">正文 約 10–20 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/vlsi-design/technology-mapping/"><span class="directory-number">04</span><span class="directory-copy"><strong>技術映射</strong><span class="directory-note">沿同一個多工器找匹配，逐層算出面積和到達時間。</span></span><span class="directory-meta"><span class="directory-count">2 篇</span><span class="directory-estimate">正文 約 5–15 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/vlsi-design/partitioning-and-floorplanning/"><span class="directory-number">05</span><span class="directory-copy"><strong>分割與平面規劃</strong><span class="directory-note">先追一輪分割，接著以切割樹與序列對手算配置。</span></span><span class="directory-meta"><span class="directory-count">3 篇</span><span class="directory-estimate">正文 約 10–20 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/vlsi-design/placement/"><span class="directory-number">06</span><span class="directory-copy"><strong>元件擺放</strong><span class="directory-note">從腳位座標算線長，辨識擁擠，再把重疊解轉成可放的座標。</span></span><span class="directory-meta"><span class="directory-count">3 篇</span><span class="directory-estimate">正文 約 5–15 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/vlsi-design/routing-clock-power/"><span class="directory-number">07</span><span class="directory-copy"><strong>繞線、時脈與供電</strong><span class="directory-note">從資源圖找路，再算多端點共線、實際軌道、時脈到達與供電壓降。</span></span><span class="directory-meta"><span class="directory-count">4 篇</span><span class="directory-estimate">正文 約 15–25 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/vlsi-design/cross-stage-diagnostics/"><span class="directory-number">08</span><span class="directory-copy"><strong>跨階段診斷</strong><span class="directory-note">從同一份功能契約出發，比較兩種實作，再用報告定位並驗證修正。</span></span><span class="directory-meta"><span class="directory-count">2 篇</span><span class="directory-estimate">正文 約 5–10 分鐘</span></span></a></li>
+</ol></section>
+<footer class="unit-footer"><a class="unit-link" href="/principle-explorer-pages/courses/#domain-engineering">返回課程總覽</a></footer></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Markov 鏈的重返、週期與分布收斂｜原理探索所</title><meta name="description" content="用兩狀態鏈分清重返、週期與分布收斂。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/stochastic-processes/">隨機過程</a> / <a href="/principle-explorer-pages/mathematics/stochastic-processes/discrete-markov-chains/">離散時間 Markov 鏈</a></p>
+<h1>Markov 鏈的重返、週期與分布收斂</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/stochastic-processes/covers/markov-return-and-period.svg" width="650" height="166" alt="用兩狀態鏈分清重返、週期與分布收斂。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">離散時間 Markov 鏈從狀態 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 出發，<strong>首次重返時間</strong>是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>T</mi><mi>i</mi><mo>+</mo></msubsup><mo>=</mo><mrow><mi mathvariant="normal">inf</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">{</mo><mi>n</mi><mo>≥</mo><mn>1</mn><mo>:</mo><msub><mi>X</mi><mi>n</mi></msub><mo>=</mo><mi>i</mi><mo form="postfix" stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">T_i^+=\inf\{n\ge1:X_n=i\}</annotation></semantics></math>，從未重返時取無限大。若重返的機率為 1，稱 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 為常返狀態，若小於 1 則稱暫態。另一個量是從 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 出發「在哪些步數有機會回到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>」。若至少有一個可能的正步數，將這些步數取最大公因數，就是狀態的週期。週期等於 1 時稱為非週期。週期要看所有可能的重返步數，單看平均重返時間無法判定。</p></header>
+<section id="return-period">
+<h2 data-topic-terms="首次重返時間">一定回得來，仍可能只在偶數步回來</h2>
+<p>用兩格 A、B 表示交替發送的兩個時槽。若每一步必定換格，從 A 出發時 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>T</mi><mi>A</mi><mo>+</mo></msubsup><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">T_A^+=2</annotation></semantics></math>，所以 A 常返，能回到 A 的正步數是 2、4、6、⋯，週期為 2。兩格各占一半是穩態分布，但從 A 起跑時，偶數步在 A，奇數步在 B，分布持續交替。會重返、存在穩態及分布收斂回答的是三個不同問題。</p>
+
+</section>
+<section id="distribution-convergence">
+<h2 data-topic-terms="Markov 鏈的週期與收斂">加入可停留的一步</h2>
+<p>現在兩格都以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> 留在原地、以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mi>s</mi></mrow><annotation encoding="application/x-tex">1-s</annotation></semantics></math> 換格，其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>s</mi><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0&lt;s&lt;1</annotation></semantics></math>。兩格仍互通，而且一步就有機會回到原狀態，所以週期為 1。令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>n</mi></msub><mo>=</mo><mi>P</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>X</mi><mi>n</mi></msub><mo>=</mo><mi>A</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">x_n=P(X_n=A)</annotation></semantics></math>，按上一格條件化得</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mi>s</mi><msub><mi>x</mi><mi>n</mi></msub><mo>+</mo><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>s</mi><mo form="postfix" stretchy="false">)</mo><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><msub><mi>x</mi><mi>n</mi></msub><mo form="postfix" stretchy="false">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">x_{n+1}=s x_n+(1-s)(1-x_n).</annotation></semantics></math></p>
+<p>減去穩態的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math>，得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>−</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mi>s</mi><mo>−</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mo form="prefix" stretchy="false">(</mo><msub><mi>x</mi><mi>n</mi></msub><mo>−</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">x_{n+1}-1/2=(2s-1)(x_n-1/2)</annotation></semantics></math>。反覆套用後，</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>n</mi></msub><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo>+</mo><mo form="prefix" stretchy="false">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo>−</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><mo form="postfix" stretchy="false">)</mo><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mi>s</mi><mo>−</mo><mn>1</mn><msup><mo form="postfix" stretchy="false">)</mo><mi>n</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">x_n=\tfrac12+(x_0-\tfrac12)(2s-1)^n.</annotation></semantics></math></p>
+<p>因為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">|</mo><mn>2</mn><mi>s</mi><mo>−</mo><mn>1</mn><mo form="prefix" stretchy="false">|</mo><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">|2s-1|&lt;1</annotation></semantics></math>，不管從哪個分布起跑，結果都收斂到各半。若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>s</mi><mo>&lt;</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">0&lt;s&lt;1/2</annotation></semantics></math>，誤差正負交替但逐步縮小。</p>
+<p>一般而言，有限不可約鏈有唯一穩態分布。若再滿足非週期，則從任意初始分布收斂到該穩態。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">s=0</annotation></semantics></math> 仍不可約，但誤差倍率成為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math>，所以回到原本的偶奇交替。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">s=1</annotation></semantics></math> 時兩格雖各有週期 1，卻各自吸收，缺少不可約性。每個初始分布都保持原樣，此時穩態不唯一。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 202" role="img" aria-label="Return to A" data-lesson-diagram>
+<polyline points="42.00,36.00 42.00,151.00 316.00,151.00" fill="none" stroke="#789386" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="179.0" y="195" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Step</text>
+<text x="42.0" y="168" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">0</text>
+<text x="87.67" y="168" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">1</text>
+<text x="133.33" y="168" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">2</text>
+<text x="179.0" y="168" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">3</text>
+<text x="224.67" y="168" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">4</text>
+<text x="270.33" y="168" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">5</text>
+<text x="316.0" y="168" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">6</text>
+<polyline points="42.00,93.50 316.00,93.50" fill="none" stroke="#789386" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="25" y="97.5" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">1/2</text>
+<text x="25" y="40" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">1</text>
+<text x="54" y="17" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">P(A)</text>
+<polyline points="42.00,36.00 87.67,151.00 133.33,36.00 179.00,151.00 224.67,36.00 270.33,151.00 316.00,36.00" fill="none" stroke="#a34b30" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="42.0" cy="36.0" r="3.5" fill="#a34b30"/>
+<circle cx="87.67" cy="151.0" r="3.5" fill="#a34b30"/>
+<circle cx="133.33" cy="36.0" r="3.5" fill="#a34b30"/>
+<circle cx="179.0" cy="151.0" r="3.5" fill="#a34b30"/>
+<circle cx="224.67" cy="36.0" r="3.5" fill="#a34b30"/>
+<circle cx="270.33" cy="151.0" r="3.5" fill="#a34b30"/>
+<circle cx="316.0" cy="36.0" r="3.5" fill="#a34b30"/>
+<polyline points="42.00,36.00 87.67,122.25 133.33,79.12 179.00,100.69 224.67,89.91 270.33,95.30 316.00,92.60" fill="none" stroke="#2c7261" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="42.0" cy="36.0" r="3.5" fill="#2c7261"/>
+<circle cx="87.67" cy="122.25" r="3.5" fill="#2c7261"/>
+<circle cx="133.33" cy="79.12" r="3.5" fill="#2c7261"/>
+<circle cx="179.0" cy="100.69" r="3.5" fill="#2c7261"/>
+<circle cx="224.67" cy="89.91" r="3.5" fill="#2c7261"/>
+<circle cx="270.33" cy="95.3" r="3.5" fill="#2c7261"/>
+<circle cx="316.0" cy="92.6" r="3.5" fill="#2c7261"/>
+<text x="144.48" y="17" fill="#a34b30" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Never stay</text>
+<text x="261.44" y="17" fill="#2c7261" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Stay 1/4 of the time</text>
+</svg><figcaption>兩條線都從 A 出發。每步必換格時，機率在 0 與 1 之間交替。每步有 1/4 的機會停留時，機率也交替，但與 1/2 的距離每步減半。</figcaption></figure>
+</section>
+<section id="return-probability-sum">
+<h2 data-topic-terms="多步重返判準|Markov 常返判準|return probability sum">把每一步回到原點的機率加起來</h2>
+<p>從狀態
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+出發，令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>T</mi><mi>i</mi><mo>+</mo></msubsup><annotation encoding="application/x-tex">T_i^+</annotation></semantics></math>
+為首次在正步數回到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+的時間。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>i</mi></msub><mo>=</mo><mrow><mi mathvariant="normal">Pr</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><msubsup><mi>T</mi><mi>i</mi><mo>+</mo></msubsup><mo>&lt;</mo><mi>∞</mi><mo>∣</mo><msub><mi>X</mi><mn>0</mn></msub><mo>=</mo><mi>i</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">f_i=\Pr(T_i^+&lt;\infty\mid X_0=i)</annotation></semantics></math>
+是終究會回來的機率，這裡的「回到」也包括第一步留在原處。若
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">f_i=1</annotation></semantics></math>，稱
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+為<strong>常返</strong>；若
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>i</mi></msub><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">f_i&lt;1</annotation></semantics></math>，稱
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+為<strong>暫態</strong>。現在改問：從每一步在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+的機率，怎麼判斷最後會不會回來？</p>
+<p>把起點算作一次造訪，令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+為在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+的總造訪次數。每次回到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+後，之後的走法就像從
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+重新起跑，這是強 Markov 性質在重返時刻的用法。因此至少造訪
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+次，要再成功回來
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k-1</annotation></semantics></math>
+次，機率是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>f</mi><mi>i</mi><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></msubsup><annotation encoding="application/x-tex">f_i^{k-1}</annotation></semantics></math>（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k=1</annotation></semantics></math>
+時機率為 1）。將「至少
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+次」的尾機率對
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mi>…</mi></mrow><annotation encoding="application/x-tex">k=1,2,\ldots</annotation></semantics></math>
+相加，得到平均造訪次數。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>i</mi></msub><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">f_i&lt;1</annotation></semantics></math>
+時得
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><msub><mi>f</mi><mi>i</mi></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">1/(1-f_i)</annotation></semantics></math>；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">f_i=1</annotation></semantics></math>
+時每一項都是 1，總和發散。</p>
+<p>也可逐步記帳。每一步在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+就計 1，其他情況計 0。先加到有限步並取期望，再因各項非負讓步數增加。令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>P</mi><mrow><mi>i</mi><mi>i</mi></mrow><mi>n</mi></msubsup><annotation encoding="application/x-tex">P^n_{ii}</annotation></semantics></math>
+表示從
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+出發第
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+步在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+的機率，便有</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mo stretchy="false" form="prefix">[</mo><mi>V</mi><mo>∣</mo><msub><mi>X</mi><mn>0</mn></msub><mo>=</mo><mi>i</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>n</mi><mo>≥</mo><mn>0</mn></mrow></munder><msubsup><mi>P</mi><mrow><mi>i</mi><mi>i</mi></mrow><mi>n</mi></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">\mathbb E[V\mid X_0=i]=\sum_{n\ge 0}P^n_{ii}.</annotation></semantics></math></p>
+<p>所以只要算這個多步機率和：發散就常返，有限就暫態。時刻 0 只多算一個
+1，從 1 起算的判準等價。這裡只看<strong>第
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+步在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math></strong>，中途可以已經回去過；<strong>第一次在第
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+步回到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math></strong>則排除中途回來。</p>
+<p>回到 A、B 時槽。必定換格時，回到 A 的機率是偶數步 1、奇數步
+0，無限相加仍發散。取停留率
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">s=1/4</annotation></semantics></math>
+時，上一節的公式給
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mi>P</mi><mrow><mi>A</mi><mi>A</mi></mrow><mi>n</mi></msubsup><mo>→</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">P^n_{AA}\to 1/2</annotation></semantics></math>，這串機率和也發散。因此兩種設定下
+A
+都常返。必定換格的邊際分布持續交替，有機會停留的邊際分布則收斂到各半。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜以四分之一的機率留在原地</h2>
+<p>取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>=</mo><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">s=1/4</annotation></semantics></math>，從 A 出發。算第 1、2 步在 A 的機率，並說明週期與長期極限。</p>
+<p>第 2 步在 A 的機率，和第一次恰在第 2 步回到 A 的機率相同嗎？</p><details class="note"><summary>核對答案</summary><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">x_0=1</annotation></semantics></math>，誤差倍率是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">-1/2</annotation></semantics></math>，因此 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>=</mo><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">x_1=1/4</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>2</mn></msub><mo>=</mo><mn>5</mn><mi>/</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">x_2=5/8</annotation></semantics></math>。一步有機會重返，所以週期為 1；誤差絕對值每步減半，長期趨近 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math>。</p><p>第一次恰在第 2 步回到 A，只能走 A → B → A，機率為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mi>/</mi><mn>4</mn><msup><mo stretchy="false" form="postfix">)</mo><mn>2</mn></msup><mo>=</mo><mn>9</mn><mi>/</mi><mn>16</mn></mrow><annotation encoding="application/x-tex">(3/4)^2=9/16</annotation></semantics></math>。只問第
+2 步是否在 A，還要計入 A → A → A 的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>16</mn></mrow><annotation encoding="application/x-tex">1/16</annotation></semantics></math>，合計
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mi>/</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">5/8</annotation></semantics></math>。</p></details>
+</section>
+<section id="markov-closed-communication-classes">
+<h2 data-topic-terms="可達|溝通類|封閉常返類|狀態分類">沿箭頭判斷暫態與常返：互相可達還不夠，還要看有沒有出口</h2>
+<p>有向圖只畫正機率的轉移。從 <var>i</var> 沿箭頭能走到 <var>j</var>，就叫可達；兩點彼此可達，就屬於同一個溝通類（也允許走零步留在自己）。箭頭接得起來，所以若 <var>i</var> 與 <var>j</var> 互達、<var>j</var> 與 <var>k</var> 互達，<var>i</var> 與 <var>k</var> 也互達，這樣分出的類不會交疊。教材把「可達」限為至少走一步，因此圖中的 6 沒有正長度路能回到自己，仍單獨列成一類。本站在判斷溝通類時允許走零步，兩種約定分出的類相同；但判斷首次重返時仍須走至少一步。接著只須看類有沒有往外的箭頭：<strong>在有限鏈中，沒有出口的類是常返類；有出口的類，所有狀態都是暫態。</strong></p>
+<p>為什麼？若類封閉，從類內任何點到指定點都有正機率路；有限個點使我們能取共同的步數上限及正機率下界。從指定點先走一步後，每經過一段固定步數，尚未回到指定點的機率至多再乘同一個小於 1 的常數，因此最後回來的機率是 1。若類有出口，從任何類內起點都能沿一條不重複該起點的正機率路，走到出口並跨出去。出去後不可能再回本類，否則出口的兩端原先就互達，應是同一類。故最少有這條路的正機率永不回來，起點就是暫態。於是自環只能說「有機會立刻回來」，不能單獨拿來判斷常返。</p>
+<figure style="margin:1rem auto;max-width:34rem"><svg viewBox="0 0 450 205" style="display:block;width:100%;height:auto" role="img" aria-labelledby="markov-classification-fig31-title" xmlns="http://www.w3.org/2000/svg"><title id="markov-classification-fig31-title">教材六態鏈：1、4、5 有自環；1 到 2，2 與 3 互通，4 到 1、5，6 到 3、5</title><defs><marker id="markov-classification-fig31-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#234c3d"/></marker></defs><g fill="none" stroke="#234c3d" stroke-width="2.8" marker-end="url(#markov-classification-fig31-arrow)"><path d="M69 96 Q15 64 23 103 Q26 127 70 111"/><path d="M106 94 L181 55"/><path d="M217 38 Q274 16 306 39"/><path d="M307 56 Q264 76 216 56"/><path d="M182 158 L105 114"/><path d="M191 148 Q161 111 201 110 Q229 114 208 149"/><path d="M219 165 H304"/><path d="M340 153 Q394 120 386 169 Q382 194 342 174"/><path d="M394 48 H345"/><path d="M403 63 L338 149"/></g><g fill="#eff6ec" stroke="#234c3d" stroke-width="2"><circle cx="88" cy="105" r="17"/><circle cx="199" cy="48" r="17"/><circle cx="325" cy="48" r="17"/><circle cx="199" cy="165" r="17"/><circle cx="325" cy="165" r="17"/><circle cx="412" cy="48" r="17"/></g><g fill="#16362b" text-anchor="middle" dominant-baseline="central" font-family="system-ui,sans-serif" font-size="19" font-weight="650"><text x="88" y="105">1</text><text x="199" y="48">2</text><text x="325" y="48">3</text><text x="199" y="165">4</text><text x="325" y="165">5</text><text x="412" y="48">6</text></g></svg><figcaption>教材圖 3.1(a) 重繪：保留全部正機率箭頭。若改寫成本站的矩陣，6→3 就是第 3 列第 6 欄的正元素。</figcaption></figure>
+<p><strong>照教材圖走一次。</strong> 2 能到 3、3 也能回到 2，所以 {2,3} 是一類；其餘四點各自一類。{2,3} 和 {5} 都沒有向外箭頭，因此是封閉常返類。{1} 雖有自環，仍可能去 2 且回不來；{4} 也可去 1 或 5 且回不來；{6} 可去 3 或 5 且回不來。因此 1、4、6 都是暫態。若只把某條正機率改小但仍為正，這種分類不會變；把它改成 0，才等於刪掉圖上的路。</p>
+<div class="reading-check-prompt" id="markov-closed-communication-classes-check">
+<p><strong>自查｜多開一條 3→6。</strong> 原圖的有向邊為 1→1、1→2、2→3、3→2、4→4、4→1、4→5、5→5、6→3、6→5。現在加入正機率的 3→6，保留其他邊為正。請重分溝通類，並找出封閉常返類和暫態。為什麼原本的 {2,3} 不再封閉？</p>
+<details class="reading-check"><summary>查看解答</summary><p>2、3、6 現在彼此可達，所以合成 {2,3,6}。這個類可經由 6→5 離開，而 5 不會回來，因此不封閉，三個點都變成暫態。完整分組為 {1}、{2,3,6}、{4}、{5}；只有 {5} 是封閉常返類，其餘點都是暫態。</p></details>
+</div>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/3558b08622765d26c2b0a7d2eeeac885_MIT6_262S11_chap03.pdf#page=3">Gallager，MIT 6.262 §§3.1–3.2，印 105–107／PDF 3–5，圖 3.1 與定理 3.2.1</a>。依本站欄慣例重述矩陣索引；新增箭頭自查為本站編寫。</p>
+</section>
+
+<section id="markov-period-common-within-class">
+<h2 data-topic-terms="溝通類週期|回返步數最大公因數|period of a class">最短要四步才回得去，週期怎麼會是二？</h2>
+<p>狀態的週期，是所有<strong>正機率回到原狀態的步數</strong>的最大公因數，不是最短回返步數。兩個互相可達且能回返的狀態，即使個別的回返步數集合不同，也必有同一個週期。</p>
+<p>設從 <var>i</var> 到 <var>j</var> 的一條路長 <var>a</var>，從 <var>j</var> 回 <var>i</var> 的一條路長 <var>b</var>。把兩段拼起來，由 <var>i</var> 出發可用 <var>a</var>＋<var>b</var> 步回 <var>i</var>。若 <var>j</var> 另有長 <var>m</var> 的回返路，就把它插在兩段之間，<var>i</var> 又可用 <var>a</var>＋<var>m</var>＋<var>b</var> 步回來。<var>i</var> 的週期整除這兩個數，因而也整除兩者之差 <var>m</var>。這對 <var>j</var> 的每個回返長度都成立，所以 <var>i</var> 的週期整除 <var>j</var> 的週期。反過來交換起點與終點，得到反向整除；兩個週期因此相同。</p>
+<figure style="margin:1rem auto;max-width:37rem"><svg viewBox="0 0 520 175" style="display:block;width:100%;height:auto" role="img" aria-labelledby="markov-fig32-title" xmlns="http://www.w3.org/2000/svg"><title id="markov-fig32-title">圖 3.2 左為每邊雙向四站環，右為在 4 交會的四步與六步單向環</title><defs><marker id="markov-fig32-arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#245344"/></marker></defs><g fill="none" stroke="#245344" stroke-width="2.5" marker-end="url(#markov-fig32-arrow)">
+<path d="M48 29 Q75 18 102 29"/><path d="M102 39 Q75 50 48 39"/><path d="M121 48 Q132 75 121 102"/><path d="M111 102 Q100 75 111 48"/><path d="M102 121 Q75 132 48 121"/><path d="M48 111 Q75 100 102 111"/><path d="M29 102 Q18 75 29 48"/><path d="M39 48 Q50 75 39 102"/>
+<path d="M395 64L417 42"/><path d="M439 42L461 64"/><path d="M461 86L439 108"/><path d="M417 108L395 86"/>
+<path d="M373 86L351 108"/><path d="M327 119H293"/><path d="M269 108L247 86"/><path d="M247 64L269 42"/><path d="M293 31H327"/><path d="M351 42L373 64"/>
+</g><g fill="#eff6ec" stroke="#245344" stroke-width="2">
+<circle cx="34" cy="34" r="14"/><circle cx="116" cy="34" r="14"/><circle cx="116" cy="116" r="14"/><circle cx="34" cy="116" r="14"/>
+<circle cx="384" cy="75" r="14"/><circle cx="428" cy="31" r="14"/><circle cx="472" cy="75" r="14"/><circle cx="428" cy="119" r="14"/><circle cx="340" cy="119" r="14"/><circle cx="280" cy="119" r="14"/><circle cx="236" cy="75" r="14"/><circle cx="280" cy="31" r="14"/><circle cx="340" cy="31" r="14"/>
+</g><g fill="#193b2f" font-family="system-ui,sans-serif" font-size="17" font-weight="650" text-anchor="middle" dominant-baseline="central">
+<text x="34" y="34">1</text><text x="116" y="34">2</text><text x="116" y="116">3</text><text x="34" y="116">4</text><text x="384" y="75">4</text><text x="428" y="31">1</text><text x="472" y="75">2</text><text x="428" y="119">3</text><text x="340" y="119">5</text><text x="280" y="119">6</text><text x="236" y="75">7</text><text x="280" y="31">8</text><text x="340" y="31">9</text><text x="75" y="151">（a）</text><text x="355" y="151">（b）</text>
+</g></svg><figcaption>教材圖 3.2 重繪：左圖四個相鄰站的雙向邊，右圖兩個單向圈在 4 交會。每條原圖箭頭保留；不指定箭頭的機率值，只要求它們為正。</figcaption></figure>
+<p><strong>算例｜兩圖週期都是 2，但回返方式不同。</strong> 左圖每走一步都在 {1,3} 和 {2,4} 之間切換，回到同一點必走偶數步；由任一點走到鄰站再沿反向箭頭回來，兩步就能回返，故週期為 2。右圖從交會點 4 可走完 4 步或 6 步的圈回到 4，任何回返都由這兩種圈接成，所以最大公因數也是 2。從節點 1 則先走 1→2→3→4，最後接 4→1，中途可在 4 插入任意多圈，回返長度形如 4＋4<var>a</var>＋6<var>b</var>（<var>a</var>、<var>b</var> 為非負整數）。前三個可回返的步數為 4、8、10，雖然回不了 2 或 6 步，週期仍為 2。最短回返和週期不是同一個量。</p>
+<div class="reading-check-prompt" id="markov-period-common-within-class-check">
+<p><strong>自查｜在六步圈中途加自環。</strong> 右圖原有兩條單向圈 4→1→2→3→4 和 4→5→6→7→8→9→4，所有圖示箭頭均為正機率。現在只在 7 加一條正機率自環，其他箭頭仍在。指定從 4 出發，請找一個新增的奇數回返步數，再用回返長度判斷 4 和 1 的週期；不必知道每條箭頭的機率。</p>
+<details class="reading-check"><summary>查看解答</summary><p>沿六步圈走，在 7 多停一步，就能用 7 步回到 4。原來的 4 步和 6 步仍可回返；最大公因數 gcd(4,6,7)＝1，所以 4 的週期是 1。1 與 4 仍互達，兩者週期相同，因此 1 也非週期。</p></details>
+</div>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/3558b08622765d26c2b0a7d2eeeac885_MIT6_262S11_chap03.pdf#page=5">Gallager，MIT 6.262 §3.2，印 107–108／PDF 5–6，定義 3.2.6、圖 3.2、定理 3.2.2</a>；按原圖推導兩種回返長度，自環變體為本站編寫。</p>
+</section>
+
+<section id="markov-periodic-layer-limits">
+<h2 data-topic-terms="週期分層|子序列極限|d步鏈">週期鏈分層：每隔一個週期觀察，層內還是會收斂</h2>
+<p>外面有暫態時，進入週期類的時刻可能決定相位；現在不考慮進入時間，直接從一個有限不可約、週期為 <var>d</var> 的類內出發。即使整串分布不收斂，固定餘數 <var>r</var>、只看第 <var>kd</var>＋<var>r</var> 步，仍可求出特定層內的極限。</p>
+<p>先定一個參考點 <var>s</var>。從 <var>s</var> 到同一個點 <var>j</var> 的兩條路，若長度分別是 <var>m</var> 和 <var>n</var>，就接同一條由 <var>j</var> 回到 <var>s</var> 的路。兩個總長都是回返長度，皆被 <var>d</var> 整除；相減知 <var>m</var> 和 <var>n</var> 的餘數一樣。所以能依「從 <var>s</var> 走到這點的路長除以 <var>d</var> 的餘數」分層。一條箭頭會多走一步，只能由某層到下一層；走 <var>d</var> 步便會回到同層。每一層都非空，因為從 <var>s</var> 沿任一正機率路走 0、1、…、<var>d</var>−1 步就會遇到這些餘數。</p>
+<figure style="margin:1rem auto;max-width:34rem"><svg viewBox="0 0 420 167" style="display:block;width:100%;height:auto" role="img" aria-labelledby="markov-fig33-layer-title" xmlns="http://www.w3.org/2000/svg"><title id="markov-fig33-layer-title">三層各有三、二、一個節點，依序循環，第 2 層回到第 0 層</title><defs><marker id="markov-fig33-layer-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#275140"/></marker></defs><g fill="#edf5ee" stroke="#275140" stroke-width="2"><rect x="12" y="19" width="90" height="71" rx="9"/><rect x="165" y="19" width="90" height="71" rx="9"/><rect x="318" y="19" width="90" height="71" rx="9"/></g><g stroke="#275140" stroke-width="3" fill="none" marker-end="url(#markov-fig33-layer-arrow)"><path d="M108 47H159"/><path d="M261 47H312"/><path d="M363 97V137H57V97"/></g><g fill="#193b2f" font-family="system-ui,sans-serif" font-size="20" text-anchor="middle"><text x="57" y="48">第 0 層</text><text x="210" y="48">第 1 層</text><text x="363" y="48">第 2 層</text></g><g fill="#275140"><circle cx="39" cy="69" r="5"/><circle cx="57" cy="69" r="5"/><circle cx="75" cy="69" r="5"/><circle cx="201" cy="69" r="5"/><circle cx="219" cy="69" r="5"/><circle cx="363" cy="69" r="5"/></g></svg><figcaption>教材圖 3.3 的層級重繪：保留三層依序循環的結構，以及原圖每層 3、2、1 個節點；箭頭只畫層與層之間的方向，不逐一重畫節點的連線。穩態時三層各占 1/3 的機率，但節點數不必相等。</figcaption></figure>
+<p>把 <var>P</var><sup><var>d</var></sup> 限制在某一層。任兩點原本有路；若同層，路長必是 <var>d</var> 的倍數，所以隔 <var>d</var> 步觀察後仍不可約。原來的回返長度全部除以 <var>d</var> 後，最大公因數正好變成 1，因此這一層的 <var>d</var> 步鏈是非週期的，會收斂。若整類的穩態是 π，因每一步把整層質量送到下一層，穩態各層的質量必同為 1/<var>d</var>。把 π 限制在某層再除以 1/<var>d</var>，就是該層的 <var>d</var> 步穩態，因為 <var>P</var><sup><var>d</var></sup> 不在層間搬動質量。</p>
+<p>所以從第 <var>a</var> 層起步，第 <var>kd</var>＋<var>r</var> 步只在第 (<var>a</var>＋<var>r</var>) mod <var>d</var> 層，並趨向 π 在該層重新歸一後的分布。當 <var>d</var>&gt;1，不同餘數的極限支撐不同，固定一層起步的逐步分布不收斂；這沒有否定 π 存在。</p>
+<p><strong>算例｜兩層各兩個點。</strong> 令 <var>A</var><sub>1</sub>、<var>A</var><sub>2</sub> 在一層，<var>B</var><sub>1</sub>、<var>B</var><sub>2</sub> 在另一層。<var>A</var><sub>i</sub> 必去 <var>B</var><sub>i</sub>；<var>B</var><sub>1</sub> 各以 3/4、1/4 去 <var>A</var><sub>1</sub>、<var>A</var><sub>2</sub>；<var>B</var><sub>2</sub> 各以 1/2、1/2 去兩個 <var>A</var>。因此 <var>A</var> 層的兩步鏈有 1/4 從 1 到 2、1/2 從 2 到 1。令層內穩態權重為 <var>p</var><sub>1</sub>、<var>p</var><sub>2</sub>，由 <var>p</var><sub>1</sub>/4＝<var>p</var><sub>2</sub>/2 且兩者相加為 1，得到 (2/3,1/3)。<var>A</var> 到 <var>B</var> 按相同編號一一對應，所以兩層的條件穩態比例相同，原鏈 π 依 <var>A</var><sub>1</sub>、<var>A</var><sub>2</sub>、<var>B</var><sub>1</sub>、<var>B</var><sub>2</sub> 是 (1/3,1/6,1/3,1/6)。由 <var>A</var><sub>1</sub> 起步，偶數步極限全在 <var>A</var>，奇數步全在 <var>B</var>，兩層內都用 (2/3,1/3)。</p>
+<div class="reading-check-prompt" id="markov-periodic-layer-limits-check">
+<p><strong>自查｜改從 B 層起步。</strong> 四態依序為 A₁、A₂、B₁、B₂，Aᵢ 必去 Bᵢ；B₁ 各以 3/4、1/4 去 A₁、A₂，B₂ 各以 1/2、1/2 去 A₁、A₂。現在從 B₂ 起步。請寫出前兩步都支撐在哪一層，偶數步和奇數步的極限各是什麼（請寫四態向量），再判斷它們是否等於原鏈穩態。</p>
+<details class="reading-check"><summary>查看解答</summary><p>第 1 步在 A、第 2 步在 B；偶數步極限是 (0,0,2/3,1/3)，奇數步極限是 (2/3,1/3,0,0)。它們都只把質量放在一層，並不等於把兩層各占一半的穩態 (1/3,1/6,1/3,1/6)。</p></details>
+</div>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/3558b08622765d26c2b0a7d2eeeac885_MIT6_262S11_chap03.pdf#page=6">Gallager，MIT 6.262，印 108–109／PDF 6–7，定理 3.2.3、圖 3.3</a>，以及 §3.3.5 印 117–118／PDF 15–16 的 <var>P</var><sup><var>d</var></sup> 分類。條件穩態推導和四態練習為本站補寫。</p>
+</section>
+
+<section id="sources"><h2>來源與回讀</h2><p>Ross《Introduction to Probability Models》第 10 版 §§4.3–4.4，本地 PDF 第 222–223、231–233 頁。重返、週期與穩態條件依教材改寫。多步機率和的判準對照第 223 頁命題 4.1，兩時槽系統與自查為自編。</p><p><a href="/principle-explorer-pages/mathematics/stochastic-processes/discrete-markov-chains/#article-directory">回單元文章目錄</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

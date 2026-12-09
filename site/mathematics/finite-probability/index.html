@@ -1,0 +1,102 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>有限樣本空間與等可能機率｜原理探索所</title>
+<meta name="description" content="依機率模型、公理、有限機率與等可能法則的順序，推導事件機率何時可用個數相除。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head><body class="reading-width-pilot"><main data-article-body id="main">
+<header><p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/discrete-math/">離散數學</a> / <a href="/principle-explorer-pages/mathematics/units/probability/">機率入門</a></p>
+<h1 data-search-alias="機率模型 樣本空間怎麼選 HT TH 單點加總 有利結果數 機率公理">有限樣本空間與等可能機率</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/lesson-finite-probability.svg" width="640" height="262" alt="公平骰子的六種等可能結果裡，二、四、六是偶數，因此事件機率是六分之三。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">樣本空間列出可能的結果，機率法則才告訴你每個結果有多可能。這一篇從這兩件事出發，推導什麼時候能用「有利結果數 ÷ 全部結果數」。</p>
+</header>
+
+<section id="predict"><h2>機率模型：先決定要記錄什麼</h2>
+<p>一個<strong>機率模型</strong>由樣本空間和機率法則組成。<strong>樣本空間</strong> Ω 是所有可能結果的集合。<strong>事件</strong> A 是 Ω 的一個子集合；實際結果落在 A 裡，就說 A 發生。<strong>機率法則</strong> P 則給每個事件一個數 P(A)，表示它發生的機率。</p>
+<h3>樣本空間要記到多細？</h3>
+<p>先決定要回答什麼問題。所有可能情況都要記得到，而且一次實驗只對應一項結果。</p>
+<p>擲兩次硬幣，若要問「第一次是不是正面」，就記下先後：Ω = {HH, HT, TH, TT}，H 是正面，T 是反面。HT 和 TH 雖然都只出現一次正面，對「第一次是正面嗎」卻給出不同答案，所以不能合併。</p>
+<p>如果只問「總共出現幾次正面」，可以改記 {0, 1, 2}。但這只改了記錄方式，不會讓三個結果自動等可能。等我們推出事件怎麼加總，就能算出各自分到多少機率。</p>
+</section>
+
+<section id="weights"><h2>有限機率的三條公理</h2>
+<ol>
+<li><strong>非負：</strong>對任何事件 A，P(A) ≥ 0。</li>
+<li><strong>可加：</strong>若 A 和 B 互斥，也就是 A ∩ B = ∅，則 P(A ∪ B) = P(A) + P(B)。</li>
+<li><strong>正規化：</strong>一次實驗的結果一定落在 Ω，因此 P(Ω) = 1。</li>
+</ol>
+<p>可加性不是叫你看到聯集就相加。A 和 B 有共同結果時，直接相加會把共同結果算兩次。</p>
+</section>
+
+<section id="rule"><h2>有限樣本空間：事件的機率是各結果的機率之和</h2>
+<p>若 A = {ω₁, ω₂, …, ωₖ}，就把 A 拆成互斥的單元素事件 {ω₁}、{ω₂}、…、{ωₖ}。反覆用可加性，得到：</p>
+<p class="eq"><i>P</i>(<i>A</i>) = <i>P</i>({ω₁}) + <i>P</i>({ω₂}) + ⋯ + <i>P</i>({ωₖ})。</p>
+<p>反過來，給 Ω 的每個結果一個非負權重，讓總和等於 1，再對事件內的權重求和，就定出整個有限機率法則。因為兩個互斥事件沒有共用結果，分開加或合起來加，答案都一樣。</p>
+</section>
+
+<section id="refine"><h2>等可能時，才可以直接數結果</h2>
+<p>若 Ω 有 n 個結果，且每個結果等可能，設各結果的機率都是 p。由正規化得到 np = 1，因此每個結果的機率都是 1/n。如果事件 A 有 k 個結果，它的機率就是 k 個 1/n 相加：</p>
+<p class="eq"><i>P</i>(<i>A</i>) = <i>k</i>/<i>n</i> = |<i>A</i>| / |Ω|。</p>
+<p>豎線表示集合中的結果數。<strong>不等可能時，仍要加各結果的機率，不能把有利結果和全部結果各數一次就相除。</strong></p>
+</section>
+
+<section id="countable-probability">
+<h2>結果無限多，但可以一個個列出來時</h2>
+<p>例如抽到的號碼可以是 1、2、3、⋯。前面只有有限個互斥集合時，可以反覆用兩個事件的加法；<strong>結果沒有最後一個時，要另外用可數可加性</strong>：如果事件可以排成一串，而且任兩個都沒有共同結果，整個聯集的機率就是逐項相加的極限。</p>
+<p class="eq"><i>P</i>(<i>A</i>₁ ∪ <i>A</i>₂ ∪ ⋯) = ∑<sub><i>k</i>≥1</sub> <i>P</i>(<i>A</i><sub><i>k</i></sub>)。</p>
+<p>因此，在可數樣本空間，只要每個結果有非負權重，全部權重加起來是 1，就能按事件內的結果相加。<strong>不能讓每個正整數都等可能：</strong>如果共同權重 <i>p</i> 大於 0，取夠多個結果就會加到超過 1；如果 <i>p</i> 等於 0，可數個零加起來仍然是 0。</p>
+<p><strong>算例｜抽到 3 號或更大的機率。</strong> 設抽到 <i>k</i> 號的權重是 1/2<sup><i>k</i></sup>，其中 <i>k</i>＝1、2、⋯。前 <i>N</i> 個權重的和是 1 − 1/2<sup><i>N</i></sup>，極限是 1，所以這是一個合法的機率法則。</p>
+<p>1、2 號的機率共 1/2＋1/4＝3/4，因此 3 號或更大是 1/4。也可逐項加：從 1/8 開始，每項是前一項的一半，和是 (1/8) ÷ (1 − 1/2)＝1/4。<strong>不是因為只排除兩個號碼，剩下就幾乎一定發生</strong>；要看排除掉多少機率。</p>
+<div class="note">
+<p><strong>自查｜偶數和奇數都是無限多，會各占一半嗎？</strong> 現在改成抽到 <i>k</i> 號的權重是 2/3<sup><i>k</i></sup>，其中 <i>k</i>＝1、2、⋯。先確認全部權重加起來是 1，再算抽到偶數的機率。</p>
+<details><summary>看可數樣本空間的解答</summary><p>全部權重從 2/3 開始，公比是 1/3，總和是 1。偶數權重從 2/9 開始，每隔兩個號碼取一項，公比是 1/9，所以總和是 (2/9) ÷ (1 − 1/9)＝1/4，不是 1/2。</p></details>
+</div>
+<p class="article-source">教材：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/d973b10c2587781f86ca4f2aff49098f_MITRES_6_012S18_Textbook.pdf#page=3">Bertsekas 與 Tsitsiklis，MIT 教材摘要 §1.2（PDF 第 3–4 頁）</a>。號碼算例與自查為本站補充。</p>
+</section>
+
+<section id="transfer"><h2>短例：同一組結果，不同的機率法則</h2>
+<p id="coin-model">回到擲幣的記錄 HH、HT、TH、TT，事件 A 是「恰好一次正面」，也就是 {HT, TH}。</p>
+<ul>
+<li>若四種記錄等可能，P(A) = 1/4 + 1/4 = <strong>1/2</strong>。若改記正面次數，0、1、2 的機率依序是 1/4、1/2、1/4，而不是各 1/3。</li>
+<li>若四種記錄的機率依序是 3/8、1/8、1/8、3/8，則 P(A) = 1/8 + 1/8 = <strong>1/4</strong>。可能的結果沒變，事件也沒變；變的是機率分配。</li>
+</ul>
+<p>因此，可以合併 HT 與 TH 來回答正面次數，但要把它們的機率加起來；若還需要知道第一擲的結果，就要保留兩項。</p>
+</section>
+
+<section id="readback"><h2>兩個常用推論：補事件與聯集</h2>
+<p><strong>補事件。</strong>A 和 Aᶜ 互斥，合起來是 Ω。因此 P(A) + P(Aᶜ) = 1，得到 P(Aᶜ) = 1 − P(A)。</p>
+<p><strong>聯集。</strong>把 A ∪ B 拆成 A 和「B 裡不屬於 A 的部分」。後者的機率是 P(B) 減去 P(A ∩ B)，所以：</p>
+<p class="eq"><i>P</i>(<i>A</i> ∪ <i>B</i>) = <i>P</i>(<i>A</i>) + <i>P</i>(<i>B</i>) − <i>P</i>(<i>A</i> ∩ <i>B</i>)。</p>
+<h3 id="event-monotonicity" data-topic-terms="機率的單調性|事件包含">大事件的機率不一定嚴格較大</h3>
+<p>若事件 A 的每個結果都在 B 裡，就有 <i>P</i>(A) ≤ <i>P</i>(B)。把 B 分成兩個互斥部分：A，以及 B 內不在 A 的部分 B ∖ A。由互斥加法，<i>P</i>(B) = <i>P</i>(A) + <i>P</i>(B ∖ A)。新增部分的機率非負，所以機率不會變小；<strong>只有新增部分的機率大於零時才會變大</strong>。</p>
+<p><strong>算例。</strong> 模型記錄四種等可能結果 HH、HT、TH、TT。A 只含 HH，B 含 HH、HT；B 多了 HT，增加 1/4，於是 <i>P</i>(A) = 1/4、<i>P</i>(B) = 1/2。</p>
+<div class="note"><p><strong>自查｜真的多一個結果，機率還是能相同嗎？</strong> 考慮有限模型，x、y、z 的機率依序是 1/2、0、1/2。設 A = {x}、B = {x, y}。算出兩事件各自的機率，並判斷 A 真包含於 B 是否保證 <i>P</i>(A) &lt; <i>P</i>(B)。</p>
+<details><summary>核對事件包含的解答</summary><p>不保證。A 的機率是 1/2，B 的機率是 1/2 + 0 = 1/2。A 確實沒有 y，但 B 新增的 y 機率為零，沒有增加總機率。</p></details></div>
+<p class="article-source">教材：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/d973b10c2587781f86ca4f2aff49098f_MITRES_6_012S18_Textbook.pdf#page=4">MIT OCW，Bertsekas 與 Tsitsiklis，<cite>Introduction to Probability</cite> 第 2 版摘要 §1.2，摘要印頁 3／PDF 第 4 頁</a>。</p>
+<h3 id="union-bound" data-topic-terms="聯集上界|union bound">多個事件的聯集上界</h3>
+<p>只知道各事件的機率、不知道它們重疊多少時，仍能估「至少有一個發生」的上界。對有限個事件 <i>E</i><sub>1</sub>, …, <i>E</i><sub>n</sub>，不管它們是否互斥或獨立，都有：</p>
+<p class="eq"><i>P</i>(<i>E</i><sub>1</sub> ∪ ⋯ ∪ <i>E</i><sub>n</sub>) ≤ ∑<sub>i=1</sub><sup>n</sup> <i>P</i>(<i>E</i><sub>i</sub>)。</p>
+<p>依序把每一個結果只算在第一次包含它的事件裡。第 <i>i</i> 次新增的部分 <i>D</i><sub>i</sub> 是從 <i>E</i><sub>i</sub> 去掉前面事件的聯集，第一次沒有可去掉的。這些新增部分互斥，合起來恰是原聯集，所以其機率可直接相加。每個 <i>D</i><sub>i</sub> 只含 <i>E</i><sub>i</sub> 的一部分，依<a href="#event-monotonicity">機率的單調性</a>，機率不會更大；逐項用 <i>P</i>(<i>E</i><sub>i</sub>) 取代，就得到上界，不一定是實際的機率。</p>
+<p>若知道所有交集的機率，則可算精確值：<a href="/principle-explorer-pages/mathematics/inclusion-exclusion/#general">一般容斥</a>把交集按項數交替加減，讓每個屬於聯集的結果最後只被計一次。對有限樣本空間，把每個結果原本的「算 1 次」改成「算它自己的機率」；同一結果出現在各交集時權重始終相同，所以交替加減仍成立。</p>
+<p class="article-source">教材：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/56a41986aa7ab49261e3ff80017e8cf4_ln12.pdf#page=11">MIT 6.042J，第 12 週 §1.8（頁 10–11）</a>。</p>
+<div id="lab" class="note"><p><strong>自查｜至少一次正面，要加還是減？</strong> 沿用兩次擲幣的模型，HH、HT、TH、TT 都等可能。算出至少一次正面的機率，並說明為甚麼不能直接把第一擲正面、第二擲正面的機率相加。</p><details><summary>看聯集自查的解答</summary>
+<p>沿用四種記錄等可能的模型。直接數會得到 HH、HT、TH 三項，所以機率是 3/4。用補事件算，只有 TT 不合格，也是 1 − 1/4 = 3/4。若把「第一擲正面」和「第二擲正面」相加，HH 會多算一次，必須再減 1/4。</p>
+</details></div>
+<p>下一篇談條件機率：已知某個事件發生後，原本的機率要怎麼更新？</p>
+<details class="note"><summary>主教材與閱讀範圍</summary><p>Bertsekas 與 Tsitsiklis，《Introduction to Probability》第二版，§1.2 Probabilistic Models。本篇依機率模型、公理、有限機率、均勻機率及事件性質安排；集合記法參照 §1.1，只補正文所需。<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/d973b10c2587781f86ca4f2aff49098f_MITRES_6_012S18_Textbook.pdf#page=3">MIT OpenCourseWare 的課本節錄</a>。短例及解說為本站自編。</p></details>
+</section>
+<section id="birthday-collision"><h2>碰撞機率：先算完全不重複</h2>
+<p><strong>規則｜用補事件。</strong> 各次選擇相互獨立，每次均勻選 <i>d</i> 個位置之一，允許重複。只要至少兩次選到同一位置，就算一次「有碰撞」的結果。要求有碰撞的機率，用 1 減所有選擇都不同的機率；不必逐一找是哪一對撞在一起。</p>
+<p><strong>推導｜先數所有結果，再數不重複的結果。</strong> 依選擇順序記錄，共有 <i>d</i><sup><i>n</i></sup> 個等可能結果。不重複時，第一次有 <i>d</i> 個選擇，第二次有 <i>d</i>−1 個，後面依序少一個。兩者相除，得到：</p>
+<p class="eq"><i>P</i>(無碰撞) = ∏<sub><i>k</i>=0</sub><sup><i>n</i>−1</sup>(1 − <i>k</i>/<i>d</i>)。</p>
+<p>這個式子用在 0 ≤ <i>n</i> ≤ <i>d</i>。沒有選任何位置時，空乘積為 1，確實不會碰撞；<i>n</i> &gt; <i>d</i> 時，由<a href="/principle-explorer-pages/mathematics/pigeonhole/#general">鴿籠原理</a>可知一定碰撞，不需代入公式。</p>
+<p><strong>近似｜碰撞門檻約隨 √<i>d</i> 成長。</strong> 要估計接近一半的碰撞門檻，可先試 <i>n</i> 在 √<i>d</i> 的量級。此時每項 <i>k</i>/<i>d</i> 都小，對乘積取對數後，用 ln(1−<i>x</i>) ≈ −<i>x</i> 再加總。碰撞機率約為 1 − exp(−<i>n</i>(<i>n</i>−1)/(2<i>d</i>))。接近一半時，<i>n</i>(<i>n</i>−1)/(2<i>d</i>) 約為 ln 2，而不是 1。誤差來自所有項相加，下方選讀會核對在這個量級的總誤差。找最小整數門檻時，請回到精確乘積。</p>
+<details class="note"><summary>選讀：近似何時準、誤差往哪邊？</summary><p>令 <i>q</i> 為無碰撞機率、<i>a</i> = <i>n</i>(<i>n</i>−1)/(2<i>d</i>)。當 1 ≤ <i>n</i> ≤ <i>d</i>，設 <i>m</i> = (<i>n</i>−1)/<i>d</i>，對數誤差 <i>D</i> = −ln <i>q</i> − <i>a</i> 非負。因為 −ln(1−<i>x</i>)−<i>x</i> 是把 <i>t</i>/(1−<i>t</i>) 從 0 積到 <i>x</i>，且 0 ≤ <i>t</i> ≤ <i>x</i> ≤ <i>m</i>，所以每項的誤差不超過 <i>x</i>²/[2(1−<i>m</i>)]。把各項上界加起來，當 <i>n</i> 只在 √<i>d</i> 的量級時，這個上界隨 <i>d</i> 增大而趨零。近似低估碰撞機率，兩者差為 exp(−<i>a</i>)(1−exp(−<i>D</i>)) ≤ <i>D</i>。</p><p>把各項的平方加總，可用 Σ(k/d)² ≤ n³/(3d²)。因此總對數誤差至多為 n³/[6d²(1−m)]。當 n 與 √d 同量級，這個上界會隨 d 增大而趨近零。</p></details>
+<p><strong>例｜理想化生日。</strong> 假設一年 365 天、每天等可能且各人生日相互獨立。22 人的精確碰撞機率約 0.4757，23 人約 0.5073；23 人的近似值約 0.5000。多一人不會消掉原本的碰撞，所以 23 人是精確機率首次達到一半的人數。這不是指定某兩人生日相同的機率，也不是從真實生日資料估出的比例。</p>
+<details class="note"><summary>自查：如果只有兩個人呢？</summary><p>不撞的機率是 1 × 364/365；取補事件得到 1/365。兩人時只有一對；人多時可能撞的配對不只一對。</p></details>
+<p class="article-source">教材：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/06dba63da750099c8fcb3f994d3db0d8_ln13.pdf#page=5">MIT 6.042J，第 13 週 §2</a>。本段補上誤差方向與 22／23 人門檻的精確核對。</p>
+</section>
+<nav class="probability-nav" aria-label="機率入門篇目導覽"><p><a href="/principle-explorer-pages/mathematics/conditional-probability/">下一篇：條件機率</a> · <a href="/principle-explorer-pages/mathematics/units/probability/">回到機率入門</a> · <a href="/principle-explorer-pages/mathematics/units/counting/">回到有限計數單元</a></p></nav>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

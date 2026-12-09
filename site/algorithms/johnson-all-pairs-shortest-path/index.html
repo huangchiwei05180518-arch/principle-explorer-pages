@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Johnson 演算法與全點對最短路徑｜原理探索所</title>
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/algorithms/directed-graph-lessons.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body>
+<header><a href="/principle-explorer-pages/courses/">原理探索所</a> / 資工 / <a href="/principle-explorer-pages/algorithms/foundations/">演算法</a></header>
+<main data-article-body id="main">
+<h1 data-search-alias="APSP|Johnson reweighting|全點對最短路徑|任意兩點的最短距離|勢能">Johnson 演算法與全點對最短路徑</h1>
+<p>想知道任意兩站間的最低票價，但有些路段會退點？先換一套不改變最短路的費用，再把算出的距離換回來。</p>
+<p>本篇會用到前面學過的<a href="/principle-explorer-pages/algorithms/bellman-ford/#cycles">負環偵測</a>，以及<a href="/principle-explorer-pages/algorithms/dijkstra-shortest-path/#limits">Dijkstra 的非負權重條件</a>。</p>
+<section id="johnson-apsp">
+<h2>從一個起點，擴大到每一個起點</h2>
+<p>先前的 Bellman–Ford 與 Dijkstra 都只從一個起點出發。若要問<strong>任意兩點的最短距離</strong>，就得對每個起點都算一次。Johnson 演算法只用一次 Bellman–Ford，先把負權邊換成非負權邊，再從各點用 Dijkstra 計算，最後把距離換回來。</p>
+<p>這裡依講義處理<strong>邊權重為整數的有向圖</strong>。結果是所有有序點對的距離；到不了就記為 ∞。只要原圖有負權環，這個版本就停止並回報，不輸出距離表。</p>
+</section>
+<section id="reweight"><h2>不是每條邊都加同一個數</h2>
+<p>同時比較 A → C（費用 2）與 A → B → C（費用 3 − 2＝1）。每條邊若都加 2，直達變成 4，兩段路卻要各付一次，變成 5。原本較便宜的路反而變貴了。</p>
+<p>改成每個頂點各有一個數值 <var>h</var>，稱作「勢能」。一條邊的費用加上起點的勢能，再扣掉終點的勢能：</p>
+<p class="formula"><var>w</var>′(<var>u</var>, <var>v</var>) ＝ <var>w</var>(<var>u</var>, <var>v</var>) ＋ <var>h</var>(<var>u</var>) − <var>h</var>(<var>v</var>)</p>
+<p>例如走 A → B → C：第一段扣掉的 <var>h</var>(B)，會在第二段加回來。每個中途點都這樣抵消，因此整條路只多了 <var>h</var>(A) − <var>h</var>(C)。<strong>只要起終點相同，每條路都改變同一個量</strong>，原來的排序與並列都不變。換回原距離時，就把這個變化量扣掉：</p>
+<p class="formula">δ(<var>u</var>, <var>v</var>) ＝ δ′(<var>u</var>, <var>v</var>) − <var>h</var>(<var>u</var>) ＋ <var>h</var>(<var>v</var>)</p>
+</section>
+<section id="potential"><h2>用一次 Bellman–Ford 找到合用的勢能</h2>
+<p>想讓每條新邊非負，就要讓 <var>h</var>(<var>v</var>) ≤ <var>h</var>(<var>u</var>) ＋ <var>w</var>(<var>u</var>, <var>v</var>)。最短距離剛好符合這個條件：從起點先走到 <var>u</var> 再接到 <var>v</var>，是到 <var>v</var> 的一種走法，不可能比到 <var>v</var> 的最短距離更便宜。</p>
+<ol>
+ <li>加一個臨時起點 S，從 S 向每個原頂點各加一條單向、權重為 0 的邊，讓 S 到得了每一點。</li>
+ <li>從 S 跑一次 Bellman–Ford。S 沒有進邊，不能構成新環；原圖任何負權環卻都能從 S 到達。若查到負權環，就停止。若沒有，各點距離皆有限，取 <var>h</var>(<var>v</var>) ＝ δ(S, <var>v</var>)。</li>
+ <li>移除 S，只替原圖的邊換權重；此時每條邊都非負。從每個原頂點跑一次 Dijkstra，依上式把有限距離換回去。換權重不會新增路線，∞ 不變。</li>
+</ol>
+</section>
+<section id="worked-example"><h2>算一次：同一條路為什麼還是最短？</h2>
+<p>沿用前面的三條邊，再加一個孤立點 D。從 S 出發，<var>h</var>(A)＝0、<var>h</var>(B)＝0、<var>h</var>(C)＝−2、<var>h</var>(D)＝0。換權重後，A → B 仍為 3，B → C 為 0，A → C 為 4。從 A 出發，Dijkstra 得到 C 的新距離 3；換回原距離就是 3 − 0 ＋ (−2)＝1。A 到 D 仍是 ∞。</p>
+<p>若用<a href="/principle-explorer-pages/algorithms/dijkstra-shortest-path/#dijkstra-queue-costs">上一課的 Dijkstra 時間界</a>，每次最多需 O(V log V ＋ E)，所以 V 次共 O(V² log V ＋ VE)。臨時圖的 Bellman–Ford 為 O(V(E ＋ V))，把整張距離表換回來需 O(V²)；兩者都不會提高總時間界。</p>
+</section>
+<section id="practice" data-reader-check=""><h2>自查｜換了權重，還能找回原來的距離嗎？</h2>
+<p>有一張有向圖，只有 X → Y（−4）、Y → Z（3）、X → Z（0）三條邊。加 S 後，求三個勢能、三條新邊的權重，以及 X 到 Z 的原最短距離。哪條路最短？</p>
+<details><summary>看解答</summary>
+<p><var>h</var>(X)＝0、<var>h</var>(Y)＝−4、<var>h</var>(Z)＝−1；三條新邊依序是 0、0、1。X → Y → Z 的新距離為 0，比直達的 1 小；換回原距離是 0 − 0 ＋ (−1)＝−1。環不存在，可以完成整個流程。</p>
+</details>
+</section>
+<section id="reading"><h2>參考教材</h2>
+<p><a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/7d7d5c35490f41b7b037cafbda7019ad_MIT6_006S20_lec14.pdf">MIT 6.006（Spring 2020）Lecture 14，頁 1–4</a>。正文改寫、例題與自查自編。</p>
+</section>
+<nav aria-label="延伸閱讀"><a href="/principle-explorer-pages/algorithms/shortest-path-method-check/">選讀：最短路徑演算法的選擇與結果判讀</a></nav>
+<noscript><nav aria-label="課程導覽"><a href="/principle-explorer-pages/algorithms/dag-shortest-path/">上一篇</a> · <a href="/principle-explorer-pages/algorithms/units/minimum-spanning-trees/">下一單元</a> · <a href="/principle-explorer-pages/algorithms/shortest-path-method-check/">延伸閱讀</a> · <a href="/principle-explorer-pages/algorithms/units/shortest-paths/#article-directory">回單元目錄</a></nav></noscript>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

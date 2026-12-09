@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<title>Successive regions for the zeta formula</title>
+<rect width="640" height="262" fill="#edf4ef"/>
+<rect x="95" y="36" width="526" height="172" fill="#dfebe4"/>
+<rect x="238" y="36" width="383" height="172" fill="#bedbd0"/>
+<rect x="380" y="36" width="241" height="172" fill="#8bc9b9"/>
+<path d="M27 149H621 M238 15V214" fill="none" stroke="#48645a" stroke-width="2"/>
+<path d="M95 36V208 M380 36V208" fill="none" stroke="#48645a" stroke-width="2" stroke-dasharray="6 5"/>
+<path d="M89 149h12 M232 149h12 M374 149h12" stroke="#48645a" stroke-width="4"/>
+<circle cx="380" cy="149" r="7" fill="#9f5526" stroke="#fff5e6" stroke-width="2"/>
+<g fill="#163e37" font-size="22" font-weight="650" text-anchor="middle">
+<text x="167" y="81">Second</text><text x="167" y="106">remainder</text>
+<text x="307" y="81">First</text><text x="307" y="106">remainder</text>
+<text x="499" y="94">Original series</text>
+</g>
+<g fill="#294c45" font-size="22">
+<text x="95" y="239" text-anchor="middle">−1</text><text x="238" y="239" text-anchor="middle">0</text><text x="380" y="239" text-anchor="middle">1</text>
+<text x="559" y="239">Re(s)</text><text x="246" y="26">Im(s)</text>
+<text x="396" y="174" fill="#733d1a">Pole</text>
+</g>
+</svg>

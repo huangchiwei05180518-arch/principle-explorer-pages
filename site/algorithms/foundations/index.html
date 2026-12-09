@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>演算法 · 課程單元｜原理探索所</title>
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+<link rel="stylesheet" href="/principle-explorer-pages/courses/entry.css">
+</head>
+<body class="unit-index course-index" data-atlas-domain="domain-cs">
+<main class="unit-page course-portal" data-course-portal="algorithms">
+<header class="unit-intro" data-course-hero>
+<div class="course-hero-copy">
+<h1>演算法</h1>
+<p class="unit-summary">從「要解什麼問題」開始，說明方法為何正確，以及資料變多時需要多少工作。</p>
+<p class="unit-count">6 個單元 · 19 篇正課＋1 篇選讀</p>
+<nav class="directory-actions" aria-label="課程操作"><a href="/principle-explorer-pages/algorithms/correctness/" class="unit-link">讀第一篇</a><a href="#route" class="unit-link">單元目錄</a><a href="#course-guide" class="unit-link">課程導讀</a></nav>
+  <a class="course-resume" data-course-resume hidden href="#route">
+    <span class="course-resume-label">繼續閱讀</span>
+    <strong data-resume-title></strong>
+    <span data-resume-section></span>
+  </a>
+</div>
+<figure class="course-preview">
+  <figcaption>重複出現的 7，該回傳哪個位置？</figcaption>
+  <table class="course-preview-truth"><thead><tr><th scope="col">索引</th><th scope="col">0</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th></tr></thead><tbody><tr><th scope="row">值</th><td>5</td><td>−2</td><td><strong>7</strong></td><td>7</td></tr></tbody></table><p class="course-preview-note">若規格要第一個相等位置，回傳索引 2。</p>
+  <a class="course-preview-link" href="/principle-explorer-pages/algorithms/correctness/#spec">讀同一個搜尋規格</a>
+</figure>
+</header>
+<section class="unit-section unit-directory" id="route">
+<h2>單元目錄</h2>
+<p class="directory-time-note">單元時間按正文文字量粗估，約以每分鐘 225 個中文字當量計算，不含選讀、逐步推導、程式操作與練習。</p>
+<ol id="curriculum-directory" data-directory="units" aria-label="單元目錄">
+<li><a class="directory-row" href="/principle-explorer-pages/algorithms/correctness/"><span class="directory-number">01</span><span class="directory-copy"><strong>演算法正確性與效率</strong><span class="directory-note">寫清規格、證明方法正確，估算需要的工作量。</span></span><span class="directory-meta"><span class="directory-count">1 篇</span><span class="directory-estimate">正文 約 10–20 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/algorithms/divide/"><span class="directory-number">02</span><span class="directory-copy"><strong>縮小問題與分治</strong><span class="directory-note">從二分搜尋到合併排序，把每一步連回正確性與成本。</span></span><span class="directory-meta"><span class="directory-count">1 篇</span><span class="directory-estimate">正文 約 10–20 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/algorithms/units/optimization/"><span class="directory-number">03</span><span class="directory-copy"><strong>從貪婪選擇到動態規劃</strong><span class="directory-note">先找場次最多的排法，再改算總租金；最後在背包題加上容量，練習設計兩個維度的狀態。</span></span><span class="directory-meta"><span class="directory-count">3 篇</span><span class="directory-estimate">正文 約 15–30 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/algorithms/units/shortest-paths/"><span class="directory-number">04</span><span class="directory-copy"><strong>圖搜尋與最短路徑</strong><span class="directory-note">先用 BFS 找最少段數，再用 Dijkstra 計算非負收費的最低價；遇到負邊時，換用 Bellman–Ford 逐輪算價、判斷負環。最後用 Johnson 算出任意兩點間的最短距離。</span></span><span class="directory-meta"><span class="directory-count">7 篇＋1 篇選讀</span><span class="directory-estimate">正文 約 50–80 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/algorithms/units/minimum-spanning-trees/"><span class="directory-number">05</span><span class="directory-copy"><strong>最小生成樹與並查集</strong><span class="directory-note">從割性質找安全邊，比較 Kruskal 逐條掃邊和 Prim 從一點長樹。</span></span><span class="directory-meta"><span class="directory-count">3 篇</span><span class="directory-estimate">正文 約 5–15 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/algorithms/units/network-flow/"><span class="directory-number">06</span><span class="directory-copy"><strong>網路流與最小割</strong><span class="directory-note">先看反向殘餘邊如何撤回流量，再用 BFS 和最小割核對最大流。</span></span><span class="directory-meta"><span class="directory-count">4 篇</span><span class="directory-estimate">正文 約 10–25 分鐘</span></span></a></li>
+</ol>
+</section>
+<section class="unit-section unit-guide" id="course-guide">
+<h2>課程導讀</h2>
+<details><summary>課程內容與學習路線</summary>
+<section id="preparation" class="hub-track"><h3>需要準備什麼？</h3><p>第一單元從整數比較、條件判斷與有限加總開始；陣列索引、迴圈不變量、成本模型和 O／Ω／Θ 都會首次介紹。第二單元沿用這些工具，不用先熟悉某種程式語言。</p></section>
+<section id="practice" class="hub-track"><h3>練習與回讀</h3><p>先嘗試題目，再展開文內解答，對照規格、理由與成本。閱讀或作答不會自動被當成已掌握。</p><ul><li>第一單元：<a href="/principle-explorer-pages/algorithms/correctness/#spec">搜尋與邊界</a>、<a href="/principle-explorer-pages/algorithms/correctness/#proof">證明與保全</a>、<a href="/principle-explorer-pages/algorithms/correctness/#cost">成本與成長</a>、<a href="/principle-explorer-pages/algorithms/correctness/#counterexample">反例與遷移</a>。</li><li>第二單元：<a href="/principle-explorer-pages/algorithms/divide/#lesson1">二分搜尋</a>、<a href="/principle-explorer-pages/algorithms/divide/#lesson2">穩定合併</a>、<a href="/principle-explorer-pages/algorithms/divide/#lesson3">合併排序</a>、<a href="/principle-explorer-pages/algorithms/divide/#lesson4">成本樹</a>。</li><li>第三單元：<a href="/principle-explorer-pages/algorithms/interval-scheduling/#compare">比較三種排法</a>、<a href="/principle-explorer-pages/algorithms/interval-scheduling/#exchange">交換論證</a>、<a href="/principle-explorer-pages/algorithms/interval-scheduling/#practice">換例自測</a>，再讀<a href="/principle-explorer-pages/algorithms/weighted-interval-scheduling/">加權區間排程與動態規劃</a>，最後讀<a href="/principle-explorer-pages/algorithms/zero-one-knapsack/">0/1 背包問題與動態規劃</a>。</li><li>第四單元：<a href="/principle-explorer-pages/algorithms/bfs-shortest-path/#trace">廣度優先搜尋 BFS：排隊走訪</a>、<a href="/principle-explorer-pages/algorithms/bfs-shortest-path/#route">回推出最少段數的路</a>；<a href="/principle-explorer-pages/algorithms/dijkstra-shortest-path/#trace">Dijkstra：看最低費用怎樣逐站定案</a>；<a href="/principle-explorer-pages/algorithms/bellman-ford/#round">Bellman–Ford：每一輪只讀上一輪的價格</a>。</li></ul><p>第四單元選讀練習：<a href="/principle-explorer-pages/algorithms/shortest-path-method-check/">最短路徑演算法的選擇與結果判讀</a> 同一張圖換五張題卡，先選方法並說出理由，再分清有最低價、走不到和成本無下界。</p></section>
+<div class="course-guide-example"><a class="entry-example example-sequence" href="/principle-explorer-pages/algorithms/correctness/#first-search"><span class="sample-label">第一篇的問題</span><div class="sequence-strip" role="img" aria-label="由左到右依次是 5、負 2、7、7。"><span>5</span><span>−2</span><b>7</b><b>7</b></div><span class="sample-question">兩個 7，搜尋該停在哪一格？</span></a></div>
+</details>
+</section>
+<footer class="unit-footer"><a href="/principle-explorer-pages/courses/#domain-cs" class="unit-link">← 返回課程總覽</a></footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

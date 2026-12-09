@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>數位積體電路｜原理探索所</title>
+<meta name="description" content="從四位元加法器看晶片如何算得對、來得及，再用反相器理解電路、版圖與延遲。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+</head>
+<body class="unit-index" data-atlas-domain="domain-engineering">
+<main id="main" class="unit-page course-portal" data-course-portal="digital-integrated-circuits">
+<header class="unit-intro" data-course-hero>
+<div class="course-hero-copy">
+<h1>數位積體電路</h1>
+<p class="unit-summary">晶片怎麼算得對，又怎麼來得及？先從四位元加法器認識設計層次，再用反相器理解電路、版圖與延遲。</p>
+<p class="unit-count">10 個單元 · 66 篇課文</p>
+<nav class="directory-actions" aria-label="課程操作"><a href="/principle-explorer-pages/digital-integrated-circuits/overview/" class="unit-link">讀課程導讀</a><a href="#route" class="unit-link">單元目錄</a><a href="/principle-explorer-pages/courses/labs/#cmos-inverter" class="unit-link">反相器實驗</a><a href="/principle-explorer-pages/courses/labs/workspace/?course=digital-ic&amp;lab=u4" class="unit-link">組合電路實驗</a></nav>
+<a class="course-resume" data-course-resume hidden href="#route"><span class="course-resume-label">繼續閱讀</span><strong data-resume-title></strong><span data-resume-section></span></a>
+</div>
+<figure class="course-preview">
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/inverter-example.svg" width="520" height="152" alt="輸入為 High，經過反相器後成為 Low。">
+  <figcaption><a class="course-preview-link" href="/principle-explorer-pages/digital-integrated-circuits/mosfet-switch/#switch-paths">看高電位怎麼變成低電位</a></figcaption>
+</figure>
+</header>
+<section class="unit-section" id="course-guide">
+<h2>學習動機與課程定位</h2>
+<p>同一個四位元加法器，為什麼兩種接法都算得對，卻可能在同一個時脈下有不同結果？這門課從電晶體、版圖與延遲一路追到暫存器之間的時序，最後用實際報告找出差別。</p>
+<p>適合已會讀真值表、了解基礎電路與 RC 充放電，想往晶片實作走的讀者。學完會畫出互補 CMOS 電路、量測延遲與雜訊容限，並從時序報告判斷一條路徑是否符合時脈要求。第一單元先用一顆反相器量出電晶體如何把輸入轉成可供下級辨識的電位。</p>
+<p><a href="/principle-explorer-pages/digital-integrated-circuits/overview/#capstone">結課實作｜從反相器量測到四位元註冊加法器</a></p>
+</section>
+<section class="unit-section unit-directory" id="route">
+<h2>單元目錄</h2>
+<p class="directory-time-note">單元時間按正文文字量粗估，約以每分鐘 225 個中文字當量計算，不含選讀、逐步推導、程式操作與練習。</p>
+
+<ol id="curriculum-directory" data-directory="units" aria-label="單元目錄">
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/overview/"><span class="directory-number">01</span><span class="directory-copy"><strong>課程導讀</strong></span><span class="directory-meta"><span class="directory-count">1 篇</span><span class="directory-estimate">正文 約 5–10 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/inverter/"><span class="directory-number">02</span><span class="directory-copy"><strong>MOSFET 與 CMOS 反相器</strong><span class="directory-note">用同一顆 1.8 V 反相器判斷工作區、設計切換點，再量雜訊容限與傳播延遲。</span></span><span class="directory-meta"><span class="directory-count">5 篇</span><span class="directory-estimate">正文 約 10–25 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/process-layout/"><span class="directory-number">03</span><span class="directory-copy"><strong>CMOS 製程與設計規則</strong><span class="directory-note">沿同一顆反相器追製程、接點和 latch-up，再用版圖判讀間距與連線。</span></span><span class="directory-meta"><span class="directory-count">8 篇</span><span class="directory-estimate">正文 約 20–40 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/performance-estimation/"><span class="directory-number">04</span><span class="directory-copy"><strong>效能估算與邏輯努力</strong><span class="directory-note">先估反相器和連線的 RC 延遲，再比較驅動同一負載要用幾級。</span></span><span class="directory-meta"><span class="directory-count">6 篇</span><span class="directory-estimate">正文 約 20–30 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/combinational-cmos/"><span class="directory-number">05</span><span class="directory-copy"><strong>組合電路</strong><span class="directory-note">從靜態閘到比例式與動態邏輯，再用傳輸閘組成多工器。</span></span><span class="directory-meta"><span class="directory-count">6 篇</span><span class="directory-estimate">正文 約 15–30 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/sequential-timing/"><span class="directory-number">06</span><span class="directory-copy"><strong>時序電路與 STA 入門</strong></span><span class="directory-meta"><span class="directory-count">6 篇</span><span class="directory-estimate">正文 約 20–40 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/rtl-to-layout/"><span class="directory-number">07</span><span class="directory-copy"><strong>RTL 到實體設計</strong></span><span class="directory-meta"><span class="directory-count">7 篇</span><span class="directory-estimate">正文 約 25–45 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/arithmetic-datapath/"><span class="directory-number">08</span><span class="directory-copy"><strong>加法器與資料路徑</strong></span><span class="directory-meta"><span class="directory-count">15 篇</span><span class="directory-estimate">正文 約 50–90 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/sram/"><span class="directory-number">09</span><span class="directory-copy"><strong>SRAM</strong></span><span class="directory-meta"><span class="directory-count">6 篇</span><span class="directory-estimate">正文 約 20–40 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/power/"><span class="directory-number">10</span><span class="directory-copy"><strong>能量、功耗與工作條件</strong></span><span class="directory-meta"><span class="directory-count">6 篇</span><span class="directory-estimate">正文 約 20–35 分鐘</span></span></a></li>
+</ol>
+</section>
+<footer class="unit-footer"><a href="/principle-explorer-pages/courses/#domain-engineering" class="unit-link">返回課程總覽</a></footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

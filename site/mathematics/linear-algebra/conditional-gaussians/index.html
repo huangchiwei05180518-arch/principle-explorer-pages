@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>觀測到一個分量後，高斯分布怎麼變？｜原理探索所</title><meta name="description" content="以感測器例子推導條件高斯分布的均值與共變異。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/linear-algebra/">線性代數</a> / <a href="/principle-explorer-pages/mathematics/units/covariance-and-data-geometry-unit/">共變異矩陣與資料降維</a> / 選修第 4 篇</p>
+<h1>觀測到一個分量後，高斯分布怎麼變？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/linear-conditional-gaussians.svg" width="650" height="185" alt="以感測器例子推導條件高斯分布的均值與共變異。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">一個待估的感測量
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>，平均為
+1，變異為 4。儀器只給出含雜訊讀值
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>。如果這次讀到
+5，怎麼用這筆觀測更新對
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+的判斷？條件高斯分布會給出兩個答案：更新後的中心，以及現在還剩多少不確定性。</p></header>
+<section id="conditional-density">
+<h2 data-topic-terms="條件密度|conditional density">看聯合密度的一片，再把這片的面積調成
+1</h2>
+<p>對有聯合密度的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>,</mo><mi>Y</mi></mrow><annotation encoding="application/x-tex">X,Y</annotation></semantics></math>，固定可觀測值
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+後，取出
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi>X</mi><mo>,</mo><mi>Y</mi></mrow></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">f_{X,Y}(x,y)</annotation></semantics></math>
+這一片。把它沿
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+積分正好得到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>Y</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>y</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">f_Y(y)</annotation></semantics></math>。在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>Y</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>y</mi><mo form="postfix" stretchy="false">)</mo><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f_Y(y)&gt;0</annotation></semantics></math>
+的地方，可用這個數做正規化：
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi>X</mi><mo>∣</mo><mi>Y</mi></mrow></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>∣</mo><mi>y</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mfrac><mrow><msub><mi>f</mi><mrow><mi>X</mi><mo>,</mo><mi>Y</mi></mrow></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo form="postfix" stretchy="false">)</mo></mrow><mrow><msub><mi>f</mi><mi>Y</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>y</mi><mo form="postfix" stretchy="false">)</mo></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">
+f_{X\mid Y}(x\mid y)=\frac{f_{X,Y}(x,y)}{f_Y(y)}.
+</annotation></semantics></math>
+連續變數取到精確值的機率為零。這個式子使用的是密度，不是拿零機率相除。也可以把
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+限在一個很窄的區間，對平滑且邊際密度為正的例子，區間縮到測值時就得到這個條件密度。</p>
+</section>
+<section id="gaussian-conditioning">
+<h2 data-topic-terms="條件高斯|conditional Gaussian|Schur complement">把讀值帶來的位移先扣掉</h2>
+<p>假設
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>,</mo><mi>Y</mi></mrow><annotation encoding="application/x-tex">X,Y</annotation></semantics></math>
+合在一起是高斯向量，且聯合共變異矩陣正定。把共變異寫成四個區塊：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+自己的是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Σ</mi><mrow><mi>X</mi><mi>X</mi></mrow></msub><annotation encoding="application/x-tex">\Sigma_{XX}</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+自己的是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Σ</mi><mrow><mi>Y</mi><mi>Y</mi></mrow></msub><annotation encoding="application/x-tex">\Sigma_{YY}</annotation></semantics></math>，交叉的是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Σ</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><annotation encoding="application/x-tex">\Sigma_{XY}</annotation></semantics></math>
+與它的轉置
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Σ</mi><mrow><mi>Y</mi><mi>X</mi></mrow></msub><annotation encoding="application/x-tex">\Sigma_{YX}</annotation></semantics></math>。記
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><msub><mi mathvariant="normal">Σ</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><msubsup><mi mathvariant="normal">Σ</mi><mrow><mi>Y</mi><mi>Y</mi></mrow><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+K=\Sigma_{XY}\Sigma_{YY}^{-1}.
+</annotation></semantics></math> 令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>=</mo><mi>X</mi><mo>−</mo><msub><mi>μ</mi><mi>X</mi></msub><mo>−</mo><mi>K</mi><mo form="prefix" stretchy="false">(</mo><mi>Y</mi><mo>−</mo><msub><mi>μ</mi><mi>Y</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">R=X-\mu_X-K(Y-\mu_Y)</annotation></semantics></math>。由共變異的線性運算，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>
+與
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+的交叉共變異為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Σ</mi><mrow><mi>X</mi><mi>Y</mi></mrow></msub><mo>−</mo><mi>K</mi><msub><mi mathvariant="normal">Σ</mi><mrow><mi>Y</mi><mi>Y</mi></mrow></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Sigma_{XY}-K\Sigma_{YY}=0</annotation></semantics></math>。而
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo>,</mo><mi>Y</mi></mrow><annotation encoding="application/x-tex">R,Y</annotation></semantics></math>
+是聯合高斯向量的仿射變換，仍是聯合高斯。它們的共變異成為區塊對角，聯合密度便因式分解成各自密度，所以兩者獨立。</p>
+<p>現在把
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">Y=y</annotation></semantics></math>
+固定。將均值為零的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>
+平移，就得到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+的條件分布，中心為
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo form="prefix" stretchy="false">(</mo><mi>y</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msub><mi>μ</mi><mi>X</mi></msub><mo>+</mo><mi>K</mi><mo form="prefix" stretchy="false">(</mo><mi>y</mi><mo>−</mo><msub><mi>μ</mi><mi>Y</mi></msub><mo form="postfix" stretchy="false">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+m(y)=\mu_X+K(y-\mu_Y).
+</annotation></semantics></math> 剩下的共變異來自
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>R</mi><annotation encoding="application/x-tex">R</annotation></semantics></math>：
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><msub><mi mathvariant="normal">Σ</mi><mrow><mi>X</mi><mi>X</mi></mrow></msub><mo>−</mo><mi>K</mi><msub><mi mathvariant="normal">Σ</mi><mrow><mi>Y</mi><mi>X</mi></mrow></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+T=\Sigma_{XX}-K\Sigma_{YX}.
+</annotation></semantics></math> 這是聯合共變異矩陣對
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Σ</mi><mrow><mi>Y</mi><mi>Y</mi></mrow></msub><annotation encoding="application/x-tex">\Sigma_{YY}</annotation></semantics></math>
+的 Schur 補。位移跟著實際讀值
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+改變。共變異只由區塊矩陣決定，在同一個聯合高斯模型下，切到哪個
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+都得到一樣的寬度。</p>
+</section>
+<section id="sensor-example">
+<h2>同一台儀器，讀到 5
+後把中心移到哪裡？</h2>
+<p>令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>∼</mo><mi>N</mi><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>,</mo><mn>4</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">X\sim N(1,4)</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mi>X</mi><mo>+</mo><mi>w</mi></mrow><annotation encoding="application/x-tex">Y=X+w</annotation></semantics></math>，其中
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>∼</mo><mi>N</mi><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>,</mo><mn>4</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">w\sim N(0,4)</annotation></semantics></math>
+且與
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+獨立。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+的平均是 1，變異是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>+</mo><mn>4</mn><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">4+4=8</annotation></semantics></math>，而
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>,</mo><mi>Y</mi></mrow><annotation encoding="application/x-tex">X,Y</annotation></semantics></math>
+的共變異為 4。所以
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">K=1/2</annotation></semantics></math>。讀到
+5 時，把原均值沿觀測差
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>−</mo><mn>1</mn><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">5-1=4</annotation></semantics></math>
+移一半，更新為 3。剩下的變異是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>−</mo><mn>4</mn><mi>/</mi><mn>2</mn><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">4-4/2=2</annotation></semantics></math>。</p>
+<p>可用配方重算。固定
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">y=5</annotation></semantics></math>
+時，聯合密度的指數部分為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mo form="prefix" stretchy="false">[</mo><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>−</mo><mn>1</mn><msup><mo form="postfix" stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><mo form="prefix" stretchy="false">(</mo><mn>5</mn><mo>−</mo><mi>x</mi><msup><mo form="postfix" stretchy="false">)</mo><mn>2</mn></msup><mo form="postfix" stretchy="false">]</mo><mi>/</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">-[(x-1)^2+(5-x)^2]/8</annotation></semantics></math>。把括號展開再配方，會得到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>−</mo><mn>3</mn><msup><mo form="postfix" stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">2(x-3)^2+8</annotation></semantics></math>。常數部分會和正規化併在一起，留下
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>−</mo><mn>3</mn><msup><mo form="postfix" stretchy="false">)</mo><mn>2</mn></msup><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">-(x-3)^2/4</annotation></semantics></math>，也就是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo form="prefix" stretchy="false">(</mo><mn>3</mn><mo>,</mo><mn>2</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">N(3,2)</annotation></semantics></math>
+的指數部分。</p>
+<figure id="reader-visual" data-reader-visual>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 185" role="img" aria-label="先驗平均為 1、變異為 4，讀值為 5 時後驗平均為 3、變異為 2。" data-lesson-diagram>
+<polyline points="46.00,22.00 46.00,140.00 304.00,140.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="178" y="171" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Value of X</text>
+<text x="80" y="18" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Density</text>
+<polyline points="46.00,139.34 49.22,139.17 52.44,138.98 55.65,138.75 58.87,138.47 62.09,138.14 65.30,137.75 68.52,137.29 71.74,136.76 74.96,136.14 78.17,135.44 81.39,134.63 84.61,133.71 87.83,132.67 91.04,131.51 94.26,130.22 97.48,128.79 100.70,127.21 103.91,125.50 107.13,123.64 110.35,121.65 113.57,119.52 116.78,117.26 120.00,114.90 123.22,112.43 126.44,109.88 129.66,107.28 132.87,104.63 136.09,101.98 139.31,99.35 142.53,96.76 145.74,94.26 148.96,91.87 152.18,89.63 155.39,87.56 158.61,85.69 161.83,84.07 165.05,82.70 168.26,81.61 171.48,80.81 174.70,80.33 177.92,80.16 181.13,80.31 184.35,80.78 187.57,81.56 190.79,82.63 194.00,83.99 197.22,85.61 200.44,87.46 203.66,89.51 206.88,91.75 210.09,94.13 213.31,96.63 216.53,99.21 219.74,101.85 222.96,104.50 226.18,107.14 229.40,109.75 232.61,112.30 235.83,114.77 239.05,117.15 242.27,119.41 245.48,121.54 248.70,123.54 251.92,125.41 255.14,127.13 258.36,128.71 261.57,130.15 264.79,131.45 268.01,132.62 271.23,133.66 274.44,134.58 277.66,135.40 280.88,136.11 284.10,136.73 287.31,137.27 290.53,137.73 293.75,138.12 296.96,138.45 300.18,138.73 303.40,138.97" fill="none" stroke="#2c7261" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="115" y="64" fill="#2c7261" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Prior</text>
+<polyline points="46.00,140.00 49.22,140.00 52.44,140.00 55.65,140.00 58.87,140.00 62.09,140.00 65.30,140.00 68.52,140.00 71.74,140.00 74.96,140.00 78.17,140.00 81.39,140.00 84.61,140.00 87.83,139.99 91.04,139.99 94.26,139.98 97.48,139.97 100.70,139.96 103.91,139.94 107.13,139.91 110.35,139.86 113.57,139.81 116.78,139.72 120.00,139.61 123.22,139.45 126.44,139.24 129.66,138.97 132.87,138.60 136.09,138.13 139.31,137.53 142.53,136.76 145.74,135.80 148.96,134.62 152.18,133.18 155.39,131.44 158.61,129.38 161.83,126.96 165.05,124.15 168.26,120.95 171.48,117.35 174.70,113.35 177.92,108.98 181.13,104.28 184.35,99.30 187.57,94.12 190.79,88.83 194.00,83.54 197.22,78.37 200.44,73.44 203.66,68.87 206.88,64.80 210.09,61.35 213.31,58.61 216.53,56.67 219.74,55.59 222.96,55.41 226.18,56.13 229.40,57.73 232.61,60.16 235.83,63.34 239.05,67.17 242.27,71.55 245.48,76.35 248.70,81.44 251.92,86.70 255.14,92.01 258.36,97.24 261.57,102.31 264.79,107.13 268.01,111.64 271.23,115.79 274.44,119.56 277.66,122.92 280.88,125.88 284.10,128.45 287.31,130.65 290.53,132.52 293.75,134.07 296.96,135.36 300.18,136.40 303.40,137.24" fill="none" stroke="#a34b30" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="240" y="46" fill="#a34b30" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Given Y = 5</text>
+</svg>
+<figcaption>先驗平均為 1、變異為 4，讀值為 5 時後驗平均為 3、變異為 2。</figcaption>
+</figure>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜雜訊再大一點</h2>
+<p>同樣讀到 5，將獨立雜訊的變異從 4 改為 12。新的均值與變異是多少？</p>
+<details class="note"><summary>核對答案</summary><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+的變異是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>+</mo><mn>12</mn><mo>=</mo><mn>16</mn></mrow><annotation encoding="application/x-tex">4+12=16</annotation></semantics></math>，交叉共變異仍是
+4，所以
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">K=1/4</annotation></semantics></math>。觀測差
+4 只移進中心 1，後驗均值成為 2。後驗變異是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>−</mo><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mi>/</mi><mn>4</mn><mo form="postfix" stretchy="false">)</mo><mo>⋅</mo><mn>4</mn><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">4-(1/4)\cdot4=3</annotation></semantics></math>。更吵的儀器讓估計更靠近原均值，留下的不確定性也更多。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Stanford EE263，2026 夏季，第 21 講
+pp.4–8。條件密度沿用本站聯合密度與卷積單元，感測例為本站自編。 <a href="https://ee263.stanford.edu/lectures/26q3/original/21_conditional_gaussians.pdf#page=4">Stanford EE263 講義</a></p>
+<p><a href="/principle-explorer-pages/mathematics/linear-algebra/multivariate-gaussian-and-weighted-least-squares/">回讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/linear-algebra/mmse-conditional-expectation/">讀下一篇</a> · <a href="/principle-explorer-pages/mathematics/units/covariance-and-data-geometry-unit/">回單元目錄</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

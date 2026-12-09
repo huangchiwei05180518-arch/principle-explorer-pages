@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>最小生成樹：怎樣把所有點接起來最省？｜原理探索所</title>
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/algorithms/directed-graph-lessons.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head>
+<body><header><a href="/principle-explorer-pages/courses/">原理探索所</a> / 資工 / <a href="/principle-explorer-pages/algorithms/foundations/">演算法</a></header><main id="main" data-article-body>
+<h1 id="mst-title" data-search-alias="MST、最小生成樹、最小擴張樹、割性質、cut property">最小生成樹：怎樣把所有點接起來最省？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/algorithms/minimum-spanning-tree/cover.svg" width="595" height="242" alt="青色標出 A–B、B–C、C–D，三條邊的總成本為 13。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+
+<p>四間房間都要接上網路。每條線段有不同的施工成本，只要房間之間能互通，轉幾次彎都可以。你會用哪三條線？這和前面從 A 出發找最短路徑，有什麼不同？ <a href="#cut-edges">看跨割邊</a></p>
+
+<section id="spanning"><h2>先確定要省哪一筆成本</h2>
+<p>這次的輸入是<strong>連通、無向、帶權圖</strong>。生成樹要涵蓋全部頂點，而且連通、無環。四個點的生成樹恰好有三條邊。把選到的邊各算一次，總權重最小的就叫<strong>最小生成樹</strong>（minimum spanning tree，MST）。</p>
+<p id="mst-weight-domain"><strong>邊權重可以是正數、零或負數。</strong>最小生成樹比較的是整棵樹的邊權重總和，不是從某個起點累計路徑距離。不要把前一單元 Dijkstra 的非負邊權條件搬到這裡。</p>
+<figure id="route-costs"><img src="route-costs.svg" width="540" height="196" loading="lazy" decoding="async" alt="在樹上從 A 經 B、C 到 D，成本 13。原圖直接走 A 到 D，成本 11。"><figcaption>兩條路都從 A 到 D。青色是樹上唯一的路，橘色是原圖的直達邊。</figcaption></figure>
+<p>生成樹選 A–B、B–C、C–D，總成本是 2＋4＋7＝13。在這棵樹上，A 到 D 要走 13。若問題改成「只求 A 到 D 最短」，直接走 A–D 費用 11，更便宜。前者為整張網路付錢，後者只算一趟路。</p>
+</section>
+<section id="cut"><h2>把圖切成兩邊，找一條一定接得起來的邊</h2>
+<p>假設已選 A–B 和 B–C，還差 D 沒接上。把圖切成 {A, B, C} 和 {D} 兩邊。跨過這條切割的邊有 C–D（7）、B–D（9）和 A–D（11）。已選的兩條邊都留在左邊，沒有跨過切割。</p>
+<figure id="cut-edges" data-reader-visual><img src="cut-edges.svg" width="540" height="196" loading="lazy" decoding="async" alt="虛線把 A、B、C 和 D 分開。跨過虛線的三條邊是 A–D（11）、B–D（9）和 C–D（7）。"><figcaption>沿虛線看哪些邊穿過去。已選的 A–B、B–C 都在左側，橘色 C–D 是最便宜的跨割邊。</figcaption></figure>
+<p>圖上可以先試一次換邊。假設原本用 B–D（9）接上 D，加入 C–D（7）會形成 B–C–D–B 的環。拿掉 B–D，四個點仍然接通，成本少了 2。</p>
+<p>一般情況也是同樣的道理。若某棵最低成本的樹包含已選的邊，卻沒有 C–D，把 C–D 加進去會形成一個環。沿環上原本從 C 通往 D 的路，找一條跨割邊移除。這不會刪掉任何已選邊，剩下仍是一棵樹，成本也不會增加。</p>
+<p>可以用同一招補齊前兩步的理由。先切出 A，最輕的跨割邊是 A–B（2）。再切出 {A, B}，最輕的跨割邊是 B–C（4），也可以安全加入。三次選擇合起來，才證明了總成本 13 的確是最小值。</p>
+<p>這就是割性質的用法。只要已有的邊能同時出現在某棵最小生成樹，且沒有已選邊跨過這次切割，就能安全地加入一條最輕的跨割邊。如果兩條並列最輕，可以先挑其中一條，最小生成樹可能不只一棵。</p>
+<p>換邊時，如果加入的最輕跨割邊是 <var>e</var>，移掉的舊跨割邊是 <var>f</var>，那麼新舊總權重之差是 <var>w</var>(<var>e</var>) − <var>w</var>(<var>f</var>) ≤ 0，因為 <var>w</var>(<var>e</var>) ≤ <var>w</var>(<var>f</var>)。這一步只比較兩條邊的大小，不要求它們非負。</p>
+<p id="cut-safe-versus-forced">如果 <var>e</var> 是這個割<strong>唯一最輕</strong>的跨割邊，它就出現在<strong>每一棵</strong>最小生成樹。否則，從一棵不含它的最小生成樹出發，換掉的跨割邊 <var>f</var> 一定更重；換邊後總權重嚴格變小，與原樹已是最小矛盾。若並列最輕，這個割只保證各邊分別能出現在某棵最小生成樹，不能據此說某一條必選或必定可省。</p>
+</section>
+<section id="mst-safe-edge-contraction">
+<h2>最小生成樹的安全邊收縮：先接好一條邊，再解小一點的圖</h2>
+<p>若已知道邊 <var>e</var> 屬於<strong>某一棵</strong>最小生成樹，就可以先接上它，把兩個端點當成一個點，再求剩下的最便宜接法。這叫<strong>邊收縮</strong>。新圖記作 <var>G</var>/<var>e</var>。上一節的<a href="#cut">割性質</a>可以用來判斷哪條邊能安全先接；收縮本身不會把任選的邊變安全。</p>
+<ol>
+<li>把 <var>e</var> 的兩端合為一點，記下原邊 <var>e</var>，最後才加回。合併後連回自己的邊不必保留，因為生成樹不使用自環。</li>
+<li>如果兩條舊邊因此接到同一對端點，就只保留最便宜的一條，並記下它原本連的是誰；同價可任留一條。兩條平行邊不能同時入樹，而把較重的換成較輕的，接通的兩個點不變。</li>
+<li>求新圖的最小生成樹，把選過的新圖邊換回它們各自的原邊，再加回 <var>e</var>。</li>
+</ol>
+<h3>為什麼還原後仍然最便宜？</h3>
+<p>取一棵含 <var>e</var> 的原圖最小生成樹 <var>T*</var>。將它收縮後得到新圖的一棵生成樹；若其中一條重邊被較輕者取代，總權重只會再下降。因此，新圖最小生成樹的權重<strong>至多</strong>是 <var>w</var>(<var>T*</var>) − <var>w</var>(<var>e</var>)。</p>
+<p>反過來，新圖的一棵生成樹把每條邊換回原邊、再加上 <var>e</var>，就會接通原圖所有點。新圖的樹原有「新圖點數 − 1」條邊，加回 <var>e</var> 後恰有「原圖點數 − 1」條邊，因此還原後仍是樹。它的權重不能比原圖的最小生成樹更小。兩邊合起來：</p>
+<p class="formula"><var>w</var>(原圖最小生成樹) ＝ <var>w</var>(新圖最小生成樹) ＋ <var>w</var>(<var>e</var>)。</p>
+<figure id="mst-contraction-parallel" data-reader-visual>
+<svg viewBox="0 0 600 198" width="600" height="198" role="img" aria-labelledby="mst-contraction-figure-title mst-contraction-figure-desc" style="display:block;width:100%;height:auto" xmlns="http://www.w3.org/2000/svg">
+<title id="mst-contraction-figure-title">收縮 A–B 前後的邊</title><desc id="mst-contraction-figure-desc">左圖：A–B 權重 1，A–C 權重 4，B–C 權重 2。右圖：合併 A 和 B 後，通往 C 的兩條邊並列，只保留原邊 B–C，權重 2。</desc>
+<rect width="600" height="198" rx="12" fill="#122630"/>
+<g font-family="system-ui,sans-serif" font-size="17" text-anchor="middle" fill="#f0f5ec">
+<text x="133" y="29">G</text><text x="456" y="29">G / AB</text>
+<path d="M54 62V148" stroke="#ffc196" stroke-width="3"/>
+<path d="M54 62L219 105M54 148L219 105" fill="none" stroke="#9eb7bc" stroke-width="2.5"/>
+<path d="M332 105Q455 24 545 105" fill="none" stroke="#9eb7bc" stroke-width="2.5" stroke-dasharray="6 6"/>
+<path d="M332 105Q455 186 545 105" fill="none" stroke="#87e1c9" stroke-width="3"/>
+<text x="34" y="111">1</text><text x="136" y="73">4</text><text x="136" y="151">2</text>
+<text x="441" y="57">AC: 4 ×</text><text x="441" y="174">BC: 2 ✓</text>
+<g fill="#193541" stroke="#9eb7bc" stroke-width="1.5"><circle cx="54" cy="62" r="17"/><circle cx="54" cy="148" r="17"/><circle cx="219" cy="105" r="17"/><circle cx="545" cy="105" r="17"/><rect x="306" y="88" width="54" height="34" rx="16"/></g>
+<text x="54" y="68">A</text><text x="54" y="154">B</text><text x="219" y="111">C</text><text x="333" y="111">AB</text><text x="545" y="111">C</text>
+</g></svg>
+<figcaption>對照例。A–B（1）是割 {A}／{B, C} 上最輕的邊，可安全先接。合併 A、B 後，原邊 A–C（4）與 B–C（2）都通往 C；虛線標示要刪除的 A–C。縮圖只需選 B–C，還原後加回 A–B，最小總權重是 2 ＋ 1＝3。</figcaption>
+</figure>
+<p><a href="/principle-explorer-pages/algorithms/kruskal-union-find/#sets">下一篇的並查集</a>也會把已接通的頂點視為同一組，但程式只記分組，不必真的把新圖畫出來。</p>
+<div data-reader-check id="check-mst-safe-edge-contraction">
+<h3>自查｜合併後，兩條線都還需要嗎？</h3>
+<p>有 A、B、X、Y 四點，原圖只有六條無向邊：A–B（1）、A–X（2）、B–X（4）、A–Y（5）、B–Y（3）、X–Y（9）。用割 {A}／{B, X, Y} 判斷能不能先接 A–B，再收縮它。寫出縮圖保留哪幾條原邊、縮圖最小生成樹的權重，以及展開後選哪些原邊、總權重多少。若誤留 B–X 而丟掉 A–X，縮圖最小權重又是多少？</p>
+<details><summary>核對留下的原邊與總權重</summary><p>A–B（1）比 A–X（2）、A–Y（5）輕，可安全先接。通往 X 的兩條邊只留 A–X（2），通往 Y 的兩條邊只留 B–Y（3），X–Y（9）不變。縮圖選 A–X、B–Y，權重 5；展開後選 A–B、A–X、B–Y，總權重 6。若誤留 B–X，縮圖會選 B–X（4）、B–Y（3），權重變成 7。</p></details>
+</div>
+<p class="figure-note">教材：<a href="https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/4a7fdddff3bc419c70bb470106a1663a_MIT6_046JS15_lec12.pdf#page=2">MIT 6.046J（2015 春）第 12 講，第 2 頁 Lemma 1</a>。圖與自查為本站自編。</p>
+</section>
+
+<section id="check-mst" data-reader-check=""><h2>自查｜哪一條邊值得留下？</h2>
+<p>把 B–D 的權重從 9 改成 6。仍然先保留 A–B 和 B–C，這回怎樣接 D？</p>
+<details><summary>查看解答</summary><p>選 B–D，成本變成 2＋4＋6＝12。此時跨割成本是 7、6、11，最便宜的橋改了。</p></details>
+<p></p>
+<h3 id="check-mst-weight-domain">自查｜負權邊和零權邊能入樹嗎？</h3>
+<p>一張連通無向圖只有 A、B、C 三個頂點與三條邊：A–B 權重 −3，B–C 權重 0，A–C 權重 2。寫出最小生成樹的兩條邊和總權重，並說明為什麼負權邊不必排除。</p>
+<details><summary>查看解答</summary><p>選 A–B 和 B–C，總權重 −3。這兩條邊連通且無環。另外兩棵生成樹的權重分別是 −1 和 2。換邊證明只要求新邊不比舊邊重，所以負權與零權都不必排除。</p></details>
+<h3 id="check-cut-safe-versus-forced">自查｜並列最輕與唯一最輕</h3>
+<p>一張連通無向三角形只有三條邊：A–B 權重 1、A–C 權重 2、B–C 權重 2。用切割 {A, B} 與 {C} 比較兩種情況：原權重，以及只把 B–C 改成權重 3。各列出所有最小生成樹的邊組與總權重，並指出 A–C 是出現在某棵，還是每一棵最小生成樹。</p>
+<details><summary>查看解答</summary><p>原權重：A–B 與 A–C、A–B 與 B–C 都是最小生成樹，總權重都為 3；同取兩條跨割邊的總權重為 4。A–C 是安全選擇，但不是必選。改成 3 後：唯一一棵是 A–B 與 A–C，總權重為 3；另外兩棵的總權重是 4、5。A–C 在指定割唯一最輕，因此不能被任何最小生成樹省掉。</p></details>
+</section><section id="sources"><h2>教材對照</h2><p>CMU 15-210《MSTs: Borůvka’s Algorithm》與 Princeton COS423《04DemoMST》。可再看<a href="https://algs4.cs.princeton.edu/lectures/keynote/43MinimumSpanningTrees.pdf">Princeton Algorithms 4e §4.3</a>。四點圖與練習由本站編寫。 邊權重範圍與交換論證對照 <a href="https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-12-notes/">MIT 6.046J（2015 春）第 12 講，頁 1、3</a>及 <a href="https://algs4.cs.princeton.edu/code/javadoc/edu/princeton/cs/algs4/KruskalMST.html">Princeton KruskalMST 文件</a>；三角形自查為自編。<a href="/principle-explorer-pages/algorithms/kruskal-union-find/">下一篇有 Python 實作</a>。</p></section><noscript><nav aria-label="課程導覽"><a href="/principle-explorer-pages/algorithms/kruskal-union-find/">下一篇 · Kruskal 與並查集</a> · <a href="/principle-explorer-pages/algorithms/units/minimum-spanning-trees/#article-directory">回單元目錄</a></nav></noscript></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

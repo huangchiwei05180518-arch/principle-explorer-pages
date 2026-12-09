@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<title>A, B, C, and D have probabilities one-half, one-quarter, one-eighth, and one-eighth and carry 1, 2, 3, and 3 bits of self-information.</title>
+<defs><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#7ce2cb" stroke-width="2"/></marker><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#ff9b80" stroke-width="2"/></marker><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#f9cc8b" stroke-width="2"/></marker></defs>
+<rect x="0" y="0" width="640" height="262" fill="#10202b"/>
+<text x="40.00" y="40.00" text-anchor="middle" font-size="25" font-weight="625" fill="#acbfc6">bit</text>
+<path d="M59.00 202.00L586.00 202.00" fill="none" stroke="#acbfc6" stroke-width="2" stroke-linecap="round"/>
+<rect x="85" y="160" width="64" height="42" fill="#234647"/>
+<path d="M85.00 160.00L149.00 160.00" fill="none" stroke="#7ce2cb" stroke-width="4" stroke-linecap="round"/>
+<text x="117.00" y="151.00" text-anchor="middle" font-size="27" font-weight="625" fill="#7ce2cb">1</text>
+<text x="117.00" y="232.00" text-anchor="middle" font-size="27" font-weight="625" fill="#f1f5e9">A</text>
+<text x="155.00" y="232.00" text-anchor="middle" font-size="20" font-weight="625" fill="#acbfc6">1/2</text>
+<rect x="217" y="118" width="64" height="84" fill="#234647"/>
+<path d="M217.00 118.00L281.00 118.00" fill="none" stroke="#7ce2cb" stroke-width="4" stroke-linecap="round"/>
+<text x="249.00" y="109.00" text-anchor="middle" font-size="27" font-weight="625" fill="#7ce2cb">2</text>
+<text x="249.00" y="232.00" text-anchor="middle" font-size="27" font-weight="625" fill="#f1f5e9">B</text>
+<text x="287.00" y="232.00" text-anchor="middle" font-size="20" font-weight="625" fill="#acbfc6">1/4</text>
+<rect x="349" y="76" width="64" height="126" fill="#554538"/>
+<path d="M349.00 76.00L413.00 76.00" fill="none" stroke="#f9cc8b" stroke-width="4" stroke-linecap="round"/>
+<text x="381.00" y="67.00" text-anchor="middle" font-size="27" font-weight="625" fill="#f9cc8b">3</text>
+<text x="381.00" y="232.00" text-anchor="middle" font-size="27" font-weight="625" fill="#f1f5e9">C</text>
+<text x="419.00" y="232.00" text-anchor="middle" font-size="20" font-weight="625" fill="#acbfc6">1/8</text>
+<rect x="481" y="76" width="64" height="126" fill="#554538"/>
+<path d="M481.00 76.00L545.00 76.00" fill="none" stroke="#f9cc8b" stroke-width="4" stroke-linecap="round"/>
+<text x="513.00" y="67.00" text-anchor="middle" font-size="27" font-weight="625" fill="#f9cc8b">3</text>
+<text x="513.00" y="232.00" text-anchor="middle" font-size="27" font-weight="625" fill="#f1f5e9">D</text>
+<text x="551.00" y="232.00" text-anchor="middle" font-size="20" font-weight="625" fill="#acbfc6">1/8</text>
+</svg>

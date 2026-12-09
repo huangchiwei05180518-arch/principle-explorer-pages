@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>有向可達、弱連通與強連通｜原理探索所</title>
+<meta name="description" content="在有向圖上，能從一個頂點走到另一個頂點，回程要另外檢查。弱連通只看拿掉箭頭後能否走遍整張圖。強連通則要求任意兩點沿原箭頭都能互相到達。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-theory/figures.css">
+</head>
+<body class="reading-width-pilot">
+<main data-article-body id="main">
+<header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/graph-theory/">圖論</a> / <a href="/principle-explorer-pages/mathematics/graph-theory/directed-connectivity/">有向圖與強連通</a></p>
+<h1>有向可達、弱連通與強連通</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/graph-theory/previews/directed-reachability.svg" width="650" height="160" alt="從左側校園能沿 C 到 D 的箭頭抵達右側，右側的箭頭無法帶人回左側。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">在有向圖上，能從一個頂點走到另一個頂點，回程要另外檢查。弱連通只看拿掉箭頭後能否走遍整張圖。強連通則要求任意兩點沿原箭頭都能互相到達。</p>
+</header>
+
+<section id="outgoing-edges">
+<h2 data-topic-terms="有向圖|有向可達|出邊|入邊|directed graph|directed reachability|outgoing edge">有向路徑每一步都沿目前頂點的出邊</h2>
+<p>有向圖的邊帶方向。<span class="gt-nowrap">C→D</span> 表示可從 C 走到 D，這條邊對 C 是<strong>出邊</strong>，對 D 是<strong>入邊</strong>。從某個頂點開始，每一步都只沿<strong>目前所在頂點</strong>的出邊。走到 D 後，<span class="gt-nowrap">C→D</span> 已是進入 D 的邊，想離開 D 要找 D 自己的出邊。</p>
+<p>若能照箭頭從 <i>u</i> 走到 <i>v</i>，就說 <i>v</i> 從 <i>u</i> <strong>可達</strong>。本單元允許留在原地，長度 0 的路徑讓每個頂點都能到達自己。把兩段符合箭頭方向的走法接起來，如果中途重複經過某點，可以刪去兩次經過它之間的段落，仍能走到同一個終點。於是判定可達時，總能取一條沒有重訪的路徑。</p>
+<p>校園改成單向通行，並增設 F。兩區的路分別形成 <span class="gt-nowrap">A→B→C→A</span> 和 <span class="gt-nowrap">D→E→F→D</span>，唯一跨區的路是 <span class="gt-nowrap">C→D</span>。從 B 到 E 可以走 <span class="gt-nowrap">B→C→D→E</span>。從 E 出發則只會留在 D、E、F，因為這三個點的出邊都通往同一區。</p>
+<figure id="reader-visual" class="gt-figure gt-single" data-reader-visual>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 141" data-lesson-diagram role="img" aria-label="左側 A、B、C 與右側 D、E、F 各自成有向迴圈。粗線沿 B、C、D、E，跨區箭頭只從 C 指向 D。">
+<line x1="37.08" y1="94.06" x2="72.92" y2="46.94" fill="none" stroke="#667b70" stroke-width="2.8" stroke-linecap="round"/><path d="M72.92 46.94 L71.39 55.83 L64.77 50.79Z" fill="#667b70"/><line x1="91.78" y1="46.38" x2="133.22" y2="94.62" fill="none" stroke="#245d4b" stroke-width="4.2" stroke-linecap="round"/><path d="M133.22 94.62 L124.86 91.27 L131.17 85.84Z" fill="#245d4b"/><line x1="128" y1="106" x2="43" y2="106" fill="none" stroke="#667b70" stroke-width="2.8" stroke-linecap="round"/><path d="M43 106 L51 101.84 L51 110.16Z" fill="#667b70"/><line x1="236.03" y1="45.17" x2="290.97" y2="95.83" fill="none" stroke="#245d4b" stroke-width="4.2" stroke-linecap="round"/><path d="M290.97 95.83 L282.27 93.47 L287.91 87.35Z" fill="#245d4b"/><line x1="287" y1="106" x2="240" y2="106" fill="none" stroke="#667b70" stroke-width="2.8" stroke-linecap="round"/><path d="M240 106 L248 101.84 L248 110.16Z" fill="#667b70"/><line x1="225" y1="91" x2="225" y2="50" fill="none" stroke="#667b70" stroke-width="2.8" stroke-linecap="round"/><path d="M225 50 L229.16 58 L220.84 58Z" fill="#667b70"/><line x1="154.34" y1="96.18" x2="207.61" y2="50.06" fill="none" stroke="#964a32" stroke-width="4.2" stroke-linecap="round" stroke-dasharray="6 4"/><path d="M213.66 44.82 L210.34 53.2 L204.89 46.91Z" fill="#964a32"/><g transform="translate(28 106)"><circle r="13" fill="#fffdf7" stroke="#245d4b" stroke-width="2"/><text text-anchor="middle" y="5" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">A</text></g><g transform="translate(82 35)"><circle r="13" fill="#fffdf7" stroke="#245d4b" stroke-width="2"/><text text-anchor="middle" y="5" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">B</text></g><g transform="translate(143 106)"><circle r="13" fill="#fffdf7" stroke="#245d4b" stroke-width="2"/><text text-anchor="middle" y="5" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">C</text></g><g transform="translate(225 35)"><circle r="13" fill="#fffdf7" stroke="#245d4b" stroke-width="2"/><text text-anchor="middle" y="5" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">D</text></g><g transform="translate(302 106)"><circle r="13" fill="#fffdf7" stroke="#245d4b" stroke-width="2"/><text text-anchor="middle" y="5" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">E</text></g><g transform="translate(225 106)"><circle r="13" fill="#fffdf7" stroke="#245d4b" stroke-width="2"/><text text-anchor="middle" y="5" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">F</text></g>
+</svg>
+<figcaption>沿較粗的線段和箭頭看 B 到 E 的走法。虛線箭頭 C→D 是唯一的跨區通道。</figcaption></figure>
+</section>
+
+<section id="weak-and-strong">
+<h2 data-topic-terms="弱連通|強連通|weakly connected|strongly connected">忽略箭頭後連通，沿箭頭還要能回來</h2>
+<p>將有向邊改成無向邊，保留同一組頂點，就得到<strong>底層無向圖</strong>。底層無向圖連通時，原圖稱為<strong>弱連通</strong>（weakly connected）。若原圖上任意一對頂點皆可彼此到達，就稱為<strong>強連通</strong>（strongly connected）。強連通一定也弱連通，因為忽略方向後，原本的每條路徑仍能走。</p>
+<p>校園忽略方向後，CD 可以把兩區的無向三角形接起來，所以整張圖弱連通。沿原箭頭時，B 可達 E，E 無法到 B。這一對頂點就足以否定整張圖強連通。兩個三點迴圈各自都能繞回起點，跨區的回程卻沒有出邊可走。</p>
+<figure id="direction-comparison" class="gt-figure gt-comparison"><div class="gt-panels">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 148" data-lesson-diagram role="img" aria-label="忽略方向後可以用 CD 往返兩側。">
+<text x="165" y="17" fill="#193e31" font-size="16" font-weight="700" font-family="system-ui,sans-serif" text-anchor="middle">Ignore direction</text><g transform="translate(0 12)"><line x1="28" y1="106" x2="82" y2="35" fill="none" stroke="#667b70" stroke-width="2.8" stroke-linecap="round"/><line x1="82" y1="35" x2="143" y2="106" fill="none" stroke="#667b70" stroke-width="2.8" stroke-linecap="round"/><line x1="143" y1="106" x2="28" y2="106" fill="none" stroke="#667b70" stroke-width="2.8" stroke-linecap="round"/><line x1="225" y1="35" x2="302" y2="106" fill="none" stroke="#667b70" stroke-width="2.8" stroke-linecap="round"/><line x1="302" y1="106" x2="225" y2="106" fill="none" stroke="#667b70" stroke-width="2.8" stroke-linecap="round"/><line x1="225" y1="106" x2="225" y2="35" fill="none" stroke="#667b70" stroke-width="2.8" stroke-linecap="round"/><line x1="143" y1="106" x2="225" y2="35" fill="none" stroke="#964a32" stroke-width="4" stroke-linecap="round"/><g transform="translate(28 106)"><circle r="13" fill="#fffdf7" stroke="#245d4b" stroke-width="2"/><text text-anchor="middle" y="5" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">A</text></g><g transform="translate(82 35)"><circle r="13" fill="#fffdf7" stroke="#245d4b" stroke-width="2"/><text text-anchor="middle" y="5" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">B</text></g><g transform="translate(143 106)"><circle r="13" fill="#fffdf7" stroke="#245d4b" stroke-width="2"/><text text-anchor="middle" y="5" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">C</text></g><g transform="translate(225 35)"><circle r="13" fill="#fffdf7" stroke="#245d4b" stroke-width="2"/><text text-anchor="middle" y="5" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">D</text></g><g transform="translate(302 106)"><circle r="13" fill="#fffdf7" stroke="#245d4b" stroke-width="2"/><text text-anchor="middle" y="5" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">E</text></g><g transform="translate(225 106)"><circle r="13" fill="#fffdf7" stroke="#245d4b" stroke-width="2"/><text text-anchor="middle" y="5" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">F</text></g></g>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 148" data-lesson-diagram role="img" aria-label="沿箭頭時，D 端沒有跨回 C 的邊，右側只走得回右側。">
+<text x="165" y="17" fill="#193e31" font-size="16" font-weight="700" font-family="system-ui,sans-serif" text-anchor="middle">Follow arrows</text><g transform="translate(0 12)"><line x1="37.08" y1="94.06" x2="72.92" y2="46.94" fill="none" stroke="#667b70" stroke-width="2.8" stroke-linecap="round"/><path d="M72.92 46.94 L71.39 55.83 L64.77 50.79Z" fill="#667b70"/><line x1="91.78" y1="46.38" x2="133.22" y2="94.62" fill="none" stroke="#667b70" stroke-width="2.8" stroke-linecap="round"/><path d="M133.22 94.62 L124.86 91.27 L131.17 85.84Z" fill="#667b70"/><line x1="128" y1="106" x2="43" y2="106" fill="none" stroke="#667b70" stroke-width="2.8" stroke-linecap="round"/><path d="M43 106 L51 101.84 L51 110.16Z" fill="#667b70"/><line x1="236.03" y1="45.17" x2="290.97" y2="95.83" fill="none" stroke="#667b70" stroke-width="2.8" stroke-linecap="round"/><path d="M290.97 95.83 L282.27 93.47 L287.91 87.35Z" fill="#667b70"/><line x1="287" y1="106" x2="240" y2="106" fill="none" stroke="#667b70" stroke-width="2.8" stroke-linecap="round"/><path d="M240 106 L248 101.84 L248 110.16Z" fill="#667b70"/><line x1="225" y1="91" x2="225" y2="50" fill="none" stroke="#667b70" stroke-width="2.8" stroke-linecap="round"/><path d="M225 50 L229.16 58 L220.84 58Z" fill="#667b70"/><line x1="154.34" y1="96.18" x2="207.61" y2="50.06" fill="none" stroke="#964a32" stroke-width="2.8" stroke-linecap="round" stroke-dasharray="6 4"/><path d="M213.66 44.82 L210.34 53.2 L204.89 46.91Z" fill="#964a32"/><g transform="translate(28 106)"><circle r="13" fill="#fffdf7" stroke="#245d4b" stroke-width="2"/><text text-anchor="middle" y="5" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">A</text></g><g transform="translate(82 35)"><circle r="13" fill="#fffdf7" stroke="#245d4b" stroke-width="2"/><text text-anchor="middle" y="5" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">B</text></g><g transform="translate(143 106)"><circle r="13" fill="#fffdf7" stroke="#245d4b" stroke-width="2"/><text text-anchor="middle" y="5" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">C</text></g><g transform="translate(225 35)"><circle r="13" fill="#fffdf7" stroke="#245d4b" stroke-width="2"/><text text-anchor="middle" y="5" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">D</text></g><g transform="translate(302 106)"><circle r="13" fill="#fffdf7" stroke="#245d4b" stroke-width="2"/><text text-anchor="middle" y="5" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">E</text></g><g transform="translate(225 106)"><circle r="13" fill="#fffdf7" stroke="#245d4b" stroke-width="2"/><text text-anchor="middle" y="5" font-family="system-ui,sans-serif" font-size="15" font-weight="700" fill="#193e31">F</text></g></g>
+</svg>
+</div><figcaption>「Ignore direction」把箭頭換成無向邊。回到「Follow arrows」，跨區只有 C 到 D 的方向。</figcaption></figure>
+</section>
+
+<section id="one-start">
+<h2 data-topic-terms="強連通判準|反向圖|transpose digraph|reverse graph">選一個起點，分別查它能去哪裡與誰能回來</h2>
+<p>判斷整張圖是否強連通，可以先選一個頂點 <i>s</i>。若 <i>s</i> 能到達所有頂點，而且所有頂點也都能到達 <i>s</i>，任選 <i>u</i>、<i>v</i> 就能先從 <i>u</i> 走到 <i>s</i>，再走到 <i>v</i>。可能重複的段落可依前述方式去掉。反過來，強連通既然對任意點對成立，這兩項檢查必定都通過。</p>
+<p>要查有哪些點能到 <i>s</i>，可把<strong>整張圖</strong>的箭頭都反向，再從 <i>s</i> 沿新出邊追蹤。反向圖中的 <i>s</i> 到 <i>v</i>，反讀就是原圖中的 <i>v</i> 到 <i>s</i>。校園以 A 為起點，原圖可到六點，反向後從 A 只能到 A、B、C。因此只走原圖一次，還不足以判斷強連通。</p>
+</section>
+
+<section id="practice" data-reader-check>
+<h2>自查｜加哪一條跨區步道能讓去程有回程？</h2>
+<p>從圖中的原有向校園出發，比較兩種方案。甲加 <span class="gt-nowrap">B→E</span>，乙加 <span class="gt-nowrap">F→A</span>。哪一種會讓整張校園強連通？用一個實際回程和任意起訖的理由驗證。另一種要舉出一對仍走不回去的頂點。</p>
+<details class="note"><summary>核對走法與強連通判斷</summary>
+<p>乙能讓整張圖強連通。例如 E 可走 <span class="gt-nowrap">E→F→A→B</span> 回到 B。從 D、E、F 任一點都可先繞到 F 再到 A，抵達 A 後可沿左迴圈走到任何左側頂點。從 A、B、C 任一點都可先走到 C，經 <span class="gt-nowrap">C→D</span> 到右區。區內仍可沿各自的迴圈互達，四種起訖情況都涵蓋。</p>
+<p>甲新增的 B→E 與原有的 C→D 都由左區指向右區。右區的出邊仍全留在原區，E 依然到不了 B，因此全圖仍只有弱連通。</p>
+</details>
+</section>
+
+<footer>
+<h2>來源與回讀</h2>
+<p>定義與判讀對照 <a href="https://store.doverpublications.com/products/9780486483689">Chartrand 與 Zhang，<i>A First Course in Graph Theory</i> §7.1</a>，以及 <a href="https://courses.csail.mit.edu/6.006/spring11/rec/rec13.pdf#page=2">MIT 6.006 Recitation 12，PDF 第 2–3 頁</a>的反向圖。可回讀<a href="/principle-explorer-pages/mathematics/graph-dag-scheduling/#transitive-closure">〈有向無環圖與排程〉的傳遞閉包</a>。有向校園、圖解與練習為本站自編。</p>
+<p><a href="/principle-explorer-pages/mathematics/graph-theory/directed-connectivity/#article-directory">回單元文章目錄</a></p>
+<noscript><p><a href="/principle-explorer-pages/mathematics/graph-theory/strongly-connected-components/">下一篇：強連通分量與凝聚圖</a></p></noscript>
+</footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

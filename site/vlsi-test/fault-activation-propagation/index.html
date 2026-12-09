@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>激發與傳播：在多工器上求出能看見故障的向量｜原理探索所</title>
+<meta name="description" content="自動產生測試先問兩件事。正常訊號能不能和卡死值相反，才能激發故障。接著正常與故障兩份電路的差，能不能在觀測點保持下來。若得到內部條件，還須把它們反推到可以施加的主要輸入，這一步叫合理化（justification）。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="故障激發|Propagation|Boolean difference|布林差分">激發與傳播：在多工器上求出能看見故障的向量</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-test/previews/fault-activation-propagation.svg" width="520" height="140" alt="激發與傳播：在多工器上求出能看見故障的向量" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">自動產生測試先問兩件事。正常訊號能不能和卡死值相反，才能激發故障。接著正常與故障兩份電路的差，能不能在觀測點保持下來。若得到內部條件，還須把它們反推到可以施加的主要輸入，這一步叫合理化（justification）。</p>
+<section id="sensitization"><h2>敏化一條實際路徑</h2>
+<p>針對多工器的 A→U 分支 SA0。正常時讓 A=1，這一腳與故障值 0 相反。要讓這個差異過 AND U，B 必須為 1。要讓 U 的差異過 OR，另一腳 W 必須為 0。由於 A=1，N=0 已使 W=0，C 可以任選。得到 11X，其中 X 是仍可自由選擇的輸入。取 110 回正常與故障兩份網表重算，讀到 Y=1/0。</p>
+</section>
+<section id="boolean-difference"><h2>用 Boolean difference 直接算敏化條件</h2>
+<p>將被注入的 A→U 腳獨立命名為 t，保留 A→N 上的 A。輸出函數為 Y(t)=tB+A′C。固定其他輸入，比較 t=0、t=1 的輸出，得</p>
+<p><strong>ΔₜY = (A′C) ⊕ (B+A′C) = B·(A′C)′。</strong></p>
+<p>若 A′C=1，兩次 Y 都為 1，差為 0。若 A′C=0，兩次分別是 0 與 B，差就是 B。再乘上 SA0 的激發條件 A=1，得到 A·B。這和上面的路徑條件一致。</p>
+</section>
+<section id="stem-branch"><h2>線幹和分支要分開重算</h2>
+<p>如果注入改成 A 線幹 SA0，t 不再能獨立切換。切換 A 會同時影響 U 和 N，因此整個輸出對 A 的 Boolean difference 是 B⊕C。乘上激發條件 A=1，得到 101、110。111 可以偵測分支，卻看不到線幹故障。</p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>為何只在 U 的支路注入故障時，A′C 保持原式？</p><details><summary>看解答</summary><p>故障只有 U 的一個腳位讀到 0，N 的 A 仍由正常的主要輸入驅動。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>李建模《VLSI Test》7.2 PDF 第 2、4–5 頁，7.3 第 2–4 頁。使用上一單元同一個故障位置和觀測點。</p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-test/scoap/">上一篇</a> <a href="/principle-explorer-pages/vlsi-test/combinational-atpg/">返回單元</a> <a href="/principle-explorer-pages/vlsi-test/d-algebra-podem/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

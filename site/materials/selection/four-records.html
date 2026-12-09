@@ -1,0 +1,50 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>選材實作：拉伸、疲勞與斷裂試驗判讀｜原理探索所</title>
+<meta name="description" content="沿同一對虛構合金的四份紀錄，從卸載後的殘留應變、慢拉至斷的做功、疲勞壽命與預裂試片的臨界值辨別證據能回答的問題。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="../bonding/bond.css"><link rel="stylesheet" href="four-records.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head>
+<body class="bond"><main class="bond-page records" data-article-body>
+<header><p class="eyebrow"><a href="./">材料性質與選材</a> / 單元練習</p>
+<h1 data-search-alias="兩種合金，四份紀錄：你會把哪一筆當作證據？">選材實作：拉伸、疲勞與斷裂試驗判讀</h1>
+<p class="lede">材料室收到一張便條：「甲比乙硬，所以比較不容易斷。」你手邊有兩種合金的四份試驗紀錄，偏偏沒有一份是硬度試驗。與其猜便條中的「硬」是什麼意思，不如把它改寫成能由紀錄回答的問題：哪一種拉得少？放手會留下伸長嗎？「不容易斷」指的是哪一種拉法？</p>
+<p>以下都是教學用的虛構數據。甲與乙的身分不變，每次試驗另取新試片，不把已卸載或已拉斷的試片接著使用。同一類試驗內的尺寸、取樣方向、溫度與載入方式都相同。準備一張紙，每段先寫下「我選哪一種、憑哪一筆、這筆不能證明什麼」，再展開解答。</p></header>
+<section id="unload"><h2>紀錄一：兩條線在同一點相遇，放手後呢？</h2>
+<p>這是光滑試片緩慢單軸拉伸的<strong>起始段</strong>。圖的橫軸是工程應變，0.10% 表示伸長是原標距的千分之一；縱軸是工程應力。為了看清楚，假設兩種合金降伏前都是直線，降伏後應力維持不變，卸載時沿各自的初始斜率退回。</p>
+<figure class="rr-plate rr-unload"><figcaption><strong>先預測。</strong>先在 100 MPa 的高度比誰伸得少。再看圓圈：兩支新試片分別拉到應變 0.20%，都剛好承受 200 MPa。此時卸載，是兩支都回原長，還是只有一支？</figcaption>
+<label class="rr-toggle"><input id="rr-switch" type="checkbox" aria-controls="rr-paths rr-key"><span>疊上從圓圈出發的卸載路徑</span></label>
+<svg viewBox="0 0 320 212" role="img" aria-labelledby="rr-zoom-title rr-zoom-desc" xmlns="http://www.w3.org/2000/svg"><title id="rr-zoom-title">甲與乙的起始加載紀錄及可疊加的卸載路徑</title><desc id="rr-zoom-desc">甲實線從零到 0.10%、200 MPa 後水平，乙虛線從零直達 0.30%、300 MPa。兩線在 0.20%、200 MPa 相交。圖上圓圈為相交處。勾選疊圖才會加入兩條卸載路徑，圖下也會列出它們的終點。</desc>
+<text x="7" y="21">應力（MPa）</text><path class="rr-grid" d="M43 42H300 M43 81H300 M43 120H300 M123 42V159 M203 42V159 M283 42V159"/><path class="rr-axis" d="M43 32V159H304"/>
+<g text-anchor="end"><text x="38" y="47">300</text><text x="38" y="86">200</text><text x="38" y="125">100</text></g>
+<g text-anchor="middle"><text x="43" y="180">0</text><text x="123" y="180">0.10</text><text x="203" y="180">0.20</text><text x="283" y="180">0.30</text><text x="162" y="206">應變（%）</text></g>
+<polyline class="rr-a" id="rr-za" points="43,159 123,81 283,81"/><polyline class="rr-b" id="rr-zb" points="43,159 283,42"/>
+<g class="rr-overlay" id="rr-paths"><path class="rr-ua" d="M203 81L123 159"/><path class="rr-ub" d="M203 81L43 159"/><path class="rr-ua" d="M123 149v10h10"/><path class="rr-ub" d="M43 150v9h10"/></g><circle class="rr-pick" cx="203" cy="81" r="5"/></svg>
+<p class="rr-legend">實線甲：0.10% 時達 200 MPa。虛線乙：0.30% 時達 300 MPa。<span id="rr-key" class="rr-overlay">深色細點線是兩條卸載路徑：甲從圓圈回到 0.10%，乙沿原路回到零。這些水平軸截距就是放手後的應變。</span></p></figure>
+<details><summary>核對：哪一種較剛？哪一種留下伸長？</summary>
+<p>降伏前，在 100 MPa 下，甲伸長 0.05%，乙伸長 0.10%；同樣的應力，甲的應變較小，<strong>甲的彈性模數較大</strong>。把百分比換成小數：甲 E = 200/0.001 = 200,000 MPa，乙 E = 300/0.003 = 100,000 MPa。</p>
+<p>圓圈的應變都是 0.20%。甲早已越過 0.10% 的降伏起點，可回復的彈性應變只有 200/200,000 = 0.10%，剩下 <strong>0.10% 永久應變</strong>；乙還沒到 0.30% 的降伏點，0.20% 都能回復。相交只表示當下的應力和總應變相同，不表示兩者此前的變形都屬於彈性。<a href="stiffness-yield.html#unload">回看卸載圖的橫軸截距</a>。</p></details></section>
+<section id="work"><h2>紀錄二：把橫軸拉遠，一直看到斷裂</h2>
+<p>換同批新試片，這次不在圓圈停下，一口氣緩慢拉到斷裂。下圖的縱軸仍是 MPa，<strong>橫軸改成 0 至 5.1%</strong>；剛才的兩個降伏點現在都擠在左端。先看誰的曲線比較高，再看誰的曲線包住較多面積。你的兩個答案相同嗎？</p>
+<figure class="rr-plate"><svg viewBox="0 0 320 210" role="img" aria-labelledby="rr-full-title rr-full-desc" xmlns="http://www.w3.org/2000/svg"><title id="rr-full-title">兩種合金的完整工程應力–應變曲線</title><desc id="rr-full-desc">甲：從零線性增至 0.10%、200 MPa，再維持 200 MPa 至 5.10% 斷裂。乙：線性增至 0.30%、300 MPa，再維持 300 MPa 至 2.30% 斷裂。叉形標識各自的斷裂點。</desc>
+<text x="7" y="21">應力（MPa）</text><path class="rr-grid" d="M43 42H298 M43 81H298 M43 120H298"/><path class="rr-axis" d="M43 32V159H304"/>
+<g text-anchor="end"><text x="38" y="47">300</text><text x="38" y="86">200</text><text x="38" y="125">100</text></g>
+<g text-anchor="middle"><text x="43" y="181">0</text><text x="153.4" y="181">2.3</text><text x="287.8" y="181">5.1</text><text x="160" y="206">應變（%）</text></g>
+<path class="rr-grid" d="M153.4 42V159 M287.8 81V159"/><polyline class="rr-a" id="rr-fa" points="43,159 47.8,81 287.8,81"/><polyline class="rr-b" id="rr-fb" points="43,159 57.4,42 153.4,42"/>
+<path class="rr-end" d="M148.4 37l10 10m0 -10l-10 10 M282.8 76l10 10m0 -10l-10 10"/></svg>
+<figcaption>甲（實線）：200 MPa 平台由 0.10% 延續到 5.10%。乙（虛線）：300 MPa 平台由 0.30% 延續到 2.30%。叉記是斷裂，不是卸載；直線和水平平台是簡化模型。</figcaption></figure>
+<details open><summary>兩條曲線的面積計算</summary><p>拉到斷裂的曲線面積，是外力對原標距段做的功除以其原體積。甲：½ × 200 × 0.001 ＋ 200 × (0.051 − 0.001) = <strong>10.1 MJ/m³</strong>。乙：½ × 300 × 0.003 ＋ 300 × (0.023 − 0.003) = <strong>6.45 MJ/m³</strong>。應力用 MPa 時，應變須代入小數，結果才是 MJ/m³。</p><p>乙平台較高，甲卻能在平台上伸得更長。因此這一對中，<strong>拉伸韌性是甲較高</strong>。這不是硬度，也不回答已有尖裂紋時的斷裂抗力。<a href="tensile-toughness.html#area">回看為什麼拉伸功對應整條曲線的面積</a>。</p></details></section>
+<section id="cycles"><h2>紀錄三：不再一直拉長，改成一鬆一緊</h2>
+<p>甲、乙各有三支光滑新試片，在相同室溫空氣、軸向波形及頻率下測試。每支都固定在 40 至 160 MPa 之間往復，平均應力 100 MPa，振幅 60 MPa。結果列在下面；每一格是一支試片，不是同一支試片的三個階段。</p>
+<table class="rr-table" data-reading-table="standard"><caption>循環次數（單位：萬次）</caption><thead><tr><th scope="col">合金</th><th scope="col">試片 1</th><th scope="col">試片 2</th><th scope="col">試片 3</th></tr></thead><tbody><tr><th scope="row">甲</th><td>6 斷</td><td>9 斷</td><td>11 斷</td></tr><tr><th scope="row">乙</th><td>7 斷</td><td>10 斷</td><td>12 停測<br>未斷</td></tr></tbody></table>
+<p>在這一組條件下，把每組三支依壽命排好，哪一組中間那支撐得較久？能不能再多說一句：「這六支裡，每一支乙都比每一支甲晚斷」？</p>
+<details><summary>核對：中位數和每一支試片不是同一件事</summary><p>兩組的中間值分別是<strong>甲 9 萬次、乙 10 萬次</strong>。乙的第三支做到 12 萬次還沒斷，縱使不知道它最終幾次斷，也知道它排在 10 萬次之後。因此可以比較這兩組已觀察到的中間值，卻不能把 12 萬當作確切壽命拿去算平均。</p><p>第二句不對：這批乙有一支在 7 萬次已斷，甲有一支到 11 萬次才斷。三支試片的結果也不是整批材料的保證值。<a href="fatigue-cycles.html#stress-life">回看 S–N 圖中同一高度的散點與停測箭頭</a>。</p></details></section>
+<section id="precrack"><h2>紀錄四：這次，載重前就已經有裂紋</h2>
+<p>前幾份紀錄用光滑試片，這一份改用<strong>已有尖銳預裂紋</strong>的新試片。只有圓底缺口、還沒有裂紋的試片，不能代替它。兩種合金取向、溫度及載入方式相同；試片厚度、尖端塑性區規模等也都符合此處的平面應變、線彈性試驗條件。一次逐漸加載使裂紋張開，報告給出有效的 K<sub>Ic</sub>：<strong>甲 34、乙 48 MPa·√m</strong>。</p>
+<p>若問題限為「這個條件下，誰抵抗張開型裂紋斷裂的臨界值較高」，你會不會沿用第二份紀錄的排名？</p>
+<details><summary>核對：把 34 和 48 比，不要拿 48 和 10.1 比</summary><p>選<strong>乙</strong>，因為 48 &gt; 34。這裡比較的是兩份預裂試片的臨界值。紀錄二的 10.1 MJ/m³ 來自整段光滑試片拉到斷的功密度，並不是裂尖的臨界應力強度因子。即使兩題都用了「韌性」這個詞，甲、乙也不必排成同一順序。<a href="notch-crack.html#tip">回看圓底缺口與真正裂尖在圖上的位置</a>。</p></details></section>
+<section id="transfer"><h2>換了兩個條件，你會在哪裡停筆？</h2>
+<p><strong>甲題｜載重只改了谷底。</strong>另一批同尺寸光滑試片仍拉到 160 MPa，但谷底由 40 改為 80 MPa。有人填「乙的中位斷裂圈數仍是 10 萬」。你同意嗎？先算新的平均應力與振幅，再寫出需要補哪一組資料。</p>
+<details><summary>核對甲題：峰值一樣不等於同一種循環</summary><p>平均變成 (160 + 80)/2 = <strong>120 MPa</strong>，振幅變成 (160 − 80)/2 = <strong>40 MPa</strong>。一項上升、一項下降，第三份紀錄的條件已改變，不能照抄 10 萬次。要回答新條件下的代表壽命，需要相同平均應力、振幅及其他條件下的疲勞資料。</p></details>
+<p><strong>乙題｜從有預裂紋的試片換到有凹口的零件。</strong>桌上另有一件乙合金零件，外表只看得出圓底凹口，不知道底部有無細裂紋。即使手上有 48 MPa·√m，也能斷定它在指定拉力下是否會斷嗎？列出至少兩項還沒對上的條件。</p>
+<details><summary>核對乙題：知道材料的臨界值，還不知道零件的受力狀態</summary><p>不能。要先辨明<strong>有無裂紋</strong>，若有，還要辨明大小、位置、方向。也需要零件幾何、載重分布與拘束條件，才談得上能否採用張開型線彈性模型、比較實際 K<sub>I</sub> 與適用的材料臨界值。圓底凹口的深度不能直接當裂紋長度，48 也不是允許施加的力。</p></details>
+<p>把第一張便條改寫成你有證據的句子：「甲在同樣的小應力下伸得少；乙在這組預裂試驗中的臨界值較高。」保留試驗條件，比選一個「最好」的合金更準確。</p>
+<p class="rr-note">概念依據：MIT <a href="https://ocw.mit.edu/courses/3-11-mechanics-of-materials-fall-1999/d4ea545640f151bb66e6d8bc0ba55ed4_MIT3_11F99_ss.pdf">應力–應變曲線，圖 13–14</a>，以及 ASTM <a href="https://store.astm.org/standards/e466">定振幅疲勞</a>與<a href="https://store.astm.org/standards/e399">平面應變斷裂韌性</a>的公開適用範圍。圖線及數字均為自製練習，不是材料牌號資料或實際產品驗證。</p>
+<p><a href="notch-crack.html">回讀第六篇：圓孔、尖缺口與裂紋</a><br><a href="./">回到材料性質與選材</a></p></section></main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

@@ -1,0 +1,12 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>紅綠燈狀態圖｜VLSI 實驗</title><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<style>main{max-width:52rem;margin:auto;padding:1.5rem}#diagram svg{display:block;width:100%;height:auto;max-width:478px}#diagram{margin:0}.controls{display:flex;flex-wrap:wrap;gap:.8rem;align-items:center}.controls label{font-weight:700}.controls input,.controls select{font:inherit;padding:.35rem .5rem;max-width:8rem}output{display:block;margin:.8rem 0;font-weight:700}figure{margin:.75rem 0}figcaption{margin-top:.5rem}</style></head>
+<body><main id="main" data-article-body>
+<p><a href="/principle-explorer-pages/vlsi-design/hypergraph/#lecture-traffic-state">回課文：紅綠燈狀態圖</a></p>
+<h1>秒數到了，下一盞燈是什麼？</h1>
+<p>選一盞燈當作第 0 秒，再看指定秒數亮哪一盞。原圖沒有指定起始燈。這是狀態圖的讀法，不是硬體時序模擬。</p>
+<div class="controls"><label for="start">第 0 秒的燈</label><select id="start" disabled><option value="green">綠燈</option><option value="yellow">黃燈</option><option value="red">紅燈</option></select><label for="second">經過秒數</label><input id="second" type="number" min="0" max="9007199254740991" step="1" value="0" disabled inputmode="numeric"></div>
+<output id="result" for="start second" aria-live="polite"></output>
+<figure><div id="diagram"></div><figcaption>粗框是目前亮的燈；箭頭上的時間從進入各自的狀態起算。</figcaption></figure>
+<p><a id="export" hidden download="l02-p26-traffic-state.svg">匯出原狀態圖 SVG</a></p>
+</main><script type="module" src="./run.mjs"></script></body></html>

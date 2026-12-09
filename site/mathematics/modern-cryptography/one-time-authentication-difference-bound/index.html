@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一次認證的差值界：知道一個標籤後還剩哪些金鑰？｜原理探索所</title><meta name="description" content="先看一個標籤，再用均勻金鑰與差多項式求單次驗證的界。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/hashing-and-key-derivation/">雜湊、MAC 與 HKDF</a></p>
+<h1>一次認證的差值界：知道一個標籤後還剩哪些金鑰？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/covers/one-time-authentication-difference-bound.svg" width="650" height="166" alt="先看一個標籤，再用均勻金鑰與差多項式求單次驗證的界。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead"><strong>一次認證</strong>模型只給出一筆已驗證的訊息與標籤，再對一份不同訊息驗證一次候選標籤。沿用上一頁的多項式雜湊，保密的金鑰 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>,</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">A,B</annotation></semantics></math> 彼此獨立，且在域內均勻。標籤為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo form="prefix" stretchy="false">(</mo><mi>m</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msub><mi>h</mi><mi>A</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>m</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">T(m)=h_A(m)+B</annotation></semantics></math>。</p></header>
+<section id="one-tag-conditional-bound">
+<h2 data-topic-terms="一次認證|one-time authentication|差值界">給定一個標籤，雜湊金鑰仍均勻</h2>
+<p>固定訊息 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mn>0</mn></msub><annotation encoding="application/x-tex">m_0</annotation></semantics></math> 和它的標籤 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mn>0</mn></msub><annotation encoding="application/x-tex">t_0</annotation></semantics></math>。每選一個 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>，剛好有一個 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><msub><mi>t</mi><mn>0</mn></msub><mo>−</mo><msub><mi>h</mi><mi>a</mi></msub><mo form="prefix" stretchy="false">(</mo><msub><mi>m</mi><mn>0</mn></msub><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">b=t_0-h_a(m_0)</annotation></semantics></math> 會產生這個已知標籤。所有金鑰對原本等可能，符合條件的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>p</mi><annotation encoding="application/x-tex">p</annotation></semantics></math> 對金鑰仍等可能，故 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> 在給定標籤後仍均勻。</p>
+<p>現在可以在看到既有標籤後，指定另一份訊息 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mn>1</mn></msub><mo>≠</mo><msub><mi>m</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">m_1\ne m_0</annotation></semantics></math> 和它的候選標籤 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>t</mi><mn>1</mn></msub><annotation encoding="application/x-tex">t_1</annotation></semantics></math>。兩個標籤的差會消掉同一個 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>，所以候選標籤正確的條件是</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mi>A</mi></msub><mo form="prefix" stretchy="false">(</mo><msub><mi>m</mi><mn>1</mn></msub><mo form="postfix" stretchy="false">)</mo><mo>−</mo><msub><mi>h</mi><mi>A</mi></msub><mo form="prefix" stretchy="false">(</mo><msub><mi>m</mi><mn>0</mn></msub><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msub><mi>t</mi><mn>1</mn></msub><mo>−</mo><msub><mi>t</mi><mn>0</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+h_A(m_1)-h_A(m_0)=t_1-t_0.
+</annotation></semantics></math></p>
+<p>移項後，是一個次數最多 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> 的非零多項式。上一頁故意從一次項起算。兩份訊息不同時，至少一個正次方係數非零，扣掉常數 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mn>1</mn></msub><mo>−</mo><msub><mi>t</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">t_1-t_0</annotation></semantics></math> 也無法把整個多項式變成零。因此任一指定標籤條件成立的機率至多 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">min</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>,</mo><mi>d</mi><mi>/</mi><mi>p</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\min(1,d/p)</annotation></semantics></math>。碰撞界只處理差值為零，這一步需要對每個指定差值都能套用界線。</p>
+
+</section>
+<section id="masked-tags-example">
+<h2 data-topic-terms="遮罩後的標籤">同一個五元素例，只改指定標籤</h2>
+<p>沿用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mn>0</mn></msub><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">m_0=(0,0,0)</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mn>1</mn></msub><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">m_1=(2,2,1)</annotation></semantics></math>。若已知 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>m</mi><mn>0</mn></msub><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">T(m_0)=2</annotation></semantics></math>，就知道 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">B=2</annotation></semantics></math>，而五個 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> 仍等可能。把上一頁的雜湊值 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">0,0,0,1,4</annotation></semantics></math> 各加 2 並取模 5，第二份訊息的標籤依序為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2,2,2,3,1</annotation></semantics></math>。因此指定標籤 2 有三個符合金鑰，指定 3 則只有一個。</p>
+<p>若同一組金鑰又產生第二筆已知標籤，額外條件可能縮小雜湊金鑰的候選範圍。使用新遮罩的多次認證是另一個模型，需要另外證明。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 149" role="img" aria-label="Each key gives a residue and then a tag after adding two modulo five. Tags are two, two, two, three and one." data-lesson-diagram>
+<text x="40" y="34" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Key</text>
+<text x="40" y="69" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Value</text>
+<text x="40" y="103" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Tag</text>
+<text x="42" y="86" fill="#2c7261" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">+2 mod 5</text>
+<text x="113" y="34" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">0</text>
+<text x="113" y="69" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">0</text>
+<polyline points="113.00,74.00 113.00,84.00" fill="none" stroke="#789386" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="113" y="103" fill="#a34b30" font-family="system-ui,sans-serif" font-size="17" text-anchor="middle">2</text>
+<text x="163" y="34" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">1</text>
+<text x="163" y="69" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">0</text>
+<polyline points="163.00,74.00 163.00,84.00" fill="none" stroke="#789386" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="163" y="103" fill="#a34b30" font-family="system-ui,sans-serif" font-size="17" text-anchor="middle">2</text>
+<text x="213" y="34" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">2</text>
+<text x="213" y="69" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">0</text>
+<polyline points="213.00,74.00 213.00,84.00" fill="none" stroke="#789386" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="213" y="103" fill="#a34b30" font-family="system-ui,sans-serif" font-size="17" text-anchor="middle">2</text>
+<text x="263" y="34" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">3</text>
+<text x="263" y="69" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">1</text>
+<polyline points="263.00,74.00 263.00,84.00" fill="none" stroke="#789386" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="263" y="103" fill="#234638" font-family="system-ui,sans-serif" font-size="17" text-anchor="middle">3</text>
+<text x="313" y="34" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">4</text>
+<text x="313" y="69" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">4</text>
+<polyline points="313.00,74.00 313.00,84.00" fill="none" stroke="#789386" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="313" y="103" fill="#234638" font-family="system-ui,sans-serif" font-size="17" text-anchor="middle">1</text>
+<polyline points="107.00,112.00 107.00,118.00 218.00,118.00 218.00,112.00" fill="none" stroke="#a34b30" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="163" y="137" fill="#a34b30" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Tag 2 matches three keys</text>
+</svg><figcaption>每欄的金鑰和上一頁相同。加 2 並取模 5 後，前三欄都得到標籤 2。</figcaption></figure>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜指定一個從未出現的標籤</h2>
+<p>保持第一份訊息的已知標籤為 2。若第二份訊息指定標籤 4，條件機率是多少？為何可以小於上界？</p>
+<details class="note"><summary>核對答案</summary><p>標籤 4 要求雜湊差是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>−</mo><mn>2</mn><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">4-2=2</annotation></semantics></math>。五個可能金鑰都不產生這個差值，機率為 0。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>/</mi><mn>5</mn></mrow><annotation encoding="application/x-tex">3/5</annotation></semantics></math> 是所有固定差值的上界，個別差值的根數可以更少。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Boneh–Shoup 同書 §7.4，本地 PDF 第 282–285 頁，差值界見定義 7.5 與引理 7.8。本文只取一個均勻遮罩證明單次條件機率，五元素例為教學自編。<a href="/principle-explorer-pages/mathematics/modern-cryptography/hashes-and-message-authentication/#message-authentication">回讀認證標籤的用途</a>。</p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/hashing-and-key-derivation/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/universal-hashing-collision-bound/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/mac-security-and-hmac/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

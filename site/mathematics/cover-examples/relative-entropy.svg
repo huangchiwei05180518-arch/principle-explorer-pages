@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<title>P places all probability on 0, while Q assigns probability one-quarter to 1. The bars compare the distributions for each outcome.</title>
+<defs>
+<marker id="tip0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#17695f" stroke-width="2"/></marker>
+<marker id="tip1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#9a5728" stroke-width="2"/></marker>
+<marker id="tip2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#ad4c4b" stroke-width="2"/></marker>
+</defs>
+<rect x="0.00" y="0.00" width="640.00" height="262.00" fill="#edf4ef" stroke="none" stroke-width="2"/>
+<path d="M86.00 207.00L562.00 207.00" fill="none" stroke="#4d675d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="196.00" y="248.00" text-anchor="middle" font-size="25" fill="#4d675d" font-weight="620">Outcome 0</text>
+<text x="435.00" y="248.00" text-anchor="middle" font-size="25" fill="#4d675d" font-weight="620">Outcome 1</text>
+<rect x="142.00" y="68.00" width="48.00" height="139.00" fill="#c3e8da" stroke="none" stroke-width="2"/>
+<path d="M142.00 68.00L190.00 68.00" fill="none" stroke="#17695f" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="166.00" y="59.00" text-anchor="middle" font-size="23" fill="#17695f" font-weight="620">1</text>
+<rect x="212.00" y="102.75" width="48.00" height="104.25" fill="#f5debe" stroke="none" stroke-width="2"/>
+<path d="M212.00 102.75L260.00 102.75" fill="none" stroke="#9a5728" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="236.00" y="93.75" text-anchor="middle" font-size="23" fill="#9a5728" font-weight="620">3/4</text>
+<circle cx="405.00" cy="205.00" r="5" fill="#edf4ef" stroke="#17695f" stroke-width="2"/>
+<text x="405.00" y="198.00" text-anchor="middle" font-size="23" fill="#17695f" font-weight="620">0</text>
+<rect x="451.00" y="172.25" width="48.00" height="34.75" fill="#f5debe" stroke="none" stroke-width="2"/>
+<path d="M451.00 172.25L499.00 172.25" fill="none" stroke="#9a5728" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="475.00" y="163.25" text-anchor="middle" font-size="23" fill="#9a5728" font-weight="620">1/4</text>
+<text x="506.00" y="49.00" text-anchor="middle" font-size="25" fill="#17695f" font-weight="620">P</text>
+<text x="544.00" y="49.00" text-anchor="middle" font-size="25" fill="#9a5728" font-weight="620">Q</text>
+</svg>

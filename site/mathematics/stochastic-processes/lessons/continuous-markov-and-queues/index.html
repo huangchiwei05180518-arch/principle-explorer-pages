@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>封包進來、送走，佇列長度在哪裡停得久？｜原理探索所</title>
+<meta name="description" content="用生成矩陣和局部平衡算出 M/M/1 的穩態分布，判斷它何時存在。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot">
+<main data-article-body id="main">
+<header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/stochastic-processes/">隨機過程</a> / <a href="/principle-explorer-pages/mathematics/stochastic-processes/continuous-markov-chains/">連續時間 Markov 鏈與佇列</a></p>
+<h1>封包進來、送走，佇列長度在哪裡停得久？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/stochastic-processes/covers/continuous-markov-and-queues.svg" width="650" height="160" alt="用生成矩陣和局部平衡算出 M/M/1 的穩態分布，判斷它何時存在。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">連續時間的佇列狀態在到達或完成服務時跳一步。網路入口收到封包，系統內的封包數加
+1；伺服器送完一個，封包數減 1。記
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">X(t)</annotation></semantics></math>
+為時間
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+正在等待或接受服務的封包總數。運作很久後，至少有兩個封包的機率是多少？</p>
+</header>
+<section id="event-rates">
+<h2 data-topic-terms="M/M/1|連續時間 Markov 鏈|birth–death process">用事件率決定下一次跳躍</h2>
+<p>M/M/1 的兩個 M 表示 Poisson 到達及指數服務，1
+表示只有一個服務台。假設到達率
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>
+為每秒 1 次，每次服務時間獨立，且服從速率
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">\mu=2</annotation></semantics></math>
+的指數分布。到達與服務互相獨立，等待空間不設上限。</p>
+<figure id="reader-visual" data-reader-visual>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 318 150" role="img" aria-label="封包個數由 0、1、2、3 向右延伸。每條向右箭頭每秒 1 次，向左每秒 2 次。" data-lesson-diagram>
+<text x="159" y="23" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Packets in system</text>
+<circle cx="43" cy="88" r="13" fill="#2c7261"/>
+<text x="43" y="93" fill="#eff3e8" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">0</text>
+<circle cx="123" cy="88" r="13" fill="#2c7261"/>
+<text x="123" y="93" fill="#eff3e8" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">1</text>
+<polyline points="58.00,64.00 108.00,64.00 102.00,60.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="108.00,64.00 102.00,68.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="83.0" y="57" fill="#2c7261" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">1/s</text>
+<polyline points="108.00,115.00 58.00,115.00 64.00,111.00" fill="none" stroke="#a34b30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="58.00,115.00 64.00,119.00" fill="none" stroke="#a34b30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="83.0" y="108" fill="#a34b30" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">2/s</text>
+<circle cx="203" cy="88" r="13" fill="#2c7261"/>
+<text x="203" y="93" fill="#eff3e8" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">2</text>
+<polyline points="138.00,64.00 188.00,64.00 182.00,60.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="188.00,64.00 182.00,68.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="163.0" y="57" fill="#2c7261" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">1/s</text>
+<polyline points="188.00,115.00 138.00,115.00 144.00,111.00" fill="none" stroke="#a34b30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="138.00,115.00 144.00,119.00" fill="none" stroke="#a34b30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="163.0" y="108" fill="#a34b30" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">2/s</text>
+<circle cx="283" cy="88" r="13" fill="#2c7261"/>
+<text x="283" y="93" fill="#eff3e8" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">3</text>
+<polyline points="218.00,64.00 268.00,64.00 262.00,60.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="268.00,64.00 262.00,68.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="243.0" y="57" fill="#2c7261" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">1/s</text>
+<polyline points="268.00,115.00 218.00,115.00 224.00,111.00" fill="none" stroke="#a34b30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="218.00,115.00 224.00,119.00" fill="none" stroke="#a34b30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="243.0" y="108" fill="#a34b30" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">2/s</text>
+<text x="309" y="93" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">…</text>
+</svg>
+<figcaption>封包個數由 0、1、2、3 向右延伸。每條向右箭頭每秒 1 次，向左每秒 2 次。</figcaption>
+</figure>
+<p>只要
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n\ge 1</annotation></semantics></math>，從
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+往上跳的速率是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>，往下跳的速率是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>μ</mi><annotation encoding="application/x-tex">\mu</annotation></semantics></math>。在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">n=0</annotation></semantics></math>
+則只有往上的箭頭。指數分布的無記憶性使剩餘服務時間不必另列為狀態。系統忙碌時，下一事件等待速率為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>+</mo><mi>μ</mi></mrow><annotation encoding="application/x-tex">\lambda+\mu</annotation></semantics></math>，而下一事件是到達的機率是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mi>/</mi><mo form="prefix" stretchy="false">(</mo><mi>λ</mi><mo>+</mo><mi>μ</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\lambda/(\lambda+\mu)</annotation></semantics></math>。離開空系統的等待速率只有
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>λ</mi><annotation encoding="application/x-tex">\lambda</annotation></semantics></math>。</p>
+</section>
+<section id="markov-ctmc-sample-path">
+<h2>從跳躍紀錄還原連續時間軌跡</h2>
+<p>要知道某一秒在哪個狀態，光有 A → B → C 的順序還不夠，還要知道每次停多久。設 Y<sub>n</sub> 是第 <var>n</var> 次跳躍<strong>剛完成</strong>時的狀態，Y<sub>0</sub> 是起點；U<sub>n</sub> 是第 <var>n</var> 次跳躍之前的停留時間。把停留時間一段段加起來，就得到跳躍時點 S<sub>0</sub>＝0，S<sub>n</sub>＝U<sub>1</sub>＋⋯＋U<sub>n</sub>。因此 S<sub>n</sub> ≤ t &lt; S<sub>n＋1</sub> 時，X(t)＝Y<sub>n</sub>；剛好碰到跳躍時點，就讀<strong>新</strong>狀態。</p>
+<p>從狀態 <var>i</var> 出發，一次抽 U ∼ Exp(ν<sub>i</sub>) 決定「幾秒後跳」，另一次按 J<sub>ji</sub> 抽 <var>j</var> 決定「跳去哪」。條件是目前在 <var>i</var>，兩次抽樣獨立。已在 <var>i</var> 待 <var>s</var> 秒仍沒跳，還要等超過 <var>h</var> 秒的條件機率是 exp[−ν<sub>i</sub>(s＋h)] / exp(−ν<sub>i</sub>s)＝exp(−ν<sub>i</sub>h)。已等多久被消去，下一跳方向的條件分布也沒變，所以不需要把「已經等了幾秒」另列為狀態。若停留時間固定為 2 秒，已在這裡 1.8 秒和剛到，接下來 0.3 秒內是否會跳就不同。</p>
+<figure><div style="text-align:center;padding:.6rem">A ［0, 0.5）　→　B ［0.5, 2）　→　A ［2, 3）　→　C</div><figcaption>依 Gallager 圖 6.2 的時間軸重排，自編數字：依序停了 0.5、1.5、1 秒。所以 X(1)＝B，在 2 秒讀到 A，不是 B。</figcaption></figure>
+<div class="reading-check-prompt" id="markov-ctmc-sample-path-check"><p><strong>自查：</strong>跳躍紀錄從 A 出發，依序到 C、B、A；前三段各停 0.2、0.7、0.4 秒。求第二次跳躍時點、X(0.85) 與第二次剛跳完時的狀態。另問：假如 C 的離開率為每秒 2，在 C 已待 0.3 秒還沒跳，從那一刻起再等超過 0.5 秒的條件機率是多少？最後一問只給定到目前為止的資訊，不把已知完整路徑當條件。</p>
+<details><summary>展開解答</summary><p>第二次跳躍在 0.2＋0.7＝0.9 秒。0.85 秒尚在 C，0.9 秒跳完後在 B。C 中剩餘等待時間仍是速率 2 的指數分布，機率為 e<sup>−2×0.5</sup>＝e<sup>−1</sup>。</p></details></div>
+<p>原始教材：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/39a87732501aeba518cb3cc47e7e3541_MIT6_262S11_chap06.pdf#page=2">MIT 6.262，Gallager §6.1，圖 6.2、定義 6.1.1 與式 (6.2)–(6.3)，印刷 pp.263–264（PDF pp.2–3）</a>。時間軸概念依教材重述，算例與自查為本站編寫。</p>
+</section>
+<section id="generator">
+<h2 data-topic-terms="生成矩陣|generator matrix">生成矩陣放速率，欄和是零</h2>
+<p>沿用欄向量：從狀態
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+出發的速率放在第
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+欄。非對角元素為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn><mo>,</mo><mi>n</mi></mrow></msub><mo>=</mo><mi>λ</mi></mrow><annotation encoding="application/x-tex">Q_{n+1,n}=\lambda</annotation></semantics></math>
+與
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Q</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>n</mi></mrow></msub><mo>=</mo><mi>μ</mi></mrow><annotation encoding="application/x-tex">Q_{n-1,n}=\mu</annotation></semantics></math>（後者只在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n\ge1</annotation></semantics></math>）。對角元素
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Q</mi><mrow><mi>n</mi><mo>,</mo><mi>n</mi></mrow></msub><annotation encoding="application/x-tex">Q_{n,n}</annotation></semantics></math>
+是離開速率加負號。在 0 處是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>λ</mi></mrow><annotation encoding="application/x-tex">-\lambda</annotation></semantics></math>，其餘是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mo form="prefix" stretchy="false">(</mo><mi>λ</mi><mo>+</mo><mi>μ</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">-(\lambda+\mu)</annotation></semantics></math>，欄和皆為零。</p>
+<p>看一段很短的時間
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>，留在原狀態的機率約是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mi>h</mi><msub><mi>Q</mi><mrow><mi>n</mi><mo>,</mo><mi>n</mi></mrow></msub></mrow><annotation encoding="application/x-tex">1+hQ_{n,n}</annotation></semantics></math>，往相鄰狀態的機率約是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+乘對應速率。對角取負號是因為離開會減少原狀態的機率。令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">v(t)</annotation></semantics></math>
+表示各狀態的分布，短時間的分布變化量除以
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>，讓
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math>
+趨近零，得前向方程
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>v</mi><mo>′</mo></msup><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>Q</mi><mi>v</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+v'(t)=Qv(t).
+</annotation></semantics></math> 對有限狀態、時間齊次的鏈，解為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mi>v</mi><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">v(t)=P(t)v(0)</annotation></semantics></math>，其中
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msup><mi>e</mi><mrow><mi>Q</mi><mi>t</mi></mrow></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>I</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+P(t)=e^{Qt},\qquad P(0)=I.
+</annotation></semantics></math>
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(t)</annotation></semantics></math>
+的第
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
+欄是從
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
+出發、經過時間
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+的分布。這個有限矩陣公式說明
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>
+如何產生轉移機率。下面的無限容量佇列則直接由局部平衡求穩態。</p>
+</section>
+<section id="local-balance">
+<h2 data-topic-terms="局部平衡|local balance">穿過同一條邊的流量相等</h2>
+<p>穩態下看「0 到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>」這一側。只有
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>→</mo><mi>n</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n\to n+1</annotation></semantics></math>
+會流出去，只有
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>+</mo><mn>1</mn><mo>→</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">n+1\to n</annotation></semantics></math>
+會流進來，因此在到達率
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda&gt;0</annotation></semantics></math>、服務率
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>μ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\mu&gt;0</annotation></semantics></math>
+的模型裡，
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><msub><mi>π</mi><mi>n</mi></msub><mo>=</mo><mi>μ</mi><msub><mi>π</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>n</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mi>…</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\lambda\pi_n=\mu\pi_{n+1},\qquad n=0,1,\ldots .
+</annotation></semantics></math> 令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mi>λ</mi><mi>/</mi><mi>μ</mi></mrow><annotation encoding="application/x-tex">\rho=\lambda/\mu</annotation></semantics></math>，從
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mn>0</mn></msub><annotation encoding="application/x-tex">\pi_0</annotation></semantics></math>
+逐格乘上
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ρ</mi><annotation encoding="application/x-tex">\rho</annotation></semantics></math>。若
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\rho&lt;1</annotation></semantics></math>，幾何級數可以正規化，得到
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mi>n</mi></msub><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>ρ</mi><mo form="postfix" stretchy="false">)</mo><msup><mi>ρ</mi><mi>n</mi></msup><mo>,</mo><mspace width="2.0em"></mspace><mi>n</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mi>…</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\pi_n=(1-\rho)\rho^n,\qquad n=0,1,\ldots .
+</annotation></semantics></math></p>
+<p>本例
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">\rho=1/2</annotation></semantics></math>，穩態下
+0 個的機率為 1/2，1 個的機率為 1/4，所以至少 2 個的機率為
+1/4。從空系統剛開始的瞬間機率是
+0。要用上述分布描述當下，須從穩態初始化，或將它當成穩定系統的長時間極限。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜服務速度降到每秒 1 次</h2>
+<p>保留每秒 1
+次的到達率。在空系統的生成矩陣欄位有哪些非零值？還能得到原來形式的穩態機率嗎？</p>
+<details class="note"><summary>核對答案</summary><p>離開 0 向 1 的速率仍是 1，對角仍是 −1。此時
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ρ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\rho=1</annotation></semantics></math>，相鄰平衡迫使全部
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>π</mi><mi>n</mi></msub><annotation encoding="application/x-tex">\pi_n</annotation></semantics></math>
+相等，無法使可數無限個權重加成 1。這個無限容量模型沒有穩態機率分布。</p></details>
+</section>
+
+<section id="markov-ctmc-jump-vs-time">
+<h2 data-topic-terms="嵌入跳躍鏈|停留時間|時間穩態|embedded jump chain">每跳一次就記一筆，不等於每隔一秒記一筆</h2>
+<p>同一條連續時間 Markov 鏈，可以只在真正換狀態時記錄，得到嵌入跳躍鏈；也可以在任意時間觀察。前者數的是<strong>跳到各態幾次</strong>，後者看的是<strong>各態共占多久</strong>。若某個狀態停得特別久，它未必常被跳入，卻容易在任意時刻被看到。</p>
+<p>考慮至少兩態、有限不可約的鏈。令 ν<sub>i</sub>＝−<var>Q</var><sub>ii</sub>&gt;0，表示離開 <var>i</var> 的總速率；停留時間平均是 1/ν<sub>i</sub>。以本站欄為起點，跳躍矩陣 <var>J</var><sub>ji</sub>＝<var>Q</var><sub>ji</sub>/ν<sub>i</sub>（<var>j</var>≠<var>i</var>），對角為 0。它只記真正換態，不是均勻化時鐘含空操作的離散鏈。設 π<sup>跳</sup> 是 <var>J</var> 的穩態分布；在長時間的跳躍紀錄中，落到 <var>i</var> 的次數占比趨向 π<sup>跳</sup><sub>i</sub>，即使跳躍鏈有週期，這種<strong>累計次數占比</strong>仍有意義。</p>
+<p>每次落到 <var>i</var> 所貢獻的平均時間是 1/ν<sub>i</sub>，所以期數的比例要乘平均停留，再用所有狀態加起來的時間歸一。得到連續時間的穩態 <var>p</var>：</p>
+<div class="eq"><p><var>p</var><sub>i</sub>＝[π<sup>跳</sup><sub>i</sub>/ν<sub>i</sub>] ÷ ∑<sub>k</sub>[π<sup>跳</sup><sub>k</sub>/ν<sub>k</sub>]。</p></div>
+<p>也可直接從矩陣核對。令 <var>D</var> 是對角上放 ν<sub>i</sub> 的矩陣，則 <var>Q</var>＝(<var>J</var>−<var>I</var>)<var>D</var>：每欄的速率等於該欄跳躍機率乘總離開率，再補上對角的負速率。因此 <var>Qp</var>＝0 等價於 <var>J</var>(<var>Dp</var>)＝<var>Dp</var>。由跳躍鏈的唯一性，<var>Dp</var> 必與 π<sup>跳</sup> 成比例，歸一後就是上式。反過來，若已知時間穩態，乘 ν<sub>i</sub> 再歸一，便得到跳躍次數的占比。</p>
+<p><strong>算例｜各站跳入次數一樣，時間卻不同。</strong> 三態依序確定跳 A→B→C→A，離開速率依序為每秒 1、2、4。每輪三態各遇到一次，所以 π<sup>跳</sup>＝(1/3,1/3,1/3)；一輪的平均時間為 1＋1/2＋1/4＝7/4 秒。按各態平均停留時間歸一，時間穩態為 (4/7,2/7,1/7)，而長期跳躍頻率為每輪 3 跳除以 7/4 秒，得 12/7 跳／秒。用流量交叉核對： (4/7)×1＝(2/7)×2＝(1/7)×4，每個狀態的流入、流出相等。</p>
+<div class="reading-check-prompt" id="markov-ctmc-jump-vs-time-check">
+<p><strong>自查｜同樣的跳躍順序，改停留速度。</strong> A→B→C→A 依序確定跳躍，離開速率依序為每秒 3、6、2。假設所有停留時間均服從相應的指數分布。請求三態的跳躍次數占比、在連續時間中各態穩態機率，以及每秒平均的長期跳數。哪一態最容易在隨機時刻被看到？</p>
+<details class="reading-check"><summary>查看解答</summary><p>跳躍次數占比仍各 1/3；平均停留依序為 1/3、1/6、1/2 秒，合計恰為每輪 1 秒，所以時間穩態依序為 (1/3,1/6,1/2)，C 最容易被看到。每輪三跳，長期速率為每秒 3 跳。</p></details>
+</div>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/39a87732501aeba518cb3cc47e7e3541_MIT6_262S11_chap06.pdf#page=9">Gallager，MIT 6.262 §6.2.2–6.2.3，印 269–272／PDF 8–11，定理 6.2.1、式 (6.15)–(6.17)</a>。本站限有限不可約情況，用生成矩陣交叉推導穩態；三態數值例和自查為本站編寫。</p>
+</section>
+
+<section id="markov-ctmc-multiserver-queue">
+<h2 data-topic-terms="M/M/m|多服務台佇列|出生死亡過程">同時服務的人變多了：M/M/m 的服務完成率不是一直等於 μ</h2>
+<p>在 M/M/<var>m</var> 中，到達是率 λ 的 Poisson 過程；有 <var>m</var> 個相同服務台，每人的服務時間獨立且服從率 μ 的指數分布。狀態 <var>i</var> 是系統內總人數，含等待和正在服務的人；系統可排隊，沒有容量限制。每次到達令 <var>i</var> 加 1，率都是 λ。顧客服務完成離開系統的速率，則要看<strong>正在服務的台數</strong>：若有 <var>i</var> 人，只會有 min(<var>i</var>,<var>m</var>) 台在工作，各台的完成率加起來，故服務完成總速率是 min(<var>i</var>,<var>m</var>)μ，空系統服務完成率為 0。若問 Markov 鏈離開狀態 <var>i</var> 的總轉移率，還要加上到達率 λ，因為新到達也會改變狀態。</p>
+<figure style="margin:1rem auto;max-width:36rem"><svg viewBox="0 0 510 163" style="display:block;width:100%;height:auto" role="img" aria-labelledby="markov-mm3-arrow-title" xmlns="http://www.w3.org/2000/svg"><title id="markov-mm3-arrow-title">M/M/3 相鄰狀態出生死亡率，往右皆為 λ，往左依序為 μ、2μ、3μ、3μ</title><defs><marker id="markov-mm3-arrowtip" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#275140"/></marker></defs><g fill="none" stroke="#275140" stroke-width="2.8" marker-end="url(#markov-mm3-arrowtip)"><path d="M57 74H105"/><path d="M105 96H57"/><path d="M150 74H198"/><path d="M198 96H150"/><path d="M243 74H291"/><path d="M291 96H243"/><path d="M336 74H384"/><path d="M384 96H336"/></g><g fill="#edf5ee" stroke="#275140" stroke-width="2"><circle cx="35" cy="85" r="17"/><circle cx="128" cy="85" r="17"/><circle cx="221" cy="85" r="17"/><circle cx="314" cy="85" r="17"/><circle cx="407" cy="85" r="17"/></g><g fill="#193b2f" font-family="system-ui,sans-serif" font-size="21" text-anchor="middle"><text x="35" y="92">0</text><text x="128" y="92">1</text><text x="221" y="92">2</text><text x="314" y="92">3</text><text x="407" y="92">4</text><text x="466" y="92">⋯</text><text x="81" y="60">λ</text><text x="174" y="60">λ</text><text x="267" y="60">λ</text><text x="360" y="60">λ</text><text x="81" y="125">μ</text><text x="174" y="125">2μ</text><text x="267" y="125">3μ</text><text x="360" y="125">3μ</text></g></svg><figcaption>教材圖 6.10 重繪：M/M/3 在滿三台之前，服務完成總速率會隨人數增加；第 4 人起只能等待，服務完成總速率維持 3μ。</figcaption></figure>
+<p>令 π<sub>i</sub> 為穩態中有 <var>i</var> 人的機率。穩態下集合 {0,…,<var>i</var>} 的總機率不變，跨過集合邊界的只有 <var>i</var> 與 <var>i</var>＋1 之間的流量，因此 π<sub>i</sub>λ＝π<sub>i＋1</sub>min(<var>i</var>＋1,<var>m</var>)μ（把這些等式加回每個狀態的總流量，便可驗證穩態方程）。設 <var>a</var>＝λ/μ、ρ＝λ/(<var>m</var>μ)。人少時連續乘 <var>a</var>/1、<var>a</var>/2、…；滿台後每多一人只乘同一個 ρ：</p>
+<div class="eq"><p>π<sub>i</sub>＝π<sub>0</sub><var>a</var><sup><var>i</var></sup>/<var>i</var>!（0≤<var>i</var>≤<var>m</var>）；π<sub><var>m</var>＋<var>k</var></sub>＝π<sub>0</sub>(<var>a</var><sup><var>m</var></sup>/<var>m</var>!)ρ<sup><var>k</var></sup>（<var>k</var>≥0）。</p></div>
+<p>因此用人數 0 到 <var>m</var>−1 的權重，外加由 <var>m</var> 開始的幾何尾和，求出歸一化：π<sub>0</sub>＝1/[∑<sub><var>i</var>＝0</sub><sup><var>m</var>−1</sup><var>a</var><sup><var>i</var></sup>/<var>i</var>!＋<var>a</var><sup><var>m</var></sup>/(<var>m</var>!(1−ρ))]。只有 ρ&lt;1 時，無限尾端才加得完。ρ≥1 時不是把單台公式硬套，而是根本無法得到總和為 1 的穩態機率。</p>
+<p><strong>算例｜三台服務、λ＝2、μ＝1。</strong> 此時 <var>a</var>＝2、ρ＝2/3。未歸一的 0、1、2 人權重是 1、2、2；從 3 人起的權重和是 (2³/3!)/(1−2/3)＝4。因此 π<sub>0</sub>＝1/(1＋2＋2＋4)＝1/9，穩態隨機挑一個時刻，三台都忙的機率＝4/9。剛好 3 人的機率則只是 (1/9)(2³/3!)＝4/27；三台都忙還包含有 4、5、……人待在系統內，不能只算一格。</p>
+<div class="reading-check-prompt" id="markov-ctmc-multiserver-queue-check">
+<p><strong>自查｜到達率降到 1。</strong> 不限等待人數的 M/M/3，λ＝1，每台 μ＝1。請寫出系統有 2 人、4 人時，顧客服務完成離開系統的總速率（不計新到達）；再將 0、1、2 人的權重與從 3 人起的幾何尾和分開，算出空系統的穩態機率，以及隨機挑一個穩態時刻三台都忙的機率。</p>
+<details class="reading-check"><summary>查看解答</summary><p>有 2 人、4 人時的服務完成總速率分別為 2、3；若連新到達也算進離開該狀態的總轉移率，則分別是 3、4。此時 <var>a</var>＝1、ρ＝1/3；前三個權重是 1、1、1/2，從 3 人起的權重和是 (1/6)/(1−1/3)＝1/4。總權重 11/4，空系統機率是 4/11，三台都忙的機率是 (1/4)/(11/4)＝1/11。</p></details>
+</div>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/39a87732501aeba518cb3cc47e7e3541_MIT6_262S11_chap06.pdf#page=20">Gallager，MIT 6.262 §6.5，印 281–282／PDF 20–21，式 (6.44)–(6.46)、圖 6.10</a>。保留三台服務的原圖率與機率推導；數值算例和自查為本站編寫。</p>
+</section>
+
+<section id="markov-ctmc-mm1-jump-bias">
+<h2>空佇列等很久，為什麼逐次記錄卻不常看到 0？</h2>
+<p>先分清教材圖 6.3 上的兩種數字：節點旁是每秒的總離開率，箭頭旁是<strong>下一次確實發生跳躍時</strong>的方向機率。以穩定的 M/M/1（到達率 \(0&lt;\lambda&lt;\mu\)，服務率 \(\mu\)）為例：</p>
+<figure><div style="font-size:1rem;text-align:center;padding:.7rem"><strong>0 ⇄ 1 ⇄ 2 ⇄ 3 ⇄ ⋯</strong><br>向右：第一條為 1，其餘為 \(\lambda/(\lambda+\mu)\)。<br>向左：每條為 \(\mu/(\lambda+\mu)\)。<br>離開率：0 的節點是 \(\lambda\)，其他節點是 \(\lambda+\mu\)。</div><figcaption>依 Gallager 圖 6.3 重排；狀態 0 沒有顧客可完成服務，故下一跳必到狀態 1。</figcaption></figure>
+<p>令 \(\rho=\lambda/\mu\)，\(b_i\) 是跳躍鏈的平穩機率，也就是逐次記錄跳入的狀態所得的長期比例。跨 \(0\leftrightarrow1\) 的流量相等，給出 \(b_0=b_1\mu/(\lambda+\mu)\)，所以 \(b_1=(1+\rho)b_0\)。跨其餘相鄰邊，兩側有相同的分母 \(\lambda+\mu\)，所以 \(b_{i+1}/b_i=\rho\)（\(i\ge1\)）。正規化得到</p>
+<div class="math">\[1=b_0\left(1+\frac{1+\rho}{1-\rho}\right),\qquad b_0=\frac{1-\rho}{2},\qquad b_i=\frac{1-\rho^2}{2}\rho^{i-1}\ (i\ge1).\]</div>
+<p>若不是每跳記一次，而是問「長期有多少時間是空的」，要除以各自的離開率。取 \(\lambda=1,\mu=4\) 時，逐跳看到空的比例是 \(3/8\)；時間取樣下，空狀態尚未正規化的權重是 \((3/8)/1=3/8\)，其餘合起來的權重是 \((5/8)/5=1/8\)，所以空的時間比例是 \(3/4\)，也和前面用速率平衡得到的 \(1-\rho\) 一致。到達越稀疏，過程越常在空佇列等待；但每次從 0 離開都必經狀態 1，逐跳記錄不會有同樣高的空狀態比例。</p>
+<div class="reading-check-prompt" id="markov-ctmc-mm1-jump-bias-check"><p><strong>自查：</strong>設 \(\lambda=2\)、\(\mu=3\)（每秒）。請算出逐跳記錄時，看到狀態 1 的平穩比例；再算出長期處於狀態 1 的時間比例。哪個比較大？</p>
+<details><summary>展開解答</summary><p>\(\rho=2/3\)，所以逐跳記錄得 \(b_1=(1-(2/3)^2)/2=5/18\)。時間穩態由前述局部平衡公式得 \(p_1=(1-\rho)\rho=2/9\)。逐跳比例較大；非空狀態較快離開，因此拿每次跳入的紀錄代替時間取樣，會把這裡的狀態 1 算得太多。</p></details></div>
+<p>原始教材：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/39a87732501aeba518cb3cc47e7e3541_MIT6_262S11_chap06.pdf#page=3">MIT 6.262，Gallager §6.1，Example 6.1.1、圖 6.3、式 (6.4)，印刷 pp.264–265（PDF pp.3–4）</a>。推導依教材重述，數值算例與自查為本站編寫。</p>
+</section>
+<section id="markov-ctmc-infinite-normalization">
+<h2>狀態有無限多個時：跳躍鏈有穩態，時間權重也一定能正規化嗎？</h2>
+<p>有限狀態的分母 <span class="math">\(C=\sum_i \pi_i^{\mathrm{jump}}/\nu_i\)</span> 是有限和；換成可數無限狀態，就得另外檢查它是否收斂。若實際跳躍鏈不可約、正常返（有平穩分布），各狀態的平均停留時間為 <span class="math">\(1/\nu_i\)</span>，且離開率有共同有限上界，則 <span class="math">\(C&lt;\infty\)</span> 才能將時間權重正規化。離開率有上界可避免有限時間內無限次跳躍，卻不能阻止高編號狀態的停留時間太長。</p>
+<p><strong>怎麼檢查：</strong>想像每次回到狀態 0 到下一次回到 0 為一輪。跳躍鏈正常返時，一輪內在狀態 <span class="math">\(i\)</span> 的期望訪問數是 <span class="math">\(\pi_i^{\mathrm{jump}}/\pi_0^{\mathrm{jump}}\)</span>；乘每次平均停留長度後相加，整輪期望時間便是 <span class="math">\(C/\pi_0^{\mathrm{jump}}\)</span>。此外，出生死亡模型若有平穩時間分布，任一相鄰狀態切口的流量都要平衡；代入 <span class="math">\(Q_{ji}=\nu_iJ_{ji}\ (i\ne j)\)</span>，得到 <span class="math">\(p_i\nu_i\propto\pi_i^{\mathrm{jump}}\)</span>。所以如下例，權重發散時，不能把不會加成 1 的平衡權重當成機率。</p>
+<p><strong>教材圖 6.8 的模型：</strong>在 0 時必跳到 1；在每個 <span class="math">\(i\ge1\)</span>，跳向右鄰機率 0.4、跳向左鄰 0.6；離開率為 <span class="math">\(\nu_i=2^{-i}\)</span>。圖中標示的是<strong>跳躍機率</strong>；速率還要乘起點的離開率。</p>
+<figure><div style="font-size:1rem;text-align:center;padding:.7rem;color:inherit"><strong>0 ⇄ 1 ⇄ 2 ⇄ 3 ⇄ ⋯</strong><br>向右：第一條 1，其餘 0.4；向左：各為 0.6。<br>節點離開率從左至右：1、1/2、1/4、1/8、⋯</div><figcaption>依 Gallager 圖 6.8 重排的相鄰轉移圖。越往右，兩個方向的實際跳躍都變慢。</figcaption></figure>
+<p>跳躍鏈相鄰平衡給出 <span class="math">\(\pi_1^{\mathrm{jump}}=\pi_0^{\mathrm{jump}}/0.6\)</span>；從狀態 1 開始，後一項是前一項的 <span class="math">\(0.4/0.6=2/3\)</span>，所以幾何尾端可以加總。改按時間計，後一項權重還要多乘 <span class="math">\(2\)</span>，比例變成 <span class="math">\(4/3\)</span>；權重甚至不趨近零，不能正規化。問題不在它永遠不回來，而在每輪回來所需的<strong>平均時間</strong>無限大。</p>
+<div class="reading-check-prompt" id="markov-ctmc-infinite-normalization-check">
+<p><strong>自查：</strong>保留圖中的全部跳躍機率，只把離開率改成 <span class="math">\(\nu_i=(4/5)^i\)</span>（<span class="math">\(i=0,1,2,\ldots\)</span>）。請算出從狀態 1 開始，後一項時間權重除以前一項是多少；能否正規化？若能，求平穩時刻落在狀態 0 的機率。</p>
+<details><summary>展開解答</summary><p>新尾端比率為 <span class="math">\((2/3)(5/4)=5/6\)</span>，可以正規化。以狀態 0 的權重為 1，狀態 1 的權重是 <span class="math">\((1/0.6)(5/4)=25/12\)</span>。總重為 <span class="math">\(1+(25/12)/(1-5/6)=27/2\)</span>，所以狀態 0 的時間機率是 <span class="math">\(2/27\)</span>。</p></details>
+</div>
+<p>原始教材：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/39a87732501aeba518cb3cc47e7e3541_MIT6_262S11_chap06.pdf#page=11">MIT 6.262，Gallager 第 6 章 §6.2.3、§6.2.6，印刷 pp.272–275（PDF pp.11–14）</a>。圖 6.8 與原模型依教材重述，變更離開率的自查為本站編寫。</p>
+</section>
+<section id="markov-ctmc-time-reversal">
+<h2 data-topic-terms="連續時間可逆|反向速率|time reversal|reversibility">把連續時間鏈倒放，狀態停留多久與往哪裏跳要分開看</h2>
+<p>設有限連續時間鏈已從穩態 π 起步，以下只討論 π<sub>i</sub>&gt;0 的狀態。沿用本站欄慣例，<var>Q</var><sub>ji</sub> 是向前從 <var>i</var> 跳到 <var>j</var> 的速率。倒著看時，從 <var>i</var> 去 <var>j</var> 對應原本先在 <var>j</var>、稍後在 <var>i</var>。不能把矩陣單純轉置，因為倒著問仍是<strong>給定目前在 <var>i</var></strong>，要除以 π<sub>i</sub>。</p>
+<p>寫成短時間 δ 的機率：穩態下，「較早在 <var>j</var>、δ 之後在 <var>i</var>」的機率為 π<sub>j</sub>[δ<var>Q</var><sub>ij</sub>＋<var>o</var>(δ)]（<var>i</var>≠<var>j</var>）。改成在後一刻已知 <var>i</var> 的條件機率，除以 π<sub>i</sub>；再除 δ、令 δ 趨向 0，就得到倒放的速率：</p>
+<div class="eq"><p><var>Q</var><sup>反</sup><sub>ji</sub>＝π<sub>j</sub><var>Q</var><sub>ij</sub>/π<sub>i</sub>（<var>j</var>≠<var>i</var>）。</p></div>
+<p>倒放仍是 Markov：對反向相鄰取樣時刻，條件機率是 π<sub>j</sub><var>P</var><sub>ij</sub>(<var>t</var>)/π<sub>i</sub>。把正向路徑乘積從後往前重排，中途的 π 權重逐項消掉，所以已知反向現在的狀態，不必再依賴反向更早的狀態。這與離散鏈用 Bayes 法則的做法一致，但這裏取短時間斜率得到的是<strong>速率</strong>，不是單步跳轉機率。</p>
+<p>把倒放從同一個 <var>i</var> 出發的速率加總，由穩態式 ∑<sub>j</sub><var>Q</var><sub>ij</sub>π<sub>j</sub>＝0 可得，倒放的離開總率仍是 −<var>Q</var><sub>ii</sub>。也就是說，倒放不改變狀態的停留率，但可以改變離開後選哪一站。若每對狀態都滿足 π<sub>i</sub><var>Q</var><sub>ji</sub>＝π<sub>j</sub><var>Q</var><sub>ij</sub>，倒放的每條速率都和正放相同，才稱為<strong>可逆</strong>。</p>
+<figure style="margin:1rem auto;max-width:34rem"><svg viewBox="0 0 420 150" style="display:block;width:100%;height:auto" role="img" aria-labelledby="markov-ctmc-reverse-fig-title" xmlns="http://www.w3.org/2000/svg"><title id="markov-ctmc-reverse-fig-title">正向依序走 i、j、k，反向從 k 回到 j 再到 i，j佔用同一段時間</title><defs><marker id="markov-ctmc-reverse-fig-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#244e40"/></marker></defs><rect x="145" y="24" width="132" height="90" fill="#edf5ee"/><g fill="none" stroke="#244e40" stroke-width="2.5" marker-end="url(#markov-ctmc-reverse-fig-arrow)"><path d="M75 48H366"/><path d="M366 103H75"/></g><g fill="#193b2f" font-family="system-ui,sans-serif" font-size="18" text-anchor="middle"><text x="39" y="52">正放</text><text x="39" y="107">倒放</text><text x="104" y="40">i</text><text x="212" y="40">j</text><text x="322" y="40">k</text><text x="104" y="94">i</text><text x="212" y="94">j</text><text x="322" y="94">k</text><text x="145" y="138">t₁</text><text x="277" y="138">t₂</text></g></svg><figcaption>教材圖 6.11 的時間軸重繪：正放在 t₁ 進入 j、t₂ 離開，倒放則在 t₂ 進入、t₁ 離開。同一段時間仍在 j，只是方向顛倒。</figcaption></figure>
+<p><strong>算例｜各站同樣常見，卻有環流。</strong> 三站 A、B、C 各以率 2 順著 A→B→C→A 跳，也各以率 1 走反方向。每站總流入與總流出率都為 3，故 π 各為 1/3。倒放從 A 到 B，要讀正放的 B→A（率 1），並乘 (1/3)/(1/3)，得 1；倒放從 A 到 C 則讀 C→A（率 2），得 2。離開 A 的速率仍為 3，但兩條方向的速率對調，因此這條鏈有穩態，卻不可逆。</p>
+<div class="reading-check-prompt" id="markov-ctmc-time-reversal-check">
+<p><strong>自查｜三態的穩態權重不相等。</strong> 有一條處於穩態的連續時間鏈，π 依 1、2、3 為 (1/2,1/3,1/6)。正放速率是：1→2 為 2/3、1→3 為 1/3；2→1 為 1/2、2→3 為 1；3→1 為 2、3→2 為 1。請求倒放從 2 到 1、3 的速率，求離開 2 的總速率，並判斷鏈是否可逆。</p>
+<details class="reading-check"><summary>查看解答</summary><p>倒放 2→1 讀正放 1→2，得 (1/2)(2/3)/(1/3)＝1；倒放 2→3 讀正放 3→2，得 (1/6)×1/(1/3)＝1/2。總率為 3/2，仍等於正放的 1/2＋1，但個別速率不同，故不可逆。若只轉置正放速率，會錯拿 2/3 和 1。</p></details>
+</div>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/39a87732501aeba518cb3cc47e7e3541_MIT6_262S11_chap06.pdf#page=21">Gallager，MIT 6.262 §6.6，印 282–283／PDF 21–22，圖 6.11 與式 (6.49)–(6.50)</a>。依本站欄慣例重述；兩個三態數值題為本站編寫。</p>
+</section>
+
+<footer>
+<h2>來源與回讀</h2>
+<p>Bertsekas 與 Tsitsiklis《Introduction to Probability》2e
+§7.5，Ross《Introduction to Probability Models》10e
+§§6.2–6.5、8.2–8.3。 <a href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/pages/resource-index/">MIT 6.041SC 講義索引</a></p>
+<p><a href="/principle-explorer-pages/mathematics/exponential-waiting-time/#memorylessness">指數等待</a></p>
+<p><a href="/principle-explorer-pages/mathematics/stochastic-processes/lessons/stationarity-and-lag/">讀下一篇</a> · <a href="/principle-explorer-pages/mathematics/stochastic-processes/continuous-markov-chains/">回單元目錄</a></p>
+</footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>公鑰加密、金鑰協議和金鑰封裝，各交付什麼？｜原理探索所</title><meta name="description" content="用輸入、輸出與角色比較三種公鑰工具。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/public-key-and-key-establishment/">數論、公鑰與金鑰建立</a></p>
+<h1>公鑰加密、金鑰協議和金鑰封裝，各交付什麼？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/previews/public-key-encryption-agreement-and-kem.svg" width="650" height="166" alt="用輸入、輸出與角色比較三種公鑰工具。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">平台雙方想保護後面的作業資料，可以建立共享金鑰，再用對稱介面保護內容。在建立那個祕密的步驟，公鑰加密、金鑰協議與金鑰封裝的輸入輸出不同。差別可以從「誰指定待交付的資料」看出。</p></header>
+<section id="public-key-interfaces">
+<h2 data-topic-terms="金鑰封裝|key encapsulation|KEM">用三個介面看角色</h2>
+<div class="table-scroll"><table aria-label="用輸入、輸出與角色比較三種公鑰工具。" data-reading-table="standard">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr>
+<th scope="col">方法</th>
+<th scope="col">一方提供或產生什麼</th>
+<th scope="col">另一方如何得到結果</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">公鑰加密（PKE）</th>
+<td>發件者選好明文，用收件者公鑰產生密文</td>
+<td>收件者用私鑰還原明文</td>
+</tr>
+<tr>
+<th scope="row">金鑰協議（以 DH 為例）</th>
+<td>各方有自己的祕密輸入，並送出公開群元素</td>
+<td>各自把收到的公開值與自己的祕密輸入結合，算出同一份材料</td>
+</tr>
+<tr>
+<th scope="row">金鑰封裝（KEM）</th>
+<td>封裝方以收件者公鑰為輸入，取得封裝密文和新產生的共享祕密</td>
+<td>收件者用私鑰解封裝密文，得到相同共享祕密</td>
+</tr>
+</tbody>
+</table></div>
+<p>公鑰加密的訊息由發件者選擇。KEM 先由收件者生成封裝公鑰與解封私鑰。封裝介面沒有任意明文這個欄位，輸出的是新產生的祕密和便於傳送的封裝密文。數位簽章由獨立的簽章介面產生。大量作業資料仍走後面的對稱認證加密，而不是塞入解封裝介面。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 133" role="img" aria-label="Public key / Encapsulate / Ciphertext + secret" data-lesson-diagram>
+<rect x="12.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="60.0" y="40" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Public key</text>
+<text x="60.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">Receiver&#x27;s key</text>
+<rect x="124.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="172.0" y="40" fill="#a34b30" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Encapsulate</text>
+<text x="172.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">Sender&#x27;s</text>
+<text x="172.0" y="85" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">operation</text>
+<rect x="236.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="284.0" y="40" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Ciphertext +</text>
+<text x="284.0" y="54" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">secret</text>
+<text x="284.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">Two outputs</text>
+<polyline points="110.00,56.00 122.00,56.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="118.00,52.00 122.00,56.00 118.00,60.00" fill="none" stroke="#2c7261" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="222.00,56.00 234.00,56.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="230.00,52.00 234.00,56.00 230.00,60.00" fill="none" stroke="#2c7261" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg><figcaption>用輸入、輸出與角色比較三種公鑰工具。</figcaption></figure>
+</section>
+<section id="kem-correctness">
+<h2 data-topic-terms="解封裝|decapsulation">對照正確性和失敗回傳</h2>
+<p>KEM 的正確性要求：對合規生成的金鑰對和正常產生的封裝密文，解封裝所得應和封裝方得到的祕密一致，方案也可能以明確的失敗率界線描述例外。至於格式錯誤或驗證不符時，是否交回顯式錯誤，取決於方案。某些方案在指定的無效密文情況下回傳替代祕密，呼叫端不能把它當作 AEAD 的「明文或失敗」契約。</p>
+<p>這三種方法提供的資料及操作不同，也不自動說明公鑰屬於誰。用到公開金鑰或對方的公開值時，仍須透過協定建立所需的信任和身分保證。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜從封裝方手上接到什麼？</h2>
+<p>收件者有一對公私鑰，發件者想交付一批作業資料。用抽象的 KEM 與 AEAD 介面，說出發件者和收件者各握有什麼，以及哪一步產生資料密文。</p>
+<details class="note"><summary>核對答案</summary><p>發件者用收件者公鑰封裝，得封裝密文和共享祕密材料。收件者用自己的私鑰解開封裝密文，取得對應材料。兩方依同一規格衍生對稱金鑰後，作業資料的密文由發件者在 AEAD 步驟產生，不是由 KEM 封裝產生。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Boneh 與 Shoup《A Graduate Course in Applied Cryptography》第 10–12 章。 <a href="https://crypto.stanford.edu/~dabo/cryptobook/">Boneh–Shoup 參考書</a></p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/public-key-and-key-establishment/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/diffie-hellman-three-problems/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/elgamal-encryption-correctness/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

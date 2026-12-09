@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 166" role="img" aria-label="Offline smoothing uses observations on both sides"><rect width="100%" height="100%" fill="#142a30"/>
+<text x="325" y="33" fill="#82dcc0" font-family="system-ui,sans-serif" font-size="20" text-anchor="middle">Estimate the middle from both sides</text>
+<polyline points="153.00,88.00 497.00,88.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="325" y="137" fill="#ffc991" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">Estimate</text>
+<text x="153" y="137" fill="#82dcc0" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">Past</text>
+<text x="497" y="137" fill="#82dcc0" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">Future</text>
+<circle cx="153" cy="88" r="5" fill="#82dcc0"/>
+<circle cx="239" cy="88" r="5" fill="#82dcc0"/>
+<circle cx="325" cy="88" r="9" fill="#ffc991"/>
+<circle cx="411" cy="88" r="5" fill="#82dcc0"/>
+<circle cx="497" cy="88" r="5" fill="#82dcc0"/>
+</svg>

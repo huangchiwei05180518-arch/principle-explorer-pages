@@ -1,0 +1,1 @@
+.slot-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(7.3rem,1fr));gap:.55rem;padding:.4rem 0}.slot-list label{display:block}.slot-list select{display:block;width:100%;margin-top:.18rem}#legend{min-height:1.8em}

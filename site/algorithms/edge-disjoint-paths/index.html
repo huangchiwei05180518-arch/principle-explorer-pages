@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>邊不相交路徑與單位容量最大流｜原理探索所</title><meta name="description" content="兩條從起點到終點的路徑，如果沒有共用任何一條邊，就叫邊不相交。它們仍可以經過同一個頂點。在有向圖中，把每條原邊的容量設為 1，最大流值就是最多能同時找到的邊不相交路徑數。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<link rel="stylesheet" href="/principle-explorer-pages/algorithms/graph-step-figure.css">
+<link rel="stylesheet" href="/principle-explorer-pages/algorithms/network-flow/flow-figures.css">
+</head><body>
+<a class="skip" href="#main">跳至本文內容</a>
+<header><a class="brand" href="/principle-explorer-pages/courses/">原理探索所</a><a href="/principle-explorer-pages/algorithms/units/network-flow/#article-directory">文章目錄</a></header>
+<main id="main" data-article-body tabindex="-1">
+<section class="hero">
+<div class="eyebrow">資工 / 演算法 / 網路流與最小割</div>
+<h1 data-search-alias="邊不相交路徑|邊互斥路徑|edge-disjoint paths|edge disjoint paths">邊不相交路徑與單位容量最大流</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/lesson-previews/edge-disjoint-paths.svg" width="520" height="152" alt="上方與下方兩條路碰到同一個中央點，進出時各走不同邊。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">兩條從起點到終點的路徑，如果沒有共用任何一條邊，就叫邊不相交。它們仍可以經過同一個頂點。在有向圖中，把每條原邊的容量設為 1，最大流值就是最多能同時找到的邊不相交路徑數。</p>
+</section>
+<section id="shared-vertex">
+<h2 data-topic-terms="邊不相交路徑|邊互斥路徑|edge-disjoint paths|edge disjoint paths">兩條路可以共用同一個點</h2>
+<p>圖中有兩條從 S 到 T 的路。上路走 S→A→C→T，下路走 S→B→C→D→T。兩條都經過 C，卻從不同的箭頭進入、沿不同的箭頭離開。S 只有兩條出邊，每條路都得佔一條，所以最多就是兩條。圖上的兩條路恰好達到這個上界。</p>
+<details><summary>如果連中途的點也不能共用？</summary><p>這個條件叫頂點不相交，同一個起點和終點仍可共用。原圖的每條路都要經過 C，符合條件的最多一條。若要用最大流求解，將每個中繼點拆成入口與出口，所有原本指向它的邊接入口，所有離開它的邊從出口接出。入口到出口設一條容量為 1 的邊，限制整個點最多通過一條路。S 和 T 保持原樣。</p></details>
+</section>
+<section id="unit-flow">
+<h2 data-topic-terms="單位容量|整數流|unit capacity|integral flow">從路徑得到流量</h2>
+<p>每條原邊的容量設為 1。若手上已有 k 條邊不相交的路，就沿每條送 1 單位。每條原邊至多承載 1，路上的中繼點各有一進一出。即使兩條路都經過 C，各自的一進一出仍成立，所以流量守恆，流值為 k。這證明最大流值至少和可選的路數一樣大。</p>
+</section>
+<section id="flow-decomposition">
+<h2 data-topic-terms="流量分解|流分解|flow decomposition">從最大流抽出路徑</h2>
+<p>從零流開始用整數瓶頸增廣，最後每條原邊上的流量是 0 或 1。先讓最大流算完，再在<strong>原圖流量為 1</strong> 的箭頭上，用 BFS 找一條 S 到 T 的路。增廣時走過的路可能包含撤回舊流量的反向殘餘邊，抽路徑時只看最後留下的原邊。</p>
+<figure id="edge-paths-trace" class="algorithm-step-figure flow-step-figure" data-reader-visual data-step-figure data-step-workspace="sequential">
+<div class="algorithm-trace-graphic flow-frames">
+<img data-step-mark="1" src="/principle-explorer-pages/algorithms/lesson-visuals/edge-paths-both.svg" width="640" height="234" alt="兩路經過同一個 C，各沿不同箭頭從 S 到 T。">
+<img data-step-mark="2" src="/principle-explorer-pages/algorithms/lesson-visuals/edge-paths-first.svg" width="640" height="234" alt="高亮 S 到 A 到 C 到 T。抽出這條路徑後，沿線的流量會從 1 改為 0。">
+<img data-step-mark="3" src="/principle-explorer-pages/algorithms/lesson-visuals/edge-paths-second.svg" width="640" height="234" alt="虛線是已取出的上路。剩下一條實線，從 S 經 B、C、D 到 T。">
+</div>
+<ol class="step-figure-panels">
+<li data-step-label="兩單位流"><p data-step-summary>流值為 2。兩條路都經過 C。</p></li>
+<li data-step-label="抽出第一條"><p data-step-summary>取 S→A→C→T，清掉沿路流量。</p></li>
+<li data-step-label="抽出剩餘路"><p data-step-summary>剩 S→B→C→D→T，兩路無共用邊。</p></li>
+</ol>
+<figcaption>末步的虛線表示已取出的邊。</figcaption>
+</figure>
+<p><strong>為什麼一定找得到？</strong> 若剩餘流值為正，取所有還能從 S 沿正流走到的點為 U。若 T 不在 U，U 的邊界就沒有正流離開 U，跨割淨流量最多為 0。中繼點的流入與流出相消後，這個淨流量應該等於 S 的剩餘流值，產生矛盾。</p>
+<p>找到一條路就沿路扣掉 1，中繼點同時少一進一出，仍守恆。扣掉的邊上流量已是 0，下次不會再用到。如此可從流值 k 抽出 k 條邊不相交的路。抽完之後，若有流量在環上循環，它不再增加 S 到 T 的淨流量。合併兩個方向，最大流值正好等於最多能找出的路數。</p>
+<div id="check-flow-circulation" data-reader-check>
+<h3>自查｜抽完一條路，剩下的正流還能算另一條嗎？</h3>
+<p>起點是 S、終點是 T，中繼點是 A、B、C。原圖只有 S→A、A→T、A→B、B→C、C→A 這五條有向邊，容量各為 1。現在每條邊的流量都是 1，且直接使用原邊上的流量，不重建殘餘圖。</p>
+<p>先沿一條由正流組成的 S→T 路徑各扣 1。寫出你抽到的路徑、仍有正流的原邊，以及 S 的剩餘淨流出。剩下的正流能再抽成另一條 S→T 路徑嗎？</p>
+<details><summary>核對抽出的路與剩餘流</summary>
+<p>先取 S→A→T，使 S→A、A→T 的流量都降為 0。仍有正流的是 A→B、B→C、C→A：它們繞回 A，構成一圈環流，並沒有把流從 S 送到 T。S 的剩餘淨流出是 0；也沒有正流邊能讓路徑離開 S，所以只能抽出一條路徑。若把環上的三條邊也各扣 1，環上每個點都同時少 1 流入和 1 流出，不改變流值。</p>
+</details>
+</div>
+<details><summary>自查｜刪去 C→D，最多還能找幾條？</summary><p>最多一條。取 U = {S, A, B, C}，從 U 跨出去的箭頭只剩 C→T，割容量是 1。S→A→C→T 達到這個上界。</p></details>
+</section>
+<section id="directed-edge-cut">
+<h2>最少刪幾條有向邊，才能讓 S 到不了 T？</h2>
+<p>在有限的有向圖中，固定不同的起點 S、終點 T。從 S 到 T 的最多邊不相交路徑數，等於讓 T 從 S 不可達所需刪掉的最少原邊數。這是 Menger 定理的有向邊版本。若原來就到不了 T，兩個數都是 0。</p>
+<p>先看上界：任取一組刪完就到不了 T 的邊。每條原本的 S→T 路徑至少用到其中一條。邊不相交的路徑不能用同一條被刪的邊，因此路徑數不超過這組邊的大小。</p>
+<p>再找剛好夠用的一組。依<a href="#unit-flow">單位容量的建法</a>與<a href="#flow-decomposition">整數流抽路</a>，最多有 <var>k</var> 條路徑時，最大流值就是 <var>k</var>。由<a href="/principle-explorer-pages/algorithms/max-flow-min-cut/#reachable-cut">最大流最小割</a>可找到容量為 <var>k</var> 的割，把 S 放在 U、T 放在 W。每條原邊的容量是 1，所以恰有 <var>k</var> 條原邊從 U 指向 W。只刪這些邊就夠了：任何 S→T 路徑都必須有一步先離開 U，反方向 W→U 的原邊不需要刪。</p>
+<div id="check-directed-edge-cut" data-reader-check>
+<h3>自查｜跨過同一條分界，兩個方向都要刪嗎？</h3>
+<p>下圖是整張有向圖。取 U＝{S, A, B, C}、W＝{T}。依這個割，刪去哪幾條原邊就能阻斷 S 到 T？再寫出原圖中一條 S→T 路徑，證明不可能刪得更少。</p>
+<figure class="algorithm-map" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540 224" width="540" height="224" role="img" aria-labelledby="edge-cut-svg-title edge-cut-svg-desc" style="display:block;width:100%;height:auto;max-width:540px;margin-inline:auto">
+<title id="edge-cut-svg-title">五點有向圖，中間虛線分開 U 和 W</title><desc id="edge-cut-svg-desc">U 中有 S、A、B、C，W 中只有 T。原邊為 S 到 A、S 到 B、A 到 C、B 到 C、C 到 T 和 T 到 B。</desc>
+<defs><marker id="edge-cut-arrowhead" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="#254d66"/></marker></defs>
+<rect width="540" height="224" rx="12" fill="#fafcfd"/><path d="M387 35v164" stroke="#71808e" stroke-width="2" stroke-dasharray="6 5"/>
+<g font-family="system-ui,sans-serif" font-size="20" font-weight="600" text-anchor="middle" fill="#223748"><text x="201" y="27">U</text><text x="460" y="27">W</text></g>
+<g fill="none" stroke="#254d66" stroke-width="2.5" marker-end="url(#edge-cut-arrowhead)"><path d="M69 95L150 63"/><path d="M69 111L149 145"/><path d="M188 64L287 96"/><path d="M188 144L287 110"/><path d="M330 103H432"/><path d="M444 121C402 195 265 217 187 165"/></g>
+<g fill="#fff" stroke="#254d66" stroke-width="2"><circle cx="50" cy="103" r="19"/><circle cx="169" cy="55" r="19"/><circle cx="169" cy="153" r="19"/><circle cx="310" cy="103" r="19"/><circle cx="454" cy="103" r="19"/></g>
+<g font-family="system-ui,sans-serif" font-size="20" dominant-baseline="central" text-anchor="middle" fill="#223748"><text x="50" y="103">S</text><text x="169" y="55">A</text><text x="169" y="153">B</text><text x="310" y="103">C</text><text x="454" y="103">T</text></g>
+</svg><figcaption>虛線只分組；箭頭表示原圖的方向，不是殘餘邊。</figcaption></figure>
+<details><summary>核對割邊與不能再少的理由</summary><p>只刪 C→T。它是唯一從 U 指向 W 的原邊，刪掉後便無法從 S 離開 U。T→B 雖跨過同一條分界，卻是從 W 回 U，不用刪。原圖有 S→A→C→T，因此不刪任何邊不可能阻斷，最少必須刪 1 條。</p></details>
+</div>
+<p class="figure-note">參考 <a href="https://www.cs.princeton.edu/~wayne/cs423/lectures/max-flow-applications-4up.pdf#page=3">Kevin Wayne，Princeton COS423〈Maximum Flow Applications〉PDF 第 3 頁，投影片 9–11</a>。圖與自查為本站自編，保留講義辨認割兩側與出割原邊的讀圖步驟。</p>
+</section>
+<section id="edge-paths-python">
+<h2>用 Python 抽出每一條路</h2>
+<p>把同一張圖的每條邊設成容量 1，交給〈最大流最小割〉的 <code>edmonds_karp</code>。它回傳原邊流量。<code>paths_from_unit_flow</code> 用 <code>remaining</code> 記住仍有 1 單位的邊。找到一條路後，沿 <code>parent</code> 回推，同時從集合中刪除沿路的邊。這個最大流範例限定同一對頂點只有一個原始方向。</p>
+<p>抽路程式的輸入要先是<strong>可行的 0–1 整數流</strong>，起點 S 與終點 T 必須不同，S 的淨流出量為非負。每條原邊的值為 0 或 1，中間站的流入量等於流出量。程式只檢查部分條件，沒有逐站驗證守恆。若是自己填的流量，先核對可行性再抽路。</p>
+<details><summary>展開完整程式</summary>
+<pre aria-label="用 BFS 從單位容量最大流中抽出路徑的 Python 範例" data-language="python"><code>from collections import deque
+
+from edmonds_karp import edmonds_karp
+
+
+def paths_from_unit_flow(source, sink, flows):
+    &quot;&quot;&quot;Extract disjoint simple paths from a feasible 0–1 flow on original edges.&quot;&quot;&quot;
+    if source == sink or any(f not in (0, 1) for f in flows.values()):
+        raise ValueError(&quot;Use distinct terminals and a feasible unit flow.&quot;)
+
+    outgoing = {}
+    remaining = set()
+    for (u, v), amount in flows.items():
+        if amount:
+            outgoing.setdefault(u, []).append(v)
+            remaining.add((u, v))
+
+    value = sum(int(u == source) - int(v == source) for u, v in remaining)
+    if value &lt; 0:
+        raise ValueError(&quot;The source must have nonnegative net outgoing flow.&quot;)
+
+    paths = []
+    for _ in range(value):
+        parent = {source: None}
+        frontier = deque([source])
+        while frontier and sink not in parent:
+            u = frontier.popleft()
+            for v in outgoing.get(u, ()):
+                if (u, v) in remaining and v not in parent:
+                    parent[v] = u
+                    frontier.append(v)
+
+        if sink not in parent:
+            raise ValueError(&quot;The provided edge values do not describe a feasible flow.&quot;)
+
+        path = [sink]
+        while path[-1] != source:
+            v = path[-1]
+            u = parent[v]
+            remaining.remove((u, v))
+            path.append(u)
+        paths.append(path[::-1])
+    return paths
+
+
+if __name__ == &quot;__main__&quot;:
+    edges = [(&quot;S&quot;, &quot;A&quot;), (&quot;A&quot;, &quot;C&quot;), (&quot;C&quot;, &quot;T&quot;), (&quot;S&quot;, &quot;B&quot;), (&quot;B&quot;, &quot;C&quot;), (&quot;C&quot;, &quot;D&quot;), (&quot;D&quot;, &quot;T&quot;)]
+    capacities = {edge: 1 for edge in edges}
+    _, flows, _ = edmonds_karp(&quot;SABCDT&quot;, capacities, &quot;S&quot;, &quot;T&quot;)
+    for path in paths_from_unit_flow(&quot;S&quot;, &quot;T&quot;, flows):
+        print(&quot; -&gt; &quot;.join(path))
+</code></pre>
+</details>
+<p>將 <a href="/principle-explorer-pages/algorithms/edge-disjoint-paths/edge_disjoint_paths.py" download>流量分解程式</a>和<a href="/principle-explorer-pages/algorithms/max-flow-min-cut/edmonds_karp.py" download>最大流程式</a>放進同一個資料夾，執行 <code>python edge_disjoint_paths.py</code>。會依序印出 S→A→C→T 和 S→B→C→D→T。</p>
+</section>
+<section id="undirected-edges">
+<h2 data-topic-terms="無向邊不相交路徑|無向圖最大流|undirected edge-disjoint paths">延伸｜兩個方向共用同一條邊</h2>
+<p>在無向圖裡，A→B 和 B→A 都走同一條 A–B。把每條無向邊換成兩支反向箭頭、各給容量 1 後，先求整數最大流。若兩支箭頭都有流量，就先抵銷，再從留下的原邊抽取路徑。</p>
+<p>這個轉換同時需要保存兩個方向。本單元的 <code>edmonds_karp.py</code> 每對頂點只接受一個原始方向。<a href="#undirected-edge-paths-python">下方 Python 範例</a>用一個中繼點分開兩個方向，再沿用這份程式求流。</p>
+<figure id="reverse-flow-cancellation" class="algorithm-step-figure flow-step-figure" data-reader-visual data-step-figure data-step-workspace="sequential">
+<div class="algorithm-trace-graphic flow-frames">
+<img data-step-mark="1" src="/principle-explorer-pages/algorithms/lesson-visuals/undirected-paths-before.svg" width="640" height="234" alt="兩路各走 S 經 A、B 到 T，以及 S 經 B、A 到 T。中間的 A–B 在兩個方向上都有流量。">
+<img data-step-mark="2" src="/principle-explorer-pages/algorithms/lesson-visuals/undirected-paths-after.svg" width="640" height="234" alt="A–B 的雙向流量都變成零，剩下從 S 各經 A、B 到 T 的兩條路。">
+</div>
+<ol class="step-figure-panels">
+<li data-step-label="兩向有流"><p data-step-summary>流值為 2。A→B 和 B→A 共用同一條邊。</p></li>
+<li data-step-label="抵銷兩向"><p data-step-summary>兩向各扣 1，留下 S→A→T 與 S→B→T。</p></li>
+</ol>
+<figcaption>箭頭標出有流量的方向。虛線是抵銷後未使用的 A–B。</figcaption>
+</figure>
+<p>為什麼能抵銷？A 同時少了 1 單位流入和 1 單位流出，B 也是。每個點的淨流量保持原值，S 到 T 的流值仍為 2。一般情況下，將相反方向一起減去其中較小的流量，就會有一個方向變成 0。</p>
+<p>每條無向邊抵銷後最多剩一個方向有流量。接著沿用前面的流量分解，每條路分到的箭頭對應不同的無向邊。反過來，任一組無向邊不相交路徑也能沿各自的走向送流。因此兩者的最大數量相同。</p>
+<details><summary>自查｜拿掉 A–B，最大數量會少一條嗎？</summary><p>不會。圖中抵銷後的兩條路都沒有使用 A–B，且 S 只連 A 和 B，兩條就是上界。一般來說，求最少移除幾條邊才能讓 S 和 T 不連通，就是求無向最小割。每條跨割的無向邊只貢獻朝割外的一支箭頭，容量算 1。最大流最小割因此也給出最大邊不相交路徑數。</p></details>
+<details data-reading-details><summary>用 Python 從無向圖直接求路徑</summary>
+<section id="undirected-edge-paths-python" data-toc-omit><h3 data-topic-terms="無向邊不相交 Python|undirected edge-disjoint paths Python|無向圖中繼點">用中繼點分開兩個方向</h3>
+<p>以 A–B 為例，保留 A→B，反向用 B→X→A。X 是只屬於這條邊的新頂點。三支箭頭的容量都給 1。原始網路中 X 只有一進一出，所以 B→X 和 X→A 的流量必須相等，正好代表原本的 B→A。</p>
+<p>求流後，以 A→B 的流量減去 B→X 的流量。差是 1 就保留 A→B，差是 −1 就保留 B→A，差是 0 就略過 A–B。其他邊照同樣做法處理，再用前面的流量分解取得路徑。中繼點只在求流時使用，輸出的清單只列原圖頂點。</p>
+<p>把<a href="undirected_edge_disjoint_paths.py" download>無向路徑範例</a>、<a href="edge_disjoint_paths.py" download>流量分解程式</a>和<a href="/principle-explorer-pages/algorithms/max-flow-min-cut/edmonds_karp.py" download>最大流程式</a>放在同一個資料夾，再執行這行。</p>
+<pre data-language="bash" aria-label="執行無向邊不相交路徑範例"><code>python undirected_edge_disjoint_paths.py</code></pre>
+<p>程式會印出 S→A→T 與 S→B→T。換成自己的簡單無向圖時，每條邊在清單中只寫一次。</p>
+</section>
+</details>
+</section>
+<section id="sources">
+<h2>來源與回讀</h2>
+<p>單位容量與整數流的對應參考 Kevin Wayne 的 <a href="https://www.cs.princeton.edu/~wayne/cs423/lectures/max-flow-applications-4up.pdf">Princeton COS423 最大流應用講義</a>（對應 Kleinberg 與 Tardos §7.6）。流量分解的證明可參考 <a href="https://ocw.mit.edu/courses/6-854j-advanced-algorithms-fall-2005/resources/max_flow_dff/">MIT 6.854J 第 6 講 §6.2</a>。六點算例、圖和程式為本站自製。</p>
+<p><a href="/principle-explorer-pages/algorithms/max-flow-min-cut/#edmonds-karp">回讀最大流與 Edmonds–Karp</a> · <a href="/principle-explorer-pages/algorithms/units/network-flow/#article-directory">回單元文章目錄</a></p>
+</section>
+</main>
+<script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

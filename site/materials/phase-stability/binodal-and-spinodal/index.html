@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>亞穩、旋節與共存界線｜原理探索所</title>
+<meta name="description" content="分開讀共切點和曲率變號點，判斷 0.33 處為何亞穩。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/materials/mixture-equilibrium/figures.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="材料科學">
+<main id="main" data-article-body>
+<h1>亞穩、旋節與共存界線</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/article-covers/binodal-and-spinodal.svg" width="520" height="152" alt="共存線的兩端圈出較大的區間，中間較短的一段才是不穩定區。" fetchpriority="high" decoding="async">
+  <a class="article-cover-link" href="#free-energy-plot">看圖解</a>
+</div>
+<!-- article-cover:end -->
+<p><b>曲率只回答「附近有沒有更低的狀態」；平衡要問「所有允許的狀態中，哪一個最低」。</b> 因此一個均勻固溶體即使能抵抗小幅的成分起伏，仍可能不如分成兩個成分差得較遠的相。這種「局部過關、全域沒過關」的狀態叫作<b>亞穩</b>。</p>
+<section id="兩個問題要用兩種判準" class="level2">
+<h2>兩個問題，要用兩種判準</h2>
+<p>考慮定溫、定壓的封閉二元材料；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>0</mn></msub><annotation encoding="application/x-tex">x_0</annotation></semantics></math> 是整體 B 莫耳分率，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">g(x)</annotation></semantics></math> 是候選均勻相在某個組成的每莫耳 Gibbs 自由能。以下先比較體相自由能，不計界面或彈性應變的代價。</p>
+<p><b>局部：很小的成分起伏會不會降低自由能？</b> 令等量的兩區組成變成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>0</mn></msub><mo>−</mo><mi>δ</mi></mrow><annotation encoding="application/x-tex">x_0-\delta</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>0</mn></msub><mo>+</mo><mi>δ</mi></mrow><annotation encoding="application/x-tex">x_0+\delta</annotation></semantics></math>，總組成仍是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>0</mn></msub><annotation encoding="application/x-tex">x_0</annotation></semantics></math>。當 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>δ</mi><annotation encoding="application/x-tex">\delta</annotation></semantics></math> 很小，兩側一階變化互相抵消，平均自由能和原值的差由曲率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>g</mi><mo>″</mo></msup><mo stretchy="false" form="prefix">(</mo><msub><mi>x</mi><mn>0</mn></msub><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">g&#39;&#39;(x_0)</annotation></semantics></math> 決定。曲率為正，兩區平均較高；曲率為負，兩區平均較低，均勻態就對這種小起伏不穩定。</p>
+<p><b>全域：有沒有組成差得更遠的兩相，平均起來更低？</b> 在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math>–<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 圖上，連接兩個候選相組成的直線，給出它們在各種配比下的平均自由能。承接前課：如果一條共切線不高於所有候選相的曲線，且兩個接點夾住 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>0</mn></msub><annotation encoding="application/x-tex">x_0</annotation></semantics></math>，就在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mn>0</mn></msub><annotation encoding="application/x-tex">x_0</annotation></semantics></math> 讀出兩相平衡的自由能。若均勻相高於這條線，而它本身的局部曲率仍為正，它就是亞穩態，不能只憑「往上彎」宣布穩定。</p>
+</section>
+<section id="共存界線與旋節界線差在哪裡" class="level2">
+<h2>共存界線與旋節界線差在哪裡？</h2>
+<ul>
+<li>共存界線（binodal）從全域平衡找出來。固定一個溫度時，兩個共切接點是平衡的兩相組成，在這兩點之間有較低能量的兩相選項。</li>
+<li>旋節界線（spinodal）從局部曲率找出來。在本課這種可微、具有單一互溶間隙的模型裡，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>g</mi><mo>″</mo></msup><mo stretchy="false" form="prefix">(</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">g&#39;&#39;(x)=0</annotation></semantics></math> 的兩點分隔正、負曲率；兩點之間的均勻態對小幅成分起伏不穩定。在界線上，二階項等於零，不能用它單獨判定。</li>
+<li><b>亞穩區</b>介於左側共存點和左側旋節點，以及右側旋節點和右側共存點。這裡的小起伏會讓自由能升高，但仍有能量更低的兩相狀態。</li>
+</ul>
+<p>在同一溫度的自由能圖上，這兩對界線是四個組成點；如果改變溫度並逐次找它們的位置，才會畫出溫度–組成圖上的兩組線。這裡只讀一個固定溫度的剖面。</p>
+</section>
+<section id="算例x_00.33曲率為正仍然只能算亞穩" class="level2">
+<h2>算例｜<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>0</mn></msub><mo>=</mo><mn>0.33</mn></mrow><annotation encoding="application/x-tex">x_0=0.33</annotation></semantics></math>：曲率為正，仍然只能算亞穩</h2>
+<p>沿用前課的自編正規溶液，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Ω</mi><mo>=</mo><mn>16.0</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">J</mi><mi mathvariant="normal">/</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow></mrow><annotation encoding="application/x-tex">\Omega=16.0\ \mathrm{kJ/mol}</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>=</mo><mn>900</mn><mspace width="0.222em"></mspace><mi mathvariant="normal">K</mi></mrow><annotation encoding="application/x-tex">T=900\ \mathrm K</annotation></semantics></math>。我們比較同一晶體結構的單相分支，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Δ</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">x</mi></mrow></msub><mi>g</mi></mrow><annotation encoding="application/x-tex">\Delta_{\mathrm{mix}}g</annotation></semantics></math> 用同一組純態作基準。模型曲線左右對稱，找兩側具有同高度的最低點，可得到水平的全域共切線；解曲率變號則得到另一對點。</p>
+<figure id="free-energy-plot" data-reader-visual>
+<svg data-lesson-diagram xmlns="http://www.w3.org/2000/svg" width="400" height="244" viewBox="0 0 400 244" role="img" aria-labelledby="plot-title plot-desc"><title id="plot-title">Coexistence and spinodal at 900 K</title><desc id="plot-desc">The metastable point is outside the spinodal and between coexistence compositions.</desc><g font-family="system-ui,sans-serif" font-size="15" fill="var(--material-ink)"><polyline points="58.00,32.00 58.00,197.00 369.00,197.00" fill="none" stroke="var(--material-axis)" stroke-width="2.5"/><text x="58" y="23" >Mixing Gibbs energy (kJ/mol)</text><text x="369" y="234" text-anchor="end">Mole fraction B</text><polyline points="58.00,70.00 61.05,85.41 64.10,99.24 67.15,111.65 70.20,122.73 73.25,132.61 76.30,141.37 79.35,149.12 82.40,155.93 85.45,161.87 88.50,167.03 91.55,171.46 94.60,175.23 97.65,178.39 100.70,180.99 103.75,183.09 106.80,184.73 109.85,185.95 112.90,186.79 115.95,187.30 119.00,187.49 122.05,187.42 125.10,187.10 128.15,186.58 131.20,185.87 134.25,184.99 137.30,183.99 140.35,182.87 143.40,181.66 146.45,180.37 149.50,179.04 152.55,177.66 155.60,176.27 158.65,174.87 161.70,173.49 164.75,172.12 167.80,170.79 170.85,169.50 173.90,168.27 176.95,167.10 180.00,166.01 183.05,165.00 186.10,164.07 189.15,163.24 192.20,162.51 195.25,161.89 198.30,161.37 201.35,160.97 204.40,160.68 207.45,160.50 210.50,160.44 213.55,160.50 216.60,160.68 219.65,160.97 222.70,161.37 225.75,161.89 228.80,162.51 231.85,163.24 234.90,164.07 237.95,165.00 241.00,166.01 244.05,167.10 247.10,168.27 250.15,169.50 253.20,170.79 256.25,172.12 259.30,173.49 262.35,174.87 265.40,176.27 268.45,177.66 271.50,179.04 274.55,180.37 277.60,181.66 280.65,182.87 283.70,183.99 286.75,184.99 289.80,185.87 292.85,186.58 295.90,187.10 298.95,187.42 302.00,187.49 305.05,187.30 308.10,186.79 311.15,185.95 314.20,184.73 317.25,183.09 320.30,180.99 323.35,178.39 326.40,175.23 329.45,171.46 332.50,167.03 335.55,161.87 338.60,155.93 341.65,149.12 344.70,141.37 347.75,132.61 350.80,122.73 353.85,111.65 356.90,99.24 359.95,85.41 363.00,70.00" fill="none" stroke="var(--material-energy)" stroke-width="2.5"/><polyline points="119.64,187.50 301.36,187.50" fill="none" stroke="var(--material-mix)" stroke-width="2.5" stroke-dasharray="5 4"/><circle cx="119.64" cy="187.50" r="4.1" fill="var(--material-mix)"/><circle cx="301.36" cy="187.50" r="4.1" fill="var(--material-mix)"/><polyline points="156.64,188.00 156.64,64.00" fill="none" stroke="var(--material-phase)" stroke-width="2.5" stroke-dasharray="4 5"/><polyline points="264.36,188.00 264.36,64.00" fill="none" stroke="var(--material-phase)" stroke-width="2.5" stroke-dasharray="4 5"/><circle cx="138.49" cy="183.57" r="4.1" fill="var(--material-ink)"/><text x="102" y="145" >x = 0.33</text><text x="173" y="58" >Spinodal</text><text x="193" y="134" fill="var(--material-mix)">Coexistence</text><polyline points="119.64,197.00 119.64,202.00" fill="none" stroke="var(--material-axis)" stroke-width="2.5"/><text x="126.64388888888888" y="219" text-anchor="end">0.286</text><polyline points="156.64,197.00 156.64,202.00" fill="none" stroke="var(--material-axis)" stroke-width="2.5"/><text x="153.63513621265275" y="219" text-anchor="start">0.373</text><polyline points="264.36,197.00 264.36,202.00" fill="none" stroke="var(--material-axis)" stroke-width="2.5"/><text x="267.3648637873473" y="219" text-anchor="end">0.627</text><polyline points="301.36,197.00 301.36,202.00" fill="none" stroke="var(--material-axis)" stroke-width="2.5"/><text x="294.3561111111111" y="219" text-anchor="start">0.714</text></g></svg>
+<figcaption>琥珀虛線連接共存組成，藍虛線標出旋節邊界。x = 0.33 處的自由能只略高於共存線。</figcaption>
+</figure>
+
+<table data-reading-table="standard">
+<caption>900 K 的共存組成與旋節邊界</caption>
+<thead>
+<tr>
+<th scope="col">固定 900 K 的判據</th>
+<th scope="col">較低 B 組成</th>
+<th scope="col">較高 B 組成</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>平衡共存組成：讀全域共切線</td>
+<td>0.28552</td>
+<td>0.71448</td>
+</tr>
+<tr>
+<td>旋節邊界：找 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>g</mi><mo>″</mo></msup><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">g&#39;&#39;=0</annotation></semantics></math> 的變號點</td>
+<td>0.37284</td>
+<td>0.62716</td>
+</tr>
+</tbody>
+</table>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>0</mn></msub><mo>=</mo><mn>0.33</mn></mrow><annotation encoding="application/x-tex">x_0=0.33</annotation></semantics></math> 落在左側兩種界線之間。模型給 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>g</mi><mo>″</mo></msup><mo stretchy="false" form="prefix">(</mo><mn>0.33</mn><mo stretchy="false" form="postfix">)</mo><mo>≈</mo><mi>+</mi><mn>1.84</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">J</mi><mi mathvariant="normal">/</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow></mrow><annotation encoding="application/x-tex">g&#39;&#39;(0.33)\approx +1.84\ \mathrm{kJ/mol}</annotation></semantics></math>，微小起伏不能降低均勻態的自由能；但均勻態的混合自由能約為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1.20771</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">J</mi><mi mathvariant="normal">/</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow></mrow><annotation encoding="application/x-tex">-1.20771\ \mathrm{kJ/mol}</annotation></semantics></math>，全域共切線在同組成的兩相值約為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1.21131</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">J</mi><mi mathvariant="normal">/</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow></mrow><annotation encoding="application/x-tex">-1.21131\ \mathrm{kJ/mol}</annotation></semantics></math>。兩相仍低約 <b><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.6</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">J</mi><mi mathvariant="normal">/</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow></mrow><annotation encoding="application/x-tex">3.6\ \mathrm{J/mol}</annotation></semantics></math></b>。差很小，卻是區分「亞穩」與「全域穩定」的依據，不必把它畫成巨大的能量差。</p>
+</section>
+<section id="自查把總組成移到-x_00.50還算亞穩嗎" class="level2" data-reader-check>
+<h2>自查｜把總組成移到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>0</mn></msub><mo>=</mo><mn>0.50</mn></mrow><annotation encoding="application/x-tex">x_0=0.50</annotation></semantics></math>，還算亞穩嗎？</h2>
+<p>同一個溫度、同一個模型，兩組界線都不變。現在微小成分起伏與全域分相的判斷，各是什麼？</p>
+<details><summary>核對答案</summary>
+<p><b>解答：不再是亞穩。</b> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0.50</mn><annotation encoding="application/x-tex">0.50</annotation></semantics></math> 在兩個旋節點之間，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>g</mi><mo>″</mo></msup><mo>&lt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">g&#39;&#39;&lt;0</annotation></semantics></math>，小幅成分起伏已能降低體相自由能；兩相平衡仍由外側的共存組成決定。自由能判準說明哪個方向更有利，不能預測相分離多久發生。在真實材料中，亞穩態通常要形成足夠大的新區域才可能克服界面代價；在旋節區也不能由 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>g</mi><mo>″</mo></msup><annotation encoding="application/x-tex">g&#39;&#39;</annotation></semantics></math> 判出每一種起伏都會成長。</p>
+
+</details>
+<p><a href="/principle-explorer-pages/materials/binary-phase-diagrams/tie-lines/">讀二元相圖與繫線</a></p>
+</section>
+<section id="教材與出處" class="level2">
+<h2>教材與出處</h2>
+<ul>
+<li>Howard DeVoe，<a href="https://upload.wikimedia.org/wikipedia/commons/7/7d/DeVoe%2C_Howard._%C2%ABThermodynamics_and_Chemistry%C2%BB.pdf">《Thermodynamics and Chemistry》</a>，第 2 版 v10，§11.1.6 頁 312–314，圖 11.4：共切接點、反曲點及兩相降低混合自由能。§12.6.1 頁 391–392 引介部分互溶及兩相共存；§12.5.1 頁 382 起對照不同相的固液平衡，並非本文對稱單分支範例。</li>
+<li><a href="https://ocw.mit.edu/courses/3-020-thermodynamics-of-materials-spring-2021/">MIT 3.020《Thermodynamics of Materials》</a>，Lecture 20–22：從相圖的互溶間隙到共切平衡與一般自由能–組成曲線。另參考同校 <a href="https://ocw.mit.edu/courses/3-21-kinetic-processes-in-materials-spring-2006/pages/lecture-notes/">MIT 3.21 Lecture 22</a> 對旋節起伏的界面／梯度效應；本文不使用該課的動力方程。</li>
+<li>圖、900 K 例及自查沿用前課的自編模型，非任何材料的實測相界。</li>
+</ul>
+</section>
+
+<p class="lesson-lab-link"><a href="/principle-explorer-pages/materials/phase-stability/regular-solution-lab/">選做 Lab｜用兩個溫度讀共存、旋節與相分率</a></p>
+<noscript><nav aria-label="課程導覽"><a href="/principle-explorer-pages/materials/solution-models/regular-solution/">上一篇</a> · <a href="/principle-explorer-pages/materials/phase-stability/#article-directory">單元目錄</a></nav></noscript>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

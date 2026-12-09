@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>非互質模數的相容條件與錯誤偵測｜原理探索所</title>
+<meta name="description" content="把兩個餘數排成一張讀數表，從不可能出現的格子算出哪些錯字會露餡，哪些會冒充另一個編號。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="../lesson-signposts.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head><body class="reading-width-pilot"><main id="main" data-article-body>
+<header><p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/number-theory/">數論</a> / <a href="/principle-explorer-pages/mathematics/units/simultaneous/">同時滿足幾個餘數條件</a> / 延伸閱讀</p>
+<h1 data-search-alias="兩個計數盤的讀數，能看出哪一筆抄錯嗎？">非互質模數的相容條件與錯誤偵測</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/crt-readback.svg" width="640" height="262" alt="模 4 與模 6 的讀數格只有半數可達。讀數 (3,1) 由 7 產生，(3,2) 沒有相容的人數。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">同一個整數留下的兩個餘數，必須在兩模數的最大公因數下同餘。不符合就能判定兩個讀數互相矛盾；符合只代表有可能同時成立，不能保證紀錄正確，也不能靠這個檢查定位錯欄。</p></header>
+
+<section id="count" data-lesson-kind="definition"><span class="lesson-signpost">Definition｜定義</span><h2>核心概念：兩個餘數何時相容？</h2><p>若存在同一個整數 x，使 x ≡ a（mod m）且 x ≡ b（mod n），就說讀數 (a,b) <strong>相容</strong>。令 d = gcd(m,n)，<strong>相容恰好當 d 整除 b − a</strong>，也就是兩欄在模 d 下有相同餘數。</p>
+<p>令模數 m、n ≥ 2，d = gcd(m,n)。若 x 能給出讀數 (a,b)，x − a 與 x − b 分別是 m、n 的倍數，都被 d 整除，所以相減得到的 b − a 也被 d 整除。</p><p>這條檢查也足夠。每列固定 a，0 至 n − 1 中恰有 n/d 個 b 與 a 模 d 同餘，共 mn/d 格通過。另一方面，兩個人數落在同一格的差一定同時被 m、n 整除，因此前 lcm(m,n) = mn/d 個人數走到不同格，且全通過。兩個數目一樣，所以通過的格都實際可能。</p><p>可行格佔 1/d；這是格子的比例，並不是實際抄錯被偵測的機率。</p>
+</section>
+<section id="blind"><h2>查兩欄的差，不是逐欄查對</h2>
+<p>真讀數 (a,b) 已相容。若甲、乙各抄偏 u、v 格，新差為 (b − a) ＋ (v − u)，繞回只增減 m 或 n 的倍數，不影響模 d 的餘數。</p><p>若 d 不整除 v − u，一定查得出矛盾；若 d 整除 v − u，抄本相容，可能沒錯，也可能誤成另一個可行讀數。因此相容不保證抄對，不相容也不能定位錯欄。</p>
+</section>
+<section id="ticket" data-lesson-kind="example"><span class="lesson-signpost">Example｜例題</span><h2>找出矛盾不等於找出錯欄</h2>
+<p>兩個計數盤各顯示人數除以 4、6 的標準餘數。手抄讀數是 (3,2)。gcd(4,6) = 2，但 2 − 3 = −1 不是 2 的倍數，因此不相容。</p><p>甲餘 3（模 4）表示人數是奇數；乙餘 2（模 6）表示人數是偶數。若兩盤都正常而且抄的是同一時刻，就至少有一欄不對。</p><p>即使只錯一欄、而且只多抄一格，仍不能確定是哪欄：真有 7 人時是 (3,1)，乙多抄一格；真有 2 人時是 (2,2)，甲多抄一格。兩種狀況都變成 (3,2)。</p>
+</section>
+<section id="map"><h2>一張表分開可能與不可能的讀數</h2>
+<p>甲顯示 3 的一列中，乙顯示 1 的位置填得進 7，乙顯示 2 的位置沒有任何可能的人數。× 代表不可能，不代表哪一欄錯。</p><figure class="readback-map"><table aria-describedby="map-key" data-reading-table="standard"><caption>甲每 4 人一圈，乙每 6 人一圈</caption>
+<thead><tr><th scope="col">甲＼乙</th><th scope="col">0</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th><th scope="col">5</th></tr></thead>
+<tbody>
+<tr><th scope="row">0</th><td>0</td><td>×</td><td>8</td><td>×</td><td>4</td><td>×</td></tr>
+<tr><th scope="row">1</th><td>×</td><td>1</td><td>×</td><td>9</td><td>×</td><td>5</td></tr>
+<tr><th scope="row">2</th><td>6</td><td>×</td><td>2</td><td>×</td><td>10</td><td>×</td></tr>
+<tr><th scope="row">3</th><td>×</td><td>7</td><td>×</td><td>3</td><td>×</td><td>11</td></tr>
+</tbody></table>
+<figcaption id="map-key">數字是產生該讀數的最小非負人數，× 表示不可能。相隔 12 人會回到同一格。沒有數字的格子，就是可以查出矛盾的地方。</figcaption></figure><p>兩盤最早在第 12 人一起回到 0；前 12 個人數 0 至 11 各到一個不同格，24 格中有 12 格真的會出現。若真讀數為 (3,1)，乙多抄兩格成 (3,3)，也會落在可行格：這次相容性檢查會放過錯誤。</p>
+</section>
+<section id="copy" data-lesson-kind="demo"><span class="lesson-signpost">Demo｜互動示範</span><h2>選讀：試改同一張紀錄</h2>
+<details class="note"><summary>展開試抄</summary><form class="lab readback-bench" id="bench" hidden><h3>試抄一張紀錄</h3><p>原始讀數固定是（3，1）。各選一個改動量，超過盤面時繞回 0，再預測只看抄本的人會不會發現矛盾。</p>
+<div class="shifts"><label for="shift-a">甲盤改幾格？<select id="shift-a"><option value="-2">−2</option><option value="-1">−1</option><option value="0" selected>不改</option><option value="1">+1</option><option value="2">+2</option><option value="3">+3</option></select></label>
+<label for="shift-b">乙盤改幾格？<select id="shift-b"><option value="-2">−2</option><option value="-1">−1</option><option value="0">不改</option><option value="1" selected>+1</option><option value="2">+2</option><option value="3">+3</option></select></label></div>
+<fieldset><legend>抄成這樣，兩盤還可能來自同一人數嗎？</legend><div class="radio"><label><input type="radio" name="guess" value="yes" required>可能，不會報錯</label><label><input type="radio" name="guess" value="no">不可能，會報錯</label></div></fieldset>
+<button type="submit">核對我的判斷</button><p id="feedback" role="status" aria-live="polite"></p></form><div class="lab" id="paper"><h3>紙筆核對</h3><p>從 (3,1) 開始，各加上改動量，分別取模 4、6 的標準餘數，在表上核對新格。× 就是矛盾。</p></div></details>
+</section>
+<section id="practice"><h2>自查：相容也可能抄錯</h2>
+<article><h3>哪張抄本會冒充另一個編號？</h3><p>模 6、9 的兩盤下，14 的真讀數是 (2,5)。若乙被抄成 6，提出無解證據；若被抄成 8，找最小非負代表與間距。</p><details><summary>核對</summary><p>d = 3。(2,6) 的差 4 不是 3 的倍數，故無解。(2,8) 的差 6 是 3 的倍數，最小非負代表為 8，間距 lcm(6,9) = 18。第二張抄本相容，卻不是 14 的真讀數。</p></details></article>
+</section>
+<section id="sources" data-lesson-kind="links"><span class="lesson-signpost">Links｜回讀與來源</span><h2>資料與回讀</h2>
+
+<p>定理來源：<a href="https://math.gordon.edu/ntic/ntic/ntic.html">Crisman《Number Theory》</a>（2024） §5.5.1（pp.66–67）指出非互質條件；本文的兩模格子計數及抄寫偵測由本站推導，為延伸應用。</p>
+<p><a href="/principle-explorer-pages/mathematics/number-theory/crt/#clash">回讀兩盞燈：從一個衝突排除所有時刻</a> · <a href="/principle-explorer-pages/mathematics/units/simultaneous/">回本單元篇目</a></p>
+
+</section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script><script type="module" src="app.mjs"></script></body></html>

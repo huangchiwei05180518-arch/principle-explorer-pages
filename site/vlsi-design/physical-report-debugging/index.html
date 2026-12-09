@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>從報告找實體瓶頸：一次只改一項，再重新驗證｜原理探索所</title>
+<meta name="description" content="最差 slack 是偵測瓶頸的提示。要找修法，得先指出是哪種路徑、哪個角落、哪個實體區域造成問題。修改之後，原本為正的檢查也可能變成負數，所以要在固定條件下重新量測並保留前後報告。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="Timing closure|Setup Hold|實體報告|回歸">從報告找實體瓶頸：一次只改一項，再重新驗證</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-design/previews/physical-report-debugging.svg" width="520" height="140" alt="從報告找實體瓶頸：一次只改一項，再重新驗證" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">最差 slack 是偵測瓶頸的提示。要找修法，得先指出是哪種路徑、哪個角落、哪個實體區域造成問題。修改之後，原本為正的檢查也可能變成負數，所以要在固定條件下重新量測並保留前後報告。</p>
+<section id="path-slack"><h2>從最差路徑拆出兩種檢查</h2>
+<p>沿用分組進位加法器 B，固定週期 T=250 ps、擷取端比發出端晚 s=15 ps，setup 需求 30 ps、hold 需求 20 ps。假設詳細報告列到這一對 FF 的資料最大延遲 230 ps、最小延遲 28 ps，已含 clock-to-Q。這個例假設同一時脈、正緣對正緣、單週期 setup，時脈不確定度暫取 0。</p>
+<p>Setup 由 T+s−tsu−dmax 得 +5 ps。Hold 由 dmin−s−th 得 −7 ps。先從最早到達資料的路徑著手。若能只在短路徑加一個延遲元件，delay 小於 7 ps 的選項一定不足。可行修法還得保留同一臨界路徑的 setup 餘裕，並確認新短路徑沒有在別處出現。</p>
+</section>
+<section id="controlled-fix"><h2>做一個可重測的改動</h2>
+<p>在短路徑獨有的支線加延遲，不更改時脈、功能輸出或外框。最大與最小延遲可能來自不同支線或分析角落。重跑教學用報告後，這對暫存器的 dmin 增到 40 ps，dmax 增到 233 ps。新的 setup slack 為 2 ps，hold slack 為 5 ps。因為 dmax 也增加了 3 ps，即使原來打算只影響 hold，也要重跑 setup。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="做一個可重測的改動"><table data-reading-table="standard" aria-label="做一個可重測的改動">
+<thead>
+<tr>
+<th scope="col">同一對暫存器</th>
+<th style="text-align:right" scope="col">修改前</th>
+<th style="text-align:right" scope="col">修改後</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>dmax</td>
+<td style="text-align:right">230 ps</td>
+<td style="text-align:right">233 ps</td>
+</tr>
+<tr>
+<td>dmin</td>
+<td style="text-align:right">28 ps</td>
+<td style="text-align:right">40 ps</td>
+</tr>
+<tr>
+<td>Setup slack</td>
+<td style="text-align:right">+5 ps</td>
+<td style="text-align:right">+2 ps</td>
+</tr>
+<tr>
+<td>Hold slack</td>
+<td style="text-align:right">−7 ps</td>
+<td style="text-align:right">+5 ps</td>
+</tr>
+</tbody>
+</table></div>
+<p>路徑數字通過後，逐角落核對全設計的新最差值是否達標，最差端點即使已換到別處也要列入。再核對功能等價、時脈與約束的覆蓋、通道容量、細部連通性和 DRC。如果更動處靠近供電瓶頸，也要重跑相關的電流與壓降檢查。簽核記錄應保留工具輸入版本、修改位置、對照的報告欄位，以及每一項結果的通過條件。這張表只支持此條路徑在列出的假設下改正。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 396 213" role="img" aria-label="修正後這對暫存器的 setup 與 hold 餘裕均為正。數值來自教學用報告。" width="396" height="213" data-lesson-diagram=""><title>Grouped + hold fix · synthetic report</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="12" y="23" font-size="18" font-weight="bold">Grouped + hold fix · synthetic report</text><text x="13" y="99" font-size="16">Setup slack</text><rect x="231" y="80" width="8" height="23" fill="#065e54"/><text x="246" y="97" font-size="16" font-weight="bold" text-anchor="start">+2 ps</text><text x="13" y="152" font-size="16">Hold slack</text><rect x="231" y="133" width="20" height="23" fill="#065e54"/><text x="258" y="150" font-size="16" font-weight="bold" text-anchor="start">+5 ps</text><path d="M231 54V170" fill="none" stroke="#66776e" stroke-width="1.65" stroke-dasharray="4 3"/><text x="231" y="51" text-anchor="middle">0</text><text x="13" y="195" font-size="16">Max 233 ps · Min 40 ps</text></g></svg><figcaption>修正後這對暫存器的 setup 與 hold 餘裕均為正。數值來自教學用報告。</figcaption></figure>
+<p><a href="/principle-explorer-pages/courses/labs/circuit/?tool=cad&amp;example=flow-report&amp;mode=hold&amp;alt=1">在工作台重現這一步</a></p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>若新 dmin=40 ps、dmax=236 ps，這次修改可接受嗎？</p><details><summary>看解答</summary><p>不能。Hold 為 +5 ps，但 setup 變成 250+15−30−236=−1 ps。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>台科 CS5140，L06《Placement 1》PDF 第 101–103 頁，L03《Clock and Power Routings》第 3–4、19、23、25–26 頁。用自製對照報告演練定位和回歸檢查。</p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-design/compare-equivalent-flows/">上一篇</a> <a href="/principle-explorer-pages/vlsi-design/cross-stage-diagnostics/">返回單元</a> </nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

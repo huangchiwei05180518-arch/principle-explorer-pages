@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>用譜座標排序、切圖與畫圖｜原理探索所</title><meta name="description" content="用四點路徑比較譜排序、平衡切與二維嵌入。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/linear-algebra/">線性代數</a> / <a href="/principle-explorer-pages/mathematics/units/linear-algebra-models-unit/">矩陣模型與線性規劃</a> / 選修第 3 篇</p>
+<h1>用譜座標排序、切圖與畫圖</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/linear-spectral-ordering-and-bisection.svg" width="650" height="185" alt="用四點路徑比較譜排序、平衡切與二維嵌入。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">上一篇把路徑圖的四個節點各放在一條數線上。坐標本身帶有大小，因此可以拿來排序。這次用原來的四點路徑做兩種判斷：按一維座標把點分成兩半，再用第二個方向把它畫在平面上。</p></header>
+<section id="balanced-cut">
+<h2 data-topic-terms="圖譜二分|spectral bisection">排序後對半切，回到原圖數跨邊</h2>
+<p>選擇 Fiedler 向量的正負號，使四點由小到大排成
+1、2、3、4。排序表示點在新軸上的位置。將前兩個點放在一組、後兩個點放另一組，回到原圖只有邊
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>–</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">2–3</annotation></semantics></math>
+跨過兩組。</p>
+<p>對一個點數為偶數的圖，可用
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>s</mi><mi>i</mi></msub><mo>=</mo><mi>+</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">s_i=+1</annotation></semantics></math>
+或
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math>
+記分組，且
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>i</mi></msub><msub><mi>s</mi><mi>i</mi></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sum_i s_i=0</annotation></semantics></math>。同組的邊端差為零，跨組的邊端差平方為
+4，於是
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtext mathvariant="normal">跨邊總權重</mtext><mo>=</mo><mfrac><mn>1</mn><mn>4</mn></mfrac><msup><mi>s</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>L</mi><mi>s</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\text{跨邊總權重}=\frac14s^\mathsf{T}Ls .
+</annotation></semantics></math>
+將離散分組放寬成實數向量時，仍保留零均值和原尺度
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo form="prefix" stretchy="true">‖</mo><mi>s</mi><mo form="postfix" stretchy="true">‖</mo></mrow><mn>2</mn></msup><mo>=</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">\lVert s\rVert^2=n</annotation></semantics></math>，否則把向量縮到零就會使能量消失。Fiedler
+向量給出鬆弛問題的最小方向。再照譜座標排序切成兩半，是一種啟發式，<strong>不保證得到跨邊權重最小的平衡切</strong>。四點路徑至少要切一條邊，這次才恰好達到最小。同分時也需要明定如何打破平手。</p>
+</section>
+<section id="two-spectral-axes">
+<h2 data-topic-terms="二維圖譜嵌入|two-dimensional spectral embedding">第二個軸放什麼，才不會只是複製第一個？</h2>
+<p>以下假設圖連通、每條邊的權重為正，且至少有三個頂點，排除常數方向後才有兩個可用的正交方向。用欄向量
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>,</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">x,y</annotation></semantics></math>
+表示平面兩軸，節點取同一列的兩個數。兩軸各自零均值、單位長度，並滿足
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>y</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">x^\mathsf{T}y=0</annotation></semantics></math>。固定尺度可避免把整張圖壓成一點，正交則讓兩軸不重複使用同一方向。總能量為
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>L</mi><mi>x</mi><mo>+</mo><msup><mi>y</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>L</mi><mi>y</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+x^\mathsf{T}Lx+y^\mathsf{T}Ly.
+</annotation></semantics></math></p>
+<p>在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>
+的特徵基底下，令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>w</mi><mi>j</mi></msub><mo>=</mo><mo form="prefix" stretchy="false">(</mo><msubsup><mi>v</mi><mi>j</mi><mi mathvariant="sans-serif">𝖳</mi></msubsup><mi>x</mi><msup><mo form="postfix" stretchy="false">)</mo><mn>2</mn></msup><mo>+</mo><mo form="prefix" stretchy="false">(</mo><msubsup><mi>v</mi><mi>j</mi><mi mathvariant="sans-serif">𝖳</mi></msubsup><mi>y</mi><msup><mo form="postfix" stretchy="false">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">w_j=(v_j^\mathsf{T}x)^2+(v_j^\mathsf{T}y)^2</annotation></semantics></math>。因為兩欄正交且長度皆為
+1，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>j</mi></msub><annotation encoding="application/x-tex">w_j</annotation></semantics></math>
+是單位向量
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>j</mi></msub><annotation encoding="application/x-tex">v_j</annotation></semantics></math>
+投影到這個平面的平方長度，所以
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><msub><mi>w</mi><mi>j</mi></msub><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0\le w_j\le1</annotation></semantics></math>，而所有
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>j</mi></msub><annotation encoding="application/x-tex">w_j</annotation></semantics></math>
+相加為 2。常數方向的權重為零。要使
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>2</mn></mrow><mi>n</mi></msubsup><msub><mi>λ</mi><mi>j</mi></msub><msub><mi>w</mi><mi>j</mi></msub></mrow><annotation encoding="application/x-tex">\sum_{j=2}^n\lambda_j w_j</annotation></semantics></math>
+最小，最低的兩個非平凡特徵值各放一份權重就到了下界。選
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mn>2</mn></msub><mo>,</mo><msub><mi>v</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">v_2,v_3</annotation></semantics></math>
+當軸即可達成。這也說明平面內換一組單位正交軸會改座標，卻保持投影後的成對距離與總能量。</p>
+<p>四點路徑的第三特徵值為 2，單位向量可取
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo>,</mo><mi>−</mi><mn>1</mn><mo>,</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">(1,-1,-1,1)/2</annotation></semantics></math>。因此兩端在第二軸同高，中間兩點同低。第一軸保留路徑順序，第二軸把端點和內點分開。以本篇兩欄單位正交的尺度，總能量是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>−</mo><msqrt><mn>2</mn></msqrt><mo>+</mo><mn>2</mn><mo>=</mo><mn>4</mn><mo>−</mo><msqrt><mn>2</mn></msqrt></mrow><annotation encoding="application/x-tex">2-\sqrt2+2=4-\sqrt2</annotation></semantics></math>。若在選取的邊界碰到重複特徵值，最優的子空間本身也可能有多種選擇，不能只看單次演算給出的某條軸。</p>
+<figure id="reader-visual" data-reader-visual>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 185" role="img" aria-label="四點在第一軸依路徑排序；第二軸把兩個端點和兩個內點分到不同高度。" data-lesson-diagram>
+<text x="160" y="21" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Two spectral axes</text>
+<polyline points="86.83,51.00 129.69,163.00 190.31,163.00 233.17,51.00" fill="none" stroke="#2c7261" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="86.83247396692292" cy="51.0" r="5" fill="#2c7261"/>
+<circle cx="129.69301839181298" cy="163.0" r="5" fill="#2c7261"/>
+<circle cx="190.30698160818702" cy="163.0" r="5" fill="#2c7261"/>
+<circle cx="233.16752603307708" cy="51.0" r="5" fill="#2c7261"/>
+<text x="86.83247396692292" y="39.0" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">1</text>
+<text x="129.69301839181298" y="151.0" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">2</text>
+<text x="190.30698160818702" y="151.0" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">3</text>
+<text x="233.16752603307708" y="39.0" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">4</text>
+</svg>
+<figcaption>四點在第一軸依路徑排序；第二軸把兩個端點和兩個內點分到不同高度。</figcaption>
+</figure>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜拆掉中央的一條邊</h2>
+<p>移除
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>–</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">2–3</annotation></semantics></math>
+後，零特徵值的重數是多少？這時為什麼先按連通分量處理？</p>
+<details class="note"><summary>核對答案</summary><p>兩條剩下的邊各形成一個連通分量。每個分量內取任意常值，所有邊差都是零，所以零特徵空間有兩個自由度，重數是
+2。全圖去掉一個常數方向後，仍有一個零能量方向只在分隔兩個分量，無法分辨分量內各點的位置。要畫出分量內部，可先分開兩個連通分量，再在各分量裡找非平凡方向。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Stanford EE263，2026 夏季，第 24 講
+pp.24–28。四點路徑沿用本站 Fiedler 向量算例。 <a href="https://ee263.stanford.edu/lectures/26q3/original/24_laplacian.pdf#page=24">Stanford EE263 講義</a></p>
+<p><a href="/principle-explorer-pages/mathematics/linear-algebra/spectral-embedding-fiedler/">回讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/units/linear-algebra-models-unit/">回單元目錄</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

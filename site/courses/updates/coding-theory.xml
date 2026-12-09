@@ -1,0 +1,210 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+  <channel>
+    <title>原理探索所 · 編碼理論</title>
+    <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/courses/updates/</link>
+    <description>原理探索所新上架的文章與 Lab</description>
+    <language>zh-TW</language>
+    <atom:link href="https://gpt-course-crystal-lab.nchuee.chatgpt.site/courses/updates/coding-theory.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>兩格消失和一格錯誤，哪個能救？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/labs/coding-theory/reed-solomon-recovery/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/labs/coding-theory/reed-solomon-recovery/</guid>
+      <category>編碼理論</category>
+      <description>編碼理論 · Lab</description>
+      <pubDate>Fri, 27 Nov 2026 19:50:47 +0000</pubDate>
+    </item>
+    <item>
+      <title>最近的碼字一定是原本送出的嗎？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/labs/coding-theory/nearest-neighbor-recovery/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/labs/coding-theory/nearest-neighbor-recovery/</guid>
+      <category>編碼理論</category>
+      <description>編碼理論 · Lab</description>
+      <pubDate>Fri, 27 Nov 2026 19:50:47 +0000</pubDate>
+    </item>
+    <item>
+      <title>為什麼檢查全過，資料還是錯的？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/labs/coding-theory/hamming-miscorrection/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/labs/coding-theory/hamming-miscorrection/</guid>
+      <category>編碼理論</category>
+      <description>編碼理論 · Lab</description>
+      <pubDate>Fri, 27 Nov 2026 19:50:47 +0000</pubDate>
+    </item>
+    <item>
+      <title>用同一組規則編碼和驗碼</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/labs/coding-theory/encode-and-check/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/labs/coding-theory/encode-and-check/</guid>
+      <category>編碼理論</category>
+      <description>編碼理論 · Lab</description>
+      <pubDate>Fri, 27 Nov 2026 19:50:47 +0000</pubDate>
+    </item>
+    <item>
+      <title>碼重枚舉式與 MacWilliams 恆等式</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/weight-enumerators-macwilliams/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/weight-enumerators-macwilliams/</guid>
+      <category>編碼理論</category>
+      <description>編碼理論 · 文章</description>
+      <pubDate>Fri, 27 Nov 2026 18:17:22 +0000</pubDate>
+    </item>
+    <item>
+      <title>Welch–Berlekamp 的 Reed–Solomon 解碼</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/reed-solomon-welch-berlekamp/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/reed-solomon-welch-berlekamp/</guid>
+      <category>編碼理論</category>
+      <description>編碼理論 · 文章</description>
+      <pubDate>Fri, 27 Nov 2026 18:17:22 +0000</pubDate>
+    </item>
+    <item>
+      <title>Reed–Muller 碼與布林多項式</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/reed-muller-codes/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/reed-muller-codes/</guid>
+      <category>編碼理論</category>
+      <description>編碼理論 · 文章</description>
+      <pubDate>Fri, 27 Nov 2026 18:17:22 +0000</pubDate>
+    </item>
+    <item>
+      <title>完美碼與 Golay 碼</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/perfect-and-golay-codes/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/perfect-and-golay-codes/</guid>
+      <category>編碼理論</category>
+      <description>編碼理論 · 文章</description>
+      <pubDate>Fri, 27 Nov 2026 18:17:22 +0000</pubDate>
+    </item>
+    <item>
+      <title>LDPC、Tanner 圖與擦除剝除解碼</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/ldpc-erasure-peeling/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/ldpc-erasure-peeling/</guid>
+      <category>編碼理論</category>
+      <description>編碼理論 · 文章</description>
+      <pubDate>Fri, 27 Nov 2026 18:17:22 +0000</pubDate>
+    </item>
+    <item>
+      <title>互相正交拉丁方與 MDS 碼</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/latin-squares-and-mds-codes/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/latin-squares-and-mds-codes/</guid>
+      <category>編碼理論</category>
+      <description>編碼理論 · 文章</description>
+      <pubDate>Fri, 27 Nov 2026 18:17:22 +0000</pubDate>
+    </item>
+    <item>
+      <title>Gilbert–Varshamov、Plotkin 與 Griesmer 界</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/gilbert-varshamov-plotkin-griesmer/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/gilbert-varshamov-plotkin-griesmer/</guid>
+      <category>編碼理論</category>
+      <description>編碼理論 · 文章</description>
+      <pubDate>Fri, 27 Nov 2026 18:17:22 +0000</pubDate>
+    </item>
+    <item>
+      <title>擴張有限體的多項式運算</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/finite-field-extensions-for-codes/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/finite-field-extensions-for-codes/</guid>
+      <category>編碼理論</category>
+      <description>編碼理論 · 文章</description>
+      <pubDate>Fri, 27 Nov 2026 18:17:22 +0000</pubDate>
+    </item>
+    <item>
+      <title>延伸 Hamming 碼與 SECDED</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/extended-hamming-and-q-ary-codes/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/extended-hamming-and-q-ary-codes/</guid>
+      <category>編碼理論</category>
+      <description>編碼理論 · 文章</description>
+      <pubDate>Fri, 27 Nov 2026 18:17:22 +0000</pubDate>
+    </item>
+    <item>
+      <title>循環碼、生成多項式與 CRC</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/cyclic-codes-and-crc/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/cyclic-codes-and-crc/</guid>
+      <category>編碼理論</category>
+      <description>編碼理論 · 文章</description>
+      <pubDate>Fri, 27 Nov 2026 18:17:22 +0000</pubDate>
+    </item>
+    <item>
+      <title>BCH 碼的設計距離與雙錯解碼</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/bch-designed-distance-and-decoding/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/bch-designed-distance-and-decoding/</guid>
+      <category>編碼理論</category>
+      <description>編碼理論 · 文章</description>
+      <pubDate>Fri, 27 Nov 2026 18:17:22 +0000</pubDate>
+    </item>
+    <item>
+      <title>Reed–Solomon 碼：把低次多項式寫成一串值</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/reed-solomon-evaluation/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/reed-solomon-evaluation/</guid>
+      <category>編碼理論</category>
+      <description>編碼理論 · 文章</description>
+      <pubDate>Thu, 26 Nov 2026 07:46:32 +0800</pubDate>
+    </item>
+    <item>
+      <title>Reed–Solomon 解碼：擦除與未知錯誤</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/reed-solomon-errors-and-erasures/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/reed-solomon-errors-and-erasures/</guid>
+      <category>編碼理論</category>
+      <description>編碼理論 · 文章</description>
+      <pubDate>Thu, 26 Nov 2026 07:46:32 +0800</pubDate>
+    </item>
+    <item>
+      <title>有限體與多項式：有限個值為什麼能定出係數？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/finite-fields-and-polynomial-interpolation/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/finite-fields-and-polynomial-interpolation/</guid>
+      <category>編碼理論</category>
+      <description>編碼理論 · 文章</description>
+      <pubDate>Thu, 26 Nov 2026 07:43:44 +0800</pubDate>
+    </item>
+    <item>
+      <title>球形填充界：碼字為什麼不能排得太密？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/sphere-packing-and-singleton-bounds/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/sphere-packing-and-singleton-bounds/</guid>
+      <category>編碼理論</category>
+      <description>編碼理論 · 文章</description>
+      <pubDate>Thu, 26 Nov 2026 07:41:16 +0800</pubDate>
+    </item>
+    <item>
+      <title>Hamming 碼：把每種單錯配給不重複的症候</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/binary-hamming-codes/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/binary-hamming-codes/</guid>
+      <category>編碼理論</category>
+      <description>編碼理論 · 文章</description>
+      <pubDate>Thu, 26 Nov 2026 07:41:16 +0800</pubDate>
+    </item>
+    <item>
+      <title>症候：用檢查結果找出哪一位出錯</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/single-error-syndrome-decoding/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/single-error-syndrome-decoding/</guid>
+      <category>編碼理論</category>
+      <description>編碼理論 · 文章</description>
+      <pubDate>Thu, 26 Nov 2026 07:36:22 +0800</pubDate>
+    </item>
+    <item>
+      <title>同位檢查矩陣：為什麼檢查全過就是碼字？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/parity-check-matrices/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/parity-check-matrices/</guid>
+      <category>編碼理論</category>
+      <description>編碼理論 · 文章</description>
+      <pubDate>Thu, 26 Nov 2026 07:36:22 +0800</pubDate>
+    </item>
+    <item>
+      <title>二元線性碼與生成矩陣：用 XOR 產生碼字</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/binary-linear-codes-and-generator-matrix/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/binary-linear-codes-and-generator-matrix/</guid>
+      <category>編碼理論</category>
+      <description>編碼理論 · 文章</description>
+      <pubDate>Thu, 26 Nov 2026 07:33:41 +0800</pubDate>
+    </item>
+    <item>
+      <title>最小距離：能保證偵測幾位、更正幾位？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/minimum-distance-and-error-guarantees/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/minimum-distance-and-error-guarantees/</guid>
+      <category>編碼理論</category>
+      <description>編碼理論 · 文章</description>
+      <pubDate>Thu, 26 Nov 2026 07:29:55 +0800</pubDate>
+    </item>
+    <item>
+      <title>Hamming 距離與最近鄰</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/hamming-distance-and-nearest-neighbor/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/coding-theory/hamming-distance-and-nearest-neighbor/</guid>
+      <category>編碼理論</category>
+      <description>編碼理論 · 文章</description>
+      <pubDate>Thu, 26 Nov 2026 07:29:55 +0800</pubDate>
+    </item>
+  </channel>
+</rss>

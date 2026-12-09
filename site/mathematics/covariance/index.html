@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>共變異數與總和的變異數｜原理探索所</title>
+<meta name="description" content="由成對偏差定義共變異數，推導總和變異數；辨別兩兩獨立、零共變異與抽樣誤差界。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/random-variables/style.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main">
+<header><p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/discrete-math/">離散數學</a> / <a href="/principle-explorer-pages/mathematics/units/probability/">機率入門</a></p>
+<h1 data-search-alias="共變異數如何解釋兩段等待一起變動？">共變異數與總和的變異數</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/lesson-covariance.svg" width="640" height="262" alt="用兩個變數各自的平均切成四個象限。同向偏差的乘積為正，反向偏差的乘積為負。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead"><strong>共變異數</strong>把兩個隨機變數相對各自平均的偏差相乘，再對乘積取平均。這個數保留了兩者在同一次試驗中如何一起變動的資訊；算總和的變異數時，正需要它。</p>
+<p class="covariance-meta">先備：會算<a href="/principle-explorer-pages/mathematics/variance/#variance">變異數</a>與<a href="/principle-explorer-pages/mathematics/independent-events/#rule">獨立事件的機率</a>。正文約 4–7 分鐘，手算與練習另計。本文只討論結果有限且機率已知的試驗。</p></header>
+<section id="pairing"><h2 tabindex="-1">兩個偏差為什麼要相乘？</h2>
+<p>給定同一次試驗的兩個量 X、Y，令 μ<sub>X</sub> = E[X]、μ<sub>Y</sub> = E[Y]。把它們各自減去平均，得到 U = X − μ<sub>X</sub>、V = Y − μ<sub>Y</sub>。兩個偏差同號時，UV 為正；異號時為負；有一個為零時，乘積為零。</p>
+<p>先把每一對相乘，再按這一對出現的機率平均。若先把兩個偏差各自平均再相乘，就會得到 0 × 0，無論兩個量如何一起變動都無法區別。</p>
+</section>
+<section id="covariance"><h2 tabindex="-1" data-topic-terms="共變異數|共變數|協方差|covariance">定義｜同次偏差乘積的期望</h2>
+<p>對有有限變異數的 X、Y，<strong>共變異數</strong>（covariance，也稱協方差）為：</p>
+<p class="eq"><strong>Cov(X,Y) = E[(X − μ<sub>X</sub>)(Y − μ<sub>Y</sub>)]。</strong></p>
+<p>若這個平均為正，同向偏差的貢獻較大；若為負，反向偏差的貢獻較大。這裡比較的是乘積加權後的大小，不只是正負各出現幾次。它的單位是 X 和 Y 單位的乘積。</p>
+<p>把括號展開，有 E[XY] − μ<sub>Y</sub>E[X] − μ<sub>X</sub>E[Y] ＋ μ<sub>X</sub>μ<sub>Y</sub>。後三項合併後得到常用的簡算式：<strong>Cov(X,Y) = E[XY] − E[X]E[Y]</strong>。</p>
+</section>
+<section id="covariance-linearity">
+<h2 data-topic-terms="共變異數的線性|共變異數運算性質|covariance linearity">共變異數怎麼展開？先中心化，常數就會消失</h2>
+<p>以下都假設變數有有限變異數。記 <var>X°=X−E[X]</var>，其他變數也一樣。共變異數是 <var>E[X°Y°]</var>，所以交換相乘順序不影響結果：<var>Cov(X,Y)=Cov(Y,X)</var>。如果兩個位置是同一個變數，就成為平方的期望：<var>Cov(X,X)=Var(X)</var>。</p>
+<p>要處理常數與倍數，先中心化：<var>(aX+b)°=aX+b−(aE[X]+b)=aX°</var>。因此 <var>Cov(aX+b,Y)=aCov(X,Y)</var>，平移量消失，負係數會反轉符號。兩邊都變換時得到 <var>Cov(aX+b,cY+d)=acCov(X,Y)</var>；若兩邊同一個變數、都乘同一個係數，才會出現平方係數。</p>
+<p>加法也是如此：<var>(Y+Z)°=Y°+Z°</var>，所以</p>
+<p class="eq"><strong><var>Cov(X,Y+Z)=E[X°(Y°+Z°)]=Cov(X,Y)+Cov(X,Z)</var></strong>。</p>
+<p>再用對稱性，第一個位置也可以拆開。這幾條<strong>運算規則不要求獨立</strong>；獨立只有在把某個交叉共變異數判成 0 時才用到。尤其加上固定常數沒有影響，但加上一個有波動的變數就必須另算。</p>
+<h3>算一遍｜兩個組合共用來源，不能直接判 0</h3>
+<p>設 <var>A,B</var> 獨立，<var>Var(A)=4</var>、<var>Var(B)=1</var>，令 <var>U=2A−B+1</var>、<var>V=A+3B</var>。中心化後，<var>1</var> 消失。將乘積逐項展開：</p>
+<p class="eq"><var>Cov(U,V)=2Var(A)+6Cov(A,B)−Cov(B,A)−3Var(B)</var>。</p>
+<p>只有 <var>A</var> 與 <var>B</var> 的交叉項因獨立而為 0，剩下 <var>8−3=5</var>。<var>U,V</var> 都用了同一份 <var>A</var> 與同一份 <var>B</var>，不能因為原材料彼此獨立，就把兩個組合也當成獨立。</p>
+<div class="lesson-check">
+<h3>自查｜另一組權重，兩個共同來源往相反方向拉</h3>
+<p><var>A,B</var> 獨立，<var>Var(A)=1</var>、<var>Var(B)=3</var>。令 <var>U=A+2B+6</var>、<var>V=3A−B−1</var>。請先寫出哪些項在中心化後消失、哪些交叉項因獨立而為 0，再求 <var>Cov(U,V)</var>；如果把 <var>V</var> 整個乘上 <var>−2</var> 再加 7，新共變異數是多少？</p>
+<details><summary>看解答</summary>
+<p>中心化讓 <var>6</var>、<var>−1</var> 消失。展開得 <var>3Var(A)−Cov(A,B)+6Cov(B,A)−2Var(B)</var>，兩個交叉項都是 0；結果為 <var>3·1−2·3=−3</var>。把 <var>V</var> 改成 <var>−2V+7</var>，只將第二個位置的偏差乘 <var>−2</var>，所以新共變異數是 <var>(−2)(−3)=6</var>。</p>
+</details>
+</div>
+<p class="source-note">教材：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/a3615409c89553af632c2321d57ce513_MITRES_6_012S18_L12.pdf#page=7">MIT RES.6-012 第 12 講，第 7 頁</a>與 <a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/resources/covariance-properties/">L12.6 共變異數性質</a>。沿用中心化定義推導；兩個組合案例為自編。</p>
+</section>
+<section id="total"><h2 tabindex="-1" data-topic-terms="總和的變異數|兩個變數總和的變異數|variance of a sum">推導｜總和的變異數</h2>
+<p>由期望的可加性，X＋Y 的偏差就是 U＋V。把它平方再取期望，U²、V² 的期望分別是兩項的變異數；中間那項是 2E[UV]。所以：</p>
+<p class="eq"><strong>Var(X＋Y) = Var(X) ＋ Var(Y) ＋ 2Cov(X,Y)。</strong></p>
+<p><strong>同一組取值，換一個符號。</strong> 讓 X 等機率取 −1、0、1，平均為 0，平方的平均為 2/3。如果 Y = X，每次偏差同號，Cov(X,Y) = 2/3；如果 Y = −X，每次乘積變成 −X²，Cov(X,Y) = −2/3。兩種情形下，X 和 Y 各自的分布完全沒變，但 X＋Y 在前者等於 2X，在後者恆等於 0。</p>
+</section>
+<section id="independence"><h2 tabindex="-1" data-topic-terms="零共變異|零共變異數|uncorrelated">獨立能推出零共變異，反過來不行</h2>
+<p>若 X、Y 獨立，每個取值組合的機率都可拆成兩個邊際機率的乘積，所以 E[XY] = E[X]E[Y]。代入簡算式得到 Cov(X,Y) = 0，稱為<strong>不相關</strong>（uncorrelated）。此時總和的變異數可直接相加。</p>
+<p>「不相關」只是一個平均量為零；「獨立」則要求每一種取值組合都符合乘法規則。要看出差別，沿用等機率的 X = −1、0、1，但令 Y = X²。這次 E[XY] = E[X³] = (−1＋0＋1)/3 = 0，而 E[X] = 0，所以共變異數為零。可是只要已知 X = 0，Y 就一定是 0；原本 Y = 0 的機率只有 1/3。兩者不獨立。</p>
+</section>
+<section id="pairwise-variance"><h2>兩兩獨立，變異數就能相加</h2>
+<p><strong>定理｜不必相互獨立。</strong> 若有限個隨機變數都有有限變異數，且任兩個不同變數獨立，總和的變異數就是各項變異數相加，不需要各項同分布。</p>
+<p><strong>推導｜平方展開只會出現一項或兩項。</strong> 先把每項減去自己的平均。總和的變異數是這些偏差先相加、再平方後的期望。展開平方，各項的平方取期望後得到各項變異數；不同兩項的偏差乘積各出現兩次，取期望後就是兩倍的共變異數。兩兩獨立使每對共變異數都是零；若已直接知道每對共變異數皆為零，也可以相加，不必另外證明獨立。</p>
+<details class="note probability-answer"><summary>選讀：兩兩獨立與相互獨立差在哪裡？</summary><p>取<a href="/principle-explorer-pages/mathematics/independent-events/#mutual-independence">兩個彼此獨立的公平位元</a>，每個位元取 0、1 的機率各半。用三個 0 或 1 變數分別記錄「第一個位元為 1」「第二個位元為 1」「兩個位元不同」是否成立。它們兩兩獨立，每一項的變異數都是 1/4，所以總和的變異數為 3/4。總和只可能是 0 或 2；若改成三個相互獨立的公平位元，總和可以是 0、1、2 或 3，但變異數也是 3/4。變異數相同，不代表分布相同。</p></details>
+<p><strong>應用｜平均誤差的界。</strong> 沿用兩兩獨立的條件。若有 <i>n</i> ≥ 1 項、平均皆為 <i>μ</i>、有限變異數皆為 <i>σ</i>²，樣本平均的期望為 <i>μ</i>，變異數為 <i>σ</i>²/<i>n</i>。當平均與 <i>μ</i> 相差至少 <i>ε</i>，平方偏差就至少是 <i>ε</i>²。平方偏差處處非負，因此它的期望至少是 <i>ε</i>² 乘上超出門檻的機率。把兩邊除以 <i>ε</i>²，得到<a href="/principle-explorer-pages/mathematics/statistics/weak-law-of-large-numbers/">切比雪夫不等式</a>在本例的界，這個機率不超過 <i>σ</i>²/(<i>nε</i>²)，其中 <i>ε</i> &gt; 0。這個界仍只用兩兩獨立、相同平均及相同有限變異數，不用同分布；它也不保證平均的分布接近常態。</p>
+<h3 id="chebyshev-sample-size" tabindex="-1" data-topic-terms="切比雪夫樣本數|抽樣誤差與樣本數|chebyshev sample size">選讀｜從容許誤差反推樣本數</h3>
+<details class="note probability-answer"><summary>用比例估計算一次</summary>
+<p>想估計支持某項方案的比例 <i>p</i>。每筆觀測記成 0 或 1，假設各筆兩兩獨立，成功率皆為 <i>p</i>。單筆變異數為 <i>p</i>(1 − <i>p</i>) = 1/4 − (<i>p</i> − 1/2)²，最多是 1/4。即使還不知道 <i>p</i>，前面的公式也能用這個上限。</p>
+<p>若容許誤差是 <i>ε</i> &gt; 0，希望偏差<strong>至少</strong>這麼大的機率不超過 <i>δ</i>（0 &lt; <i>δ</i> &lt; 1），就讓上界 1/(4<i>nε</i>²) ≤ <i>δ</i>。把不等式解成 <i>n</i> ≥ 1/(4<i>δε</i>²)，必要時向上取整。</p>
+<p>例如 <i>ε</i> = 0.04、<i>δ</i> = 0.05，代入得到 <strong>3,125 筆</strong>。依這個上界，誤差小於 4 個百分點的機率至少是 95%。3,125 是這個上界能保證達標的最小筆數，實際達標所需筆數可能更少。若把容許誤差減半且保留同一個 <i>δ</i>，取整前的樣本數門檻變成四倍。</p>
+</details>
+<p><strong>自查：</strong>為什麼從「總和」變成「平均」時，變異數要除以 <i>n</i>²，而不是直接除以 <i>n</i>？</p>
+<details class="note probability-answer"><summary>核對自查：偏差縮小後還要平方</summary><p>平均把總和的每個偏差變成原來的 1/<i>n</i>。變異數取偏差的平方，所以除以 <i>n</i>²。總和的變異數原已是 <i>nσ</i>²，最後才化成 <i>σ</i>²/<i>n</i>。</p></details>
+<details id="birthday-pair-count" data-reading-details class="note probability-answer">
+<summary>選讀｜同生日的配對數</summary>
+<p>沿用<a href="/principle-explorer-pages/mathematics/finite-probability/#birthday-collision">生日碰撞的模型</a>：<i>n</i> 人（<i>n</i> ≥ 2）的生日相互獨立，每個人等機率落在 <i>d</i> 個日期（<i>d</i> ≥ 1）。每對同生日就記 1，否則記 0。令 <i>M</i> 是這些 0、1 的總和，回答的是「有幾對」，不是「有沒有至少一對」。每對同生日的機率都是 1/<i>d</i>。</p>
+<p><strong>不共用人：</strong>兩對的生日來自不同的人，所以兩個記號獨立。<strong>共用一人：</strong>以第 1、2 人及第 1、3 人兩對為例。固定第 1 人哪天生日後，另外兩人各有 1/<i>d</i> 的機率與他同日，且兩人的生日仍彼此獨立。不論固定哪一天，兩對都同日的機率都是 1/<i>d</i>²，等於兩對各自同日的機率相乘。因此所有配對記號兩兩獨立。但當 <i>n</i> ≥ 3、<i>d</i> ≥ 2，前兩對都同日就必然使第 2、3 人同日。因此這三對同時記 1 的機率是 1/<i>d</i>²，而三個邊際機率相乘是 1/<i>d</i>³；兩者不等，所以三對不相互獨立。</p>
+<p>共有 <i>m</i> = <i>n</i>(<i>n</i> − 1)/2 對。單對記號的平方仍是本身，故它的變異數是 (1/<i>d</i>)(1 − 1/<i>d</i>)。用期望的線性性及兩兩獨立的變異數加法，得到：</p>
+<div class="eq form-lines"><p><i>E</i>[<i>M</i>] = <i>m</i>/<i>d</i></p><p>Var(<i>M</i>) = <i>m</i> · (1/<i>d</i>)(1 − 1/<i>d</i>)。</p></div>
+<p><strong>再用變異數估一次。</strong> 100 人、365 個等可能日期時，共有 4,950 對，平均是 4,950/365 ≈ 13.56，變異數約 13.52。以精確平均 4,950/365 為中心，離平均小於 6 的整數配對數恰是 8 到 19。由切比雪夫不等式，落在這個範圍的機率至少是 1 − Var(<i>M</i>)/36，也就是約 62.43% 的下界。計算界線時保留精確平均，再把最後的數值取近似。</p>
+</details>
+</section>
+<section id="practice"><h2 tabindex="-1">自查｜平移其中一個量會怎樣？</h2>
+<p>對任何具有有限變異數的 X、Y，把 Y 換成 Y＋5。Cov(X,Y＋5) 和 Var(X＋Y＋5) 會隨之改變嗎？先用「偏差」回答，再核對。</p>
+<details class="note probability-answer"><summary>核對：取值與平均一起移動</summary><p>都不變。Y＋5 的平均也加了 5，因此每次的偏差仍是 Y − μ<sub>Y</sub>，乘積不變。總和則只是整體平移，平方偏差不變。若加的不是固定數，就不能作此推論。</p></details>
+</section>
+<section id="reading"><h2 tabindex="-1">回讀與數學依據</h2>
+<p>要算總和的平均，只需知道個別平均；要算總和的變異數，還要知道每對偏差的乘積平均。只有兩個量時，直接相加的確切條件是共變異數為零，獨立是保證它成立的一種方法。</p>
+<details class="note probability-answer"><summary>教材來源與自製案例</summary><ul><li><a href="https://ocw.mit.edu/courses/18-05-introduction-to-probability-and-statistics-spring-2022/resources/mit18_05_s22_class07-prep-b_pdf/">MIT 18.05，閱讀 7b：Covariance and Correlation</a>，對應共變異數的兩種公式、獨立與零共變異的區別。</li><li><a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/resources/covariance-properties/">MIT RES.6-012，12.6：Covariance Properties</a>，對應平移與線性性。</li><li><a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/6ad0342f836f80c219470870db432c18_ln14.pdf#page=20">MIT 6.042J，第 14 週 §8.3 定理 8.5</a>及<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/6ad0342f836f80c219470870db432c18_ln14.pdf#page=23">§10</a>：兩兩獨立下的變異數加總與抽樣誤差界。</li><li><a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/6ad0342f836f80c219470870db432c18_ln14.pdf#page=21">MIT 6.042J，第 14 週 §9.1（PDF 第 21–22 頁）</a>：由切比雪夫上界反推比例估計的樣本數，並區分充分筆數和實際最低筆數。</li><li><a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/6ad0342f836f80c219470870db432c18_ln14.pdf#page=22">MIT 6.042J，第 14 週 §9.2（PDF 第 22–23 頁）</a>：生日配對數的指示變數、變異數與機率界。本站將日期數一般化為 <i>d</i>，再用精確平均決定算例中的整數範圍。</li></ul><p>MIT 18.05 閱讀 7b §2.1 用共變異數性質連起總和、獨立與不相關；§2 的反例演示如何否定逆命題。本篇以同一組 −1、0、1 自編短例，詳算 Y = X²。兩兩獨立與平均誤差的界另依 MIT 6.042J Week 14。</p></details>
+<nav class="probability-nav" aria-label="機率入門篇目導覽"><a href="/principle-explorer-pages/mathematics/variance/">上一篇：變異數與標準差</a><a href="/principle-explorer-pages/mathematics/correlation/">下一篇：皮爾森相關係數</a><a href="/principle-explorer-pages/mathematics/units/probability/#article-directory">回文章目錄</a><a href="/principle-explorer-pages/mathematics/units/counting/#extension">回到有限計數延伸入口</a></nav>
+</section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

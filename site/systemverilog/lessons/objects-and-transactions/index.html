@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>類別、物件與交易快照｜原理探索所</title>
+<meta name="description" content="監看器先送出值 2，後來把同一個物件改成 9。若比對端只拿到物件參照，原來那一筆還看得到嗎？">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+<link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<style>
+
+.sv-snapshot figure{margin:1rem 0;display:flex;flex-direction:column}.sv-snapshot figure>.figure-actions{order:2;align-self:flex-end;margin:.45rem 0 0}.sv-snapshot .snapshot-diagram{display:block;width:100%;height:auto;max-width:28rem;margin-inline:auto;background:#f4f8f4;border-radius:.4rem}.sv-snapshot .snapshot-diagram text{font:15px system-ui,sans-serif;fill:#16382d}.sv-snapshot .snapshot-diagram .key{font-weight:700}.sv-snapshot .snapshot-diagram .handle{fill:#fff;stroke:#426e5a;stroke-width:1.25}.sv-snapshot .snapshot-diagram .value{fill:#e6f0e7;stroke:#426e5a;stroke-width:1.25}.sv-snapshot .snapshot-diagram .bad{fill:#f4eadd;stroke:#865a38;stroke-width:1.35}.sv-snapshot .snapshot-diagram .route{stroke:#315c50;stroke-width:1.45;fill:none}.sv-snapshot figcaption,.sv-snapshot caption{font-size:.96rem;line-height:1.62;color:#3d584d;text-align:left}.sv-snapshot figcaption{margin-top:.5rem}.sv-snapshot caption{padding-bottom:.5rem}.sv-snapshot .key-note{background:#edf5ee;border-left:3px solid #286652;padding:.64rem .8rem}.sv-snapshot table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.sv-snapshot :is(td,th){padding:.42rem .45rem;border-bottom:1px solid #cad8cf;vertical-align:top;text-align:left}.sv-snapshot th[scope=row]{white-space:nowrap}.sv-snapshot code{overflow-wrap:anywhere}.sv-snapshot pre{padding:.68rem .8rem;border:1px solid #c4d4cc;border-radius:.4rem;background:#f1f5f2;white-space:pre;overflow:auto;font-size:.9rem;line-height:1.5}.sv-snapshot pre code{overflow-wrap:normal}.sv-snapshot .output{white-space:pre-wrap;overflow-wrap:anywhere}.sv-snapshot .output code{overflow-wrap:anywhere}.sv-snapshot details{margin:.7rem 0}.sv-snapshot summary{font-weight:650;cursor:pointer}.sv-snapshot :is(pre,summary):focus-visible{outline:3px solid #92541e;outline-offset:2px}.sv-snapshot .scope{border-left:2px solid #a9bbac;padding-left:.8rem}@media(max-width:34rem){.sv-snapshot :is(td,th){padding:.36rem .29rem;font-size:.9rem;line-height:1.45}}
+
+</style></head>
+<body class="bond"><main class="bond-page sv-foundation sv-merged" data-article-body>
+<header data-sv-next="用約束產生合法的交易，讓測試台送出不同資料與等待條件。"><p class="eyebrow ui-eyebrow"><a href="/principle-explorer-pages/systemverilog/units/testbench/">組成可重用的測試台</a></p>
+<h1 data-search-alias="class object handle new extends virtual polymorphism 物件參照 繼承 多型 快照|交易物件 class handle 物件參照 快照 淺拷貝 shallow copy 深拷貝 scoreboard monitor">類別、物件與交易快照</h1>
+<p class="lede">監看器先送出值 2，後來把同一個物件改成 9。若比對端只拿到物件參照，原來那一筆還看得到嗎？</p></header>
+<p class="sv-lesson-goal"><strong>這課要會</strong> 能追蹤 handle、物件與快照，說明何時要新建或複製，以及一層複製的限制。</p>
+<section id="topic-1"><h2>先分清 handle 與物件</h2>
+<p>比對器要留下第 2 拍的資料，稍後才和出口核對。只把交易指派給另一個變數，留下的是當時的值，還是找到那筆資料的方法？</p>
+<div class="">
+<section id="class-basics-handles" data-toc-omit=""><h3 data-topic-terms="handle|建構子|物件快照|transaction|SystemVerilog class">用 <code>class</code> 定義型別，再建立物件</h3>
+<p>在本例，一筆<strong>交易（transaction）</strong> 是測試台對一次入口接收的紀錄，包含資料和接收拍。這兩個欄位由交易型別 <code>buffer_txn</code> 定義。它把欄位和操作寫在 <code>class</code> 到 <code>endclass</code> 之間；<code>function new</code> 是建構子，建立物件時先用引數填好欄位。</p>
+<pre tabindex="0" aria-label="交易類別的欄位與建構子" data-language="systemverilog"><code>class buffer_txn;
+  logic [3:0] data;
+  int accepted_at;
+  function new(logic [3:0] value, int beat);
+    data = value;
+    accepted_at = beat;
+  endfunction
+endclass</code></pre>
+<p>接著宣告兩個<strong>參照（handle）</strong>：<code>scratch</code> 給監看器填資料，<code>pending</code> 給比對器記舊帳。宣告不會建立物件，兩者起初都為 <code>null</code>，還不能讀寫欄位。</p>
+<pre tabindex="0" aria-label="建立第 2 拍的交易，再指派其參照" data-language="systemverilog"><code>buffer_txn scratch, pending;
+scratch = new(2, 2);
+pending = scratch;</code></pre>
+<p><code>new(2, 2)</code> 呼叫建構子，兩個引數分別是資料 2 和接收拍 2。最後一行只複製參照，沒有再次呼叫 <code>new</code>。現在是<strong>兩個變數、一個物件</strong>。</p>
+</section>
+</div>
+</section>
+<section id="handle-array" data-toc-omit=""><h3 data-topic-terms="handle array|參照陣列|物件參照陣列">陣列只有參照槽，物件要逐筆建立</h3>
+<p><code>buffer_txn history[2];</code> 有兩格，起初都是 <code>null</code>。如果兩格要各自保存一筆交易，就用<a href="/principle-explorer-pages/systemverilog/lessons/routines-and-scope/#function-task-batch">前面用過的 <code>foreach</code></a>，在每格各執行一次 <code>new</code>。</p>
+<pre tabindex="0" aria-label="逐格建立兩個交易物件" data-language="systemverilog"><code>buffer_txn history[2];
+foreach (history[i]) history[i] = new(0, 0);</code></pre>
+<p>這個陣列的下標是 0 和 1。改第一格的 <code>history[0].data</code> 不會改到第二格的 <code>history[1].data</code>。若寫成 <code>history[1] = history[0]</code>，兩格就會指向同一個物件，和前面 <code>pending = scratch</code> 一樣。</p>
+</section>
+<section id="topic-2"><h2>讓交易在交接後仍能保留當時的值</h2>
+<div class="sv-snapshot">
+<section id="transaction-snapshot-setup" data-toc-omit=""><h3>先確定：同拍收 9，送出的仍是 2</h3>
+<p>受測電路是一格緩衝器。入口的有效和就緒都為 1 時，才在時脈上升緣收資料，出口也是同樣的規則。第 1 拍先重設成空格。當同一拍既收又送，出口交出的是已經存著的舊資料。</p>
+<p>第 2 拍收進十進位 <strong>2</strong>；第 3、4 拍下游不收，2 留在格內。第 5 拍下游轉為可收，因而送出 <strong>2</strong>、同拍收進 <strong>9</strong>；第 6 拍才交 9。這次讓監看端先擷取新輸入，再讓比對器（scoreboard）核對舊輸出，核完才入新帳。<strong>先擷取不等於先入帳</strong>；只要兩筆是獨立的，先讀到 9 不該改變帳上的 2。</p>
+</section>
+<section id="transaction-snapshot-alias" data-sv-worked="看交易快照例題" data-toc-omit=""><h3>兩個名字可以指向同一筆物件</h3>
+<p>第 5 拍先看圖中的 <code>scratch</code>：監看器沿這個參照，把物件的 <code>data</code> 改為 9、<code>accepted_at</code> 改為 5。再沿 <code>pending</code> 看舊帳。如果兩支箭頭落在同一格，比對器拿到的也是第 5 拍的 9，卻要拿它核對實際交出的 2。錯的是帳，不是緩衝器。</p>
+<figure>
+<svg class="snapshot-diagram" viewbox="0 0 360 274" role="img" aria-labelledby="transaction-snapshot-snapshot-title transaction-snapshot-snapshot-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="transaction-snapshot-snapshot-title">第 5 拍先擷取 9，舊帳是否也變成 9？</title>
+<desc id="transaction-snapshot-snapshot-desc">第 5 個上升緣，單格緩衝器實際交付十進位 2，也接收 9。比較監看端擷取 9 之後、比對器核對輸出之前。上半圖：scratch 和 pending 兩個 handle 都指向同一個物件，所以兩者讀到 9、接收拍 5。下半圖：scratch 指向新內容 9、接收拍 5；pending 指向第 2 拍已另存的獨立物件，仍是 2、接收拍 2。箭頭是指向，不是資料流。</desc>
+<defs><marker id="transaction-snapshot-snapshot-arrow" viewbox="0 0 8 8" refx="7" refy="4" markerwidth="8" markerheight="8" orient="auto" markerunits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#315c50"></path></marker></defs>
+<text class="key" x="15" y="27">只存 handle：舊帳跟著被改</text>
+<rect class="handle" x="14" y="43" width="118" height="34" rx="5"></rect>
+<rect class="handle" x="14" y="94" width="118" height="34" rx="5"></rect>
+<rect class="bad" x="207" y="49" width="139" height="73" rx="6"></rect>
+<path class="route" d="M133 60C164 60 175 71 205 73" marker-end="url(#transaction-snapshot-snapshot-arrow)"></path>
+<path class="route" d="M133 111C164 111 175 100 205 98" marker-end="url(#transaction-snapshot-snapshot-arrow)"></path>
+<text x="73" y="65" text-anchor="middle">scratch</text>
+<text x="73" y="116" text-anchor="middle">pending</text>
+<text class="key" x="276" y="76" text-anchor="middle">資料 9</text>
+<text x="276" y="102" text-anchor="middle">接收拍 5</text>
+<path d="M14 142H346" stroke="#9eb3a3" stroke-width="1"></path>
+<text class="key" x="15" y="169">存獨立快照：舊帳仍是 2</text>
+<rect class="handle" x="14" y="185" width="118" height="34" rx="5"></rect>
+<rect class="handle" x="14" y="229" width="118" height="34" rx="5"></rect>
+<rect class="value" x="207" y="185" width="139" height="34" rx="5"></rect>
+<rect class="value" x="207" y="229" width="139" height="34" rx="5"></rect>
+<path class="route" d="M133 202H205" marker-end="url(#transaction-snapshot-snapshot-arrow)"></path>
+<path class="route" d="M133 246H205" marker-end="url(#transaction-snapshot-snapshot-arrow)"></path>
+<text x="73" y="207" text-anchor="middle">scratch</text>
+<text x="73" y="251" text-anchor="middle">pending</text>
+<text x="276" y="207" text-anchor="middle">資料 9／接收拍 5</text>
+<text x="276" y="251" text-anchor="middle">資料 2／接收拍 2</text>
+</svg>
+<figcaption>這是<strong>第 5 個上升緣，先擷取新輸入、尚未核對舊輸出</strong>的剖面；電路此拍實際交付十進位 2，同拍接收 9。<code>scratch</code> 是監看的暫存參照，<code>pending</code> 是待交帳的參照。箭頭只表示指向哪個物件；右方方格才裝資料與接收拍。</figcaption>
+</figure>
+</section>
+<section id="transaction-snapshot-fix" data-toc-omit=""><h3 data-topic-terms="交易快照|transaction snapshot">交易快照：把交接當下的值另外保存</h3>
+<p><strong>若不必重用物件，每收到一筆就新建。</strong>第 2 拍的 <code>pending</code> 照常記帳；第 5 拍改用 <code>scratch = new(9, 5);</code>。它只讓 <code>scratch</code> 改指新物件，沒有寫到 <code>pending</code> 仍指著的舊物件。</p>
+<p><strong>若要重用暫存物件，就在交接時留下快照。</strong>這份另存的紀錄叫<strong>交易快照（transaction snapshot）</strong>：比對器之後要看到的是交接當下的資料和接收拍，而不是暫存物件後來被寫入的值。本例的 <code>snapshot()</code> 是交易類別自己定義的方法，不是語言內建的複製指令。它回傳一個新的 <code>buffer_txn</code>，把原物件此刻的兩個欄位帶過去：</p>
+<pre tabindex="0" aria-label="交易物件內的快照方法" data-language="systemverilog"><code>function buffer_txn snapshot();
+  buffer_txn copy;
+  copy = new(data, accepted_at);
+  return copy;
+endfunction</code></pre>
+<p>第 2 拍記 <code>pending = scratch.snapshot();</code>，第 5 拍再改 <code>scratch.data</code>，兩支箭頭就像圖的下半部。反過來，若等到改完才複製，複製得再完整也只會得到 9。</p>
+<p class="key-note">這個快照之所以夠用，是因為資料和拍次都是值。若交易裡還有一個指向可變物件的欄位，只複製那個參照，兩筆交易仍共用內層資料；要保存舊值，就要連需要獨立的內層內容一起複製。</p>
+
+<p class="sv-inline-exercise-run"><a href="#project-snapshot-run">切換共用 handle 與快照，核對第 5 拍</a></p>
+</section>
+<details data-reading-details><summary>選讀｜交易內含另一個物件時怎麼複製</summary>
+<section id="transaction-snapshot-copy" data-toc-omit=""><h3>什麼時候只複製一層還不夠？</h3>
+<p>把同一筆交易再加一個內層物件 <code>info</code>，裡面記著接收拍 2。副本做好後，監看器把原交易的內層接收拍改成 5。想知道舊帳會讀到幾拍，只要追 <code>info</code> 的箭頭指向哪一份資料。</p><div class="table-scroll"><table data-reading-table="standard"><caption>只修改原物件指到的 info，觀察舊帳</caption><thead><tr><th scope="col">做法</th><th scope="col">舊帳和原件共用什麼？</th><th scope="col">舊帳讀到的接收拍</th></tr></thead><tbody><tr><th scope="row">直接指派 handle</th><td>同一個外層交易、同一個 <code>info</code>。</td><td>5</td></tr><tr><th scope="row">淺拷貝</th><td>各有外層交易，但兩份外層都指向同一個 <code>info</code>。</td><td>5</td></tr><tr><th scope="row">複製需要保留的內層物件</th><td>各有外層交易，也各有自己的 <code>info</code>。</td><td>2</td></tr></tbody></table></div><p>本篇只有兩個值欄位，逐欄帶入新物件就能隔離這次測試的資料。標準也提供 <code>dst = new src;</code> 這種<strong>淺拷貝</strong>：<code>src</code> 指向原物件，<code>dst</code> 取得新外層物件的 handle；這個寫法不會呼叫自訂建構子。若原物件裡還有指向另一個物件的欄位，複製的仍只是那個內層 handle，兩個外層物件會共用同一個內層物件。</p>
+<p>要保留的是<strong>在交付前不能被改變的資訊</strong>。若新增的欄位也有會變的內層資訊，就要把那些值也收進快照，或複製需要獨立的內層物件（深拷貝）。不需要隔離的共用唯讀資料，不必一律複製。若記錄只有值欄位、也不需要物件方法，用值型態的記錄如 <code>struct packed</code> 亦可；不是所有 scoreboard 都要改用類別。</p>
+</section>
+<section id="nested-snapshot-example" data-sv-unit-practice data-toc-omit><h3 data-topic-terms="巢狀快照|深拷貝實作|deep copy|nested snapshot">替接收紀錄建立自己的副本</h3>
+<p>延用上表的交易。先用當前的 <code>data</code> 建立新交易；若原件有接收紀錄，再用原來的拍次建立新的 <code>receipt_info</code>。這個類別的建構子預設把 <code>info</code> 留為 <code>null</code>，因此原件缺少接收紀錄時，副本也保留這個狀態。</p>
+<pre tabindex="0" aria-label="實作交易與接收紀錄的巢狀快照" data-language="systemverilog"><code>function annotated_txn snapshot();
+  annotated_txn saved;
+  saved = new(data);
+  if (info != null)
+    saved.info = new(info.accepted_at);
+  return saved;
+endfunction</code></pre>
+<details><summary>自查｜把內層那行改成 saved.info = info</summary><p>兩個交易會指回同一個 <code>info</code>。原件把接收拍改成 5，副本也會讀到 5；外層的 <code>data</code> 仍是複製時的 2。要找出漏複製的地方，可以把原件的外層值和內層值都改一次，再核對快照。</p></details>
+<p><a href="nested_snapshot.sv" download>下載巢狀快照範例</a>，用 Verilator 5.054 可重現上表。改過接收拍與資料後，程式檢查三份紀錄的接收拍依序為 <strong>5、5、2</strong>，資料為 <strong>9、2、2</strong>，也核對空紀錄仍是 <code>null</code>。</p>
+<pre tabindex="0" aria-label="執行巢狀快照範例" data-language="bash"><code>verilator --binary --timing --assert --top-module tb nested_snapshot.sv
+./obj_dir/Vtb</code></pre>
+</section>
+</details>
+</div>
+</section>
+<section id="worked-check"><h2>手算與自我檢查</h2>
+<p>第 2 拍執行 <code>pending = scratch;</code>，此時物件存的是資料 2、接收拍 2。第 5 拍，以下兩種寫法分開試。在比對器改動舊帳前，兩者各會讓 <code>pending.data</code> 讀到什麼？哪一種會讓正確的出口 2 被判為錯誤？</p>
+<pre tabindex="0" aria-label="比較改寫物件和重新指派參照" data-language="systemverilog"><code>// 甲：寫進原物件
+scratch.data = 9;
+// 乙：改指另一個物件（不執行甲）
+scratch = new(9, 5);</code></pre>
+<details><summary>核對推理</summary><p>甲讀到 <strong>9</strong>，會誤報：<code>pending</code> 和 <code>scratch</code> 都指向被改寫的物件。乙讀到 <strong>2</strong>，這筆比對會通過：只有 <code>scratch</code> 換了指向，舊物件仍由 <code>pending</code> 保留。判斷時先看等號左邊：這行改的是物件的欄位，還是拿來找到物件的變數？</p></details>
+</section>
+<details data-reading-details>
+<summary>選做實作｜驗證交易快照</summary>
+<section id="project-snapshot-run" data-sv-unit-practice data-toc-omit>
+<h3>驗證交易快照</h3>
+
+
+<p>本實作重用第 09 篇的單格緩衝器 RTL，開頭重跑第 09–11 篇的 17 拍。把<a href="/principle-explorer-pages/systemverilog/elastic-buffer/elastic_buffer_scoreboard.sv" download>原完成檔 elastic_buffer_scoreboard.sv</a>和<a href="/principle-explorer-pages/systemverilog/elastic-buffer/ready_valid_project.sv" download>共用測試台 ready_valid_project.sv</a>放在同一個資料夾。</p>
+<pre tabindex="0" aria-label="編譯共用緩衝器測試台" data-language="bash"><code>verilator --binary --timing --assert --top-module project_tb elastic_buffer_scoreboard.sv ready_valid_project.sv</code></pre>
+<p>用 Verilator 5.032、C++ 編譯環境及 make。要跑約束求解，另需能從命令列執行 <code>z3</code>。編譯產生 <code>obj_dir/Vproject_tb</code>。</p>
+
+<p>先跑正常版，再切換成共用參照。原流程在第 5 拍應先送出 2、再收進 9。</p>
+<pre tabindex="0" aria-label="比對交易快照與共用參照" data-language="bash"><code>./obj_dir/Vproject_tb
+./obj_dir/Vproject_tb +ALIAS_FAULT</code></pre>
+<p>共用測試台的正常版跑完 17 拍。下方獨立的快照小程式使用另一組 13 拍刺激，請各自對照筆數。這裡接收 6 筆、交付 4 筆、取消 2 筆，待交為 0。共用參照版在第 5 拍變成「預期 9、實際 2」。看報告中的接受拍也從 2 變成 5，就能定位舊物件被重用。</p>
+<details data-reading-details><summary>延伸練習與其他程式</summary>
+<details id="class-basics-files" data-reading-details="">
+<summary>類別、物件與 handle：從共用物件到多型</summary>
+<p>模擬工具 <strong>Verilator 5.048</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/class-basics/class_basics.sv" download>下載 class_basics.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>verilator --binary --timing --top-module tb class_basics.sv
+./obj_dir/Vtb</code></pre>
+</details>
+<details id="transaction-snapshot-files" data-reading-details="">
+<summary>交易快照：第 5 拍為什麼比對失敗？</summary>
+<p>模擬工具 <strong>Verilator 5.048</strong></p>
+
+<p>第 5 拍，出口交出舊資料 <code>2</code>，入口同時收下 <code>9</code>。先預測兩種模式下，比對器會拿哪一個值當預期。</p>
+<p><a href="/principle-explorer-pages/systemverilog/transaction-snapshot/buffer_txn_snapshot.sv" download>下載 buffer_txn_snapshot.sv</a>。把 <code>SNAPSHOT_MODE</code> 改成 <code>1</code>（共用物件），編譯後執行。再改成 <code>2</code>（保存快照），用同一組指令重新編譯與執行。</p>
+<pre tabindex="0" aria-label="編譯並執行目前的交易快照模式" data-language="bash"><code>verilator --binary --timing --assert -Wno-fatal --top-module tb buffer_txn_snapshot.sv
+./obj_dir/Vtb</code></pre>
+<details><summary>核對第 5 拍的結果</summary>
+<ul>
+<li><strong>模式 1</strong> 預期在第 5 拍報錯，訊息包含 <code>expected data=9 (accepted at beat 5), got=2</code>。監看器先把新收的 <code>9</code> 寫進共用物件，待比對的舊紀錄也跟著變了。</li>
+<li><strong>模式 2</strong> 預期印出 <code>beat=5: OUT 2 (accepted at beat 2)</code>，最後是 <code>PASS: 13 edges, 5 accepted, 4 delivered, 1 reset drop</code>。待比對的是第 2 拍留下的獨立快照。</li>
+</ul>
+</details>
+</details>
+</details>
+</section>
+</details>
+<details data-reading-details><summary>選讀｜繼承、virtual 與多型</summary>
+<section id="class-basics-dispatch" data-toc-omit=""><h3 data-topic-terms="繼承|virtual|多型">父類別 handle 可以指向子類別物件</h3>
+<p><code>doubled_transaction extends transaction</code> 繼承 <code>data</code>。它的建構子用 <code>super.new(initial_data)</code> 先把繼承的欄位填好，再以相同的方法簽名覆寫 <code>score()</code>。</p>
+<p>父類別的 <code>score()</code> 宣告為 <code>virtual</code>。因此 <code>base_view = doubled</code> 之後，<code>base_view.score()</code> 會呼叫實際物件的版本。範例把子類物件的 <code>data</code> 設為 4，這次得到 8。</p>
+
+<p class="sv-inline-exercise-run"><a href="#class-basics-files">核對父類別 handle 的多型</a></p>
+</section>
+</details>
+<section id="resources"><h2>教材與參考</h2>
+<ul><li><a href="https://link.springer.com/chapter/10.1007/978-1-4614-0715-7_5">SystemVerilog for Verification 第 3 版，§5.14.3–5.15</a>：物件參照、在途交易與物件複製；2／9 緩衝器為本站自製案例。</li><li><a href="https://fpga.mit.edu/6205/_static/F23/documentation/1800-2017.pdf">IEEE 1800-2017</a></li><li><a href="https://standards.ieee.org/ieee/1800/7743/">IEEE 1800-2023 SystemVerilog 語言標準</a></li></ul>
+</section>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body></html>

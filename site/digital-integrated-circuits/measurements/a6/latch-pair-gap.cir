@@ -1,0 +1,34 @@
+latch-pair-gap
+Vdd vdd 0 1.8
+.model PDEV PMOS (LEVEL=1 VTO=-.45 KP=55u LAMBDA=.04)
+.model NDEV NMOS (LEVEL=1 VTO=.45 KP=110u LAMBDA=.04)
+.temp 25
+.subckt inv in out vdd
+Mp out in vdd vdd PDEV W=2u L=.18u
+Mn out in 0 0 NDEV W=1u L=.18u
+.ends inv
+.subckt tg a b en enb vdd
+Mn a en b 0 NDEV W=1u L=.18u
+Mp a enb b vdd PDEV W=2u L=.18u
+.ends tg
+.subckt latch d q en enb vdd
+Xin d x en enb vdd tg
+Xi1 x xb vdd inv
+Xi2 xb loop vdd inv
+Xfb loop x enb en vdd tg
+Xi3 xb q vdd inv
+Cx x 0 3f
+Cxb xb 0 3f
+Cloop loop 0 3f
+Cq q 0 10f
+.ends latch
+Vd d 0 PWL(0 0 1.99n 0 2.01n 1.8)
+Vm m 0 PWL(0 1.8 1.89n 1.8 1.91n 0)
+Vmb mb 0 PWL(0 0 1.89n 0 1.91n 1.8)
+Vs s 0 PWL(0 1.8 .39n 1.8 .41n 0 2.0900000000000003n 0 2.11n 1.8)
+Vsb sb 0 PWL(0 0 .39n 0 .41n 1.8 2.0900000000000003n 1.8 2.11n 0)
+Xm d qm m mb vdd latch
+Xs qm q s sb vdd latch
+.tran 2p 3.4n 0 2p
+.save v(d) v(m) v(s) v(qm) v(q)
+.end

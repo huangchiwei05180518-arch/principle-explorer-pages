@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<defs>
+<marker id="arrow0" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#1a6e60" stroke-width="2"/></marker>
+<marker id="arrow1" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#995029" stroke-width="2"/></marker>
+<marker id="arrow2" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#a04444" stroke-width="2"/></marker>
+<marker id="arrow3" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#49655b" stroke-width="2"/></marker>
+</defs>
+<rect width="640" height="262" fill="#edf4ef"/>
+<line x1="118.00" y1="152.00" x2="544.00" y2="152.00" stroke="#49655b" stroke-width="2" stroke-linecap="round"/>
+<line x1="245.00" y1="35.00" x2="245.00" y2="219.00" stroke="#49655b" stroke-width="2" stroke-linecap="round"/>
+<line x1="118.00" y1="152.00" x2="532.00" y2="152.00" stroke="#1a6e60" stroke-width="4" stroke-linecap="round"/>
+<line x1="245.00" y1="40.00" x2="245.00" y2="219.00" stroke="#995029" stroke-width="4" stroke-linecap="round"/>
+<polyline points="245.00,134.00 263.00,134.00 263.00,152.00" fill="none" stroke="#49655b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="245.00" y1="152.00" x2="402.00" y2="83.00" stroke="#a04444" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow2)"/>
+<line x1="402.00" y1="83.00" x2="402.00" y2="152.00" stroke="#49655b" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 6"/>
+<line x1="402.00" y1="83.00" x2="245.00" y2="83.00" stroke="#49655b" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 6"/>
+<text x="473.00" y="181.00" fill="#1a6e60" font-size="27" font-weight="600" text-anchor="middle">W</text>
+<text x="264.00" y="42.00" fill="#995029" font-size="27" font-weight="600" text-anchor="middle">W⊥</text>
+<text x="423.00" y="77.00" fill="#a04444" font-size="27" font-weight="600" text-anchor="middle">x</text>
+</svg>

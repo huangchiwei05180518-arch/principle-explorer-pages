@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>並行程序與交易交接｜原理探索所</title>
+<meta name="description" content="驅動器已從信箱拿到 9，但緩衝器裡仍存著 2。哪個時點才算硬體真的收下 9？">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+<link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<style>
+
+.sv-mail table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.sv-mail caption{text-align:left;color:#3d584d;font-size:.96rem;line-height:1.62;padding-bottom:.54rem}.sv-mail :is(td,th){padding:.42rem .42rem;border-bottom:1px solid #cad8cf;vertical-align:top;text-align:left}.sv-mail th[scope=row]{white-space:nowrap}.sv-mail td.key{background:#e9f2e9;font-weight:650}.sv-mail .key-note{background:#edf5ee;border-left:3px solid #286652;padding:.64rem .8rem}.sv-mail code{overflow-wrap:anywhere}.sv-mail pre{padding:.68rem .8rem;border:1px solid #c4d4cc;border-radius:.4rem;background:#f1f5f2;white-space:pre;overflow:auto;font-size:.9rem;line-height:1.5}.sv-mail pre code{overflow-wrap:normal}.sv-mail .output{white-space:pre-wrap;overflow-wrap:anywhere}.sv-mail .output code{overflow-wrap:anywhere}.sv-mail details{margin:.7rem 0}.sv-mail summary{font-weight:650;cursor:pointer}.sv-mail :is(pre,summary):focus-visible{outline:3px solid #92541e;outline-offset:2px}@media(max-width:34rem){.sv-mail :is(td,th){padding:.36rem .28rem;font-size:.9rem;line-height:1.45}}
+
+</style></head>
+<body class="bond"><main class="bond-page sv-foundation sv-merged" data-article-body>
+<header data-sv-next="把驅動、監看與比對接到同一個介面，依入口與出口的證據定位錯誤。"><p class="eyebrow ui-eyebrow"><a href="/principle-explorer-pages/systemverilog/units/testbench/">組成可重用的測試台</a></p>
+<h1 data-search-alias="SystemVerilog fork join join_any join_none event semaphore mailbox 並行 同步 程序 inter process|SystemVerilog event semaphore get put try_get triggered thread concurrency 事件 通知 信號量 號誌 互斥 執行緒|mailbox 信箱 put get blocking 有界信箱 class handle 交易移交 擁有權 hardware handshake 快照">並行程序與交易交接</h1>
+<p class="lede">驅動器已從信箱拿到資料 9，但緩衝器裡仍存著 2。哪個時點才算硬體真的收下 9？</p></header>
+<p class="sv-lesson-goal"><strong>這課要會</strong> 能用 <code>fork ... join</code> 和 <code>mailbox</code> 交接刺激，分清取件、握手和排空的時點。</p>
+<section id="topic-3"><h2>用信箱交接一筆交易</h2>
+<p>第 2 拍，一格緩衝器收下資料 2；第 3、4 拍，下游還不能收，入口的 9 只能等在外面。以下沿著 9 走一遍，區分測試台裡的<strong>取件</strong>、電路腳位上的<strong>握手</strong>，以及比對器的<strong>入帳</strong>。</p>
+<section id="mailbox-handoff-mailbox" data-toc-omit><h3 data-topic-terms="mailbox|交易信箱">產生和驅動各自執行</h3>
+<p>驅動器得配合時脈，逐拍把指令送到腳位；產生器不必等它送完，可以先把後續指令排進共用的<strong>信箱（mailbox）</strong>。驅動器按放入順序取件。本例用值型別 <code>command_t</code> 把重設、入口有效、資料及下游是否可收等欄位打包成一筆指令。</p>
+<p>先只交接一筆。<code>mailbox #(command_t)</code> 限定信件型別，<code>new()</code> 建立不限容量的信箱。<code>sent</code> 和 <code>received</code> 都是 <code>command_t</code>；<code>sent</code> 已填好本拍指令。</p>
+<p><code>fork</code> 啟動放件（<code>put</code>）與取件（<code>get</code>）兩條並行分支，寫在上面的分支不保證先執行。若 <code>get</code> 遇到空信箱，只有取件分支會等，產生器仍能放件。配對的 <code>join</code> 會等兩條分支都結束，才讓原程序繼續。</p>
+<pre tabindex="0" data-language="systemverilog" aria-label="兩條程序用同一個信箱交換一筆指令"><code>mailbox #(command_t) requests = new();
+fork
+  requests.put(sent);
+  requests.get(received);
+join</code></pre>
+<p><code>join</code> 之後，<code>received</code> 裡已有 <code>sent</code> 的值。這只證明驅動器取到了指令；這幾行程式沒有等上升緣，還不能說電路收下了 9。</p>
+<h4 id="bounded-mailbox">信箱滿了，產生器也要等</h4>
+<p><code>mailbox #(int) mbx = new(1);</code> 最多存一筆整數。<code>new()</code> 或 <code>new(0)</code> 則不設容量上限。空箱時 <code>get()</code> 等資料；容量已滿時 <code>put()</code> 等空位。</p>
+<p>產生器先放 21，再放 34。驅動器還沒取件時，第二次 <code>put(34)</code> 會停下來。驅動器取出 21，信箱有了空位，34 才能進去。取出 21 只騰出了空位，腳位握手和比對仍要另行確認。</p>
+<details><summary>如果等兩次 put 都完成才啟動驅動器，會怎麼樣？</summary><p>第二次 <code>put()</code> 一直等空位。驅動器還沒啟動，沒有人能取出第一筆。使用有限容量時，取件端必須能在放件端等待時執行。</p></details>
+<p>教材對照：Spear 與 Tumbush，<cite>SystemVerilog for Verification</cite> 第 3 版 §§7.6.2–7.6.4。</p>
+</section>
+<details data-reading-details><summary>選讀｜信箱空或滿時先做別的</summary>
+<section id="mailbox-try" data-toc-omit><h3 data-topic-terms="mailbox try_get|mailbox try_put|mailbox num|信箱非阻塞">用 <code>try_get</code> 和 <code>try_put</code> 試一次</h3>
+<p>若這條程序現在不能等，用 <code>try_get(value)</code> 或 <code>try_put(value)</code> 試一次。型別相符時，回傳 <code>1</code> 表示已取出或放入資料，回傳 <code>0</code> 表示此刻是空箱或滿箱。只有成功取件才使用 <code>value</code>，資料本身也可能是 0。</p>
+<table data-reading-table="standard"><caption>容量一的信箱，沿用 21 和 34</caption>
+<thead><tr><th scope="col">操作</th><th scope="col">結果</th></tr></thead><tbody>
+<tr><th scope="row">箱內已有 21，試放 34</th><td><code>try_put(34)</code> 回傳 0，21 留在箱內。</td></tr>
+<tr><th scope="row">另一個取件端先取走 21</th><td>再試 <code>try_get(value)</code>，回傳 0。</td></tr>
+<tr><th scope="row">重試放 34，再取件</th><td>兩次都回傳 1，取到 34。</td></tr>
+</tbody></table>
+<p><code>num()</code> 只回報查詢當下的筆數。兩個取件端並行時，剛查到有一筆，等回到取件那行就可能已被另一端取走。想在空箱時繼續執行，就直接看 <code>try_get</code> 的結果。</p>
+</section></details>
+<section id="mailbox-handoff-timeline" data-sv-worked="看信箱交接例題" data-toc-omit><h3>在第 5 拍追蹤同一筆 9</h3>
+<div class="table-scroll"><table data-reading-table="standard">
+<caption>從程式交接到單格緩衝器的第 5 拍，資料為十進位</caption>
+<thead><tr><th scope="col">時點</th><th scope="col">做了什麼</th></tr></thead>
+<tbody>
+<tr><th scope="row">啟動時</th><td>產生器排入這一輪的指令。</td></tr>
+<tr><th scope="row">第 5 拍之前</th><td>驅動器取出該拍指令，在下降緣維持入口的 9，並讓下游就緒。</td></tr>
+<tr><th scope="row">第 5 拍上升緣</th><td>電路交 2、收 9。監看器根據這個上升緣的快照建立紀錄，交給比對器。</td></tr>
+<tr><th scope="row">取得快照後</th><td>比對器先核對交出的 2，再記下待交的 9。第 6 拍才核對出口的 9。</td></tr>
+</tbody></table></div>
+<p>在這個單格緩衝器，格子有空位，或本拍能交出舊資料，入口才會就緒。入口有效且入口就緒都為 1 的上升緣，才算收下 9；出口則看自己的有效與就緒。信箱只知道指令被取走，不知道這兩組腳位在上升緣的值。</p>
+<p class="sv-inline-exercise-run"><a href="#project-mailbox-run">重跑這一拍的信箱交接與握手</a></p>
+</section>
+<section id="mailbox-handoff-snapshot" data-toc-omit><h3>交接完成後還要等比對結束</h3>
+<p>指令是值型別，放進信箱時會複製欄位。監看器送的是每拍新建的紀錄物件；其中的交易也要保存獨立快照，因為信箱傳物件時交出的是參照。後續再取樣，已發出的紀錄應維持原值。</p>
+<p>完整測試有四條並行工作：產生器排入指令，驅動器施加到腳位，監看器在每個上升緣取樣並留下紀錄（即使沒有握手），比對器依紀錄核對。停止標記也按這條路徑逐站傳遞。頂層的 <code>join</code> 只表示四條程序都已返回，不等於資料正確；還要核對待交筆數為 0，以及已收、已交、重設取消的數量是否符合預期。</p>
+</section>
+</section>
+<section id="worked-check"><h2>手算與自我檢查</h2>
+<p>沿用第 5 拍，只改一個條件：驅動器仍取到指令、入口仍提出 9，但下游在這個上升緣<strong>不收</strong>。格內原本是 2，且沒有重設。此拍能記錄「已取件」「已交 2」「已收 9」中的哪些事？</p>
+<details><summary>核對推理</summary><p>只有<strong>已取件</strong>。下游不收，格內的 2 未交出；格子又不是空的，所以入口不就緒，即使 9 有效也不能收。比對器此拍既不劃掉舊帳 2，也不新增 9。若只看到信箱空了就記一筆接收，便會比硬體多算一筆。</p></details>
+</section>
+<details data-reading-details><summary>選讀｜其他 fork 等待方式、event 與 semaphore</summary>
+<section id="topic-1"><h2>先畫出各程序何時開始或結束</h2>
+<p>用同一條時間線比較父程序在哪個時點恢復執行。</p>
+<div class="">
+<section id="process-coordination-fork" data-toc-omit=""><h3 data-topic-terms="fork join|join_any|join_none">兩段工作一起開始</h3>
+<p>先前的<a href="/principle-explorer-pages/systemverilog/lessons/routines-and-scope/">變數存續期一課</a>用 <code>fork ... join</code> 等兩次 task 都回傳。這裡比較三種結尾，確認父程序在哪個時刻繼續。</p>
+<p><code>fork</code> 內各個 <code>begin ... end</code> 區塊都是一個分支。範例的發送端等 2 ns 才設定 <code>sent</code>，觀察端在 <code>wait(sent)</code> 等待發送，再用 3 ns 模擬核對所需的時間。</p>
+<table data-reading-table="standard"><caption>父程序何時繼續</caption><thead><tr><th scope="col">結尾</th><th scope="col">何時繼續</th></tr></thead><tbody>
+<tr><th scope="row"><code>join</code></th><td>所有分支完成。</td></tr>
+<tr><th scope="row"><code>join_any</code></th><td>任一分支完成。其他分支繼續執行。</td></tr>
+<tr><th scope="row"><code>join_none</code></th><td>父程序直接往下走。子程序等父程序阻塞或結束後才開始執行。</td></tr>
+</tbody></table>
+<p>範例用 <code>join_any</code>，父程序在 2 ns 繼續，讀到 <code>observed=0</code>。再用 <code>wait(observed)</code> 等到 5 ns，才報告兩件事都完成。旁邊獨立的程序設了 10 ns 上限，避免等待條件寫錯時模擬無法自行收尾。</p>
+
+<p class="sv-inline-exercise-run"><a href="#process-coordination-files">實跑並行程序的開始與完成</a></p>
+</section>
+<section id="fork-loop-index" data-toc-omit><h3 data-topic-terms="join_none 迴圈|fork loop index|wait fork|並行迴圈變數">讓每個子程序記住自己的迴圈值</h3>
+<p>假設連接埠是 0、1、2，<code>i</code> 是在迴圈外宣告的共用整數。迴圈內沒有讓父程序停下來，所以三個子程序等父程序執行到 <code>wait fork</code> 才開始。如果子程序直接讀 <code>i</code>，此時迴圈已結束，三個都讀到 3。</p>
+<pre tabindex="0" aria-label="每輪保存連接埠，再等待所有子程序" data-language="systemverilog"><code>int i;
+for (i = 0; i &lt; 3; i++) begin
+  fork
+    automatic int port = i;
+    $display("port=%0d", port);
+  join_none
+end
+wait fork;</code></pre>
+<p><code>port</code> 是寫在 <code>fork</code> 區塊的宣告，進入該區塊就讀取這輪的 <code>i</code>。三個子程序各拿到一個值，印出 0、1、2，先後順序不保證。若到子程序的 <code>begin ... end</code> 裡才讀 <code>i</code>，保存的時點就太晚了。這裡 <code>wait fork</code> 讓父程序等自己啟動的三個子程序完成。</p>
+</section>
+<section id="process-coordination-communication" data-toc-omit=""><h3>接下來要傳送哪種資訊</h3>
+<div class="table-scroll"><table data-reading-table="standard"><caption>先決定你要等哪一件事</caption><thead><tr><th scope="col">要解決的問題</th><th scope="col">可以用什麼</th><th scope="col">先跟懂的例子</th></tr></thead><tbody><tr><th scope="row">另一條程序何時完成設定</th><td><code>event</code> 或已完成的狀態旗標</td><td>發出通知，原本就在等的工作端繼續。</td></tr><tr><th scope="row">誰可以使用唯一的資源</th><td><code>semaphore</code></td><td>一把鑰匙，歸還後下一個人才進入。</td></tr><tr><th scope="row">下一筆交易要交給誰</th><td><code>mailbox</code></td><td>先送進信箱，驅動器取出後才上線。</td></tr></tbody></table></div><p>需要通知另一個程序某個時刻，可用 <code>event</code>。需要限制同時使用共用資源的程序數，可用 <code>semaphore</code>。需要把一筆交易交給另一個程序，就用後面會實作的 <code>mailbox</code>。</p>
+<p>本例只需要一次可查詢的完成狀態，所以使用 <code>observed</code>。當它已設為 1，稍後才執行的 <code>wait(observed)</code> 也會立即通過。</p>
+</section>
+</div>
+</section>
+<section id="topic-2"><h2>通知兩條程序，再讓它們輪流進入</h2>
+<p>事件解開等待；仍要用一把鑰匙管理共用資源。</p>
+<div class="sv-foundation">
+<section id="thread-signaling-event" data-toc-omit=""><h3>用 event 通知已經在等的執行緒</h3>
+<pre tabindex="0" aria-label="等待事件與觸發事件" data-language="systemverilog"><code>event configured;
+// 設定端：-&gt; configured;
+// 工作端：@(configured);</code></pre>
+<p>以下例子中，設定端等到 2 ns 才觸發 <code>configured</code>，另兩條程序早就在等，所以可以繼續。<code>@(configured)</code> 等的是下一次觸發。如果工作端晚到且事件已在先前的時間槽發生，它會繼續等。要讓晚到的工作端也查得出是否已準備好，可以保留一個 <code>ready</code> 旗標並使用 <code>wait(ready)</code>。</p>
+</section>
+<section id="thread-signaling-key" data-toc-omit=""><h3>用一把鑰匙限制同時使用人數</h3>
+<p>號誌（semaphore）可以想成一桶鑰匙。<code>new(1)</code> 準備一把，<code>get(1)</code> 取走它。若沒有鑰匙，呼叫者等到有鑰匙再繼續。工作完成才用 <code>put(1)</code> 歸還。<code>try_get(1)</code> 則立即回報是否取得，適合可選擇先做其他事的流程。</p>
+<table data-reading-table="standard"><caption>同一個連接埠的時間軸</caption><thead><tr><th scope="col">模擬時間</th><th scope="col">執行緒 1</th><th scope="col">執行緒 2</th></tr></thead><tbody>
+<tr><th scope="row">2 ns</th><td>拿鑰匙，進入</td><td>收到通知，再等 1 ns</td></tr>
+<tr><th scope="row">3 ns</th><td>使用中</td><td>嘗試拿鑰匙，阻塞</td></tr>
+<tr><th scope="row">6 ns</th><td>離開並歸還</td><td>拿到鑰匙，進入</td></tr>
+<tr><th scope="row">8 ns</th><td>已完成</td><td>離開並歸還</td></tr></tbody></table>
+</section>
+<section id="thread-signaling-ownership" data-toc-omit=""><h3>把進入和離開也記錄下來</h3>
+<p>收到同一個事件的兩條程序都能繼續。關掉號誌後，第二條會在 3 ns 直接進入，<code>inside_port</code> 就變成 2。若下一步是交接資料，接著看<a href="#topic-3">信箱如何存放一筆交易</a>。</p>
+<p class="sv-inline-exercise-run"><a href="#thread-signaling-files">觀察通知與互斥的輸出順序</a></p>
+</section>
+</div>
+</section>
+</details>
+<details data-reading-details>
+<summary>選做實作｜追蹤信箱、握手與排空</summary>
+<section id="project-mailbox-run" data-sv-unit-practice data-toc-omit>
+<h3>追蹤信箱、握手與排空</h3>
+
+<p>開啟交接紀錄。先找產生器把刺激放進信箱的訊息，再找 driver 送上輸入、monitor 取樣和 scoreboard 的出入帳。</p>
+<details data-reading-details><summary>第一次執行｜下載與編譯</summary>
+<p>本實作重用第 09 篇的單格緩衝器 RTL，開頭重跑第 09–11 篇的 17 拍。把<a href="/principle-explorer-pages/systemverilog/elastic-buffer/elastic_buffer_scoreboard.sv" download>原完成檔 elastic_buffer_scoreboard.sv</a>和<a href="/principle-explorer-pages/systemverilog/elastic-buffer/ready_valid_project.sv" download>共用測試台 ready_valid_project.sv</a>放在同一個資料夾。</p>
+<pre tabindex="0" aria-label="編譯共用緩衝器測試台" data-language="bash"><code>verilator --binary --timing --assert --top-module project_tb elastic_buffer_scoreboard.sv ready_valid_project.sv</code></pre>
+<p>用 Verilator 5.032、C++ 編譯環境及 make。要跑約束求解，另需能從命令列執行 <code>z3</code>。編譯產生 <code>obj_dir/Vproject_tb</code>。</p>
+</details>
+<pre tabindex="0" aria-label="跟著信箱與握手追第 5 拍" data-language="bash"><code>./obj_dir/Vproject_tb +TRACE_MAILBOX</code></pre>
+<p>應看到 <code>MAILBOX driver</code> 已備妥第 5 拍的 9，接著 <code>MAILBOX monitor</code> 取樣記錄先交 2、同拍收 9。產生器放入停止標記後，其他程序仍要取完先前的資料。最後看到 17 拍及 <code>0 pending</code> 才完成。</p>
+<details data-reading-details><summary>延伸練習與其他程式</summary>
+<details id="process-coordination-files" data-reading-details="">
+<summary>並行程序：啟動、等待與結束</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/process-coordination/process_coordination.sv" download>下載 process_coordination.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>iverilog -g2012 -s tb -o lesson.vvp process_coordination.sv
+vvp lesson.vvp</code></pre>
+</details>
+<details id="thread-signaling-files" data-reading-details="">
+<summary>執行緒同步｜event 通知與 semaphore 互斥</summary>
+<p>模擬工具 <strong>Verilator 5.048</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/thread-signaling/thread_signals.sv" download>下載 thread_signals.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>verilator --binary --timing --assert --top-module tb thread_signals.sv
+./obj_dir/Vtb
+./obj_dir/Vtb +NO_LOCK</code></pre>
+</details>
+<details id="mailbox-handoff-files" data-reading-details="">
+<summary>Mailbox 的交接：出隊不等於握手，傳 handle 不等於複製</summary>
+<p>模擬工具 <strong>Verilator 5.048</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/mailbox-handoff/mailbox_buffer_handoff.sv" download>下載 mailbox_buffer_handoff.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>verilator --binary --timing --assert -Wno-fatal --top-module tb mailbox_buffer_handoff.sv
+./obj_dir/Vtb</code></pre>
+</details>
+</details>
+</section>
+</details>
+<section id="resources"><h2>教材與參考</h2>
+<ul><li><a href="https://standards.ieee.org/ieee/1800/7743/">IEEE 1800-2023</a></li><li><a href="https://link.springer.com/chapter/10.1007/978-1-4614-0715-7_7">SystemVerilog for Verification 第 3 版，§7.1.6–7.1.7、§7.6.1–7.6.4</a>：並行分支、迴圈變數與信箱；2／9 緩衝器為本站自製案例。</li><li><a href="https://fpga.mit.edu/6205/_static/F25/documentation/1800-2017.pdf">IEEE 1800-2017</a></li></ul>
+</section>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body></html>

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>平衡分割：如何用 FM 增益移動一個元件？｜原理探索所</title>
+<meta name="description" content="分割先決定哪些元件放同一區。它只需要元件權重、網路端點和兩區容量，還沒用到座標。FM（Fiduccia–Mattheyses）每次試移一個元件，根據跨區網路的變化更新增益，最後再決定這一輪要留下幾步。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="FM|平衡分割|Fiduccia Mattheyses|增益">平衡分割：如何用 FM 增益移動一個元件？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-design/previews/balanced-partition.svg" width="520" height="140" alt="平衡分割：如何用 FM 增益移動一個元件？" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">分割先決定哪些元件放同一區。它只需要元件權重、網路端點和兩區容量，還沒用到座標。FM（Fiduccia–Mattheyses）每次試移一個元件，根據跨區網路的變化更新增益，最後再決定這一輪要留下幾步。</p>
+<section id="gain"><h2>先算容量，再算增益</h2>
+<p>沿用 U1 全加器的五個單位權重元件 P、G、H、S、C。內部網路為 p={P,H,S}、g={G,C}、h={H,C}。每區必須有 2 或 3 顆。先取 L={G,H}、R={P,S,C}，三條網路都跨區。每條的權重先設為 1。</p>
+<p>移動增益定義為「原割線代價 − 移動後代價」。只查看與遷移元件相連的網路。對有至少兩個不同元件的網路，若這一側原本只剩該元件，移過去會把網路從跨區變成同區，增益加上該網路權重。若另一側原本沒有端點，移過去會新增一條跨區網路，增益扣掉該權重。其餘情況維持原狀。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="先算容量，再算增益"><table data-reading-table="standard" aria-label="先算容量，再算增益">
+<thead>
+<tr>
+<th scope="col">從右區移出</th>
+<th scope="col">受影響的網路</th>
+<th scope="col">是否變成同區</th>
+<th style="text-align:right" scope="col">增益</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>P</td>
+<td>p</td>
+<td>P 移走後右區仍有 S</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>S</td>
+<td>p</td>
+<td>S 移走後右區仍有 P</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>C</td>
+<td>g、h</td>
+<td>G、H 都已在左區，兩條都收回</td>
+<td style="text-align:right">2</td>
+</tr>
+</tbody>
+</table></div>
+<p>從左區移走任何元件都違反容量。由合法候選選 C，移動後 L={G,H,C}、R={P,S}，只剩 p 跨區，割線代價為 1。</p>
+</section>
+<section id="pass"><h2>一輪為什麼要鎖住移過的元件？</h2>
+<p>在本輪鎖住 C，避免下一步又把它搬回原位。重算尚未鎖住的合法候選，這時只能從左往右。移 G 會讓 g 再跨區，增益 −1。移 H 會讓 p 全回右區，卻新切 h，淨增益為 0。因此先試 H。接下來按同樣規則，P、S 同分時先選 P。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="一輪為什麼要鎖住移過的元件？"><table data-reading-table="standard" aria-label="一輪為什麼要鎖住移過的元件？">
+<thead>
+<tr>
+<th scope="col">試移順序</th>
+<th style="text-align:right" scope="col">增益</th>
+<th style="text-align:right" scope="col">累積增益</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>C</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>H</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>P</td>
+<td style="text-align:right">−1</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>G</td>
+<td style="text-align:right">−1</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>S</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>一輪結束後回到累積增益最大的前綴。這次第一、二步都達到 2，選最早達到最大值那步，所以只保留 C 的移動。其餘四個元件回到本輪起點的位置。</p>
+<p>在大網表中，可把未鎖元件按增益分桶，搬動後只更新受影響網路附近的候選。平衡仍是硬限制。FM 可改進目前切割，沒有一般性的全域最優保證。本例恰好可以獨立證明最優：三條內部網路把五個元件連成一組，零割會迫使五個同區，違反容量。</p>
+</section>
+<section id="kl-pair-swap"><h2>嚴格二等分時，改用 KL 成對交換</h2><p>若兩區各要正好兩顆，單移一顆一定違規。KL（Kernighan–Lin）適用於等大小元件的加權二端點圖。每次選一對不同區的元件互換，兩區顆數不變。令 D(v) 為 v 的外部邊權重減內部邊權重。單移 v 時，外邊變內邊、內邊變外邊，所以 D(v) 就是割線代價的減量。</p><p>同時交換 u、v 的增益為 D(u)+D(v)−2w(u,v)。若兩者有邊，它原本跨區，交換兩端後仍跨區。兩個單移的 D 值各把它當成會消失，因此要扣回兩次。沒有邊時取 w=0。這個修正針對二端點圖，多端點網路仍要依各區端點數重算。</p><p>用四顆元件驗一次。L={A,B}，R={C,D}。AB、CD 各重 1，AC 重 2，AD、BC 各重 4，BD 無邊。初始割重為 10，D(A),D(B),D(C),D(D) 分別為 5、3、5、3。</p><div class="table-scroll" tabindex="0" role="region" aria-label="KL 交換增益"><table data-reading-table="standard" aria-label="KL 交換增益">
+<thead>
+<tr>
+<th scope="col">互換</th>
+<th style="text-align:right" scope="col">增益</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A↔C</td>
+<td style="text-align:right">5+5−2×2=6</td>
+</tr>
+<tr>
+<td>A↔D</td>
+<td style="text-align:right">5+3−2×4=0</td>
+</tr>
+<tr>
+<td>B↔C</td>
+<td style="text-align:right">3+5−2×4=0</td>
+</tr>
+<tr>
+<td>B↔D</td>
+<td style="text-align:right">3+3=6</td>
+</tr>
+</tbody>
+</table></div><p>先選 B↔D，割重成 4。鎖住 B、D，剩下 A↔C 的試交換會把整個分割左右對調回原來的切割，割重又成 10。累積增益依序是 6、0，所以這輪只保留第一對。一般每步從未鎖住的兩側選增益最大的一對，試換後重算；一輪只保留累積增益最大的正值前綴，沒有正值就停止。KL 和 FM 都用最佳前綴，兩者差在候選一步是成對交換或單點搬移。</p><p>教材對照採 L10《Partitioning》PDF 第 14–19、26 頁；四元件數字是本站自製。</p></section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>若只把 h 的權重改為 3，移 C 的增益會是多少？</p><details><summary>看解答</summary><p>g 原本代價 1，h 代價 3，兩條都收回，所以增益 4，新的總成本仍是 p 的 1。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>L10《Partitioning》PDF 第 28、30–36 頁。五元件超圖及容量沿用 U1 的自製範例。</p><p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=lecture-kl">走一遍講義的六元件 KL 分割</a></p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-design/tree-covering/">上一篇</a> <a href="/principle-explorer-pages/vlsi-design/partitioning-and-floorplanning/">返回單元</a> <a href="/principle-explorer-pages/vlsi-design/slicing-shape-curves/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UVM 分析 FIFO 與消費完成｜原理探索所</title>
+<meta name="description" content="用同一個緩衝器區分分析快照的發布、出隊和核對完成；用原硬體空槽與消費端確認做可靠的測試收尾。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<style>
+.sv-afifo figure{margin:1rem 0;display:flex;flex-direction:column}.sv-afifo figure>.figure-actions{order:2;align-self:flex-end;margin:.43rem 0 0}.sv-afifo :is(figcaption,caption){font-size:.96rem;line-height:1.62;color:#3d584d;text-align:left}.sv-afifo figcaption{margin-top:.5rem}.sv-afifo caption{padding-bottom:.45rem}.sv-afifo table{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums}.sv-afifo table th:first-child{width:30%}.sv-afifo :is(td,th){padding:.42rem .42rem;border-bottom:1px solid #cad8cf;vertical-align:top;text-align:left}.sv-afifo .key-note{background:#edf5ee;border-left:3px solid #286652;padding:.64rem .8rem}.sv-afifo code{overflow-wrap:anywhere}.sv-afifo pre{padding:.68rem .8rem;border:1px solid #c4d4cc;border-radius:.4rem;background:#f1f5f2;white-space:pre;overflow:auto;font-size:.9rem;line-height:1.5}.sv-afifo pre code{overflow-wrap:normal}.sv-afifo details{margin:.7rem 0}.sv-afifo summary{font-weight:650;cursor:pointer}.sv-afifo :is(pre,summary):focus-visible{outline:3px solid #92541e;outline-offset:2px}@media(max-width:34rem){.sv-afifo :is(td,th){padding:.36rem .28rem;font-size:.9rem;line-height:1.45}}
+</style><link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css"><link rel="stylesheet" href="/principle-explorer-pages/uvm/assets/diagrams.css">
+</head>
+<body class="bond"><main class="bond-page sv-afifo" data-article-body>
+<header><p class="eyebrow ui-eyebrow"><a href="/principle-explorer-pages/uvm/">UVM 驗證實務</a> / UVM 分析 FIFO 與消費完成</p>
+<h1 data-search-alias="SystemVerilog UVM analysis FIFO uvm_tlm_analysis_fifo 分析 FIFO 用量 used get 消費 核對 排空 in_flight objection|UVM Analysis FIFO：佇列空了，最後一筆核對完了嗎？">UVM 分析 FIFO 與消費完成</h1>
+<p class="lede">緩衝器每送出一筆資料，測試台就把紀錄放進佇列，等比對器核對。最後一筆被取走時，佇列空了，核對還在進行。</p>
+<p class="lede">本篇用最後一筆資料 9，找出測試可以結束的條件。</p></header>
+<p class="sv-lesson-goal"><strong>這課要會</strong> 分別追蹤資料發布、被取出及核對完成。</p>
+<p class="sv-first-rule">分析 FIFO 將發布者和消費者分開。<code>get()</code> 成功後，佇列少了一筆；比對器仍可能拿著這筆資料處理。完成條件還要看已核對的筆數與在途工作。</p>
+
+<section id="timeline"><h2>把最後一筆追到比對器手上</h2>
+<figure id="fifo-timeline" class="uvm-figure" aria-labelledby="fifo-timeline-title">
+  <div class="uvm-figure-body">
+    <strong class="uvm-figure-title" id="fifo-timeline-title">最後一筆 9 現在在哪裡？</strong>
+<ol class="uvm-steps" role="list">
+      <li class="uvm-node"><span class="uvm-overline">75 ns · 發布</span><strong>在 FIFO 裡</strong><span>出口握手，監看快照 9 進入分析 FIFO。<span class="uvm-tally">佇列 1 筆／比完 1 筆</span></span></li>
+      <li class="uvm-node uvm-node--focus"><span class="uvm-overline">85 ns · 取出</span><strong>在比對器手上</strong><span><code>get()</code> 取走 9，核對仍在進行。<span class="uvm-tally">佇列 0 筆／比完 1 筆</span></span></li>
+      <li class="uvm-node uvm-node--observe"><span class="uvm-overline">90 ns · 比完</span><strong>核對完成</strong><span>比對器完成最後一筆 9 的核對。<span class="uvm-tally">佇列 0 筆／比完 2 筆</span></span></li>
+    </ol>
+  </div>
+  <figcaption>第一筆 2 在 70 ns 已比完。比較 85 ns 和 90 ns，兩個時點的 FIFO 都空了，只有後者已核對完第二筆。</figcaption>
+</figure>
+<p><strong>85 ns 的兩種「空」不是完成證明。</strong>直接監看硬體的交易帳確認 DUT 沒有多送；分析 FIFO 也已經沒有等待中的快照。可是最後一筆已被取走、仍在比對元件手上，因此還不能收尾。</p>
+</section>
+<section id="connection"><h2 data-topic-terms="分析 FIFO|analysis FIFO|analysis_export">發布快照與消費快照是兩件事</h2>
+<p>兩個監看器讀的是同一顆緩衝器，各自送出不同用途的紀錄。</p>
+<ul><li>主動端送出每個上升緣的快照。交易帳用它核對握手，最後再確認硬體已空。</li>
+<li>被動端把快照交給發布者。發布者只把真正交付的快照放入分析 FIFO，也就是未重設且 <code>out_valid</code>、<code>out_ready</code> 都為 1 的那一拍。</li></ul>
+<p>發布者呼叫 <code>outputs.write(t)</code> 將快照排入 FIFO。這次寫入可以立即返回，FIFO 沒有固定容量上限。另一邊，負責取件和核對的元件用 <code>fifo.get(e)</code> 等下一筆紀錄。</p>
+<p><code>e</code> 裡的時刻是當時觀察到的上升緣。即使晚幾拍才取件，讀到的仍是當時保存的值。</p>
+<pre tabindex="0" aria-label="接入分析 FIFO，和直接交易帳保持分開" data-language="systemverilog"><code>source_agent.mon.samples.connect(sb.samples);
+tap_agent.mon.samples.connect(publisher.analysis_export);
+publisher.outputs.connect(consumer.fifo.analysis_export);</code></pre>
+<p class="key-note"><strong>分析 FIFO 緩衝的是測試台的觀測，不是 DUT 的資料路徑。</strong>消費端晚讀，這裡不會推動硬體的 <code>ready</code> 或拖慢握手；如果長期讀不及，待取的快照會累積。快照是打包結構（整筆傳值），套用到類別物件時，FIFO 也不會自動替你複製物件內容。</p>
+</section>
+<section id="counts"><h2>用三個計數與在途旗標確認收尾</h2>
+<table data-reading-table="standard">
+<caption>計數只針對 DUT 出口真的交付的快照。第一筆資料 2 已在 70 ns 比完，第二筆資料 9 在 75 ns 發布、85 ns 取出、90 ns 核對完成。</caption>
+<thead><tr><th scope="col">觀測時點</th><th scope="col">計數代表什麼</th></tr></thead>
+<tbody>
+<tr><th scope="row">發布</th><td><code>published</code>：把出口快照送入分析路徑。75 ns 累計 2 筆，但第二筆還在 FIFO。</td></tr>
+<tr><th scope="row">取出</th><td><code>dequeued</code>：<code>get()</code> 已把一筆從 FIFO 拿走。85 ns 累計 2 筆、<code>fifo.used()</code> 為 0，但消費端還在處理。</td></tr>
+<tr><th scope="row">比完</th><td><code>checked</code>：消費端已完成核對並決定對錯，90 ns 才累計 2 筆。<code>in_flight</code> 在取出到核對完成之間為 1，此時才清為 0。</td></tr>
+</tbody>
+</table>
+<p>本例刻意讓消費端每筆取出後等 5 ns 才比對，第一筆比完後再隔 15 ns 才提取第二筆，所以會看到 75 → 85 → 90 ns 的分界。這兩段時間只讓差異看得見，<strong>正確版不用「等到 90 ns」當作通過條件</strong>。它等交易帳已觀察到收尾空槽，並且消費端完成第二筆核對、手上沒有正在處理的快照。</p>
+<p><code>run_phase</code> 期間，測試用 <code>objection</code> 表示還不能結束；條件成立才撤下。進入 <code>check_phase</code> 後，再結算三個總數都等於預計的兩筆、沒有在途、FIFO 也空了。即使都比完，資料不符仍另報錯；若條件一直不成立，本例也有 120 ns 的超時上限。</p>
+</section>
+
+<section id="worked-check" data-prose-estimate="exclude"><h2>手算與自我檢查</h2>
+<p>85 ns 時，<code>fifo.used()</code> 已經是 0。若這時撤下最後一個 objection 並進入 <code>check_phase</code>，哪兩個數值能指出第二筆仍未比完？</p>
+<details class="reading-check"><summary>核對推理</summary><p><code>checked == 1</code> 表示目前只核對完第一筆，<code>in_flight == 1</code> 表示第二筆正在處理。等到 <code>checked == 2</code>、<code>in_flight == 0</code>，並確認交易帳的收尾觀察已到，才撤下 objection。</p></details>
+</section>
+<section id="course-completion"><h2>在 Lab 01 重現提前結束</h2><p><a href="/principle-explorer-pages/uvm/capstone/#stage-4">執行正常版與提前結束版</a>，在兩份紀錄裡找出最後一筆何時取出、何時比完。</p></section>
+<section id="sources"><h2>教材與適用範圍</h2>
+<p>本例已知只應交付兩筆，且消費端一次只核對一筆。較長或多來源的測試還要明確知道發布者何時不再送出，並追蹤所有仍在處理的快照；單看 FIFO 空，不能回答這兩件事。</p>
+<ul><li><a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf">Accellera《UVM 1.2 User’s Guide》</a> §2.3.3：分析發布與獨立消費。</li>
+<li><a href="https://www.accellera.org/images/downloads/standards/uvm/UVM_Class_Reference_Manual_1.2.pdf">Accellera《UVM 1.2 Class Reference》</a> §14.5：分析 FIFO 和內部筆數；<a href="https://github.com/accellera-official/uvm-core/blob/main/src/tlm1/uvm_tlm_fifos.svh">Accellera 參考實作</a>：<code>used()</code> 和 <code>get()</code> 對佇列中資料的定義。</li>
+<li>Chris Spear、Greg Tumbush，<i>SystemVerilog for Verification</i> 第 3 版，<a href="https://link.springer.com/chapter/10.1007/978-1-4614-0715-7_7">§7.6</a>（頁 252–254）：以容器分開生產者和消費者。UVM 的分析端口語義以 Accellera 為準。</li></ul>
+<noscript><p><a href="/principle-explorer-pages/uvm/#unit-directory">回 UVM 單元目錄</a></p></noscript>
+</section>
+<section id="apply"><h2>接續交易與回應</h2>
+<p>跟著同一筆資料 9，區分 sequence 取得 driver 回應，以及 scoreboard 核對資料的時間。<a href="/principle-explorer-pages/uvm/transactions/">讀下一篇〈UVM 交易與回應〉</a>。</p>
+</section><div hidden><a id="lab" href="/principle-explorer-pages/uvm/capstone/#uvm-analysis-fifo-work" data-practice-destination></a><a id="program" href="/principle-explorer-pages/uvm/capstone/#uvm-analysis-fifo-program" data-practice-destination></a><a id="practice" href="/principle-explorer-pages/uvm/capstone/#uvm-analysis-fifo-practice" data-practice-destination></a></div></main><script defer src="/principle-explorer-pages/course-ui.js"></script><script defer src="/principle-explorer-pages/course-tools.js"></script><script src="/principle-explorer-pages/courses/code-blocks.js" defer></script><script src="/principle-explorer-pages/systemverilog/legacy-reading.js" defer></script></body></html>

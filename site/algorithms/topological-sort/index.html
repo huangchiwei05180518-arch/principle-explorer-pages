@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>拓樸排序：把有向圖的先後限制排成順序｜原理探索所</title>
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/algorithms/directed-graph-lessons.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body>
+<header><a href="/principle-explorer-pages/courses/">原理探索所</a> / 資工 / <a href="/principle-explorer-pages/algorithms/foundations/">演算法</a></header>
+<main data-article-body id="main">
+<h1 id="topo-title" data-search-alias="拓撲排序、拓樸排序、topological sort、DAG、完成順序">拓樸排序：把有向圖的先後限制排成順序</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/algorithms/topological-sort/cover.svg" width="640" height="242" alt="依序完成 D、C、B、A、E，將清單反轉成 E、A、B、C、D。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+
+<p><strong>拓樸排序（topological sort）是把每個頂點排一次，讓每條有向邊的起點都在終點之前。</strong> 邊 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>→</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">u\to v</annotation></semantics></math> 表示「<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 要先於 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>」。要排的是整張圖的先後，不是從起點走到終點的一條路；排在一起的兩個頂點不一定有邊相連。這樣的順序只有在沒有有向環時才存在。</p>
+
+
+<p>讀完這篇，你可以檢查一個順序是否合格，並用深度優先搜尋（DFS）的完成順序找出一個解。</p>
+
+
+<section id="定義每個點排一次每條邊都朝後"><h2>定義｜每個點排一次，每條邊都朝後</h2>
+
+<p>用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">pos</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{pos}(u)</annotation></semantics></math> 表示頂點 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 在清單中的位置。判斷一份清單，只要做兩件事：</p>
+
+<ol type="1">
+
+<li>每個頂點都出現且只出現一次，沒有邊的頂點也要排進去。</li>
+
+<li>對每條 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>→</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">u\to v</annotation></semantics></math>，檢查 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">pos</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo stretchy="false" form="postfix">)</mo><mo>&lt;</mo><mrow><mi mathvariant="normal">pos</mi><mo>⁡</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\operatorname{pos}(u)&lt;\operatorname{pos}(v)</annotation></semantics></math>。</li>
+
+</ol>
+
+<p>如果你的資料是用「<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 依賴 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>」來記錄，換成這裡的表示，就是 <strong><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>→</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">u\to v</annotation></semantics></math></strong>。先確認箭頭指向，再判斷誰要排前面。</p>
+
+</section>
+<section id="條件有環就排不出來"><h2>條件｜有環就排不出來</h2>
+
+<p>沿著一個有向環 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mn>0</mn></msub><mo>→</mo><msub><mi>v</mi><mn>1</mn></msub><mo>→</mo><mi>⋯</mi><mo>→</mo><msub><mi>v</mi><mi>k</mi></msub><mo>→</mo><msub><mi>v</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">v_0\to v_1\to\cdots\to v_k\to v_0</annotation></semantics></math> 走。用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>i</mi></msub><annotation encoding="application/x-tex">p_i</annotation></semantics></math> 表示 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>i</mi></msub><annotation encoding="application/x-tex">v_i</annotation></semantics></math> 的位置，每條邊都要求下一個點排得更晚：</p>
+
+<div class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>&lt;</mo><msub><mi>p</mi><mn>1</mn></msub><mo>&lt;</mo><mi>⋯</mi><mo>&lt;</mo><msub><mi>p</mi><mi>k</mi></msub><mo>&lt;</mo><msub><mi>p</mi><mn>0</mn></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+
+p_0&lt;p_1&lt;\cdots&lt;p_k&lt;p_0.
+
+</annotation></semantics></math></div>
+
+<p>走回 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mn>0</mn></msub><annotation encoding="application/x-tex">v_0</annotation></semantics></math> 時，竟然要求它排在自己之前，矛盾。自環 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>→</mo><mi>u</mi></mrow><annotation encoding="application/x-tex">u\to u</annotation></semantics></math> 也一樣。這不是搜尋漏了某個順序，而是根本沒有順序能同時滿足所有邊。接下來要證明另一個方向：沒有有向環時，一定找得到合法順序。</p>
+
+</section>
+<section id="推導記下完成順序再反過來"><h2>推導｜記下完成順序，再反過來</h2>
+
+<p>DFS 第一次進入一個頂點，叫做<strong>發現</strong>；檢查完它的所有出邊，準備返回時，才叫做<strong>完成</strong>。找拓樸順序時，我們只在「完成」的一刻把頂點加到清單。</p>
+
+<p>為什麼要反轉？看 DFS 掃到一條 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>→</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">u\to v</annotation></semantics></math> 時，終點 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 在做什麼：</p>
+
+<ul>
+
+<li><strong>還沒發現</strong>：先深入 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>。得等 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 完成返回，才可能完成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>。</li>
+
+<li><strong>已完成</strong>：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 早就進了完成清單，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 還在掃出邊。</li>
+
+<li><strong>仍在探索</strong>：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 在現在的遞迴路徑上。沿那條路可從 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>，加上 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>→</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">u\to v</annotation></semantics></math> 就成環。在沒有有向環的圖中，這種情況不會發生。</li>
+
+</ul>
+
+<p>所以在<strong>有向無環圖</strong>（directed acyclic graph，DAG）中，每條 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>→</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">u\to v</annotation></semantics></math> 都會讓 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> <strong>先完成</strong>。反過來排，才會讓 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> <strong>先出現</strong>。做完一輪後仍要從尚未發現的頂點繼續，直到整張圖都訪問過；這樣得到的清單才不漏點，也不重複。至此兩個方向都成立：<strong>能做拓樸排序，若且唯若圖中沒有有向環。</strong></p>
+
+</section>
+<section id="短例完成較早不代表應排在前面"><h2>短例｜完成較早，不代表應排在前面</h2>
+
+<figure id="reverse-finish-order" data-reader-visual><img src="reverse-finish-order.svg" width="540" height="186" loading="lazy" decoding="async" alt="完成順序是 D、C、B、A、E。整列反過來得到拓樸順序 E、A、B、C、D。"><figcaption>兩排箭頭在讀清單。比一比 C 和 D，反轉後 C 才排在 D 前面。</figcaption></figure>
+<p>沿用一張五點圖：A→B、A→C、B→C、C→D，E 沒有邊。外層照 A、B、C、D、E 選起點，從 A 先查 B 再查 C。DFS 先走到 D，完成的次序是 <strong>D、C、B、A、E</strong>。反過來得到 <strong>E、A、B、C、D</strong>。例如 C→D 要求 C 在前，反轉後正好滿足。E 沒有任何邊，把它移到最後也合法，所以同一張圖不一定只有一個正解。</p>
+<p><strong>為什麼不按 BFS 的層數排？</strong> 從 A 出發，<a href="/principle-explorer-pages/algorithms/bfs-shortest-path/#layers">BFS 按最少經過幾條邊分層</a>：第 0 層 A，第 1 層 B、C，第 2 層 D。若在同一層先排 C 再排 B，層數沒變，卻違反 B→C。BFS 的層數是在回答「最快幾步到這裡」，不是在檢查「所有先備都排在前面」。</p>
+<p>分開從每個起點做 BFS，再把結果接起來也不保證正確。例如只加 E→B，A 和 E 都是沒有入邊的起點，也都通往 B。從 A 出發會找到 B 卻找不到 E；先放 A 找到的各點、再把 E 接到尾端，就違反 E→B。</p>
+
+</section>
+<section id="python把完成的頂點加到清單"><h2>Python｜把完成的頂點加到清單</h2>
+
+<p>用字典表示鄰接串列：<code>"A": ["B", "C"]</code> 表示 A 有兩條出邊；<code>"E": []</code> 表示 E 沒有出邊。每個頂點都要有一個字典項目，即使它的串列是空的。<code>state</code> 的 0、1、2 分別表示未發現、探索中、已完成。</p>
+
+<p>先找下方的 <code>finished.append(u)</code>：它必須放在檢查完所有出邊<strong>之後</strong>，才會得到完成順序。<code>finished[::-1]</code> 把整份清單倒過來。若中途碰到指向探索中頂點的邊，函式回傳 <code>None</code>，不把部分結果當成答案。</p>
+
+<pre tabindex="0" aria-label="拓樸排序 Python 程式，可在區塊內水平捲動" data-language="python"><code id="topo-code">def topological_sort(adj):
+    state = {u: 0 for u in adj}
+    finished = []
+
+    def visit(u):
+        state[u] = 1
+        for v in adj[u]:
+            if state[v] == 1:
+                return False
+            if state[v] == 0 and not visit(v):
+                return False
+        state[u] = 2
+        finished.append(u)
+        return True
+
+    for u in adj:
+        if state[u] == 0 and not visit(u):
+            return None
+    return finished[::-1]
+
+
+graph = {
+    "A": ["B", "C"],
+    "B": ["C"],
+    "C": ["D"],
+    "D": [],
+    "E": [],
+}
+print(topological_sort(graph))  # ['E', 'A', 'B', 'C', 'D']
+</code></pre><p>若輸入是空圖，結果是 <code>[]</code>，表示「合法但沒有頂點」，不是有環。這段程式只找一個順序，不列出所有合法順序，也不計算距離。對 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math> 個頂點、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math> 條邊的鄰接串列，巡遍全圖需 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>V</mi><mo>+</mo><mi>E</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(V+E)</annotation></semantics></math> 時間，反轉清單另需 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>V</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(V)</annotation></semantics></math> 時間；狀態、清單與遞迴堆疊合計使用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>V</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(V)</annotation></semantics></math> 額外空間。很深的圖可能超過 Python 的遞迴上限；可用明確的堆疊實作，仍須保留「所有出邊查完才入列」的時機。</p>
+
+</section>
+<section id="自查只加一條邊" data-reader-check=""><h2>自查｜只加一條邊</h2>
+
+<p>原圖是 A→B、A→C、B→C、C→D，E 是孤立點。下面兩題各自從原圖出發，不累加新邊。</p>
+<ol>
+<li>只加 <strong>E→C</strong>：不用重跑 DFS，判斷 <strong>E、A、B、C、D</strong> 和 <strong>A、B、C、D、E</strong> 哪一份仍合法。</li>
+<li>只加 <strong>A→D</strong>：從 A 做 BFS，D 現在是第幾層？若同層任由 D 排在 C 前面，會違反哪條原有的先後限制？</li>
+</ol>
+
+<details>
+
+<summary>
+
+查看拓樸排序自查解答
+
+</summary>
+
+<ol>
+<li>第一份仍合法，因為 E 已經在 C 前面。第二份不合法，因為新增的 E→C 要求 E 在 C 前，它卻排在 C 後。原有的邊和頂點都沒變，只需要重查新加的那條限制。</li>
+<li>D 現在在<strong>第 1 層</strong>，因為 A→D 只走一條邊；C 也在第 1 層，因為有 A→C。但 <strong>C→D</strong> 仍要求 C 先於 D，所以不能只靠層數排。</li>
+</ol>
+
+</details>
+
+</section>
+<section id="topo-參考教材"><h2>參考教材</h2>
+
+<ul>
+
+<li>MIT 6.006（2011 秋），<a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/e59f8a55929028498953691891229a17_MIT6_006F11_lec14.pdf#page=5">Lecture 14：Depth-First Search，pp. 5–6</a>：BFS 不保證符合先後限制，以及以 DFS 完成順序反轉的理由。</li>
+<li>MIT 6.006（2020 春），<a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/f3e349e0eb3288592289d2c81e0c4f4d_MIT6_006S20_lec10.pdf">Lecture 10：Depth-First Search</a>，p.4〈Topological Sort〉：逐邊定義、全圖 DFS 與完成順序反轉。</li>
+
+<li>Jeff Erickson，<a href="https://jeffe.cs.illinois.edu/teaching/algorithms/book/06-dfs.pdf">《Algorithms》</a>，第 1 版（2019），§6.3，印刷 pp.232–234：環與排序的關係、從完成順序組成清單。本文短例、三態說明與 Python 程式為本站自編。</li>
+
+</ul>
+
+<p>知道哪個點要先處理之後，下一步才能問：如果每條邊再加上成本，一個點的候選距離要在什麼時候更新？那是 DAG 最短路要解的問題。</p>
+
+
+</section>
+<noscript><nav aria-label="課程導覽"><a href="/principle-explorer-pages/algorithms/dfs-directed-cycles/">上一篇</a> · <a href="/principle-explorer-pages/algorithms/dag-shortest-path/">下一篇</a> · <a href="/principle-explorer-pages/algorithms/units/shortest-paths/#article-directory">回單元目錄</a></nav></noscript>
+</main>
+<script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

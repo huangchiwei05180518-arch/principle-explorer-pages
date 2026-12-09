@@ -1,0 +1,11 @@
+/* Figures remain on the normal reading rail, including on phones. */
+main .covariance-meta{color:#486154;font-size:.94rem}
+.covariance-grid table{text-align:center;font-variant-numeric:tabular-nums}
+.covariance-grid :is(th,td){line-height:1.55}
+.covariance-grid td.covariance-opposite{background:#f8eee0;border-inline-start:3px solid #a56d45}
+.covariance-grid td.covariance-empty{background:#faf8f4;color:#5b655a}
+.covariance-opposite :is(strong,span,b){display:block}
+.covariance-opposite span{margin:.2rem 0}
+.covariance-practice{border-block-start:1px solid #bdcdbf;padding-block-start:.2rem}
+.covariance-practice details{box-sizing:border-box;width:100%;margin:.65rem 0}
+.covariance-steps p{margin:.35rem 0}

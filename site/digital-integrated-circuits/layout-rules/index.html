@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>從反相器的版圖理解設計規則｜原理探索所</title>
+<meta name="description" content="從反相器的版圖理解設計規則">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>從反相器的版圖理解設計規則</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/layout-rules-cover.svg" width="520" height="152" alt="同層金屬線之間的間距從兩線相鄰的邊緣測量。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">一張反相器版圖看起來接對了，仍要檢查兩件事。畫出的線和接點能不能依製程做出來？從版圖辨識出的元件與接線，是否和原本的電路一致？設計規則檢查（DRC）回答第一個問題，版圖與電路比對（LVS）回答第二個。</p>
+<section id="section-1"><h2>用棒狀圖先核對接線</h2><p>先用簡化的棒狀圖標出反相器的四個網路。A 接兩顆閘極，Y 接兩顆汲極，PMOS 的源極接 VDD，NMOS 的源極接 GND。棒狀圖要看的是層、相對位置和接點；真正量寬度和間距時，才用有尺寸的版圖。</p>
+<figure><img src="/principle-explorer-pages/digital-integrated-circuits/previews/inverter-stick.svg" width="540" height="284" alt="棒狀圖的 A 跨過兩個主動區，兩個汲極接點都連到 Y。兩個源極各接 VDD 與 GND。"><figcaption>紫色是閘極、藍色是金屬、黑方塊是接點。沿右側的 Y 往上、往下各追一次，可看到它接到兩顆電晶體的汲極。圖中省略井與基板接點，線寬和間距不按比例。</figcaption></figure>
+</section><section id="section-2"><h2>判斷兩個不同的錯誤</h2><div class="table-scroll"><table data-reading-table="standard" aria-label="Y 附近的版圖問題、檢查項及修法">
+<thead>
+<tr>
+<th>在 Y 附近看到什麼</th>
+<th>要查哪一項</th>
+<th>怎麼修</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Y 和旁邊一條同層金屬線相距 0.20 µm。練習假設最小間距是 0.30 µm。</td>
+<td>DRC。兩線還差 0.10 µm 的間距。</td>
+<td>在其他條件允許下拉開兩線，再檢查移動處附近的規則。</td>
+</tr>
+<tr>
+<td>Y 到其中一顆汲極的金屬路徑少了一段。斷開後，每段線的形狀仍符合本題幾何規則。</td>
+<td>LVS。從版圖讀出的兩顆汲極未接在同一個 Y 上。</td>
+<td>補回原設計指定的連線，再重查版圖規則。</td>
+</tr>
+</tbody>
+</table></div>
+<p>0.30 µm 是本題自訂的練習值。實際最小間距、線寬與接點要依所用製程的規則判斷。</p>
+<p><b>自我檢查</b>　一張版圖的每條金屬線都夠寬，間距也夠，為什麼還要比對電路？因為造得出來的形狀也可能把兩條本來不同的網路接在一起。可先用 Lab 的節點追蹤確認範例反相器的 Y 應該到哪裡，再做上面的紙上辨識。 <a href="/principle-explorer-pages/courses/labs/cmos/?preset=inv#process-workspace">查看反相器俯視版圖</a></p>
+<p>教材對照採周世傑 A3《CMOS Processing Technology and Design Rules》，PDF 第 1 頁的 DRC、抽取與 LVS，以及第 17–21 頁的製程變動、設計規則與棒狀圖。</p>
+</section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/">返回課程</a> <a href="/principle-explorer-pages/digital-integrated-circuits/finfet-fin-geometry/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

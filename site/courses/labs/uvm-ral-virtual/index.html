@@ -1,0 +1,13 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>虛擬暫存器序列｜交易路徑</title><style>body{max-width:800px;margin:32px auto;padding:0 20px;color:#183e34;background:#f6faf7;font:16px system-ui,sans-serif} button{font:inherit;padding:7px 13px;margin:0 4px 6px 0}button[aria-pressed=true]{background:#183e34;color:white}svg{display:block;max-width:100%;height:auto}a{color:inherit}</style></head><body>
+<nav><a href="/principle-explorer-pages/uvm/register-model/#ral-virtual-bus-sequence">返回課文</a></nav>
+<h1>虛擬暫存器序列</h1><p>用兩條路徑追同一個 DUT。這是依指南重製的路徑圖，不是 UVM 模擬。</p>
+<div role="group" aria-label="選擇路徑"><button type="button" data-bus="both" aria-pressed="true">兩條路徑</button><button type="button" data-bus="Y" aria-pressed="false">只追 regA</button><button type="button" data-bus="Z" aria-pressed="false">只追 regB</button><button id="export" type="button">匯出雙路徑 SVG</button></div>
+<p id="note" aria-live="polite">regA 經 Y，regB 經 Z，最後到同一個 DUT。</p><div id="figure"></div>
+<script type="module">
+import {render,pairs} from './paths.mjs';
+const panel=document.querySelector('#figure'),note=document.querySelector('#note'),buttons=[...document.querySelectorAll('[data-bus]')];
+function show(bus){panel.innerHTML=render(bus); for(const node of buttons) node.setAttribute('aria-pressed',String(node.dataset.bus===bus));const p=pairs.find(x=>x.bus[0]===bus);note.textContent=p?`${p.register} → ${p.map} → ${p.adapter} → ${p.sequencer} → ${p.driver} → DUT`:'regA 經 Y，regB 經 Z，最後到同一個 DUT。';}
+for(const button of buttons) button.addEventListener('click',()=>show(button.dataset.bus));
+document.querySelector('#export').onclick=()=>{const url=URL.createObjectURL(new Blob([render()],{type:'image/svg+xml'}));const a=document.createElement('a');a.href=url;a.download='uvm-two-bus.svg';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);};
+show('both');
+</script></body></html>

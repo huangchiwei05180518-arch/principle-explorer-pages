@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>潛變與應力鬆弛｜原理探索所</title>
+<meta name="description" content="用兩條相同試片與八小時的紀錄，比較固定拉力下的潛變和固定標距下的應力鬆弛，判斷一份試驗單能不能驗收卡扣。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="../bonding/bond.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<style>
+.cr-page .cr-disclose{border:1px solid #a5bbaf;border-radius:.65rem;background:white;padding:0}
+.cr-page .cr-disclose>summary{box-sizing:border-box;min-height:44px;padding:.65rem .85rem;color:#125546;background:#edf3ee;border-radius:.6rem;line-height:1.55}
+.cr-page details>summary:focus-visible{outline:3px solid #985022;outline-offset:2px}
+.cr-page .cr-inside{padding:.3rem clamp(.55rem,2.3vw,1rem) .8rem}
+.cr-page .cr-panels{display:grid;grid-template-columns:1fr;gap:.75rem}
+.cr-page .cr-panel{display:flex;flex-direction:column;min-width:0;padding:.55rem;border:1px solid;border-radius:.65rem;color:#203d35;box-sizing:border-box;width:100%}
+.cr-page .cr-a{background:#fff5e8;border-color:#d4b993}.cr-page .cr-b{background:#edf7fc;border-color:#9ebfd0}
+.cr-page .cr-panel-head{margin:0 0 .4rem;text-align:center;font-size:1.13rem;font-weight:750}
+.cr-page .cr-field{font-size:1rem;line-height:1.6;text-align:center;margin:.35rem 0 0}
+.cr-page .cr-diagram{margin-inline:auto;width:min(100%,17rem)}
+.cr-page .cr-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0;text-align:center;align-items:center}
+.cr-page .cr-pair span{font-size:1rem;line-height:1.5}
+.cr-page .cr-values{margin-block:.3rem;color:#10281f;font-variant-numeric:tabular-nums;font-weight:750}
+.cr-page .cr-values span{white-space:nowrap}
+.cr-page .cr-panel svg{display:block;width:100%;height:auto;margin:0 auto}
+.cr-page .cr-panel svg text{font:19px system-ui,sans-serif;text-anchor:middle;fill:#183749}
+.cr-page .cr-panel svg .h{fill:#465761}.cr-page .cr-panel svg .r{stroke:#465761;stroke-width:3;fill:none}
+.cr-page .cr-panel svg .p{fill:#e9bc84;stroke:#845025;stroke-width:1.5}.cr-page .cr-panel svg .m{stroke:#25343d;stroke-width:2;fill:none}
+.cr-page .cr-panel svg .f{fill:#d4e9f7;stroke:#226080;stroke-width:2}.cr-page .cr-panel svg .s{stroke:#226080;stroke-width:2;stroke-dasharray:4 3;fill:none}
+.cr-page .cr-legend{margin:.65rem 0 0;font-size:1rem;line-height:1.65}
+.cr-page .cr-meta{font-size:1rem;color:#3e5a50}.cr-page .cr-end a{display:inline-block;margin:.15rem .8rem .15rem 0;padding:.22rem 0}
+@media(min-width:650px){.cr-page .cr-panels{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style></head><body class="bond"><main class="bond-page cr-page" data-article-body>
+<header><p class="eyebrow"><a href="./">材料性質與選材</a> / 第七篇</p><h1 data-search-alias="吊帶越掛越長，束帶越綁越鬆，是同一件事嗎？">潛變與應力鬆弛</h1>
+<p class="lede">塑膠吊帶懸著一盞燈。剛裝好時，燈離桌面的高度正合適；隔天一早，燈卻低了一點。另一邊，一條塑膠束帶繞在尺寸固定的支架上，兩端鎖住，長度沒有改變，內建的拉力計卻顯示它不如昨天拉得緊。兩件事都沒有反覆加載。要分清差別，先問：裝置讓什麼保持不變，又讓什麼自由改變？</p>
+<p class="cr-meta">先備：能從拉力與原截面積算工程應力，從伸長量與原標距算工程應變。需要時先回看<a href="stiffness-yield.html">〈剛性與降伏〉的拉伸與卸載</a>。</p></header>
+<section id="predict"><h2>如果只能選一個儀器，你要看尺，還是看拉力計？</h2>
+<p>兩條相同試片都在 25 °C，原標距為 100.00 mm，初始截面積都是 10.0 mm²。甲保持 20.0 N 拉力；乙則把兩個標記間的距離固定在 100.40 mm。以下是假設讀值，不是特定塑膠的規格。</p><p>比較八小時前後。甲的拉力一直是 20.0 N，用尺看它拉長多少，就是觀察潛變。乙的標距一直是 100.40 mm，改用拉力計看力量降了多少，就是觀察應力鬆弛。</p>
+<details id="observations" class="cr-disclose" open><summary>兩組八小時紀錄</summary><div class="cr-inside"><figure aria-labelledby="cr-cap"><figcaption id="cr-cap" style="margin:.5rem 0"><strong>圖一｜同材試片，25 °C。</strong>每組都由左往右讀，比較同一條試片的兩個時刻。</figcaption>
+<div class="cr-panels"><div class="cr-panel cr-a"><h3 class="cr-panel-head">甲｜固定拉力</h3><div class="cr-diagram"><div class="cr-pair"><span>剛載入</span><span>八小時後</span></div><svg viewBox="0 130 240 213" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="cr-a-title cr-a-desc"><title id="cr-a-title">甲試片兩個時刻的標記與砝碼</title><desc id="cr-a-desc">同一個砝碼持續施加20.0牛頓。八小時後兩條標記線距離加大，標距由100.40增至100.62毫米。</desc><defs><g id="cr-a-top"><path class="h" d="M-22 136h44v7h-44zM-16 203h32v13h-32z"/><path class="r" d="M0 143v60"/></g><g id="cr-a-sample"><path class="p" d="M-8 214h16v71h-16z"/><path class="m" d="M-10 228h20m-20 44h20"/><path class="h" d="M-16 283h32v13h-32z"/></g><g id="cr-a-weight"><path class="r" d="M0 296v10"/><rect x="-16" y="306" width="32" height="16" rx="3" class="h"/></g></defs><g transform="translate(61)"><use href="#cr-a-top"/><use href="#cr-a-sample"/><use href="#cr-a-weight"/></g>
+<g transform="translate(179)"><use href="#cr-a-top"/><path class="p" d="M-8 214h16v86h-16z"/><path class="m" d="M-10 228h20m-20 59h20"/><path class="h" d="M-16 298h32v13h-32z"/><use href="#cr-a-weight" transform="translate(0 15)"/></g>
+</svg><div class="cr-pair cr-values"><span>100.40 mm</span><span>100.62 mm</span></div></div><p class="cr-field">兩標記的距離增加；<br>同一砝碼維持 20.0 N。</p></div>
+<div class="cr-panel cr-b"><h3 class="cr-panel-head">乙｜固定標距</h3><div class="cr-diagram"><div class="cr-pair"><span>剛載入</span><span>八小時後</span></div><svg viewBox="0 130 240 213" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="cr-b-title cr-b-desc"><title id="cr-b-title">乙試片兩個時刻的標記、夾具與拉力計</title><desc id="cr-b-desc">兩時刻都追蹤兩個標記，由回授裝置調整夾具位置以固定標距100.40毫米。上方受力路徑串接的拉力計由20.0降到12.0牛頓。</desc><defs><g id="cr-b-top"><path class="h" d="M-22 136h44v7h-44zM-16 203h32v13h-32z"/><path class="r" d="M0 143v60"/></g><g id="cr-b-sample"><path class="p" d="M-8 214h16v71h-16z"/><path class="m" d="M-10 228h20m-20 44h20"/><path class="h" d="M-16 283h32v13h-32z"/></g><g id="cr-b-feedback"><rect class="f" x="-16" y="157" width="32" height="28" rx="5"/><text x="0" y="177">F</text><path class="r" d="M0 296v10"/><rect class="f" x="-16" y="306" width="32" height="16" rx="3"/><path class="s" d="M11 228h16v86H17M11 272h16"/><path d="m17 314 5-4v8z" fill="#226080"/><path class="s" d="M-18 228h5m-5 0v44m0 0h5"/></g></defs><g transform="translate(61)"><use href="#cr-b-top"/><use href="#cr-b-sample"/><use href="#cr-b-feedback"/></g><g transform="translate(179)"><use href="#cr-b-top"/><use href="#cr-b-sample"/><use href="#cr-b-feedback"/></g>
+</svg><div class="cr-pair cr-values"><span>20.0 N</span><span>12.0 N</span></div></div><p class="cr-field">串接拉力計的讀值降低；<br>兩標記相距 100.40 mm。</p></div></div>
+<p class="cr-legend"><strong>怎麼讀圖：</strong>試片上的兩條黑短線是標記，灰色粗塊是夾具，F 是串在受力路徑裡的拉力計。乙的虛線是標距回授：裝置追蹤兩標記並調整夾具，不能把橫梁距離當作標距。位移放大示意，不按比例。</p></figure>
+<h3>甲：原本就有的伸長，要不要算進去？</h3><p>甲剛受力時長 100.40 mm，八小時後長 100.62 mm。拉力除以原截面積是 2.00 N/mm²，也就是 2.00 MPa；工程應力沒變。若試片當下的截面積變了，以當下截面積計算的真應力不一定固定。</p><p>工程應變是伸長量除以原標距，因此從 0.40% 增為 0.62%。等待期間只多伸長 0.22 mm，前面的 0.40 mm 一開始就有了。持續受力時變形隨時間增加，稱為<strong>潛變</strong>（creep，也稱蠕變）。</p>
+<h3>乙：長度沒變，還有什麼可以變？</h3><p>乙的標距始終是 100.40 mm，工程應變保持 0.40%，但維持這個長度所需的拉力從 20.0 N 降到 12.0 N，工程應力從 2.00 MPa 降到 1.20 MPa。固定變形而應力隨時間下降，稱為<strong>應力鬆弛</strong>（stress relaxation）。</p><p>聚合物鏈段的局部調整需要時間。讓長度自由改變時，會看見它繼續伸長；不讓長度改變時，會看見維持原變形所需的力變小。兩份紀錄都不能預測第幾次循環斷裂，也不能拿兩個時間點直接推算一年後的讀值。</p></div></details></section>
+<section id="metal-creep-stages">
+<h2 data-topic-terms="金屬潛變|三階段潛變|最小潛變速率|潛變破裂時間|minimum creep rate|creep rupture">金屬潛變曲線，先讀斜率，再讀破裂時間</h2>
+<p>前面兩張紀錄是室溫聚合物，用來分清試驗固定的是力還是標距。現在換成金屬試片，在指定的高溫與拉伸應力下量應變隨時間的變化。同一種金屬在不同溫度或應力下，曲線也會變。下面是能看到三個階段的一組示意紀錄。</p>
+<figure id="metal-creep-curve" data-reader-visual>
+<svg data-lesson-diagram xmlns="http://www.w3.org/2000/svg" width="420" height="235" viewBox="0 0 420 235" role="img" lang="en" aria-labelledby="metal-creep-title metal-creep-desc">
+  <title id="metal-creep-title">A three-stage metal creep curve</title>
+  <desc id="metal-creep-desc">The strain starts at 0.40 percent. The slope decreases to 20 hours, stays nearly constant until 60 hours, and then increases until rupture at 100 hours. The middle segment rises from 0.80 to 1.20 percent.</desc>
+  <path d="M50 47V190H383 M45 72.4H50 M45 139.6H50 M45 156.4H50 M50 190v5 M114 190v5 M242 190v5 M370 190v5" fill="none" stroke="#526c60" stroke-width="1.5"/>
+  <path d="M114 156.4V189 M242 139.6V189 M370 72.4V189" fill="none" stroke="#879d91" stroke-dasharray="3 5" stroke-width="1.3"/>
+  <path d="M50 173.2C65 163 90 159.55 114 156.4M242 139.6C283 134.22 343 121 370 72.4" fill="none" stroke="#216954" stroke-width="3" stroke-linecap="round"/>
+  <path d="M114 156.4L242 139.6" fill="none" stroke="#985014" stroke-width="3.5"/>
+  <circle cx="370" cy="72.4" r="4.5" fill="#985014"/>
+  <g fill="#20352e" font-family="system-ui,sans-serif" font-size="16">
+    <text x="50" y="29">Strain (%)</text>
+    <text x="285" y="61" fill="#985014">Rupture</text>
+    <path d="M347 63l17 6" fill="none" stroke="#985014"/>
+    <g text-anchor="end"><text x="40" y="78">2.8</text><text x="40" y="145">1.2</text><text x="40" y="162">0.8</text><text x="40" y="194">0</text></g>
+    <text x="71" y="148">I</text><text x="169" y="128">II</text><text x="293" y="116">III</text>
+    <g text-anchor="middle">
+      <text x="50" y="213">0</text><text x="114" y="213">20</text><text x="242" y="213">60</text><text x="370" y="213">100</text>
+      <text x="210" y="231">Time (h)</text>
+    </g>
+  </g>
+</svg>
+<figcaption>縱軸是應變，斜率才是應變速率。橘色線段標出速率最低且近似固定的區間，右上角的點標出試片破裂。</figcaption>
+</figure>
+<ol>
+<li><strong>初期（I）。</strong> 加載當下先有 0.40% 應變。隨後曲線仍往上，但越來越平，表示潛變在減慢。</li>
+<li><strong>二次（II）。</strong> 20 到 60 小時，應變由 0.80% 增到 1.20%。在這張圖上，這一段的斜率近似固定，就是最小潛變速率。用兩點相減得到 (0.012 − 0.008)/(60 − 20) = <strong>1.0 × 10⁻⁴ h⁻¹</strong>，也就是每小時增加 0.01 個百分點的應變。</li>
+<li><strong>三次（III）。</strong> 曲線越來越陡，應變加速累積。試片在 100 小時破裂，這是這組條件下的<strong>破裂時間</strong>。可用變形的時間可能更短，端看用途允許多少應變。</li>
+</ol>
+<p>材料與試驗條件不同時，未必能看到一段速率近似固定的區間。比較資料時先核對材況、溫度和應力，再看報的是最小速率、達到指定應變的時間，還是破裂時間。</p>
+<details data-reading-details><summary>自查｜只能伸長到 1.20%，能用多久？</summary><p>若限制的是本圖的總工程應變，試片在 60 小時已達上限，100 小時才破裂。用斜率回答變形有多快，得回到曲線上讀到達上限的時刻。</p></details>
+<p>三階段與試驗條件可對照 <a href="https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/576ad58d357fffcb35fd1071a01e9ce1_lec14a.pdf">MIT 2.002 課堂講義〈Creep Test〉</a>。圖與數字為本篇自編示意。</p>
+</section>
+<section id="practice"><h2>換你判斷：這張試驗單能驗收卡扣嗎？</h2><p>一個塑膠卡扣裝好後，兩端距離固定；規格要求 24 小時後的拉力至少還有 18 N。廠商只提供「固定拉力 24 N，24 小時後伸長 0.70 mm」。能證明合格嗎？</p><details class="cr-disclose" id="solution"><summary>核對判斷與驗收方式</summary><div class="cr-inside"><p><strong>不能，也不能判定不合格。</strong> 廠商把力固定、量到長度；卡扣卻把長度固定，要驗剩餘拉力。應在使用條件下把實物固定於實際裝配距離，直接量 24 小時後的拉力，再與 18 N 比較。</p></div></details></section>
+<section id="sources"><h2>從哪裡繼續讀</h2><p>概念參考：<a href="https://ocw.mit.edu/courses/2-002-mechanics-and-materials-ii-spring-2004/0278c01018c4f2281214a661d9c95c32_creep_viscoelast.pdf">MIT 2.002 實驗講義 §5.1（PDF 頁 5–6）</a>；<a href="https://www.open.edu/openlearn/mod/oucontent/view.php?id=3484&amp;section=5.3">Open University《Introduction to Polymers》§5.3</a>。本文圖與讀值是教學用示意，並非廠商或實驗室的量測資料。</p>
+<noscript><p><a href="notch-crack.html">上一篇：圓孔、尖缺口與裂紋</a> · <a href="./#check">單元練習與自測</a></p></noscript>
+<nav class="cr-end" aria-label="課程回讀"><a href="four-records.html">比較其他試驗：兩種合金，四份紀錄</a><a href="./">回到材料性質與選材</a></nav></section></main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>公鑰加密的語意安全：挑戰密文能分出哪個訊息嗎？｜原理探索所</title><meta name="description" content="透過等長訊息的挑戰實驗，拆開混合 ElGamal 的三個安全條件。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/public-key-and-key-establishment/">數論、公鑰與金鑰建立</a></p>
+<h1>公鑰加密的語意安全：挑戰密文能分出哪個訊息嗎？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/covers/public-key-indistinguishability-and-elgamal.svg" width="650" height="166" alt="透過等長訊息的挑戰實驗，拆開混合 ElGamal 的三個安全條件。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead"><strong>公鑰加密的語意安全</strong>測的是兩份等長訊息能否從加密結果區分。挑戰者先生成公私鑰，只交公鑰。判斷者選定等長的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mn>0</mn></msub><mo>,</mo><msub><mi>m</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">m_0,m_1</annotation></semantics></math>。實驗均勻抽取位元 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>，只交付用新隨機性加密 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>b</mi></msub><annotation encoding="application/x-tex">m_b</annotation></semantics></math> 得到的密文，再讓判斷者猜 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>。在安全的方案中，任何有效率的判斷，成功率超過一半的幅度都應可忽略。這個實驗沒有提供解密查詢，屬於選擇明文的模型。</p></header>
+<section id="pke-challenge-game">
+<h2 data-topic-terms="IND-CPA|公鑰語意安全">為何等長，為何要有新隨機性</h2>
+<p>等長條件先將訊息長度隔開。若兩個候選長度不同，而密文長度又反映這個差別，光看長度就可能判斷。新隨機性讓「對同一個訊息重做加密」不必得到相同密文。即使加密可以順利解回，仍要證明新隨機性、結構與實際安全假設一起達成區分要求。</p>
+
+</section>
+<section id="elgamal-security-hybrids">
+<h2 data-topic-terms="hybrid ElGamal|混合 ElGamal">混合 ElGamal 有三層需要對回</h2>
+<p>沿用公鑰 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><msup><mi>g</mi><mi>x</mi></msup></mrow><annotation encoding="application/x-tex">Y=g^x</annotation></semantics></math>、臨時公開值 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>=</mo><msup><mi>g</mi><mi>r</mi></msup></mrow><annotation encoding="application/x-tex">U=g^r</annotation></semantics></math> 和共享元素 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><msup><mi>Y</mi><mi>r</mi></msup></mrow><annotation encoding="application/x-tex">K=Y^r</annotation></semantics></math>。教材的混合 ElGamal 用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mi>H</mi><mo form="prefix" stretchy="false">(</mo><mi>U</mi><mo>,</mo><mi>K</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">k=H(U,K)</annotation></semantics></math> 導出對稱金鑰，密文交付 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math> 和使用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 得到的資料密文。解密的共享值等式先前已證。以下是教材定理 11.5 的三步：</p>
+<ol type="1">
+<li>在 DDH 假設下，公開 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>,</mo><mi>U</mi></mrow><annotation encoding="application/x-tex">Y,U</annotation></semantics></math> 時，把群中的共享元素換成獨立均勻群元素，應無法有效區分。</li>
+<li>令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math> 是替換後的獨立均勻群元素。當 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>U</mi><annotation encoding="application/x-tex">U</annotation></semantics></math> 仍可見，安全金鑰導出假設限制了區分 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mi>U</mi><mo>,</mo><mi>H</mi><mo form="prefix" stretchy="false">(</mo><mi>U</mi><mo>,</mo><mi>W</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(U,H(U,W))</annotation></semantics></math> 與 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mi>U</mi><mo>,</mo><msup><mi>k</mi><mo>′</mo></msup><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(U,k')</annotation></semantics></math> 的幅度，其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>k</mi><mo>′</mo></msup><annotation encoding="application/x-tex">k'</annotation></semantics></math> 是獨立均勻的對稱金鑰。</li>
+<li>使用均勻金鑰時，對稱加密本身的語意安全使兩份等長訊息的密文難以區分。</li>
+</ol>
+<p>每一步的差距由各自假設限制，將三步差距相加，就限制了原實驗的區分能力。教材定理 11.4 則從 CDH 出發，把雜湊建模成隨機預言機，也要求底層對稱加密的語意安全。兩個定理的群假設和雜湊模型要一起讀。</p>
+
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 147" role="img" aria-label="Under DDH use an independent uniform group element. Use the key derivation assumption for an independent uniform key, then apply symmetric indistinguishability." data-lesson-diagram>
+<polyline points="30.00,15.00 30.00,109.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="30" cy="15" r="5" fill="#a34b30"/>
+<text x="181" y="20" fill="#2c7261" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">DDH</text>
+<text x="181" y="40" fill="#234638" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">Independent uniform group element</text>
+<circle cx="30" cy="62" r="5" fill="#a34b30"/>
+<text x="181" y="67" fill="#2c7261" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Key derivation</text>
+<text x="181" y="87" fill="#234638" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">Independent uniform key</text>
+<circle cx="30" cy="109" r="5" fill="#a34b30"/>
+<text x="181" y="114" fill="#2c7261" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Symmetric encryption</text>
+<text x="181" y="134" fill="#234638" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">Use indistinguishability</text>
+</svg><figcaption>前兩步依序替換共享元素與導出的金鑰，最後使用對稱加密的語意安全。</figcaption></figure>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜只有共享值等式，哪一步還沒驗？</h2>
+<p>一份教學紀錄已驗證 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>Y</mi><mi>r</mi></msup><mo>=</mo><msup><mi>U</mi><mi>x</mi></msup></mrow><annotation encoding="application/x-tex">Y^r=U^x</annotation></semantics></math>。它是否已證明挑戰密文無法分辨兩份等長訊息？</p>
+<details class="note"><summary>核對答案</summary><p>它證明收包的一方可推得相同輸入，因而支持正確性。語意安全還需在指定模型下限制替換和區分的差距。對 DDH 版本，這份證明採用的三項假設是 DDH、安全金鑰導出及對稱加密的語意安全。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Boneh–Shoup 同書 §11.2、§11.5、定理 11.4 與 11.5，本地 PDF 第 452–454、461–467 頁。兩次替換及末步的對稱安全，依定理 11.5 的證明想法整理。<a href="/principle-explorer-pages/mathematics/modern-cryptography/elgamal-encryption-correctness/#shared-mask-correctness">回讀 ElGamal 的共享值等式</a>。</p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/public-key-and-key-establishment/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/elgamal-encryption-correctness/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/rsa-trapdoor-permutation-correctness/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把 6 拆成幾份，怎麼知道沒有重數？｜原理探索所</title><meta name="description" content="六張票按每疊大小分成 11 種，並比較最多用幾次的因子。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/combinatorics/">組合數學</a> / <a href="/principle-explorer-pages/mathematics/combinatorics/integer-partitions-unit/">整數分拆與部件限制</a></p>
+<h1>把 6 拆成幾份，怎麼知道沒有重數？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/combinatorics/previews/integer-partitions.svg" width="650" height="166" alt="六張票按每疊大小分成 11 種，並比較最多用幾次的因子。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">六張票分成幾疊，只記每疊張數。把 4、1、1 換成 1、4、1，桌上仍是同樣的三疊。先約定由大到小寫，再按最大的一疊系統地數。</p></header>
+<section id="largest-part">
+<h2 data-topic-terms="整數分拆|integer partition">先把最大部件固定</h2>
+<p>把正整數寫成若干正整數之和，忽略部件順序，叫作<strong>整數分拆</strong>。下面每行固定最大部件，右欄列出 6 的所有可能。</p>
+<div class="table-scroll"><table aria-label="六張票按每疊大小分成 11 種，並比較最多用幾次的因子。" data-reading-table="standard">
+<thead>
+<tr>
+<th scope="col">最大部件</th>
+<th scope="col">分拆</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">6</th>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>6</mn><annotation encoding="application/x-tex">6</annotation></semantics></math></td>
+</tr>
+<tr>
+<th scope="row">5</th>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>5</mn><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">5+1</annotation></semantics></math></td>
+</tr>
+<tr>
+<th scope="row">4</th>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>+</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">4+2</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">4+1+1</annotation></semantics></math></td>
+</tr>
+<tr>
+<th scope="row">3</th>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">3+3</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">3+2+1</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">3+1+1+1</annotation></semantics></math></td>
+</tr>
+<tr>
+<th scope="row">2</th>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2+2+2</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2+2+1+1</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2+1+1+1+1</annotation></semantics></math></td>
+</tr>
+<tr>
+<th scope="row">1</th>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1+1+1+1+1+1</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+<p>每種分拆的最大部件只有一個值。選好最大值之後，剩餘部件一直不超過它，總和也逐步減少。這樣列出來是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>3</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>11</mn></mrow><annotation encoding="application/x-tex">1+1+2+3+3+1=11</annotation></semantics></math> 種。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 144" role="img" aria-label="With largest part 3, the remaining 3 can be 3, 2+1, or 1+1+1." data-lesson-diagram>
+<text x="77" y="70" fill="#2c7261" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">Largest part</text>
+<text x="77" y="94" fill="#a34b30" font-family="system-ui,sans-serif" font-size="22" text-anchor="middle">3</text>
+<rect x="185" y="23" width="22" height="22" fill="#eaf1e7" stroke="#789386"/>
+<text x="196" y="39" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">3</text>
+<rect x="185" y="59" width="22" height="22" fill="#eaf1e7" stroke="#789386"/>
+<text x="196" y="75" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">2</text>
+<rect x="214" y="59" width="22" height="22" fill="#eaf1e7" stroke="#789386"/>
+<text x="225" y="75" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">1</text>
+<rect x="185" y="95" width="22" height="22" fill="#eaf1e7" stroke="#789386"/>
+<text x="196" y="111" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">1</text>
+<rect x="214" y="95" width="22" height="22" fill="#eaf1e7" stroke="#789386"/>
+<text x="225" y="111" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">1</text>
+<rect x="243" y="95" width="22" height="22" fill="#eaf1e7" stroke="#789386"/>
+<text x="254" y="111" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">1</text>
+<polyline points="118.00,65.00 169.00,34.00" fill="none" stroke="#2c7261" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="118.00,65.00 169.00,70.00" fill="none" stroke="#2c7261" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="118.00,65.00 169.00,106.00" fill="none" stroke="#2c7261" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg><figcaption>最大部件固定為 3 時，剩下的 3 有這三種拆法。</figcaption></figure>
+</section>
+<section id="part-factors">
+<h2 data-topic-terms="部件重數|part multiplicity">每種部件大小各決定用幾份</h2>
+<p>大小 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 的部件可以取 0、1、2、⋯ 次，對應 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><msup><mi>x</mi><mi>j</mi></msup><mo>+</mo><msup><mi>x</mi><mrow><mn>2</mn><mi>j</mi></mrow></msup><mo>+</mo><mi>⋯</mi></mrow><annotation encoding="application/x-tex">1+x^j+x^{2j}+\cdots</annotation></semantics></math>。每一組重數唯一決定一個分拆，所以所有因子乘起來，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>x</mi><mi>n</mi></msup><annotation encoding="application/x-tex">x^n</annotation></semantics></math> 的係數就是分拆 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 的個數。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∏</mo><mrow><mi>j</mi><mo>≥</mo><mn>1</mn></mrow></munder><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>+</mo><msup><mi>x</mi><mi>j</mi></msup><mo>+</mo><msup><mi>x</mi><mrow><mn>2</mn><mi>j</mi></mrow></msup><mo>+</mo><mi>⋯</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><munder><mo>∏</mo><mrow><mi>j</mi><mo>≥</mo><mn>1</mn></mrow></munder><mfrac><mn>1</mn><mrow><mn>1</mn><mo>−</mo><msup><mi>x</mi><mi>j</mi></msup></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\prod_{j\ge1}(1+x^j+x^{2j}+\cdots)=\prod_{j\ge1}\frac1{1-x^j}.</annotation></semantics></math></p>
+<p>只取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>x</mi><mn>6</mn></msup><annotation encoding="application/x-tex">x^6</annotation></semantics></math> 時，從大小 7 以上的因子只能選常數項。若每種大小最多用兩次，就把各因子換成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><msup><mi>x</mi><mi>j</mi></msup><mo>+</mo><msup><mi>x</mi><mrow><mn>2</mn><mi>j</mi></mrow></msup></mrow><annotation encoding="application/x-tex">1+x^j+x^{2j}</annotation></semantics></math>。若還要追蹤份數，每次拿一個部件就多乘 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>，例如 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>x</mi><mrow><mn>2</mn><mi>j</mi></mrow></msup><msup><mi>y</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">x^{2j}y^2</annotation></semantics></math> 表示從同一尺寸拿了兩份。</p>
+</section>
+<section id="exact-part-count">
+<h2 data-topic-terms="恰有 k 個部件|分拆份數|分拆差分">固定份數後，為什麼只需要前幾個因子？</h2>
+<p>數恰有 <var>k</var> 份的分拆時，先把部件從大排到小，每份先拿走 1。剩下 <var>k</var> 個非負數，仍是由大到小。任意這樣一列數，每格補回 1，就還原一個恰有 <var>k</var> 份的分拆。</p>
+<p>把尾端補一個 0。從左往右編號，第 <var>j</var> 個差就是第 <var>j</var> 個數減去右邊下一個數。這個差增加 1 時，從第 1 個到第 <var>j</var> 個數都增加 1。各個差可獨立取 0、1、2、⋯，而從右往左把差加回去就能唯一還原。因此第 <var>j</var> 個差對應因子 1/(1 − <var>x</var><sup><var>j</var></sup>)。把一開始拿走的 <var>k</var> 個 1 算回來，就得到恰有 <var>k</var> 份的生成函數。</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><msup><mi>x</mi><mi>k</mi></msup><mrow><munderover><mo>∏</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>k</mi></munderover><mo>(</mo><mn>1</mn><mo>−</mo><msup><mi>x</mi><mi>j</mi></msup><mo>)</mo></mrow></mfrac></math>
+<p>要把 6 拆成兩份，就從 <var>x</var>²/((1 − <var>x</var>)(1 − <var>x</var>²)) 取六次方係數。去掉前面的 <var>x</var>² 後，只需把 4 寫成「第一個差 + 兩倍第二個差」。第二個差取 0、1、2，依序還原成 5 + 1、4 + 2、3 + 3，共三種。當 <var>n</var> &lt; <var>k</var>，沒有足夠的 1 分給每份，係數就是 0。<var>k</var> = 0 則只有總和為 0 的空分拆。</p>
+</section>
+<section id="ordered-compositions" data-reader-depth="core">
+<h2 data-topic-terms="整數組成|有序合成|composition|奇數部件">有序組成：為位置乘因子，不是為部件大小乘</h2>
+<p><strong>整數組成</strong>（composition）把正整數部件排成一列，要求總和為 <var>n</var>。例如 (3,1) 與 (1,3) 是不同組成，卻是同一個無序分拆。正部件不能是 0；總和 0 只有零部件的空組成。</p>
+<h3>固定部件數：先數允許放在每一格的值</h3>
+<p>設每格可放的正整數集合是 <var>A</var>，一格的生成函數為 <var>F</var>(<var>x</var>)＝∑<sub><var>a</var>∈<var>A</var></sub><var>x</var><sup><var>a</var></sup>。恰有 <var>k</var> 個部件時，從 <var>F</var>(<var>x</var>)<sup><var>k</var></sup> 的第 <var>i</var> 個因子選 <var>x</var><sup><var>aᵢ</var></sup>，就決定第 <var>i</var> 格。每列有唯一一組選法，乘積的指數恰好是總和，所以所求是 [<var>x</var><sup><var>n</var></sup>]<var>F</var>(<var>x</var>)<sup><var>k</var></sup>。這裡的因子對應位置；無序分拆的因子則對應部件大小。</p>
+<ul>
+<li><strong>不限正整數部件：</strong>把每格先給 1，再把剩餘 <var>n</var>−<var>k</var> 分給 <var>k</var> 格，等同從 <var>x</var><sup><var>k</var></sup>(1−<var>x</var>)<sup>−<var>k</var></sup> 取係數。排 <var>n</var>−<var>k</var> 個單位和 <var>k</var>−1 道隔板，得二項係數 <math><mrow><mo>(</mo><mfrac linethickness="0"><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mo>)</mo></mrow></math>，條件是 <var>n</var> ≥ <var>k</var> ≥ 1。</li>
+<li><strong>每格只能放奇數：</strong>一格變成 <var>F</var>(<var>x</var>)＝<var>x</var>/(1−<var>x</var>²)。寫每格為 1＋2<var>bᵢ</var>，其中 <var>bᵢ</var> 是非負整數。只有 <var>n</var>−<var>k</var> 為非負偶數，才可把 <var>t</var>＝(<var>n</var>−<var>k</var>)/2 個加二單位用隔板分給 <var>k</var> 格。結果為 <math><mrow><mo>(</mo><mfrac linethickness="0"><mrow><mi>t</mi><mo>+</mo><mi>k</mi><mo>−</mo><mn>1</mn></mrow><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mo>)</mo></mrow></math>（<var>k</var>≥1），否則為 0。</li>
+</ul>
+<h3>不固定份數：合併所有正偶數個奇數部件</h3>
+<p>令 <var>cₙ</var> 為總和 <var>n</var>、有 2、4、6、⋯ 個奇數部件的有序組成數。按份數分成互斥的類別後相加。每個新的兩部件至少增加 2，所以固定次方只需計有限多項。特別注意，這次不納入空組成。</p>
+<math display="block"><mrow><mi>C</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mfrac><msup><mi>F</mi><mn>2</mn></msup><mrow><mn>1</mn><mo>−</mo><msup><mi>F</mi><mn>2</mn></msup></mrow></mfrac><mo>=</mo><mfrac><msup><mi>x</mi><mn>2</mn></msup><mrow><mn>1</mn><mo>−</mo><mn>3</mn><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>x</mi><mn>4</mn></msup></mrow></mfrac><mo>.</mo></mrow></math>
+<p>用分母乘回去，右邊只有 <var>x</var>²，逐次比較：常數項得 <var>c₀</var>＝0，二次項得 <var>c₂</var>−3<var>c₀</var>＝1；偶數 <var>n</var>≥4 的右邊係數為 0，所以 <var>cₙ</var>＝3<var>cₙ₋₂</var>−<var>cₙ₋₄</var>。所有奇數次係數為 0，因為偶數個奇數相加一定是偶數。</p>
+<p><strong>算例：</strong>由 <var>c₀</var>＝0、<var>c₂</var>＝1 依序得 <var>c₄</var>＝3、<var>c₆</var>＝9−1＝8、<var>c₈</var>＝24−3＝21、<var>c₁₀</var>＝63−8＝<strong>55</strong>。再用固定份數的式子反查：<var>n</var>＝10，按 2、4、6、8、10 份，分別有 5、20、21、8、1 種，合計仍是 55。</p>
+<p><strong>自查｜同樣的部件，換計數對象：</strong>把總和改成 8，依然只用正偶數個奇數。分別算有序組成和無序分拆的個數。如果總和改成 7，兩個答案會怎樣？</p>
+<details class="note"><summary>核對答案</summary>
+<p>有序組成是 <strong>21 種</strong>。固定部件數為 2、4、6、8，依序算得 4、10、6、1 種。無序分拆是 <strong>6 種</strong>：按最大部件分類，7 開頭有 7＋1，5 開頭有 5＋3 和 5＋1＋1＋1，3 開頭有兩個 3 加兩個 1、或一個 3 加五個 1，剩下是八個 1。總和 7 時兩種模型都是 0，因為順序不改變部件總和的奇偶性。</p>
+</details>
+</section>
+<section id="minimum-two-compositions" data-reader-depth="core">
+<h2 data-topic-terms="整數組成|最小部件|斐波那契數|Fibonacci">每份至少 2 的整數組成：為什麼是斐波那契數？</h2>
+<p>令 <var>c</var><sub><var>n</var></sub> 為總和 <var>n</var>、每份至少 2 的<strong>有序</strong>組成數，此處不固定份數，也不限制部件的奇偶性。計算時保留唯一的空組成 <var>c</var><sub>0</sub>＝1；總和為 1 時無解，所以 <var>c</var><sub>1</sub>＝0。從總和 2 起，每個合法組成都非空。</p>
+<h3>固定份數：把每一份減去 1</h3>
+<p>若恰有 <var>k</var> 份，必有 1 ≤ <var>k</var> ≤ ⌊<var>n</var>/2⌋。把每份減去 1，得到總和為 <var>n</var>−<var>k</var> 的 <var>k</var> 份正整數組成；逐份加回 1 就能還原。由前節的隔板計數，這一類有</p>
+<math display="block"><mrow><mo>(</mo><mfrac linethickness="0"><mrow><mi>n</mi><mo>−</mo><mi>k</mi><mo>−</mo><mn>1</mn></mrow><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mo>)</mo></mrow></math>
+<p>種。每個組成都只有一個份數，各類不重疊，把 <var>k</var> 從 1 到 ⌊<var>n</var>/2⌋ 的結果相加就是 <var>c</var><sub><var>n</var></sub>（<var>n</var>≥2）。</p>
+<h3>不固定份數：看最後一份</h3>
+<ul>
+<li><strong>最後一份是 2：</strong>拿掉這一份，剩下總和 <var>n</var>−2 的合法組成；反向只要加上一個末尾的 2。包含 <var>n</var>＝2 時剩下空組成。</li>
+<li><strong>最後一份至少 3：</strong>只把最後一份減 1，得到總和 <var>n</var>−1 的合法組成。因 <var>n</var>−1 ≥ 1，若有合法組成，它一定非空，因此可把最後一份加 1 還原。</li>
+</ul>
+<math display="block"><mrow><msub><mi>c</mi><mi>n</mi></msub><mo>=</mo><msub><mi>c</mi><mrow><mi>n</mi><mo>−</mo><mn>2</mn></mrow></msub><mo>+</mo><msub><mi>c</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub><mo>,</mo><mspace width=".5em"/><mi>n</mi><mo>≥</mo><mn>2</mn><mo>.</mo></mrow></math>
+<p>兩類互斥且涵蓋全部，所以把兩種數量相加。以 <var>F</var><sub>0</sub>＝0、<var>F</var><sub>1</sub>＝1 定義斐波那契數，<var>c</var><sub>1</sub>＝0＝<var>F</var><sub>0</sub>、<var>c</var><sub>2</sub>＝1＝<var>F</var><sub>1</sub>，之後遞迴相同，因此 <var>c</var><sub><var>n</var></sub>＝<var>F</var><sub><var>n</var>−1</sub>（<var>n</var>≥1）。空組成的初值另記，不代入這個索引式。</p>
+<h3>算例｜用兩種方法數總和 7</h3>
+<p>部件數只能是 1、2、3。1 份有 (7)；2 份有 (2,5)、(3,4)、(4,3)、(5,2)；3 份只有 (3,2,2) 的三種排列。用隔板式分別算得 1、4、3，共 <strong>8 種</strong>。遞迴也給出 <var>c</var><sub>2</sub> 到 <var>c</var><sub>7</sub> 依序為 1、1、2、3、5、8。</p>
+<h3>自查｜若每一份至少 3，還能照用嗎？</h3>
+<p>仍允許任意份數，總和仍為 7。如果只提高每一份的下界，在末項分類中該改哪一類？寫出新遞迴與初值，再求組成數。</p>
+<details class="note"><summary>核對答案</summary><p>末項恰是 3，拿掉它使總和減 3；末項至少 4，只從末項減 1。若 <var>d</var><sub><var>n</var></sub> 為新計數，則 <var>d</var><sub>0</sub>＝1、<var>d</var><sub>1</sub>＝<var>d</var><sub>2</sub>＝0，且 <var>d</var><sub><var>n</var></sub>＝<var>d</var><sub><var>n</var>−3</sub>＋<var>d</var><sub><var>n</var>−1</sub>（<var>n</var>≥3）。從總和 3 到 7 依序為 1、1、1、2、3；答案是 <strong>3 種</strong>，即 (7)、(3,4)、(4,3)。下界改變的是整份移除的那一支，不能沿用原本的斐波那契數。</p></details>
+<p>教材：Waterloo MATH 239 <a href="https://www.math.uwaterloo.ca/~snew/MATH239/Assignments/assig1.pdf#page=1">作業 1，第 4 題</a>與<a href="https://www.math.uwaterloo.ca/~snew/MATH239/Assignments/soln1.pdf#page=1">官方題解，第 1 頁</a>。題解先逐份減 1 再以二項係數推遞迴；本節改用末項分類證明同一遞迴，並依題意和題解初值保留 <var>F</var><sub><var>n</var>−1</sub> 索引。總和 7 的逐類枚舉和改下界自查為本站自編。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜只准 1 和 2</h2>
+<p>只用 1 和 2 分拆 6，且 2 最多用一次。寫出生成函數的兩個因子，再列出所有分拆。</p>
+<p>把 6 改拆成恰好三份。用上面的生成函數算個數，再列出這些分拆。</p>
+<details class="note"><summary>核對答案</summary><p>因子是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">1/(1-x)</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><msup><mi>x</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">1+x^2</annotation></semantics></math>。分拆有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">1+1+1+1+1+1</annotation></semantics></math> 與 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2+1+1+1+1</annotation></semantics></math>。</p><p>先留三個 1。剩下的 3 可由三個 1、一個 1 加一個 2，或一個 3 湊成，分別對應 4 + 1 + 1、3 + 2 + 1、2 + 2 + 2，共三種。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p><a href="https://www.appliedcombinatorics.org/book/s_genfunction_partitions-integer.html">Keller–Trotter §8.5 Partitions of an Integer</a>，本地 PDF 第 192–194 頁。固定份數的差分推導和六的算例為本站自編。有序組成對照 Waterloo MATH 239《Introduction to Combinatorics》§2.1 定義 2.1.1、題 2.1.2–2.1.3（2018 版印 29–31 頁）及<a href="https://www.math.uwaterloo.ca/~snew/MATH239/Assignments/soln3.pdf#page=2">官方作業 3 題解，第 2 題</a>。題解初值文字有誤，依係數比較與同頁數列表取 c₂＝1。文中對照及自查為本站自編。</p><p><a href="/principle-explorer-pages/mathematics/combinatorics/integer-partitions-unit/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/combinatorics/catalan-first-return/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/combinatorics/odd-and-distinct-parts/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

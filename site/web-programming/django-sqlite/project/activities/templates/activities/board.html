@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{{ title }}</title></head>
+<body><main><h1>{{ title }}</h1>
+{% if open %}<p>活動資訊已公布；本頁不受理報名。</p>{% else %}<p>活動資訊尚未公布。</p>{% endif %}
+<h2>攜帶清單</h2><ul>
+{% for item in items %}<li>{{ item }}</li>{% empty %}<li>清單尚未公布。</li>{% endfor %}
+</ul></main></body></html>

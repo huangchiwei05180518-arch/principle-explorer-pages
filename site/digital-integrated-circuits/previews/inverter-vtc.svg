@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 152" width="520" height="152" lang="en" role="img">
+<title>兩個高低輸入狀態之間，輸出從高切換到低。</title>
+<g font-family="system-ui,sans-serif" stroke-linecap="round" stroke-linejoin="round">
+<path fill="none" stroke="#a4b2aa" stroke-width="2"  d="M78 130V20 M78 130H447"/><path fill="none" stroke="#426a61" stroke-width="4"  d="M84 32H203 C250 32 241 113 293 113H433"/><circle cx="186" cy="32" r="5" fill="#426a61"/><circle cx="309" cy="113" r="5" fill="#a64d27"/><text x="106" y="21" font-size="17" fill="#23453f" font-weight="650">High output</text><text x="326" y="102" font-size="17" fill="#23453f" font-weight="650">Low output</text><text x="395" y="150" font-size="17" fill="#23453f" font-weight="650">Input</text>
+</g>
+</svg>

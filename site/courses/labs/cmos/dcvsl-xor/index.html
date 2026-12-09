@@ -1,0 +1,11 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>四輸入靜態 DCVSL XOR｜CMOS Lab</title><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<style>main{padding:1rem;max-width:1210px;margin:auto}h1{margin:.35rem 0}.xor-grid{display:grid;gap:1rem;align-items:start}.panel{border:1px solid #becdc4;padding:.5rem;border-radius:8px;min-width:0}svg{display:block;width:100%;height:auto}.samples{max-height:250px;overflow:auto}.downloads{display:flex;flex-wrap:wrap;gap:.35rem .8rem}td,th{padding:3px .6rem;text-align:left;border-bottom:1px solid #d2ddd6}table{border-collapse:collapse}caption{text-align:left}button{min-height:40px;font:inherit}@media(min-width:850px){.xor-grid{grid-template-columns:minmax(0,.93fr) minmax(0,1.07fr)}}</style>
+</head><body><main>
+<p><a href="/principle-explorer-pages/digital-integrated-circuits/nand-nor/#static-dcvsl-xor">回課文</a> ・ <a href="../dcvsl-static/">兩輸入 NAND 對照</a></p>
+<h1>四輸入靜態 DCVSL：XOR 在左側</h1>
+<p>接腳沿用講義標示：左側 Y̅ 是奇同位 XOR，右側 Y 是偶同位 XNOR。先追 D、C、B 控制的直通或交叉支路，再看最下方 A 與 A̅ 哪一側能導通到地。</p>
+<button id="run" type="button">執行 16 組模擬</button> <span id="status" role="status" aria-live="polite">待執行</span>
+<div class="xor-grid"><section class="panel" aria-label="原圖拓撲"><div id="schematic"></div><p class="downloads"><a id="export-diagram" hidden>下載接線 SVG</a> <a id="export-deck" hidden>下載 SPICE 網表</a></p></section>
+<section class="panel" aria-label="模擬波形和穩態讀值"><div id="wave"></div><div class="samples"><table id="samples" hidden><caption>16 組輸入並回到 0000｜穩定後的讀值</caption><thead><tr><th>ABCD</th><th>左 Y̅ (V)</th><th>右 Y (V)</th></tr></thead><tbody></tbody></table></div><p class="downloads"><a id="export-wave" hidden>下載波形 SVG</a><a id="export-csv" hidden>下載讀值 CSV</a></p></section></div>
+<p>本案例使用 1.8 V、理想互補輸入和示範管寬及負載。重跑判定的是充分穩定後的輸出，不等同講義的量測結果或無瞬態爭用保證。</p>
+</main><script src="../schematic.js"></script><script type="module" src="./run.mjs"></script></body></html>

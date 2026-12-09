@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VLSI 測試工作台</title>
+<link rel="stylesheet" href="style.css">
+<header><div><small>原理探索所 ／ 電路測試</small><h1>VLSI 測試工作台</h1><nav class="lab-links" aria-label="課程與實驗"><a href="../d-algebra-podem/">返回課文</a><a href="/principle-explorer-pages/courses/labs/circuit/?lesson=atpg-mux-branch&amp;tool=test">教材例步進</a></nav></div>
+<nav aria-label="電路檔案"><select id="preset" aria-label="教材範例"><option value="mux">多工器 A→U 分支 SA0</option><option value="masked">故障偵測與遮蔽</option><option value="lecture">講義 3.6：故障激發與傳播</option><option value="and">雙輸入 AND</option><option value="fanout">扇出主幹與支路</option></select><button id="example">載入範例</button><button id="blank">新電路</button><button id="save">儲存 JSON</button><label class="button" for="load">開啟 JSON</label><input id="load" type="file" accept=".json,application/json"></nav></header>
+<main>
+  <section class="editor" aria-label="電路編輯">
+    <div class="toolbar" id="parts" aria-label="加入元件"></div>
+    <div class="board" id="board"></div>
+    <section id="atpg" aria-label="ATPG 搜尋步進" hidden>
+      <div class="toolbar atpg-steps"><button id="atpg-prev">上一步</button><strong id="atpg-count"></strong><button id="atpg-next">下一步</button></div>
+      <p id="atpg-note" role="status"></p>
+      <div class="toolbar"><button id="atpg-export">匯出當步 SVG</button><button id="atpg-apply" hidden>送回模擬驗證</button><button id="atpg-close">回編輯</button></div>
+    </section>
+    <div class="toolbar export"><button id="export">匯出 SVG 圖</button><span id="hint" role="status">先選來源的 OUT，再選目標的 IN。</span></div>
+    <output id="quick" aria-label="當前測試結果"></output>
+  </section>
+  <aside aria-label="測試設定">
+    <section><h2>測試設定</h2><fieldset><legend>輸入向量</legend><div id="inputs" class="toolbar"></div></fieldset>
+      <label for="fault">故障位置</label><select id="fault"></select>
+      <label for="stuck">固定值</label><select id="stuck"><option value="0">stuck-at-0</option><option value="1">stuck-at-1</option></select>
+      <div class="toolbar"><button id="run" class="primary">測試此向量</button><button id="sweep">窮舉向量</button><button id="atpg-go">ATPG 步進</button></div>
+    </section>
+    <section id="inspector" aria-label="元件設定"></section>
+  </aside>
+  <section id="results" aria-labelledby="result-heading"><h2 id="result-heading">測試結果</h2><div id="result" aria-live="polite"></div></section>
+</main>
+<dialog id="confirm"><form method="dialog"><p>要換掉畫面上的電路嗎？可先儲存 JSON。</p><div class="toolbar"><button value="cancel">取消</button><button value="replace">換掉電路</button></div></form></dialog>
+<script type="module" src="app.mjs"></script>
+</html>

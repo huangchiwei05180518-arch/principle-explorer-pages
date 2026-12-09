@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>HTML 文件結構與超連結｜原理探索所</title><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="../web.css"><link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head><body class="reading-width-pilot"><main data-article-body><header><p class="ui-eyebrow">網頁程式設計 / 第一個網站</p><h1 data-search-alias="一個文字檔，怎麼變成網頁？">HTML 文件結構與超連結</h1><p class="lead">HTML 標明每段內容的角色，例如標題、段落和清單；連結的 <code>href</code> 可以指向另一個網址，也可以跳到本頁有對應 <code>id</code> 的位置。這次把它們用在一張觀星活動頁，讓訪客看懂活動、找到時間，再跳到報名資訊。</p><p>適合還沒寫過網頁的人。只需要會輸入文字、儲存檔案與開啟瀏覽器；本頁的練習也能直接在手機操作。</p><a class="button" href="#observe">從觀察開始 →</a></header>
+<section id="observe"><h2>1. 為什麼換行不見了？</h2><p>假設把「週末觀星」「星期六晚上七點」「帶一件外套」各寫一行，交給瀏覽器。一般 HTML 文字中的換行和多個空白會合併，瀏覽器不會因此知道哪一行是標題。你需要把內容的角色說清楚。</p><pre aria-label="1. 為什麼換行不見了？" data-language="text"><code>週末觀星
+星期六晚上七點
+帶一件外套</code></pre><p>我們用 <code>&lt;h1&gt;</code> 標示頁面的主要標題，用 <code>&lt;p&gt;</code> 標示段落。這些尖括號包住的記號叫<strong>標籤</strong>；開始標籤、內容、結束標籤合起來是一個<strong>元素</strong>。</p><pre aria-label="1. 為什麼換行不見了？" data-language="html"><code>&lt;h1&gt;週末觀星&lt;/h1&gt;
+&lt;p&gt;星期六晚上七點&lt;/p&gt;
+&lt;p&gt;帶一件外套&lt;/p&gt;</code></pre><p><code>&lt;/p&gt;</code> 裡的斜線表示段落結束。HTML 是描述內容結構的標記語言，不是把字體放大的指令清單：想讓字更大，之後會用 CSS 控制外觀，不要為了大小亂選標題層級。</p><figure class="flow-figure"><svg viewBox="0 0 660 150" role="img" aria-labelledby="flow-title"><title id="flow-title">文字檔先由瀏覽器解析成結構，再呈現畫面</title><g fill="#e5eee2" stroke="#466a5e"><rect x="10" y="30" width="180" height="90" rx="12"/><rect x="240" y="30" width="180" height="90" rx="12"/><rect x="470" y="30" width="180" height="90" rx="12"/></g><g font-size="22" fill="#193f39" text-anchor="middle"><text x="100" y="68">HTML 文字</text><text x="100" y="98">標明內容角色</text><text x="330" y="68">瀏覽器解析</text><text x="330" y="98">建立元素結構</text><text x="560" y="68">畫面呈現</text><text x="560" y="98">標題與段落</text><text x="214" y="84">→</text><text x="444" y="84">→</text></g></svg><ol class="flow-mobile" aria-label="文字如何成為網頁"><li><strong>HTML 文字</strong>：標明內容角色。</li><li><strong>瀏覽器解析</strong>：建立元素結構。</li><li><strong>畫面呈現</strong>：畫出標題與段落。</li></ol><figcaption>編輯器修改的是文字；瀏覽器依文字建立結構並畫出畫面。網頁不是一張事先畫好的圖片。</figcaption></figure></section>
+<section id="structure"><h2>2. 文字能互相包在裡面，但要有次序</h2><p>在段落中強調注意事項，可以使用 <code>&lt;strong&gt;</code>：它表示內容的重要性，而不只是粗體。先開始的外層，最後才結束。</p><pre aria-label="2. 文字能互相包在裡面，但要有次序" data-language="html"><code>&lt;p&gt;請記得帶&lt;strong&gt;保暖外套&lt;/strong&gt;。&lt;/p&gt;</code></pre><p>讀法是「一個段落，其中一部分特別重要」。錯寫成 <code>&lt;p&gt;&lt;strong&gt;外套&lt;/p&gt;&lt;/strong&gt;</code> 會交錯關閉；瀏覽器可能修補錯誤，畫面看似正常卻不代表結構正確。</p><details><summary>先想：重要文字結束後，句號仍在段落裡嗎？</summary><p>是。<code>&lt;/strong&gt;</code> 只關閉重要文字；句號在 <code>&lt;/p&gt;</code> 之前，所以仍是同一段落的內容。</p></details><p>要列出要帶的物品，使用無順序清單 <code>&lt;ul&gt;</code>，每個項目用 <code>&lt;li&gt;</code>。順序本身有意義的操作步驟，則用 <code>&lt;ol&gt;</code>。</p><pre aria-label="2. 文字能互相包在裡面，但要有次序" data-language="html"><code>&lt;ul&gt;
+  &lt;li&gt;保暖外套&lt;/li&gt;
+  &lt;li&gt;飲用水&lt;/li&gt;
+&lt;/ul&gt;</code></pre></section>
+<section id="document"><h2>3. 分頁標題和文章標題，是不同的地方</h2><p>完整文件包含兩個區域：<code>head</code> 保存描述這份文件的資料，<code>body</code> 放讀者看到的內容。<code>title</code> 是瀏覽器分頁上的名稱，<code>h1</code> 是頁面內的標題，改一個不會自動改另一個。</p><pre aria-label="3. 分頁標題和文章標題，是不同的地方" data-language="html"><code>&lt;!doctype html&gt;
+&lt;html lang="zh-Hant"&gt;
+  &lt;head&gt;
+    &lt;meta charset="utf-8"&gt;
+    &lt;meta name="viewport" content="width=device-width,initial-scale=1"&gt;
+    &lt;title&gt;我的觀星活動&lt;/title&gt;
+  &lt;/head&gt;
+  &lt;body&gt;
+    &lt;h1&gt;週末觀星&lt;/h1&gt;
+    &lt;p&gt;星期六晚上七點，一起找北極星。&lt;/p&gt;
+  &lt;/body&gt;
+&lt;/html&gt;</code></pre><p><code>doctype</code> 告訴瀏覽器使用現代 HTML 的標準模式。<code>lang="zh-Hant"</code> 說明文件主要是繁體中文。這種寫在開始標籤內的名稱和值叫<strong>屬性</strong>。<code>charset</code> 指定文字以 UTF-8 解讀；儲存時也要使用 UTF-8，不能只加宣告就把別種編碼變成 UTF-8。<code>viewport</code> 讓手機依裝置寬度安排頁面，而不是先假設一張寬大的桌面頁再縮小。</p><p><code>meta</code> 是沒有子內容的空元素，不需要 <code>&lt;/meta&gt;</code>。不要把「所有元素都有結束標籤」當成規則。</p></section>
+<section id="links"><h2>4. 讓訪客真的找到報名資訊</h2><p>連結元素 <code>a</code> 的 <code>href</code> 屬性指定目的地。先在報名標題加上唯一的 <code>id="signup"</code>，再把連結寫成 <code>href="#signup"</code>。這個井字號表示跳到本頁同名位置，不會替你建立報名系統。</p><pre aria-label="4. 讓訪客真的找到報名資訊" data-language="html"><code>&lt;a href="#signup"&gt;查看報名方式&lt;/a&gt;
+&lt;h2 id="signup"&gt;報名方式&lt;/h2&gt;
+&lt;p&gt;請於星期五前向活動負責人登記。&lt;/p&gt;</code></pre><p><code>h2</code> 是主要標題之下的章節標題。連結文字應說明目的地，「查看報名方式」比「點這裡」清楚。跳到另一個網站則需要完整網址，例如 <code>https://developer.mozilla.org/</code>；連到同資料夾的另一頁可以寫 <code>about.html</code>。這些位置不是你電腦上任意檔案都能讓別人讀到的保證。</p></section>
+<section id="lab"><h2>5. 你來改：一個能用的活動頁</h2><p>先預測結果，再修改。這裡是 HTML 練習場，不會呼叫 AI。為安全起見，預覽只呈現本篇使用的文字結構和頁內連結，不呈現圖片、樣式、表單或腳本，也不讓連結離開練習場；你下載後的檔案仍是你輸入的內容，請只開啟自己理解的程式。</p><ol><li>把分頁標題改成「我的觀星活動」，頁面主標題保留「週末觀星」。</li><li>在同一份清單中列出至少兩件要帶的物品，每件各用一個 <code>li</code> 寫出名稱。</li><li>加上「查看報名方式」連結與 <code>id="signup"</code> 的標題。</li></ol><div data-article-width="workspace" class="pilot-wide pilot-workspace"><label for="code">HTML 原始碼</label><textarea id="code" spellcheck="false" aria-describedby="editor-help"></textarea><p id="editor-help">修改後按「更新預覽」。內容會儲存在此瀏覽器；不是雲端備份。不需在此輸入姓名、電話或任何密鑰。</p><div class="actions"><button id="run">更新預覽</button><button id="check">檢查三項任務</button><button id="download">下載 index.html</button><button id="reset">重設範例</button></div><div id="feedback" role="status" aria-live="polite"></div><p>預覽分頁名稱：<strong id="preview-title"></strong></p><iframe id="preview" title="你編寫的活動頁預覽" sandbox=""></iframe></div><details><summary>做不出來？先看提示</summary><p>在 head 內找 title，在 body 內加清單。連結的 #signup 必須與目標 id 完全相同；不要把井字號也寫進 id。檢查器會核對標題、清單項目是否有可見文字，以及連結的目的地。物品是否適合活動，請再讀一次預覽確認。</p></details><details id="complete-reference"><summary>完整參考 HTML：對照三個修改位置</summary><p>先試著自己完成，再比對註解。註解不會顯示在頁面上；可以整段貼進上方編輯器，按「更新預覽」及「檢查三項任務」。物品名稱可自行更換。</p><pre aria-label="5. 你來改：一個能用的活動頁" data-language="html"><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;zh-Hant&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1&quot;&gt;
+  &lt;!-- 修改 1：分頁標題 --&gt;
+  &lt;title&gt;我的觀星活動&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;週末觀星&lt;/h1&gt;
+  &lt;p&gt;星期六晚上七點，一起找北極星。&lt;/p&gt;
+  &lt;!-- 修改 2：每個物品各放進一個 li --&gt;
+  &lt;h2&gt;攜帶物品&lt;/h2&gt;
+  &lt;ul&gt;
+    &lt;li&gt;保暖外套&lt;/li&gt;
+    &lt;li&gt;飲用水&lt;/li&gt;
+  &lt;/ul&gt;
+  &lt;!-- 修改 3：連到下方唯一的 signup --&gt;
+  &lt;p&gt;&lt;a href=&quot;#signup&quot;&gt;查看報名方式&lt;/a&gt;&lt;/p&gt;
+  &lt;h2 id=&quot;signup&quot;&gt;報名方式&lt;/h2&gt;
+  &lt;p&gt;這是練習頁面，目前不收集報名資料。&lt;/p&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre><p>依序看分頁的 title、頁面上的 h1、兩個 li，以及連結和 h2 的 signup 是否一致。完整文件不等於正式上線，這裡也沒有建立報名服務。</p></details></section>
+<section id="local"><h2>6. 把這個頁面帶到自己的電腦</h2><ol><li>按下載，將 <code>index.html</code> 放到自己新建的 <code>first-site</code> 資料夾。不要覆蓋別人的專案。</li><li>用純文字或程式編輯器開啟。不要用 Word 儲存成網頁。在檔案總管顯示副檔名，確認不是 <code>index.html.txt</code>。</li><li>用瀏覽器開啟這份檔案，確認分頁標題、頁內標題和清單。</li><li>在編輯器把活動時間改掉，儲存，再回瀏覽器重新整理。只改未儲存的編輯器內容，不會改到磁碟上的檔案。</li><li>點報名連結，確認跳到正確段落。把視窗縮窄，檢查是否仍能讀完。</li></ol><p>網址若以 <code>file:</code> 開頭，現在只是你電腦上的檔案。把這個網址寄給朋友，不會把檔案一起寄出。後續會學如何透過伺服器提供頁面，再把網站部署給別人使用；本篇不需要帳號或付費服務。</p><details><summary>排錯順序：我改了，但畫面沒變</summary><ol><li>確認已儲存。</li><li>核對編輯器與瀏覽器開的是同一個路徑，不是下載資料夾裡的舊副本。</li><li>重新整理；再檢查副檔名及 HTML 是否誤放成純文字。</li></ol></details></section>
+<section id="ai"><h2>7. 讓 AI 幫忙，但你負責驗收</h2><details><summary>選讀｜提示詞與驗收方法</summary><p>先把自己能描述、能測試的小問題交出去。下列提示可以複製到你平常使用的 AI 工具。本頁沒有連線到聊天模型，也不需要你輸入 API 金鑰。</p><pre id="prompt" data-code-exempt="interactive">我正在學 HTML。請檢查下方活動頁的標題層級、標籤巢狀與頁內連結。
+先指出一個問題並解釋原因，讓我自己修改；不要直接重寫整頁。
+不得加入 CSS、JavaScript、外部套件或額外檔案。
+最後給我三個可以用瀏覽器操作驗證的步驟。
+以下是我的程式碼：</pre><button id="copy">複製提示與目前程式碼</button><p id="copy-status" role="status"></p><p>AI 若新增沒要求的腳本、登入或外部資源，先不要接受。比較修改前後的內容，逐項測試。看起來漂亮不等於連結正確；AI 說「已通過」也不等於它真的在你的瀏覽器測過。</p></details></section>
+<section id="challenge"><h2>8. 不看範例，再做一次</h2><p>把觀星活動換成你選的主題。保留一個主要標題、兩個章節標題、一份清單和一個頁內連結。讓朋友只讀頁面就能回答「這是什麼、要準備什麼、下一步去哪裡」。</p><details><summary>核對自己的作品，不只看外觀</summary><ul><li>主要標題說清楚整頁主題，章節標題各管一段，不用標題標籤只為放大文字。</li><li>清單裡每件物品有自己的 li，li 放在 ul 或 ol 中。</li><li>每個 id 在同一頁唯一，href 的片段名稱對到目標。</li><li>title 說清楚分頁內容，與 h1 可以不同但不應互相矛盾。</li><li>儲存後重開檔案仍正確；鍵盤 Tab 能找到連結，Enter 能啟用它。</li></ul></details><p>接下來先把圖片、連結與表單的內容結構補齊，再研究同一份內容如何在手機和桌面排得好讀。控制外觀的規則稱為 CSS，會在後續排版單元逐步介紹。</p></section>
+<section id="sources"><h2>參考與延伸閱讀</h2><ul><li><a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Getting_started/Your_first_website/Creating_the_content">MDN：HTML 與第一個網頁</a>，元素、屬性與文件結構。</li><li><a href="https://cs50.harvard.edu/web/notes/0/">Harvard CS50 Web：HTML, CSS</a>，結構與後續前端範圍。</li><li><a href="https://luka.tw/ntu-vibe-coding/ntu-web-programming-2025_09-01_-introduction-to-web-programming-part-1/">NTU Web Programming 2025：課程介紹</a>，AI 協作與可重現的本機工作。</li><li><a href="https://code.visualstudio.com/docs/agents/agents-tutorial">VS Code：Agentic coding tutorial</a>，小任務、變更審閱與瀏覽器驗證。</li></ul><p>本篇活動、圖解與練習為原創教學設計。</p></section><p class="lesson-transition">活動資訊已經排好了，接下來讓訪客看見集合地點，也能填寫報名欄位。</p></main><script src="app.js" defer></script><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script><script defer src="/principle-explorer-pages/courses/code-blocks.js"></script></body></html>

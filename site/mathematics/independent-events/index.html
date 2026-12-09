@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>獨立事件與互斥事件｜原理探索所</title>
+<meta name="description" content="從交集與機率乘積的關係區分獨立、互斥、兩兩獨立與相互獨立，再用兩次擲幣核對。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot">
+<main data-article-body id="main">
+<header><p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/discrete-math/">離散數學</a> / <a href="/principle-explorer-pages/mathematics/units/probability/">機率入門</a></p>
+<h1 data-search-alias="互斥與獨立 條件機率 兩兩獨立 相互獨立">獨立事件與互斥事件</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/lesson-independent-events.svg" width="640" height="262" alt="左側兩個事件各占一半，交集占四分之一，所以獨立。右側兩個事件各占一半但沒有交集，所以互斥。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">互斥問兩件事能不能同時發生；獨立問兩件事同時發生的機率，是否等於各自機率的乘積。兩個事件只查一個交集；有三個以上時，兩兩獨立還不夠。</p></header>
+<section id="rule"><h2>獨立：交集機率等於兩個機率的乘積</h2>
+<p>設 <i>A</i>、<i>B</i> 是同一個試驗裡的兩個事件。<i>A</i> ∩ <i>B</i> 表示兩件事都發生。判定兩事件<strong>獨立</strong>，要檢查下面的等式：</p>
+<p class="eq"><strong><i>P</i>(<i>A</i> ∩ <i>B</i>) = <i>P</i>(<i>A</i>) <i>P</i>(<i>B</i>)。</strong></p>
+<p>為什麼它表示「知道 B 不改變 A 的機率」？當 <i>P</i>(<i>B</i>) &gt; 0，將兩邊同除以 <i>P</i>(<i>B</i>)，左側就是<a href="/principle-explorer-pages/mathematics/conditional-probability/#formula">條件機率</a>，所以等式等價於 <i>P</i>(<i>A</i> | <i>B</i>) = <i>P</i>(<i>A</i>)。若事件不獨立，<a href="/principle-explorer-pages/mathematics/conditional-probability/#multiplication">乘法法則</a>仍成立，只是不能把條件機率換成原機率。</p>
+<p><strong>互斥是另一件事。</strong>互斥表示兩事件沒有共同結果。若兩者機率都大於零，交集機率是 0，各自機率的乘積卻大於 0，因此互斥事件不獨立。若其中一個事件機率為零，交集機率與乘積都是零，仍符合獨立的定義；此時不能用零作分母。</p>
+</section>
+<section id="predict"><h2>同一對事件，換機率分配會怎樣？</h2>
+<p id="cards">擲兩次硬幣，H、T 分別表示正面、反面。令 A 為第一擲正面、B 為第二擲正面；兩者都發生只有 HH 一種結果。</p>
+<table data-reading-table="standard"><caption>兩種模型都讓 P(A) = P(B) = 1/2；要看出差別，得看交集。</caption><thead><tr><th scope="col">模型</th><th scope="col">HH</th><th scope="col">HT</th><th scope="col">TH</th><th scope="col">TT</th></tr></thead><tbody><tr><th scope="row">等可能</th><td>1/4</td><td>1/4</td><td>1/4</td><td>1/4</td></tr><tr><th scope="row">不等可能</th><td>3/8</td><td>1/8</td><td>1/8</td><td>3/8</td></tr></tbody></table>
+<p>在第一列，交集機率 1/4 等於 (1/2)(1/2)，所以 A 與 B 獨立。第二列的乘積不變，但交集變成 3/8，不再獨立。光看各擲正面的機率，不能判斷兩擲是否獨立。</p></section>
+<section id="independent-complement">
+<h2 data-topic-terms="獨立事件的補集|獨立與補事件">知道 B 沒發生，也不改變 A 的機率嗎？</h2>
+<p>若 A 與 B 獨立，A 與 B 的補事件 B<sup>c</sup> 也獨立。這裡是把 B 換成「B 沒發生」，不是在問 <strong>B 和自己的補事件</strong> 是否獨立。</p>
+<p>把 A 按 B 是否發生拆成兩個不重疊的部分：A ∩ B 和 A ∩ B<sup>c</sup>。因此：</p>
+<p class="eq"><i>P</i>(A ∩ B<sup>c</sup>) = <i>P</i>(A) − <i>P</i>(A ∩ B)。</p>
+<p>因為 A 與 B 獨立，扣掉的就是 <i>P</i>(A)<i>P</i>(B)。提出 <i>P</i>(A)，得到 <i>P</i>(A)[1 − <i>P</i>(B)] = <i>P</i>(A)<i>P</i>(B<sup>c</sup>)，正是獨立的乘積判準。</p>
+<p><strong>算例。</strong> 用上表的等可能模型，A 是第一擲正面，B 是第二擲正面。「第一擲正、第二擲反」只有 HT，機率是 1/4，等於 (1/2) × (1/2)。如果已知第二擲反面，只剩 HT、TT，第一擲正面的機率仍是 1/2。</p>
+<p>只有 <i>P</i>(B<sup>c</sup>) 大於零時，才能寫成 <i>P</i>(A | B<sup>c</sup>) = <i>P</i>(A)。若 <i>P</i>(B) = 1，B<sup>c</sup> 的機率為零，乘積判準仍能判定獨立，但不能用上述比值定義 <i>P</i>(A | B<sup>c</sup>)。</p>
+<h3 data-toc-omit>自查｜不是各占一半時，還能這樣算嗎？</h3>
+<p>已知 A 與 B 獨立，<i>P</i>(A) = 2/5、<i>P</i>(B) = 3/4。求 <i>P</i>(A ∩ B<sup>c</sup>) 和 <i>P</i>(A | B<sup>c</sup>)。若只改為 <i>P</i>(B) = 1，A 與 B<sup>c</sup> 還獨立嗎？第二個機率還有定義嗎？</p>
+<details class="note probability-answer"><summary>核對補事件自查</summary><p>B<sup>c</sup> 的機率是 1/4。交集機率是 (2/5) × (1/4) = 1/10，除以 1/4 得到條件機率 2/5。改成 <i>P</i>(B) = 1 後，交集與機率乘積都是零，A 與 B<sup>c</sup> 仍獨立；但條件機率要除以零，沒有定義。</p></details>
+<p class="article-source">教材：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/d973b10c2587781f86ca4f2aff49098f_MITRES_6_012S18_Textbook.pdf#page=6">MIT OCW，Bertsekas 與 Tsitsiklis，<cite>Introduction to Probability</cite> 第 2 版摘要，§1.5，摘要印頁 5／PDF 第 6 頁</a>。算例與自查沿用本站記號。</p>
+</section>
+<section id="mutual-independence"><h2>兩兩獨立與相互獨立</h2>
+<p><strong>定義｜相互獨立要檢查每一組交集。</strong> 兩兩獨立只要求任兩個不同事件 A、B 滿足 P(A∩B)＝P(A)P(B)。對一組有限個事件，相互獨立要求任取至少兩個，交集的機率都等於各自機率的乘積。</p>
+<p>對 A、B、C 三個事件，除了檢查三組兩兩交集，也要檢查下式：</p>
+<p class="eq"><math aria-label="A、B、C 的交集機率等於各自機率的乘積"><mtable columnalign="left" rowspacing="0.27em"><mtr><mtd><mrow><mi>P</mi><mo>(</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo>∩</mo><mi>C</mi><mo>)</mo></mrow></mtd></mtr><mtr><mtd><mrow><mo>=</mo><mi>P</mi><mo>(</mo><mi>A</mi><mo>)</mo><mi>P</mi><mo>(</mo><mi>B</mi><mo>)</mo><mi>P</mi><mo>(</mo><mi>C</mi><mo>)</mo></mrow></mtd></mtr></mtable></math></p>
+<p><strong>為什麼不能只檢查兩個？</strong> 若 P(A∩B) 大於 0，則 P(A) 也大於 0，因此可用兩次乘法法則：</p>
+<p class="eq"><math aria-label="先將三重交集拆成二重交集與條件機率"><mtable columnalign="left" rowspacing="0.27em"><mtr><mtd><mrow><mi>P</mi><mo>(</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo>∩</mo><mi>C</mi><mo>)</mo></mrow></mtd></mtr><mtr><mtd><mrow><mo>=</mo><mi>P</mi><mo>(</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo>)</mo><mi>P</mi><mo>(</mo><mi>C</mi><mo>∣</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo>)</mo></mrow></mtd></mtr></mtable></math></p>
+<p class="eq"><math aria-label="再將二重交集拆成 A 的機率與 B 在 A 給定下的條件機率"><mi>P</mi><mo>(</mo><mi>A</mi><mo>∩</mo><mi>B</mi><mo>)</mo><mo>=</mo><mi>P</mi><mo>(</mo><mi>A</mi><mo>)</mo><mi>P</mi><mo>(</mo><mi>B</mi><mo>∣</mo><mi>A</mi><mo>)</mo></math></p>
+<p>即使只知道 A 或只知道 B 都不改變 C 的機率，也不能保證<strong>同時知道 A、B</strong> 時 C 的機率不變。反過來，只查三重等式也不夠：若 P(C)＝0，三重等式一定成立，但 A、B 仍未必獨立。乘積判準在機率為零時仍可用；改寫為條件機率才要求分母大於零。</p>
+<p><strong>反例｜仍用上表第一列。</strong> 加入事件 C：「兩擲結果不同」。A、B、C 的機率各為 1/2。三組兩兩交集分別只有 HH、HT、TH，機率都是 1/4。但 A、B 都發生時，兩擲同為正面，C 不可能也發生，所以三重交集機率為 0，不是 (1/2)³ = 1/8。</p>
+<p class="article-source">教材：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/56a41986aa7ab49261e3ff80017e8cf4_ln12.pdf#page=25">MIT 6.042J 第 12 週，第 5 節及第 5.2 節</a>。此處兩擲幣的數值與自查為本站自編。</p>
+</section>
+<section id="practice"><h2>自查：換一個事件，判準是否還成立？</h2><p>仍用第一列的等可能模型。若把 C 改為「兩擲結果相同」，A、B、C 是否相互獨立？</p>
+<details class="note probability-answer"><summary>核對三重交集</summary><p>三組兩兩交集都只有 HH，機率皆為 1/4，所以仍兩兩獨立。三件事同時成立的結果也是 HH，機率 1/4 不等於 1/8，所以不是相互獨立。</p></details>
+<p>若改比較「第一擲正面」與「第一擲反面」，這兩個事件能獨立嗎？</p><details class="note probability-answer"><summary>核對互斥與獨立</summary><p>兩事件互斥，交集機率為 0，小於 (1/2)(1/2)。知道其中一件發生，就能斷定另一件沒有發生。</p></details></section>
+<section id="readback"><h2>回讀與數學依據</h2>
+<details class="note probability-answer"><summary>教材來源與自編資料</summary><p><a href="https://ocw.mit.edu/courses/6-041-probabilistic-systems-analysis-and-applied-probability-fall-2010/b200b6217af1cd5dbea8c659ebbf046a_MIT6_041F10_L03.pdf">MIT OpenCourseWare 6.041，第 3 講（PDF）</a>：兩事件獨立的乘積定義及等價條件判法。本站沿用前兩篇的兩擲幣記錄作為短例。</p></details>
+<nav class="probability-nav" aria-label="機率入門篇目導覽"><a href="/principle-explorer-pages/mathematics/conditional-probability/">上一篇：條件機率</a><a href="/principle-explorer-pages/mathematics/random-variables/">下一篇：隨機變數與機率分布</a><a href="/principle-explorer-pages/mathematics/units/probability/">回到機率入門</a><a href="/principle-explorer-pages/mathematics/units/counting/#extension">回到有限計數延伸入口</a></nav>
+</section>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

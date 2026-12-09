@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一個充放電週期花多少能量｜原理探索所</title>
+<meta name="description" content="一個充放電週期花多少能量">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>一個充放電週期花多少能量</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/switching-energy-cover.svg" width="520" height="152" alt="20 fF 負載在 1.8 V 充電時，理想電源提供 64.8 fJ，其中 32.4 fJ 暫存在電容。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">把 U3 的反相器負載設為 20 fF、電源為 1.8 V。當輸出從低充到高，電容獲得電荷 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><msub><mi>V</mi><mrow><mi>D</mi><mi>D</mi></mrow></msub></mrow><annotation encoding="application/x-tex">CV_{DD}</annotation></semantics></math>，固定電源送出的能量便是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><msubsup><mi>V</mi><mrow><mi>D</mi><mi>D</mi></mrow><mn>2</mn></msubsup><mo>=</mo><mn>64.8</mn></mrow><annotation encoding="application/x-tex">CV_{DD}^{2}=64.8</annotation></semantics></math> fJ。若用電阻開關模型，只有一半留在電容，另一半在充電途中消耗。輸出拉低時，原先存在電容裡的另一半也消耗掉。完整地充一次、放一次，理想電源供應的切換能量仍是 64.8 fJ。</p>
+<section id="一個週期內可能根本沒充電" class="level2">
+<h2>一個週期內可能根本沒充電</h2>
+<p>令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> 表示每個時脈週期的平均 0→1 次數，則切換功率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mrow><mi>s</mi><mi>w</mi></mrow></msub><mo>=</mo><mi>α</mi><mi>C</mi><msubsup><mi>V</mi><mrow><mi>D</mi><mi>D</mi></mrow><mn>2</mn></msubsup><mi>f</mi></mrow><annotation encoding="application/x-tex">P_{sw}=\alpha CV_{DD}^2f</annotation></semantics></math>。這裡只數充電方向，若採用每次上升或下降都計數的定義，活動率和公式的係數也要一起換。舉例說，8 個週期內上升 2 次，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>=</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">\alpha=0.25</annotation></semantics></math>。固定時脈 100 MHz，平均切換功率就是 1.62 µW。</p>
+<p><b>自我檢查</b>　如果每個週期的活動率相同、時脈減半，平均切換功率會減半，但每次完整充放電的能量仍是 64.8 fJ。若輸入工作量也變了，就先重新定義觀察窗口。</p>
+<p>教材對照採周世傑 C 講義 PDF 第 3–4 頁與 Weste／Harris 第 7 講的能量定義。</p>
+</section>
+
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/power/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/leakage-pvt/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

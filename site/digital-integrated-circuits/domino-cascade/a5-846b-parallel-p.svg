@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 624 407" role="img" aria-label="圖 8.46(b)：A 與 B 的 PMOS 並聯，共用評估開關及預放電。" font-family="system-ui,sans-serif" font-size="16" fill="#244d45"><rect width="624" height="407" fill="#fbfdf9"/><style>.w,.device path,.gate-bubble{stroke:#244d45;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.device path{fill:none}.gate-bubble{fill:#fbfdf9}</style><text x="23" y="31" font-size="20" font-weight="700">(b) 具體 P 級：兩支並聯 PMOS</text><text x="314" y="63" text-anchor="middle">VDD</text><path d="M314 70V90" data-net="vdd" fill="none" class="w"/><g class="device" data-d="s" data-g="phib" data-s="vdd"><g class="mos-device" data-device="MClockP" data-type="p" data-state="off" transform="translate(314 106)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g></g><path d="M314 122V151H430M314 151H205" data-net="s" fill="none" class="w"/><circle cx="314" cy="151" r="3.4" fill="#244d45"/><path d="M205 151V185" data-net="s" fill="none" class="w"/><path d="M430 151V185" data-net="s" fill="none" class="w"/><g class="device" data-d="y" data-g="a" data-s="s"><g class="mos-device" data-device="MPA" data-type="p" data-state="off" transform="translate(205 201)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g></g><g class="device" data-d="y" data-g="b" data-s="s"><g class="mos-device" data-device="MPB" data-type="p" data-state="off" transform="translate(430 201)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g></g><path d="M116 201H153" data-net="a" fill="none" class="w"/><text x="106" y="207" text-anchor="end">A</text><path d="M341 201H378" data-net="b" fill="none" class="w"/><text x="331" y="207" text-anchor="end">B</text><path d="M205 217V254H536M430 217V254M314 254V292" data-net="y" fill="none" class="w"/><circle cx="314" cy="254" r="3.4" fill="#244d45"/><circle cx="430" cy="254" r="3.4" fill="#244d45"/><text x="547" y="260" >Y</text><g class="device" data-d="y" data-g="phib" data-s="0"><g class="mos-device" data-device="MClockN" data-type="n" data-state="off" transform="translate(314 308)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g></g><path d="M314 324V350m-10 0h20m-16 5h12m-9 5h6" data-net="0" fill="none" class="w"/><path d="M70 106H262M78 106V308H276" data-net="phib" fill="none" class="w"/><text x="56" y="112" text-anchor="middle">φ̅</text><circle cx="78" cy="106" r="3.4" fill="#244d45"/><text x="24" y="390" font-size="15">φ＝0 時預先放電；φ＝1 時，A、B 只要一路為低，Y 就可充高。</text></svg>

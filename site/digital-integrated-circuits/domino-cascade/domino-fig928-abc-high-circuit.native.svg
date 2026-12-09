@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" class="wired-experiment" data-circuit="domino-fig928" viewBox="0 0 880 480" role="img" aria-label="圖 9.28：兩級 Domino NAND 與靜態反相器，W、X、Y、Z，各級共用 φ。"><style>.wire,.channel,.gate-plate,.gate-bubble{fill:none;stroke:#34534b;stroke-width:2.3;stroke-linejoin:round}.gate-bubble{fill:#fffdf7}.clock{stroke:#315780}.feedback{stroke:#875727} text{font:18px system-ui;fill:#233e38}.part{font-size:14px}.clock-label{font-weight:700}</style><rect width="880" height="480" fill="#fffdf7"/><path class="wire clock" d="M25 47H430"/><text class="clock-label" x="28" y="34" text-anchor="middle">φ</text><g class="mos-device" data-device="Mpre1" data-type="p" data-state="off" transform="translate(144 108)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g><path class="wire " d="M144 92v-12 M144 124v12"/><text class="part" x="176" y="103" text-anchor="middle">Mpre1</text><text class="part" x="176" y="123" text-anchor="middle">2 µm</text><path class="wire " d="M92 108h-12"/><path class="wire " d="M144 80v-10m-13 0h26"/><text class="" x="144" y="63" text-anchor="middle">VDD</text><g class="mos-device" data-device="Ma" data-type="n" data-state="off" transform="translate(144 228)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><path class="wire " d="M144 212v-12 M144 244v12"/><text class="part" x="176" y="223" text-anchor="middle">Ma</text><text class="part" x="176" y="243" text-anchor="middle">1 µm</text><path class="wire " d="M106 228h-12"/><g class="mos-device" data-device="Mb" data-type="n" data-state="off" transform="translate(144 302)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><path class="wire " d="M144 286v-12 M144 318v12"/><text class="part" x="176" y="297" text-anchor="middle">Mb</text><text class="part" x="176" y="317" text-anchor="middle">1 µm</text><path class="wire " d="M106 302h-12"/><g class="mos-device" data-device="Mfoot1" data-type="n" data-state="off" transform="translate(144 376)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><path class="wire " d="M144 360v-12 M144 392v12"/><text class="part" x="176" y="371" text-anchor="middle">Mfoot1</text><text class="part" x="176" y="391" text-anchor="middle">1 µm</text><path class="wire " d="M106 376h-12"/><path class="wire " d="M144 404v10m-13 0h26m-9 6h18m-5 6h8"/><path class="wire " d="M144 136V200M144 256V274M144 330V348"/><path class="wire clock" d="M50 47V376H94M50 108H80"/><circle cx="50" cy="47" r="3.5" fill="#34534b"/><circle cx="50" cy="108" r="3.5" fill="#34534b"/><path class="wire " d="M144 168H256"/><circle cx="144" cy="168" r="3.5" fill="#34534b"/><text class="" x="170" y="158" text-anchor="middle">W</text><g class="mos-device" data-device="Mbuf1p" data-type="p" data-state="off" transform="translate(320 115)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g><path class="wire " d="M320 99v-12 M320 131v12"/><text class="part" x="352" y="110" text-anchor="middle">Mbuf1p</text><text class="part" x="352" y="130" text-anchor="middle">3 µm</text><path class="wire " d="M268 115h-12"/><g class="mos-device" data-device="Mbuf1n" data-type="n" data-state="off" transform="translate(320 221)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><path class="wire " d="M320 205v-12 M320 237v12"/><text class="part" x="352" y="216" text-anchor="middle">Mbuf1n</text><text class="part" x="352" y="236" text-anchor="middle">1 µm</text><path class="wire " d="M282 221h-12"/><path class="wire " d="M320 87v-10m-13 0h26"/><text class="" x="320" y="70" text-anchor="middle">VDD</text><path class="wire " d="M320 249v10m-13 0h26m-9 6h18m-5 6h8"/><path class="wire " d="M320 143v50 M256 115v106 M270 221h-14 M256 168H256"/><circle cx="256" cy="168" r="3.5" fill="#34534b"/><circle cx="320" cy="168" r="3.5" fill="#34534b"/><g class="mos-device" data-device="Mpre2" data-type="p" data-state="off" transform="translate(580 108)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g><path class="wire " d="M580 92v-12 M580 124v12"/><text class="part" x="612" y="103" text-anchor="middle">Mpre2</text><text class="part" x="612" y="123" text-anchor="middle">2 µm</text><path class="wire " d="M528 108h-12"/><path class="wire " d="M580 80v-10m-13 0h26"/><text class="" x="580" y="63" text-anchor="middle">VDD</text><g class="mos-device" data-device="Mx" data-type="n" data-state="off" transform="translate(580 228)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><path class="wire " d="M580 212v-12 M580 244v12"/><text class="part" x="612" y="223" text-anchor="middle">Mx</text><text class="part" x="612" y="243" text-anchor="middle">1 µm</text><path class="wire " d="M542 228h-12"/><g class="mos-device" data-device="Mc" data-type="n" data-state="off" transform="translate(580 302)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><path class="wire " d="M580 286v-12 M580 318v12"/><text class="part" x="612" y="297" text-anchor="middle">Mc</text><text class="part" x="612" y="317" text-anchor="middle">1 µm</text><path class="wire " d="M542 302h-12"/><g class="mos-device" data-device="Mfoot2" data-type="n" data-state="off" transform="translate(580 376)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><path class="wire " d="M580 360v-12 M580 392v12"/><text class="part" x="612" y="371" text-anchor="middle">Mfoot2</text><text class="part" x="612" y="391" text-anchor="middle">1 µm</text><path class="wire " d="M542 376h-12"/><path class="wire " d="M580 404v10m-13 0h26m-9 6h18m-5 6h8"/><path class="wire " d="M580 136V200M580 256V274M580 330V348"/><path class="wire clock" d="M430 47V376H530M430 108H516"/><circle cx="430" cy="47" r="3.5" fill="#34534b"/><circle cx="430" cy="108" r="3.5" fill="#34534b"/><path class="wire " d="M580 168H705"/><circle cx="580" cy="168" r="3.5" fill="#34534b"/><text class="" x="606" y="158" text-anchor="middle">Y</text><g class="mos-device" data-device="Mbuf2p" data-type="p" data-state="off" transform="translate(769 115)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g><path class="wire " d="M769 99v-12 M769 131v12"/><text class="part" x="801" y="110" text-anchor="middle">Mbuf2p</text><text class="part" x="801" y="130" text-anchor="middle">3 µm</text><path class="wire " d="M717 115h-12"/><g class="mos-device" data-device="Mbuf2n" data-type="n" data-state="off" transform="translate(769 221)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><path class="wire " d="M769 205v-12 M769 237v12"/><text class="part" x="801" y="216" text-anchor="middle">Mbuf2n</text><text class="part" x="801" y="236" text-anchor="middle">1 µm</text><path class="wire " d="M731 221h-12"/><path class="wire " d="M769 87v-10m-13 0h26"/><text class="" x="769" y="70" text-anchor="middle">VDD</text><path class="wire " d="M769 249v10m-13 0h26m-9 6h18m-5 6h8"/><path class="wire " d="M769 143v50 M705 115v106 M719 221h-14 M705 168H705"/><circle cx="705" cy="168" r="3.5" fill="#34534b"/><circle cx="769" cy="168" r="3.5" fill="#34534b"/><path class="wire " d="M73 228H94M73 302H94M510 302H530"/><text class="" x="73" y="219" text-anchor="middle">A</text><text class="" x="73" y="291" text-anchor="middle">B</text><text class="" x="483" y="294" text-anchor="middle">C = 1</text><path class="wire feedback" d="M320 168H395V228H530"/><text class="" x="356" y="156" text-anchor="middle">X</text><path class="wire " d="M769 168H851"/><text class="" x="838" y="156" text-anchor="middle">Z</text><text class="clock-label" x="430" y="455" text-anchor="middle">有效評估時： X = A·B； Z = X·C</text></svg>

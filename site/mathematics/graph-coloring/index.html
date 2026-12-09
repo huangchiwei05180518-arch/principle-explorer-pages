@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>圖著色：怎麼證明顏色已經最少？｜原理探索所</title>
+<meta name="description" content="從頂點著色與邊著色的衝突判準出發，用上界與下界證明顏色最少。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head><body class="reading-width-pilot"><main data-article-body id="main">
+<header><p class="ui-eyebrow">數學 / 離散數學 / <a href="/principle-explorer-pages/mathematics/units/graphs/">圖論入門</a> / 第 8 篇</p>
+<h1>圖著色：怎麼證明顏色已經最少？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/lesson-graph-coloring.svg" width="640" height="262" alt="五節點的奇環用三種顏色著色，相鄰節點不同色。沿奇環交替用兩色會在封口時衝突。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">頂點著色要讓相鄰頂點不同色，邊著色要讓共用端點的邊不同色。兩種問題都可以用合法配置給上界，再從衝突的限制找下界，證明最少需要幾色。</p></header>
+
+<section id="definition"><h2>找到一個排法，跟證明它最省，差在哪裡？</h2>
+<p>把不能同時進行的兩項工作用一條邊連起來。給每個頂點一個標號（顏色），而每條邊的兩端必須不同色，叫<strong>合法頂點著色</strong>。本篇只談有限簡單圖。一個非空圖最少能用的色數叫<strong>色數</strong>，記為 χ(G)。先看頂點的色數，後面再沿著一個環比較邊的色數。</p>
+<p>一張用 k 色的合法著色，證明 χ(G) ≤ k；如果能證明任何合法著色都至少用 k 色，才同時有 χ(G) ≥ k。兩邊夾到同一個數，才能說最少就是 k。</p></section>
+<section id="bounds" data-topic-terms="色數|chromatic number|團 clique|貪婪著色"><h2>上下界從兩種不同的證據來</h2>
+<p><strong>下界看限制。</strong>一群兩兩相鄰的頂點稱為<strong>團（clique）</strong>；團裡每兩點都衝突，所以 r 個點的團至少吃掉 r 種顏色。下界也可以不是團：五點奇迴路沒有三角形，但依<a href="/principle-explorer-pages/mathematics/graph-bipartite/#odd">奇迴路的交替論證</a>，2 色走到最後會撞色，故至少要 3 色。</p>
+<p><strong>上界看做法。</strong>任取一個頂點順序，每次挑已著色鄰居沒用過的最小正整數，叫貪婪著色。每條邊在較晚的一端處理，故結果必合法。若圖中最大的度數是 Δ，每一步最多禁掉 Δ 種色，從 1 到 Δ＋1 一定還有一色。於是 χ(G) ≤ Δ＋1；算出一張使用更少顏色的配置，也可把上界壓低。</p><h3 id="coloring-degree-induction" data-topic-terms="最大度數著色上界|頂點歸納|刪點著色">刪一個頂點再放回：為什麼歸納時能保留同一套顏色？</h3>
+<p>固定一個非負整數 k。要證明的 P(n) 是：「<strong>每一張</strong>有 n 個頂點、最大度數至多 k 的簡單無向圖，都能用至多 k + 1 種顏色合法著色。」k 是從頭到尾不改變的上限；歸納的是頂點個數 n，不是最大度數。</p>
+<ol>
+<li><strong>起點：</strong>一個頂點沒有鄰居，用一色就夠，而 k + 1 至少是 1。</li>
+<li><strong>縮小：</strong>在 n + 1 個頂點的任意合格圖 G 中刪去一個頂點 v 及接在它上面的邊。任何留下的頂點只可能少邊，不會多邊；新圖仍有最大度數至多 k，因此能用原本的 k + 1 色套用 P(n)。</li>
+<li><strong>放回：</strong>v 在原圖最多有 k 個鄰居，所以它們合起來最多禁掉 k 種顏色，可能更少。從那套 k + 1 色中選尚未被鄰居使用的一色給 v，舊鄰邊仍合法，新加回的邊也都合法。</li>
+</ol>
+<p>所以 P(n) 能推出 P(n + 1)。這也說明前面貪婪著色為何成立：先處理小圖，再替放回的點挑一個可用色。若小圖剛好能用更少色，放回時仍然可以從整套 k + 1 色選；不能把小圖當下使用的色數當成對原圖的保證。</p>
+<p class="source-note">刪點、放回的歸納證明依 <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/dc95e4c49a084a02aa9ce4c838c4cdb6_ln5.pdf#page=10">MIT 6.042J Fall 2005，Week 5 §4.1，Theorem 4.1，頁 10</a>改寫。</p>
+<p id="coloring-degree-induction-check"><strong>自查：</strong>用只有 AB、BC、CA 三條邊的圖，令 k = 2。先刪 C，給 A、B 不同顏色。放回 C 時，如果只准用小圖剛使用的兩色，會怎樣？如果回到原來承諾的 k + 1 色呢？請說明這不違反歸納證明的哪個條件。</p>
+<details id="coloring-degree-induction-answer"><summary>展開自查解答</summary><p>C 同時相鄰 A、B；兩個鄰居已用掉那兩色，只准用這兩色時 C 無色可選。原定上限是 k + 1 = 3，第三色可給 C，整張圖合法。歸納假設只說小圖能用至多三色，沒有保證放回後仍只用小圖碰巧用到的色數。</p></details>
+</section>
+<section id="ordering"><h2>同一張圖，換順序就會多用一色</h2>
+<p><strong>已知：</strong>只有 AB、BC、CD 三條邊。<strong>要判斷：</strong>最少用幾色？沿著 A–B–C–D，把顏色交替成 1、2、1、2，每條邊都兩端異色，所以兩色夠；有 AB 這條邊，一色不夠，因此最少恰好兩色。</p>
+<p>換成 A、D、B、C 的順序，A、D 都先拿 1，B 因 A 已用 1 而拿 2；輪到 C 時，它鄰接的 B 與 D 分別用 2、1，所以它拿 3。這仍是合法配置，但不是最少。<strong>用 3 色只是一個上界；搜尋某個順序卡住也不是下界。</strong></p></section>
+<section id="edge-coloring"><h2 tabindex="-1" data-topic-terms="邊著色|邊色數|色指數|edge coloring|chromatic index">沿著一圈替邊著色，最後一條怎麼塗？</h2>
+<p><strong>合法邊著色</strong>要求共用端點的兩條邊用不同顏色。最少所需的色數叫<strong>邊色數</strong>，記為 χ′(<i>G</i>)。同一個頂點接了幾條邊，那幾條就各要一色，所以邊色數至少等於<a href="/principle-explorer-pages/mathematics/graph-basics/#degree">最大度數</a> Δ。沒有邊時要用 0 色。</p>
+<figure class="map"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 131" role="img" aria-labelledby="edge-cycles-title" lang="en" text-anchor="middle" font-family="system-ui, sans-serif">
+<title id="edge-cycles-title">Even cycle: edge colors 1, 2, 1, 2. Odd cycle: the two edges labeled 1 meet at A. Changing EA to color 3 fixes the conflict.</title>
+<g data-cycle="even" transform="translate(0 0)">
+<g stroke-width="3.6" stroke-linecap="round"><line data-edge="AB" x1="30" y1="28" x2="82" y2="28" stroke="#17695f"/><line data-edge="BC" x1="82" y1="28" x2="82" y2="82" stroke="#9a5728" stroke-dasharray="5 3"/><line data-edge="CD" x1="82" y1="82" x2="30" y2="82" stroke="#17695f"/><line data-edge="DA" x1="30" y1="82" x2="30" y2="28" stroke="#9a5728" stroke-dasharray="5 3"/></g>
+<g font-size="16" font-weight="750"><text data-edge-color="AB" x="56" y="16" fill="#17695f">1</text><text data-edge-color="BC" x="98" y="60" fill="#9a5728">2</text><text data-edge-color="CD" x="56" y="100" fill="#17695f">1</text><text data-edge-color="DA" x="14" y="60" fill="#9a5728">2</text></g>
+<g font-size="12" font-weight="700"><g data-vertex="A" transform="translate(30 28)"><circle r="9" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="4" fill="#183e30">A</text></g><g data-vertex="B" transform="translate(82 28)"><circle r="9" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="4" fill="#183e30">B</text></g><g data-vertex="C" transform="translate(82 82)"><circle r="9" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="4" fill="#183e30">C</text></g><g data-vertex="D" transform="translate(30 82)"><circle r="9" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="4" fill="#183e30">D</text></g></g>
+
+<text x="55" y="122" fill="#183e30" font-size="14" font-weight="700">C₄ · 2 colors</text>
+</g>
+<g data-cycle="conflict" transform="translate(110 0)">
+<g stroke-width="3.6" stroke-linecap="round"><line data-edge="AB" x1="30" y1="28" x2="82" y2="28" stroke="#17695f"/><line data-edge="BC" x1="82" y1="28" x2="82" y2="82" stroke="#9a5728" stroke-dasharray="5 3"/><line data-edge="CD" x1="82" y1="82" x2="30" y2="82" stroke="#17695f"/><line data-edge="DE" x1="30" y1="82" x2="30" y2="55" stroke="#9a5728" stroke-dasharray="5 3"/><line data-edge="EA" x1="30" y1="55" x2="30" y2="28" stroke="#17695f"/></g>
+<g font-size="16" font-weight="750"><text data-edge-color="AB" x="56" y="16" fill="#17695f">1</text><text data-edge-color="BC" x="98" y="60" fill="#9a5728">2</text><text data-edge-color="CD" x="56" y="100" fill="#17695f">1</text><text data-edge-color="DE" x="14" y="73" fill="#9a5728">2</text><text data-edge-color="EA" x="14" y="45" fill="#17695f">1</text></g>
+<g font-size="12" font-weight="700"><g data-vertex="A" transform="translate(30 28)"><circle r="9" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="4" fill="#183e30">A</text></g><g data-vertex="B" transform="translate(82 28)"><circle r="9" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="4" fill="#183e30">B</text></g><g data-vertex="C" transform="translate(82 82)"><circle r="9" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="4" fill="#183e30">C</text></g><g data-vertex="D" transform="translate(30 82)"><circle r="9" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="4" fill="#183e30">D</text></g><g data-vertex="E" transform="translate(30 55)"><circle r="9" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="4" fill="#183e30">E</text></g></g>
+<circle cx="30" cy="28" r="12.5" fill="none" stroke="#723525" stroke-width="1.8" data-conflict="A"/>
+<text x="55" y="122" fill="#183e30" font-size="14" font-weight="700">C₅ · Conflict</text>
+</g>
+<g data-cycle="fixed" transform="translate(220 0)">
+<g stroke-width="3.6" stroke-linecap="round"><line data-edge="AB" x1="30" y1="28" x2="82" y2="28" stroke="#17695f"/><line data-edge="BC" x1="82" y1="28" x2="82" y2="82" stroke="#9a5728" stroke-dasharray="5 3"/><line data-edge="CD" x1="82" y1="82" x2="30" y2="82" stroke="#17695f"/><line data-edge="DE" x1="30" y1="82" x2="30" y2="55" stroke="#9a5728" stroke-dasharray="5 3"/><line data-edge="EA" x1="30" y1="55" x2="30" y2="28" stroke="#ad4c4b"/></g>
+<g font-size="16" font-weight="750"><text data-edge-color="AB" x="56" y="16" fill="#17695f">1</text><text data-edge-color="BC" x="98" y="60" fill="#9a5728">2</text><text data-edge-color="CD" x="56" y="100" fill="#17695f">1</text><text data-edge-color="DE" x="14" y="73" fill="#9a5728">2</text><text data-edge-color="EA" x="14" y="45" fill="#ad4c4b">3</text></g>
+<g font-size="12" font-weight="700"><g data-vertex="A" transform="translate(30 28)"><circle r="9" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="4" fill="#183e30">A</text></g><g data-vertex="B" transform="translate(82 28)"><circle r="9" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="4" fill="#183e30">B</text></g><g data-vertex="C" transform="translate(82 82)"><circle r="9" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="4" fill="#183e30">C</text></g><g data-vertex="D" transform="translate(30 82)"><circle r="9" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="4" fill="#183e30">D</text></g><g data-vertex="E" transform="translate(30 55)"><circle r="9" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="4" fill="#183e30">E</text></g></g>
+
+<text x="55" y="122" fill="#183e30" font-size="14" font-weight="700">C₅ · 3 colors</text>
+</g>
+</svg><figcaption>數字標在邊上。中圖的雙圈標出 A，AB 與 EA 都用了色 1。右圖只改 EA，就能合法收尾。</figcaption></figure>
+<p>沿<a href="/principle-explorer-pages/mathematics/graph-basics/#common-graphs">環圖</a>的邊只用兩色，第一條選色 1，後面就必須交替。一圈有偶數條邊時，最後一條是色 2，和第一條接在一起也合法。一圈有奇數條邊時，最後被迫用色 1，就會在起點和第一條撞色。只把最後一條改成色 3，起點不再撞色，另一端也仍然合法。</p>
+<p>環圖每點度數皆為 2，因此至少需要兩色。上圖的理由適用於所有環：<strong>偶環的邊色數是 2，奇環的邊色數是 3</strong>。</p>
+<details id="edge-rounds"><summary>自查：四人兩兩各比一場，最少排幾輪？</summary>
+<p>每場都同長，同一人一輪只能比一場。把人當成頂點、比賽當成邊，每輪就是一種邊的顏色。每人要比三場，所以至少三輪。第一輪排 AB、CD，第二輪排 AC、BD，第三輪排 AD、BC，就能比完六場。同一輪的邊兩兩沒有共用端點，這樣的一組邊叫<a href="/principle-explorer-pages/mathematics/graph-matching/">匹配</a>。因此這張完全圖的邊色數 χ′(<i>K</i><sub>4</sub>) 是 3，而前面所學的頂點色數 χ(<i>K</i><sub>4</sub>) 是 4。</p>
+</details>
+<details data-reading-details><summary>選讀：把邊的衝突畫成頂點的衝突</summary>
+<h3 id="line-graph" tabindex="-1" data-topic-terms="線圖|line graph|邊著色轉頂點著色">每一條原邊變成一個頂點</h3>
+<p>在<strong>線圖</strong> <i>L</i>(<i>G</i>) 裡，原圖每條邊變成一個頂點。如果兩條原邊共用端點，就在這兩個新頂點之間加邊。新圖的相鄰限制恰好列出原圖的撞色限制，所以原圖的合法邊著色與線圖的合法頂點著色可互相轉換。原圖有邊時，χ′(<i>G</i>) = χ(<i>L</i>(<i>G</i>))。原圖無邊時，線圖沒有頂點，兩題都用 0 色。</p>
+<p>一般的有限簡單圖可用 Vizing 定理縮小範圍：邊色數只能是 Δ 或 Δ＋1。二分圖則由 Kőnig 的邊著色定理得到恰為 Δ。本段給的是這兩條定理的結論，前面的環圖與四人賽程已各自有上下界證明。</p></details>
+</section>
+<section id="practice"><h2>自查：讓上界和下界碰在一起</h2>
+<p>五個頂點 A、B、C、D、E 依序圍成一圈，沒有對角線。證明合法頂點著色需要幾種顏色。</p>
+<details><summary>展開解答</summary><p>兩種顏色沿 A→B→C→D→E 必須交替，最後 E 與 A 同色，和 EA 是邊矛盾，故至少 3 色。分配 A＝1、B＝2、C＝1、D＝2、E＝3 時，五條邊的兩端都異色，故至多 3 色。兩個方向合起來才得到 χ(G)＝3。</p></details></section>
+
+<footer><h2>來源與回讀</h2><p>教材依據：Oscar Levin，<a href="https://discrete.openmathbooks.org/dmoi4/sec_coloring.html">《Discrete Mathematics: An Open Introduction》第 4 版 §2.5 Coloring</a>；本文的推導表達、示範與自查為本站自編。<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/dc95e4c49a084a02aa9ce4c838c4cdb6_ln5.pdf#page=10">MIT 6.042J Fall 2005 Week 5 §4.1</a>也得到同一色數界，講義用刪點歸納，本篇以貪婪著色證明。</p><p><a href="https://discrete.openmathbooks.org/dmoi4/sec_coloring.html">Levin §2.5「Coloring Edges」</a>對應邊色數、最大度數、Vizing 定理與二分圖的結果。本文用四人賽程和偶、奇兩環演示上下界。線圖的等價可參照<a href="https://www.maths.tcd.ie/EMIS/monographs/Diestel/en/GraphTheoryII.pdf">Diestel《Graph Theory》第 5 章（印刷第 96 頁）</a>。</p>
+<p><a href="/principle-explorer-pages/mathematics/graph-euler-trails/">回讀：歐拉路徑與歐拉迴路</a> · <a href="/principle-explorer-pages/mathematics/graph-matching/">下一篇：二分圖匹配與霍爾定理</a> · <a href="/principle-explorer-pages/mathematics/units/graphs/">圖論單元篇目</a> · <a href="/principle-explorer-pages/mathematics/units/graphs/check/#color-after-cut">複習題</a></p></footer>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

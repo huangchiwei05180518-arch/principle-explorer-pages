@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>機率法的存在證明 · 組合數學｜原理探索所</title><meta name="description" content="用期望和第一矩判準，證明有些分組或著色能滿足指定條件。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+</head>
+<body class="unit-index" data-atlas-domain="domain-math">
+<main class="unit-page unit-roadmap">
+<header class="unit-intro"><h1>機率法的存在證明</h1><p class="unit-summary">用期望和第一矩判準，證明有些分組或著色能滿足指定條件。</p><p class="unit-count">2 篇文章</p></header>
+<section class="unit-section unit-directory" id="route"><h2 id="article-directory">文章目錄</h2>
+<ol id="curriculum-directory" data-directory="articles" aria-label="文章目錄">
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/combinatorics/probabilistic-method-average-cut/"><span class="directory-number">01</span><span class="directory-copy"><strong>機率法的平均證明：隨機分組與割</strong><span class="directory-note">從跨組邊數的平均證明好分組存在，再逐點選出一組。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/combinatorics/first-moment-ramsey-bound/"><span class="directory-number">02</span><span class="directory-copy"><strong>第一矩方法：避開單色完全子圖</strong><span class="directory-note">從單色完全圖的期望，推出 Ramsey 數下界和方法的限制。</span></span></a></li>
+</ol></section>
+<section class="unit-section unit-guide" id="check"><h2>單元自查</h2><p>先備是指示變數、期望與組合數。可先回讀<a href="/principle-explorer-pages/mathematics/probability/">機率</a>的期望與線性性。</p>
+<a class="unit-link" href="/principle-explorer-pages/mathematics/combinatorics/first-moment-ramsey-bound/#practice">開始自查</a>
+<div id="six-bead-review">
+<h3>累積自查｜六珠環怎麼數、怎麼抽？</h3>
+<p>六個位置排成一圈，恰有三顆黑珠。首尾也相鄰。依序回答三問。</p>
+<ol>
+<li>珠位有標號時，共有幾種排法？要求黑珠兩兩不相鄰後剩幾種？</li>
+<li>忽略標號，只合併可互相旋轉的排法。加上相鄰限制前後各有幾類？</li>
+<li>等機率抽一個有標號的排法，以及等機率抽一個旋轉等價類。兩種抽法各有多大機率得到黑珠兩兩不相鄰的結果？</li>
+</ol>
+<details class="note"><summary>核對答案</summary>
+<p>先從六個位置選三個，共 20 種。若黑珠不能相鄰，三段黑珠間的空檔各需要至少一顆白珠。白珠恰好三顆，因此每段恰好一顆。有標號時，黑白交替的排法共兩種。</p>
+<p>用 0 表白、1 表黑。四個旋轉等價類可用 <code>000111</code>、<code>001011</code>、<code>001101</code>、<code>010101</code> 代表。只有最後一類符合相鄰限制。一類有兩個有標號的排法，其他三類各有六個。</p>
+<p>等機率抽排法，機率是 2/20 = 1/10。等機率抽等價類，機率是 1/4。前一種抽法中，每類的機率取決於它包含幾個排法。</p>
+</details>
+<p>可回讀<a href="/principle-explorer-pages/mathematics/combinatorics/polya-color-inventory/#three-black-beads">恰好三顆黑珠的旋轉計數</a>。</p>
+</div>
+</section>
+<footer class="unit-footer"><a class="unit-link" href="/principle-explorer-pages/mathematics/combinatorics/#unit-list">返回組合數學單元目錄</a><noscript><a class="unit-link" href="/principle-explorer-pages/mathematics/combinatorics/">返回組合數學</a></noscript></footer>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script></body></html>

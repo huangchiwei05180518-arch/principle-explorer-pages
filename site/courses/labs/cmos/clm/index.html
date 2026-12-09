@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>通道長度調變｜CMOS 電路實驗</title>
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<style>.clm-figures{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,304px),1fr));gap:16px}.clm-figures figure{margin:0}.clm-figures svg{display:block;width:100%;max-width:304px;height:auto}.clm-downloads{display:flex;flex-wrap:wrap;gap:.4rem 1rem;padding:0;list-style:none}</style>
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<p><a href="/principle-explorer-pages/digital-integrated-circuits/mosfet-current-regions/#channel-length-modulation">回到課文</a></p>
+<h1>通道長度調變</h1>
+<p>兩顆 NMOS 的閘源電壓均為 0.90 V，源極與基體都接地。兩者只改 λ；從 0 V 掃汲源電壓至 1.80 V，步長 0.01 V。</p>
+<button type="button" id="run">重新執行</button><p id="status" role="status"></p>
+<div class="clm-figures">
+<figure><div id="section"></div><figcaption>剖面是概念示意，不按比例；空乏區輪廓不是 SPICE 或 TCAD 解出的形狀。</figcaption></figure>
+<figure><div id="graph"></div><figcaption>ngspice Level 1 直流模擬，僅放大由 0.45 V 起的飽和區；不是實測。</figcaption></figure>
+</div>
+<ul class="clm-downloads" aria-label="實驗檔案">
+<li><a id="sectionFile" hidden>剖面 SVG</a></li><li><a id="graphFile" hidden>曲線 SVG</a></li><li><a id="csv" hidden>原始 CSV</a></li><li><a id="deck" hidden>SPICE 網表</a></li><li><a id="config" hidden>重跑條件</a></li>
+</ul>
+</main>
+<script type="module" src="./run.mjs"></script>
+</body></html>

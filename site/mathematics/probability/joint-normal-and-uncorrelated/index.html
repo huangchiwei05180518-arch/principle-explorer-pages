@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>兩個讀值都是常態，零相關何時等於獨立？｜原理探索所</title><meta name="description" content="比較聯合常態與只有邊際為常態的情形。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/probability/">機率</a> / <a href="/principle-explorer-pages/mathematics/probability/joint-distributions/">聯合分布、變換與卷積</a></p>
+<h1>兩個讀值都是常態，零相關何時等於獨立？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/probability/previews/joint-normal-and-uncorrelated.svg" width="650" height="166" alt="比較聯合常態與只有邊際為常態的情形。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">前面看過零共變異仍然相依的例子。常態模型有一個經常用到的例外，但條件要放在整組讀值上。只看兩個邊際分布的形狀，還不足以用這條結論。</p></header>
+<section id="independent-normal-surface">
+<h2 data-topic-terms="獨立常態的聯合密度|independent normal joint density|常態等高線">獨立常態的聯合密度：從鐘形山峰看中心與尺度</h2>
+<p>若 <var>X</var>、<var>Y</var> 相互獨立，分別服從 <var>N(μ<sub>X</sub>,σ<sub>X</sub>²)</var> 與 <var>N(μ<sub>Y</sub>,σ<sub>Y</sub>²)</var>，且標準差皆為正，聯合密度就是兩個一維密度相乘。乘前面的常數、加指數，得</p>
+<p class="math-line"><var>f<sub>X,Y</sub>(x,y) = [1/(2πσ<sub>X</sub>σ<sub>Y</sub>)]</var><br><var>× exp{−½[((x−μ<sub>X</sub>)/σ<sub>X</sub>)² + ((y−μ<sub>Y</sub>)/σ<sub>Y</sub>)²]}.</var></p>
+<p>把密度當作高度，山頂在兩個標準化偏差都為 0 的位置 <var>(μ<sub>X</sub>,μ<sub>Y</sub>)</var>，高度為前面的常數。固定相對於頂點的高度 <var>e<sup>−r²/2</sup></var>（<var>r&gt;0</var>），指數中的平方和必須是 <var>r²</var>。因此等高線在原座標是橢圓，沿 <var>x</var>、<var>y</var> 的半軸長各為 <var>rσ<sub>X</sub></var>、<var>rσ<sub>Y</sub></var>。兩個標準差相同時會是圓；各軸縮放到標準化座標後也會是圓。</p>
+<figure class="lesson-figure">
+<svg viewBox="0 0 312 164" width="312" height="164" style="max-width:100%;height:auto" role="img" aria-labelledby="norm-l10-title norm-l10-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="norm-l10-title">標準常態對照不同均值、方差的獨立常態</title><desc id="norm-l10-desc">兩圖共用每單位 12 像素的 x 與 y 比例。左圖中心在原點，內外線是半徑 1、2 的圓。右圖中心在 (1,−1)，內線半軸 2、1，外線半軸 4、2，都是水平較寬的橢圓。</desc>
+<g stroke="#475569" stroke-width="1"><path d="M15 85H145M68 142V42M166 85H300M220 142V42"/></g>
+<g fill="none" stroke="#1e40af" stroke-width="2"><circle cx="68" cy="85" r="12"/><ellipse cx="232" cy="97" rx="24" ry="12"/></g>
+<g fill="none" stroke="#1e40af" stroke-width="1.5" stroke-dasharray="4 3"><circle cx="68" cy="85" r="24"/><ellipse cx="232" cy="97" rx="48" ry="24"/></g>
+<g fill="#172554" font-family="system-ui,sans-serif" font-size="14">
+<circle cx="68" cy="85" r="3"/><circle cx="232" cy="97" r="3"/>
+<text x="24" y="24">兩個標準常態</text><text x="166" y="24">不同中心與尺度</text>
+<text x="141" y="78">x</text><text x="72" y="52">y</text><text x="295" y="78">x</text><text x="224" y="52">y</text>
+<text x="44" y="126">(0, 0)</text><text x="230" y="140">(1, −1)</text>
+</g></svg>
+<figcaption>用俯視等高線重畫講義的兩座密度山峰。兩圖使用同一原座標尺度；實線為各自峰高的 <var>e<sup>−1/2</sup></var>，虛線是各自峰高的 <var>e<sup>−2</sup></var>。相同線型表示同一<strong>相對</strong>高度，不表示兩圖有相同的密度值。</figcaption>
+</figure>
+<h3>算一遍｜尺度改一倍，沿哪個方向變寬？</h3>
+<p>講義的獨立標準常態模型有 <var>f(x,y)=(1/2π)e<sup>−(x²+y²)/2</sup></var>，故右側的 <var>(1,0)</var> 和上方的 <var>(0,1)</var> 都在實線上。再看右圖例：獨立的 <var>X∼N(1,4)</var> 與 <var>Y∼N(−1,1)</var>。標準差是 2 和 1，不是 4 和 1；中心 <var>(1,−1)</var> 的密度為 <var>1/(4π)</var>，比左圖的 <var>1/(2π)</var> 低一半。</p>
+<p>從右圖中心向右走 2 到 <var>(3,−1)</var>，或向上走 1 到 <var>(1,0)</var>，都是只沿一軸走一個標準差，平方和皆為 1，所以兩點密度都為 <var>e<sup>−1/2</sup>/(4π)</var>。向右走 1 到 <var>(2,−1)</var> 則只走半個標準差，密度為 <var>e<sup>−1/8</sup>/(4π)</var>，更接近山頂。橢圓沿 <var>x</var> 變寬只是 <var>X</var> 的分散程度較大，不表示兩變數相依。圖線標的是密度，區域內積分才是機率。</p>
+<div class="lesson-check">
+<h3>自查｜改成另一軸分散較大</h3>
+<p>已知 <var>X∼N(−2,1)</var>、<var>Y∼N(3,9)</var> 且獨立。請求聯合密度峰值與峰的位置，指出峰高 <var>e<sup>−1/2</sup></var> 倍的等高線沿哪個軸較長及兩個半軸長，並比較 <var>A=(−1,3)</var> 和 <var>B=(−2,4)</var> 的密度，寫出理由。</p>
+<details><summary>看解答</summary>
+<p>峰的位置是 <var>(−2,3)</var>，高度是 <var>1/(2π·1·3)=1/(6π)</var>。這條等高線的 <var>r=1</var>，沿 <var>x</var> 半軸長 1、沿 <var>y</var> 半軸長 3，所以沿 <var>y</var> 較長。<var>A</var> 的平方和為 1，密度為 <var>e<sup>−1/2</sup>/(6π)</var>；<var>B</var> 只沿 <var>y</var> 偏離 <var>1/3</var> 個標準差，平方和為 <var>1/9</var>，密度為 <var>e<sup>−1/18</sup>/(6π)</var>，因此 <var>B</var> 較高。兩點各從中心走 1 個原座標單位，不表示離峰頂的標準化距離相同。</p>
+</details>
+</div>
+<p class="source-note">教材：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/1bad28ade47c5b1ca9f58f7041057d2c_MITRES_6_012S18_L10.pdf#page=8">MIT RES.6-012 第 10 講，第 8–9 頁</a>、<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/resources/independent-normals/">L10.7 獨立常態</a>。以精確等高線保留兩張原密度曲面的中心、橫縱尺度差與高度關係；右圖參數及自查為自編。</p>
+</section>
+<section id="independent-normal-sum">
+<h2 data-topic-terms="獨立常態的和|常態卷積|sum of independent normals">獨立常態相加：不用等到樣本很多，和就已經是常態</h2>
+<p>若 <var>X∼N(μ<sub>X</sub>,a)</var> 和 <var>Y∼N(μ<sub>Y</sub>,b)</var> 獨立，這裡 <var>a,b&gt;0</var> 是<strong>變異數</strong>，則 <var>Z=X+Y∼N(μ<sub>X</sub>+μ<sub>Y</sub>,a+b)</var>。相加的是變異數，不是標準差。兩個常態不必同分布；這是精確分布，不是中央極限定理的近似。</p>
+<h3>配方時，哪個部分留給總和？</h3>
+<p>為了看清楚卷積，令 <var>u=x−μ<sub>X</sub></var>，<var>t=z−μ<sub>X</sub>−μ<sub>Y</sub></var>。獨立讓聯合密度拆開；代進 <a href="/principle-explorer-pages/mathematics/joint-density-and-convolution/#convolution">卷積</a> 後，得到前置常數 <var>1/(2π√(ab))</var> 乘上對全實數的積分，積分內指數為 <var>−½[u²/a+(t−u)²/b]</var>。將括號內整理：</p>
+<p class="math-line"><var>u²/a+(t−u)²/b</var><br/><var>=[(a+b)/(ab)] [u−at/(a+b)]²+t²/(a+b)</var>。</p>
+<p>可以逐項核對：<var>u²</var> 的係數仍是 <var>1/a+1/b</var>，<var>u</var> 的係數是 <var>−2t/b</var>，兩個與 <var>u</var> 無關的項合成 <var>t²/b</var>。把只依賴 <var>t</var> 的因子 <var>e<sup>−t²/[2(a+b)]</sup></var> 提到積分外；在其餘部分令 <var>v=[u−at/(a+b)]/√[ab/(a+b)]</var>，積分域仍是全實數，<var>du=√[ab/(a+b)]dv</var>。由標準常態密度的總積分為 1，<var>∫e<sup>−v²/2</sup>dv=√(2π)</var>（積分範圍是全實數）。因此常數合成</p>
+<p class="math-line"><var>[1/(2π√(ab))]·√[ab/(a+b)]·√(2π)=1/√[2π(a+b)]</var>。</p>
+<p>乘回提出來的指數項，就是平均 <var>μ<sub>X</sub>+μ<sub>Y</sub></var>、變異數 <var>a+b</var> 的常態密度。有限多個相互獨立的常態也可重複這一步：前幾項的和只依賴那一組，和下一項仍獨立。</p>
+<h3>算一遍｜不同的平均和變異數也能精確相加</h3>
+<p>若獨立的 <var>X∼N(2,1)</var>、<var>Y∼N(5,4)</var>，則 <var>X+Y∼N(7,5)</var>。它在中心 <var>7</var> 的密度是 <var>1/√(10π)</var>；界線 <var>7+√5</var> 比中心右移一個標準差，所以到這裡的累積機率是標準常態的 <var>Φ(1)≈0.8413</var>。這裡不能把標準差 <var>1</var> 和 <var>2</var> 直接相加成 3。</p>
+<p><strong>不能只看兩個邊際。</strong>若把第二個讀值改成第一個讀值本身，令 <var>X∼N(0,1)</var>、<var>Y=X</var>，兩個邊際都仍是標準常態，但 <var>X+Y=2X∼N(0,4)</var>，而不是把兩個邊際變異數相加得到的 <var>N(0,2)</var>。原推導失效是因為兩者並不獨立，這個反例的聯合分布甚至集中在對角線上，沒有普通的二維密度。</p>
+<div class="lesson-check">
+<h3>自查｜先反射縮放，再相加</h3>
+<p>令 <var>A∼N(−2,4)</var>、<var>B∼N(3,1)</var>，且兩者獨立。求 <var>T=A−2B+1</var> 的分布與其峰值密度。請先寫出 <var>−2B+1</var> 的平均和變異數，再交代為什麼可以利用獨立常態的加法。可用 <var>cB+d</var> 的平均為 <var>cE[B]+d</var>、變異數為 <var>c²Var(B)</var>，且 <var>c≠0</var> 時仍是常態。</p>
+<details><summary>看解答</summary>
+<p><var>−2B+1</var> 的平均是 <var>−2·3+1=−5</var>，變異數為 <var>(−2)²·1=4</var>，而且它只依賴 <var>B</var>，仍與 <var>A</var> 獨立。加總得 <var>T∼N(−2−5,4+4)=N(−7,8)</var>。在平均 <var>−7</var> 處指數為 0，所以峰值密度是 <var>1/√(2π·8)=1/(4√π)</var>。</p>
+</details>
+</div>
+<p class="source-note">教材：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/a3615409c89553af632c2321d57ce513_MITRES_6_012S18_L12.pdf#page=5">MIT RES.6-012 第 12 講，第 5 頁</a>、<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/43688005bed234bd40bd999388b1101c_MITRES_6_012S18_L12AS.pdf#page=5">第 5 頁註記版</a>及 <a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/resources/the-sum-of-independent-normal-random-variables/">L12.4 獨立常態的和</a>。展開講義略寫的卷積代數；例題、反例及自查為自編。</p>
+</section>
+<section id="orthogonal-normal-transform">
+<h2 data-topic-terms="常態的正交變換">同一對獨立雜訊，換一種座標</h2>
+<p>令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>,</mo><mi>V</mi></mrow><annotation encoding="application/x-tex">U,V</annotation></semantics></math> 為相互獨立的標準常態。建立 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mi>U</mi><mo>+</mo><mi>V</mi><mo form="postfix" stretchy="false">)</mo><mi>/</mi><msqrt><mn>2</mn></msqrt></mrow><annotation encoding="application/x-tex">X=(U+V)/\sqrt2</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mi>U</mi><mo>−</mo><mi>V</mi><mo form="postfix" stretchy="false">)</mo><mi>/</mi><msqrt><mn>2</mn></msqrt></mrow><annotation encoding="application/x-tex">Y=(U-V)/\sqrt2</annotation></semantics></math>。這是正交的座標變換。逆變換給 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>U</mi><mn>2</mn></msup><mo>+</mo><msup><mi>V</mi><mn>2</mn></msup><mo>=</mo><msup><mi>X</mi><mn>2</mn></msup><mo>+</mo><msup><mi>Y</mi><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">U^2+V^2=X^2+Y^2</annotation></semantics></math>，而面積不變，因此原本的聯合密度換到新座標後是</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi>X</mi><mo>,</mo><mi>Y</mi></mrow></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mn>2</mn><mi>π</mi></mrow></mfrac><mrow><mi mathvariant="normal">exp</mi><mo>⁡</mo></mrow><mspace width="-0.167em"></mspace><mrow><mo form="prefix" stretchy="true">(</mo><mi>−</mi><mfrac><mrow><msup><mi>x</mi><mn>2</mn></msup><mo>+</mo><msup><mi>y</mi><mn>2</mn></msup></mrow><mn>2</mn></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">f_{X,Y}(x,y)=\frac{1}{2\pi}\exp\!\left(-\frac{x^2+y^2}{2}\right).</annotation></semantics></math></p>
+<p>指數可拆成一個只含 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>、一個只含 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> 的因子，正是兩個標準常態密度相乘。兩個新讀值因此獨立。從共變異也能核對：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Cov</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mrow><mi mathvariant="normal">Var</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>U</mi><mo form="postfix" stretchy="false">)</mo><mo>−</mo><mrow><mi mathvariant="normal">Var</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>V</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mn>2</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\operatorname{Cov}(X,Y)=(\operatorname{Var}(U)-\operatorname{Var}(V))/2=0</annotation></semantics></math>。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 150" role="img" aria-label="Same normal marginals" data-lesson-diagram>
+<polyline points="37.00,66.00 131.00,66.00" fill="none" stroke="#234638" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="84.00,19.00 84.00,113.00" fill="none" stroke="#234638" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="213.00,66.00 307.00,66.00" fill="none" stroke="#234638" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="260.00,19.00 260.00,113.00" fill="none" stroke="#234638" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="84" cy="66" r="14" fill="none" stroke="#2c7261" stroke-width="2"/>
+<circle cx="84" cy="66" r="26" fill="none" stroke="#2c7261" stroke-width="2"/>
+<circle cx="84" cy="66" r="39" fill="none" stroke="#2c7261" stroke-width="2"/>
+<polyline points="225.00,31.00 295.00,101.00" fill="none" stroke="#a34b30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="225.00,101.00 295.00,31.00" fill="none" stroke="#a34b30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="84" y="139" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">Jointly normal</text>
+<text x="260" y="139" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">Only marginals normal</text>
+</svg><figcaption>左側兩個讀值獨立，聯合密度有同心圓等高線。右側兩個讀值也各自標準常態，但所有結果都落在兩條對角線上。</figcaption></figure>
+</section>
+<section id="joint-normal-criterion">
+<h2 data-topic-terms="聯合常態的獨立判準|jointly Gaussian and uncorrelated">聯合常態需要每個線性組合都成立</h2>
+<p>若對每組 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>,</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a,b</annotation></semantics></math>，線性組合 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mi>X</mi><mo>+</mo><mi>b</mi><mi>Y</mi></mrow><annotation encoding="application/x-tex">aX+bY</annotation></semantics></math> 都是常態（包含變異數為零的常數），就稱 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mi>X</mi><mo>,</mo><mi>Y</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(X,Y)</annotation></semantics></math> 聯合常態。非退化的二維聯合常態密度由平均向量和共變異矩陣決定。共變異為零時，矩陣為對角，密度中的二次式與正規化因子都能分解，因此 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>,</mo><mi>Y</mi></mrow><annotation encoding="application/x-tex">X,Y</annotation></semantics></math> 獨立。若其中一個變數是常數，獨立也直接成立。</p>
+<p>現在另取標準常態 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math> 和相互獨立的公平正負號 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math>。令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mi>Z</mi></mrow><annotation encoding="application/x-tex">A=Z</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mo>=</mo><mi>J</mi><mi>Z</mi></mrow><annotation encoding="application/x-tex">B=JZ</annotation></semantics></math>。因為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math> 對稱，兩個邊際都是標準常態。共變異也是零，因為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mi>A</mi><mi>B</mi><mo form="postfix" stretchy="false">]</mo><mo>=</mo><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mi>J</mi><mo form="postfix" stretchy="false">]</mo><mi>E</mi><mo form="prefix" stretchy="false">[</mo><msup><mi>Z</mi><mn>2</mn></msup><mo form="postfix" stretchy="false">]</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">E[AB]=E[J]E[Z^2]=0</annotation></semantics></math>。但 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">|</mo><mi>A</mi><mo form="prefix" stretchy="false">|</mo><mo>=</mo><mo form="prefix" stretchy="false">|</mo><mi>B</mi><mo form="prefix" stretchy="false">|</mo></mrow><annotation encoding="application/x-tex">|A|=|B|</annotation></semantics></math> 幾乎必然成立，兩者相依。它們甚至不符合聯合常態的定義：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo>=</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">J=-1</annotation></semantics></math> 時 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>+</mo><mi>B</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">A+B=0</annotation></semantics></math>，因此和在零點有一半的質量，剩下一半又是非退化常態。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜只改其中一個雜訊的方差</h2>
+<p>保持 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>U</mi><mo>,</mo><mi>V</mi></mrow><annotation encoding="application/x-tex">U,V</annotation></semantics></math> 獨立、高斯、平均為零，改令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>U</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">\operatorname{Var}(U)=4</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Var</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>V</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\operatorname{Var}(V)=1</annotation></semantics></math>。仍用相同公式得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>,</mo><mi>Y</mi></mrow><annotation encoding="application/x-tex">X,Y</annotation></semantics></math>。它們聯合常態嗎？它們獨立嗎？</p>
+<details class="note"><summary>核對答案</summary><p>每個線性組合仍是獨立高斯的線性組合，所以聯合常態。共變異變成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>4</mn><mo>−</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mn>2</mn><mo>=</mo><mn>3</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">(4-1)/2=3/2</annotation></semantics></math>。這個值非零，且二階動差有限，因此兩者不獨立。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>對照 Bertsekas 與 Tsitsiklis，Introduction to Probability 第 2 版 §§3.3、4.2，以及 E 槽 Stanford EE263 講義第 20 講。回讀零共變異的反例與聯合密度變換。</p><p><a href="/principle-explorer-pages/mathematics/probability/joint-distributions/#article-directory">回單元文章目錄</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

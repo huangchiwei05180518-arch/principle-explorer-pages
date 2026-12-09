@@ -1,0 +1,103 @@
+
+.thermo-lab{margin:2rem 0;padding:clamp(16px,3vw,28px);border:1px solid #b9ccc5;border-radius:18px;background:#f4f8f6;color:#162e27;max-width:960px;font:16px/1.7 system-ui}.thermo-lab svg{width:100%;height:auto;display:block;background:white;border-radius:12px}.thermo-lab label{display:block;margin:16px 0}.thermo-lab input[type=range]{width:min(100%,400px);display:block;accent-color:#126552}.thermo-lab button{padding:10px 18px;background:#164f42;color:white;border:0;border-radius:8px;cursor:pointer}.thermo-lab button:focus-visible,.thermo-lab input:focus-visible{outline:3px solid #b54f0e;outline-offset:3px}.thermo-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}.thermo-results div{background:white;padding:14px;border:1px solid #bdcbc7;border-radius:10px}.thermo-note{font-size:.95rem}.thermo-lab text{font-family:system-ui;font-size:14px}
+@media(max-width:520px){.thermo-lab text{font-size:20px}.thermo-lab{padding:12px}}
+
+body{margin:0;background:#f7f6f0;color:#18352d}main.thermo-page{max-width:940px;margin:auto;padding:32px 24px 70px;line-height:1.85;font-family:system-ui}h1{font-size:clamp(1.9rem,4vw,3rem);line-height:1.3}h2{margin-top:2.5em}h3{margin-top:2em}a{color:#126552}math{font-size:1.06em}math[display=block]{display:block;overflow:auto;padding:18px;background:#fff;border-radius:10px;margin:1.2em 0}nav.lesson-nav{display:flex;flex-wrap:wrap;gap:16px;margin:24px 0;padding:16px;background:#e4eee8;border-radius:12px}details{padding:14px 18px;background:white;border:1px solid #c5d4cb;border-radius:10px;margin:12px 0}summary{cursor:pointer;font-weight:650}.lesson-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px}.lesson-cards a{display:block;padding:22px;border:1px solid #bccfc4;border-radius:14px;background:white;text-decoration:none}figure{margin:24px 0}svg{max-width:100%}blockquote{border-left:4px solid #368670;margin:20px 0;padding:0 20px}a:focus-visible,summary:focus-visible{outline:3px solid #b54f0e;outline-offset:4px}@media(max-width:520px){main.thermo-page{padding:24px 16px}.thermo-lab{margin-inline:-4px}}
+
+[aria-labelledby="pv-title"].thermo-lab {
+  padding: clamp(10px, 2vw, 20px);
+  border-radius: 4px;
+}
+
+.pv-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .65rem;
+}
+
+.pv-workspace #pv-plot {
+  width: 100%;
+  border-radius: 0;
+}
+
+.pv-workspace #pv-plot text {
+  font-size: 20px;
+}
+
+.pv-sliders, .pv-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .25rem .65rem;
+}
+
+.pv-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr)) auto;
+  align-items: center;
+}
+
+.pv-panel label { margin: 0; }
+.pv-slider { min-width: 0; font-size: .9rem; }
+.pv-sliders label { display: inline; font-weight: 650; }
+
+.pv-sliders input[type=range] {
+  box-sizing: border-box;
+  width: 100%;
+  height: 32px;
+  margin: 0;
+}
+
+.pv-actions label {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  min-height: 38px;
+  font-size: .875rem;
+}
+
+.pv-key {
+  flex: 0 0 1rem;
+  border-block-start: 2px solid #126552;
+}
+
+.pv-key-b { border-block-start: 2px dashed #b54f0e; }
+
+#pv-reset {
+  min-height: 38px;
+  padding: .2rem .6rem;
+  border-radius: 3px;
+}
+
+#pv-result table {
+  width: 100%;
+  margin: .2rem 0 0;
+  border-collapse: collapse;
+  font-size: .875rem;
+  line-height: 1.25;
+  font-variant-numeric: tabular-nums;
+}
+
+#pv-result :is(th, td) {
+  padding: .25rem .3rem;
+  border-block-end: 1px solid #c4d7cc;
+  text-align: right;
+}
+
+#pv-result th:first-child { text-align: left; }
+
+#pv-result .pv-comparison {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .1rem .75rem;
+  margin: .35rem 0 0;
+  color: #164f42;
+  font-size: .875rem;
+  line-height: 1.4;
+}
+
+@media (min-width: 770px) {
+  .pv-workspace {
+    grid-template-columns: minmax(0, 1.55fr) minmax(250px, 1fr);
+    align-items: center;
+    gap: 1.1rem;
+  }
+}

@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>介面與測試台分工｜原理探索所</title>
+<meta name="description" content="計畫送 9，出口卻是 8。要知道錯在刺激、連接、電路還是比對，測試台必須把各角色的紀錄分開。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+<link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<style>
+
+.sv-roles figure{margin:1rem 0;display:flex;flex-direction:column}.sv-roles figure>.figure-actions{order:2;align-self:flex-end;margin:.43rem 0 0}.sv-roles .roles-diagram{display:block;width:100%;height:auto;max-width:28rem;margin-inline:auto;background:#f4f8f4;border-radius:.4rem}.sv-roles svg text{font:15px system-ui,sans-serif;fill:#16382d}.sv-roles svg .key{font-weight:700}.sv-roles svg .source{fill:#fff;stroke:#426e5a;stroke-width:1.25}.sv-roles svg .check{fill:#e6f0e7;stroke:#426e5a;stroke-width:1.25}.sv-roles svg .route{stroke:#315c50;stroke-width:1.5;fill:none}.sv-roles :is(figcaption,caption){font-size:.96rem;line-height:1.62;color:#3d584d;text-align:left}.sv-roles figcaption{margin-top:.5rem}.sv-roles caption{padding-bottom:.54rem}.sv-roles table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.sv-roles :is(td,th){padding:.42rem .42rem;border-bottom:1px solid #cad8cf;vertical-align:top;text-align:left}.sv-roles td.key{background:#e9f2e9;font-weight:650}.sv-roles .key-note{background:#edf5ee;border-left:3px solid #286652;padding:.64rem .8rem}.sv-roles code{overflow-wrap:anywhere}.sv-roles pre{padding:.68rem .8rem;border:1px solid #c4d4cc;border-radius:.4rem;background:#f1f5f2;white-space:pre;overflow:auto;font-size:.9rem;line-height:1.5}.sv-roles pre code{overflow-wrap:normal}.sv-roles details{margin:.7rem 0}.sv-roles summary{font-weight:650;cursor:pointer}.sv-roles :is(pre,summary):focus-visible{outline:3px solid #92541e;outline-offset:2px}@media(max-width:34rem){.sv-roles :is(td,th){padding:.36rem .28rem;font-size:.9rem;line-height:1.45}}
+
+</style>
+<style>
+
+.sv-vif figure{margin:1rem 0;display:flex;flex-direction:column}.sv-vif figure>.figure-actions{order:2;align-self:flex-end;margin:.43rem 0 0}.sv-vif .vif-diagram{display:block;width:100%;height:auto;max-width:28rem;margin-inline:auto;background:#f4f8f4;border-radius:.4rem}.sv-vif svg text{font:15px system-ui,sans-serif;fill:#16382d}.sv-vif svg .key{font-weight:700}.sv-vif svg .role{fill:#fff;stroke:#426e5a;stroke-width:1.25}.sv-vif svg .bus{fill:#e6f0e7;stroke:#426e5a;stroke-width:1.25}.sv-vif svg .route{stroke:#315c50;stroke-width:1.5;fill:none}.sv-vif :is(figcaption,caption){font-size:.96rem;line-height:1.62;color:#3d584d;text-align:left}.sv-vif figcaption{margin-top:.5rem}.sv-vif caption{padding-bottom:.54rem}.sv-vif table{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums}.sv-vif thead th:first-child{width:29%}.sv-vif th[scope=row] code{white-space:nowrap}.sv-vif :is(td,th){padding:.42rem .42rem;border-bottom:1px solid #cad8cf;vertical-align:top;text-align:left}.sv-vif .key-note{background:#edf5ee;border-left:3px solid #286652;padding:.64rem .8rem}.sv-vif code{overflow-wrap:anywhere}.sv-vif pre{padding:.68rem .8rem;border:1px solid #c4d4cc;border-radius:.4rem;background:#f1f5f2;white-space:pre;overflow:auto;font-size:.9rem;line-height:1.5}.sv-vif pre code{overflow-wrap:normal}.sv-vif details{margin:.7rem 0}.sv-vif summary{font-weight:650;cursor:pointer}.sv-vif :is(pre,summary):focus-visible{outline:3px solid #92541e;outline-offset:2px}@media(max-width:34rem){.sv-vif :is(td,th){padding:.36rem .28rem;font-size:.9rem;line-height:1.45}}
+
+</style></head>
+<body class="bond"><main class="bond-page sv-foundation sv-merged" data-article-body>
+<header data-sv-next="把單拍資料擴成多拍封包，決定目的埠並追到交付。"><p class="eyebrow ui-eyebrow"><a href="/principle-explorer-pages/systemverilog/units/testbench/">組成可重用的測試台</a></p>
+<h1 data-search-alias="分工驗證 generator driver monitor scoreboard 產生器 驅動器 監看器 比對器 輸入計畫 四個角色 時脈快照|SystemVerilog interface 介面 modport 虛擬介面 virtual interface vif 角色方向 ready valid">介面與測試台分工</h1>
+<p class="lede">計畫送 9，出口卻是 8。要知道錯在刺激、連接、電路還是比對，測試台必須把各角色的紀錄分開。</p></header>
+<p class="sv-lesson-goal"><strong>這課要會</strong> 能畫出資料路徑，用介面約定角色方向，並用獨立的入口、出口證據定位錯誤。</p>
+<section id="topic-1"><h2>用分工找出第一個出錯的邊界</h2>
+<p>只看出口的 8，分不出是哪一段出錯。沿著原計畫、入口實收、出口實交，找出 8 第一次出現的位置。</p>
+<div class="sv-roles">
+<section id="verification-roles-roles" data-toc-omit=""><h3 id="project-components">從產生到比對的四個角色</h3>
+<p>共用測試台的受測電路（DUT）是單格緩衝器，第 2 拍（25 ns）先收十進位 2，接著計畫送 9。下游第 3、4 拍未就緒，2 留在格內。第 5 拍（55 ns）出口交 2、入口同拍收 9；下一拍才能交 9。</p>
+<ul>
+<li><strong>產生器（generator）</strong>按順序把每拍的刺激放進指令信箱。</li>
+<li><strong>驅動器（driver）</strong>取出指令，在下降緣放上控制與資料。第 3 到第 5 拍維持入口提出同一筆 9，直到第 5 拍實際接收。</li>
+<li><strong>監看器（monitor）</strong>讀取頂層在上升緣留下的重設和兩端握手快照，再把這拍的實際訊號與指令交給比對器。</li>
+<li><strong>交易比對器（scoreboard）</strong>拿監看紀錄核對待交資料。範例把入口計畫檢查也放在同一個處理程序裡，但它和 DUT 比對使用<strong>不同的預期來源</strong>。</li>
+</ul>
+</section>
+<section id="verification-roles-monitor" data-toc-omit=""><h3>同一個上升緣只留一份訊號快照</h3>
+<p>沒有重設時，各端在上升緣有效且就緒才算握手。驅動在下降緣設好訊號，監看用上升緣的值（出口仍是暫存器更新前的值）。能看到新資料，不代表入口已握手。</p>
+<p>頂層在上升緣把重設、握手和資料存成 <code>struct packed</code>（打包結構）。監看器將這份值複製到新的一拍紀錄，交給比對器。後續取樣只會更新頂層的快照欄位，已交出去的紀錄仍保有原值。</p>
+<pre tabindex="0" aria-label="單一上升緣的取樣紀錄欄位" data-language="systemverilog"><code>typedef struct packed {
+  logic reset, in_valid, in_ready, out_valid, out_ready;
+  logic [3:0] in_data, out_data;
+} buffer_edge_sample_t;</code></pre>
+</section>
+<section id="verification-roles-compare" data-toc-omit=""><h3>入口問「有沒有照計畫」，出口問「有沒有照收到的送」</h3>
+<figure id="verification-roles-reference-diagram">
+<svg class="roles-diagram" viewbox="0 0 360 229" role="img" aria-labelledby="verification-roles-roles-title verification-roles-roles-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="verification-roles-roles-title">用兩個不同來源建立預期</title>
+<desc id="verification-roles-roles-desc">入口計畫檢查比對原計畫的第二筆 9 和監看器在 55 奈秒記下的入口實收值。DUT 交易比對以這筆實收值當預期，再與 65 奈秒的出口實交值核對。箭頭表示各項檢查會讀哪些資料，不是硬體訊號流。</desc>
+<defs><marker id="verification-roles-roles-arrow" viewbox="0 0 8 8" refx="7" refy="4" markerwidth="8" markerheight="8" orient="auto" markerunits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#315c50"></path></marker></defs>
+<text class="key" x="14" y="25">第二筆交易：兩道檢查讀不同預期</text>
+<rect class="source" x="14" y="41" width="119" height="44" rx="6"></rect><rect class="source" x="14" y="106" width="119" height="44" rx="6"></rect><rect class="source" x="14" y="171" width="119" height="44" rx="6"></rect>
+<rect class="check" x="211" y="58" width="135" height="57" rx="6"></rect><rect class="check" x="211" y="145" width="135" height="57" rx="6"></rect>
+<path class="route" d="M134 62C170 62 177 72 208 76" marker-end="url(#verification-roles-roles-arrow)"></path>
+<path class="route" d="M134 120C168 120 179 102 208 97" marker-end="url(#verification-roles-roles-arrow)"></path>
+<path class="route" d="M134 135C167 135 180 160 208 161" marker-end="url(#verification-roles-roles-arrow)"></path>
+<path class="route" d="M134 194C171 194 179 183 208 183" marker-end="url(#verification-roles-roles-arrow)"></path>
+<g text-anchor="middle"><text class="key" x="73" y="59">測試計畫</text><text x="73" y="77">第二筆是 9</text>
+<text class="key" x="73" y="124">入口實收</text><text x="73" y="142">55 ns</text>
+<text class="key" x="73" y="189">出口實交</text><text x="73" y="207">65 ns</text>
+<text class="key" x="278" y="83">入口計畫檢查</text><text x="278" y="103">照計畫送了嗎？</text>
+<text class="key" x="278" y="170">DUT 交易比對</text><text x="278" y="190">有照實收交嗎？</text></g>
+</svg>
+<figcaption>一格緩衝器先重設。第二筆在 55 ns（奈秒）完成入口握手，在 65 ns 完成出口握手；數值用十進位。箭頭表示右側檢查會讀哪些資料，不是硬體訊號流。入口計畫檢查用固定的第二筆 9，DUT 比對則用監看器在入口真正讀到的值。</figcaption>
+</figure>
+<p>入口檢查以原計畫的指令當預期，不以驅動器送上線的值當預期。出口比對則從入口<strong>實收值</strong>建立待交帳，核對之後實際交出去的值。</p>
+<p class="key-note"><strong>55 ns 的出口要核對先前入帳的 2。</strong>如果把同拍新收的 9 拿來當出口預期，正確交出的 2 就會被判錯。範例先核對舊輸出，再把 9 記進待交帳；65 ns 才輪到 9 出帳。</p>
+</section>
+<section id="verification-roles-cases" data-sv-worked="看錯誤定位例題" data-toc-omit=""><h3>出口讀到 8，先核對入口</h3>
+<p>用同一份計畫比較兩種故障：驅動送錯，或出口被覆寫。</p>
+<details><summary>看入口、出口的最少證據</summary><p>看 55 ns 的入口握手。若實收已是 8，先由入口計畫檢查報錯。若實收是 9 而 65 ns 才變成 8，就由出口比對報錯。</p></details>
+<table data-reading-table="standard">
+<caption>同一個單格緩衝器先同步重設，計畫第一筆 2、第二筆 9。三次都在 25 ns 收 2、55 ns 交出 2。表中資料為十進位，列出第二筆的入口證據及出口結果。</caption>
+<thead><tr><th scope="col">情況</th><th scope="col">55 ns<br>入口實收</th><th scope="col">65 ns<br>出口觀測</th><th scope="col">哪項報錯</th></tr></thead>
+<tbody>
+<tr data-case="ok"><th scope="row">正常</th><td>9</td><td>9</td><td>都不報錯</td></tr>
+<tr data-case="driver"><th scope="row">驅動送成 8</th><td>8</td><td>已停止</td><td class="key">第 5 拍入口計畫</td></tr>
+<tr data-case="dut"><th scope="row">出口覆寫成 8</th><td>9</td><td>8</td><td class="key">第 6 拍出口比對</td></tr>
+</tbody>
+</table>
+<p><strong>驅動送錯：</strong>30 ns 就把 8 放上入口，停等期間持續提出它。第 5 拍收到 8 時，入口比對拿實收的 8 對計畫的 9，立刻報錯。若放任這筆往下走，光比較出口和實收，即使出口也交 8，仍可能比對相符。</p>
+<p><strong>出口覆寫：</strong>第 5 拍實收 9，入口檢查通過。模擬故障在第 6 拍把監看器會取樣的出口值覆寫成 8，出口比對拿觀測到的 8 對待交帳裡的 9，這時才報錯。</p>
+</section>
+</div>
+</section>
+<section id="topic-2"><h2>把角色連到同一組訊號</h2>
+<p>用 <code>interface</code> 把相關訊號集中在同一組接線。<code>modport</code> 約定各角色讀什麼、驅動什麼，<code>virtual interface</code> 則讓驅動器和監看器的類別物件指向同一個介面實例，不另建一組訊號。</p>
+<div class="sv-vif">
+<section id="interface-roles-interface" data-toc-omit=""><h3>上層建立一組真的訊號</h3>
+<p><code>interface</code> 定義一組可一起連接的訊號。頂層用 <code>buffer_project_link bus(clk);</code> 建立介面實例，裝進時脈、驅動控制與每拍的觀測快照。</p>
+<p>緩衝器 RTL 沿用原接腳。頂層把入口資料接到 <code>bus.in_data</code>，並在上升緣把 DUT 的實際進出訊號取樣到 <code>bus.sampled</code>。這個欄位供比對用，電路仍按原本的時脈與握手工作。</p>
+</section>
+<section id="interface-roles-directions" data-toc-omit=""><h3>讀寫方向要站在該角色看</h3>
+<p><code>modport</code> 指定各角色可連到哪些信號，以及從該角色看是讀入還是驅動。這裡把下游是否就緒也交給驅動器，讓它能在第 3、4 拍製造停等。</p>
+<table data-reading-table="standard">
+<caption><code>buffer_project_link</code> 對同一個實體介面的兩種視角</caption>
+<thead><tr><th scope="col">角色的視角</th><th scope="col">讀入（input）</th><th scope="col">由它驅動（output）</th></tr></thead>
+<tbody>
+<tr data-role="driver"><th scope="row">驅動器<br><code>drive_view</code></th><td><code>clk</code></td><td><code>rst</code>、<code>in_valid</code>、<code>in_data</code>、<code>out_ready</code></td></tr>
+<tr data-role="monitor"><th scope="row">監看器<br><code>watch_view</code></th><td><code>clk</code>、上升緣的快照 <code>sampled</code></td><td>無</td></tr>
+</tbody>
+</table>
+<pre tabindex="0" aria-label="介面的兩種訊號方向" data-language="systemverilog"><code>modport drive_view (input clk, output rst, in_valid, in_data, out_ready);
+modport watch_view (input clk, sampled);</code></pre>
+</section>
+<section id="interface-roles-binding" data-toc-omit=""><h3>把同一個介面交給兩個類別</h3>
+<p>類別的 <code>virtual interface</code> 欄位保存實體介面的參照。驅動器宣告 <code>virtual buffer_project_link.drive_view vif;</code>，監看器宣告 <code>virtual buffer_project_link.watch_view vif;</code>。頂層建立物件時把同一個 <code>bus</code> 傳給兩邊，建構子再把它存進 <code>this.vif</code>。</p>
+<figure id="interface-roles-binding-diagram">
+<svg class="vif-diagram" viewbox="0 0 360 216" role="img" aria-labelledby="interface-roles-vif-title interface-roles-vif-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="interface-roles-vif-title">驅動與監看的兩個參照都指向同一個介面</title>
+<desc id="interface-roles-vif-desc">上層只建立一個名為 bus 的實體介面。驅動器 vif 依 drive_view 設定刺激；監看器 vif 依 watch_view 讀取上升緣快照。兩條箭頭都指向同一個實體 bus，不代表另接一組訊號。</desc>
+<defs><marker id="interface-roles-vif-arrow" viewbox="0 0 8 8" refx="7" refy="4" markerwidth="8" markerheight="8" orient="auto" markerunits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#315c50"></path></marker></defs>
+<rect class="bus" x="79" y="19" width="202" height="59" rx="6"></rect>
+<rect class="role" x="9" y="118" width="162" height="78" rx="6"></rect><rect class="role" x="189" y="118" width="162" height="78" rx="6"></rect>
+<path class="route" d="M90 116C90 104 115 96 136 80" marker-end="url(#interface-roles-vif-arrow)"></path>
+<path class="route" d="M270 116C270 104 245 96 224 80" marker-end="url(#interface-roles-vif-arrow)"></path>
+<g text-anchor="middle">
+<text class="key" x="180" y="43">上層的實體介面 bus</text><text x="180" y="64">訊號只有這一份</text>
+<text class="key" x="90" y="141">驅動器的 vif</text><text x="90" y="163">drive_view</text><text x="90" y="185">設定刺激</text>
+<text class="key" x="270" y="141">監看器的 vif</text><text x="270" y="163">watch_view</text><text x="270" y="185">讀上升緣快照</text>
+</g>
+</svg>
+<figcaption>箭頭表示兩個 <code>vif</code> 都指向上層建立的 <code>bus</code>。兩邊各使用自己的 <code>modport</code>。</figcaption>
+</figure>
+<p>建構子也接收交接所需的信箱。<code>requests</code> 傳入刺激，<code>drive_plan</code> 傳遞已施加的計畫，<code>observed</code> 把觀測紀錄送往比對器。末兩個參數控制各自的故障或追蹤選項。</p>
+<pre tabindex="0" aria-label="在上層將同一實體介面綁給兩個角色" data-language="systemverilog"><code>driver = new(bus, requests, drive_plan, driver_fault, trace_mailbox);
+monitor = new(bus, drive_plan, observed, alias_fault, trace_mailbox);</code></pre>
+<p>日後需要監看另一個同型介面，可以改傳那個實例。讀寫之前要先綁定參照。</p>
+</section>
+<section id="interface-roles-schedule" data-toc-omit=""><h3 data-topic-terms="modport 取樣|interface sampling|介面握手快照">換接法，不換握手與取樣時點</h3>
+<p class="key-note"><strong>下降緣驅動，上升緣擷取。</strong>頂層在上升緣把這拍的握手訊號存到 <code>sampled</code>。監看器等 1 ns 讀這份快照，看到的仍是上升緣紀錄。如果改成在 1 ns 後直接讀腳位，可能會把 DUT 更新後的值誤記成這一拍交出的資料。</p>
+<p><code>modport</code> 只說明角色的讀寫方向。介面可用前面介紹過的<a href="/principle-explorer-pages/systemverilog/lessons/directed-sampling/#sampling-clocking">時脈區塊</a>宣告何時取樣；同一個區塊也能指定<a href="#clocking-output-skew">送值時刻</a>。</p>
+
+<p class="sv-inline-exercise-run"><a href="#project-interface-run">展開測試台的接線與故障驗證</a></p>
+</section>
+<details data-reading-details><summary>選讀｜時脈區塊何時送值給 DUT？</summary>
+<section id="clocking-output-skew" data-sv-unit-practice data-toc-omit><h3 data-topic-terms="輸出偏移|output skew|clocking block synchronous drive">從同一個上升緣送出兩路訊號</h3>
+<p>假設測試台等到 5 ns 的上升緣才送值。兩路請求起初都是 0。從測試台角度，這兩路都是要驅動的訊號，所以在區塊內宣告為 <code>output</code>。</p>
+<figure id="clocking-drive-timeline">
+<svg xmlns="http://www.w3.org/2000/svg" width="360" height="154" viewBox="0 0 360 154" role="img" aria-labelledby="clocking-drive-title clocking-drive-desc">
+<title id="clocking-drive-title">Two clocking outputs with different delays</title>
+<desc id="clocking-drive-desc">The rising clock edges are at 5 and 15 nanoseconds. The zero-skew request goes high after the 5 ns edge has been read. The other request goes high at 7 ns. Both are high when the 15 ns edge is read.</desc>
+<path d="M170 21V132M202 21V132M330 21V132" fill="none" stroke="var(--course-line,#9aaea4)" stroke-dasharray="4 4"/>
+<g fill="none" stroke-width="2.8" stroke-linejoin="round">
+<path d="M90 46H170V29H250V46H330V29H348" stroke="var(--course-ink,#20352e)"/>
+<path d="M90 80H170V63H348" stroke="var(--course-action,#216954)"/>
+<path d="M90 114H202V97H348" stroke="#905014"/>
+</g>
+<g fill="var(--course-ink,#20352e)" font-family="system-ui,sans-serif" font-size="14">
+<text x="10" y="43">clk</text><text x="10" y="76">req_zero</text><text x="10" y="110">req_later</text>
+<text x="10" y="145">t (ns)</text><text x="90" y="145" text-anchor="middle">0</text>
+<text x="170" y="145" text-anchor="middle">5</text><text x="202" y="145" text-anchor="middle">7</text><text x="330" y="145" text-anchor="middle">15</text>
+</g>
+</svg>
+<figcaption>5 ns 上升緣時，DUT 先讀到兩個 0。<code>req_zero</code> 在同一時間槽稍後變成 1，<code>req_later</code> 則到 7 ns 才變成 1。下個上升緣在 15 ns，DUT 讀到兩個 1。</figcaption>
+</figure>
+<pre tabindex="0" aria-label="宣告兩種 clocking block 輸出偏移" data-language="systemverilog"><code>clocking drive_cb @(posedge clk);
+  output #0 req_zero;
+  output #2ns req_later;
+endclocking</code></pre>
+<pre tabindex="0" aria-label="同步驅動兩路請求" data-language="systemverilog"><code>@(bus.drive_cb);
+bus.drive_cb.req_zero &lt;= 1'b1;
+bus.drive_cb.req_later &lt;= 1'b1;</code></pre>
+<p><code>output #0</code> 把同步驅動排在該緣的 Re-NBA 區，DUT 這一緣的讀取已發生。<code>output #2ns</code> 把送值時刻排到同一個上升緣之後 2 ns。這裡用 <code>&lt;=</code> 寫時脈區塊的同步驅動；偏移在區塊宣告裡，由同一個時脈事件定位。</p>
+<details><summary>自查｜如果想讓 5 ns 的 DUT 上升緣讀到 1？</summary><p>要在那次取樣之前就把請求送上腳位。例如沿用本篇主例，在 5 ns 前的適當下降緣驅動並維持到上升緣；等到 5 ns 才用本例的時脈區塊送值，兩種偏移都趕不上該次讀取。</p></details>
+<p><a href="clocking_output_skew.sv" download>下載兩種輸出偏移範例</a>。以 Verilator 5.054 可核對上述四個時間事件；程式用整數皮秒核對時刻，輸出以奈秒呈現。</p>
+<pre tabindex="0" aria-label="執行 clocking block 輸出偏移範例" data-language="bash"><code>verilator --binary --timing --assert --top-module tb clocking_output_skew.sv
+./obj_dir/Vtb</code></pre>
+</section>
+</details>
+</div>
+</section>
+<section id="worked-check"><h2>手算與自我檢查</h2>
+<fieldset data-sv-prediction hidden>
+<legend>計畫送 9，入口實收 9，出口卻交出 8。先是哪一側的比對報錯？</legend>
+<label><input type="radio" name="roles-prediction" data-feedback="入口比的是計畫與實收。兩個值都是 9，因此入口比對通過。">入口比對</label>
+<label><input type="radio" name="roles-prediction" data-feedback="對了。出口預期來自 DUT 實收的 9，實際交出 8，因此出口比對先報錯。" data-correct>出口比對</label>
+<p role="status"></p>
+</fieldset>
+<p class="sv-prediction-fallback">計畫送 9，入口在上升緣真的接到 9，但出口交付 8。哪個比對會先出錯？</p><details><summary>核對推理</summary><p>計畫和入口都為 9，所以入口比對通過。出口比對應用 DUT 實收的 9 當預期，看到 8 便報不符。若入口本身已是 8，則先回查刺激與驅動。</p></details>
+<div class="sv-transfer"><p><strong>入口與出口都是 8，先追哪一段？</strong> 把上題的入口實收從 9 改成 8，出口仍交 8。假設入口、出口都完成握手，先分別寫下兩個比對各自的預期與實際值。</p>
+<details><summary>核對推理與第一個排錯點</summary><p>入口比對預期 9、實收 8，先查刺激到 driver，再查上線與入口取樣。出口比對以實收 8 記帳，後來交 8 可通過。到 UVM 也要分開這兩份證據：<a href="/principle-explorer-pages/systemverilog/uvm-completion/#roles">追蹤取件埠與分析埠</a>。</p></details></div>
+</section>
+<details id="apply" data-reading-details>
+<summary>選做實作｜驗收接線、停等與兩種故障</summary>
+<section id="project-interface-run" data-sv-unit-practice data-toc-omit>
+<h3>驗收接線、停等與兩種故障</h3>
+
+<p>沿用同一個測試台，對照正確路徑、驅動送錯、出口被覆寫三次結果。兩個故障開關分開下，才能看到哪一道檢查先報錯。</p>
+<details data-reading-details><summary>第一次執行｜下載與編譯</summary>
+<p>本實作重用第 09 篇的單格緩衝器 RTL，開頭重跑第 09–11 篇的 17 拍。把<a href="/principle-explorer-pages/systemverilog/elastic-buffer/elastic_buffer_scoreboard.sv" download>原完成檔 elastic_buffer_scoreboard.sv</a>和<a href="/principle-explorer-pages/systemverilog/elastic-buffer/ready_valid_project.sv" download>共用測試台 ready_valid_project.sv</a>放在同一個資料夾。</p>
+<pre tabindex="0" aria-label="編譯共用緩衝器測試台" data-language="bash"><code>verilator --binary --timing --assert --top-module project_tb elastic_buffer_scoreboard.sv ready_valid_project.sv</code></pre>
+<p>用 Verilator 5.032、C++ 編譯環境及 make。要跑約束求解，另需能從命令列執行 <code>z3</code>。編譯產生 <code>obj_dir/Vproject_tb</code>。</p>
+</details>
+<pre tabindex="0" aria-label="執行分工測試台與兩種故障" data-language="bash"><code>./obj_dir/Vproject_tb +TRACE_MAILBOX
+./obj_dir/Vproject_tb +TRACE_MAILBOX +DRIVER_FAULT
+./obj_dir/Vproject_tb +TRACE_MAILBOX +OUTPUT_FAULT</code></pre>
+<div class="table-scroll"><table data-reading-table="standard">
+<caption id="project-interface-result">同一串 17 拍刺激的驗收</caption>
+<thead><tr><th scope="col">情況</th><th scope="col">第一筆關鍵證據</th></tr></thead>
+<tbody><tr><th scope="row">正常</th><td>第 5 拍先交 2、同拍收 9，第 6 拍交 9。最後收 6、交 4、取消 2、待交 0。</td></tr>
+<tr><th scope="row">驅動錯誤</th><td>第 5 拍入口計畫為 9，實收 8，出現 <code>DRIVER FAIL</code>。</td></tr>
+<tr><th scope="row">出口錯誤</th><td>第 5 拍仍收 9，第 6 拍預期交 9、實讀 8，出現 <code>OUTPUT CHECK FAIL</code>。</td></tr></tbody>
+</table></div>
+<p>改完介面或元件接法後，重跑原來的收、交、取消筆數與第 11 篇的四個覆蓋目標，再用故障版確認檢查器仍能定位問題。</p>
+<details data-reading-details><summary>延伸練習與其他程式</summary>
+<details id="verification-roles-files" data-reading-details="">
+<summary>分工驗證：輸入計畫與 DUT 的交易比對</summary>
+<p>模擬工具 <strong>Verilator 5.048</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/verification-roles/buffer_verification_roles.sv" download>下載 buffer_verification_roles.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>verilator --binary --timing --assert -Wno-fatal --top-module tb buffer_verification_roles.sv
+./obj_dir/Vtb</code></pre>
+</details>
+<details id="interface-roles-files" data-reading-details="">
+<summary>介面的角色視角：interface、modport 與 virtual interface</summary>
+<p>模擬工具 <strong>Verilator 5.048</strong></p>
+<p><strong>監看器接到同型別的另一個介面時，錯在哪裡？</strong> 先下載 <a href="/principle-explorer-pages/systemverilog/interface-roles/buffer_virtual_interface.sv" download>buffer_virtual_interface.sv</a> 跑原版。在 <code>tb</code> 的 <code>rv_link bus(clk);</code> 下新增一個同時脈的空閒介面，再把監看器建構子的第一個引數改為 <code>idle_bus</code>。DUT 和 driver 仍使用 <code>bus</code>。</p>
+<pre tabindex="0" aria-label="新增一個同時脈的空閒介面" data-language="systemverilog"><code>rv_link idle_bus(clk);
+initial begin
+  idle_bus.rst = 0;
+  idle_bus.in_ready = 1;
+  idle_bus.out_valid = 0;
+end</code></pre>
+<p>先預測這份程式能不能編譯、監看器會看到幾次入口握手，再用同一組指令重跑。</p>
+<pre tabindex="0" aria-label="重跑原版和監看器接錯的版本" data-language="bash"><code>verilator --binary --timing --assert -Wno-fatal --top-module tb buffer_virtual_interface.sv
+./obj_dir/Vtb</code></pre>
+<details><summary>核對交易筆數與排錯位置</summary>
+<p>原版收 2 筆、交 2 筆。改接後仍能編譯，但監看器看到的介面一直沒有有效資料，記錄為 <code>accepted=0 delivered=0</code>，並出現 <code>PLAN FAIL: expected 2 accepts; got 0</code>。第一步查上層傳給 monitor 的實例名稱，確認它和 DUT 連的是同一份 <code>bus</code>。</p>
+</details>
+</details>
+</details>
+</section>
+</details>
+<section id="resources"><h2>教材與參考</h2>
+<ul><li><a href="https://link.springer.com/chapter/10.1007/978-1-4614-0715-7_11">第 11 章 §11.2</a></li><li><a href="https://fpga.mit.edu/6205/_static/F25/documentation/1800-2017.pdf">IEEE 1800-2017 §14.16 同步驅動</a></li><li><a href="https://link.springer.com/chapter/10.1007/978-1-4614-0715-7_4">§4.2.1、§§4.2.3–4.2.5、§§4.4.3–4.4.6</a></li><li><a href="https://link.springer.com/chapter/10.1007/978-1-4614-0715-7_10">§10.1.2</a></li><li><a href="https://standards.ieee.org/ieee/1800/7743/">IEEE 1800-2023 SystemVerilog 語言標準</a></li></ul>
+</section>
+<details data-reading-details><summary>延伸閱讀｜把相同分工帶到 UVM</summary><p id="project-to-uvm">同樣的驅動、監看與比對分工也會用在 UVM。<a href="/principle-explorer-pages/systemverilog/uvm-completion/#trace">追蹤最後一筆交易何時比對完成</a>。</p></details>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body></html>

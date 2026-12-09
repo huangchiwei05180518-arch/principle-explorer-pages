@@ -1,0 +1,32 @@
+.bond-page #wave-lab[hidden],.bond-page #fill-lab[hidden],.bond-page #diagram[hidden]{display:none}.bond-page .mo-controls{display:flex;flex-wrap:wrap;gap:.65rem 1.3rem}.bond-page .mo-controls label{display:grid;gap:.25rem}.bond-page #fill-lab>label{display:block;margin:.65rem 0 .25rem}.bond-page #fill-report:not(:empty){background:#e8f1ea;padding:.7rem;border-radius:.45rem}.bond-page .mo-level{display:flex;align-items:center;gap:1rem;margin:.7rem 0;font-size:1.06rem}.bond-page .mo-level span{width:6rem}.bond-page .mo-level output{border-bottom:3px solid #276957;min-width:4.5rem;text-align:center;font-weight:700;line-height:1.4}.bond-page .mo-order{font-size:.96rem;color:#3e5d52}.bond-page #waveplot{font-family:system-ui,sans-serif}.bond-page #diagram{padding:.5rem .8rem;border-left:3px solid #a1b7a7}.bond-page #fill-lab select{max-width:100%}@media(max-width:480px){.bond-page #waveplot text{font-size:17px}.bond-page figure svg text{font-size:17px}}
+
+/* One coordinate system for both representations: diamond Q, outlined circle M. */
+.bond-page #probe-explore[hidden],.bond-page #probe-quiz[hidden],.bond-page #probe-paper-answer:not(:target){display:none}
+.bond-page .probe-bench{border-top:4px solid #286552}
+.bond-page .probe-kicker{color:#40695a;font-size:.84rem;font-weight:700;letter-spacing:.08em;margin:0}
+.bond-page .probe-bench h3{margin:.15rem 0 .5rem}
+.bond-page .probe-bench figure{margin:.35rem 0 .85rem}
+.bond-page .probe-svg{max-width:36rem;margin-inline:auto;background:#f6f8f3;border:1px solid #d3ded3;border-radius:.55rem;box-sizing:border-box}
+.bond-page .probe-svg text{font:14px system-ui,sans-serif;fill:#284a40}
+.bond-page .probe-svg .axis-heading{font-size:13px;font-weight:650}
+.bond-page .probe-svg .zero{stroke:#697e70;stroke-width:1.6}
+.bond-page .probe-svg .grid{stroke:#ced7cb;stroke-dasharray:3 4}
+.bond-page .probe-svg .nucleus{stroke:#8c806d;stroke-dasharray:4 4}
+.bond-page .probe-svg .orbit-curve{fill:none;stroke:#17634f;stroke-width:2.8;stroke-linejoin:round}
+.bond-page .probe-svg .mark-q{fill:#a34420;stroke:#fff;stroke-width:1.4}
+.bond-page .probe-svg .mark-m{fill:#fff;stroke:#264e5f;stroke-width:2.2}
+.bond-page .probe-svg .label-q,.bond-page .probe-svg .label-m{font-weight:750;paint-order:stroke;stroke:#f6f8f3;stroke-width:3px;stroke-linejoin:round}
+.bond-page .probe-svg .label-q{fill:#833b1f}.bond-page .probe-svg .label-m{fill:#264e5f}
+.bond-page .probe-bench .ctrl{margin:.5rem 0 .25rem}
+.bond-page .probe-bench form button{background:#1c5f4d;color:white;border-color:#1c5f4d}
+.bond-page #probe-result-title:focus-visible{outline:2px solid #a84f21;outline-offset:3px}
+.bond-page #probe-feedback{margin:.3rem 0 .7rem}
+.bond-page .probe-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:.85rem 0;font-variant-numeric:tabular-nums;line-height:1.55}
+.bond-page .probe-pair>div{display:grid;border:1px solid #c4d2c5;border-radius:.5rem;padding:.6rem .75rem;background:#f6f8f4}
+.bond-page .probe-pair>div:first-child{border-left:4px solid #a34b23}
+.bond-page .probe-pair>div:nth-child(2){border-left:4px solid #375b6c}
+.bond-page .probe-pair small{margin-bottom:.2rem}.bond-page .probe-note{font-size:.94rem;color:#415d53}
+.bond-page .probe-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(max-width:480px){.bond-page .probe-pair{font-size:.91rem;gap:.35rem}.bond-page .probe-pair>div{padding:.5rem .4rem}.bond-page .probe-bench figcaption{font-size:.89rem}.bond-page .probe-svg text{font-size:15px}}
+/* Enlarged SVG lives outside .bond-page; keep the nuclear/grid dash patterns. */
+.figure-dialog .probe-svg .grid{stroke-dasharray:3 4}.figure-dialog .probe-svg .nucleus{stroke-dasharray:4 4}

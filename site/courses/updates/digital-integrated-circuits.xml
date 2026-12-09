@@ -1,0 +1,250 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+  <channel>
+    <title>原理探索所 · 數位積體電路</title>
+    <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/courses/updates/</link>
+    <description>原理探索所新上架的文章與 Lab</description>
+    <language>zh-TW</language>
+    <atom:link href="https://gpt-course-crystal-lab.nchuee.chatgpt.site/courses/updates/digital-integrated-circuits.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>相同吞吐量下，平行化與管線為什麼能降功耗？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/equal-throughput-low-power/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/equal-throughput-low-power/</guid>
+      <category>數位積體電路</category>
+      <description>數位積體電路 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 12:51:20 +0000</pubDate>
+    </item>
+    <item>
+      <title>串列存取：移位暫存器與指標式延遲緩衝</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/serial-access-delay-buffer/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/serial-access-delay-buffer/</guid>
+      <category>數位積體電路</category>
+      <description>數位積體電路 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 12:36:57 +0000</pubDate>
+    </item>
+    <item>
+      <title>FinFET 6T SRAM 如何配置鰭片和共享接點？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/finfet-sram-layout/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/finfet-sram-layout/</guid>
+      <category>數位積體電路</category>
+      <description>數位積體電路 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 11:06:14 +0000</pubDate>
+    </item>
+    <item>
+      <title>三段環形振盪器如何量出每級延遲？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/finfet-ring-oscillator/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/finfet-ring-oscillator/</guid>
+      <category>數位積體電路</category>
+      <description>數位積體電路 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 10:43:09 +0000</pubDate>
+    </item>
+    <item>
+      <title>FinFET 的低漏電與高速選項怎麼取捨？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/finfet-device-current-tradeoffs/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/finfet-device-current-tradeoffs/</guid>
+      <category>數位積體電路</category>
+      <description>數位積體電路 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 10:43:09 +0000</pubDate>
+    </item>
+    <item>
+      <title>FinFET 的鰭片如何決定等效通道寬度？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/finfet-fin-geometry/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/finfet-fin-geometry/</guid>
+      <category>數位積體電路</category>
+      <description>數位積體電路 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 10:26:12 +0000</pubDate>
+    </item>
+    <item>
+      <title>無號陣列乘法器：部分積怎麼對齊？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/unsigned-array-multiplier/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/unsigned-array-multiplier/</guid>
+      <category>數位積體電路</category>
+      <description>數位積體電路 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 10:05:43 +0000</pubDate>
+    </item>
+    <item>
+      <title>從位線波形讀懂 SRAM 周邊</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/sram-peripherals/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/sram-peripherals/</guid>
+      <category>數位積體電路</category>
+      <description>數位積體電路 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 10:05:43 +0000</pubDate>
+    </item>
+    <item>
+      <title>模組查表乘法如何用一張小表重組乘積？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/modular-rom-multiplication/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/modular-rom-multiplication/</guid>
+      <category>數位積體電路</category>
+      <description>數位積體電路 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 09:45:16 +0000</pubDate>
+    </item>
+    <item>
+      <title>對數查表乘法如何用 ROM 換取精度？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/logarithmic-table-multiplication/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/logarithmic-table-multiplication/</guid>
+      <category>數位積體電路</category>
+      <description>數位積體電路 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 09:45:16 +0000</pubDate>
+    </item>
+    <item>
+      <title>固定係數乘法如何用 CSD 少做一次加減？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/canonical-signed-digit-multiplication/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/canonical-signed-digit-multiplication/</guid>
+      <category>數位積體電路</category>
+      <description>數位積體電路 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 09:45:16 +0000</pubDate>
+    </item>
+    <item>
+      <title>Wallace 與 Dadda 乘法器怎麼壓縮部分積？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/wallace-dadda-multipliers/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/wallace-dadda-multipliers/</guid>
+      <category>數位積體電路</category>
+      <description>數位積體電路 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 09:31:01 +0000</pubDate>
+    </item>
+    <item>
+      <title>乘加器如何把累加值放進壓縮樹？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/carry-save-multiply-accumulate/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/carry-save-multiply-accumulate/</guid>
+      <category>數位積體電路</category>
+      <description>數位積體電路 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 09:31:01 +0000</pubDate>
+    </item>
+    <item>
+      <title>Booth 重編碼怎麼把一串 1 改成少數幾項？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/booth-recoding/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/booth-recoding/</guid>
+      <category>數位積體電路</category>
+      <description>數位積體電路 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 09:17:32 +0000</pubDate>
+    </item>
+    <item>
+      <title>Booth 乘法器的負部分積與資料路徑</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/booth-partial-product-datapath/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/booth-partial-product-datapath/</guid>
+      <category>數位積體電路</category>
+      <description>數位積體電路 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 09:17:32 +0000</pubDate>
+    </item>
+    <item>
+      <title>Baugh–Wooley 乘法器：把二補數負權放進陣列</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/baugh-wooley-multiplier/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/baugh-wooley-multiplier/</guid>
+      <category>數位積體電路</category>
+      <description>數位積體電路 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 09:04:36 +0000</pubDate>
+    </item>
+    <item>
+      <title>6T SRAM 靜態雜訊容限：怎麼從蝴蝶圖量出 SNM？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/sram-static-noise-margin/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/sram-static-noise-margin/</guid>
+      <category>數位積體電路</category>
+      <description>數位積體電路 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 08:48:07 +0000</pubDate>
+    </item>
+    <item>
+      <title>8T SRAM 獨立讀埠：位線放電，資料為什麼不動？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/sram-8t-read-port/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/sram-8t-read-port/</guid>
+      <category>數位積體電路</category>
+      <description>數位積體電路 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 08:48:07 +0000</pubDate>
+    </item>
+    <item>
+      <title>6T SRAM 尺寸比：讀得穩，也要寫得進去</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/sram-read-write-sizing/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/sram-read-write-sizing/</guid>
+      <category>數位積體電路</category>
+      <description>數位積體電路 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 08:30:52 +0000</pubDate>
+    </item>
+    <item>
+      <title>二補數加減器：同一條進位鏈怎麼同時算 A＋B 和 A−B？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/shared-twos-complement-addsub/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/shared-twos-complement-addsub/</guid>
+      <category>數位積體電路</category>
+      <description>數位積體電路 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 08:08:28 +0000</pubDate>
+    </item>
+    <item>
+      <title>進位儲存加法器：3:2 壓縮怎麼把三列變成兩列？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/carry-save-compressors/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/carry-save-compressors/</guid>
+      <category>數位積體電路</category>
+      <description>數位積體電路 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 08:08:28 +0000</pubDate>
+    </item>
+    <item>
+      <title>Carry-skip、carry-select 與並行前綴：三種加速進位的方法</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/carry-architecture-tradeoffs/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/carry-architecture-tradeoffs/</guid>
+      <category>數位積體電路</category>
+      <description>數位積體電路 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 08:08:28 +0000</pubDate>
+    </item>
+    <item>
+      <title>時序約束 SDC：從時鐘與 I/O 預算讀出 STA 餘裕</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/sdc-constraints-and-slack/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/sdc-constraints-and-slack/</guid>
+      <category>數位積體電路</category>
+      <description>數位積體電路 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 15:46:55 +0800</pubDate>
+    </item>
+    <item>
+      <title>PVT 與 RC 角落：同一條加法器路徑為何在慢角落超時？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/pvt-rc-corner-timing/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/pvt-rc-corner-timing/</guid>
+      <category>數位積體電路</category>
+      <description>數位積體電路 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 15:46:55 +0800</pubDate>
+    </item>
+    <item>
+      <title>標準元件的 Liberty 與 LEF：用同一顆 DFF_X1 對照</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/liberty-lef-cell/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/liberty-lef-cell/</guid>
+      <category>數位積體電路</category>
+      <description>數位積體電路 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 15:46:55 +0800</pubDate>
+    </item>
+    <item>
+      <title>切換活動與功耗：同一批加法，改順序會差多少？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/adder-switching-power/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/adder-switching-power/</guid>
+      <category>數位積體電路</category>
+      <description>數位積體電路 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 15:46:55 +0800</pubDate>
+    </item>
+    <item>
+      <title>兩相鎖存器：什麼時候能借時，什麼時候會穿透？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/two-phase-latch-timing/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/two-phase-latch-timing/</guid>
+      <category>數位積體電路</category>
+      <description>數位積體電路 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 15:21:59 +0800</pubDate>
+    </item>
+    <item>
+      <title>傳輸閘鎖存器：關門後，誰把原來的值留住？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/static-transmission-gate-latch/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/static-transmission-gate-latch/</guid>
+      <category>數位積體電路</category>
+      <description>數位積體電路 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 15:21:59 +0800</pubDate>
+    </item>
+    <item>
+      <title>正緣暫存器的三個時間：setup、hold 與 clock-to-Q</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/dff-timing-characterization/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/dff-timing-characterization/</guid>
+      <category>數位積體電路</category>
+      <description>數位積體電路 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 15:21:59 +0800</pubDate>
+    </item>
+    <item>
+      <title>位準轉換器：低電壓訊號怎麼跨到高電壓域？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/level-shifter/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/digital-integrated-circuits/level-shifter/</guid>
+      <category>數位積體電路</category>
+      <description>數位積體電路 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 06:47:15 +0000</pubDate>
+    </item>
+  </channel>
+</rss>

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>讀值恰好是 1 秒，機率為零還能更新嗎？｜原理探索所</title><meta name="description" content="用儀器的讀值區間，推導條件密度版的貝氏更新。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/probability/">機率</a> / <a href="/principle-explorer-pages/mathematics/probability/joint-distributions/">聯合分布、變換與卷積</a></p>
+<h1>讀值恰好是 1 秒，機率為零還能更新嗎？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/probability/previews/continuous-bayes-from-density.svg" width="650" height="166" alt="用儀器的讀值區間，推導條件密度版的貝氏更新。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">設備有兩種工作模式。較慢的模式先驗占 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">1/3</annotation></semantics></math>，等待時間給定該模式時在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">[</mo><mn>0</mn><mo>,</mo><mn>4</mn><mo form="postfix" stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[0,4]</annotation></semantics></math> 均勻。較快的模式先驗占 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">2/3</annotation></semantics></math>，時間在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">[</mo><mn>0</mn><mo>,</mo><mn>2</mn><mo form="postfix" stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[0,2]</annotation></semantics></math> 均勻。讀值是 1 秒時，較慢模式的可能性有多大？</p></header>
+<section id="narrow-interval">
+<h2 data-topic-terms="連續讀值的貝氏更新">先把讀值當成一個窄區間</h2>
+<p>設模式為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math>、等待時間為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>。若儀器只顯示到某個精度，例如把結果落在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">[</mo><mn>0.95</mn><mo>,</mo><mn>1.05</mn><mo form="postfix" stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[0.95,1.05]</annotation></semantics></math> 都記成 1 秒，就用事件的貝氏公式。</p>
+<p>慢模式在這段時間內的機率是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.10</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">0.10/4</annotation></semantics></math>，快模式是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0.10</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">0.10/2</annotation></semantics></math>。分子要乘上慢模式先驗，分母則加上兩種模式的加權結果。得到</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mi>/</mi><mn>3</mn><mo form="postfix" stretchy="false">)</mo><mo form="prefix" stretchy="false">(</mo><mn>0.10</mn><mi>/</mi><mn>4</mn><mo form="postfix" stretchy="false">)</mo></mrow><mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mi>/</mi><mn>3</mn><mo form="postfix" stretchy="false">)</mo><mo form="prefix" stretchy="false">(</mo><mn>0.10</mn><mi>/</mi><mn>4</mn><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mi>/</mi><mn>3</mn><mo form="postfix" stretchy="false">)</mo><mo form="prefix" stretchy="false">(</mo><mn>0.10</mn><mi>/</mi><mn>2</mn><mo form="postfix" stretchy="false">)</mo></mrow></mfrac><mo>=</mo><mfrac><mn>1</mn><mn>5</mn></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{(1/3)(0.10/4)}{(1/3)(0.10/4)+(2/3)(0.10/2)}=\frac15.</annotation></semantics></math></p>
+<p>在兩個密度都平坦的地方，這段時間縮得再窄，長度都會約掉。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 148" role="img" aria-label="Conditional densities at one second" data-lesson-diagram>
+<polyline points="31.00,108.00 313.00,108.00" fill="none" stroke="#234638" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="97.66666666666667" y="79.0" width="34" height="29.0" fill="#2c7261"/>
+<text x="114.66666666666667" y="71.0" fill="#2c7261" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">1/4</text>
+<text x="114.66666666666667" y="130" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Slow</text>
+<rect x="212.33333333333334" y="50.0" width="34" height="58.0" fill="#a34b30"/>
+<text x="229.33333333333334" y="42.0" fill="#a34b30" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">1/2</text>
+<text x="229.33333333333334" y="130" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Fast</text>
+</svg><figcaption>兩種條件密度在 1 秒附近都平坦。落入相同讀值區間的機率，快模式是慢模式的兩倍。</figcaption></figure>
+</section>
+<section id="conditional-density-bayes">
+<h2 data-topic-terms="密度版貝氏公式|Bayes rule for densities">用密度寫一般的公式</h2>
+<p>若兩種模式的條件密度為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi>T</mi><mo>∣</mo><mi>J</mi></mrow></msub><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo>∣</mo><mi>j</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">f_{T\mid J}(t\mid j)</annotation></semantics></math>，且 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> 處有正的邊際密度，可以用</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>J</mi><mo>=</mo><mi>j</mi><mo>∣</mo><mi>T</mi><mo>=</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mfrac><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>J</mi><mo>=</mo><mi>j</mi><mo form="postfix" stretchy="false">)</mo><msub><mi>f</mi><mrow><mi>T</mi><mo>∣</mo><mi>J</mi></mrow></msub><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo>∣</mo><mi>j</mi><mo form="postfix" stretchy="false">)</mo></mrow><mrow><munder><mo>∑</mo><mi>k</mi></munder><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>J</mi><mo>=</mo><mi>k</mi><mo form="postfix" stretchy="false">)</mo><msub><mi>f</mi><mrow><mi>T</mi><mo>∣</mo><mi>J</mi></mrow></msub><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo>∣</mo><mi>k</mi><mo form="postfix" stretchy="false">)</mo></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">P(J=j\mid T=t)=\frac{P(J=j)f_{T\mid J}(t\mid j)}
+{\sum_k P(J=k)f_{T\mid J}(t\mid k)}.</annotation></semantics></math></p>
+<p>這裡用量測的條件密度更新離散模式的後驗機率。分子用的是密度，公式沒有用零機率的單點事件當分母。在分母有正值且兩個條件密度都連續的點，可以把它理解為前一節區間逐漸縮小的極限。密度在個別點的取值可因版本而異，遇到支撐端點的精確讀值，可以直接用實際儀器所代表的區間。</p>
+</section>
+<section id="bayes-four-variants">
+<h2 data-topic-terms="貝氏公式四種型態|連續變數的貝氏公式|連續後驗密度|Bayes four variants">貝氏公式的四種型態：離散用加總，連續用積分</h2>
+<p>貝氏公式用讀值 <var>y</var> 更新未知量 <var>X</var>。先將「先驗 × 量測模型」寫成聯合分布的權重，再除以能產生同一讀值的總權重。<strong>未知量的型態</strong>決定後驗是機率還是密度，也決定分母對候選值用加總或積分；<strong>讀值的型態</strong>則決定量測模型與分母是機率還是密度。</p>
+<figure class="lesson-figure">
+<svg viewBox="0 0 304 155" width="304" height="155" style="max-width:100%;height:auto" role="img" aria-labelledby="bayes-l10-title bayes-l10-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="bayes-l10-title">同一模型的生成與推論方向</title><desc id="bayes-l10-desc">未知量 X 經量測模型向右產生觀測 Y；得到 Y 後，推論方向向左，求 X 在此觀測下的後驗。</desc>
+<g fill="#dbeafe" stroke="#1e40af" stroke-width="1.5"><rect x="8" y="67" width="86" height="40" rx="6"/><rect x="210" y="67" width="86" height="40" rx="6"/></g>
+<g fill="none" stroke="#334155" stroke-width="2"><path d="M94 76H210l-8-5m8 5-8 5"/><path d="M210 98H94l8-5m-8 5 8 5" stroke-dasharray="5 3"/></g>
+<g fill="#172554" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle"><text x="152" y="56">量測模型</text><text x="152" y="126">依讀值更新</text><text x="51" y="92">未知量 X</text><text x="253" y="92">觀測 Y</text></g>
+</svg>
+<figcaption>實線向右是如何產生觀測；虛線向左是觀察後怎麼更新未知量。用的是同一份聯合分布，不是把量測公式的變數名稱直接對調。</figcaption>
+</figure>
+<p>下列 <var>p</var> 代表離散機率質量，<var>f</var> 代表連續密度，<var>L(x)</var> 代表<strong>固定這次讀值 <var>y</var></strong> 時，不同 <var>x</var> 的量測機率或密度。每列的後驗成立於分母有限且大於 0 的讀值；連續情形採對應的密度版本。</p>
+<ul>
+<li><strong>未知離散、讀值離散：</strong><var>L(x)=p<sub>Y|X</sub>(y|x)</var>；後驗質量是 <var>p<sub>X</sub>(x)L(x)/Σ<sub>u</sub>p<sub>X</sub>(u)L(u)</var>，分母是 <var>p<sub>Y</sub>(y)</var>。</li>
+<li><strong>未知離散、讀值連續：</strong><var>L(x)=f<sub>Y|X</sub>(y|x)</var>；後驗質量仍以 <var>Σ<sub>u</sub>p<sub>X</sub>(u)L(u)</var> 正規化，這次分母是 <var>f<sub>Y</sub>(y)</var>。上節的快慢模式就是這一格。</li>
+<li><strong>未知連續、讀值離散：</strong><var>L(x)=p<sub>Y|X</sub>(y|x)</var>；後驗密度是 <var>f<sub>X</sub>(x)L(x)/∫ f<sub>X</sub>(u)L(u)du</var>，分母是 <var>p<sub>Y</sub>(y)</var>。</li>
+<li><strong>未知連續、讀值連續：</strong><var>L(x)=f<sub>Y|X</sub>(y|x)</var>；後驗密度同樣以 <var>∫ f<sub>X</sub>(u)L(u)du</var> 正規化，但分母是 <var>f<sub>Y</sub>(y)</var>。</li>
+</ul>
+<p>例如全連續時，同一個聯合密度可以寫成 <var>f<sub>X</sub>(x) f<sub>Y|X</sub>(y|x)=f<sub>Y</sub>(y) f<sub>X|Y</sub>(x|y)</var>。左式對未知量積分是 <var>f<sub>Y</sub>(y)</var>；除下去得到右側的後驗密度，沿 <var>x</var> 積分為 1。離散讀值改用相應的機率質量；若未知是離散量，則改對它加總。<strong>若讀值連續，分母不是 <var>P(Y=y)</var></strong>；而後驗若是密度，必須積過一段才能得機率。</p>
+<h3>算一遍｜看到第二折點，反推第一折點</h3>
+<p>一根長 1 的棒先均勻選 <var>X∈(0,1)</var>，再均勻選 <var>Y∈(0,X)</var>。讀到 <var>Y=1/2</var> 後，第一折點不可能低於 <var>1/2</var>；候選 <var>1/2&lt;x&lt;1</var> 的先驗密度為 1，量測密度為 <var>1/x</var>。分母為 <var>∫<sub>1/2</sub><sup>1</sup>(1/u)du=ln 2</var>，所以後驗在這段為 <var>1/(x ln 2)</var>，其餘為 0。想知道第一折點是否超過 <var>3/4</var>，要積 <var>∫<sub>3/4</sub><sup>1</sup>1/(x ln 2)dx=ln(4/3)/ln 2</var>。留下來的候選不是均勻分布，因為短一點的左段在同一個讀值附近給較大的量測密度。</p>
+<div class="lesson-check">
+<h3>自查｜未知是長度，讀值只有 0 或 1</h3>
+<p>未知量 <var>X</var> 在 <var>(0,1)</var> 均勻。條件於 <var>X=x</var> 時，感測器有 <var>x²</var> 的機率回報 <var>Y=1</var>，其餘回報 0。現在收到 1。請寫出分母是機率還是密度、求後驗密度（含範圍），以及 <var>P(X&gt;1/2 | Y=1)</var>。</p>
+<details><summary>看解答</summary>
+<p>讀值是離散的，分母是機率 <var>P(Y=1)=∫<sub>0</sub><sup>1</sup>1·u²du=1/3</var>。未知量是連續的，後驗在 <var>(0,1)</var> 為密度 <var>3x²</var>，其他為 0。右半段的後驗機率為 <var>∫<sub>1/2</sub><sup>1</sup>3x²dx=1−1/8=7/8</var>。</p>
+</details>
+</div>
+<p class="source-note">教材：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/1bad28ade47c5b1ca9f58f7041057d2c_MITRES_6_012S18_L10.pdf#page=10">MIT RES.6-012，第 10 講，第 10–11 頁</a>。重繪第 10 頁量測／推論方向，例題用第 6–7 頁折棒模型反推，自查為自編。</p>
+</section>
+<section id="binary-gaussian-posterior">
+<h2 data-topic-terms="二元訊號的貝氏更新|高斯雜訊|binary signal posterior">二元訊號遇到高斯雜訊：讀到某個數，原訊號是哪一個？</h2>
+<p>若未知訊號 <var>K</var> 只能是 <var>−1</var> 或 <var>+1</var>，但觀測 <var>Y</var> 是連續的，兩個候選值的後驗是兩個機率，不是兩個密度。用各候選值的先驗機率乘上同一讀值的條件密度，再讓兩個權重加起來等於 1。</p>
+<h3>教材例｜兩個訊號先驗一樣，讀值混入標準常態雜訊</h3>
+<p>取 <var>P(K=1)=P(K=−1)=1/2</var>，觀察 <var>Y=K+W</var>，其中 <var>W∼N(0,1)</var> 且獨立於 <var>K</var>。給定 <var>K=k</var>，加上常數只把雜訊的中心平移到 <var>k</var>，因此 <var>f<sub>Y|K</sub>(y|k)=φ(y−k)</var>，其中 <var>φ(t)=e<sup>−t²/2</sup>/√(2π)</var>。</p>
+<figure class="lesson-figure">
+<svg viewBox="0 0 312 184" width="312" height="184" style="max-width:100%;height:auto" role="img" aria-labelledby="binary-l10-title binary-l10-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="binary-l10-title">兩條條件常態密度在相同讀值的高度</title><desc id="binary-l10-desc">標準差都是 1；虛線中心在 −1、實線中心在 +1。兩條密度在 y=0 交會；垂直線固定 y=+1，在此實線高度較大。</desc>
+<g fill="none" stroke="#475569"><path d="M23 143H296M24 143V28"/><path d="M125 143v5M159 143v5M193 143v5" stroke-width="1.5"/><path d="M193 143V48" stroke="#64748b" stroke-dasharray="2 3"/></g>
+<path d="M23 141.9446L24 141.8478L25 141.7431L26 141.6302L27 141.5083L28 141.3771L29 141.2358L30 141.0838L31 140.9206L32 140.7454L33 140.5576L34 140.3564L35 140.1412L36 139.9110L37 139.6653L38 139.4030L39 139.1236L40 138.8260L41 138.5095L42 138.1731L43 137.8160L44 137.4374L45 137.0362L46 136.6116L47 136.1627L48 135.6886L49 135.1884L50 134.6612L51 134.1061L52 133.5223L53 132.9088L54 132.2650L55 131.5899L56 130.8829L57 130.1431L58 129.3701L59 128.5630L60 127.7214L61 126.8447L62 125.9324L63 124.9842L64 123.9998L65 122.9790L66 121.9215L67 120.8273L68 119.6966L69 118.5293L70 117.3258L71 116.0864L72 114.8116L73 113.5019L74 112.1580L75 110.7808L76 109.3712L77 107.9303L78 106.4593L79 104.9595L80 103.4324L81 101.8795L82 100.3027L83 98.7037L84 97.0846L85 95.4475L86 93.7945L87 92.1282L88 90.4509L89 88.7652L90 87.0738L91 85.3796L92 83.6854L93 81.9941L94 80.3089L95 78.6328L96 76.9691L97 75.3210L98 73.6916L99 72.0845L100 70.5028L101 68.9499L102 67.4291L103 65.9439L104 64.4973L105 63.0928L106 61.7334L107 60.4224L108 59.1628L109 57.9576L110 56.8096L111 55.7217L112 54.6965L113 53.7365L114 52.8440L115 52.0214L116 51.2707L117 50.5937L118 49.9922L119 49.4678L120 49.0217L121 48.6552L122 48.3691L123 48.1642L124 48.0411L125 48.0000L126 48.0411L127 48.1642L128 48.3691L129 48.6552L130 49.0217L131 49.4678L132 49.9922L133 50.5937L134 51.2707L135 52.0214L136 52.8440L137 53.7365L138 54.6965L139 55.7217L140 56.8096L141 57.9576L142 59.1628L143 60.4224L144 61.7334L145 63.0928L146 64.4973L147 65.9439L148 67.4291L149 68.9499L150 70.5028L151 72.0845L152 73.6916L153 75.3210L154 76.9691L155 78.6328L156 80.3089L157 81.9941L158 83.6854L159 85.3796L160 87.0738L161 88.7652L162 90.4509L163 92.1282L164 93.7945L165 95.4475L166 97.0846L167 98.7037L168 100.3027L169 101.8795L170 103.4324L171 104.9595L172 106.4593L173 107.9303L174 109.3712L175 110.7808L176 112.1580L177 113.5019L178 114.8116L179 116.0864L180 117.3258L181 118.5293L182 119.6966L183 120.8273L184 121.9215L185 122.9790L186 123.9998L187 124.9842L188 125.9324L189 126.8447L190 127.7214L191 128.5630L192 129.3701L193 130.1431L194 130.8829L195 131.5899L196 132.2650L197 132.9088L198 133.5223L199 134.1061L200 134.6612L201 135.1884L202 135.6886L203 136.1627L204 136.6116L205 137.0362L206 137.4374L207 137.8160L208 138.1731L209 138.5095L210 138.8260L211 139.1236L212 139.4030L213 139.6653L214 139.9110L215 140.1412L216 140.3564L217 140.5576L218 140.7454L219 140.9206L220 141.0838L221 141.2358L222 141.3771L223 141.5083L224 141.6302L225 141.7431L226 141.8478L227 141.9446L228 142.0342L229 142.1169L230 142.1932L231 142.2636L232 142.3284L233 142.3881L234 142.4429L235 142.4932L236 142.5394L237 142.5818L238 142.6206L239 142.6560L240 142.6885L241 142.7181L242 142.7451L243 142.7698L244 142.7922L245 142.8126L246 142.8311L247 142.8480L248 142.8633L249 142.8771L250 142.8897L251 142.9010L252 142.9113L253 142.9206L254 142.9289L255 142.9364L256 142.9432L257 142.9493L258 142.9548L259 142.9597L260 142.9642L261 142.9681L262 142.9717L263 142.9749L264 142.9777L265 142.9802L266 142.9825L267 142.9845L268 142.9863L269 142.9879L270 142.9893L271 142.9906L272 142.9917L273 142.9927L274 142.9936L275 142.9944L276 142.9950L277 142.9957L278 142.9962L279 142.9967L280 142.9971L281 142.9975L282 142.9978L283 142.9981L284 142.9983L285 142.9985L286 142.9987L287 142.9989L288 142.9990L289 142.9992L290 142.9993L291 142.9994L292 142.9995L293 142.9995L294 142.9996L295 142.9996" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="5 3"/>
+<path d="M23 142.9996L24 142.9996L25 142.9995L26 142.9995L27 142.9994L28 142.9993L29 142.9992L30 142.9990L31 142.9989L32 142.9987L33 142.9985L34 142.9983L35 142.9981L36 142.9978L37 142.9975L38 142.9971L39 142.9967L40 142.9962L41 142.9957L42 142.9950L43 142.9944L44 142.9936L45 142.9927L46 142.9917L47 142.9906L48 142.9893L49 142.9879L50 142.9863L51 142.9845L52 142.9825L53 142.9802L54 142.9777L55 142.9749L56 142.9717L57 142.9681L58 142.9642L59 142.9597L60 142.9548L61 142.9493L62 142.9432L63 142.9364L64 142.9289L65 142.9206L66 142.9113L67 142.9010L68 142.8897L69 142.8771L70 142.8633L71 142.8480L72 142.8311L73 142.8126L74 142.7922L75 142.7698L76 142.7451L77 142.7181L78 142.6885L79 142.6560L80 142.6206L81 142.5818L82 142.5394L83 142.4932L84 142.4429L85 142.3881L86 142.3284L87 142.2636L88 142.1932L89 142.1169L90 142.0342L91 141.9446L92 141.8478L93 141.7431L94 141.6302L95 141.5083L96 141.3771L97 141.2358L98 141.0838L99 140.9206L100 140.7454L101 140.5576L102 140.3564L103 140.1412L104 139.9110L105 139.6653L106 139.4030L107 139.1236L108 138.8260L109 138.5095L110 138.1731L111 137.8160L112 137.4374L113 137.0362L114 136.6116L115 136.1627L116 135.6886L117 135.1884L118 134.6612L119 134.1061L120 133.5223L121 132.9088L122 132.2650L123 131.5899L124 130.8829L125 130.1431L126 129.3701L127 128.5630L128 127.7214L129 126.8447L130 125.9324L131 124.9842L132 123.9998L133 122.9790L134 121.9215L135 120.8273L136 119.6966L137 118.5293L138 117.3258L139 116.0864L140 114.8116L141 113.5019L142 112.1580L143 110.7808L144 109.3712L145 107.9303L146 106.4593L147 104.9595L148 103.4324L149 101.8795L150 100.3027L151 98.7037L152 97.0846L153 95.4475L154 93.7945L155 92.1282L156 90.4509L157 88.7652L158 87.0738L159 85.3796L160 83.6854L161 81.9941L162 80.3089L163 78.6328L164 76.9691L165 75.3210L166 73.6916L167 72.0845L168 70.5028L169 68.9499L170 67.4291L171 65.9439L172 64.4973L173 63.0928L174 61.7334L175 60.4224L176 59.1628L177 57.9576L178 56.8096L179 55.7217L180 54.6965L181 53.7365L182 52.8440L183 52.0214L184 51.2707L185 50.5937L186 49.9922L187 49.4678L188 49.0217L189 48.6552L190 48.3691L191 48.1642L192 48.0411L193 48.0000L194 48.0411L195 48.1642L196 48.3691L197 48.6552L198 49.0217L199 49.4678L200 49.9922L201 50.5937L202 51.2707L203 52.0214L204 52.8440L205 53.7365L206 54.6965L207 55.7217L208 56.8096L209 57.9576L210 59.1628L211 60.4224L212 61.7334L213 63.0928L214 64.4973L215 65.9439L216 67.4291L217 68.9499L218 70.5028L219 72.0845L220 73.6916L221 75.3210L222 76.9691L223 78.6328L224 80.3089L225 81.9941L226 83.6854L227 85.3796L228 87.0738L229 88.7652L230 90.4509L231 92.1282L232 93.7945L233 95.4475L234 97.0846L235 98.7037L236 100.3027L237 101.8795L238 103.4324L239 104.9595L240 106.4593L241 107.9303L242 109.3712L243 110.7808L244 112.1580L245 113.5019L246 114.8116L247 116.0864L248 117.3258L249 118.5293L250 119.6966L251 120.8273L252 121.9215L253 122.9790L254 123.9998L255 124.9842L256 125.9324L257 126.8447L258 127.7214L259 128.5630L260 129.3701L261 130.1431L262 130.8829L263 131.5899L264 132.2650L265 132.9088L266 133.5223L267 134.1061L268 134.6612L269 135.1884L270 135.6886L271 136.1627L272 136.6116L273 137.0362L274 137.4374L275 137.8160L276 138.1731L277 138.5095L278 138.8260L279 139.1236L280 139.4030L281 139.6653L282 139.9110L283 140.1412L284 140.3564L285 140.5576L286 140.7454L287 140.9206L288 141.0838L289 141.2358L290 141.3771L291 141.5083L292 141.6302L293 141.7431L294 141.8478L295 141.9446" fill="none" stroke="#1e40af" stroke-width="2"/>
+<circle cx="193" cy="48" r="3" fill="#1e40af"/><circle cx="193" cy="130.14" r="3" fill="#334155"/>
+<g font-family="system-ui,sans-serif" font-size="14" fill="#172554"><text x="79" y="29">K = −1</text><text x="210" y="29">K = +1</text><text x="117" y="166">−1</text><text x="155" y="166">0</text><text x="188" y="166">+1</text><text x="289" y="165">y</text></g>
+</svg>
+<figcaption>虛線是 <var>K=−1</var> 的條件密度，實線是 <var>K=+1</var>。在同一個讀值向上看兩條曲線；比較的是密度高度，不是每條曲線下的總面積（兩者都等於 1）。</figcaption>
+</figure>
+<p>依全機率，<var>f<sub>Y</sub>(y)=[φ(y−1)+φ(y+1)]/2</var>。貝氏更新時兩個先驗 <var>1/2</var> 約掉，式子化成</p>
+<p class="math-line"><var>P(K=1|Y=y)=φ(y−1)/[φ(y−1)+φ(y+1)]</var><br><var>=1/[1+e<sup>−2y</sup>]</var>，因為 <var>φ(y+1)/φ(y−1)=exp{−[(y+1)²−(y−1)²]/2}=e<sup>−2y</sup></var>。</p>
+<p>讀值 <var>y=1</var> 時，正訊號的後驗約為 0.881，仍不是 1，因為負訊號在雜訊下也有可能產生接近 1 的讀值。讀值 <var>y=0</var> 時兩個條件密度相同，故後驗回到先驗 <var>1/2</var>。這個分母是連續觀測的密度，對所有有限 <var>y</var> 都大於 0。</p>
+<div class="lesson-check">
+<h3>自查｜先驗偏向負訊號，雜訊也變大</h3>
+<p>仍用 <var>Y=K+W</var>，但 <var>P(K=1)=1/4</var>，<var>P(K=−1)=3/4</var>，且獨立雜訊改為 <var>W∼N(0,4)</var>（方差 4）。請算 <var>Y=0</var> 與 <var>Y=1</var> 時正訊號的後驗機率，並判斷後者是否超過 <var>1/2</var>。可以保留指數式。</p>
+<details><summary>看解答</summary>
+<p>在 <var>y=0</var>，兩個條件密度仍等高，正訊號的後驗維持 <var>1/4</var>。在 <var>y=1</var>，兩條曲線共用同一常數，負訊號的密度相對於正訊號為 <var>exp(−2²/(2·4))=e<sup>−1/2</sup></var>。先驗的負對正比為 3，所以正訊號後驗是 <var>1/(1+3e<sup>−1/2</sup>)≈0.355</var>，小於 <var>1/2</var>。讀值讓正訊號比原本更可信，但還不足以逆轉先驗。</p>
+</details>
+</div>
+<p class="source-note">教材：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/1bad28ade47c5b1ca9f58f7041057d2c_MITRES_6_012S18_L10.pdf#page=12">MIT RES.6-012，第 10 講，第 12 頁</a>、<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/resources/detection-of-a-binary-signal/">L10.10 二元訊號例</a>。依原參數補上密度比較圖，自查為自編。</p>
+</section>
+<section id="coin-bias-one-toss">
+<h2 data-topic-terms="硬幣偏差的後驗密度|單次擲幣|coin bias posterior">只擲一次硬幣，怎麼更新它的正面機率？</h2>
+<p>硬幣出正面的機率是未知參數 <var>Y</var>，它可在 0 到 1 之間連續取值。擲一次的結果 <var>K</var> 卻只有 1（正面）和 0（反面）。觀察後要改的是 <var>Y</var> 的<strong>密度</strong>，不是把一次結果當成硬幣的真實正面機率。</p>
+<h3>教材例｜用均勻先驗，看到一次正面</h3>
+<p>先假設 <var>Y</var> 在 <var>(0,1)</var> 均勻，故先驗密度是 1，範圍外為 0。這是本例採用的模型，不是所有硬幣都必須採均勻先驗。給定 <var>Y=y</var>，<var>P(K=1|Y=y)=y</var>，<var>P(K=0|Y=y)=1−y</var>。先把所有可能的正面機率納入，正面的總機率為</p>
+<p class="math-line"><var>P(K=1)=∫<sub>0</sub><sup>1</sup>1·u du=1/2</var>。</p>
+<p>收到正面後，候選 <var>y</var> 的新權重是先驗密度乘上似然 <var>1·y</var>。用上面的總機率正規化，在 <var>0&lt;y&lt;1</var> 得 <strong><var>f<sub>Y|K</sub>(y|1)=y/(1/2)=2y</var></strong>，其他位置取 0。密度積分 <var>∫<sub>0</sub><sup>1</sup>2y dy=1</var>；端點 <var>Y=1</var> 仍是機率為 0 的單點。</p>
+<figure class="lesson-figure">
+<svg viewBox="0 0 304 179" width="304" height="179" style="max-width:100%;height:auto" role="img" aria-labelledby="coin-l10-title coin-l10-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="coin-l10-title">看見正面前後的正面機率密度</title>
+<desc id="coin-l10-desc">橫軸 y 是正面機率，從 0 到 1。虛線是高度為 1 的均勻先驗，實線是從原點升到 y 等於 1 時高度為 2 的後驗。陰影是在 y 大於 1/2 的斜線下，不是單個點的高度。</desc>
+<path d="M135 145V95L225 45V145Z" fill="#bfdbfe"/>
+<path d="M45 24V145H263M41 95H45M41 45H45M135 145V150M225 145V150" fill="none" stroke="#475569" stroke-width="1.5"/>
+<path d="M45 95H225" fill="none" stroke="#334155" stroke-width="2" stroke-dasharray="5 3"/>
+<path d="M45 145L225 45" fill="none" stroke="#1e40af" stroke-width="2.5"/>
+<g font-family="system-ui,sans-serif" font-size="14" fill="#172554"><text x="16" y="21">密度</text><text x="25" y="49">2</text><text x="25" y="99">1</text><text x="41" y="166">0</text><text x="123" y="166">1/2</text><text x="222" y="166">1</text><text x="257" y="166">y</text><text x="105" y="31">正面後：2y（實線）</text><text x="50" y="86">先驗（虛線）</text></g>
+</svg>
+<figcaption>正面使較大的 <var>y</var> 獲得較大權重。陰影是「正面機率大於一半」在後驗下的機率；不是在橫軸直接把一半當作答案。</figcaption>
+</figure>
+<p>更新前，<var>P(Y&gt;1/2)=1/2</var>；更新後，陰影面積為 <var>∫<sub>1/2</sub><sup>1</sup>2y dy=[y²]<sub>1/2</sub><sup>1</sup>=3/4</var>。所以一個正面提高了硬幣偏向正面的可信度，但不代表已確定它偏向正面，也不代表正面機率固定等於 <var>3/4</var>。</p>
+<div class="lesson-check">
+<h3>自查｜同一個先驗，這次擲到反面</h3>
+<p><var>Y</var> 仍是在 <var>(0,1)</var> 均勻的未知正面機率。給定 <var>Y=y</var> 時，反面的機率是 <var>1−y</var>；這次確實得到反面。請算反面的總機率、<var>Y</var> 的後驗密度（含範圍），以及 <var>P(Y&gt;3/4|K=0)</var>。</p>
+<details><summary>看解答</summary>
+<p><var>P(K=0)=∫<sub>0</sub><sup>1</sup>(1−u)du=1/2</var>。後驗在 <var>(0,1)</var> 內是 <var>2(1−y)</var>、外面為 0；從 0 積到 1 得 1。再取右尾，<var>∫<sub>3/4</sub><sup>1</sup>2(1−y)dy=[−(1−y)²]<sub>3/4</sub><sup>1</sup>=1/16</var>，比先驗的 <var>1/4</var> 小。</p>
+</details>
+</div>
+<p class="source-note">教材：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/1bad28ade47c5b1ca9f58f7041057d2c_MITRES_6_012S18_L10.pdf#page=13">MIT RES.6-012，第 10 講，第 13 頁</a>及 <a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/f1074bbe4e918632cae474e7c41ef45b_wnts35dE1Sg.pdf">L10.11 逐字稿</a>。重繪正面後的線性密度，加入先驗與區域面積對照；自查為自編。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜兩個模式只有一個能到這裡</h2>
+<p>量測落在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">[</mo><mn>2.9</mn><mo>,</mo><mn>3.1</mn><mo form="postfix" stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[2.9,3.1]</annotation></semantics></math> 時，慢模式的後驗機率為何？若只知道落在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">[</mo><mn>1.8</mn><mo>,</mo><mn>2.2</mn><mo form="postfix" stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">[1.8,2.2]</annotation></semantics></math>，答案又是多少？</p>
+<details class="note"><summary>核對答案</summary><p>第一段只在慢模式的支撐內，後驗是 1。第二段在慢模式的有效長度為 0.4，在快模式的有效長度為 0.2，所以兩個條件機率都等於 0.1。觀察資料對兩個模式同樣可能，後驗維持先驗 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">1/3</annotation></semantics></math>。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Bertsekas 與 Tsitsiklis，Introduction to Probability 第 2 版 §3.6，本地 PDF 第 188 頁起。</p><p><a href="/principle-explorer-pages/mathematics/probability/joint-distributions/#article-directory">回單元文章目錄</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>交易、虛擬序列與驗證環境｜原理探索所</title>
+<meta name="description" content="從一筆交易的回應出發，讓兩個 sequencer 協力重現同拍進出。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+</head><body class="unit-index course-index sv-course" data-atlas-domain="domain-cs"><main class="unit-page unit-roadmap">
+<header class="unit-intro"><h1>交易、虛擬序列與驗證環境</h1>
+<p class="unit-summary">從一筆交易的回應出發，讓兩個 sequencer 協力重現同拍進出。</p>
+<p class="unit-count">3 篇文章</p>
+</header>
+<section class="unit-section unit-directory"><h2 id="article-directory">文章目錄</h2>
+<ol id="curriculum-directory" data-directory="articles" aria-label="文章目錄">
+<li><a class="directory-row" href="/principle-explorer-pages/uvm/transactions/"><span class="directory-number">01</span><span class="directory-copy"><strong>UVM 交易與回應｜從送出要求到取得結果</strong><span class="directory-note">追一筆資料 9，區分 sequence 送出要求、driver 完成入口握手、scoreboard 核對出口。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/uvm/virtual-sequences/"><span class="directory-number">02</span><span class="directory-copy"><strong>UVM 虛擬序列｜協調資料與下游控制</strong><span class="directory-note">用同一個 Ready/Valid 緩衝器，協調送資料與改變下游就緒狀態，重現同拍交舊收新。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/uvm/environment-phases/"><span class="directory-number">03</span><span class="directory-copy"><strong>UVM 驗證環境與階段｜建立、接線與收尾</strong><span class="directory-note">把兩個 sequencer、driver、monitor 與 scoreboard 收進可重用的環境，建立清楚的測試完成條件。</span></span></a></li>
+</ol>
+<a class="sv-lab-entry" href="/principle-explorer-pages/uvm/stimulus-lab/"><span>Lab 02</span><span class="curriculum-row-copy"><strong>協調兩路序列，核對同拍進出</strong></span></a>
+<a class="curriculum-next" href="/principle-explorer-pages/uvm/verification/"><span>下一單元</span><strong>資料比對、覆蓋回歸與暫存器模型</strong></a>
+</section><footer class="unit-footer"><noscript><a class="unit-link" href="/principle-explorer-pages/uvm/#unit-directory">回 UVM 單元目錄</a></noscript></footer>
+</main><script defer src="/principle-explorer-pages/course-ui.js"></script><script defer src="/principle-explorer-pages/course-tools.js"></script></body></html>

@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TLS 握手時，瀏覽器在確認什麼？｜原理探索所</title><meta name="description" content="沿同一條憑證握手讀出 key share、CertificateVerify 和 Finished。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/tls-handshake-and-keys/">TLS 1.3 與金鑰生命週期</a></p>
+<h1>TLS 握手時，瀏覽器在確認什麼？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/previews/tls-handshake-and-authentication.svg" width="650" height="166" alt="沿同一條憑證握手讀出 key share、CertificateVerify 和 Finished。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">學生按下提交，瀏覽器準備把作業送到課程網站。在送出資料前，它需要建立這次連線的金鑰，確認服務身分，並確認握手內容和對方看到的一致。以下只看 TLS 1.3 的伺服器憑證完整握手。</p></header>
+<section id="key-exchange">
+<h2>先談出握手要用的共享材料</h2>
+<p>瀏覽器的 ClientHello 提供可接受的參數和 key share，伺服器的 ServerHello 回覆選定的參數及自己的 key share。在這個例子使用臨時的 (EC)DH 金鑰交換，雙方從公開交換值和各自的祕密輸入得到共享材料，然後衍生保護後續握手訊息的金鑰。單有這一步，還沒有確認伺服器的身分。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 158" role="img" aria-label="Hello establishes shared material. CertificateVerify uses the certificate key. Finished confirms the handshake secret." data-lesson-diagram>
+<polyline points="22.00,20.00 22.00,131.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="22" cy="20" r="5" fill="#2c7261"/>
+<text x="180" y="26" fill="#234638" font-family="system-ui,sans-serif" font-size="18" text-anchor="middle">Hello + key shares</text>
+<text x="180" y="44" fill="#2c7261" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Establish shared material</text>
+<circle cx="22" cy="70" r="5" fill="#a34b30"/>
+<text x="180" y="76" fill="#234638" font-family="system-ui,sans-serif" font-size="18" text-anchor="middle">CertificateVerify</text>
+<text x="180" y="94" fill="#a34b30" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Signature with certificate key</text>
+<circle cx="22" cy="120" r="5" fill="#2c7261"/>
+<text x="180" y="126" fill="#234638" font-family="system-ui,sans-serif" font-size="18" text-anchor="middle">Finished</text>
+<text x="180" y="144" fill="#2c7261" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Confirm handshake secret</text>
+</svg><figcaption>沿同一條憑證握手讀出 key share、CertificateVerify 和 Finished。</figcaption></figure>
+</section>
+<section id="handshake-authentication">
+<h2 data-topic-terms="CertificateVerify|Finished">憑證、CertificateVerify 和 Finished 各驗一件事</h2>
+<div class="table-scroll"><table aria-label="沿同一條憑證握手讀出 key share、CertificateVerify 和 Finished。" data-reading-table="standard">
+<colgroup>
+<col style="width: 50%"/>
+<col style="width: 50%"/>
+</colgroup>
+<thead>
+<tr>
+<th scope="col">讀到的訊息</th>
+<th scope="col">驗證者要核對的事</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">Certificate</th>
+<td>憑證鏈及限制，還有憑證名稱能否對應預期的網站</td>
+</tr>
+<tr>
+<th scope="row">CertificateVerify</th>
+<td>對方能用憑證對應的私鑰，簽署與這次握手有關並帶正確角色上下文的資料</td>
+</tr>
+<tr>
+<th scope="row">Finished</th>
+<td>對方能用本次握手衍生的驗證資料，確認到目前為止的握手逐字稿</td>
+</tr>
+</tbody>
+</table></div>
+<p>握手逐字稿是把協定指定的握手訊息按順序納入的資料。CertificateVerify 簽的是包含逐字稿摘要及角色上下文的結構。Finished 使用從握手祕密衍生的 finished key 對逐字稿做驗證。這兩者都和所見的握手內容綁定，一個連到憑證私鑰，另一個連到這次交涉出的祕密。</p>
+<p>在這個例子只要求伺服器用憑證認證。客戶端也會發送 Finished，證明它持有對應的握手金鑰，但這一步不等於提交一張學生憑證。若伺服器要求客戶端憑證認證，會送 CertificateRequest。客戶端若提供憑證，就要再用自己的 CertificateVerify 證明持有對應私鑰。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜憑證驗過了，還差哪一步？</h2>
+<p>先接受一條服務憑證鏈，並把名稱對到預期服務。這時能不能略過 CertificateVerify 或 Finished？分別說出它們要驗的兩件事。</p>
+<details class="note"><summary>核對答案</summary><p>兩個都不能略過。CertificateVerify 將這次握手連到憑證所屬的私鑰。Finished 驗這次握手祕密與逐字稿，確定對方確認的是相同的握手內容。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p><a href="https://www.rfc-editor.org/rfc/rfc9846.html">RFC 9846 §§2、4.4.2、4.5.1–4.5.3</a>。可對照 <a href="https://www.rfc-editor.org/rfc/rfc8448.html#section-3">RFC 8448 §3 的公開完整握手跡線</a>。</p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/tls-handshake-and-keys/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/certificate-revocation-evidence/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/tls-record-layer-and-key-schedule/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

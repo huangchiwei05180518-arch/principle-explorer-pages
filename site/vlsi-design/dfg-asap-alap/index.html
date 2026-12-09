@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>從資料相依圖算出 ASAP、ALAP 與排程餘裕｜原理探索所</title>
+<meta name="description" content="資料相依圖（data-flow graph，DFG）用節點表示運算，用有向邊表示後一個運算要讀取前一個運算的結果。高階合成把這些節點排進時脈週期，再決定由哪個硬體元件執行。先用 ASAP 和 ALAP 找出依賴本身允許的時間範圍，下一篇再把資源數量加進來。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="ASAP|ALAP|資料相依圖|DFG">從資料相依圖算出 ASAP、ALAP 與排程餘裕</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-design/previews/dfg-asap-alap.svg" width="520" height="140" alt="同一運算可在邊界 0 至 1 開始。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">資料相依圖（data-flow graph，DFG）用節點表示運算，用有向邊表示後一個運算要讀取前一個運算的結果。高階合成把這些節點排進時脈週期，再決定由哪個硬體元件執行。先用 ASAP 和 ALAP 找出依賴本身允許的時間範圍，下一篇再把資源數量加進來。</p>
+<section id="clock-boundaries"><h2>先約定在哪個邊緣讀寫</h2>
+<p>把第一單元的無號 4 位元加法擴成一筆四數求和。輸入 x、y、z、w 在交易開始時已鎖存。A 算 x+y，B 算 z+w，各保留 5 位元結果。C 再算 A+B，輸出保留到 6 位元。每次加法花一拍，結果在拍末寫回；下一拍才能使用。這個模型每筆交易各自排程，輸入在交易完成前維持不變。</p>
+<p>A 與 B 可以各自開始。C 需要兩者的結果，因此圖上有 A→C 及 B→C 兩條邊。圖裡沒有 A→B 的邊。若硬體只有一顆加法器，A、B 確實得分開執行，但原因會出現在資源限制，資料相依圖本身維持不變。</p>
+<p>下文用 t 表示<strong>時脈邊界</strong>。t=0 是第 1 拍開頭，t=1 是第 1 拍結束和第 2 拍開頭。一個運算在 t 開始、耗時 d 拍，完成邊界是 t+d。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 246" role="img" aria-label="在第 3 拍結束前完成時，A、B 可從邊界 0 或 1 開始，C 可從邊界 1 或 2 開始" width="400" height="246" data-lesson-diagram=""><title>Earliest and latest start</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="15" y="22" font-weight="bold">Earliest and latest start</text><text x="15" y="42">Finish by boundary 3</text><path d="M92 52V174" stroke="#c3d1c9" stroke-dasharray="3 4"/><text x="92" y="195" text-anchor="middle">0</text><path d="M183 52V174" stroke="#c3d1c9" stroke-dasharray="3 4"/><text x="183" y="195" text-anchor="middle">1</text><path d="M274 52V174" stroke="#c3d1c9" stroke-dasharray="3 4"/><text x="274" y="195" text-anchor="middle">2</text><path d="M365 52V174" stroke="#c3d1c9" stroke-dasharray="3 4"/><text x="365" y="195" text-anchor="middle">3</text><text x="35" y="68" font-weight="bold">A</text><path d="M92 63H183" stroke="#087869" stroke-width="4"/><circle cx="92" cy="63" r="6" fill="#087869"/><circle cx="183" cy="63" r="6" fill="#fffcf5" stroke="#087869" stroke-width="2"/><text x="35" y="110" font-weight="bold">B</text><path d="M92 105H183" stroke="#087869" stroke-width="4"/><circle cx="92" cy="105" r="6" fill="#087869"/><circle cx="183" cy="105" r="6" fill="#fffcf5" stroke="#087869" stroke-width="2"/><text x="35" y="152" font-weight="bold">C</text><path d="M183 147H274" stroke="#087869" stroke-width="4"/><circle cx="183" cy="147" r="6" fill="#087869"/><circle cx="274" cy="147" r="6" fill="#fffcf5" stroke="#087869" stroke-width="2"/><path d="M87 174H370" stroke="#466663"/><text x="227" y="216" text-anchor="middle">Clock boundary</text><circle cx="108" cy="234" r="5" fill="#087869"/><text x="119" y="239">Earliest</text><circle cx="212" cy="234" r="5" fill="#fffcf5" stroke="#087869" stroke-width="2"/><text x="223" y="239">Latest</text></g></svg><figcaption>在第 3 拍結束前完成時，A、B 可從邊界 0 或 1 開始，C 可從邊界 1 或 2 開始</figcaption></figure>
+</section>
+<section id="asap"><h2>ASAP 從前往後算最早開始</h2>
+<p>若 u 的結果是 v 的輸入，就必須滿足 t(v)≥t(u)+d(u)。有多個前驅時，v 要等所有結果都準備好，因此取前驅完成邊界的最大值。</p>
+<pre data-language="text" aria-label="建模與推導"><code class="language-text">沒有前驅   E(v) = 0
+有前驅     E(v) = max [ E(u) + d(u) ]，對所有 u → v 取最大值
+</code></pre>
+<p>依拓撲順序，也就是先放前驅再放後繼，先算到 E(A)=E(B)=0。C 要等 max(0+1,0+1)=1，所以 E(C)=1，在邊界 2 完成。可以讓 A、B 同時開始時，這個安排達到最短的兩拍。理由是 A→C 本身就要連做兩個一拍運算，任何合法排程都無法在一拍內做完。</p>
+<p>一般情況下，沿圖往前算出的最早完成時間等於最長依賴路徑的總耗時。在這個階段，它給出加入資源限制後仍然適用的下界。</p>
+</section>
+<section id="lecture-hls-asap-optimality">
+<h2>ASAP 為什麼能排出最短時間？</h2>
+<p>接續<a href="/principle-explorer-pages/vlsi-design/representations/#lecture-hls-operation-scheduling">運算排程的定義</a>，先不限制運算單元數量，也不指定期限。「無限制」並不表示可以忽略相依。整筆從邊界 0 開始；每個運算用固定拍數，必須等前驅結果可用才能開始。</p>
+<p>沿<a href="#asap">拓撲順序</a>算出每個運算的最早開始邊界 E。沒有前驅的運算可以在邊界 0 開始；有前驅的就取各前驅的最早完成邊界中最大的一個。各運算都選這個邊界時，每條相依都得到滿足；只要有足夠單元，沒有另一條限制擋住這個排法。</p>
+<p>為什麼不能更早？任取一份合法排程。沒有前驅的運算不能早於 0。輪到有前驅的運算時，前面的運算在這份排程裏都不可能早於各自的 E，因此它也不可能早於那些最早完成邊界的最大值。依序推到所有運算，可知沒有一份合法排程能使整筆結果比 ASAP 更早出現。找拓撲順序和更新各運算的最早時間，各掃過節點與相依邊即可；以圖的節點數和邊數計，花 O(|V|+|E|) 次圖操作。</p>
+<p>一旦限制單元數量，可用排法只會變少，最短延遲不可能比無資源上限時更短。因此 ASAP 的最短延遲是<a href="/principle-explorer-pages/vlsi-design/resource-constrained-scheduling/#lower-bounds">資源受限問題的一道下界</a>，不是保證能用指定的硬體數量做到的排程。</p>
+<div id="check-lecture-hls-asap-optimality" data-reader-check>
+<h3>自查｜下界一定排得出來嗎？</h3>
+<p>A 需三拍，B 需一拍，兩者都是乘法，彼此獨立。C 是一拍加法，必須等 A、B 都完成。從邊界 0 開始，結果只在拍末可用。先不限制單元數，求整筆最短延遲並說明理由；再改成只有一顆乘法器、同時只能做一個乘法，另有一顆加法器。原下界還有效嗎？還排得出來嗎？</p>
+<details><summary>核對最短延遲與下界</summary><p>單元充足時，A、B 都在 0 開始，分別在 3 和 1 完成；C 從 3 做到 4，共四拍。光 A→C 就要三拍再加一拍，已證明不能少於四拍。只有一顆乘法器時，兩個乘法最快須先後占用四拍，C 再用一拍，最短是五拍。四拍仍是下界，但不是這個資源配置可達到的延遲。</p></details>
+</div>
+<p class="figure-note">主教材：台科 CS5140《Scheduling》（L11_scheduling.pdf，印 Lecture03）第 14 頁〈Min Latency Unconstrained Scheduling〉；自查為自製，原頁無圖。</p>
+</section>
+<section id="lecture-hls-asap-source-example">
+<h2>跟著講義的排程圖走到終點</h2>
+<p>把<a href="#asap">最早開始的規則</a>用在講義的 11 個運算。上下兩個 NOP 是標記，不是要做一拍的運算：上方標記起點 t=0，下方標記所有輸出都已就緒。圖上的第 1 拍從邊界 0 開始，每個真實運算用一拍。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/courses/labs/vlsi-l11-temporal/l11-p6-asap.svg" alt="11 個運算的 ASAP 排程，保留兩個 NOP 與相依箭頭。第 1 至 4 拍的運算分別為 v1、v2、v6、v8、v10；v3、v7、v9、v11；v4；v5。"><figcaption>第 15 頁使用的早排圖，與<a href="/principle-explorer-pages/vlsi-design/representations/#lecture-hls-temporal-synthesis">第 6 頁左圖</a>相同，沿用同一份平台匯出圖。<a href="/principle-explorer-pages/courses/labs/u2-resource-scheduling/editor/?example=l11&amp;op=v6">重開原例</a>。</figcaption></figure>
+<p>跟著箭頭到 v5：它等 v4 與 v7，兩者分別在第 3 拍和第 2 拍末完成，所以 v5 在第 4 拍開始。終點 NOP 還會等 v9 與 v11；那兩個運算第 2 拍末就完成了，整筆仍得等 v5 到第 4 拍末。最短延遲是四拍，不另加一拍做 NOP。</p>
+<div id="check-lecture-hls-asap-source-example" data-reader-check>
+<h3>自查｜改一個運算的時間</h3>
+<p>只把圖中 v7 改成需要兩拍，其他運算仍各用一拍，且不限制資源。依箭頭找出 v7 的開始拍、完成邊界，以及整筆最短延遲。有沒有哪個後繼因此要晚一拍？</p>
+<details><summary>核對新排程</summary><p>v7 仍等 v6 在第 1 拍末完成，所以第 2 拍開始，直到第 3 拍末、邊界 3 才完成。它的後繼 v5 本來就要等 v4 到邊界 3，現在不用再等一拍。v5 仍在第 4 拍完成，總延遲仍是四拍。</p></details>
+</div>
+<p class="figure-note">主教材：台科 CS5140《Scheduling》（L11_scheduling.pdf，印 Lecture03）第 15 頁〈ASAP Scheduling〉，改變 v7 拍數的自查為自製。</p>
+</section>
+<section id="alap"><h2>ALAP 從期限往回算最晚開始</h2>
+<p>若約定 C 必須在邊界 T 前完成或剛好在 T 完成，C 最晚要在 T−d(C) 開始。有多個後繼時，v 的結果要趕上每個後繼的最晚開始時間，因此取所有後繼限制的最小值。</p>
+<pre data-language="text" aria-label="建模與推導"><code class="language-text">最後的運算   L(v) = T − d(v)
+還有後繼     L(v) = min [ L(w) − d(v) ]，對所有 v → w 取最小值
+</code></pre>
+<div class="table-scroll" tabindex="0" role="region" aria-label="課文對照表"><table data-reading-table="standard" aria-label="ALAP 從期限往回算最晚開始">
+<thead>
+<tr>
+<th scope="col">運算</th>
+<th style="text-align:right" scope="col">最早開始 E</th>
+<th style="text-align:right" scope="col">T=2 時的最晚開始 L</th>
+<th style="text-align:right" scope="col">T=3 時的最晚開始 L</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>B</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>C</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">2</td>
+</tr>
+</tbody>
+</table></div>
+<p>在 T=3 時，從 C 得到 L(C)=3−1=2，再算 A、B 的最晚開始都是 2−1=1。三個節點各有一拍排程餘裕，也就是 L−E=1。這些範圍仍然要一起遵守依賴。例如把 A 排在最晚的邊界 1，又讓 C 在最早的邊界 1 就開始，C 會在 A 寫回前讀值。若某節點算出 L&lt;E，單靠延後或交換同拍的運算也無法滿足期限。</p>
+</section>
+<section id="lecture-hls-alap-source-example">
+<h2>沿著同一張相依圖倒排</h2>
+<p><a href="#lecture-hls-asap-source-example">上一張早排圖</a>證明四拍做得到；現在把第 4 拍末固定為期限，看看哪些運算可以晚一點做。從下方的終點 NOP 往回算；只有在所有後繼的最晚開始時間都已算出後，才輪到目前的運算。圖上的第 4 拍是從邊界 3 開始，到邊界 4 結束。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/courses/labs/vlsi-l11-temporal/l11-p6-alap.svg" alt="11 個運算的 ALAP 排程，保留兩個 NOP 與相依箭頭。第 1 至 4 拍的運算分別為 v1、v2；v3、v6；v4、v7、v8、v10；v5、v9、v11。"><figcaption>第 16 頁使用的晚排圖，與<a href="/principle-explorer-pages/vlsi-design/representations/#lecture-hls-temporal-synthesis">第 6 頁右圖</a>相同，沿用同一份平台匯出圖。<a href="/principle-explorer-pages/courses/labs/u2-resource-scheduling/editor/?example=l11&amp;op=v6">重開原例</a>。</figcaption></figure>
+<p>v5、v9、v11 都只需在終點就緒，因此可在第 4 拍開始、拍末完成。沿 v9 往回查：它要在第 4 拍開頭讀到 v8 的結果，v8 一拍就能做好，所以最晚在第 3 拍開始。另一邊 v5 要同時等 v4 和 v7，兩者也都得在第 3 拍末完成。<a href="#alap">倒推時扣的是目前運算自己的拍數</a>：要在下一個運算開始前完成的是它，不是下一個運算。</p>
+<div id="check-lecture-hls-alap-source-example" data-reader-check>
+<h3>自查｜把一個前驅改成兩拍</h3>
+<p>仍以第 4 拍末為期限，只把圖中的 v10 改成兩拍，其他運算仍各用一拍，不限制資源。沿 v10 → v11 → 終點倒推：v11 最晚在哪個邊界開始？v10 最晚在哪個邊界開始、是第幾拍？</p>
+<details><summary>核對倒排時間</summary><p>v11 最晚在邊界 3 開始，即第 4 拍開頭。v10 必須到邊界 3 就完成，扣掉自己的兩拍，應最晚在邊界 1 開始，即第 2 拍開頭。</p></details>
+</div>
+<p class="figure-note">主教材：台科 CS5140《Scheduling》（L11_scheduling.pdf，印 Lecture03）第 16 頁〈ALAP Scheduling (Latency Constrained)〉。本文沿用從邊界 0 起算，並由相依條件推導應扣目前運算的拍數；自查為自製。</p>
+</section>
+<section id="lecture-hls-slack-criticality">
+<h2>排程餘裕與臨界路徑</h2>
+<p>同一個運算在<a href="#lecture-hls-asap-source-example">早排圖</a>和<a href="#lecture-hls-alap-source-example">晚排圖</a>的位置差，就是它在給定期限下的排程餘裕（slack，也稱 mobility）。例如 v8 可以第 1 拍開始，也可以晚到第 3 拍，餘裕是兩拍；v5 在兩圖都只能排第 4 拍，餘裕為零。</p>
+<p>期限剛好等於同一張圖的最短延遲時，決定這個下界的最長相依路徑叫臨界路徑。原例的 v1 → v3 → v4 → v5 就是一條：四個一拍運算只能照順序做，不能把其中任何一步再往後移。v2 → v3 → v4 → v5 也是一條，所以臨界路徑不一定只有一條。在這個期限下，餘裕為零的運算叫臨界節點；比較排程的急迫程度（criticality）時，餘裕較小的運算較難延後，但這不等於已有硬體資源配置。</p>
+<p>閘級的靜態時序分析（STA）也比較兩個時間，但回答的是訊號能否趕上取樣，而不是運算排在哪一拍。到達時間是訊號何時到檢查點；要求時間是它最晚應到的時刻（此處說建立時間檢查）。要求時間減到達時間若為負，就表示沒趕上。可對照<a href="/principle-explorer-pages/vlsi-design/representations/#lecture-hls-schedule-binding-feedback">前面的閘延遲與取樣例子</a>，不要把以拍計的排程餘裕和以 ns 計的時序餘裕混用。講義也提到統計靜態時序分析（SSTA）：製程變異使路徑延遲並非固定值，這時改用統計方式估計時序風險；此處不做統計計算。</p>
+<div id="check-lecture-hls-slack-criticality" data-reader-check>
+<h3>自查｜兩種餘裕能互相保證嗎？</h3>
+<p>某運算最早在第 2 拍開始，最晚在第 4 拍開始。電路做成後，同一檢查點的最晚要求時間是 0.70 ns，最慢資料到達時間是 0.75 ns。各有多少餘裕？排程有餘裕能否保證這個檢查點通過？</p>
+<details><summary>核對兩種餘裕</summary><p>排程餘裕是 4−2=2 拍；建立時序餘裕是 0.70−0.75=−0.05 ns，未通過。可以挪動運算拍次，不代表實作後的訊號就能在指定的取樣條件下提早到達。</p></details>
+</div>
+<p class="figure-note">主教材：台科 CS5140《Scheduling》（L11_scheduling.pdf，印 Lecture03）第 17 頁〈Related Terminologies〉；該頁無圖，自查為自製。</p>
+</section>
+<section id="lecture-gate-arrival-p18">
+<h2>閘級到達時間：等最晚的一路，再加閘延遲</h2>
+<p>回到一份已接好的閘級網表。三個輸入 PI1、PI2、PI3 都在時間 0 到達；方框內的數字是該閘延遲，線旁的數字才是訊號到達時間。這裡沿用講義的相對時間單位，不指定為 ns，也不排運算拍次。</p>
+<p>在這個模型中，一個閘的輸出最晚何時穩定？先找它的輸入中最晚到達的一路，再加該閘自己的延遲。分岔只是把同一個值送到多處，圖中不另計線延遲。</p>
+<div class="formula" role="math" aria-label="輸出到達時間等於最晚的輸入到達時間加上閘延遲">輸出到達時間＝max（各輸入的到達時間）＋閘延遲</div>
+<figure data-reader-visual><img src="/principle-explorer-pages/courses/labs/vlsi-l11-temporal/l11-arrival-clock-22.svg" alt="三個輸入到達時間都是零，同一閘級網表的三個輸出到達時間依序為 18、22、18。"><figcaption>台科 CS5140 L11 第 18 頁的閘級到達時間網表，由工作區匯出。<a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=l11-gate-timing&amp;timing=arrival&amp;period=22&amp;pin=PO2">重開同一張網表</a>。</figcaption></figure>
+<p>以中間輸出 PO2 為例：最後一閘的延遲是 7，三個輸入各在時間 13、15、7 抵達。它等到最慢的 15，於是輸出到達時間是 15＋7＝22。上、下兩個輸出各在 18 到達；這不是三個輸出依次完成的排程，而是同一份網表上各自的到達時間。</p>
+<div id="check-lecture-gate-arrival-p18" data-reader-check>
+<h3>自查｜較早的一路變慢，輸出一定變慢嗎？</h3>
+<p>只看中間輸出最後一閘：閘延遲仍是 7，原來時間 13 到達的那一路改成 14，另外兩路維持 15 和 7。新的輸出到達時間是多少？為什麼？</p>
+<details><summary>核對到達時間</summary><p>仍是 22。三路中最晚到的還是時間 15，最後再加閘延遲 7。變慢的那一路變成 14，沒有超過原本決定結果的 15。</p></details>
+</div>
+<p class="figure-note">主教材：台科 CS5140《Scheduling》（L11_scheduling.pdf，印 Lecture03）第 18 頁〈Timing Analysis〉，例題以簡化固定閘延遲模型計算，自查為自製。</p>
+</section>
+<section id="lecture-gate-required-p19">
+<h2>需求時間：從輸出的期限往回算</h2>
+<p>上一節算出訊號何時到達。現在反過來問：若三個輸出最晚都要在時間 22 到達，中間這條線最晚能等到什麼時候？這個期限叫<strong>需求時間</strong>，不是訊號實際到達的時間。</p>
+<p>先用後面那一閘的需求時間減掉它的延遲。如果同一條線分岔送給幾個閘，就取最早的期限，才不會耽誤任何一路。</p>
+<div class="formula" role="math" aria-label="需求時間是各後繼的需求時間減其閘延遲後的最小值">本線需求時間＝min（各後繼閘的輸出需求時間 − 該閘延遲）</div>
+<figure data-reader-visual><img src="/principle-explorer-pages/courses/labs/vlsi-l11-temporal/l11-required-clock-22.svg" alt="同一閘級網表的需求時間；三個輸出期限都是 22，三個輸入的需求時間分別為 4、0、8。"><figcaption>台科 CS5140 L11 第 19 頁，從輸出 22 回推。<a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=l11-gate-timing&amp;timing=required&amp;period=22&amp;pin=PO2">重開需求時間圖</a>。</figcaption></figure>
+<p>例如，連到 PO2 的最後一閘需要 7 單位，所以它的輸入最晚要在 22 − 7＝15 到達。原本在 13 到達的那條線也餵給 PO1 前的最後一閘；這一路的期限是 22 − 5＝17。同一條線必須兩邊都趕得上，所以取 15，不取 17。</p>
+<div id="check-lecture-gate-required-p19" data-reader-check><h3>自查</h3><p>若只放寬 PO1 的期限到 24，PO2 仍限 22，上一段那條分岔線的需求時間是多少？</p><details><summary>核對需求時間</summary><p>仍是 15。兩路期限變成 24 − 5＝19 和 22 − 7＝15，取較早的 15。這題只改 PO1，不是把工作區三個輸出的共同期限都改成 24。</p></details></div>
+</section>
+<section id="lecture-gate-slack-p20">
+<h2>餘裕：還能再晚多少？</h2>
+<p>在同一條線上，用需求時間減去到達時間，就知道離期限還差多少。正值表示還有時間，零表示剛好趕上，負值表示已經超過期限。</p>
+<div class="formula" role="math" aria-label="餘裕等於需求時間減去到達時間">餘裕＝需求時間 − 到達時間</div>
+<figure data-reader-visual><img src="/principle-explorer-pages/courses/labs/vlsi-l11-temporal/l11-slack-clock-22.svg" alt="共同期限 22 時，PO1、PO2、PO3 的餘裕分別為 4、0、4；中間紅線標出這個網表的最長路徑。"><figcaption>台科 CS5140 L11 第 20 頁，同一網表的餘裕。<a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=l11-gate-timing&amp;timing=slack&amp;period=22&amp;pin=PO2">重開餘裕圖</a>。</figcaption></figure>
+<p>這個例子的 PO1、PO2、PO3 分別在 18、22、18 到達，所以餘裕是 4、0、4。把共同期限調成 18 不會讓訊號跑快：PO2 還是在 22 到達，餘裕變成 −4。</p>
+<div id="check-lecture-gate-slack-p20" data-reader-check><h3>自查</h3><p>如果共同期限是 24，原本最晚到達的 PO2 還有多少餘裕？</p><details><summary>核對餘裕</summary><p>24 − 22＝2。只改期限，不改接線或閘延遲，所以 PO2 仍在 22 到達。</p></details></div>
+<p class="figure-note">主教材：台科 CS5140《Scheduling》（L11_scheduling.pdf，印 Lecture03）第 19–20 頁〈Timing Analysis〉。固定閘延遲、忽略線延遲；自查為自製。</p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2>
+<p><strong>題目</strong>　若 C 改成兩拍，A、B 仍各一拍，且期限是邊界 3，C 最早和最晚各在哪個邊界開始？期限改成邊界 2 時呢？</p>
+<details><summary>看解答</summary><p><strong>核對</strong>　兩筆部分和在邊界 1 可用，所以 E(C)=1。期限為 3 時，L(C)=3−2=1，C 沒有餘裕。期限縮到 2 時，L(C)=0，早於 E(C)=1，因此即使加法資源充足也做不完。</p></details>
+</section>
+<section id="references"><h2>教材對照</h2><p>台科 CS5140，L11《Scheduling》PDF pp.2、5–7、13–18。本文採自製四數求和。講義的虛擬起點與終點改寫成可對照工作台的時脈邊界。</p></section>
+<section id="lab"><h2>在工作台試一次</h2><p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=u2&amp;units=2&amp;op=A">看 A、B、C 的依賴圖</a> · <a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=l11-methods">用講義原例比較 ASAP 與 ALAP</a> · <a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=l11-gate-timing">沿講義的閘級接線查餘裕</a></p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-design/optimization/">上一篇</a> <a href="/principle-explorer-pages/vlsi-design/scheduling-and-binding/">返回單元</a> <a href="/principle-explorer-pages/vlsi-design/resource-constrained-scheduling/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script><script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body></html>

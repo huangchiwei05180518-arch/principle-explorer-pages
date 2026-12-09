@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SAT ATPG：把「有一個輸出不同」寫成約束｜原理探索所</title>
+<meta name="description" content="先做兩份網表，讓它們共用相同的主要輸入。第一份保持正常，第二份只改指定的故障。最後加一個差異條件，要求至少一個輸出不同。求解器找到滿足指派時，取出主要輸入，就得到候選測試向量。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="SAT ATPG|Miter|CNF|故障可滿足性">SAT ATPG：把「有一個輸出不同」寫成約束</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-test/previews/sat-atpg.svg" width="520" height="140" alt="SAT ATPG：把「有一個輸出不同」寫成約束" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">先做兩份網表，讓它們共用相同的主要輸入。第一份保持正常，第二份只改指定的故障。最後加一個差異條件，要求至少一個輸出不同。求解器找到滿足指派時，取出主要輸入，就得到候選測試向量。</p>
+<section id="gate-clauses"><h2>把閘級關係寫成子句</h2>
+<p>以多工器的 A→U 分支 SA0 為例。正常 U_g=A∧B。令一個變數代表 AND 的輸出，這個等式等價於三個子句：</p>
+<p><strong>(¬U_g ∨ A) ∧ (¬U_g ∨ B) ∧ (U_g ∨ ¬A ∨ ¬B)。</strong></p>
+<p>前兩句保證 U_g=1 時兩個輸入都為 1，第三句保證當兩個輸入都為 1 時不能令 U_g=0。選其他閘時也要寫雙向約束。對 R=P∨Q，任一輸入為 1 都會強制 R=1，R=1 也要求至少一個輸入為 1。對 R=¬P，要求兩值一高一低。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="把閘級關係寫成子句"><table data-reading-table="standard" aria-label="把閘級關係寫成子句">
+<thead>
+<tr>
+<th scope="col">閘級關係</th>
+<th scope="col">等價子句</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R=P∨Q</td>
+<td>(¬P ∨ R) ∧ (¬Q ∨ R) ∧ (¬R ∨ P ∨ Q)</td>
+</tr>
+<tr>
+<td>R=¬P</td>
+<td>(P ∨ R) ∧ (¬P ∨ ¬R)</td>
+</tr>
+</tbody>
+</table></div>
+<p>這樣每個閘只增加固定數量的子句，無須先把整個函數展開。</p>
+</section>
+<section id="miter"><h2>在故障份本只改指定的腳</h2>
+<p>故障版本的 U 輸入有一腳強制 0，所以 U_f=0。N 和 W 沒經過這條故障分支，兩份可以共用 N=¬A、W=N∧C。輸出兩份分別是 Y_g=U_g∨W、Y_f=U_f∨W。單輸出差異可直接寫成 (Y_g∨Y_f) ∧ (¬Y_g∨¬Y_f)，保證兩值一高一低。多輸出時可為每對輸出接 XOR，再要求至少一個 XOR 為 1。</p>
+<p>此例可手解。若 W=1，兩份 Y 都是 1，不符合差異。令 W=0 後，Y_f=0，必須令 U_g=1，所以 A=B=1。這也使 N=0，自動滿足 W=0。C 可選 0 或 1。取 110，回原網表模擬得正常 1、故障 0，候選通過重驗。</p>
+</section>
+<section id="verdict"><h2>分清結果和模型的界線</h2>
+<p>若同時限制 A=0，這組子句會不可滿足，因為指定的故障無法激發。這個不可測結論依賴外部條件。求解器若耗盡時間，狀態仍未判定。即使求出 SAT，也應用未修改的參考模擬重新檢查向量、腳位和實際觀測點。</p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>改成 A 線幹有故障時，能否共用 N 和 W？</p><details><summary>看解答</summary><p>不能。故障版本的 N 必須讀取被強制為 0 的 A，W 也受這一支路改變。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>李建模《VLSI Test》7.7 PDF 第 2–4 頁。子句與手算見證沿用本課原網表。</p></section>
+<p class="directory-note"><a href="/principle-explorer-pages/vlsi-test/sequential-delay-diagnosis/">下一單元 U5 時序 ATPG、延遲測試與診斷</a></p>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-test/d-algebra-podem/">上一篇</a> <a href="/principle-explorer-pages/vlsi-test/combinational-atpg/">返回單元</a> <a href="/principle-explorer-pages/vlsi-test/sequential-atpg-time-frames/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

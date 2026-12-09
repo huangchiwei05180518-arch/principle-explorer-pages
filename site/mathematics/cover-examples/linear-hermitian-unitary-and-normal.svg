@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<defs>
+<marker id="arrow0" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#1a6e60" stroke-width="2"/></marker>
+<marker id="arrow1" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#995029" stroke-width="2"/></marker>
+<marker id="arrow2" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#a04444" stroke-width="2"/></marker>
+<marker id="arrow3" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#49655b" stroke-width="2"/></marker>
+</defs>
+<rect width="640" height="262" fill="#edf4ef"/>
+<ellipse cx="320" cy="139" rx="200" ry="89" transform="rotate(0 320 139)" fill="none" stroke="#49655b" stroke-width="3"/>
+<text x="320.00" y="93.00" fill="#49655b" font-size="26" font-weight="600" text-anchor="middle">Normal</text>
+<ellipse cx="270" cy="151" rx="74" ry="48" transform="rotate(0 270 151)" fill="none" stroke="#1a6e60" stroke-width="3"/>
+<text x="238.00" y="157.00" fill="#1a6e60" font-size="21" font-weight="600" text-anchor="middle">Hermitian</text>
+<ellipse cx="373" cy="151" rx="70" ry="48" transform="rotate(0 373 151)" fill="none" stroke="#995029" stroke-width="3"/>
+<text x="405.00" y="157.00" fill="#995029" font-size="21" font-weight="600" text-anchor="middle">Unitary</text>
+<text x="321.00" y="164.00" fill="#193832" font-size="21" font-weight="600" text-anchor="middle">±1</text>
+</svg>

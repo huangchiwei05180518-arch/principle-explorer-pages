@@ -1,0 +1,417 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CMOS 電路實驗｜數位積體電路</title>
+<meta name="description" content="同頁對照同一個 CMOS 電路的波形、製程剖面與電路圖。">
+<link rel="stylesheet" href="/principle-explorer-pages/courses/labs/cmos/style.css?v=tg-mux-1">
+<script defer src="/principle-explorer-pages/courses/labs/cmos/schematic.js"></script>
+<script defer src="/principle-explorer-pages/courses/labs/cmos/process-figures.js"></script>
+<script defer src="/principle-explorer-pages/courses/labs/cmos/lab.js"></script>
+<script defer src="/principle-explorer-pages/courses/labs/cmos/builder.js?v=a5-diffusion-1"></script>
+<script defer src="/principle-explorer-pages/courses/labs/cmos/workspace.js"></script>
+<script type="module" src="/principle-explorer-pages/courses/labs/cmos/experiments.mjs?v=pseudo-effort-1"></script>
+</head>
+<body>
+<main class="comparison-page">
+<header class="intro" id="wave-top">
+<p class="eyebrow"><a href="/principle-explorer-pages/courses/labs/#cmos-inverter">原理探索所 · 實驗平台</a> · <a href="/principle-explorer-pages/courses/labs/circuit/?lesson=cmos-inverter">在電路工作台看反相器與波形</a></p>
+<div class="lab-heading"><h1>CMOS 電路實驗</h1><div class="experiment-picker"><label for="experiment">實驗</label><select id="experiment" aria-label="選擇 CMOS 實驗">
+<option value="builder">CMOS 自組電路</option>
+<optgroup label="U1 反相器"><option value="vtc">反相器 DC 掃描</option></optgroup>
+<optgroup label="A4 效能估算"><option value="mos-transition">MOS 分區轉換時間</option><option value="coupling">鄰線耦合</option><option value="sizing">分支路徑尺寸</option></optgroup>
+<optgroup label="A5 組合電路"><option value="pass-gate">NMOS 與傳輸閘暫態</option><option value="tg-mux">2:1 傳輸閘多工器</option><option value="pseudo">Pseudo-NMOS</option><option value="sharing">電荷分享</option><option value="domino">兩級 Domino</option></optgroup>
+<optgroup label="A6 循序電路"><option value="latch">鎖存器與兩相時鐘</option><option value="latch-budget">兩相時序預算</option><option value="dff">正緣暫存器時序</option><option value="dff-control">DFF 重設與致能</option></optgroup>
+<optgroup label="A3 CMOS 製程"><option value="latch-up">Latch-up 寄生再生</option><option value="implant">源汲區植入</option><option value="guard">Latch-up 保護環</option></optgroup><optgroup label="A8 FinFET"><option value="finfet">FinFET 鰭片與閘極</option><option value="finfet-ring">三段環形振盪器</option><option value="finfet-sram">FinFET 6T SRAM</option></optgroup>
+<optgroup label="B2 加法器"><option value="full-adder">一位元全加器</option></optgroup>
+<optgroup label="B4 SRAM"><option value="sram">6T SRAM</option><option value="sram-8t">8T SRAM 讀埠</option><option value="sram-sense">SRAM 感測放大器</option></optgroup>
+<optgroup label="C 低電壓與低功耗"><option value="dvfs">降壓與工作期限</option><option value="level-shifter">位準轉換器</option><option value="power-gate">電源閘控與喚醒</option></optgroup>
+</select></div></div>
+<nav class="gate-nav" aria-label="跳到比較區塊">
+<a href="#wave-top">波形</a>
+<a href="#process-workspace">剖面</a>
+<a href="#circuitView">電路</a>
+</nav>
+<div class="shared-inputs"><span>輸入</span><div id="bits" class="presets" aria-label="切換靜態輸入"></div><p id="staticY" class="hint" aria-label="靜態輸出"></p></div>
+<div class="comparison-picker" role="group" aria-label="選擇要對照的圖">
+<button type="button" aria-controls="waveView" aria-pressed="true">波形</button>
+<button type="button" aria-controls="process-workspace" aria-pressed="true">剖面</button>
+<button type="button" aria-controls="circuitView" aria-pressed="true">電路</button>
+</div>
+</header>
+<div class="comparison-grid">
+<section class="sheet" id="waveView" aria-labelledby="sim-title">
+<div id="base-wave" class="base-lab-content">
+<div class="section-head wave-head">
+<div class="wave-title"><h2 id="sim-title">波形</h2><p>比較輸入和輸出跨過 0.9 V 的時間。</p></div>
+<table class="delay-comparison" aria-label="相同負載下的傳播延遲" aria-describedby="delayExplanation">
+<thead><tr><th scope="col">輸出</th><th scope="col">等效 RC</th><th scope="col">SPICE</th></tr></thead>
+<tbody>
+<tr><th scope="row">下降</th><td id="rcFall">—</td><td id="fall">—</td></tr>
+<tr><th scope="row">上升</th><td id="rcRise">—</td><td id="rise">—</td></tr>
+</tbody>
+</table>
+<button type="button" class="wave-more" aria-expanded="false" aria-controls="waveExtras">波形設定</button>
+<p id="delayExplanation" class="delay-explanation">RC 用瞬時輸入、固定電阻。SPICE 納入斜坡與變動電流。</p>
+</div>
+<div class="simgrid wave-grid">
+<figure class="wave">
+<svg id="wave" viewBox="0 0 600 270" role="img" aria-label="輸入、SPICE 輸出與 RC 預估波形"></svg>
+<div class="wave-modes" role="group" aria-label="輸出波形範圍">
+<button type="button" data-view="fall" aria-controls="wave" aria-pressed="true">看下降</button>
+<button type="button" data-view="rise" aria-controls="wave" aria-pressed="false">看上升</button>
+<button type="button" data-view="all" aria-controls="wave" aria-pressed="false">完整波形</button>
+</div>
+<figcaption><span><i class="input-key"></i><span id="waveInput">A · 輸入</span></span><span><i class="output-key"></i>SPICE 輸出</span><span><i class="rc-key"></i>RC 預估</span><span id="traceRef" hidden><i class="reference-key"></i>SPICE 基準</span></figcaption>
+</figure>
+<div class="controls wave-controls">
+<div class="process-controls" id="waveDrive"><label for="driveInput">輸入</label><select id="driveInput" aria-label="切換的輸入"></select></div>
+<div class="wave-load">
+<label for="load">負載電容 <strong id="loadValue">20 fF</strong></label>
+<div class="wave-load-row"><input id="load" type="range" min="2" max="120" step="1" value="20"><div class="presets" aria-label="電容預設"><button type="button" data-cap="5">5 fF</button><button type="button" data-cap="20">20 fF</button><button type="button" data-cap="80">80 fF</button></div></div>
+</div>
+<div class="wave-slew">
+<label for="slew">輸入邊緣 <strong id="slewValue">80 ps</strong></label>
+<input id="slew" type="range" min="20" max="300" step="10" value="80" aria-label="輸入邊緣時間">
+</div>
+<div id="waveExtras">
+<p id="status" role="status" aria-live="polite">正在載入 ngspice…</p>
+<p class="hint" id="measureHint">延遲從輸入跨過 0.9 V 算到輸出跨過 0.9 V。</p>
+<details class="settings rc-method"><summary>RC 手算步驟</summary>
+<p id="rcCalculation" class="hint">等待同一組設定的模擬結果。</p>
+<p class="hint">每顆 MOS 取全開、汲源電壓差為 VDD/2 時的電流 I<sub>D</sub>，用 (VDD/2) ÷ |I<sub>D</sub>| 估算導通電阻。依接線做串並聯化簡後，把負載電容代入 ln(2) × R × C，得到理想階躍下的 50% 交越時間。</p>
+<p class="hint">RC 只納入滑桿設定的輸出負載。輸入邊緣時間、接面與內部節點電容不列入手算。</p>
+<p class="hint">紫色虛線以輸入跨過 0.9 V 的時刻起算。上升段接續下降段末值，表中的手算則從穩態電壓起算。</p>
+<p class="hint"><a href="https://pages.hmc.edu/harris/cmosvlsi/4e/lect/lect5.pdf#page=23">教材第 5 講 · 等效 RC 延遲</a></p>
+</details>
+<details class="settings"><summary>模擬設定和下載</summary>
+<p class="hint">模擬時只切換指定的輸入，其餘輸入沿用頁首設定。輸入上升和下降用相同時間，NMOS 寬度固定 1 µm。</p>
+<label for="width">單顆 PMOS 寬度 <strong id="widthValue">2.0 µm</strong></label><input id="width" type="range" min="1" max="6" step=".5" value="2">
+<button id="simulate" type="button" class="primary" disabled>執行模擬</button>
+<div class="presets wave-actions"><button type="button" id="pin" disabled>固定這組為基準</button><button type="button" id="unpin" hidden>清除基準</button><button type="button" id="download" disabled>下載目前波形 CSV</button></div>
+<p id="refText" class="hint" role="status"></p>
+</details></div>
+</div>
+</div><details class="foot"><summary>模型條件和 SPICE 網表</summary><p>使用教學用 Level 1 MOS 模型與 25 °C。實際模擬參數見網表。非特定製程，不用來預測實際晶片或做簽核。</p><pre id="netlist"></pre><p>運算在瀏覽器內完成。引擎：<a href="https://github.com/eelab-dev/EEcircuit-engine">EEcircuit Engine</a> / <a href="https://ngspice.sourceforge.io/">ngspice</a>。<a href="EEcircuit-LICENSE.txt">包裝程式授權</a> · <a href="ngspice-notices.txt">ngspice 來源與授權聲明</a></p></details></div>
+<div id="device-tests-workspace" class="embedded-experiment" hidden>
+<section aria-labelledby="device-tests-experiment-title">
+<h2 id="device-tests-experiment-title"><span id="device-tests-title">反相器 DC 掃描</span></h2>
+<div class="b2-workbench">
+<div><div id="device-tests-plot"></div>
+<p class="device-tests-key" id="device-tests-vtc-key">橘點為斜率 −1，灰點是 Y＝A。</p>
+<p class="device-tests-key" id="device-tests-pass-key">灰：輸入。橘：NMOS。綠：傳輸閘。</p>
+<p class="device-tests-key" id="device-tests-mux-key" hidden>四條波形共用同一時間軸，各列低／高為 0／1.8 V。虛線是取樣點；3 ns 附近為切換暫態。</p></div>
+<div class="b2-controls device-tests-controls">
+<div id="device-tests-vtc">
+<label>步長 <select id="device-tests-step"><option value="0.0005">0.5 mV</option><option value="0.001">1 mV</option></select></label>
+<dl class="device-tests-values"><div><dt>VIL</dt><dd id="device-tests-vil">—</dd></div><div><dt>VIH</dt><dd id="device-tests-vih">—</dd></div><div><dt>VOL</dt><dd id="device-tests-vol">—</dd></div><div><dt>VOH</dt><dd id="device-tests-voh">—</dd></div><div><dt>NML</dt><dd id="device-tests-nml">—</dd></div><div><dt>NMH</dt><dd id="device-tests-nmh">—</dd></div><div><dt>VM</dt><dd id="device-tests-vm">—</dd></div></dl>
+</div>
+<div id="device-tests-pass">
+<label>取樣 <select id="device-tests-sample"><option value="3">3 ns · 高</option><option value="6">6 ns · 低</option></select></label>
+<dl class="device-tests-values"><div><dt>NMOS</dt><dd id="device-tests-nm">—</dd></div><div><dt>傳輸閘</dt><dd id="device-tests-tg">—</dd></div></dl>
+</div>
+<div id="device-tests-mux" hidden>
+<label>資料輸入 <select id="device-tests-bits"><option value="01">D0＝0，D1＝1</option><option value="10">D0＝1，D1＝0</option></select></label>
+<label>看選擇狀態 <select id="device-tests-mux-select"><option value="0">S＝0（2 ns）</option><option value="1">S＝1（5 ns）</option></select></label>
+<p id="device-tests-mux-reading">等待求解。</p>
+</div>
+<button type="button" id="device-tests-run">重新執行</button><p id="device-tests-status" role="status"></p>
+<details><summary>下載這組結果</summary><p><a id="device-tests-svg" download hidden>圖解 SVG</a> · <a id="device-tests-csv" download hidden>原始 CSV</a> · <a id="device-tests-deck" download hidden>SPICE 網表</a> · <a id="device-tests-json" download hidden>重開設定</a></p></details>
+</div></div>
+<details id="device-tests-wiring" hidden><summary>看接線圖</summary><div id="device-tests-circuit"></div><p><a id="device-tests-circuit-file" download hidden>接線 SVG</a></p></details>
+</section></div>
+<div id="latch-up-workspace" class="embedded-experiment" hidden>
+<section aria-labelledby="latch-up-experiment-title">
+<h2 id="latch-up-experiment-title">Latch-up 寄生再生</h2>
+<div class="latch-up-toolbar">
+<label>比較條件 <select id="latch-up-case"><option value="open">基板回路 600 Ω</option><option value="ring">基板回路 150 Ω</option><option value="reset">600 Ω・短暫斷電</option></select></label>
+<dl class="latch-up-metrics" aria-live="polite"><div><dt>6 ns</dt><dd id="latch-up-at6">—</dd></div><div><dt>13 ns</dt><dd id="latch-up-at13">—</dd></div></dl>
+</div>
+<div class="latch-up-view">
+<div id="latch-up-diagram"></div><div id="latch-up-plot"></div>
+</div>
+<p class="latch-up-key">紫線為井電壓，橘線為基板電壓，綠線為供電電流。6 ns 時注入已撤除。</p>
+<details><summary>下載這組結果</summary><p><a id="latch-up-circuit-file" download hidden>接線圖</a> · <a id="latch-up-wave-file" download hidden>波形 SVG</a> · <a id="latch-up-deck-file" download hidden>SPICE 網表</a> · <a id="latch-up-csv-file" download hidden>原始 CSV</a> · <a id="latch-up-project-file" download hidden>重開設定</a></p></details>
+</section>
+</div>
+<div id="mos-transition-workspace" class="embedded-experiment" hidden>
+<section aria-labelledby="mos-transition-experiment-title">
+<h2 id="mos-transition-experiment-title">MOS 分區轉換時間</h2>
+<div class="b2-workbench">
+<div>
+<div id="mos-transition-plot"></div>
+<div class="mos-transition-legend"><span>飽和區</span><span>線性區</span><span>等效 RC</span></div>
+</div>
+<div class="b2-controls mos-transition-controls">
+<label>方向 <select id="mos-transition-direction"><option value="fall">下降 90%→10%</option><option value="rise">上升 10%→90%</option></select></label>
+<label>負載 <select id="mos-transition-load"><option value="20">20 fF</option><option value="80">80 fF</option></select></label>
+<dl class="mos-transition-metrics" aria-live="polite"><div><dt>飽和區</dt><dd id="mos-transition-sat"></dd></div><div><dt>線性區</dt><dd id="mos-transition-linear"></dd></div><div><dt>MOS 合計</dt><dd id="mos-transition-total"></dd></div><div><dt>等效 RC</dt><dd id="mos-transition-rc"></dd></div></dl>
+<p id="mos-transition-boundary"></p>
+<p>輸入為理想階躍。兩條曲線都從輸出的第一個門檻開始計時。</p>
+<details><summary>下載這組結果</summary><p><a id="mos-transition-svg" download hidden>波形 SVG</a> · <a id="mos-transition-csv" download hidden>曲線取樣 CSV</a> · <a id="mos-transition-project" download hidden>重開設定</a></p></details>
+</div>
+</div>
+</section>
+</div>
+<div id="a4-workspace" class="embedded-experiment" hidden>
+<section aria-labelledby="a4-experiment-title">
+<h2 id="a4-experiment-title">鄰線耦合</h2>
+<div class="workbench">
+<div class="experiment-plot">
+<svg viewBox="0 0 420 205" role="img" aria-label="輸入、輸出和鄰線的暫態波形"></svg>
+<div class="legend" aria-hidden="true"><span class="input">輸入</span><span class="output">輸出</span><span class="neighbor">鄰線</span></div>
+</div>
+<div class="controls experiment-controls">
+<label for="a4-case">比較條件</label>
+<select id="a4-case" disabled></select>
+<dl class="metrics">
+<div><dt id="a4-estimate-label">手算延遲</dt><dd id="a4-estimate">—</dd></div>
+<div><dt>SPICE 延遲</dt><dd id="a4-delay">—</dd></div>
+</dl>
+<p id="a4-status" role="status">正在載入模擬引擎</p>
+</div>
+</div>
+<p id="a4-note"></p>
+<p><a id="a4-deck" download hidden>下載本次 SPICE 網表</a></p>
+</section>
+</div>
+<div id="a5-workspace" class="embedded-experiment" hidden>
+<section aria-labelledby="a5-experiment-title">
+<h2 id="a5-experiment-title">Pseudo-NMOS</h2>
+<div class="workbench">
+<div class="experiment-plot">
+<svg viewBox="0 0 420 205" role="img" aria-label="正在載入模擬結果"></svg>
+<div class="legend" aria-hidden="true"></div>
+</div>
+<div class="controls experiment-controls">
+<label for="a5-case">比較條件</label>
+<select id="a5-case" disabled></select>
+<dl class="metrics">
+<div><dt id="a5-label-a"></dt><dd id="a5-value-a">—</dd></div>
+<div><dt id="a5-label-b"></dt><dd id="a5-value-b">—</dd></div>
+</dl>
+<p id="a5-status" role="status">正在載入模擬引擎</p>
+</div>
+</div>
+<p id="a5-note"></p>
+<details id="a5-exports"><summary>下載本次模擬</summary><p id="a5-spice-files"><a id="a5-deck" download hidden>SPICE 網表</a> · <a id="a5-wave" download hidden>圖解 SVG</a><span id="a5-time-data" hidden> · <a id="a5-csv" download hidden>原始 CSV</a></span></p><a id="a5-schematic" download hidden>接線圖 SVG</a></details>
+</section>
+</div>
+<div id="borrow-workspace" class="embedded-experiment" hidden>
+<section aria-labelledby="borrow-experiment-title">
+<h2 id="borrow-experiment-title">兩相鎖存器時序預算</h2>
+<div class="workbench">
+<div id="borrow-plot" class="experiment-plot"></div>
+<div class="controls experiment-controls">
+<label for="borrow-phaseGap">相位空檔</label><select id="borrow-phaseGap" disabled><option value="100">100 ps</option><option value="40">40 ps</option></select>
+<label for="borrow-slowPath">第二段最長</label><select id="borrow-slowPath" disabled><option value="290">290 ps</option><option value="310">310 ps</option></select>
+<label for="borrow-fastPath">邏輯最短</label><select id="borrow-fastPath" disabled><option value="12">12 ps</option><option value="5">5 ps</option></select>
+<p id="borrow-result" role="status"></p>
+<details><summary>下載時序圖與設定</summary><p><a id="borrow-svg" download hidden>時序圖 SVG</a> · <a id="borrow-json" download hidden>可重開設定 JSON</a></p></details>
+</div>
+</div>
+</section>
+</div>
+<div id="latch-workspace" class="embedded-experiment" hidden>
+<section aria-labelledby="latch-experiment-title">
+<h2 id="latch-experiment-title">鎖存器與兩相時鐘</h2>
+<div class="workbench">
+<div class="experiment-plot"><svg viewBox="0 0 420 184" role="img" aria-label="鎖存器波形"></svg></div>
+<div class="controls experiment-controls">
+<label for="latch-case">比較條件</label>
+<select id="latch-case" disabled><option value="hold">單級保持</option><option value="gap">兩相有空檔</option><option value="overlap">兩相有重疊</option></select>
+<p id="latch-status" role="status">正在載入模擬引擎</p>
+<p id="latch-guide"></p>
+</div></div>
+<details class="latch-resources"><summary>量測檔案</summary>
+<p><a id="latch-deck" download hidden>下載網表</a> · <a id="latch-csv" download hidden>下載原始波形</a> · <a id="latch-wave" download hidden>下載波形圖</a> · <a id="latch-schematic" download hidden>下載接線圖</a></p>
+</details>
+</section></div>
+<div id="a6-workspace" class="embedded-experiment" hidden>
+<section aria-labelledby="a6-experiment-title">
+<h2 id="a6-experiment-title">正緣暫存器時序</h2>
+<div class="workbench">
+<div class="experiment-plot"><svg viewBox="0 0 420 201" role="img" aria-label="D、CLK 和 Q 的暫態波形"></svg></div>
+<div class="controls experiment-controls">
+<label class="a6-mode-label" for="a6-mode">量測項目</label>
+<select id="a6-mode"><option value="reference">Clock-to-Q</option><option value="setup">Setup</option><option value="hold">Hold</option></select>
+<div id="a6-offset-control" hidden>
+<label for="a6-offset"><span id="a6-offset-label">Setup</span> <output id="a6-offset-value" for="a6-offset"></output></label>
+<input id="a6-offset" type="range" min="-20" max="40" step="1" aria-labelledby="a6-offset-label" aria-describedby="a6-guide">
+</div>
+<p class="a6-result" role="status" id="a6-status">正在載入模擬引擎</p>
+</div></div>
+<p id="a6-guide"></p>
+</section></div>
+<div id="c-workspace" class="embedded-experiment" hidden>
+<section aria-labelledby="c-experiment-title">
+<h2 id="c-experiment-title">低電壓與低功耗</h2>
+<div class="workbench">
+<div class="experiment-plot"><svg viewBox="0 0 420 180" role="img" aria-label="模擬波形"></svg><div class="legend" id="c-legend" aria-hidden="true"></div></div>
+<div class="controls experiment-controls">
+<label for="c-case">比較條件</label>
+<select id="c-case" disabled></select>
+<dl class="metrics" id="c-readings"></dl>
+<p id="c-status" role="status">正在載入模擬引擎</p>
+</div></div>
+<div id="c-inline-resources"><div id="c-resources-content"><p id="c-note"></p>
+<p><a id="c-deck" download hidden>下載本次 SPICE 網表</a> <a id="c-schematic" download hidden>下載接線圖</a> <a id="c-wave-download" download hidden>下載波形</a> <a id="c-data-download" download hidden>下載 CSV</a> <button id="c-compare" type="button">匯出比較圖</button> <span id="c-compare-status" role="status"></span></p></div></div>
+</section></div>
+<div id="b4-workspace" class="embedded-experiment" hidden>
+<section aria-labelledby="b4-experiment-title">
+<h2 id="b4-experiment-title">6T SRAM</h2>
+<div class="workbench">
+<div class="experiment-plot"><svg viewBox="0 0 420 182" role="img" aria-label="SRAM 量測圖"></svg></div>
+<div class="controls experiment-controls">
+<label for="b4-mode">量測</label>
+<select id="b4-mode" disabled><option value="read">讀擾動</option><option value="write">寫入</option><option value="snm">蝴蝶圖</option></select>
+<label for="b4-width">存取管寬度</label>
+<select id="b4-width" disabled><option value="0.55">0.55 µm</option><option value="1" selected>1.00 µm</option><option value="1.6">1.60 µm</option></select>
+<div id="b4-pulse-field" hidden><label for="b4-pulse">WL 脈寬 <output id="b4-pulse-value" for="b4-pulse">32 ps</output></label>
+<input type="range" id="b4-pulse" disabled min="10" max="160" step="2" value="32" aria-describedby="b4-guide"></div>
+<select id="b4-snm-view" disabled aria-label="選擇蝴蝶圖" hidden><option value="read">看讀取蝴蝶圖</option><option value="hold">看保持蝴蝶圖</option></select>
+<label class="toggle-wrap" id="b4-compare-field" hidden><input type="checkbox" id="b4-compare" disabled>比較三種寬度的 Q</label>
+<p id="b4-status" role="status">正在量測…</p>
+</div></div>
+<p id="b4-guide"></p>
+</section></div>
+<div id="b8-workspace" class="embedded-experiment" hidden>
+<section aria-labelledby="b8-experiment-title">
+<h2 id="b8-experiment-title">8T SRAM 獨立讀埠</h2>
+<div class="workbench">
+<div class="experiment-plot"><svg viewBox="0 0 435 245" role="img" aria-label="6T 與 8T 讀取波形"></svg></div>
+<div class="controls experiment-controls">
+<label for="b8-case">讀取條件</label>
+<select id="b8-case" disabled><option value="6t-zero">6T · 讀 0</option><option value="8t-zero" selected>8T · 讀 0</option><option value="8t-one">8T · 讀 1</option><option value="8t-unselected">8T · 未選取</option></select>
+<p id="b8-status" role="status">正在量測…</p>
+<p id="b8-guide"></p>
+</div></div>
+</section></div>
+<div id="implant-workspace" class="embedded-experiment" hidden>
+<section aria-labelledby="implant-experiment-title">
+<h2 id="implant-experiment-title">源汲區植入與接點</h2>
+<div class="workbench">
+<div class="experiment-plot" id="implant-plot"></div>
+<div class="controls experiment-controls">
+<label for="implant-step">製程步驟</label><select id="implant-step" disabled><option value="n">N⁺ 源汲植入</option><option value="p">P⁺ 源汲植入</option><option value="contacts">完成接點</option></select>
+<p id="implant-result" role="status"></p>
+<details><summary>下載圖解與配置</summary><p><a id="implant-svg" download hidden>圖解 SVG</a> · <a id="implant-json" download hidden>配置 JSON</a></p></details>
+</div></div>
+</section></div>
+<div id="guard-workspace" class="embedded-experiment" hidden>
+<section aria-labelledby="guard-experiment-title">
+<h2 id="guard-experiment-title">Latch-up 保護環</h2>
+<div class="workbench">
+<div class="experiment-plot" id="guard-plot"></div>
+<div class="controls experiment-controls">
+<label for="guard-ring">保護環</label><select id="guard-ring" disabled><option value="substrate">P 型基板 · P⁺ 環</option><option value="well">N 型井 · N⁺ 環</option></select>
+<p id="guard-result" role="status"></p>
+<details><summary>下載圖解與配置</summary><p><a id="guard-svg" download hidden>圖解 SVG</a> · <a id="guard-json" download hidden>配置 JSON</a></p></details>
+</div></div>
+</section>
+</div>
+<div id="a8-workspace" class="embedded-experiment" hidden>
+<section aria-labelledby="a8-experiment-title">
+<h2 id="a8-experiment-title">FinFET 鰭片與閘極</h2>
+<div class="workbench">
+<div class="experiment-plot"><svg xmlns="http://www.w3.org/2000/svg" id="a8-diagram" viewBox="0 0 416 280" role="img" aria-label="俯視由源極沿鰭穿越閘極到汲極。A–A′ 剖面顯示閘極包住每一鰭的兩側與頂面。"></svg></div>
+<div class="controls experiment-controls">
+<label for="a8-count">鰭片數</label><select id="a8-count" disabled><option value="1">1 鰭</option><option value="2">2 鰭</option><option value="3">3 鰭</option><option value="4">4 鰭</option><option value="5">5 鰭</option><option value="6">6 鰭</option><option value="7">7 鰭</option><option value="8">8 鰭</option><option value="9">9 鰭</option><option value="10">10 鰭</option><option value="11">11 鰭</option><option value="12">12 鰭</option><option value="13">13 鰭</option><option value="14">14 鰭</option><option value="15">15 鰭</option><option value="16">16 鰭</option></select>
+<p id="a8-result" role="status"></p>
+<p>沿紫色切線 A–A′，對照上下兩圖的鰭片。幾何示意，單鰭放大圖未按比例。</p>
+<p><a id="a8-svg" download hidden>下載 SVG</a> · <a id="a8-json" download hidden>下載尺寸 JSON</a></p>
+</div></div></section></div>
+<div id="a8ring-workspace" class="embedded-experiment" hidden>
+<section aria-labelledby="a8ring-experiment-title">
+<h2 id="a8ring-experiment-title">三段環形振盪器</h2>
+<div class="workbench">
+<div class="experiment-plot"><svg id="a8ring-waveform" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 416 218" role="img" aria-label="S3 的 ngspice 波形。五個橘點是最後五次 0.9 V 上升交越。"></svg></div>
+<div class="controls experiment-controls">
+<label for="a8ring-fanout">每級驅動</label><select id="a8ring-fanout" disabled><option value="1">FO1 · 下一級</option><option value="3">FO3 · 下一級加兩個負載</option></select>
+<p id="a8ring-result" role="status"></p>
+<p>Level 1 教學模型 · 1.8 V</p>
+<details><summary>下載量測證據</summary><p><a id="a8ring-schematic" download hidden>接線圖</a> · <a id="a8ring-svg" download hidden>波形圖</a> · <a id="a8ring-csv" download hidden>原始 CSV</a> · <a id="a8ring-deck" download hidden>SPICE 網表</a></p></details>
+</div></div></section></div>
+<div id="a8sram-workspace" class="embedded-experiment" hidden>
+<section aria-labelledby="a8sram-experiment-title">
+<h2 id="a8sram-experiment-title">FinFET 6T SRAM</h2>
+<div class="workbench">
+<div class="experiment-plot" id="a8sram-layout"></div>
+<div class="controls experiment-controls">
+<label for="a8sram-cell">核心配置</label><select id="a8sram-cell" disabled><option value="density">高密度 · 一鰭</option><option value="performance">高效能 · 兩鰭</option></select>
+<label for="a8sram-focus">標示</label><select id="a8sram-focus" disabled><option value="core">四顆核心管</option><option value="access">兩顆存取管</option><option value="shared">共享接點</option></select>
+<p id="a8sram-result" role="status"></p>
+<details><summary>下載配置與圖</summary><p><a id="a8sram-layout-file" download hidden>俯視示意</a> · <a id="a8sram-schematic-file" download hidden>接線圖</a> · <a id="a8sram-project" download hidden>配置 JSON</a></p></details>
+</div></div></section></div>
+<div id="b2-workspace" class="embedded-experiment" hidden>
+<section aria-labelledby="b2-experiment-title">
+<h2 id="b2-experiment-title">一位元全加器</h2>
+<div class="b2-workbench">
+<div id="b2-plot"></div>
+<div class="b2-controls">
+<label for="b2-bits">輸入 A、B、Cin</label>
+<select id="b2-bits"><option value="000">0　0　0</option><option value="001">0　0　1</option><option value="010">0　1　0</option><option value="011">0　1　1</option><option value="100">1　0　0</option><option value="101" selected>1　0　1</option><option value="110">1　1　0</option><option value="111">1　1　1</option></select>
+<div class="b2-views" role="group" aria-label="電路圖"><button type="button" data-b2-view="carry" aria-pressed="true">進位</button><button type="button" data-b2-view="sum" aria-pressed="false">和</button></div>
+<p id="b2-status" role="status">等待求解…</p>
+<p>切換輸入後，沿綠線找出拉高或拉低中間節點的路徑。數值由 ngspice 的 DC 工作點求得。</p>
+<details><summary>下載這組結果</summary><p><a id="b2-svg" download hidden>接線 SVG</a> · <a id="b2-deck" download hidden>SPICE 網表</a> · <a id="b2-csv" download hidden>電壓 CSV</a></p></details>
+</div>
+</div>
+</section>
+</div>
+<div id="b9-workspace" class="embedded-experiment" hidden>
+<section aria-labelledby="b9-experiment-title">
+<h2 id="b9-experiment-title">SRAM 感測放大器</h2>
+<div class="workbench">
+<div class="experiment-plot"><svg viewBox="0 0 414 278" role="img" aria-label="BL、BLB、感測輸出、字線及感測啟動的 ngspice 波形"></svg></div>
+<div class="controls experiment-controls">
+<label for="b9-bit">儲存資料</label><select id="b9-bit" disabled><option value="0">讀 0</option><option value="1">讀 1</option></select>
+<label for="b9-case">感測時機</label><select id="b9-case" disabled><option value="early">提早 · 20 ps</option><option value="normal" selected>45 ps</option><option value="late">延後 · 70 ps</option><option value="disabled">不啟動 SAE</option></select>
+<p id="b9-status" role="status">正在量測…</p><p id="b9-guide"></p>
+</div></div>
+</section></div>
+</section>
+<section class="sheet process-workspace builder-process" id="process-workspace" aria-labelledby="process-title">
+<div class="process-heading"><h2 id="process-title">版圖與剖面</h2><button type="button" class="process-picture" aria-controls="planCard cutCard" aria-pressed="false">看版圖</button></div>
+<div class="process-toolbar">
+<div class="process-controls process-cut-buttons" role="group" aria-label="切線"><span>切線</span><button type="button" data-cut="p" aria-pressed="false">PMOS</button><button type="button" data-cut="n" aria-pressed="true">NMOS</button></div>
+<select id="compactCut" aria-label="切線"><option value="p">PMOS</option><option value="n">NMOS</option></select>
+<div class="process-controls"><label for="netTrace">節點</label><select id="netTrace" aria-label="追蹤節點"></select></div>
+</div>
+<div class="process-gallery builder-gallery">
+<figure id="planCard"><h3>俯視版圖</h3><div class="scroll-diagram" tabindex="0" aria-label="俯視版圖，可左右捲動"><div id="layoutOut"></div></div></figure>
+<figure id="cutCard"><h3>製程剖面</h3><div class="scroll-diagram" tabindex="0" aria-label="剖面，可左右捲動"><div id="cutOut"></div></div></figure>
+</div>
+<p id="processStatus" class="process-status" role="status"></p>
+<div class="presets builder-controls"><label class="toggle-wrap"><input type="checkbox" id="compact" checked>共用擴散區</label><button type="button" id="downloadLayoutSvg">下載俯視版圖 SVG</button></div>
+<p class="hint" id="layoutStats" role="status"></p><p class="legend process-legend" aria-label="版圖與剖面圖例" data-process-legend="n p poly metal m2 contact well sub oxide ild"></p>
+<p class="hint builder-note">版圖與剖面為教學示意。</p></section>
+<section class="sheet" id="circuitView" aria-label="電路"><div id="base-circuit" class="base-lab-content"><div id="schematic"><h2>電路圖</h2><div id="circuits" class="single-schematic"></div></div><details class="circuit-edit"><summary>編輯接線</summary><p class="hint">選一顆電晶體，再按「串接一顆」或「並接一顆」。可用 A–F 當輸入，每個網路最多八顆。</p>
+<div class="presets" aria-label="電路範本"><button data-preset="inv">反相器</button><button data-preset="nand">NAND</button><button data-preset="nor">NOR</button><button data-preset="aoi">AOI21</button><button data-preset="oai">OAI21</button><button data-preset="a5oai31">A5：A 靠輸出</button><button data-preset="a5oai31reverse">A5：A 靠接地</button><button data-preset="split">必有斷口的四閘例</button><button data-preset="conflict">共同順序的五閘例</button></div>
+<div class="presets builder-controls"><label for="inputName">選取的閘極</label><select id="inputName"></select><button id="addSeries">串接一顆</button><button id="addParallel">並接一顆</button><button id="removeDevice">移除這顆</button><button id="undoEdit">復原</button></div>
+<div class="builder-edit" id="tree"></div><p id="rule" class="path-text" role="status"></p><p><button type="button" id="downloadCircuitSvg">下載接線 SVG</button></p>
+
+</details></div><div id="experiment-circuit" hidden><div class="experiment-circuit-heading"><h2>電路圖</h2><button id="b8-zoom" type="button" aria-pressed="false" aria-controls="experiment-diagram">放大</button></div><div id="experiment-diagram" class="single-schematic" aria-live="polite"></div></div></section>
+</div>
+<details class="foot" id="c-power-resources" hidden><summary>量測條件與下載</summary></details>
+<details class="foot" id="a6-resources" hidden><summary>量測條件與網表</summary>
+<p>CLK 在 2000 ps 上升。第一級在 2020 ps 關閉，第二級在 2080 ps 開啟。電源 1.8 V，輸入邊緣 20 ps，每級輸出負載 10 fF。用 0.9 V 交越計時，Q 須擷取並維持高電位，clock-to-Q 不超過參考值的 110%。</p>
+<p><a id="a6-deck" download hidden>下載本次 SPICE 網表</a> · <a id="a6-csv" download hidden>下載原始波形</a> · <a id="a6-wave" download hidden>下載波形圖</a> · <a id="a6-schematic" download href="./a6/dff-schematic.svg">下載接線圖</a></p>
+</details>
+<details class="foot" id="b4-resources" hidden><summary>量測條件與網表</summary>
+<p>VDD 1.8 V，25 °C，Level 1 MOS。上拉 1 µm、下拉 2 µm、通道長度 0.18 µm。暫態測試的位線電容 20 fF、儲存節點電容 10 fF。寫入判準為 2 ns 時 Q ≥ 1.62 V 且 QB ≤ 0.18 V。</p>
+<p><a id="b4-deck" download hidden>下載本次 SPICE 網表</a> <a id="b4-hold-deck" download hidden>下載保持 SNM 網表</a> <a id="b4-schematic" download hidden>下載接線圖</a> <a id="b4-wave" download hidden>下載量測圖 SVG</a> <a id="b4-compare-csv" download hidden>下載三組原始波形 CSV</a> <a id="b4-snm-csv" download hidden>下載兩組 DC 掃描 CSV</a></p>
+</details>
+<details class="foot" id="b8-resources" hidden><summary>量測條件與網表</summary>
+<p>VDD 1.8 V，25 °C，Level 1 MOS。讀位線 20 fF，Q、QB 各 10 fF。預充在 800 ps 關閉，選取時字線在 1000 ps 跨過 0.9 V。</p>
+<p><a id="b8-deck" download hidden>下載本次 SPICE 網表</a> <a id="b8-schematic" download hidden>下載本次接線圖</a> <a id="b8-wave" download hidden>下載比較圖 SVG</a> <a id="b8-csv" download hidden>下載四組原始波形 CSV</a></p>
+</details>
+<details class="foot" id="b9-resources" hidden><summary>量測條件與網表</summary>
+<p>VDD 1.8 V，25 °C，Level 1 MOS，位線各 100 fF，感測節點各 5 fF。WL 上升 0.9 V 交越為 1000 ps，數值取啟動邊緣前 3 ps。點擊切換條件可重跑。</p>
+<p><a id="b9-deck" download hidden>下載 SPICE 網表</a> <a id="b9-schematic" download hidden>下載接線圖</a> <a id="b9-wave" download hidden>下載波形圖</a> <a id="b9-csv" download hidden>下載原始 CSV</a></p>
+</details>
+<noscript><p>啟用 JavaScript 後即可操作實驗。</p></noscript>
+</main>
+</body>
+</html>

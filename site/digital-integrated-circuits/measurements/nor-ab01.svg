@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 333" role="img" aria-label="同一個 CMOS 電路的上拉與下拉"><style>text{fill:#35453f;font:600 13px system-ui,sans-serif}
+ .builder-small{font-size:10px}
+ .channel,.gate-plate,.gate-bubble{fill:none;stroke:#35453f;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+ .mos-device[data-type=p][data-state=on] .channel{stroke:#21665b;stroke-width:3.5}
+ .mos-device[data-type=n][data-state=on] .channel{stroke:#9a4e2d;stroke-width:3.5}</style><text x="180" y="24" text-anchor="middle">VDD</text><line x1="164" y1="32" x2="196" y2="32" stroke="#35453f" stroke-width="2"/><line x1="180" y1="32" x2="180" y2="49" stroke="#35453f" stroke-width="2"/><line x1="180" y1="81" x2="180" y2="98" stroke="#35453f" stroke-width="2"/><line x1="121" y1="65" x2="128" y2="65" stroke="#35453f" stroke-width="2"/><text x="115" y="59" class="builder-label">A</text><g class="mos-device" data-device="P1" data-type="p" data-state="on" transform="translate(180 65)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g><text x="190" y="63" class="builder-label">P1</text><text x="190" y="77" class="builder-small device-state">ON</text><line x1="180" y1="98" x2="180" y2="115" stroke="#35453f" stroke-width="2"/><line x1="180" y1="147" x2="180" y2="164" stroke="#35453f" stroke-width="2"/><line x1="121" y1="131" x2="128" y2="131" stroke="#35453f" stroke-width="2"/><text x="115" y="125" class="builder-label">B</text><g class="mos-device" data-device="P2" data-type="p" data-state="off" transform="translate(180 131)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g><text x="190" y="129" class="builder-label">P2</text><text x="190" y="143" class="builder-small device-state">OFF</text><line x1="180" y1="164" x2="180" y2="192" stroke="#35453f" stroke-width="2"/><line x1="180" y1="178" x2="222" y2="178" stroke="#35453f" stroke-width="2"/><circle cx="180" cy="178" r="3" fill="#35453f"/><text x="227" y="182" class="builder-label">Y</text><line x1="108" y1="206" x2="252" y2="206" stroke="#35453f" stroke-width="2"/><line x1="180" y1="192" x2="180" y2="206" stroke="#35453f" stroke-width="2"/><line x1="108" y1="280" x2="252" y2="280" stroke="#35453f" stroke-width="2"/><line x1="180" y1="280" x2="180" y2="294" stroke="#35453f" stroke-width="2"/><circle cx="180" cy="206" r="3" fill="#35453f"/><circle cx="180" cy="280" r="3" fill="#35453f"/><line x1="108" y1="206" x2="108" y2="227" stroke="#35453f" stroke-width="2"/><line x1="108" y1="259" x2="108" y2="280" stroke="#35453f" stroke-width="2"/><line x1="49" y1="243" x2="70" y2="243" stroke="#35453f" stroke-width="2"/><text x="43" y="237" class="builder-label">A</text><g class="mos-device" data-device="N1" data-type="n" data-state="off" transform="translate(108 243)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+
+ </g><text x="118" y="241" class="builder-label">N1</text><text x="118" y="255" class="builder-small device-state">OFF</text><line x1="252" y1="206" x2="252" y2="227" stroke="#35453f" stroke-width="2"/><line x1="252" y1="259" x2="252" y2="280" stroke="#35453f" stroke-width="2"/><line x1="193" y1="243" x2="214" y2="243" stroke="#35453f" stroke-width="2"/><text x="187" y="237" class="builder-label">B</text><g class="mos-device" data-device="N2" data-type="n" data-state="on" transform="translate(252 243)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+
+ </g><text x="262" y="241" class="builder-label">N2</text><text x="262" y="255" class="builder-small device-state">ON</text><line x1="180" y1="294" x2="180" y2="301" stroke="#35453f" stroke-width="2"/><line x1="165" y1="301" x2="195" y2="301" stroke="#35453f" stroke-width="2"/><line x1="170" y1="306" x2="190" y2="306" stroke="#35453f" stroke-width="2"/><line x1="175" y1="311" x2="185" y2="311" stroke="#35453f" stroke-width="2"/><text x="180" y="327" text-anchor="middle">GND</text></svg>

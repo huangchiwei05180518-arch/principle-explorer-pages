@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VLSI 測試與可測試性設計｜原理探索所</title>
+<meta name="description" content="先用同一批晶片算判定、出貨品質和成本，再用同一個多工器逐步驗證故障。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+</head>
+<body class="unit-index" data-atlas-domain="domain-engineering">
+<main id="main" class="unit-page course-portal" data-course-portal="vlsi-test">
+<header class="unit-intro" data-course-hero><div class="course-hero-copy">
+<h1>VLSI 測試與可測試性設計</h1><p class="unit-summary">先用同一批晶片算判定、出貨品質和成本，再用同一個多工器逐步驗證故障。</p><p class="unit-count">9 個單元 · 28 篇課文</p>
+<p>正課 U1–U9 已全部上線。</p>
+<nav class="directory-actions" aria-label="課程操作"><a href="#route" class="unit-link">單元目錄</a></nav>
+<a class="course-resume" data-course-resume hidden href="#route"><span class="course-resume-label">繼續閱讀</span><strong data-resume-title></strong><span data-resume-section></span></a>
+</div><figure class="course-preview"><img src="/principle-explorer-pages/vlsi-test/previews/course.svg" width="520" height="140" style="max-width:100%;height:auto" alt="施加輸入，觀察輸出並作測試判定。"><figcaption><a class="course-preview-link" href="/principle-explorer-pages/vlsi-test/production-test/">開始閱讀</a></figcaption></figure></header>
+<section class="unit-section" id="course-guide"><h2>從測試判定追到電路</h2><p>通過測試的晶片裡，還會剩多少不良品？ 適合會讀布林邏輯、閘級電路和 D 正反器的讀者。前兩個單元先建立出貨品質的分母，再縮到單一電路，從輸入、故障位置和取樣點推回測試判定。</p></section>
+<section class="unit-section unit-directory" id="route"><h2>單元目錄</h2>
+<p class="directory-time-note">單元時間按正文文字量粗估，約以每分鐘 225 個中文字當量計算，不含選讀、逐步推導、程式操作與練習。</p>
+<ol id="curriculum-directory" data-directory="units" aria-label="單元目錄">
+<li><a class="directory-row" href="/principle-explorer-pages/vlsi-test/test-quality-cost/"><span class="directory-number">01</span><span class="directory-copy"><strong>測試、品質與成本</strong><span class="directory-note">同一批晶片走過判定、出貨品質和測試成本。</span></span><span class="directory-meta"><span class="directory-count">3 篇</span><span class="directory-estimate">正文 約 10–20 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/vlsi-test/logic-simulation-fault-models/"><span class="directory-number">02</span><span class="directory-copy"><strong>邏輯模擬與故障模型</strong><span class="directory-note">用同一個多工器逐閘重算、觀察暫態，並追蹤故障是否到達輸出。</span></span><span class="directory-meta"><span class="directory-count">3 篇</span><span class="directory-estimate">正文 約 5–15 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/vlsi-test/fault-coverage-and-simulation/"><span class="directory-number">03</span><span class="directory-copy"><strong>故障覆蓋、縮減與模擬</strong><span class="directory-note">逐欄核對偵測集合、縮減方向及丟棄後的原始覆蓋率。</span></span><span class="directory-meta"><span class="directory-count">3 篇</span><span class="directory-estimate">正文 約 5–15 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/vlsi-test/combinational-atpg/"><span class="directory-number">04</span><span class="directory-copy"><strong>可測性與組合 ATPG</strong><span class="directory-note">沿同一個多工器算可測性、追故障傳播並逐步求測試向量。</span></span><span class="directory-meta"><span class="directory-count">4 篇</span><span class="directory-estimate">正文 約 10–20 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/vlsi-test/sequential-delay-diagnosis/"><span class="directory-number">05</span><span class="directory-copy"><strong>時序 ATPG、延遲測試與診斷</strong><span class="directory-note">從未知初態求兩拍測試，找出可區分延遲的取樣窗，再比對故障字典。</span></span><span class="directory-meta"><span class="directory-count">3 篇</span><span class="directory-estimate">正文 約 10–20 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/vlsi-test/scan-and-boundary-scan/"><span class="directory-number">06</span><span class="directory-copy"><strong>DFT、Scan 與邊界掃描</strong><span class="directory-note">從兩級掃描鏈走過載入、擷取與掃出，再用 EXTEST 驗板上連線。</span></span><span class="directory-meta"><span class="directory-count">3 篇</span><span class="directory-estimate">正文 約 5–15 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/vlsi-test/bist-and-compression/"><span class="directory-number">07</span><span class="directory-copy"><strong>邏輯 BIST 與測試壓縮</strong><span class="directory-note">重跑講義的 LFSR 與 MISR，再比較樣式壓縮和未知反應。</span></span><span class="directory-meta"><span class="directory-count">3 篇</span><span class="directory-estimate">正文 約 5–15 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/vlsi-test/memory-test-and-mbist/"><span class="directory-number">08</span><span class="directory-copy"><strong>記憶體測試</strong><span class="directory-note">從故障模型到 March 位址方向，最後把首錯與讀回時機接到 MBIST。</span></span><span class="directory-meta"><span class="directory-count">3 篇</span><span class="directory-estimate">正文 約 5–15 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/vlsi-test/advanced-test-capstone/"><span class="directory-number">09</span><span class="directory-copy"><strong>綜合驗收與進階測試</strong><span class="directory-note">用同一網表比對測試範圍、切換與覆蓋，重跑殘餘故障和診斷。</span></span><span class="directory-meta"><span class="directory-count">3 篇</span><span class="directory-estimate">正文 約 5–15 分鐘</span></span></a></li>
+</ol></section>
+<footer class="unit-footer"><a class="unit-link" href="/principle-explorer-pages/courses/#domain-engineering">返回課程總覽</a></footer></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

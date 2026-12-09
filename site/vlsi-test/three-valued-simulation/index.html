@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三值邏輯模擬：同一組輸入怎麼從閘走到輸出？｜原理探索所</title>
+<meta name="description" content="邏輯模擬從指定的輸入推算輸出。若測試還不知道某腳位是 0 或 1，就以 X 暫記。三值模型可以算出部分輸出已經確定，也能指出哪一個輸出目前不能拿來判定好壞。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="三值邏輯|X 模擬|控制值">三值邏輯模擬：同一組輸入怎麼從閘走到輸出？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-test/previews/three-valued-simulation.svg" width="520" height="140" alt="三值邏輯模擬：同一組輸入怎麼從閘走到輸出？" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">邏輯模擬從指定的輸入推算輸出。若測試還不知道某腳位是 0 或 1，就以 X 暫記。三值模型可以算出部分輸出已經確定，也能指出哪一個輸出目前不能拿來判定好壞。</p>
+<section id="controlling-value"><h2>用控制值判斷未知能不能被遮蔽</h2>
+<p>AND 看到 0 就確定輸出為 0，OR 看到 1 就確定輸出為 1。這兩個會決定閘輸出的輸入值叫控制值。例如 0 AND X 一定是 0，1 OR X 一定是 1。1 AND X 仍為 X，因為結果取決於另一腳。NOT 作用在 X 上仍為 X。X 代表模型不知道邏輯值。高阻態 Z 表示腳位未主動驅動，涉及高阻或多驅動匯流排時，要用相應的解析模型。</p>
+</section>
+<section id="topological-evaluation"><h2>按照拓撲順序逐閘算</h2>
+<p>測試課以下數篇共用一個多工器。A 選擇輸入，N=NOT A，U=A AND B，W=N AND C，Y=U OR W。運算先算來源再算使用者，因此可依 N、U、W、Y 的順序計算。這是零延遲的穩態模擬，先不表示訊號何時變化。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="14 10 602 294" role="img" aria-label="多工器電路，A 分別經原值和反相支路抵達輸出" width="602" height="294" data-lesson-diagram=""><title>Logic circuit schematic</title><desc/><g font-family="Arial, sans-serif" font-size="20" stroke-width="4.5" stroke-linejoin="round"><path d="M122 113H137.5M137.5 84.5V186" fill="none" stroke="#141414"/><circle cx="137.5" cy="113" r="3" fill="#141414"/><path d="M137.5 186H137.5V186H153" fill="none" stroke="#141414"/><path d="M137.5 84.5H137.5V84.5H281" fill="none" stroke="#141414"/><path d="M122 46H153V51.5H281" fill="none" stroke="#141414"/><path d="M122 258H153V221.5H281" fill="none" stroke="#141414"/><path d="M265 186H273V188.5H281" fill="none" stroke="#141414"/><path d="M393 68H397.5V120.5H402" fill="none" stroke="#141414"/><path d="M393 205H397.5V153.5H402" fill="none" stroke="#141414"/><path d="M514 137H519.5V137H525" fill="none" stroke="#141414"/><g><g pointer-events="none"><path d="M85 113H122" fill="none" stroke="#141414"/><text x="77" y="122" fill="#141414" text-anchor="end" font-style="italic" font-size="29" font-weight="700">A</text></g></g><g><g pointer-events="none"><path d="M85 46H122" fill="none" stroke="#141414"/><text x="77" y="55" fill="#141414" text-anchor="end" font-style="italic" font-size="29" font-weight="700">B</text></g></g><g><g pointer-events="none"><path d="M85 258H122" fill="none" stroke="#141414"/><text x="77" y="267" fill="#141414" text-anchor="end" font-style="italic" font-size="29" font-weight="700">C</text></g></g><g><g pointer-events="none"><path d="M153 186H191" fill="none" stroke="#141414"/><path d="M191 161L237 186L191 211Z" fill="none" stroke="#141414"/><circle cx="242" cy="186" r="5" fill="none" stroke="#141414"/><path d="M247 186H265" fill="none" stroke="#141414"/><text x="211" y="194.64" fill="#141414" text-anchor="middle" font-size="24">N</text></g></g><g><g pointer-events="none"><path d="M281 51.5H319" fill="none" stroke="#141414"/><path d="M281 84.5H319" fill="none" stroke="#141414"/><path d="M319 43H343A25 25 0 0 1 343 93H319Z" fill="none" stroke="#141414"/><path d="M368 68H393" fill="none" stroke="#141414"/><text x="339" y="76.64" fill="#141414" text-anchor="middle" font-size="24">U</text></g></g><g><g pointer-events="none"><path d="M281 188.5H319" fill="none" stroke="#141414"/><path d="M281 221.5H319" fill="none" stroke="#141414"/><path d="M319 180H343A25 25 0 0 1 343 230H319Z" fill="none" stroke="#141414"/><path d="M368 205H393" fill="none" stroke="#141414"/><text x="339" y="213.64" fill="#141414" text-anchor="middle" font-size="24">W</text></g></g><g><g pointer-events="none"><path d="M402 120.5H444" fill="none" stroke="#141414"/><path d="M402 153.5H444" fill="none" stroke="#141414"/><path d="M440 112C474 112 495 125 495 137C495 149 474 162 440 162Q456 137 440 112Z" fill="none" stroke="#141414"/><path d="M495 137H514" fill="none" stroke="#141414"/><text x="460" y="145.64" fill="#141414" text-anchor="middle" font-size="24">Y</text></g></g><g><g pointer-events="none"><path d="M525 137H558" fill="none" stroke="#141414"/><text x="577" y="146" fill="#141414" font-style="italic" font-size="29" font-weight="700">Y</text></g></g></g></svg><figcaption>多工器電路，A 分別經原值和反相支路抵達輸出</figcaption></figure>
+<div class="table-scroll" tabindex="0" role="region" aria-label="按照拓撲順序逐閘算"><table data-reading-table="standard" aria-label="按照拓撲順序逐閘算">
+<thead>
+<tr>
+<th scope="col">A</th>
+<th scope="col">B</th>
+<th scope="col">C</th>
+<th scope="col">N</th>
+<th scope="col">U</th>
+<th scope="col">W</th>
+<th scope="col">Y</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>X</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>X</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+<td>0</td>
+</tr>
+<tr>
+<td>X</td>
+<td>1</td>
+<td>0</td>
+<td>X</td>
+<td>X</td>
+<td>0</td>
+<td>X</td>
+</tr>
+<tr>
+<td>X</td>
+<td>1</td>
+<td>1</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+<td>X</td>
+</tr>
+</tbody>
+</table></div>
+<p>編譯式（compiled-code）模擬可先把這個順序變成固定的賦值序列。每換一組輸入就執行一次，適合先建立小網表的穩態答案。下一篇會把閘延遲加進去，讓兩組相同的穩態值之間也能看到暫態。</p>
+</section>
+<section id="reconvergence"><h2>X 能不能由兩條支路消掉？</h2>
+<p>再看最後一列。若把同一個 A 完整指定為 0 或 1，因 B=C=1，兩次輸出都是 1。但逐閘只存 0、1、X 時，U 與 W 表面上各自為 X，模型沒有記住它們來自互補的選擇訊號。這類重匯合會讓逐閘三值結果比窮舉更保守。對只有一個未知輸入的小例，要判斷它真的會不會改變輸出，可以用同一個未知腳的兩種指定重算。</p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>A=0、B=1、C=X 時，可以確定 U 或 Y 嗎？</p><details><summary>看解答</summary><p>U=0 已確定，N=1 讓 W 跟著 C，所以 Y 仍是 X。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>李建模《VLSI Test》2.2 PDF 第 2、8–9 頁，2.3 第 2–4 頁。例圖由測試工作台的電路元件與接線匯出。</p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-test/economics/">上一篇</a> <a href="/principle-explorer-pages/vlsi-test/logic-simulation-fault-models/">返回單元</a> <a href="/principle-explorer-pages/vlsi-test/event-driven-strobe/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

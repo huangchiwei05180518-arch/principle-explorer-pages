@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>用兩個時鐘邊緣理解 Setup 與 Hold｜原理探索所</title>
+<meta name="description" content="用兩個時鐘邊緣理解 Setup 與 Hold">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>用兩個時鐘邊緣理解 Setup 與 Hold</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/setup-hold-skew-cover.svg" width="520" height="152" alt="前級在 0 ps 送出，後級同拍在 30 ps 取樣，下一拍在 530 ps 取樣。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">讓前級暫存器的 Q 經過組合邏輯，接到後級暫存器的 D。把前級送出新資料的邊緣定為 0 ps。若後級同一拍的邊緣晚到 30 ps，定義偏斜 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mo>=</mo><msub><mi>t</mi><mrow><mi>c</mi><mi>a</mi><mi>p</mi><mi>t</mi><mi>u</mi><mi>r</mi><mi>e</mi></mrow></msub><mo>−</mo><msub><mi>t</mi><mrow><mi>l</mi><mi>a</mi><mi>u</mi><mi>n</mi><mi>c</mi><mi>h</mi></mrow></msub><mo>=</mo><mi>+</mi><mn>30</mn></mrow><annotation encoding="application/x-tex">\Delta=t_{capture}-t_{launch}=+30</annotation></semantics></math> ps。週期若為 500 ps，後級兩個相關的邊緣分別在 30 和 530 ps。</p>
+<section id="setup-看最晚的一筆" class="level2">
+<h2>Setup 看最晚的一筆</h2>
+<p>以下是同頻率、同極性時鐘的單週期路徑，先忽略時鐘不確定性。令 T 為時鐘週期。以發射邊緣為零點，後級同拍邊緣在 Δ，下一拍在 T＋Δ。把組合路徑的延遲記為 t<sub>data</sub>，含邏輯與連線。</p>
+<ul><li>Setup 用最大延遲。<span class="math-inline">t<sub>CQ,max</sub> ＋ t<sub>data,max</sub> ≤ T ＋ Δ − t<sub>setup</sub></span>。</li>
+<li>Hold 用最小延遲。<span class="math-inline">t<sub>CQ,min</sub> ＋ t<sub>data,min</sub> ≥ Δ ＋ t<sub>hold</sub></span>。</li></ul>
+<p>由於 setup 時間是 60 ps，要在後級的下一拍被取樣，新資料必須在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>530</mn><mo>−</mo><mn>60</mn><mo>=</mo><mn>470</mn></mrow><annotation encoding="application/x-tex">530-60=470</annotation></semantics></math> ps 前到達。前級 clock-to-Q 最慢需 80 ps，組合邏輯最慢需 410 ps，最晚到達是 490 ps。資料晚了 20 ps。</p>
+</section>
+<section id="hold-看最早的一筆" class="level2">
+<h2>Hold 看最早的一筆</h2>
+<p>後級在 30 ps 的邊緣取樣本拍的舊資料，還需要舊資料再穩定 40 ps。新資料最早可以在 70 ps 到達。若前級 clock-to-Q 最快只要 35 ps，組合路徑最快只要 20 ps，新資料 55 ps 就可能到達，提早了 15 ps。</p>
+<p>這個例子用同一條資料路徑的最大、最小延遲分別檢查。當其他條件固定，後級時鐘再晚一點會放寬 setup，卻讓 hold 要求更嚴格。拉長週期會移動下一拍的邊緣，這個同拍的 hold 檢查不會因此改善。</p>
+<p><b>自我檢查</b>　若後級偏斜改成 0，setup 到達期限變為 440 ps，hold 最早可改變時刻變為 40 ps。分別和 490、55 ps 比較，setup 更吃緊，hold 則通過。</p>
+<p>教材對照採周世傑 A6 PDF 第 2–5 頁。時序數字是本課自製練習。</p>
+</section>
+
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/sequential-timing/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/timing-slack/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

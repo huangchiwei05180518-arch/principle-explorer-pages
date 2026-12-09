@@ -1,0 +1,469 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>連續聯合分布與卷積｜原理探索所</title>
+<meta name="description" content="在同一張方形圖找聯合密度的支持、條件分布，並推導兩段均勻延遲相加時的卷積。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot">
+<main data-article-body id="main">
+<header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/probability/">機率</a> / <a href="/principle-explorer-pages/mathematics/probability/joint-distributions/">聯合分布、變換與卷積</a></p>
+<h1>連續聯合分布與卷積</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/joint-density-and-convolution.svg" width="650" height="160" alt="兩段延遲相加，較短的總延遲落在方形的左下角。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">封包先經過緩衝，再等下一個轉送時點。先用一個簡化模型看這兩段各自多等了多久。令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>,</mo><mi>Y</mi></mrow><annotation encoding="application/x-tex">X,Y</annotation></semantics></math>
+各在 0 到 1
+毫秒均勻分布，並假設兩段獨立。圖上的橫軸是第一段，縱軸是第二段。每筆觀察會落在單位方形中的一點，方形內的聯合密度是
+1。</p>
+
+</header>
+
+<section id="joint-support">
+<h2 data-topic-terms="聯合密度|邊際密度|joint density|marginal density">先看聯合密度，再畫出事件區域</h2>
+<p>單看
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+時，把固定
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+上的所有
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+都積起來，得到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+的邊際密度。想問總延遲不超過半毫秒，便保留方形中符合
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mi>y</mi><mo>≤</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">x+y\le 1/2</annotation></semantics></math>
+的區域。它是兩股長皆為 1/2 的直角三角形，面積為 1/8，所以
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>X</mi><mo>+</mo><mi>Y</mi><mo>≤</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>1</mn><mi>/</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">P(X+Y\le 1/2)=1/8</annotation></semantics></math>。</p>
+<p>用直條逐條算同一塊面積。固定
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+在 0 到 1/2，符合的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+從 0 到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn><mo>−</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">1/2-x</annotation></semantics></math>；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>&gt;</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">x&gt;1/2</annotation></semantics></math>
+時就沒有可用的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>。因此把
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn><mo>−</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">1/2-x</annotation></semantics></math>
+從 0 積到 1/2，也得到
+1/8。方形的邊界只決定可以在哪裡取值，求機率還要依密度積分。本例能直接讀面積，是因為密度在方形內恰為
+1。</p>
+<figure id="reader-visual" data-reader-visual>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 246" role="img" aria-label="從零到一的方形。左下底邊與高都是零點五的三角形是總延遲不超過半毫秒。橘色直條表示固定第一段時，第二段可取的範圍。" data-lesson-diagram>
+<path d="M65 185V37H213V185Z" fill="none" stroke="#7f9a8d" stroke-width="2"/>
+<path d="M65 185V111L139 185Z" fill="#cfe7d9" stroke="#2c7261" stroke-width="2"/>
+<path d="M108 185L108 154" stroke="#a84f32" stroke-width="3" fill="none"/>
+<text x="137" y="22" fill="#234638" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">Second delay (ms)</text>
+<text x="139" y="207" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">0.5</text>
+<text x="212" y="207" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">1</text>
+<text x="42" y="43" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">1</text>
+<text x="42" y="117" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">0.5</text>
+<text x="229" y="231" fill="#234638" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">First delay (ms)</text>
+<text x="111" y="99" fill="#2c7261" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle" font-weight="700">x + y = 0.5</text>
+</svg>
+<figcaption>左下三角形是總延遲不超過 0.5 毫秒的觀察。橘線標出固定第一段時，第二段可以取到哪裡。</figcaption>
+</figure>
+</section>
+
+<section id="joint-density-area-scale">
+<h2 tabindex="-1" data-topic-terms="聯合密度的單位|零面積事件|聯合連續|joint PDF per unit area">聯合密度是每單位面積的機率，不是單點機率</h2>
+<p>若離散，聯合 PMF 的每格直接就是一對取值的機率。若 <var>X</var>、<var>Y</var> <strong>具有聯合密度</strong>，單一點沒有面積；要得到某區域 <var>B</var> 的機率，才把聯合密度在該區域上做二重積分：</p>
+<p class="eq">P((X,Y)∈B)＝∬<sub>B</sub> f<sub>X,Y</sub>(x,y) dx dy。</p>
+<p>聯合密度須非負，整個平面積分須為 1。若兩軸都用毫秒，密度的單位就是每平方毫秒。延續上節：該區域內密度若恆為 1，就能直接用<strong>面積本身</strong>當機率；一般仍要按密度積分。</p>
+<h3>很小的長方形，為什麼會乘兩個方向的寬？</h3>
+<p>以 (<var>a,c</var>) 為左下角，寬 <var>δ</var><sub><var>x</var></sub>、高 <var>δ</var><sub><var>y</var></sub>。若密度在這小塊上幾乎不變，積分約等於 <var>f</var><sub><var>X,Y</var></sub>(<var>a,c</var>) · <var>δ</var><sub><var>x</var></sub><var>δ</var><sub><var>y</var></sub>。這是用一塊近似等高的密度乘平面底面積。精確機率除以底面積是這塊上的平均密度；若密度在 (<var>a,c</var>) 連續，兩個寬都縮小時，這個平均趨近角點密度。跨過密度跳變處時，不要硬用單一角點的高度。</p>
+<p><strong>走一遍。</strong>讓聯合密度在單位方形 [0,1]² 內為 <var>x</var>＋<var>y</var>、其他地方為 0。方形內積分 <var>x</var> 得 1/2、積分 <var>y</var> 也得 1/2，合計為 1。取從 (0.25,0.50) 出發，兩個方向各寬 0.10 的小方形：</p>
+<figure data-reader-visual style="margin-inline:0"><svg xmlns="http://www.w3.org/2000/svg" width="320" height="215" viewBox="0 0 320 215" role="img" aria-labelledby="joint-area-scale-title" style="width:100%;max-width:365px;height:auto;font:13px system-ui,sans-serif">
+<title id="joint-area-scale-title">在零到一的單位方形內，左下角為零點二五、零點五的綠色小方形，其橫向與縱向各寬零點一；紫虛線是面積為零的對角線</title>
+<path d="M45 19v155h166 M45 34h140v140" fill="none" stroke="currentColor"/>
+<path d="M45 174L185 34" fill="none" stroke="#665098" stroke-dasharray="4 3" stroke-width="2"/>
+<rect x="80" y="90" width="14" height="14" fill="#9bd9cc" stroke="#176953" stroke-width="2"/>
+<path d="M80 104L80 174M80 104H45" stroke="#518979" stroke-dasharray="3 3"/>
+<path d="M94 95l37-10h87" stroke="#176953" fill="none"/>
+<g fill="currentColor"><text x="221" y="89">0.10 × 0.10</text><text x="101" y="49">y＝x</text><text x="30" y="26">y</text><text x="217" y="179">x</text><text x="32" y="191">0</text><text x="174" y="191">1</text><text x="69" y="191">0.25</text><text x="9" y="108">0.50</text><text x="31" y="38">1</text></g>
+</svg><figcaption>綠色底面積是 0.01；機率還要加權密度。紫色對角線有長度但沒有平面面積。兩個圖形都是取值範圍，沒有用色深代表密度。</figcaption></figure>
+<p>角點密度是 0.25＋0.50＝0.75，因此機率近似為 0.75×0.10×0.10＝0.0075。精確值則是 ∫<sub>0.25</sub><sup>0.35</sup>∫<sub>0.50</sub><sup>0.60</sup> (<var>x</var>＋<var>y</var>) d<var>y</var>d<var>x</var>。因兩項各只隨一個方向線性變化，這塊的平均密度是兩個中點相加，即 0.30＋0.55＝0.85；乘底面積 0.01，得 0.0085。</p>
+<h3>面積為零一定沒有機率嗎？先確認聯合密度存在</h3>
+<p>有聯合密度時，在面積為零的區域上積分必為零。例如圖中的對角線 <var>y</var>＝<var>x</var>，在上述模型的機率就是 0。但若另造一個模型：<var>X</var> 在 [0,1] 均勻且令 <var>Y</var>＝<var>X</var>，各自單看仍有連續密度，兩者卻每次都落在那條線上，機率是 1。這與任何平面聯合密度都會給該線零機率矛盾，所以這一對沒有平面聯合密度。</p>
+<div class="lesson-check" data-reader-check><p><strong>自查｜換成長方形，再轉回對角線。</strong>聯合密度在 [0,1]² 內是 <var>x</var>＋<var>y</var>，其他地方是 0。令 <var>B</var>＝{0.50 ≤ <var>X</var> ≤ 0.70，0.25 ≤ <var>Y</var> ≤ 0.35}。求用左下角高度估出的機率，以及精確機率。再改成 <var>X</var> 在 [0,1] 均勻且 <var>Y</var>＝<var>X</var>，此時落在 <var>B</var> 的機率是多少？能否沿用前面的面積公式？</p>
+<details class="note"><summary>核對底面、平均高度與取值限制</summary><p>長方形的底面積是 0.20×0.10＝0.02。用左下角的 0.50＋0.25＝0.75 乘它，得 0.015；精確的平均密度是 0.60＋0.30＝0.90，所以積分值是 0.018。若 <var>Y</var>＝<var>X</var>，則同一個值必須同時在 [0.50,0.70] 和 [0.25,0.35]，這兩段不相交，所以機率為 0。該模型沒有平面聯合密度，不能拿面積乘高度。</p></details></div>
+<p class="source-note">教材對照：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/ab059a5f4f231a887f2ef118fc314cea_MITRES_6_012S18_L09.pdf#page=12">MIT RES.6-012 第 9 講 PDF 第 12–14 頁</a>及<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/resources/joint-pdfs/">L09.7 聯合密度</a>。保留講義的小矩形與零面積概念；數值、對角線反例與圖為本站重製和補充。</p>
+</section>
+<section id="joint-marginals-by-slicing"><h2 tabindex="-1" data-topic-terms="邊際密度|支撐集合切片|聯合均勻密度|marginal density by slicing">從聯合密度求邊際：只積切片留在支撐內的部分</h2>
+<p>只問 <var>X</var>，就讓 <var>Y</var> 取所有可能值。固定門檻 <var>x</var> 時，P(<var>X</var>≤<var>x</var>) 是整個平面中第一座標不超過 <var>x</var> 的機率：</p>
+<div class="eq form-lines"><p>F<sub>X</sub>(x)＝∫<sub>−∞</sub><sup>x</sup>[∫<sub>−∞</sub><sup>∞</sup> f<sub>X,Y</sub>(s,t) dt] ds。</p><p>f<sub>X</sub>(x)＝∫<sub>−∞</sub><sup>∞</sup> f<sub>X,Y</sub>(x,t) dt。</p></div>
+<p>內括號是每個第一座標對應的垂直切片積分。外積分把切片累積到門檻；對門檻微分後，只留下當下的切片密度。交換兩個座標可得 <var>f</var><sub><var>Y</var></sub>(<var>y</var>)＝∫<var>f</var><sub><var>X,Y</var></sub>(<var>s,y</var>)d<var>s</var>。若切片長度在某處跳變，邊際 CDF 可能有折點；給密度在折點選一個值不會改變任何區間機率。</p>
+<h3>平面上均勻，投到一條軸上不一定均勻</h3>
+<p>若聯合密度只在面積有限且不為零的區域 <var>S</var> 內為同一高度，面積乘高度要等於 1，所以高度是 1／面積(<var>S</var>)。事件 <var>A</var> 只算落在 <var>S</var> 裡的部分：P((<var>X,Y</var>)∈<var>A</var>)＝面積(<var>A</var>∩<var>S</var>)／面積(<var>S</var>)。求邊際則不保留整塊面積，而是用每條切線與 <var>S</var> 相交的<strong>總長度</strong>乘聯合密度；中間若有空隙應跳過。</p>
+<p>依教材的四格例，這裡把左欄的一格畫成 [0,1]×[1,2]，右欄三格畫成 [1,2]×[0,3]，總面積 4。聯合密度在四格內是 1/4。切片如下：</p>
+<figure data-reader-visual style="margin-inline:0"><svg xmlns="http://www.w3.org/2000/svg" width="320" height="220" viewBox="0 0 320 220" role="img" aria-labelledby="unequal-marginal-slice-title" style="width:100%;max-width:380px;height:auto;font:13px system-ui,sans-serif">
+<title id="unequal-marginal-slice-title">左欄中間一格、右欄連續三格。左、右垂直切片長度一和三，底、中水平切片長度一和二</title>
+<path d="M49 24v150h122 M94 174v4 M139 174v4 M45 129h4 M45 84h4 M45 39h4" stroke="currentColor" fill="none"/>
+<path d="M94 174V129H49V84H94V39H139V174Z" stroke="#5c7875" fill="#d8ede7"/>
+<path d="M94 84v45 M94 84h45 M94 129h45" stroke="#879c98" fill="none"/>
+<path d="M68 84v45 M116 39v135" stroke="#176953" stroke-width="3" fill="none"/>
+<path d="M49 105h90 M94 152h45" stroke="#665098" stroke-dasharray="5 3" stroke-width="2.5" fill="none"/>
+<g fill="currentColor" text-anchor="middle"><text x="49" y="194">0</text><text x="94" y="194">1</text><text x="139" y="194">2</text><text x="174" y="195">x</text><text x="35" y="134">1</text><text x="35" y="89">2</text><text x="35" y="44">3</text><text x="35" y="24">y</text></g>
+<g fill="currentColor"><path d="M165 63h22" stroke="#176953" stroke-width="3"/><text x="193" y="67">垂直切片：讀 X</text><path d="M165 88h22" stroke="#665098" stroke-dasharray="5 3" stroke-width="2.5"/><text x="193" y="92">水平切片：讀 Y</text></g>
+</svg><figcaption>左欄只遇到中間一格，右欄遇到三格。水平切片在中間那排要跨兩欄，在上、下排只經過右欄。</figcaption></figure>
+<p>固定 <var>x</var> 在 (0,1) 時，<var>y</var> 只從 1 積到 2，長度 1，故 <var>f</var><sub><var>X</var></sub>＝1/4；<var>x</var> 改在 (1,2)，<var>y</var> 從 0 積到 3，長度 3，故密度為 3/4。固定 <var>y</var> 在 (0,1) 或 (2,3)，<var>x</var> 只有 1 到 2，所以 <var>f</var><sub><var>Y</var></sub>＝1/4；中間一排 (1,2) 則從 0 到 2，所以密度為 1/2。兩個邊際在各自支撐外皆為 0。核對面積：<var>f</var><sub><var>X</var></sub> 的兩塊為 1/4＋3/4＝1；<var>f</var><sub><var>Y</var></sub> 的三塊為 1/4＋1/2＋1/4＝1。</p>
+<p>例如 P(<var>X</var>＞1.5) 是右欄後半的面積比 (0.5×3)/4＝3/8；用 <var>f</var><sub><var>X</var></sub> 也直接得到寬 0.5 乘高度 3/4＝3/8。</p>
+<div class="lesson-check" data-reader-check><p><strong>自查｜兩欄改成部分重疊。</strong>點均勻分布在由左欄 [0,1]×[0,2] 和右欄 [1,2]×[1,4] 組成的區域上。求聯合密度的高度、兩個邊際密度在各段的高度（支撐外也要說明），並用其中一個邊際密度求 P(<var>X</var>＞1.5)。</p>
+<details class="note"><summary>核對垂直及水平切片</summary><p>總面積是 2＋3＝5，聯合密度高度是 1/5。垂直切片左欄長 2、右欄長 3，所以 <var>f</var><sub><var>X</var></sub> 在 (0,1) 為 2/5，在 (1,2) 為 3/5。水平切片從下到上：<var>y</var> 在 (0,1) 只過左欄、高 1/5，在 (1,2) 經兩欄、高 2/5，在 (2,4) 只過右欄、高 1/5。各自支撐外為 0，邊界單點不影響機率。P(<var>X</var>＞1.5)＝0.5×3/5＝3/10。</p></details></div>
+<p class="source-note">教材對照：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/ab059a5f4f231a887f2ef118fc314cea_MITRES_6_012S18_L09.pdf#page=15">MIT RES.6-012 第 9 講 PDF 第 15–16 頁</a>與<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/b65c2eceda1f15e9c3781bd2dec4dec0_h8DKVKfWU_Q.pdf">L09.8 逐字稿</a>。保留四格面積與垂直長 1、3、水平長 1、2 的讀法；座標、圖、機率算例和自查是本站重製與補充。</p>
+</section>
+<section id="three-variable-density-marginals"><h2 tabindex="-1" data-topic-terms="三變數聯合密度|三變數邊際化|三重積分|three-variable marginal density">三個連續變數：積掉一個得聯合邊際，再積掉一個得單變數密度</h2>
+<p>三個變數若具有聯合密度 <var>f</var><sub><var>X,Y,Z</var></sub>，某個三維區域的機率是該區域上的三重積分，積遍全空間得 1。保留 <var>X</var> 和 <var>Y</var>、不問 <var>Z</var> 時，就讓 <var>z</var> 掃過所有允許的高度；沒有允許高度的底面點，邊際密度為 0。</p>
+<div class="eq form-lines"><p>f<sub>X,Y</sub>(x,y)＝∫<sub>−∞</sub><sup>∞</sup> f<sub>X,Y,Z</sub>(x,y,z) dz。</p><p>f<sub>X</sub>(x)＝∫<sub>−∞</sub><sup>∞</sup> f<sub>X,Y</sub>(x,y) dy＝∬ f<sub>X,Y,Z</sub>(x,y,z) dz dy。</p></div>
+<p>理由是：要算 (<var>X,Y</var>) 落在底面區域 <var>B</var> 的機率，先在 <var>B</var> 每一點把全部 <var>z</var> 積掉，再對 <var>B</var> 積分。括號裡只剩 <var>x,y</var>，因此就是二維邊際密度；同樣可再把 <var>y</var> 積掉。聯合密度非負，可依切片換積分順序，但換順序也要重新寫支撐的界線。這是<strong>不看</strong> <var>Z</var>，不是已知 <var>Z</var> 等於某值，因此不必正規化某一個指定的 <var>z</var> 切面。</p>
+<h3>走一遍｜底面大小一樣，高度卻不一樣</h3>
+<p>設支撐為 0≤<var>x</var>≤1、0≤<var>y</var>≤1、0≤<var>z</var>≤<var>x</var>＋<var>y</var>，其內的聯合密度為常數，外面為 0。底面點 (<var>x,y</var>) 的柱高是 <var>x</var>＋<var>y</var>。整體體積是 ∫<sub>0</sub><sup>1</sup>∫<sub>0</sub><sup>1</sup>(<var>x</var>＋<var>y</var>) d<var>y</var>d<var>x</var>＝1/2＋1/2＝1，所以聯合密度高度是 1。</p>
+<figure data-reader-visual style="margin-inline:0"><svg xmlns="http://www.w3.org/2000/svg" width="320" height="175" viewBox="0 0 320 175" role="img" aria-labelledby="three-density-slice-title" style="width:100%;max-width:390px;height:auto;font:13px system-ui,sans-serif">
+<title id="three-density-slice-title">固定 x 為二分之一，允許區域從 z 等於零到 z 等於二分之一加 y，y 從零到一；綠色切線位於 y 等於四分之一，長度四分之三</title>
+<path d="M42 130V103L222 49V130Z" fill="#d8ede7" stroke="#597c76"/>
+<path d="M42 28v102h211 M38 103h4 M38 49h4 M87 130v5 M222 130v5" stroke="currentColor" fill="none"/>
+<path d="M87 130V89.5" stroke="#176953" stroke-width="3"/>
+<g fill="currentColor" text-anchor="middle"><text x="21" y="27">z</text><text x="24" y="108">1/2</text><text x="24" y="54">3/2</text><text x="42" y="151">0</text><text x="87" y="151">1/4</text><text x="222" y="151">1</text><text x="259" y="151">y</text><text x="203" y="36">上界 z＝1/2＋y</text></g>
+<text x="97" y="113" fill="#165f4d">切線長 3/4</text>
+</svg><figcaption>固定 <var>x</var>＝1/2 後，畫出 <var>y,z</var> 平面。再固定 <var>y</var>＝1/4，只在綠線上從 <var>z</var>＝0 積到 3/4；不積到整張圖最高的 3/2。</figcaption></figure>
+<p>因此在 [0,1]² 上，<var>f</var><sub><var>X,Y</var></sub>(<var>x,y</var>)＝∫<sub>0</sub><sup><var>x</var>＋<var>y</var></sup>1 d<var>z</var>＝<var>x</var>＋<var>y</var>。這正是<a href="#joint-density-area-scale">前面用過的非均勻二維密度</a>。再將 <var>y</var> 從 0 積到 1，得 <var>f</var><sub><var>X</var></sub>(<var>x</var>)＝<var>x</var>＋1/2（0≤<var>x</var>≤1），其餘為 0。檢查 ∫<sub>0</sub><sup>1</sup>(<var>x</var>＋1/2)d<var>x</var>＝1；例如 P(<var>X</var>＞1/2)＝[<var>x</var>²/2＋<var>x</var>/2]<sub>1/2</sub><sup>1</sup>＝5/8，和直接積支撐中右半區域的體積相同。</p>
+<div class="lesson-check" data-reader-check><p><strong>自查｜改的是上界，不只是密度常數。</strong>底面仍為 [0,1]²，但現在 0≤<var>z</var>≤2<var>x</var>＋<var>y</var>。假設支撐內的聯合密度是某個常數，外面為 0。先求該常數，再依序求 <var>f</var><sub><var>X,Y</var></sub>、<var>f</var><sub><var>X</var></sub>，最後用單變數密度求 P(<var>X</var>＞3/4)。</p>
+<details class="note"><summary>核對支撐體積、兩次邊際化與右尾</summary><p>體積是 ∫<sub>0</sub><sup>1</sup>∫<sub>0</sub><sup>1</sup>(2<var>x</var>＋<var>y</var>)d<var>y</var>d<var>x</var>＝1＋1/2＝3/2，所以常數是 2/3。在底面方形內，<var>f</var><sub><var>X,Y</var></sub>＝(2/3)(2<var>x</var>＋<var>y</var>)；再把 <var>y</var> 從 0 積到 1，得 <var>f</var><sub><var>X</var></sub>＝(4<var>x</var>＋1)/3，兩者在各自支撐外皆為 0。所求為 [ (2<var>x</var>²＋<var>x</var>)/3 ]<sub>3/4</sub><sup>1</sup>＝3/8。</p></details></div>
+<p class="source-note">教材對照：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/ab059a5f4f231a887f2ef118fc314cea_MITRES_6_012S18_L09.pdf#page=17">MIT RES.6-012 第 9 講 PDF 第 17 頁</a>與<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/b9a934d2e89c4d8369e3fb47544ca044_WFMTus20mz4.pdf">L09.9 逐字稿開頭</a>。逐層積掉不問的變數依教材；有斜上界的支撐與截面圖為本站自編。</p>
+</section>
+<section id="joint-density-expectation"><h2 tabindex="-1" data-topic-terms="聯合密度的期望值法則|雙變數函數的期望|joint density expected value rule">聯合密度的期望值法則：每一對取值先變換，再按密度加權</h2>
+<p>若 <var>X</var>、<var>Y</var> 有聯合密度，且 <var>W</var>＝<var>g</var>(<var>X,Y</var>)，只要求 <var>W</var> 的平均時，不必先求它的密度。直接在原平面上把每對取值算成 <var>g</var>(<var>x,y</var>)，再依該處的聯合密度加權：</p>
+<p class="eq">E[g(X,Y)]＝∬ g(x,y) f<sub>X,Y</sub>(x,y) dx dy。</p>
+<p>這是<a href="/principle-explorer-pages/mathematics/expectation/#joint-function-expectation">離散聯合表的期望值法則</a>的連續版本：將支撐切成小塊，用塊中代表點的 <var>g</var> 乘整塊的機率，再加起來。在有界的封閉區域且 <var>g</var> 連續時，切得越細，塊內 <var>g</var> 最大與最小值的差越小；兩者各乘該塊機率，可夾住真正貢獻，得到該積分。要求有限期望時，須能積分絕對值 ∫∫ |<var>g</var>(<var>x,y</var>)|<var>f</var><sub><var>X,Y</var></sub>(<var>x,y</var>)d<var>x</var>d<var>y</var>，不能靠正負無限的部分互相抵銷。</p>
+<p>若 <var>g</var>(<var>x,y</var>)＝<var>ax</var>＋<var>by</var>＋<var>c</var>，且各變數的期望有限，積分的線性性給出 <var>a</var>E[<var>X</var>]＋<var>b</var>E[<var>Y</var>]＋<var>c</var>。例如只剩 <var>x</var> 的那一項，先把 <var>y</var> 積掉，就成為按 <var>X</var> 的邊際密度取平均。這不要求獨立；但若 <var>g</var> 不是線性的，例如 <var>xy</var>，通常仍需一起看兩個值，不能先各取平均再代入。</p>
+<h3>走一遍｜同一張密度，線性總和與乘積做法不同</h3>
+<p>沿用<a href="#joint-density-area-scale">單位方形裡的聯合密度</a>：<var>f</var><sub><var>X,Y</var></sub>＝<var>x</var>＋<var>y</var>，0≤<var>x,y</var>≤1，外面是 0。由切片得 <var>f</var><sub><var>X</var></sub>(<var>x</var>)＝<var>x</var>＋1/2，<var>f</var><sub><var>Y</var></sub>(<var>y</var>)＝<var>y</var>＋1/2，所以各自平均為 ∫<sub>0</sub><sup>1</sup><var>x</var>(<var>x</var>＋1/2)d<var>x</var>＝1/3＋1/4＝7/12，總和平均為 7/6。</p>
+<p>若問 E[<var>XY</var>]，每一對值都要先相乘，再乘當地的密度：</p>
+<div class="eq form-lines"><p>E[XY]＝∫<sub>0</sub><sup>1</sup>∫<sub>0</sub><sup>1</sup> xy(x＋y) dy dx</p><p>＝∫<sub>0</sub><sup>1</sup> (x²/2＋x/3) dx＝1/6＋1/6＝1/3。</p></div>
+<p>若先求各自平均再相乘，會得到 (7/12)²＝49/144。原本的答案是 48/144，兩者雖然接近，仍不相同；這張聯合密度不能用兩個邊際密度相乘來代替。</p>
+<div class="lesson-check" data-reader-check><p><strong>自查｜把相加的結果平方。</strong>同樣令 <var>X,Y</var> 的聯合密度在 [0,1]² 內等於 <var>x</var>＋<var>y</var>，其餘為 0。求 E[(<var>X</var>＋<var>Y</var>)²]。可先展開平方，再用邊際與聯合密度分別取平均。比較把 E[<var>X</var>＋<var>Y</var>] 平方會不會相同。</p>
+<details class="note"><summary>核對平方項與交叉項</summary><p>由邊際密度得 E[<var>X</var>²]＝∫<sub>0</sub><sup>1</sup><var>x</var>²(<var>x</var>＋1/2)d<var>x</var>＝1/4＋1/6＝5/12，E[<var>Y</var>²] 相同。交叉項是 2E[<var>XY</var>]＝2/3，所以平方的平均為 5/12＋2/3＋5/12＝3/2。先取總和平均再平方只得 (7/6)²＝49/36，與 3/2 不同。</p></details></div>
+<p class="source-note">教材對照：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/ab059a5f4f231a887f2ef118fc314cea_MITRES_6_012S18_L09.pdf#page=18">MIT RES.6-012 第 9 講 PDF 第 18 頁</a>與<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/b9a934d2e89c4d8369e3fb47544ca044_WFMTus20mz4.pdf">L09.9 逐字稿後段</a>。聯合期望與線性性依講義；講義本頁無新數值圖例，正文沿用本站前段平面圖另算乘積，自查為本站自編。</p>
+</section>
+<section id="joint-cdf-rectangle"><h2 tabindex="-1" data-topic-terms="聯合累積分布函數|聯合CDF|四角差分|joint CDF">聯合累積分布：先看左下方，再用四個角讀長方形</h2>
+<p>聯合累積分布函數 <var>F</var><sub><var>X,Y</var></sub>(<var>x,y</var>)＝P(<var>X</var> ≤ <var>x</var>，<var>Y</var> ≤ <var>y</var>)，問的是<strong>兩個門檻同時滿足</strong>的機率，對離散與連續變數都能定義。若有聯合密度，就把門檻左下方與支撐重疊的區域積起來：</p>
+<p class="eq">F<sub>X,Y</sub>(x,y)＝∫<sub>−∞</sub><sup>y</sup>∫<sub>−∞</sub><sup>x</sup> f<sub>X,Y</sub>(s,t) ds dt。</p>
+<p>反過來，在能對這些切片積分逐次微分的情況下（例如密度在全平面連續且支撐有界），先對 <var>y</var> 微分會去掉外層積分，只留下新納入的水平切片；再對 <var>x</var> 微分，就得到這個角上的 <var>f</var><sub><var>X,Y</var></sub>(<var>x,y</var>)。若只知密度在該點附近連續，可以改用下面的四角差求小長方形機率，再除以面積；兩個邊長都縮小時，平均高度趨近該點密度。密度跳變的邊界不必硬求導數；沒有聯合密度的模型也不能藉此把線上或單點機率找回來。</p>
+<h3>從左下角的大區域，扣出只想要的長方形</h3>
+<p>令 <var>a</var> &lt; <var>b</var>、<var>c</var> &lt; <var>d</var>，要求 P(<var>a</var> &lt; <var>X</var> ≤ <var>b</var>，<var>c</var> &lt; <var>Y</var> ≤ <var>d</var>)。先取 <var>F</var>(<var>b,d</var>)，扣掉靠左的 <var>F</var>(<var>a,d</var>) 和靠下的 <var>F</var>(<var>b,c</var>)，把左下重複扣掉的 <var>F</var>(<var>a,c</var>) 加回來：</p>
+<p class="eq">P(a &lt; X ≤ b，c &lt; Y ≤ d)＝F(b,d)−F(a,d)−F(b,c)＋F(a,c)。</p>
+<p>效用不只用在密度。上面左開右閉的端點由 CDF 的「≤」決定；有單點機率時不應私自把端點改成別的開閉方式。</p>
+<h3>教材例｜在單位方形內均勻取一點</h3>
+<p>方形 [0,1]² 裡密度是 1，外面是 0。如果兩個門檻都介於 0 和 1，左下累積區域的邊長為 <var>x</var>、<var>y</var>，所以 <var>F</var>(<var>x,y</var>)＝<var>xy</var>；依序微分就取回高度 1。門檻若低於 0，該方向毫無面積；若超過 1，該方向只積到 1。這兩個截斷方向必須各自處理。</p>
+<figure data-reader-visual style="margin-inline:0"><svg xmlns="http://www.w3.org/2000/svg" width="320" height="208" viewBox="0 0 320 208" role="img" aria-labelledby="joint-cdf-four-corners-title" style="width:100%;max-width:380px;height:auto;font:13px system-ui,sans-serif">
+<title id="joint-cdf-four-corners-title">單位方形裡淺色是 x 不超過四分之三且 y 不超過二分之一的累積區域，深綠是扣去左、下方之後留下的長方形</title>
+<rect x="48" y="22" width="144" height="144" fill="none" stroke="currentColor"/>
+<rect x="48" y="94" width="108" height="72" fill="#d9e5ef" stroke="#477593"/>
+<rect x="84" y="94" width="72" height="36" fill="#88cdb9" stroke="#176953"/>
+<path d="M48 166h169 M48 166V16 M84 166v5 M156 166v5 M43 130h5 M43 94h5" stroke="currentColor" fill="none"/>
+<path d="M84 130v36 M48 130h36" stroke="#665098" stroke-dasharray="3 3"/>
+<g fill="currentColor" text-anchor="middle"><text x="48" y="190">0</text><text x="84" y="190">1/4</text><text x="156" y="190">3/4</text><text x="192" y="190">1</text><text x="222" y="188">x</text><text x="31" y="136">1/4</text><text x="31" y="100">1/2</text><text x="31" y="27">1</text><text x="32" y="15">y</text></g>
+<g fill="currentColor"><path d="M162 110h15l28-10h11" stroke="#176953" fill="none"/><text x="219" y="104">留下的長方形</text><path d="M62 147h42l95-17h17" stroke="#477593" fill="none"/><text x="219" y="135">左下累積區域</text></g>
+</svg><figcaption>先取 <var>F</var>(3/4,1/2) 的整塊淺色與綠色範圍，扣掉左方與下方後，只留下綠色。左下角小塊被扣兩次，所以要加回一次。</figcaption></figure>
+<p>用圖上四個門檻，所求機率是 3/8−1/8−3/16＋1/16＝1/8。由於這裡密度是 1，也可直接乘綠色的寬 1/2、高 1/4，仍是 1/8。</p>
+<p>還可以用 CDF 檢查相依。若 <var>X</var>、<var>Y</var> 獨立，任一對門檻事件也獨立，因此 <var>F</var><sub><var>X,Y</var></sub>(<var>x,y</var>)＝<var>F</var><sub><var>X</var></sub>(<var>x</var>) <var>F</var><sub><var>Y</var></sub>(<var>y</var>) 必須對所有門檻成立；找到一對不相等，就能否定獨立。個別的 CDF 可由另一個門檻推到無窮遠得到。</p>
+<div class="lesson-check" data-reader-check><p><strong>自查｜支撐相同，密度改變。</strong>聯合密度在 [0,1]² 內是 <var>x</var>＋<var>y</var>，其餘為 0。先求 <var>F</var>(1,1/2) 和 <var>F</var>(1/2,1/2)，再用四角公式求 P(1/2 &lt; <var>X</var> ≤ 1，0 &lt; <var>Y</var> ≤ 1/2)。最後用 <var>x</var>＝<var>y</var>＝1/2 這對門檻，判斷能否由它否定獨立。</p>
+<details class="note"><summary>核對累積面積、四角差與獨立性</summary><p>兩個門檻均在方形內時，∫<sub>0</sub><sup><var>y</var></sup>∫<sub>0</sub><sup><var>x</var></sup>(<var>s</var>＋<var>t</var>)d<var>s</var>d<var>t</var>＝<var>xy</var>(<var>x</var>＋<var>y</var>)/2。故兩個累積值是 3/8、1/8；<var>y</var>＝0 時為 0，四角差為 3/8−1/8＝1/4。兩個邊際在門檻 1/2 都等於 3/8（用另一門檻 1），乘積為 9/64；聯合 CDF 的 1/8 是 8/64，兩者不等，所以不獨立。</p></details></div>
+<p class="source-note">教材對照：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/ab059a5f4f231a887f2ef118fc314cea_MITRES_6_012S18_L09.pdf#page=19">MIT RES.6-012 第 9 講 PDF 第 19 頁</a>與<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/eab48c9b7ab8d2291581a1730ad47a6c_AVVbUKstn8A.pdf">L09.10 逐字稿</a>。重畫原單位方形與左下累積圖；四角差、相依判讀與數值自查是本站補充。</p>
+</section>
+<section id="continuous-conditional-slices">
+<h2 data-topic-terms="條件機率密度|continuous conditional density|切片">條件密度：從一條窄帶縮到一個讀值</h2>
+<p>連續變數的單點機率 <var>P(Y=y)</var> 是 0。知道讀值為 <var>y</var> 時，不能直接用單點機率作分母。先從有正機率的窄帶出發：對固定的 <var>X</var> 取值範圍 <var>B</var>，寫 <var>g<sub>B</sub>(v)</var> 為在 <var>Y=v</var> 的切片上，把 <var>f<sub>X,Y</sub>(x,v)</var> 對 <var>x∈B</var> 積分所得的值。</p>
+<p class="math-line"><var>P(X∈B | y≤Y≤y+h) = [∫<sub>y</sub><sup>y+h</sup> g<sub>B</sub>(v) dv] / [∫<sub>y</sub><sup>y+h</sup> f<sub>Y</sub>(v) dv]</var></p>
+<p>分子、分母一起除以帶寬 <var>h</var>，就變成兩個區間平均。若 <var>g<sub>B</sub></var> 和 <var>f<sub>Y</sub></var> 在 <var>y</var> 連續，且 <var>0&lt;f<sub>Y</sub>(y)&lt;∞</var>，令 <var>h</var> 趨近 0，得到 <var>g<sub>B</sub>(y)/f<sub>Y</sub>(y)</var>。若 <var>B=[x,x+δ]</var> 且該切片在 <var>x</var> 連續，再縮小 <var>δ</var>，每單位 <var>x</var> 寬度的條件機率就趨近下式。</p>
+<p class="math-line"><strong><var>f<sub>X|Y</sub>(x|y) = f<sub>X,Y</sub>(x,y) / f<sub>Y</sub>(y)</var></strong>　（<var>0&lt;f<sub>Y</sub>(y)&lt;∞</var>）</p>
+<p>這是把固定 <var>y</var> 的整條切片用同一個數縮放，不會改變切片的形狀。原切片對 <var>x</var> 積分是 <var>f<sub>Y</sub>(y)</var>，所以縮放後積分等於 1。要算 <var>P(X∈B | Y=y)</var>，對 <var>x∈B</var> 積分條件密度。反過來乘回 <var>f<sub>Y</sub>(y)</var>，可重建聯合密度；也可交換角色，用 <var>f<sub>X</sub>(x) f<sub>Y|X</sub>(y|x)</var> 表達。密度比的定義適用於聯合密度的切片，不必先證明每個點都有窄帶極限；邊際密度為 0 時不能用這個比值，單點或其他零機率集合上的取法也不由聯合分布唯一指定。</p>
+<h3>例題｜用同一條窄帶算到切片極限</h3>
+<p>把講義的窄帶與切片放到一個可完整計算的模型：<var>(X,Y)</var> 在三角形 <var>0&lt;x&lt;y&lt;1</var> 內的聯合密度為 2，外面為 0。想知道讀值為 <var>Y=1/2</var> 時，<var>X≤1/4</var> 的條件機率。</p>
+<figure class="lesson-figure">
+<svg viewBox="0 0 300 225" width="300" height="225" role="img" aria-labelledby="strip-l10-title strip-l10-desc" style="max-width:100%;height:auto" xmlns="http://www.w3.org/2000/svg">
+<title id="strip-l10-title">固定讀值前的窄帶</title><desc id="strip-l10-desc">支撐是對角線 x 等於 y 上方、單位正方形內的三角形。窄帶從 y 等於二分之一向上延伸 h，其左側到 x 等於四分之一為分子區域；整條帶到對角線是分母區域。</desc>
+<path d="M45 197H231M45 197V20" stroke="#334155" stroke-width="2" fill="none"/>
+<path d="M45 197L45 37H205Z" fill="#dbeafe" stroke="#1e40af" stroke-width="2"/>
+<path d="M45 86H156L125 117H45Z" fill="#bfdbfe" stroke="#172554" stroke-width="2"/>
+<path d="M45 86H85V117H45Z" fill="#475569" stroke="#172554" stroke-width="1.5"/>
+<path d="M85 117V197" stroke="#475569" stroke-dasharray="4 3"/>
+<g fill="#172554" font-family="system-ui,sans-serif" font-size="14"><text x="220" y="190">x</text><text x="27" y="24">y</text><text x="26" y="42">1</text><text x="13" y="122">1/2</text><text x="73" y="216">1/4</text><text x="24" y="211">0</text><text x="160" y="111">x = y</text><text x="165" y="86">1/2 + h</text></g>
+</svg>
+<figcaption>深色矩形是窄帶中符合 <var>X≤1/4</var> 的部分；分母算整條窄帶在三角形內的機率。高度 <var>h</var> 為示意，橫軸 <var>x</var>、縱軸 <var>y</var>。</figcaption>
+</figure>
+<p>在任一高度 <var>v∈(0,1)</var>，切片從 <var>x=0</var> 延伸到 <var>x=v</var>，故 <var>f<sub>Y</sub>(v)=2v</var>。在 <var>1/2≤v≤1/2+h</var>（<var>0&lt;h&lt;1/2</var>），分子每條切片只取前 <var>1/4</var>，所以 <var>g<sub>B</sub>(v)=1/2</var>。積完得到分子 <var>h/2</var>、分母 <var>[v²]<sub>1/2</sub><sup>1/2+h</sup>=h+h²</var>。比值 <var>1/[2(1+h)]</var> 趨近 <var>1/2</var>。</p>
+<p>直接用條件密度也一樣：把高度為 2、長度為 <var>1/2</var> 的切片除以 <var>f<sub>Y</sub>(1/2)=1</var>，得到 <var>0&lt;x&lt;1/2</var> 上密度仍是 2，外面為 0。總面積是 1；取前 <var>1/4</var> 的面積是 <var>1/2</var>。密度高度 2 不是機率，面積才是。</p>
+<div class="lesson-check">
+<h3>自查｜右下三角形的讀值</h3>
+<p>另一個模型在 <var>0&lt;y&lt;x&lt;1</var> 內的聯合密度為 2，其餘為 0。已知 <var>Y=1/4</var>，求 <var>f<sub>Y</sub>(1/4)</var>、條件密度 <var>f<sub>X|Y</sub>(x|1/4)</var>（寫出範圍和高度），以及 <var>P(X≥3/4 | Y=1/4)</var>。再用窄帶 <var>1/4≤Y≤1/4+h</var>（<var>0&lt;h&lt;1/2</var>）算一次條件機率，核對極限。</p>
+<details><summary>看解答</summary>
+<p>一般切片從 <var>v</var> 到 1，所以 <var>f<sub>Y</sub>(v)=2(1−v)</var>。在 <var>v=1/4</var>，邊際密度為 <var>3/2</var>；條件密度在 <var>1/4&lt;x&lt;1</var> 為 <var>2/(3/2)=4/3</var>，外面為 0。從 <var>3/4</var> 積到 1，得到 <var>1/3</var>。窄帶分子為 <var>h/2</var>，因為帶內每條切片從 <var>3/4</var> 到 1 都在支撐內；分母為 <var>∫<sub>1/4</sub><sup>1/4+h</sup>2(1−v)dv=(3/2)h−h²</var>。約去 <var>h</var> 得 <var>1/(3−2h)</var>，極限仍是 <var>1/3</var>。</p>
+</details>
+</div>
+<p class="source-note">教材：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/1bad28ade47c5b1ca9f58f7041057d2c_MITRES_6_012S18_L10.pdf#page=2">MIT RES.6-012，第 10 講投影片，第 2–3 頁</a>，以及 <a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/resources/comments-on-conditional-pdfs/">L10.3 條件密度說明</a>。窄帶及切片重繪至自編三角形模型；例題與自查為自編。</p>
+</section>
+
+<section id="continuous-total-expectation">
+<h2 data-topic-terms="連續全機率公式|連續全期望定律|continuous total expectation">連續全機率與全期望：用邊際密度把切片合起來</h2>
+<p>如果條件變數 <var>Y</var> 是連續的，各個單一讀值都沒有正的機率。要從條件分布算回整體，不能按點相加，也不能給每條切片相同的權重；要用 <var>f<sub>Y</sub>(y)dy</var> 加權積分。</p>
+<p><strong>全機率。</strong>由乘法法則，<var>f<sub>X|Y</sub>(x|y) f<sub>Y</sub>(y)</var> 是聯合密度；固定 <var>x</var>，積掉 <var>y</var> 就得到邊際密度。若要求整段或任何可測取值集合 <var>B</var> 的機率，再對 <var>x∈B</var> 積分；也可以先在每條切片上算 <var>B</var> 的機率，再按 <var>Y</var> 的密度加權。機率被積函數非負，所以可交換積分次序。</p>
+<ul>
+<li><var>f<sub>X</sub>(x) = ∫ f<sub>X|Y</sub>(x|y) f<sub>Y</sub>(y) dy</var>（密度式，幾乎處處成立）。</li>
+<li><var>P(X∈B) = ∫ P(X∈B | Y=y) f<sub>Y</sub>(y) dy</var>。</li>
+</ul>
+<p><strong>全期望。</strong>先在固定的 <var>y</var> 切片算 <var>m(y)=E[X|Y=y]=∫ x f<sub>X|Y</sub>(x|y) dx</var>，再沿 <var>y</var> 加權。如果 <var>E[|X|]&lt;∞</var>，展開後的二重積分絕對可積，故可交換順序。換序後 <var>x</var> 對內層的 <var>y</var> 積分是常數，剩下的內積分就是前面的邊際密度：</p>
+<p class="math-line"><var>∫ m(y) f<sub>Y</sub>(y) dy = ∬ x f<sub>X,Y</sub>(x,y) dx dy</var><br><var>= ∫ x [∫ f<sub>X,Y</sub>(x,y) dy] dx = ∫ x f<sub>X</sub>(x) dx = E[X]</var>。</p>
+<p>若把 <var>x</var> 換成 <var>g(x)</var>，同一推導可算函數的平均，條件改為 <var>E[|g(X)|]&lt;∞</var>。在 <var>f<sub>Y</sub>(y)=0</var> 的地方不必定義密度比：對 <var>Y</var> 加權時，這些地方沒有貢獻。</p>
+<h3>例題｜不同長度的切片不能等權平均</h3>
+<p>沿用上一節的三角形：<var>(X,Y)</var> 在 <var>0&lt;x&lt;y&lt;1</var> 密度為 2，其他為 0。已知 <var>f<sub>Y</sub>(y)=2y</var>，對每個 <var>0&lt;y&lt;1</var>，條件密度在 <var>0&lt;x&lt;y</var> 為 <var>1/y</var>，其他為 0。</p>
+<ol>
+<li><strong>先找邊際：</strong>固定 <var>0&lt;x&lt;1</var>，只有 <var>x&lt;y&lt;1</var> 的切片含這個 <var>x</var>。因此 <var>f<sub>X</sub>(x)=∫<sub>x</sub><sup>1</sup>(1/y)(2y)dy=2(1−x)</var>，其他為 0。若問 <var>P(X≤1/2)</var>，先在切片上算：<var>0&lt;y≤1/2</var> 時機率為 1，<var>1/2&lt;y&lt;1</var> 時為 <var>1/(2y)</var>。加權後為 <var>∫<sub>0</sub><sup>1/2</sup>2y dy+∫<sub>1/2</sub><sup>1</sup>1 dy=1/4+1/2=3/4</var>。</li>
+<li><strong>再求平均：</strong><var>m(y)=∫<sub>0</sub><sup>y</sup>x(1/y)dx=y/2</var>。以 <var>2y</var> 加權得 <var>∫<sub>0</sub><sup>1</sup>(y/2)(2y)dy=∫<sub>0</sub><sup>1</sup>y²dy=1/3</var>。從剛算出的邊際交叉驗算：<var>∫<sub>0</sub><sup>1</sup>2x(1−x)dx=1−2/3=1/3</var>。如果錯用等權平均，會得 <var>∫<sub>0</sub><sup>1</sup>y/2 dy=1/4</var>，因為忽略上方長切片的權重較高。</li>
+</ol>
+<div class="lesson-check">
+<h3>自查｜把切片的左端移開原點</h3>
+<p>新模型的聯合密度在 <var>0&lt;y&lt;1</var> 且 <var>y&lt;x&lt;2y</var> 時為 2，其他為 0。先找 <var>f<sub>Y</sub>(y)</var> 和 <var>E[X|Y=y]</var>，再用連續全期望算 <var>E[X]</var>。另從各切片的 <var>P(X≤1|Y=y)</var> 算 <var>P(X≤1)</var>，請寫出分段界線和加權積分。</p>
+<details><summary>看解答</summary>
+<p>給定 <var>0&lt;y&lt;1</var>，切片長 <var>y</var>，因此 <var>f<sub>Y</sub>(y)=2y</var>，條件密度是 <var>1/y</var>。切片平均為 <var>∫<sub>y</sub><sup>2y</sup>x/y dx=3y/2</var>，所以整體平均為 <var>∫<sub>0</sub><sup>1</sup>(3y/2)(2y)dy=1</var>。</p>
+<p>如果 <var>y≤1/2</var>，更大的端點 <var>2y</var> 都不超過 1，條件機率為 1；如果 <var>1/2&lt;y&lt;1</var>，符合條件的部分從 <var>y</var> 到 1，機率為 <var>(1−y)/y</var>。加權後 <var>∫<sub>0</sub><sup>1/2</sup>2y dy + ∫<sub>1/2</sub><sup>1</sup>2(1−y)dy=1/4+1/4=1/2</var>。</p>
+</details>
+</div>
+<p class="source-note">教材：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/1bad28ade47c5b1ca9f58f7041057d2c_MITRES_6_012S18_L10.pdf#page=4">MIT RES.6-012，第 10 講投影片，第 4 頁</a>及 <a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/db8b2363bd5a93f7f81a70939e84a57a_0cD-tcITuck.pdf">L10.4 逐字稿</a>。原投影片以公式為主；例題沿用上一節三角形，自查為自編。</p>
+</section>
+
+<section id="stick-breaking">
+<h2 data-topic-terms="折棒問題|stick breaking|條件均勻|conditional uniform">兩次折棒：條件均勻，不代表兩個折點獨立</h2>
+<p>對有聯合密度的 <var>X,Y</var>，獨立等價於 <var>f<sub>X,Y</sub>(x,y)=f<sub>X</sub>(x)f<sub>Y</sub>(y)</var>（幾乎處處）。把乘積代進條件密度比，得到 <var>f<sub>Y|X</sub>(y|x)=f<sub>Y</sub>(y)</var>，（對幾乎所有有正邊際密度的 <var>x</var>，且對幾乎所有 <var>y</var>），也就是得知 <var>X</var> 不改變 <var>Y</var> 的分布；反過來把這個等式乘上 <var>f<sub>X</sub>(x)</var> 即可。如果兩個條件切片在正機率的一段 <var>x</var> 上改變了可取範圍，就不能把兩個折點當成獨立。</p>
+<h3>教材例｜只在第一個折點的左邊再折一次</h3>
+<p>一根棒長 <var>ℓ&gt;0</var>，從左端量位置。第一次在全長 <var>(0,ℓ)</var> 均勻選折點 <var>X</var>，第二次只在左段 <var>(0,X)</var> 內均勻選 <var>Y</var>。所以 <var>f<sub>X</sub>(x)=1/ℓ</var>；已知 <var>X=x</var> 時，<var>f<sub>Y|X</sub>(y|x)=1/x</var>（<var>0&lt;y&lt;x</var>）。把兩關的密度相乘得到聯合密度：</p>
+<p class="math-line"><strong><var>f<sub>X,Y</sub>(x,y)=1/(ℓx)</var></strong>，若 <var>0&lt;y&lt;x&lt;ℓ</var>；其他位置為 0。</p>
+<figure class="lesson-figure">
+<svg viewBox="0 0 312 275" width="312" height="275" style="max-width:100%;height:auto" role="img" aria-labelledby="stick-l10-title stick-l10-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="stick-l10-title">折棒位置、聯合密度支撐與取邊際的切片</title>
+<desc id="stick-l10-desc">上圖為棒，Y 位於 0 與 X 之間，X 位於 Y 與全長之間。下圖為 x 軸水平、y 軸垂直的支撐平面。支撐為對角線 y=x 下方且 x 小於全長的三角形。垂直虛線表示固定 x 後，沿 y 方向的密度保持 1/(ℓx)；水平實線表示固定 y 後，在 x 從 y 到全長之間積分，密度隨 x 下降。</desc>
+<g font-family="system-ui,sans-serif" font-size="14" fill="#172554">
+<text x="35" y="20">折點位置（從左端量）</text>
+<path d="M40 46H265" stroke="#334155" stroke-width="5"/>
+<path d="M40 37V55M98 37V55M181 37V55M265 37V55" stroke="#1e40af" stroke-width="2"/>
+<text x="35" y="73">0</text><text x="93" y="73">Y</text><text x="176" y="73">X</text><text x="260" y="73">ℓ</text>
+<path d="M45 247H235M45 247V91" stroke="#334155" stroke-width="2"/>
+<path d="M45 247H195V97Z" fill="#dbeafe" stroke="#1e40af" stroke-width="2"/>
+<path d="M151 247V141" stroke="#334155" stroke-width="2" stroke-dasharray="5 4"/>
+<path d="M98 194H195" stroke="#172554" stroke-width="3"/>
+<text x="228" y="240">x</text><text x="29" y="96">y</text><text x="28" y="264">0</text><text x="191" y="267">ℓ</text>
+<text x="83" y="168">y = x</text><text x="200" y="199">固定 y</text><text x="128" y="265">固定 x</text>
+</g>
+</svg>
+<figcaption>同一條垂直切片（虛線）長 <var>x</var>、聯合密度固定為 <var>1/(ℓx)</var>；往右切片變長，密度變低。沿水平線（實線）固定 <var>y</var>，則從對角線積到棒尾。</figcaption>
+</figure>
+<p><strong>取邊際：</strong>固定 <var>0&lt;y&lt;ℓ</var> 時，若第一次折在 <var>x≤y</var>，第二次不可能到達 <var>y</var>；因此 <var>f<sub>Y</sub>(y)=∫<sub>y</sub><sup>ℓ</sup>1/(ℓx)dx=(1/ℓ)ln(ℓ/y)</var>，支撐外為 0。靠近 0 時密度會升高，但單點機率仍是 0。代入 <var>u=y/ℓ</var> 可核對總面積：<var>∫<sub>0</sub><sup>1</sup>−ln u du=[u(1−ln u)]<sub>0</sub><sup>1</sup>=1</var>，其中 <var>u ln u</var> 在 <var>u→0⁺</var> 時趨近 0。</p>
+<p><strong>求平均（兩條路）：</strong>直接用邊際密度，代入 <var>u=y/ℓ</var> 並分部積分，得到 <var>ℓ∫<sub>0</sub><sup>1</sup>−u ln u du=ℓ[−(u²/2)ln u+u²/4]<sub>0</sub><sup>1</sup>=ℓ/4</var>。用全期望更短：在長 <var>x</var> 的左段均勻取點，平均為 <var>x/2</var>，再用 <var>1/ℓ</var> 加權，<var>E[Y]=∫<sub>0</sub><sup>ℓ</sup>(x/2)(1/ℓ)dx=ℓ/4</var>。雖然每條切片內均勻，切片範圍隨第一個折點改變，所以整體不均勻，兩個折點也不獨立。</p>
+<div class="lesson-check">
+<h3>自查｜第二次改在右段折</h3>
+<p>棒長 2，仍從左端量兩個折點。第一次在全長均勻選 <var>X</var>；第二次改成只在右段 <var>(X,2)</var> 均勻選 <var>Y</var>。請寫出聯合密度（含支撐）、求 <var>f<sub>Y</sub>(y)</var>（含積分界線），並用全期望求第二個折點的平均位置。</p>
+<details><summary>看解答</summary>
+<p>第一次密度是 <var>1/2</var>，第二次的切片長度是 <var>2−x</var>。聯合密度在 <var>0&lt;x&lt;y&lt;2</var> 為 <var>1/[2(2−x)]</var>，其他為 0。固定 <var>0&lt;y&lt;2</var>，第一次只能折在它左方，故 <var>f<sub>Y</sub>(y)=∫<sub>0</sub><sup>y</sup>1/[2(2−x)]dx=(1/2)ln[2/(2−y)]</var>，支撐外為 0。條件平均是右段中點 <var>(x+2)/2</var>，所以整體平均 <var>(E[X]+2)/2=(1+2)/2=3/2</var>。這裡算的是從棒左端量的位置，不是兩折點之間的距離。</p>
+</details>
+</div>
+<p class="source-note">教材：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/1bad28ade47c5b1ca9f58f7041057d2c_MITRES_6_012S18_L10.pdf#page=5">MIT RES.6-012 第 10 講，第 5–7 頁</a>與 <a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/b1872805a61a3bdcf619b2898217d5f8_aXFbBcabaQA.pdf">L10.6 逐字稿</a>。保留原例的折點、支撐與積分方向；把原三維密度曲面的固定方向截面改以平面切片和高度公式標示，自查為自編。</p>
+</section>
+
+<section id="conditional-density">
+<h2 data-topic-terms="條件密度|conditional density">只留下很快的封包，兩段還能各自獨立嗎？</h2>
+<p>用
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mo form="prefix" stretchy="false">{</mo><mi>X</mi><mo>+</mo><mi>Y</mi><mo>≤</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo form="postfix" stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">A=\{X+Y\le 1/2\}</annotation></semantics></math>
+表示只留下這個三角形裡的觀察。因各點原先等密度，保留下來的區域仍是等密度，數值改為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>A</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">1/P(A)=8</annotation></semantics></math>。在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>x</mi><mo>&lt;</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">0&lt;x&lt;1/2</annotation></semantics></math>，條件邊際密度就是直條高度乘
+8，即
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi>X</mi><mo>∣</mo><mi>A</mi></mrow></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>8</mn><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo>−</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">f_{X\mid A}(x)=8(1/2-x)</annotation></semantics></math>。把它從
+0 積到 1/2，總機率回到 1。</p>
+<p>在連續模型裡，要描述
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">X=x</annotation></semantics></math>
+時
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+如何分布，使用密度比值。對
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi>X</mi><mo>∣</mo><mi>A</mi></mrow></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">f_{X\mid A}(x)&gt;0</annotation></semantics></math>
+的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>，用聯合條件密度
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi>X</mi><mo>,</mo><mi>Y</mi><mo>∣</mo><mi>A</mi></mrow></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo>,</mo><mi>y</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">f_{X,Y\mid A}(x,y)</annotation></semantics></math>
+除以
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mrow><mi>X</mi><mo>∣</mo><mi>A</mi></mrow></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">f_{X\mid A}(x)</annotation></semantics></math>。本例在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>y</mi><mo>&lt;</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo>−</mo><mi>x</mi></mrow><annotation encoding="application/x-tex">0&lt;y&lt;1/2-x</annotation></semantics></math>
+得
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo>−</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">1/(1/2-x)</annotation></semantics></math>，這是一段均勻分布。它的範圍會隨
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+改變，因此原先獨立的兩段，在這批篩出的資料裡已有依賴。</p>
+</section>
+
+<section id="sum-distribution">
+<h2 data-topic-terms="和的分布|distribution of a sum">把直線平移，就得到整個累積分布</h2>
+<p>令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo>=</mo><mi>X</mi><mo>+</mo><mi>Y</mi></mrow><annotation encoding="application/x-tex">Z=X+Y</annotation></semantics></math>。把
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mi>y</mi><mo>=</mo><mi>z</mi></mrow><annotation encoding="application/x-tex">x+y=z</annotation></semantics></math>
+的直線從左下往右上移，線下的面積就是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>Z</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>z</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">F_Z(z)</annotation></semantics></math>。當
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>z</mi><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0\le z\le1</annotation></semantics></math>，左下三角形的兩股長都是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>，所以
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>Z</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>z</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msup><mi>z</mi><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">F_Z(z)=z^2/2</annotation></semantics></math>。當
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>≤</mo><mi>z</mi><mo>≤</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">1\le z\le2</annotation></semantics></math>，改用整個方形扣掉右上的三角形，得到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>Z</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>z</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>1</mn><mo>−</mo><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mo>−</mo><mi>z</mi><msup><mo form="postfix" stretchy="false">)</mo><mn>2</mn></msup><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">F_Z(z)=1-(2-z)^2/2</annotation></semantics></math>。</p>
+<p>取斜率便得到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>
+的密度。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>z</mi><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0&lt;z&lt;1</annotation></semantics></math>
+是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>&lt;</mo><mi>z</mi><mo>&lt;</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">1&lt;z&lt;2</annotation></semantics></math>
+是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>−</mo><mi>z</mi></mrow><annotation encoding="application/x-tex">2-z</annotation></semantics></math>，範圍外是
+0。總延遲靠近 1 毫秒時，可以由許多種一長一短的搭配形成；靠近 0
+時，兩段都得很短。</p>
+</section>
+
+<section id="convolution">
+<h2 data-topic-terms="卷積|convolution">為什麼卷積的上下限會改變？</h2>
+<p>因為兩段獨立，可把聯合密度寫成
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>X</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><msub><mi>f</mi><mi>Y</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>y</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">f_X(x)f_Y(y)</annotation></semantics></math>。先把
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>X</mi><mo>+</mo><mi>Y</mi><mo>≤</mo><mi>z</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(X+Y\le z)</annotation></semantics></math>
+寫成對
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>+</mo><mi>y</mi><mo>≤</mo><mi>z</mi></mrow><annotation encoding="application/x-tex">x+y\le z</annotation></semantics></math>
+的積分。固定
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>，以
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>x</mi><mo>+</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">u=x+y</annotation></semantics></math>
+替換內層的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>，有
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mi>y</mi><mo>=</mo><mi>d</mi><mi>u</mi></mrow><annotation encoding="application/x-tex">dy=du</annotation></semantics></math>，而上限成為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>=</mo><mi>z</mi></mrow><annotation encoding="application/x-tex">u=z</annotation></semantics></math>。再把
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+放到內層積分，就讀出總和在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+的密度，得到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>Z</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>z</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mo>∫</mo><msub><mi>f</mi><mi>X</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><msub><mi>f</mi><mi>Y</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>z</mi><mo>−</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mspace width="0.167em"></mspace><mi>d</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">f_Z(z)=\int f_X(x)f_Y(z-x)\,dx</annotation></semantics></math>。</p>
+<p>這個例子要同時滿足
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>x</mi><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0\le x\le1</annotation></semantics></math>
+和
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>z</mi><mo>−</mo><mi>x</mi><mo>≤</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0\le z-x\le1</annotation></semantics></math>。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+的範圍從
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">max</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>,</mo><mi>z</mi><mo>−</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\max(0,z-1)</annotation></semantics></math>
+到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">min</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>,</mo><mi>z</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\min(1,z)</annotation></semantics></math>，沒有交集時密度為
+0。範圍內被積函數為 1，積分給出區間長度，正是前面用面積得到的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+或
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>−</mo><mi>z</mi></mrow><annotation encoding="application/x-tex">2-z</annotation></semantics></math>。若兩段有共同成因而不獨立，應先取正確的聯合密度，方形整塊與乘積密度都要依模型重查。</p>
+</section>
+
+<section id="continuous-convolution-flip">
+<h2 data-topic-terms="連續卷積翻轉平移|條件平移|continuous convolution flip and shift">連續卷積：為什麼被翻轉的那一條要移到 <var>z</var>？</h2>
+<p>除了上一段的 CDF 推導，也可以先固定 <var>X=x</var>。這時 <var>Z=x+Y</var>，給定這個條件，<var>Z</var> 的密度就是把 <var>Y</var> 的條件密度往右移 <var>x</var>，所以 <var>f<sub>Z|X</sub>(z|x)=f<sub>Y|X</sub>(z−x|x)</var>。若 <var>X,Y</var> 獨立，右邊才可改寫成 <var>f<sub>Y</sub>(z−x)</var>。接著用全機率，對每個候選 <var>x</var> 按 <var>f<sub>X</sub>(x)</var> 加權積分，重得 <var>f<sub>Z</sub>(z)=∫ f<sub>X</sub>(x)f<sub>Y</sub>(z−x)dx</var>。</p>
+<p>在畫積分時，現在反過來固定 <var>z</var>，把 <var>x</var> 當作橫軸。原 <var>Y</var> 密度在座標 <var>y</var> 的高度會搬到 <var>x=z−y</var>：先左右翻轉到 <var>−y</var>，再平移 <var>z</var>。這和<a href="/principle-explorer-pages/mathematics/random-variables/#discrete-convolution">離散卷積</a>的對齊位置相同，差別是最後對乘積曲線<strong>積分</strong>，不只是數重疊的位置。</p>
+<h3>算一遍｜同一個重疊區間裡，高度也可能分段</h3>
+<p>令 <var>X</var> 在 <var>(0,2)</var> 均勻，<var>Y</var> 在 <var>(1,2)</var> 的密度為 <var>2/3</var>，在 <var>(2,3)</var> 為 <var>1/3</var>，其餘為 0，兩者獨立。求 <var>f<sub>Z</sub>(3)</var> 時，原 <var>Y</var> 的高段 <var>(1,2)</var> 移到 <var>(1,2)</var>；原低段 <var>(2,3)</var> 移到 <var>(0,1)</var>。這裡高段碰巧區間沒變，低段卻確實搬到了左邊。</p>
+<figure class="lesson-figure">
+<svg viewBox="0 0 304 306" width="304" height="306" style="max-width:100%;height:auto" role="img" aria-labelledby="contconv-title contconv-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="contconv-title">連續卷積的翻轉、平移和重疊</title><desc id="contconv-desc">四列依序是 fY(y)、fY(−x)、fY(3−x)、fX(x)。原 fY 的高段在 1 到 2，低段在 2 到 3。翻轉後高段在 −2 到 −1，低段在 −3 到 −2。移 3 後高段在 1 到 2，低段在 0 到 1，與均勻 fX 的範圍 0 到 2 完全重疊。</desc>
+<g stroke="#64748b" fill="none"><path d="M37 59H277M37 127H277M37 195H277M37 263H277"/><path d="M153 198V264M186 198V264M219 198V264" stroke-dasharray="3 3"/></g>
+<g stroke="#1e40af" stroke-width="1.6" fill="#bfdbfe">
+<path d="M186 59V29H219V59Z M219 59V44H252V59Z M54 127V112H87V127Z M87 127V97H120V127Z M153 195V180H186V195Z M186 195V165H219V195Z M153 263V240.5H219V263Z"/>
+</g>
+<g fill="#172554" font-family="system-ui,sans-serif" font-size="13">
+<text x="48" y="48">原 Y</text><text x="48" y="92">左右翻轉</text><text x="48" y="185">向右移 3</text><text x="48" y="253">原 X</text>
+<text x="192" y="23">2/3</text><text x="227" y="38">1/3</text><text x="59" y="106">1/3</text><text x="94" y="91">2/3</text><text x="158" y="174">1/3</text><text x="193" y="159">2/3</text><text x="178" y="234">1/2</text>
+<text x="46" y="285">−3</text><text x="79" y="285">−2</text><text x="112" y="285">−1</text><text x="149" y="285">0</text><text x="182" y="285">1</text><text x="215" y="285">2</text><text x="248" y="285">3</text>
+</g></svg>
+<figcaption>四列的尺度相同。最下面兩列用虛線標出共同分界：先在 <var>(0,1)</var> 乘各自的高度，再在 <var>(1,2)</var> 乘；兩塊乘積面積相加才是卷積密度。</figcaption>
+</figure>
+<p>積分為 <var>∫<sub>0</sub><sup>1</sup>(1/2)(1/3)dx + ∫<sub>1</sub><sup>2</sup>(1/2)(2/3)dx=1/6+1/3=1/2</var>。這是 <var>z=3</var> 的<strong>密度</strong>，不是 <var>P(Z=3)</var>；要得區間機率，還須對 <var>z</var> 積分。用條件平移的方向再核一次：對固定 <var>X=x</var>，取 <var>Y=3−x</var> 對應的密度，恰好就是圖上的兩種高度。</p>
+<div class="lesson-check">
+<h3>自查｜平移量縮小半格</h3>
+<p>令 <var>X,Y</var> 獨立；<var>X</var> 在 <var>(0,2)</var> 均勻，<var>Y</var> 在 <var>(1,2)</var> 的密度是 <var>2/3</var>，在 <var>(2,3)</var> 是 <var>1/3</var>，外面為 0。現在求 <var>f<sub>X+Y</sub>(2.5)</var>：寫出翻轉、平移後兩段各落在哪裡、與 <var>X</var> 實際重疊的區間，以及每段乘積的積分。</p>
+<details><summary>看解答</summary>
+<p>高段由 <var>(1,2)</var> 變 <var>(−2,−1)</var>，再移 <var>2.5</var> 到 <var>(0.5,1.5)</var>，全部重疊；低段從 <var>(2,3)</var> 先變 <var>(−3,−2)</var>、再到 <var>(−0.5,0.5)</var>，只有 <var>(0,0.5)</var> 重疊。密度為 <var>(1)(1/2)(2/3)+(1/2)(1/2)(1/3)=1/3+1/12=5/12</var>。</p>
+</details>
+</div>
+<p class="source-note">教材：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/a3615409c89553af632c2321d57ce513_MITRES_6_012S18_L12.pdf#page=4">MIT RES.6-012 第 12 講，第 4 頁</a>、<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/43688005bed234bd40bd999388b1101c_MITRES_6_012S18_L12AS.pdf#page=4">第 4 頁註記版</a>。沿用條件平移推導，以自編的非對稱密度重畫翻轉、平移與相乘。</p>
+</section>
+<section id="dependent-sum-density">
+<h2 data-topic-terms="相依隨機變數的和|聯合密度|dependent sum">兩段不獨立時，沿總和直線讀聯合密度</h2>
+<p>只要 <i>X</i>、<i>Y</i> 有聯合密度，不管是否獨立，都可先算半平面 <i>x</i> + <i>y</i> ≤ <i>z</i> 內的機率。固定 <i>x</i>，令 <i>u</i> = <i>x</i> + <i>y</i>，便有 <i>y</i> = <i>u</i> − <i>x</i> 且 <i>dy</i> = <i>du</i>。代換後，半平面的範圍變成 <i>u</i> ≤ <i>z</i>。交換積分順序，先積 <i>x</i> 再積 <i>u</i>：</p>
+<math display="block"><mrow><msub><mi>F</mi><mi>Z</mi></msub><mo>(</mo><mi>z</mi><mo>)</mo><mo>=</mo><msubsup><mo>∫</mo><mrow><mo>−</mo><mi>∞</mi></mrow><mi>z</mi></msubsup><mrow><mo>[</mo><msubsup><mo>∫</mo><mrow><mo>−</mo><mi>∞</mi></mrow><mi>∞</mi></msubsup><msub><mi>f</mi><mrow><mi>X</mi><mo>,</mo><mi>Y</mi></mrow></msub><mo>(</mo><mi>x</mi><mo>,</mo><mi>u</mi><mo>−</mo><mi>x</mi><mo>)</mo><mi mathvariant="normal">d</mi><mi>x</mi><mo>]</mo></mrow><mi mathvariant="normal">d</mi><mi>u</mi></mrow></math>
+<p>因此方括號在 <i>u</i> = <i>z</i> 的值就是總和的一個密度版本。<strong>獨立只用在最後一步：</strong>能把聯合密度換成邊際密度的乘積時，才成為前一節的卷積。若聯合分布沒有二維密度，例如兩段延遲永遠相等，不能直接套這個式子。</p>
+<h3>沿用前面的三角形：只看總延遲不超過半毫秒的封包</h3>
+<p>在這批資料中，聯合密度只在 <i>x</i> ≥ 0、<i>y</i> ≥ 0、<i>x</i> + <i>y</i> ≤ 1/2 的三角形內為 8，其餘是 0。代入 <i>y</i> = <i>z</i> − <i>x</i> 後，當 0 &lt; <i>z</i> &lt; 1/2 時，積分區間是 0 ≤ <i>x</i> ≤ <i>z</i>，所以密度是 8<i>z</i>；範圍外是 0（端點取值不影響機率）。從 0 到 1/2 積分是 1。要算總延遲至多 1/4 毫秒，就把 8<i>z</i> 積到 1/4，得到 1/4。用圖也可驗：較小三角形的邊長減半，面積是篩選區的四分之一。</p>
+<p>為什麼不能拿兩個條件邊際密度相乘？在這批封包中，<i>X</i> &gt; 1/4 和 <i>Y</i> &gt; 1/4 各自的機率都是 1/4（對稱，且各占一個邊長減半的小三角形）。若硬當獨立，會算出兩者同時成立的機率為 1/16；但同時成立就有 <i>X</i> + <i>Y</i> &gt; 1/2，明明已在篩選時排除。</p>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/d973b10c2587781f86ca4f2aff49098f_MITRES_6_012S18_Textbook.pdf#page=23">Bertsekas 與 Tsitsiklis，§3.4 作者選編，印刷 p.22／PDF p.23</a>；<a href="https://ocw.mit.edu/courses/6-041-probabilistic-systems-analysis-and-applied-probability-spring-2006/137392380561b7714f2f51705bbcdc44_ps06_sol.pdf#page=6">MIT 6.041/6.431 習題 6 G1，pp.6–7</a>。沿既有三角形的證例與自查為本站自編。</p>
+</section>
+<section id="ratio-independent-uniforms">
+<h2 data-topic-terms="兩個均勻隨機變數的比值|比值的累積分布|ratio of independent uniform variables">兩個均勻變數的比值：門檻直線何時碰到上邊？</h2>
+<p>若 <var>Z=g(X,Y)</var>，要找 <var>F<sub>Z</sub>(z)</var>，先將輸出事件 <var>g(X,Y)≤z</var> 換成平面上的區域，再只在該區域與支撐的交集積分聯合密度。門檻移動到碰到支撐的角或邊時，積分界線可能改變，CDF 必須分段。</p>
+<h3>教材例｜單位方形裡的 <var>Z=Y/X</var></h3>
+<p>令 <var>X,Y</var> 各自在 <var>[0,1]</var> 均勻而且獨立，聯合密度在單位方形內等於 1，外面為 0。<var>P(X=0)=0</var>，所以可以在 <var>X&gt;0</var> 時計算比值，零點的任意定義不影響分布。對 <var>z≥0</var>，相應事件為 <var>Y≤zX</var>，乘上正的 <var>X</var> 不翻轉不等號。</p>
+<figure class="lesson-figure">
+<svg viewBox="0 0 310 176" width="310" height="176" style="max-width:100%;height:auto" role="img" aria-labelledby="ratio-l11-title ratio-l11-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="ratio-l11-title">門檻直線在兩個區段切過單位方形</title><desc id="ratio-l11-desc">左圖斜率二分之一，直線從左下出發在右邊界中點離開方形；三角形下方著色。右圖斜率二，直線從左下出發在頂邊中點離開；右側飽和到頂邊，著色包含除左上角三角形以外的全部區域。</desc>
+<g stroke="#475569" fill="none"><path d="M31 144V41M31 144H139M179 144V41M179 144H287"/></g>
+<g stroke="#475569" fill="#eff6ff"><rect x="31" y="52" width="92" height="92"/><rect x="179" y="52" width="92" height="92"/></g>
+<g stroke="#1e40af" stroke-width="1.8" fill="#bfdbfe"><path d="M31 144H123V98Z"/><path d="M179 144H271V52H225Z"/></g>
+<path d="M225 52V144" stroke="#475569" stroke-dasharray="4 3"/>
+<g fill="#172554" font-family="system-ui,sans-serif" font-size="14"><text x="40" y="24">z = 1/2</text><text x="198" y="24">z = 2</text>
+<text x="14" y="56">1</text><text x="119" y="165">1</text><text x="18" y="165">0</text><text x="131" y="140">x</text><text x="20" y="40">y</text>
+<text x="163" y="56">1</text><text x="266" y="165">1</text><text x="164" y="165">0</text><text x="278" y="140">x</text><text x="164" y="40">y</text><text x="215" y="165">1/z</text></g>
+</svg>
+<figcaption>兩圖比例相同，都顯示 <var>Z≤z</var> 的面積。左圖線碰右邊；右圖線先碰頂邊，虛線右方的整條切片都算進去。</figcaption>
+</figure>
+<ul>
+<li><strong><var>z&lt;0</var>：</strong>比值非負，CDF 是 0。</li>
+<li><strong><var>0≤z≤1</var>：</strong>對每個 <var>0≤x≤1</var>，切片高度都是 <var>zx</var>，所以 <var>F<sub>Z</sub>(z)=∫<sub>0</sub><sup>1</sup>zx dx=z/2</var>。</li>
+<li><strong><var>z&gt;1</var>：</strong>直線在 <var>x=1/z</var> 撞到頂邊。交點左側的切片高度為 <var>zx</var>，過了交點則高度為 1，故 <var>F<sub>Z</sub>(z)=∫<sub>0</sub><sup>1/z</sup>zx dx+∫<sub>1/z</sub><sup>1</sup>1 dx=1−1/(2z)</var>。</li>
+</ul>
+<p>兩邊在 <var>z=1</var> 都給 <var>1/2</var>，沒有點質量。微分得到 <var>f<sub>Z</sub>(z)</var>：在 <var>0&lt;z&lt;1</var> 為 <var>1/2</var>，在 <var>z&gt;1</var> 為 <var>1/(2z²)</var>，負半軸為 0。這兩段面積各 <var>1/2</var>，尾端沒有有限上界，因為分母可任意接近 0。譬如 <var>P(Z&gt;2)=1−F<sub>Z</sub>(2)=1/4</var>，也等於右圖未著色三角形的面積 <var>(1/2)·1·(1/2)</var>。</p>
+<div class="lesson-check">
+<h3>自查｜讓分母離開零，還會有無界尾巴嗎？</h3>
+<p><var>X</var> 改為在 <var>[1,2]</var> 均勻，<var>Y</var> 仍在 <var>[0,1]</var> 均勻，兩者獨立。令 <var>Z=Y/X</var>。請給出比值的範圍、兩個門檻 <var>z=1/4</var> 和 <var>z=3/4</var> 的 <var>F<sub>Z</sub>(z)</var>，並說明哪個情況要把 <var>x</var> 的積分拆在 <var>x=1/z</var>。</p>
+<details><summary>看解答</summary>
+<p>比值範圍是 <var>[0,1]</var>，沒有超過 1 的尾巴，因為 <var>Y≤1</var>、<var>X≥1</var>。量測區域是面積 1 的矩形 <var>1≤x≤2</var>、<var>0≤y≤1</var>。<var>z=1/4</var> 時，直線到 <var>x=2</var> 的高度仍小於 1，不需拆分；<var>∫<sub>1</sub><sup>2</sup>x/4 dx=3/8</var>。<var>z=3/4</var> 時，<var>x=4/3</var> 碰到頂邊；<var>∫<sub>1</sub><sup>4/3</sup>(3x/4) dx+∫<sub>4/3</sub><sup>2</sup>1 dx=7/24+2/3=23/24</var>。</p>
+</details>
+</div>
+<p class="source-note">教材：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/040585967322b5abd50974dd19c359e3_MITRES_6_012S18_L11.pdf#page=14">MIT RES.6-012，第 11 講，第 14 頁</a>與 <a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/resources/the-pdf-of-a-function-of-multiple-random-variables/">L11.9 多變數的函數</a>。原兩幅單位方形按同一尺度重繪，自查為自編。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜總延遲不超過 1.5 毫秒</h2>
+<p>用面積與密度積分分別求
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>X</mi><mo>+</mo><mi>Y</mi><mo>≤</mo><mn>1.5</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(X+Y\le1.5)</annotation></semantics></math>，並指出卷積在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>1.5</mn></mrow><annotation encoding="application/x-tex">z=1.5</annotation></semantics></math>
+時，第一段延遲可以落在哪個範圍。</p>
+<details class="note"><summary>核對答案</summary><p>用方形扣掉右上邊長 0.5 的直角三角形，得
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mn>1</mn><mi>/</mi><mn>8</mn><mo>=</mo><mn>7</mn><mi>/</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">1-1/8=7/8</annotation></semantics></math>。用密度算，先積
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+從 0 到 1 得 1/2，再積
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>−</mo><mi>z</mi></mrow><annotation encoding="application/x-tex">2-z</annotation></semantics></math>
+從 1 到 1.5 得 3/8。卷積在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>=</mo><mn>1.5</mn></mrow><annotation encoding="application/x-tex">z=1.5</annotation></semantics></math>
+的積分區間是 0.5 到 1，因為兩段都至多為 1。</p></details>
+<article class="practice-card" id="screened-delay-interval-check">
+<h3 data-toc-omit>自查｜篩選後，總延遲落在一段區間的機率</h3>
+<p>一個封包的兩段延遲 <var>X</var>、<var>Y</var> 彼此獨立，各在 0 到 1 毫秒之間均勻分布。只保留總延遲 <var>Z</var>＝<var>X</var>＋<var>Y</var> 不超過 1/2 毫秒的封包。</p>
+<p>在保留下來的封包中，總延遲大於 1/4、且至多 3/8 毫秒的機率是多少？用篩選後的總延遲密度做積分，再用面積比核對。</p>
+<details class="note"><summary>核對答案</summary>
+<p>沿總和軸取 1/4 到 3/8，兩端都在密度 8<i>z</i> 的範圍內。積分得到 4 × ((3/8)² − (1/4)²) = 5/16。也能扣兩塊三角形：3/8 那塊占篩選區的 (3/4)² = 9/16，1/4 那塊占 (1/2)² = 4/16，相減一樣。</p>
+</details>
+</article>
+</section>
+
+<footer>
+<h2>來源與回讀</h2>
+<p>Bertsekas 與 Tsitsiklis《Introduction to Probability》2e §§3.4–3.5、4.1，MIT 6.041SC 第 9、11 講。封包的兩段延遲是簡化模型。 <a href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/pages/resource-index/">MIT 6.041SC 講義索引</a></p>
+<p><a href="/principle-explorer-pages/mathematics/statistics/density-and-cumulative-distribution/#density">密度與 CDF</a> · <a href="/principle-explorer-pages/mathematics/conditional-expectation/#decks">離散聯合與邊際分布</a></p>
+<p><a href="/principle-explorer-pages/mathematics/probability/joint-distributions/#article-directory">回單元文章目錄</a></p>
+</footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

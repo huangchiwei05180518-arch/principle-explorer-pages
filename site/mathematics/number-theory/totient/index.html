@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>歐拉函數與歐拉定理｜原理探索所</title>
+<meta name="description" content="從十二格鐘面的可逆乘數，數出歐拉 φ 函數，用重排證明歐拉定理，判斷合數模數下何時能縮短指數。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head><body class="reading-width-pilot"><main data-article-body id="main">
+<header><p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/number-theory/">數論</a> / <a href="/principle-explorer-pages/mathematics/units/divisibility/">整除與最大公因數</a></p>
+<h1 data-search-alias="十二格鐘面上，有幾種乘法能倒帶？">歐拉函數與歐拉定理</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/totient.svg" width="640" height="262" alt="從模 12 的十二個餘數標出 1、5、7、11，四個與 12 互質的餘數可逆。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">歐拉函數數的是可逆餘數，不是所有餘數。先學怎麼算個數，再證明這個數何時能用來縮指數。</p></header>
+
+<section id="sieve"><h2>單位是可逆的餘數</h2>
+<p>固定 m ≥ 2。依<a href="/principle-explorer-pages/mathematics/number-theory/inverse/#criterion">逆元判準</a>，和 m 互質的餘數才可逆，稱為模 m 的<strong>單位</strong>。模 12 的單位是 1、5、7、11：把 2 或 3 的倍數排除即可。</p><details class="note"><summary>選讀：用乘數牌檢查模 12 的單位</summary><div class="lab tray" id="tray">
+<h3>模 12 的乘數牌</h3>
+<p id="tray-instruction">先在下面找出偶數牌，再看剩下的牌裡哪些還是 3 的倍數。最後會留下幾張？</p>
+<ol class="tiles" aria-label="按牌號排列的十二張牌" id="tiles">
+<li><span>1</span></li><li><span>2</span></li><li><span>3</span></li><li><span>4</span></li><li><span>5</span></li><li><span>6</span></li><li><span>7</span></li><li><span>8</span></li><li><span>9</span></li><li><span>10</span></li><li><span>11</span></li><li><span>12</span></li></ol>
+<div id="tray-controls" hidden><div class="guess"><label for="guess">我的預測（張數）</label><select id="guess"><option value="">先不填</option>
+<option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option><option>10</option><option>11</option><option>12</option></select></div>
+<div class="actions"><button type="button" id="advance">劃去 2 的倍數</button><button type="button" class="secondary" id="restart">重新預測</button></div>
+<p id="receipt" role="status" aria-atomic="true">尚未劃牌。可以先選張數，再逐步核對。</p></div></div></details>
+</section>
+
+<section id="totient"><h2>歐拉函數與通用計數</h2>
+<p>把模 m 的單位集合記成 U<sub>m</sub>，它的個數是<strong>φ(m)</strong>；例如 φ(12) = 4。</p><details class="note"><summary>選讀：不用列表時怎麼算 φ</summary><p><strong>質數冪：</strong>若 p 是質數、k ≥ 1，1 到 p<sup>k</sup> 中只有 p 的倍數不互質。一共 p<sup>k − 1</sup> 個，故 φ(p<sup>k</sup>) = p<sup>k</sup> − p<sup>k − 1</sup>。k = 1 就是 φ(p) = p − 1。</p><p><strong>互質才可以拆開數：</strong>若 u、v ≥ 2 且互質，φ(uv) = φ(u)φ(v)。依後面<a href="/principle-explorer-pages/mathematics/number-theory/crt/#period">中國剩餘定理</a>，模 uv 的每一類恰對應模 u、模 v 各一類；單位恰是兩欄都可逆的配對。把互質的質數冪個數相乘就得到總數。下面的歐拉定理證明不依賴這條計數公式。</p></details>
+</section>
+
+<section id="shuffle"><h2>模 12 的例題：單位乘法只改變排列</h2>
+<table class="shuffle-table" data-reading-table="custom"><caption>每一欄是一根指針，不是四次連續移動</caption><tbody>
+<tr><th scope="row">起點</th><td>1</td><td>5</td><td>7</td><td>11</td></tr><tr><th scope="row">落點</th><td>5</td><td>1</td><td>11</td><td>7</td></tr></tbody></table><p>上下是同一批餘數。四個不同起點各乘一次，不是同一起點連乘四次。</p>
+</section>
+
+<section id="proof"><h2>證明歐拉定理</h2>
+
+<p>固定任意整數 <i>m</i> ≥ 2，考慮與 <i>m</i> 互質的標準餘數。<a href="#totient">φ(<i>m</i>)</a> 是這次要重排的餘數個數。</p>
+<p>現在選一個和 <i>m</i> 互質的整數 <i>a</i>，所以 <i>a</i> 有逆元。把每個可逆餘數各乘 <i>a</i> 一次，再取餘數。以下記 <i>k</i> = φ(<i>m</i>)。</p>
+<ol class="proof-check"><li><strong>乘完仍可逆。</strong>若起點 <i>u</i> 可逆，乘積 <i>au</i> 也可逆：先乘 <i>a</i> 的逆元消去 <i>a</i>，再乘 <i>u</i> 的逆元，就回到 1。</li><li><strong>不同起點的結果不同。</strong>若 <i>au</i> 與 <i>av</i> 同餘，兩邊乘 <i>a</i> 的逆元，就得到 <i>u</i> 與 <i>v</i> 同餘。於是兩個不同的起點不可能有同一個落點。</li></ol>
+<p><i>k</i> 個不同落點都在原來的 <i>k</i> 格之內，沒有一格能空著，所以新的名單只是重排。設原名單的乘積為 <i>P</i>。把新名單相乘，每項帶進一個 <i>a</i>；因為恰有 <i>k</i> 項，便得到：</p>
+<p class="eq"><i>a</i><sup>k</sup> × <i>P</i> ≡ <i>P</i>（mod <i>m</i>）。</p>
+<p>此處不能像普通除法那樣隨便約去一個數。之所以能約去 <i>P</i>，是因為它的每個因數都可逆；兩邊依次乘上各因數的逆元，最後只剩 <strong><i>a</i><sup>φ(<i>m</i>)</sup> ≡ 1（mod <i>m</i>）</strong>。這就是<strong>歐拉定理</strong>。若 <i>m</i> 是質數，把 φ(<i>m</i>) 換成 <i>m</i> − 1，就回到<a href="/principle-explorer-pages/mathematics/number-theory/fermat/#proof">費馬小定理的互質情形</a>。</p>
+<p id="euler-inverse"><strong>已知 φ 時，也能用次方求逆元。</strong> 若 <i>m</i> ≥ 2 且 gcd(<i>a</i>, <i>m</i>) = 1，則 <i>a</i><sup>φ(<i>m</i>) − 1</sup> 是 <i>a</i> 的模 <i>m</i> 逆元代表：乘回 <i>a</i> 得 <i>a</i><sup>φ(<i>m</i>)</sup>，依歐拉定理餘 1。若只要求逆元，<a href="/principle-explorer-pages/mathematics/number-theory/inverse/#criterion">貝祖等式的回代法</a>不必先求 φ(<i>m</i>)。見 <a href="https://math.gordon.edu/ntic/ntic.pdf#page=148">Crisman 2024，§9.3.1（印頁 125–126）</a>。</p>
+</section>
+
+<section id="reduce"><h2>縮短指數時，兩次除法的除數不同</h2>
+<p>算 5<sup>2027</sup> 除以 12 的餘數。先檢查 5 和 12 互質，才可以用 φ(12) = 4：把<strong>指數</strong> 2,027 除以 <strong>4</strong>，寫成 2,027 = 4 × 506 ＋ 3。於是 5<sup>2027</sup> = (5<sup>4</sup>)<sup>506</sup> × 5³。每個括號在模 12 下都等於 1，只剩 5³。最後把<strong>算出的值</strong> 125 除以 <strong>12</strong>，餘 5。</p>
+<p>一般來說，把非負整數指數 <i>e</i> 寫成 <i>qk</i> ＋ <i>r</i>，其中 <i>k</i> = φ(<i>m</i>)，0 ≤ <i>r</i> &lt; <i>k</i>。只要底數和模數互質，<i>a</i><sup>e</sup> = (<i>a</i><sup>k</sup>)<sup>q</sup> × <i>a</i><sup>r</sup> ≡ <i>a</i><sup>r</sup>（mod <i>m</i>）。<strong>指數除以 φ(<i>m</i>) 取餘數，整個冪仍在模 <i>m</i> 下計算。</strong></p>
+<p>那 5 模 12 的<a href="/principle-explorer-pages/mathematics/number-theory/order/#order">乘法階</a>也是 4 嗎？5¹ 餘 5，5² 已經餘 1。<strong>這個底數的最短回程是 2；4 則是每個可逆底數都適用的一個回程</strong>。一般而言，乘法階整除每個回程步數，當然也整除 φ(<i>m</i>)。所以這題也能直接用 2,027 的奇偶性核對：每兩步回到 1，再走一步就到 5。</p></section>
+
+<section id="boundary"><h2>不是互質，不能直接縮指數</h2>
+<p>未確認 gcd(a,m) = 1，不能將 a<sup>φ(m)</sup> 當成 1。仍能用<a href="/principle-explorer-pages/mathematics/number-theory/powers/#ledger">重複平方法</a>求餘數，它不需要模逆元。</p>
+</section>
+
+<section id="practice"><h2>自查：模 18 時哪個底數能縮？</h2>
+<p>求 φ(18)：可以數與 18 互質的餘數，也可用上面的計數公式。判斷 5<sup>74</sup> 和 6<sup>72</sup> 哪個能縮指數，再求模 18 的兩個餘數。</p><details class="note"><summary>核對 φ(18) 與兩個餘數</summary><p>與 18 互質的餘數為 1、5、7、11、13、17，共 6 個。用乘法公式也得到 φ(18) = φ(2)φ(3²) = (2 − 1)(9 − 3) = 6。5 和 18 互質，74 = 6 × 12 ＋ 2，故 5<sup>74</sup> ≡ 5² ≡ <strong>7</strong>。6 不互質，不能把 72 換成 0；6² ≡ 0，之後仍餘 <strong>0</strong>（都模 18）。</p></details>
+</section>
+
+<section id="readback"><h2>回讀與數學依據</h2>
+
+<p>若卡在「同餘式怎麼能約掉一項」，回看<a href="/principle-explorer-pages/mathematics/number-theory/inverse/#criterion">互質與逆元</a>；若需要在底數不互質時也能算大次方，可用<a href="/principle-explorer-pages/mathematics/number-theory/powers/#ledger">重複平方</a>，它不要求逆元。</p>
+<details class="note"><summary>對照大學教材：可逆餘數與歐拉定理</summary><p><a href="https://ocw.mit.edu/courses/18-781-theory-of-numbers-spring-2012/de23a8d881a615303f6d4fa665669dc9_MIT18_781S12_lec4.pdf">MIT OpenCourseWare，18.781 Theory of Numbers，第 4 講（PDF），頁 1–2</a>：模 12 的既約剩餘系、φ 的定義及重排證明。<a href="https://www.southampton.ac.uk/~wright/1001/eulers-theorem.html">University of Southampton，MATH1001，§7.1 Euler’s Theorem</a>：單位的互質判準，以及歐拉定理和費馬小定理的關係。本文以乘數牌、指針和練習重新呈現。</p></details>
+<p><a href="/principle-explorer-pages/mathematics/units/divisibility/#extension">回到本單元的延伸選讀</a></p><p>教材主線：<a href="https://math.gordon.edu/ntic/ntic/ntic.html">Crisman《Number Theory》</a>（2024） §§9.1–9.2（印刷頁 122–125），定義 9.2.1、定理 9.2.5；質數冪和乘法見 §9.5 Facts 9.5.1、9.5.2（頁 130–131）。Crisman 由階與 Lagrange 定理證明；本站重排證法另見 <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/99bdcf03b1cd4507047f1a6eea37dbd9_ln6.pdf">MIT 6.042J Week 6</a> §10.3。</p>
+</section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script><script type="module" src="app.mjs"></script></body></html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>漏電、短路電流與 PVT｜原理探索所</title>
+<meta name="description" content="漏電、短路電流與 PVT">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>漏電、短路電流與 PVT</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/leakage-pvt-cover.svg" width="520" height="152" alt="輸入切換期間出現短路電流脈衝，穩態仍可能有較小的漏電。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">上一節只算負載電容的充放電。真實反相器的電源電流還會來自兩個地方。輸入經過中間電壓時，PMOS 和 NMOS 可能短暫同時導通，電源就有一條直通地的電流。輸入停在高或低時，電晶體即使處於截止狀態，也可能因次臨界傳導、接面或閘極漏電而繼續取用能量。</p>
+<section id="怎麼分辨這幾種效應" class="level2">
+<h2>怎麼分辨這幾種效應</h2>
+<div class="table-scroll"><table data-reading-table="standard" aria-label="漏電比較的固定條件與觀察量">
+<thead>
+<tr>
+<th>比較方式</th>
+<th>固定條件</th>
+<th>要讀什麼</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>只改外部負載</td>
+<td>電源、元件、輸入邊緣與次數</td>
+<td>同一供電窗口的能量如何改變</td>
+</tr>
+<tr>
+<td>只改輸入邊緣</td>
+<td>負載、電源、元件與切換次數</td>
+<td>兩顆管子同時導通的時間如何改變</td>
+</tr>
+<tr>
+<td>輸入保持高或低</td>
+<td>電源、製程角落、溫度</td>
+<td>讓暫態消退後再讀穩態電流</td>
+</tr>
+</tbody>
+</table></div>
+<p>供電能量可對 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>V</mi><mrow><mi>D</mi><mi>D</mi></mrow></msub><msub><mi>I</mi><mrow><mi>s</mi><mi>u</mi><mi>p</mi><mi>p</mi><mi>l</mi><mi>y</mi></mrow></msub></mrow><annotation encoding="application/x-tex">V_{DD}I_{supply}</annotation></semantics></math> 積分，得到的是總能量。只看一條電源電流曲線，通常不能精確拆出每一項。比較尺寸、電壓或溫度時，也要記下 PVT，也就是製程、電壓與溫度。特別是漏電，需要相應的模型或量測。課程 Lab 的 Level 1 教學模型適合觀察負載和輸入斜坡，真實晶片的漏電要另用有對應特性的模型。</p>
+<p><b>自我檢查</b>　若輸入整段保持固定，外部電容也已充好，電源仍有穩定的小電流，這段應算進哪一類？算進靜態供電消耗。</p>
+<p>教材對照採周世傑 C 講義 PDF 第 2–4 頁。</p>
+</section>
+
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/power/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/low-power-tradeoffs/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>為什麼檢查全過，資料還是錯的？｜原理探索所</title>
+  <meta name="description" content="讓 Hamming 解碼器遇到一位、兩位與三位翻轉，追蹤它做出的決定。">
+  <link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+  <link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+  <link rel="stylesheet" href="/principle-explorer-pages/mathematics/labs/lab.css">
+</head>
+<body class="unit-index" data-atlas-domain="domain-math">
+<main class="unit-page math-lab" id="main" data-math-lab="hamming-miscorrection" data-math-lab-course="coding-theory" data-math-lab-unit="/principle-explorer-pages/mathematics/units/hamming-codes-and-bounds/">
+<header class="unit-intro">
+  <h1>為什麼檢查全過，資料還是錯的？</h1>
+
+</header>
+<section class="unit-section" id="experiment">
+  <h2 class="lab-accessible-heading">動手試</h2>
+  <p class="lab-first-action">第 5 位已翻。再按第 2 位，看看解碼器會翻回哪一格。</p>
+  <p data-lab-loading>正在載入實驗。</p>
+<noscript><p>開啟 JavaScript 即可操作。也可從頁尾回到課文。</p></noscript>
+<div class="lab-panel" data-lab-workspace hidden>
+  <div class="lab-visual" data-lab-visual></div>
+  <p class="lab-outcome" data-lab-outcome role="status" aria-atomic="true"></p>
+  <div class="lab-primary-control" data-lab-primary hidden></div>
+  <div class="lab-comparison" data-lab-comparison hidden>
+    <p>上一次<span data-lab-previous></span></p>
+  </div>
+  <div class="lab-more">
+    <details data-lab-custom><summary>調整其他條件</summary>
+      <div class="lab-presets" role="group" aria-label="切換實驗條件" data-lab-presets></div>
+      <div class="lab-controls" data-lab-settings></div>
+      <p><button type="button" data-lab-reset>重設</button></p>
+    </details>
+    <details data-lab-details><summary>為什麼會這樣？</summary>
+      <p data-lab-reason></p>
+      <div data-lab-output></div>
+    </details>
+  </div>
+</div>
+</section>
+<section class="unit-section lab-interpretation" id="interpretation">
+  <h2>看完圖，再想一想</h2>
+  <p>固定原碼字時，為什麼「只翻第 3 位」和「翻第 2、5 位」都會讓解碼器翻第 3 位？</p>
+  <details><summary>看解釋</summary><p>第 2 欄 101 與第 5 欄 001 做 XOR，得到 100，恰好是第 3 欄。兩種情況的症候相同，所以解碼器做同一個動作。只翻第 3 位時會還原原碼字，翻第 2、5 位時會得出另一個合法碼字。</p></details>
+  <details><summary>回顧用到的觀念</summary>
+    <div class="lab-lead"><p>每一位經過的同位檢查都不同。只翻一位時，三組的奇偶結果（症候）就能指出它。</p>
+<p>翻兩位後，合在一起的症候可能和另一個單錯一樣。比對解碼結果和原碼字，就能拆穿這次誤判。</p></div>
+    <ol class="lab-instructions" start="2"><li>再按第 3 位。為什麼這次三組都查不出錯？</li></ol>
+  </details>
+</section>
+<section class="unit-section lab-python" id="python">
+  <h2>選做程式題｜用 Python 寫單錯解碼器</h2>
+  <p>寫出 <code>decode(received)</code>。收到七個 0 或 1 時，先用已給的同位檢查直欄算症候。症候為 000 時傳回原輸入，其他情況查出對應的位元再翻轉。回傳解碼後的七位碼字。</p>
+  <p><a class="unit-link" href="hamming-lab-python.zip" download>下載 Python 題目、測試與參考解答</a></p>
+  <p>用 Python 3.10 以上版本。解壓縮後編輯 <code>hamming.py</code>，在同一個資料夾執行下列指令。</p>
+  <pre data-language="bash" data-title="執行單錯解碼測試"><code>python3 test_hamming.py</code></pre>
+  <p>測試涵蓋 16 個合法碼字的無錯輸入、112 個單錯案例與一個雙錯誤更正案例。用最後一項的輸出解釋，為什麼改完的碼字通過檢查，仍和原碼字不同。</p>
+  <details><summary>跑參考解答</summary><pre data-language="bash" data-title="核對參考解答"><code>python3 test_hamming.py --reference</code></pre></details>
+</section>
+<section class="unit-section" id="references">
+  <h2>回到課文與教材</h2>
+  <ul class="lab-reading-links"><li><a href="/principle-explorer-pages/mathematics/coding-theory/binary-hamming-codes/#column-order">回讀這組 Hamming 碼的實際欄序</a></li><li><a href="/principle-explorer-pages/mathematics/coding-theory/single-error-syndrome-decoding/#columns">回讀為什麼單錯症候對應一欄</a></li></ul>
+  <ul class="lab-reading-links"><li>定理 8.2 前後的二元 Hamming 碼建構與症候解碼，習題 8.1 比較單錯與多錯。本站使用［7,4］碼的既有欄序及自行設計的翻轉設定。 Raymond Hill，《A First Course in Coding Theory》第 8 章，印刷頁 81–84、93</li><li>參考逐位翻轉和提交的操作，本站另加入多位錯誤的實驗。 <a href="https://virtual-labs.github.io/exp-hamming-codes-iiith/procedure.html">IIIT Hyderabad Virtual Labs，Hamming Codes</a></li><li>參考無錯與所有單錯位置的測試設計。函式介面、資料和多錯對照為本站編寫。 <a href="https://ocw.mit.edu/courses/6-02-introduction-to-eecs-ii-digital-communication-systems-fall-2012/e152b00717ecd56108896ad71c310c29_MIT6_02F12_ps2.pdf#page=7">MIT 6.02，Problem Set 2，Python Task #2</a></li></ul>
+</section>
+<footer class="unit-footer lab-footer"><a class="unit-link" href="/principle-explorer-pages/mathematics/units/hamming-codes-and-bounds/#unit-labs">回對應單元</a><a class="unit-link" href="/principle-explorer-pages/mathematics/coding-theory/#math-labs">本課其他 Lab</a><a class="unit-link" href="/principle-explorer-pages/mathematics/labs/">六門數學 Lab</a></footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+<script src="/principle-explorer-pages/mathematics/labs/lab.mjs" type="module"></script>
+</body></html>

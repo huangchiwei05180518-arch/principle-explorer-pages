@@ -1,0 +1,600 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>只看現在的狀態，怎麼預測下一格？｜原理探索所</title>
+<meta name="description" content="用欄轉移矩陣算兩步、穩態分布和首次到達，並分清穩態和收斂。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot">
+<main data-article-body id="main">
+<header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/stochastic-processes/">隨機過程</a> / <a href="/principle-explorer-pages/mathematics/stochastic-processes/discrete-markov-chains/">離散時間 Markov 鏈</a></p>
+<h1>只看現在的狀態，怎麼預測下一格？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/stochastic-processes/covers/markov-state-and-stationarity.svg" width="650" height="160" alt="用欄轉移矩陣算兩步、穩態分布和首次到達，並分清穩態和收斂。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">Markov 鏈的關鍵是給定目前的狀態後，就能決定下一步的機率分布，不必再查更早的歷史。把網路入口負載分成
+0（低）和 1（高）。現在是低負載時，下格切到高負載的機率為
+1/8；現在是高負載時，下格切回低負載的機率為
+3/8。接著用這些轉移資料算兩步之後。</p>
+</header>
+<section id="transition-matrix">
+<h2 data-topic-terms="Markov 鏈|馬可夫鏈|transition matrix">每一欄寫「從這個狀態出發」</h2>
+<p>Markov
+性質說：給定目前狀態，下一步的條件分布不再依賴更早的歷史。這仍允許現在和下一步互相依賴。如果高負載剛開始時和已持續很久時有不同切換機率，只用
+0、1
+可能不夠，要加入持續時間等資訊。本篇再假設每格使用同一組轉移機率。</p>
+<figure id="reader-visual" data-reader-visual>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 318 153" role="img" aria-label="低到高為 1/8，高到低為 3/8。留在低負載為 7/8，留在高負載為 5/8。" data-lesson-diagram>
+<rect x="23" y="47" width="84" height="77" fill="#e5eddd" stroke="#789386"/>
+<text x="65" y="83" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Low (0)</text>
+<text x="65" y="106" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Stay 7/8</text>
+<rect x="211" y="47" width="84" height="77" fill="#e5eddd" stroke="#789386"/>
+<text x="253" y="83" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">High (1)</text>
+<text x="253" y="106" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Stay 5/8</text>
+<polyline points="108.00,65.00 210.00,65.00 204.00,61.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="210.00,65.00 204.00,69.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="159.0" y="58" fill="#2c7261" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">1/8</text>
+<polyline points="210.00,108.00 108.00,108.00 114.00,104.00" fill="none" stroke="#a34b30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="108.00,108.00 114.00,112.00" fill="none" stroke="#a34b30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="159.0" y="101" fill="#a34b30" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">3/8</text>
+</svg>
+<figcaption>低到高為 1/8，高到低為 3/8。留在低負載為 7/8，留在高負載為 5/8。</figcaption>
+</figure>
+<p>採用站內的欄向量記法：矩陣
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>P</mi><annotation encoding="application/x-tex">P</annotation></semantics></math>
+的第
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
+欄是從
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>
+出發的分布。</p>
+<table data-reading-table="standard"><caption>欄轉移矩陣</caption>
+<thead>
+<tr>
+<th scope="col">下一格 ╲ 目前</th>
+<th scope="col" style="text-align: right;">0</th>
+<th scope="col" style="text-align: right;">1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">0</th>
+<td style="text-align: right;">7/8</td>
+<td style="text-align: right;">3/8</td>
+</tr>
+<tr>
+<th scope="row">1</th>
+<td style="text-align: right;">1/8</td>
+<td style="text-align: right;">5/8</td>
+</tr>
+</tbody>
+</table>
+<p>每一欄加成 1，若
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mi>n</mi></msub><annotation encoding="application/x-tex">v_n</annotation></semantics></math>
+是第
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+格狀態分布，則
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mi>P</mi><msub><mi>v</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">v_{n+1}=Pv_n</annotation></semantics></math>。用行向量的教材會把這張表轉置，並在向量右側乘矩陣。</p>
+</section>
+<section id="two-step">
+<h2 data-topic-terms="兩步轉移|two-step transition">把兩步中可能經過的狀態加起來</h2>
+<p>只要每一步使用同一個轉移矩陣，重複做
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><mi>P</mi><msub><mi>v</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">v_{n+1}=Pv_n</annotation></semantics></math>，從任意初始分布
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mn>0</mn></msub><annotation encoding="application/x-tex">v_0</annotation></semantics></math>
+得到
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>v</mi><mi>n</mi></msub><mo>=</mo><msup><mi>P</mi><mi>n</mi></msup><msub><mi>v</mi><mn>0</mn></msub><mo>,</mo><mspace width="2.0em"></mspace><mi>n</mi><mo>=</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mi>…</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+v_n=P^n v_0,\qquad n=0,1,\ldots .
+</annotation></semantics></math> 從 0 開始，兩步到 1 的路徑為 0→0→1 或
+0→1→1。兩條路徑互斥，各自按條件機率相乘，得到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mi>/</mi><mn>64</mn><mo>+</mo><mn>5</mn><mi>/</mi><mn>64</mn><mo>=</mo><mn>3</mn><mi>/</mi><mn>16</mn></mrow><annotation encoding="application/x-tex">7/64+5/64=3/16</annotation></semantics></math>。這是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>P</mi><mn>2</mn></msup><annotation encoding="application/x-tex">P^2</annotation></semantics></math>
+中從 0 到 1 的那一格。矩陣乘法會將中途狀態逐個加總。</p>
+</section>
+<section id="markov-finite-memory-tuples">
+<h2 data-topic-terms="有限記憶|高階馬可夫|狀態擴充|state augmentation">只看上一筆不夠時，把最近幾筆包成一個狀態</h2>
+<p>若 <var>Z</var><sub>n</sub> 的下一筆分布只依賴最近 <var>k</var> 筆，未必表示單看 <var>Z</var><sub>n</sub> 就是一階 Markov。教材的做法是把「最近 <var>k</var> 筆」當成一筆新狀態，最新的一筆放在最前：<var>X</var><sub>n</sub>＝(<var>Z</var><sub>n</sub>, <var>Z</var><sub>n−1</sub>, …, <var>Z</var><sub>n−k＋1</sub>)。下一步先抽新值，再把最舊的一筆丟掉。</p>
+<p>具體地，若當前元組是 (<var>a</var><sub>1</sub>, …, <var>a</var><sub>k</sub>)，新狀態只能長成 (<var>b</var>, <var>a</var><sub>1</sub>, …, <var>a</var><sub>k−1</sub>)；這一格的轉移機率就是原模型在最近 <var>k</var> 筆為該元組時，下一筆取 <var>b</var> 的機率。其餘不按這個方式移動的元組，機率一律為 0。給定目前的 <var>X</var><sub>n</sub>，保留下來的 <var>k</var>−1 筆已確定，新抽的 <var>b</var> 也只依賴這個元組，所以再知道以前的 <var>X</var> 不會改變下一個 <var>X</var> 的分布。這才是擴充後的一階 Markov 性。</p>
+<p>如果原模型的條件機率表不隨時間變，擴充後才是時間齊次；若原表隨時間改，擴充後仍可是一階但不齊次。若原值有 <var>M</var> 種，元組至多有 <var>M</var><sup><var>k</var></sup> 種，不代表每個都能從指定初始條件到達。第一個完整元組是 <var>X</var><sub>k−1</sub>；它的初始分布須由最初 <var>k</var> 筆的聯合分布給出，不能只靠轉移表或單筆分布決定。</p>
+<p><strong>算例｜最新一筆同樣是 0，下一筆不一定一樣。</strong> 原值是 0 或 1，<var>k</var>＝2。順序固定為（最新、較舊）。下表寫出所有允許的轉移；在「下一筆為 0」的欄，機率是「下一筆為 1」的補數。</p>
+<table data-reading-table="standard"><caption>二階模型擴成四個一階狀態</caption><thead><tr><th scope="col">現在的兩筆</th><th scope="col">下一筆為 1：新狀態、機率</th><th scope="col">下一筆為 0：新狀態、機率</th></tr></thead><tbody><tr><th scope="row">00</th><td>10，1/4</td><td>00，3/4</td></tr><tr><th scope="row">01</th><td>10，3/4</td><td>00，1/4</td></tr><tr><th scope="row">10</th><td>11，1/2</td><td>01，1/2</td></tr><tr><th scope="row">11</th><td>11，1</td><td>01，0</td></tr></tbody></table>
+<p>對 00 與 01，最近一筆都是 0，但接著出現 1 的機率分別是 1/4 和 3/4；只記最近一筆會把不同情況混在一起。即使固定從 10 起步，三步後也能沿 10→01→00→00 或 10→01→10→01，正機率到達 00 或 01；所以差別並不是把不同時間拿來比。若開頭按時間先看到 0、再看到 1，目前狀態為 10。往後一筆有一半到 11、一半到 01；再往後一筆出現 1 的機率是 (1/2)×1＋(1/2)×(3/4)＝7/8。第一步不能直接跳到 00，因為舊的最新值 1 必須保留為新元組的第二格。</p>
+<div class="reading-check-prompt" id="markov-finite-memory-tuples-check">
+<p><strong>自查｜改從兩個 0 起步。</strong> 元組依（最新、較舊）排列，從 00、01、10、11 出發時，下一筆為 1 的機率依序為 1/4、3/4、1/2、1，否則為 0。最初兩筆皆為 0。請列出再讀一筆後可能的元組與機率，再求第二筆新值為 1 的機率，以及第二筆新值讀完時元組等於 11 的機率。</p>
+<details class="reading-check"><summary>查看解答</summary><p>先到 10 的機率 1/4，到 00 的機率 3/4。第二筆新值為 1 的機率是 (1/4)(1/2)＋(3/4)(1/4)＝5/16。若還要求元組為 11，第一筆新值也必須是 1，只有 00→10→11，機率為 (1/4)(1/2)＝1/8。單筆機率要把所有合格元組的機率相加，不能只取 11。</p></details>
+</div>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/3558b08622765d26c2b0a7d2eeeac885_MIT6_262S11_chap03.pdf#page=2">Gallager，MIT 6.262 §3.1，印 104–105／PDF 2–3，例 3.1.1、式 (3.4)</a>。原教材給一般 <var>k</var> 元組構造，沒有這張二元數字表；數值與自查為本站編寫。</p>
+</section>
+
+<section id="stationary">
+<h2 data-topic-terms="穩態分布|stationary distribution|hitting time">穩態、收斂與首次到達</h2>
+<p>若一個分布
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>π</mi><annotation encoding="application/x-tex">\pi</annotation></semantics></math>
+滿足
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mi>π</mi><mo>=</mo><mi>π</mi></mrow><annotation encoding="application/x-tex">P\pi=\pi</annotation></semantics></math>，從它起跑便會在每一步維持同樣的分布。低轉高的流量是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>π</mi><mn>0</mn></msub><mi>/</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">\pi_0/8</annotation></semantics></math>，高轉低是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><msub><mi>π</mi><mn>1</mn></msub><mi>/</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">3\pi_1/8</annotation></semantics></math>。平衡時兩者相等，加上總和為
+1，得到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>3</mn><mi>/</mi><mn>4</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>4</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(3/4,1/4)</annotation></semantics></math>。</p>
+<p>兩個狀態能互相到達，稱為同一個溝通類。全鏈只有這一類時稱為不可約。這個例子可以一步回到原狀態，回返步數的最大公因數是
+1，因此非週期。有限、不可約且非週期時，分布從任何初態都收斂到唯一穩態。若把轉移改成每步一定換邊，穩態仍為各半，但從
+0 起跑會在 0、1 交替，沒有分布收斂。</p>
+<p>若問首次到達目標
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+的平均步數，令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>h</mi><mi>i</mi></msub><annotation encoding="application/x-tex">h_i</annotation></semantics></math>
+為從狀態
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+出發的期望，並從第零步開始計。對期望有限的狀態，花一步後按下一狀態條件平均，得到第一步方程：
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mi>b</mi></msub><mo>=</mo><mn>0</mn><mo>,</mo><mspace width="2.0em"></mspace><msub><mi>h</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mo>+</mo><munder><mo>∑</mo><mi>j</mi></munder><msub><mi>P</mi><mrow><mi>j</mi><mi>i</mi></mrow></msub><msub><mi>h</mi><mi>j</mi></msub><mspace width="1.0em"></mspace><mo form="prefix" stretchy="false">(</mo><mi>i</mi><mo>≠</mo><mi>b</mi><mo form="postfix" stretchy="false">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+h_b=0,\qquad h_i=1+\sum_jP_{ji}h_j\quad (i\ne b).
+</annotation></semantics></math> 欄索引
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+是出發狀態，求和只計
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>P</mi><mrow><mi>j</mi><mi>i</mi></mrow></msub><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P_{ji}&gt;0</annotation></semantics></math>
+的下一狀態
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>。本例取
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">b=1</annotation></semantics></math>，從
+0 出發有
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>h</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn><mo>+</mo><mo form="prefix" stretchy="false">(</mo><mn>7</mn><mi>/</mi><mn>8</mn><mo form="postfix" stretchy="false">)</mo><msub><mi>h</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">h_0=1+(7/8)h_0</annotation></semantics></math>，故平均等
+8 格。首次到達和固定兩步時所在位置是不同的量。</p>
+<h3 id="markov-all-stationary-mixtures">不只一個常返類時，所有穩態分布怎麼列完？</h3>
+<p>穩態是讓 <var>P</var>π＝π 的機率分布，不一定是從某個指定起點走久了得到的極限。有限鏈若有多個封閉常返類，所有穩態分布都可以由各類自己的穩態加權得到；而且<strong>每個類的權重可以自由選</strong>，只要非負且合計為 1。</p>
+<p>這個結論有兩個方向。先在每個封閉類 <var>C</var><sub>k</sub> 單獨求出它的唯一穩態 π<sup>(<var>k</var>)</sup>，類外補 0。因為不會離開這個類，乘上全鏈 <var>P</var> 後仍是原向量；再按任意非負權重 <var>a</var><sub>k</sub> 加總，<var>P</var> 也會保留這個混合。反過來，假設 π 已是全鏈穩態。從任何初始分布出發，有限鏈的暫態總機率終究趨向 0；但從 π 出發，暫態總機率每步都不變，所以 π 在暫態上只能是 0。剩下各封閉類之間也不互相輸送機率，故 π 限制在某一個正權重的類，再除以該類的總權重，就必是該類自己的穩態。這排除了其他形式的解。</p>
+<p>因此有限鏈的穩態分布唯一，恰好發生在只有一個封閉常返類時；這個唯一性<strong>不要求非週期</strong>。若要問從指定初始分布到哪個穩態，才要看命中權重，而且若有週期還要另外查逐步極限是否存在。</p>
+<p><strong>算例｜回看<a href="../markov-return-and-period/#markov-closed-communication-classes">教材圖 3.1 的六態鏈</a>。</strong> 1、4、6 是暫態。{2,3} 每步交替，類內唯一穩態各半；{5} 的穩態集中在 5。依 1 到 6 排列，所有穩態恰為 (0,<var>a</var>/2,<var>a</var>/2,0,1−<var>a</var>,0)ᵀ，0≤<var>a</var>≤1。試取 <var>a</var>＝2/3：一步後 2、3 只是交換各 1/3 的質量，5 保留 1/3，所以確實不動。若另指定從 2 確定起步，雖然命中 {2,3} 的機率為 1，逐步分布卻在 2、3 間交替，不能把 <var>a</var>＝1 的穩態稱為該起點的逐步極限。</p>
+<div class="reading-check-prompt" id="markov-all-stationary-mixtures-check">
+<p><strong>自查｜指定其中一個狀態的穩態機率。</strong> 1→1、1→2、2→3、3→2、4→4、4→1、4→5、5→5、6→3、6→5 是全部正機率箭頭。若要求穩態在狀態 2 的機率恰為 1/8，請寫出六態穩態向量；另問能否找到另一個穩態，同時讓狀態 2 仍是 1/8、狀態 6 是 1/4？請說明。</p>
+<details class="reading-check"><summary>查看解答</summary><p>暫態 1、4、6 都必為 0；2 和 3 每步交換，因此都要是 1/8。剩餘的 3/4 放在 5，得到 (0,1/8,1/8,0,3/4,0)ᵀ。狀態 6 的穩態機率一定是 0，不能另放 1/4。</p></details>
+</div>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/3558b08622765d26c2b0a7d2eeeac885_MIT6_262S11_chap03.pdf#page=10">Gallager，MIT 6.262 §3.3.1，印 112／PDF 10，式 (3.9) 的唯一性與多常返類說明</a>；和 §3.4.2 印 121／PDF 19 類內穩態向量對照。依欄慣例推導完整穩態家族，原圖數值題與自查為本站編寫。</p>
+<h3 id="markov-positive-block-contraction">不用算特徵值，也能保證忘掉起點：正轉移區塊的收縮上界</h3>
+<p>有些鏈一步走不到每個狀態，但走固定 <var>h</var> 步後就都到得了。對至少有兩個狀態的有限、不可約、非週期鏈，可以找到這樣的 <var>h</var>；以下先取一個已驗明 <var>P</var><sup><var>h</var></sup> 每格都正的步數，再用其中最小的機率 β 來界定收斂速度。這個上界不需要求特徵值或假設可以對角化；若只有一個狀態，誤差一直是 0。</p>
+<p>固定目的地 <var>j</var>。把所有起點在第 <var>n</var> 步到 <var>j</var> 的機率列出，最小值記 <var>L</var><sub>n</sub>，最大值記 <var>U</var><sub>n</sub>，差距為 <var>D</var><sub>n</sub>。若先走 <var>h</var> 步再按中途狀態算剩下的 <var>n</var> 步，新機率就是舊表各項的加權平均。每個起點的權重在「舊表最小值對應的狀態」及「最大值對應的狀態」都至少有 β。因此：</p>
+<div class="eq"><p>新機率 ≤ β<var>L</var><sub>n</sub>＋(1−β)<var>U</var><sub>n</sub>＝<var>U</var><sub>n</sub>−β<var>D</var><sub>n</sub>；</p><p>新機率 ≥ β<var>U</var><sub>n</sub>＋(1−β)<var>L</var><sub>n</sub>＝<var>L</var><sub>n</sub>＋β<var>D</var><sub>n</sub>。</p></div>
+<p>兩界相減得 <var>D</var><sub>n＋h</sub> ≤ (1−2β)<var>D</var><sub>n</sub>（若原差距為 0，新差距也為 0）。剩下不到一個區塊的步數也只是加權平均，不會使差距增加。所以從 <var>D</var><sub>0</sub> ≤ 1 起算，有 <var>D</var><sub>n</sub> ≤ (1−2β)<sup>⌊<var>n</var>/<var>h</var>⌋</sup>；沒走完任何一個區塊時，先用上界 1。穩態在 <var>j</var> 的值 π<sub>j</sub> 也在這個區間內，因為從穩態出發，第 <var>n</var> 步到 <var>j</var> 的機率是按穩態權重混合各個起點的機率。因此區間寬度也上界任一起點與 π<sub>j</sub> 的差。它是保證值，不必等於實際誤差。</p>
+<p><strong>算例｜三站環線：兩步才有正的區塊。</strong> 每步各以一半機率留在原站或往順時針下一站，三站編號 0、1、2，下一站按 0→1→2→0。一步走不到第二個順時針站，但兩步可以前進 0、1、2 次，機率依序 1/4、1/2、1/4，故取 <var>h</var>＝2、β＝1/4。三站穩態各 1/3（每列和每欄都加總為 1）。四步時，任一格的誤差都不超過 (1−2×1/4)²＝1/4。若實際從 0 算四步仍在 0，需要前進 0 或 3 次，所以機率為 (1＋4)/16＝5/16，實際誤差只有 |5/16−1/3|＝1/48。</p>
+<div class="reading-check-prompt" id="markov-positive-block-contraction-check">
+<p><strong>自查｜改成較常往下一站走。</strong> 三站仍按 0→1→2→0，每步以 1/3 留原站、2/3 順時針前進一站。請算兩步前進 0、1、2 次的機率，求 <var>P</var>² 的最小機率 β，再用 <var>h</var>＝2 估計走六步後，任一起點到任一目的地的機率與其穩態值最多相差多少。</p>
+<details class="reading-check"><summary>查看解答</summary><p>機率依序是 (1/3)²＝1/9、2×(1/3)(2/3)＝4/9、(2/3)²＝4/9，所以 β＝1/9。六步有三個區塊，誤差保證不超過 (1−2/9)³＝343/729。這個保證雖較鬆，並不代表六步的實際誤差等於它。</p></details>
+</div>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/3558b08622765d26c2b0a7d2eeeac885_MIT6_262S11_chap03.pdf#page=11">Gallager，MIT 6.262 §3.3.1–3.3.3，印 113–115／PDF 11–13，最小最大區間與式 (3.18)–(3.21)</a>。依本站欄向量慣例重述；只用已驗正的區塊，不重證其一般步數上界；三站數值例與自查為本站編寫。</p>
+<h3 id="markov-common-positive-power">為什麼非週期鏈終能找出「同一步數，任兩點可達」？</h3>
+<p>上一節的收縮上界要先找到所有格子都正的 <var>P</var><sup><var>h</var></sup>。有限、不可約且非週期的 <var>M</var> 態鏈一定找得到：從 <var>h</var>＝(<var>M</var>−1)²＋1 起，每個這樣的矩陣冪都全正。「全正」表示任意起點到任意終點，都有一條<strong>剛好</strong>走 <var>h</var> 步的正機率路；只知道總有某條長短不一的路，還不夠。以下考慮 <var>M</var>≥2；單態鏈每步已固定。</p>
+<p><strong>先選一個短圈。</strong> 最短的有向圈長度記作 <var>τ</var>。若最短圈有 <var>M</var> 個點，它包含所有狀態；任一不同於沿圈下一點的額外箭頭，都會切出更短的圈。若沒有那種箭頭，鏈只是沿整圈走，週期為 <var>M</var>，矛盾。因此 <var>τ</var>≤<var>M</var>−1。</p>
+<p><strong>再從圈上取一個點 <var>s</var>。</strong> 從 <var>s</var> 回到 <var>s</var> 的正機率走法，可按長度除以 <var>τ</var> 的餘數分類。把兩段回返路接起來，餘數便相加；任何餘數反覆相加也能湊回 0，因此可出現的餘數包含各自的相反數。由於回返長度的最大公因數為 1，這些餘數能以整數線性組合湊出 1，又能把減法改成加相反數，所以所有餘數都能出現。現在先選從 <var>s</var> 到目的地的一條路，再在前面加上一段適合的回返路，便能把總長度調到 <var>τ</var> 的倍數。</p>
+<p><strong>每次多走一圈，能到的點只會增加。</strong> 從 <var>s</var> 剛好走 <var>kτ</var> 步可到的集合，必包含上一輪集合，因為可以先繞一圈。若某輪集合完全沒增長，往後也不再增長：每一輪都是用同一個 <var>τ</var> 步規則從上輪集合推下一輪。由上段可知每個點遲早會出現，所以在集齊前每輪至少多一點；起初已有 <var>s</var>，最多 <var>M</var>−1 輪就集齊。一旦某個長度能到所有點，下一步也一樣（不可約鏈的每個點都有入邊），所以之後任一長度都能到全體。</p>
+<p>任一起點最短走到這個圈，至多在圈外走 <var>M</var>−<var>τ</var> 步；從第一個進圈的點照前段做，再走 (<var>M</var>−1)<var>τ</var> 步或以上即可。故共同上界為 (<var>M</var>−<var>τ</var>)＋(<var>M</var>−1)<var>τ</var>＝<var>M</var>＋(<var>M</var>−2)<var>τ</var> ≤ (<var>M</var>−1)²＋1。</p>
+<figure style="margin:1rem auto;max-width:34rem">
+<svg viewBox="0 0 420 245" style="display:block;width:100%;height:auto" role="img" aria-labelledby="markov-gallager-fig34-title markov-gallager-fig34-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="markov-gallager-fig34-title">六態馬可夫鏈的六步大圈與五步小圈</title>
+<desc id="markov-gallager-fig34-desc">六步大圈為 1 到 2 到 3 到 4 到 5 到 6 到 1；額外的 6 到 2 箭頭讓走法可以繞過 1。</desc>
+<defs><marker id="markov-gallager-fig34-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#234e40"/></marker><marker id="markov-gallager-fig34-shortcut" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 Z" fill="#92450b"/></marker></defs>
+<g fill="none" stroke="#234e40" stroke-width="3" marker-end="url(#markov-gallager-fig34-arrow)">
+<path d="M344 139 L284 184"/><path d="M246 198 H151"/><path d="M112 184 L52 139"/><path d="M52 106 L112 60"/><path d="M151 47 H246"/><path d="M284 60 L344 106"/>
+</g>
+<path d="M267 68 V176" fill="none" stroke="#92450b" stroke-width="3" marker-end="url(#markov-gallager-fig34-shortcut)"/>
+<text x="282" y="128" font-family="system-ui,sans-serif" font-size="17" fill="#92450b">捷徑</text>
+<g fill="#f1f6ee" stroke="#234e40" stroke-width="2">
+<circle cx="362" cy="122" r="20"/><circle cx="267" cy="198" r="20"/><circle cx="130" cy="198" r="20"/><circle cx="34" cy="122" r="20"/><circle cx="130" cy="47" r="20"/><circle cx="267" cy="47" r="20"/>
+</g>
+<g fill="#163a2e" font-family="system-ui,sans-serif" font-size="20" font-weight="650" text-anchor="middle" dominant-baseline="central">
+<text x="362" y="122">1</text><text x="267" y="198">2</text><text x="130" y="198">3</text><text x="34" y="122">4</text><text x="130" y="47">5</text><text x="267" y="47">6</text>
+</g>
+</svg>
+<figcaption>圖 3.4 重繪：保留原圖全部七條箭頭。橘色捷徑 6→2 會跳過 1，形成五步小圈；原圖未指定各箭頭的機率，只要求它們為正。</figcaption>
+</figure>
+<p><strong>教材圖 3.4｜六個站，25 步卻回不到 1。</strong> 原圖正機率箭頭重列為 1→2→3→4→5→6→1，再加 6→2。到 6 時可跳過 1，因此從 1 回到 1 的路，每次經過 1 必有至少一趟 6 步圈，中途可插入 5 步小圈；長度恰為 6<var>a</var>＋5<var>b</var>，其中 <var>a</var>≥1、<var>b</var>≥0。若總長 25，對 5 取餘數會得 <var>a</var> 是 5 的倍數，至少需 30 步，故 25 步不行。26＝6＋4×5 可以；而一般上界也保證第 26 步所有起點和終點皆可達。因此在教材這張圖，上界不能提早一個步數。</p>
+<div class="reading-check-prompt" id="markov-common-positive-power-check">
+<p><strong>自查｜把教材圖縮成四個站。</strong> 有正機率箭頭 1→2→3→4→1，另加 4→2，沒有其他箭頭。已知這條鏈不可約、非週期。請用回到 1 的路長，判斷從 1 第 9 步是否可能回到 1，以及能保證所有起點和終點都正的最早共同步數。</p>
+<details class="reading-check"><summary>查看解答</summary><p>回到 1 的長度是 4<var>a</var>＋3<var>b</var>，其中 <var>a</var>≥1、<var>b</var>≥0。若等於 9，<var>a</var> 要為 3 的倍數，至少需 12 步，故第 9 步不能回到 1。4 態的共同上界是 (4−1)²＋1＝10，因此第 10 步所有格子正；若任何更早步數全正，之後也會全正，與第 9 步矛盾。最早就是 10。</p></details>
+</div>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/3558b08622765d26c2b0a7d2eeeac885_MIT6_262S11_chap03.pdf#page=7">Gallager，MIT 6.262，印 109–110／PDF 7–8，定理 3.2.4、圖 3.4</a>；證明依同章練習 3.5、3.7 的短圈與可達集合提示展開，再接 §3.3.3 的正區塊收縮。採定理原列的加 1 界；圖 3.4 證明不能用較小的通用界。</p>
+<h3 id="markov-unichain-two-rate-bound">從暫態走向穩態：誤差來自「還沒進去」和「進去還不夠久」</h3>
+<p>考慮只有一個封閉常返類 <var>R</var> 的有限鏈，而且 <var>R</var> 非週期。把暫態區記為 <var>T</var>。從暫態開始不能直接用類內的收縮速度，因為有些路徑在觀察時還沒進入 <var>R</var>。教材的辦法是在步數中間截開，分開估計兩種誤差。</p>
+<table data-reading-table="standard"><caption>教材圖 3.5 的矩陣重排：由原教材「列是起點」轉為本站「欄是起點」</caption><thead><tr><th scope="col">去向＼起點</th><th scope="col">暫態 T</th><th scope="col">常返類 R</th></tr></thead><tbody><tr><th scope="row">暫態 T</th><td>暫態之間的轉移</td><td>0：入類後不再離開</td></tr><tr><th scope="row">常返類 R</th><td>進入常返類的出口</td><td>常返類內的轉移</td></tr></tbody></table>
+<p>若有 <var>t</var> 個暫態點，從任一暫態至少有一條在 <var>t</var> 步內入類的正機率路：把最短入類路徑的暫態點逐一數過，它們不會重複。令 γ 是從各暫態出發，走 <var>t</var> 步後仍未入類的機率中的最大值，故 γ&lt;1。每再走一個 <var>t</var> 步區塊，未入類的機率至多再乘 γ（只需對仍在暫態的起點條件平均）。因此從任何暫態起步，第 <var>m</var> 步仍在 <var>T</var> 的機率至多是 γ<sup>⌊<var>m</var>/<var>t</var>⌋</sup>。若指數為 0，先用上界 1。</p>
+<p>固定要觀察的常返狀態 <var>j</var>。在第 <var>m</var> 步查看狀態（0≤<var>m</var>≤<var>n</var>），再走剩下的 <var>n</var>−<var>m</var> 步。第 <var>m</var> 步仍在 <var>T</var> 時，後面落在 <var>j</var> 的機率與 π<sub>j</sub> 最多差 1，但這類路徑只占未入類的機率。第 <var>m</var> 步已在 <var>R</var> 時，不論當時在類內哪個狀態，都可用前文的正區塊上界：若類內 <var>h</var> 步的最小轉移機率為 β，且類內至少有兩態，剩餘步數的誤差至多 (1−2β)<sup>⌊(<var>n</var>−<var>m</var>)/<var>h</var>⌋</sup>；如果類內只有一態，這項取 0。對兩個情況各自乘上機率後相加，第二項的機率權重再以 1 上界，就有：</p>
+<div class="eq"><p>|第 <var>n</var> 步在 <var>j</var> 的機率 − π<sub>j</sub>| ≤ 第 <var>m</var> 步仍未入類的機率上界 ＋ 類內走 <var>n</var>−<var>m</var> 步的誤差上界。</p></div>
+<p>例如取 <var>m</var>＝⌊<var>n</var>/2⌋，兩段都隨 <var>n</var> 增長，兩項都以幾何速度縮小。穩態集中在 <var>R</var>；暫態的機率則由未入類上界直接壓到 0。這樣便證明，從常返類外出發也會收斂到同一個穩態。</p>
+<p><strong>算例｜兩種速度剛好一樣，也要分開算。</strong> 暖機 <var>S</var> 以一半機率留在原處，一半進 <var>A</var>；<var>A</var>、<var>B</var> 各以 3/4 留原處、1/4 換邊。類內穩態各半，γ＝1/2，<var>h</var>＝1、β＝1/4。問第 6 步在 <var>B</var> 的機率和 1/2 最多差多少：取 <var>m</var>＝3，未入類的上界是 1/8，類內三步的上界也是 1/8，合計 1/4。</p>
+<p>用精確算法核對：第 <var>k</var> 步剛進 <var>A</var> 的機率是 2<sup>−<var>k</var></sup>，之後走 6−<var>k</var> 步到 <var>B</var> 的機率是 (1/2)[1−2<sup>−(6−<var>k</var>)</sup>]。將 <var>k</var>＝1 到 6 加總，第一部分是 (1/2)(1−2<sup>−6</sup>)＝63/128，第二部分扣去 6 個 1/128，得 57/128。實際誤差是 7/128，比保證值 1/4 小。</p>
+<div class="reading-check-prompt" id="markov-unichain-two-rate-bound-check">
+<p><strong>自查｜截點選在第 3 步或第 4 步？</strong> 從 <var>S</var> 出發。<var>S</var> 以一半留原處、一半進 A；A、B 各以 3/4 留原處、1/4 換邊，類內穩態在 B 的機率是 1/2。觀察第 8 步在 B 的機率，用本文的雙項上界分別在第 3 步、第 4 步截開。請列出兩種截法的各兩項，以及哪個上界較緊。</p>
+<details class="reading-check"><summary>查看解答</summary><p>第 3 步截時，未入類項是 (1/2)³＝1/8，類內剩 5 步，第二項是 1/32，合為 5/32。第 4 步截時，兩項皆為 1/16，合為 1/8。第 4 步較緊，但仍是誤差上界，不是實際誤差。</p></details>
+</div>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/3558b08622765d26c2b0a7d2eeeac885_MIT6_262S11_chap03.pdf#page=14">Gallager，MIT 6.262 §3.3.4，印 116–117／PDF 14–15，圖 3.5、式 (3.24)–(3.26)、定理 3.3.2</a>。圖的分塊轉置後重排；數值例與截點比較為本站編寫。</p>
+</section>
+<section id="markov-two-state-spectral-rate">
+<h2 data-topic-terms="兩態馬可夫鏈|第二特徵值|收斂速度|second eigenvalue">兩態鏈收斂有多快？看第二特徵值的大小與正負</h2>
+<p>兩條鏈即使有相同的穩態，也可能以不同速度靠近它。令 <var>a</var> 是 0→1 的機率、<var>b</var> 是 1→0 的機率，沿用「起點寫在欄」的慣例：<var>P</var> 的兩欄是 (1−<var>a</var>, <var>a</var>)ᵀ 與 (<var>b</var>, 1−<var>b</var>)ᵀ。若 <var>a</var>＋<var>b</var>&gt;0，穩態 π＝(<var>b</var>, <var>a</var>)ᵀ/(<var>a</var>＋<var>b</var>)。第一個特徵值是 1，因為 <var>P</var>π＝π；而將 <var>P</var> 乘上 (−1, 1)ᵀ，會得到 (1−<var>a</var>−<var>b</var>)(−1, 1)ᵀ，故第二個特徵值是 λ＝1−<var>a</var>−<var>b</var>。</p>
+<h3>把分布拆成穩態加上一份差額</h3>
+<p>令 <var>q</var><sub>n</sub> 是第 <var>n</var> 步在狀態 1 的機率。初始分布與 π 的兩項差加總為 0，所以初始差向量就是 (<var>q</var><sub>0</sub>−π<sub>1</sub>)(−1, 1)ᵀ。每乘一次 <var>P</var>，π 不動，而這份差額乘 λ。於是對每個 <var>n</var>≥1：</p>
+<div class="eq"><p><var>q</var><sub>n</sub>＝π<sub>1</sub>＋(<var>q</var><sub>0</sub>−π<sub>1</sub>)λ<sup><var>n</var></sup>。</p></div>
+<p>取 <var>q</var><sub>0</sub>＝0 或 1 就得到兩個起點在 <var>n</var> 步後到狀態 1 的機率；兩者分別是 π<sub>1</sub>−π<sub>1</sub>λ<sup><var>n</var></sup> 與 π<sub>1</sub>＋π<sub>0</sub>λ<sup><var>n</var></sup>。各自用 1 減去這個數，就得到到狀態 0 的機率。因此這個式子也給出了整個 <var>P</var><sup><var>n</var></sup>，不是只有極限。</p>
+<p>只要 |λ|&lt;1，離穩態的絕對誤差每步乘 |λ|；λ 為負且起點不是穩態時，誤差會在穩態兩側交替。λ＝0 表示一步即到穩態；λ＝−1 只能是 <var>a</var>＝<var>b</var>＝1，從非穩態起步會一直交替而不收斂。若 <var>a</var>＝<var>b</var>＝0，矩陣是單位矩陣，任何初始分布都保持原樣，不能用上式除以 <var>a</var>＋<var>b</var>。</p>
+<p><strong>算例｜從低負載起步，幾步後誤差小於 1%？</strong> 沿用前文，<var>a</var>＝1/8、<var>b</var>＝3/8，故 π<sub>1</sub>＝1/4、λ＝1/2。從狀態 0 起步，<var>q</var><sub>0</sub>＝0，所以 <var>q</var><sub>2</sub>＝1/4−(1/4)(1/2)²＝3/16，與逐條列路相同。此後誤差是 (1/4)(1/2)<sup><var>n</var></sup>：第 4 步為 1/64（約 1.56 個百分點），第 5 步為 1/128（約 0.78 個百分點），所以第一次小於 1 個百分點是在第 5 步。</p>
+<div class="reading-check-prompt" id="markov-two-state-spectral-rate-check">
+<p><strong>自查｜轉移變快，為何會來回越過穩態？</strong> 現在 0→1 與 1→0 的機率都是 3/4，否則留在原處。從第 0 步確定在狀態 0 出發。請算穩態在 1 的機率和第二特徵值，再算第 1、2、3 步在 1 的機率，說明它們如何靠近穩態。</p>
+<details class="reading-check"><summary>查看解答</summary><p>穩態在 1 的機率為 1/2，λ＝1−3/4−3/4＝−1/2。代入 <var>q</var><sub>n</sub>＝1/2−(1/2)(−1/2)<sup><var>n</var></sup>，得 3/4、3/8、9/16，依序在穩態上方、下方、上方，絕對誤差 1/4、1/8、1/16 每步縮半。</p></details>
+</div>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/3558b08622765d26c2b0a7d2eeeac885_MIT6_262S11_chap03.pdf#page=16">Gallager，MIT 6.262 §3.4.1，印 118–119／PDF 16–17，式 (3.27)–(3.28)</a>。依本站欄向量慣例改寫，例題沿用本站轉移圖的機率。</p>
+</section>
+
+<section id="markov-multistate-spectral-expansion">
+<h2 data-topic-terms="譜展開|多態馬可夫鏈|特徵向量基底|spectral expansion">多態鏈的譜展開：同一條鏈，不同起點也可能收斂得不一樣快</h2>
+<p>兩態鏈只有一個偏離穩態的方向；多態鏈可能有好幾個。沿用「轉移矩陣的欄是起點」和 <var>v</var><sub>n</sub>＝<var>P</var><sup><var>n</var></sup><var>v</var><sub>0</sub>。以下假設 <var>P</var> 有完整的特徵向量基底（全部特徵值相異時一定有），特徵向量可以是複數。先看鏈有唯一的非週期常返類，因此分布收斂到穩態 π。</p>
+<h3>先拆開初始分布，再讓每一項各自縮放</h3>
+<p>把右特徵向量 <var>u</var><sub>1</sub>、…、<var>u</var><sub>M</sub> 排成矩陣 <var>U</var> 的各欄，令 <var>u</var><sub>1</sub>＝π，並把特徵值排成對角矩陣 Λ。各欄的 <var>Pu</var><sub>k</sub>＝λ<sub>k</sub><var>u</var><sub>k</sub> 合起來是 <var>PU</var>＝<var>U</var>Λ，所以 <var>P</var>＝<var>U</var>Λ<var>U</var><sup>−1</sup>。乘 <var>n</var> 次時，中間的 <var>U</var><sup>−1</sup><var>U</var> 逐對抵消，給出 <var>P</var><sup><var>n</var></sup>＝<var>U</var>Λ<sup><var>n</var></sup><var>U</var><sup>−1</sup>。因此只要先用 <var>U</var><sup>−1</sup><var>v</var><sub>0</sub> 找各方向的係數，便能直接求任意步的分布。</p>
+<p>欄總和為 1，所以乘 <var>P</var> 不改變向量的分量總和。若某個方向的 λ<sub>k</sub>≠1，乘完卻會把總和乘上 λ<sub>k</sub>，表示該方向的分量總和必為 0。π 的總和為 1，初始分布的總和也為 1，因此 π 的係數正好是 1。若其他係數依序為 <var>c</var><sub>2</sub>、…、<var>c</var><sub>M</sub>，便有：</p>
+<div class="eq"><p><var>v</var><sub>n</sub>＝π＋∑<sub>k＝2</sub><sup><var>M</var></sup> <var>c</var><sub>k</sub>λ<sub>k</sub><sup><var>n</var></sup><var>u</var><sub>k</sub>。</p></div>
+<p>其餘 λ 的絕對值都小於 1，否則沿該方向的差額就不會消失，和矩陣各欄皆趨向 π 矛盾。最大的非穩態 |λ| 控制整個矩陣的收斂速度；若某個起點在對應方向的係數為 0，就不會出現這個慢項，可能更快收斂。若鏈有週期，不能直接假設所有非穩態 |λ|&lt;1；若根本湊不齊特徵向量，也不能直接使用這個對角化公式。</p>
+<p><strong>算例｜三態有兩種衰減速度。</strong> 下表每欄皆除以 18。它有三個互相獨立的方向 π＝(1,1,1)ᵀ/3、<var>u</var>＝(1,−1,0)ᵀ、<var>z</var>＝(1,1,−2)ᵀ。用表中矩陣乘 <var>u</var>，是第一欄減第二欄，得 (9,−9,0)ᵀ/18＝<var>u</var>/2。乘 <var>z</var> 則是第一欄加第二欄再減兩倍第三欄，得 (3,3,−6)ᵀ/18＝<var>z</var>/6；每列總和為 1，所以 <var>P</var>π＝π。</p>
+<table data-reading-table="standard"><caption>三態模型的轉移矩陣，表中各數須除以 18</caption><thead><tr><th scope="col">去向／起點</th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th></tr></thead><tbody><tr><th scope="row">1</th><td>11</td><td>2</td><td>5</td></tr><tr><th scope="row">2</th><td>2</td><td>11</td><td>5</td></tr><tr><th scope="row">3</th><td>5</td><td>5</td><td>8</td></tr></tbody></table>
+<p>從狀態 1 確定起步，(1,0,0)ᵀ＝π＋<var>u</var>/2＋<var>z</var>/6（把三項逐格相加即可核對）。走兩步後，<var>u</var> 的係數變為 (1/2)(1/2)²＝1/8，<var>z</var> 的係數變為 (1/6)(1/6)²＝1/216，因此分布是 (50,23,35)ᵀ/108。直接用兩步路徑核對第一格：[(11×11)＋(2×2)＋(5×5)]/18²＝50/108。</p>
+<div class="reading-check-prompt" id="markov-multistate-spectral-expansion-check">
+<p><strong>自查｜改從狀態 3 出發。</strong> 仍用上述三態模型，已知 π＝(1,1,1)ᵀ/3 不變，<var>u</var>＝(1,−1,0)ᵀ 每步乘 1/2、<var>z</var>＝(1,1,−2)ᵀ 每步乘 1/6。請把初始分布 (0,0,1)ᵀ 拆成 π 加上這兩個方向，求兩步後的分布，並指出每步誤差縮小的倍率。</p>
+<details class="reading-check"><summary>查看解答</summary><p>(0,0,1)ᵀ＝π−<var>z</var>/3，沒有 <var>u</var>。兩步後是 π−<var>z</var>/108＝(35,35,38)ᵀ/108。這個起點消掉了慢方向，只剩每步乘 1/6 的誤差；鏈本身仍有 1/2 的特徵值。</p></details>
+</div>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/3558b08622765d26c2b0a7d2eeeac885_MIT6_262S11_chap03.pdf#page=18">Gallager，MIT 6.262 §3.4.2，印 120–122／PDF 18–20，式 (3.29)–(3.30) 與重根條件</a>。按本站欄向量慣例推導；三態數值與自查為本站編寫，非對角化情形留作後續。</p>
+<h3 id="markov-defective-spectral-rate">特徵值重複不一定出問題；少了特徵向量，才會多出一個步數因子</h3>
+<p>有重複特徵值，不表示不能對角化。關鍵是重複幾次的特徵值，能否仍找出同樣多個線性獨立的特徵向量。看兩條都有特徵值 1、1/2、1/2 的鏈。兩條鏈的狀態 3 都吸收；第一條從狀態 1、2 各以一半機率留原處、一半直接到 3。此時 (1,0,−1)ᵀ 與 (0,1,−1)ᵀ 各乘矩陣後都縮成一半，兩個方向獨立，連同穩態方向便足以對角化。</p>
+<p>第二條只改狀態 1：一半留在 1，一半到 2；狀態 2 仍一半留在 2、一半到 3。以欄表示起點，矩陣及只看暫態 1、2 的子矩陣是：</p>
+<div class="eq"><p><var>P</var> 的三欄依序為 (1/2, 1/2, 0)ᵀ、(0, 1/2, 1/2)ᵀ、(0, 0, 1)ᵀ。</p><p>暫態塊 <var>T</var> 的兩欄依序為 (1/2, 1/2)ᵀ、(0, 1/2)ᵀ。</p></div>
+<p>兩個矩陣都是三角形排列，特徵值就是對角值。對第二條鏈求 <var>Px</var>＝<var>x</var>/2，第二列要求 <var>x</var><sub>1</sub>/2＝0，第三列要求 <var>x</var><sub>3</sub>＝−<var>x</var><sub>2</sub>，所以 λ＝1/2 只剩 (0,1,−1)ᵀ 的倍數，無法再用兩個獨立方向都乘 (1/2)<sup><var>n</var></sup> 的方式計算。</p>
+<p>不求整套 Jordan 基底也能看到原因。寫 <var>T</var>＝(1/2)<var>I</var>＋<var>N</var>，其中 <var>N</var> 只有「1 到 2」的一格是 1/2，故 <var>N</var>²＝0。展開 <var>T</var><sup><var>n</var></sup> 時，全選 <var>I</var> 給 (1/2)<sup><var>n</var></sup><var>I</var>；只選一次 <var>N</var> 有 <var>n</var> 個位置，給 <var>n</var>(1/2)<sup><var>n</var>−1</sup><var>N</var>；兩次以上的 <var>N</var> 都消失。因此從 1 出發，第 <var>n</var> 步在 1 的機率為 2<sup>−<var>n</var></sup>，在 2 為 <var>n</var>·2<sup>−<var>n</var></sup>，在 3 為 1−(<var>n</var>＋1)·2<sup>−<var>n</var></sup>（<var>n</var>≥1）。走三步的分布是 (1/8, 3/8, 1/2)ᵀ；在 2 的 3/8，也可用「三步中剛好挑一步從 1 到 2，其他步都停留」直接核算。</p>
+<p>所以仍會收斂到吸收態 3，但第一條鏈從 1 起步的未吸收機率是 2<sup>−<var>n</var></sup>，第二條則是 (<var>n</var>＋1)·2<sup>−<var>n</var></sup>。僅報第二特徵值會漏掉實際誤差的步數因子；這正是多態鏈不夠特徵向量時，不能照搬上節精確譜展開的原因。</p>
+<div class="reading-check-prompt" id="markov-defective-spectral-rate-check">
+<p><strong>自查｜往前走更慢，第三步人在何處？</strong> 仍從狀態 1 確定起步，狀態 3 吸收。現在狀態 1 每步以 3/4 留在 1、1/4 到 2；狀態 2 以 3/4 留在 2、1/4 到 3。請算第三步各態的機率，並說明為什麼「第三步在 2」的算式會出現乘 3，而不是單純的 (3/4)³。</p>
+<details class="reading-check"><summary>查看解答</summary><p>在 1 須三步都留下，得 (3/4)³＝27/64。在 2 須恰好一步從 1 到 2，其餘兩步各自在原處；前進可在三個位置中的任一個，故為 3×(1/4)×(3/4)²＝27/64。在 3 為 1−54/64＝10/64。這裏的 3 是唯一一次前進可放的位置數，不是把單一步的機率乘 3 後再取立方。</p></details>
+</div>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/3558b08622765d26c2b0a7d2eeeac885_MIT6_262S11_chap03.pdf#page=19">Gallager，MIT 6.262 §3.4.2，印 121–122／PDF 19–20，重複特徵值、Jordan 段及定理 3.4.1</a>。本站用兩條吸收鏈對照與暫態塊直接展開；沒有假設所有重根都缺特徵向量。</p>
+<h3 id="markov-recurrent-block-spectrum">多個常返類：特徵值看各個塊，最後去哪一類還要看出口</h3>
+<p>先把所有暫態排在前面，再依序排列各個封閉常返類。沿用「欄是起點」：暫態可流向常返類，但常返類不能流回暫態，也不會流向另一個常返類。因此矩陣是分塊下三角；對角塊依序是暫態之間的 <var>T</var>、各常返類內的 <var>R</var><sub>1</sub>、<var>R</var><sub>2</sub>、……。從暫態流向常返類的部分只在對角塊下方。對 <var>P</var>−λ<var>I</var> 取行列式時仍是分塊下三角，結果是所有對角塊的行列式相乘：全鏈的特徵值正好由這些塊各自提供，重數也要算入。</p>
+<p><var>T</var><sup><var>n</var></sup> 的任一欄加起來，就是從該暫態出發，第 <var>n</var> 步仍在暫態區的機率。有限鏈可取同一個步數上限 <var>m</var> 和機率下界 ε&gt;0，使每個暫態都至少有 ε 機率在 <var>m</var> 步內離開暫態區。故 <var>T</var><sup><var>m</var></sup> 的最大欄和至多 1−ε。若 λ 是 <var>T</var> 的特徵值，把特徵向量各分量的絕對值相加，乘 <var>T</var><sup><var>m</var></sup> 後至多剩原來的 1−ε，另一方面恰好乘上 |λ|<sup><var>m</var></sup>。因此 |λ|&lt;1。特徵值 1 只由各個有限不可約的常返塊提供，每類恰好一個，不是由暫態的出口提供。</p>
+<p>可是，出口會決定最後進到哪裏。令 <var>h</var><sub>C</sub>(<var>i</var>) 為從 <var>i</var> 最終命中常返類 <var>C</var> 的機率。它在 <var>C</var> 內為 1，在其他封閉類為 0；從暫態用首步條件平均得 <var>h</var><sub>C</sub>(<var>i</var>)＝∑<sub>j</sub><var>h</var><sub>C</sub>(<var>j</var>)<var>P</var><sub>ji</sub>。這就是列向量 <var>h</var><sub>C</sub><var>P</var>＝<var>h</var><sub>C</sub>，也就是本站欄慣例下的<strong>左特徵向量</strong>。若各常返類均非週期，從指定起點的極限分布就是各類穩態，按命中機率加權；若有週期類，命中機率仍有意義，但不保證逐步分布有極限。</p>
+<p><strong>算例｜保留兩個暫態，兩個出口各通一個吸收態。</strong> 起點為 <var>S</var> 或 <var>U</var>。<var>S</var> 下一步以 1/2 留原處、1/4 去 <var>U</var>、1/4 去 <var>A</var>。<var>U</var> 以 1/4 留原處、1/4 去 <var>A</var>、1/2 去 <var>B</var>；<var>A</var>、<var>B</var> 各自吸收。暫態塊的兩欄是 (1/2,1/4)ᵀ 和 (0,1/4)ᵀ，故全鏈特徵值為 1/2、1/4、1、1。命中 <var>A</var> 的方程先給 <var>h</var><sub>A</sub>(<var>U</var>)＝(1/4)<var>h</var><sub>A</sub>(<var>U</var>)＋1/4，解得 1/3；再代入 <var>h</var><sub>A</sub>(<var>S</var>)＝(1/2)<var>h</var><sub>A</sub>(<var>S</var>)＋(1/4)(1/3)＋1/4，解得 2/3。故從 <var>S</var> 起步，最後有 2/3 的機率在 <var>A</var>、1/3 在 <var>B</var>。也可直接核對：離開 <var>S</var> 時，去 <var>A</var> 和去 <var>U</var> 各半，再加上經 <var>U</var> 命中的 1/2×1/3。</p>
+<div class="reading-check-prompt" id="markov-recurrent-block-spectrum-check">
+<p><strong>自查｜只改暫態的一個出口。</strong> <var>A</var>、<var>B</var> 各自吸收。<var>S</var> 以 1/2 留原處、1/4 去 <var>U</var>、1/4 改去 <var>B</var>（原本這一格是去 <var>A</var>）；<var>U</var> 仍以 1/4 留原處、1/4 去 <var>A</var>、1/2 去 <var>B</var>。從 <var>S</var> 起步，求最後在 <var>A</var>、<var>B</var> 的機率，再判斷全鏈的特徵值有沒有因這個出口改動而改變。</p>
+<details class="reading-check"><summary>查看解答</summary><p><var>U</var> 的命中 <var>A</var> 機率仍是 1/3。由 <var>S</var> 的首步方程，<var>h</var><sub>A</sub>(<var>S</var>)＝<var>h</var><sub>A</sub>(<var>S</var>)/2＋(1/4)(1/3)，故是 1/6；命中 <var>B</var> 則是 5/6。兩個常返塊和暫態塊都沒變，改的只是對角塊下方的出口，因此特徵值仍是 1/2、1/4、1、1。</p></details>
+</div>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/3558b08622765d26c2b0a7d2eeeac885_MIT6_262S11_chap03.pdf#page=19">Gallager，MIT 6.262 §3.4.2，印 121／PDF 19，常返／暫態譜及命中類的特徵向量；練習 3.13</a>。教材按列是起點，本站轉為欄是起點；四態數值和出口自查為本站編寫。</p>
+<h3 id="markov-periodic-entry-phase">進了週期類，還要問「哪一步進去」</h3>
+<p>上一節用命中機率決定長期有多少機率分到各個常返類；若類內有週期，光知道總機率還不夠。週期為 <var>d</var> 的不可約類可分成 <var>d</var> 組，從其中一組出發，每走一步就換到下一組，走 <var>d</var> 步才回到同組。因此讀 <var>P</var><sup><var>d</var></sup> 時，這些組不互通。若在時刻 τ 進入某一組，第 <var>n</var> 步所在的組要從入口組向前數 <var>n</var>−τ 格再取餘數；同樣進入一個類，若入類時間不同，固定觀察時刻看見的組也可能不同。</p>
+<p><strong>算例｜一半進週期類，一半去吸收態。</strong> 從暫態 <var>S</var> 起步，每步以 1/2 留在 <var>S</var>、1/4 進 <var>A</var>、1/4 去吸收態 <var>C</var>。<var>A</var>、<var>B</var> 一定互換。離開 <var>S</var> 時，進週期類 {<var>A</var>,<var>B</var>} 和進 {<var>C</var>} 的機率各半。兩類自己的穩態分別是 (1/2,1/2) 與集中於 <var>C</var>；把它們用這些命中機率混起來，得穩態 (1/4,1/4,1/2)（按 <var>A</var>、<var>B</var>、<var>C</var> 排列，<var>S</var> 補 0）。<strong>但這不是從 <var>S</var> 起步的逐步極限。</strong></p>
+<p>在第 <var>k</var> 步首次由 <var>S</var> 進 <var>A</var>，機率為 (1/2)<sup><var>k</var>−1</sup>×1/4。奇數步進去的總機率是 1/4＋1/16＋…＝1/3，偶數步進去的則是 1/8＋1/32＋…＝1/6。觀察偶數步時，若當初是偶數步進 <var>A</var>，在類內走偶數步便仍在 <var>A</var>；若是奇數步進去，則在 <var>B</var>。觀察奇數步時恰好反過來。對尚未離開的機率 (1/2)<sup><var>n</var></sup> 取極限後，得到：</p>
+<table data-reading-table="standard"><caption>兩個觀察子序列的分布極限（暫態 S 的極限皆為 0）</caption><thead><tr><th scope="col">只看哪些步</th><th scope="col">A</th><th scope="col">B</th><th scope="col">C</th></tr></thead><tbody><tr><th scope="row">偶數步</th><td>1/6</td><td>1/3</td><td>1/2</td></tr><tr><th scope="row">奇數步</th><td>1/3</td><td>1/6</td><td>1/2</td></tr></tbody></table>
+<p>這裏兩個子序列極限不同，所以逐步分布不收斂；如果平均很多個連續步的分布，奇偶各占約一半，平均才趨近上面的穩態混合。穩態、長期平均分布和逐步極限是三個問題；本例前兩者一致，第三者不存在。</p>
+<div class="reading-check-prompt" id="markov-periodic-entry-phase-check">
+<p><strong>自查｜改變等待，但不改變目的地機率。</strong> 仍從 <var>S</var> 起步，<var>S</var> 下一步以 1/3 留原處、1/3 進 <var>A</var>、1/3 進吸收態 <var>C</var>，<var>A</var>、<var>B</var> 一定互換。請求第 <var>n</var> 步在 <var>A</var> 的機率沿偶數步與奇數步各自趨向多少，並判斷整串分布能否收斂。可用幾何級數 1＋<var>r</var>＋<var>r</var>²＋…＝1/(1−<var>r</var>)。</p>
+<details class="reading-check"><summary>查看解答</summary><p>奇數步首次進 <var>A</var> 的總機率是 (1/3)/(1−1/9)＝3/8；偶數步首次進 <var>A</var> 的總機率是 (1/9)/(1−1/9)＝1/8。偶數步觀察在 <var>A</var> 的機率趨向 1/8，奇數步趨向 3/8，因此逐步分布仍不收斂。兩個入口機率各半沒有改變，但進類時間的奇偶比改了。</p></details>
+</div>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/3558b08622765d26c2b0a7d2eeeac885_MIT6_262S11_chap03.pdf#page=15">Gallager，MIT 6.262 §3.3.5，印 117–118／PDF 15–16，多個常返類與步長 <var>d</var> 的矩陣</a>。混合週期類與吸收態、推導入類奇偶機率的算例和自查為本站編寫。</p>
+</section>
+
+<section id="markov-state-reward">
+<h2 data-topic-terms="狀態收益|累計期望|長期平均收益">從已知狀態出發：前三期會累計多少？</h2>
+<p>監測系統在平時平均每期發出 1 次警報，在尖峰平均發出 4 次。現在已知是平時，要估算從現在起三期的警報總數。雖然可以用穩態分布估長期平均，但不能假設系統第一期就已經在穩態。</p>
+<h3>先計當期，再轉到下一期</h3>
+<p>令 Xₜ 為第 t 期狀態，Yₜ 為當期警報數，rⱼ＝E[Yₜ | Xₜ＝j] 是在狀態 j 時的當期期望。本例的計數只需滿足這個條件平均，不必是固定值。若已知 X₀＝i，則初始分布 p₀＝eᵢ（第 i 格為 1），沿用本站欄向量慣例 pₜ₊₁＝Ppₜ。</p>
+<p>先按當期所在狀態分類，再把各期的期望相加：</p>
+<p><strong>當期期望：</strong>E[Yₜ | X₀＝i]＝∑ⱼ rⱼ(pₜ)ⱼ＝rᵀpₜ。</p>
+<p><strong>前 n 期累計期望：</strong>E[Y₀＋⋯＋Yₙ₋₁ | X₀＝i]＝∑ₜ rᵀPᵗeᵢ（t 從 0 加到 n−1）。</p>
+<p>這裡假設當期計數給定當期狀態後，不再依起始狀態而改變其條件平均。第一項用 P⁰＝I，因此直接是 rᵢ；三期是第 0、1、2 期。若題目明說「先轉移一次，再開始計三期」，才改用第 1、2、3 期。</p>
+<h3>算一次：平時與尖峰</h3>
+<p>平時下一期進入尖峰的機率是 (1/4)；尖峰下一期回到平時的機率是 (1/2)。令 qₜ 為第 t 期是尖峰的機率。到達尖峰有兩條路：從平時轉入，或原本就在尖峰且留下，所以 qₜ₊₁＝(1−qₜ)/4＋qₜ/2。每期期望為 1(1−qₜ)＋4qₜ＝1＋3qₜ。</p>
+<table>
+<thead><tr><th scope="col">期數</th><th scope="col">尖峰機率</th><th scope="col">當期期望警報數</th></tr></thead>
+<tbody>
+<tr><th scope="row">0</th><td>0</td><td>1</td></tr>
+<tr><th scope="row">1</th><td>1/4</td><td>7/4</td></tr>
+<tr><th scope="row">2</th><td>5/16</td><td>31/16</td></tr>
+</tbody>
+</table>
+<p>代入遞推，第二期尖峰機率是 3/16＋2/16＝5/16，所以前三期的累計期望是 1＋7/4＋31/16＝75/16 次。穩態時，平時轉入尖峰與尖峰流回平時的機率流相等：(1−q)/4＝q/2，得 q＝1/3。所以長期每期是 1(2/3)＋4(1/3)＝2 次，不能拿 3×2 代替從平時出發的 75/16。</p>
+<h3>有週期時，單期期望和長期平均仍要分開</h3>
+<p>對有限不可約鏈，跨期平均分布趨近穩態分布 π，因此累計期望除以期數趨近 rᵀπ；但單一期的分布可能不收斂。若兩狀態必定交替，從平時出發的當期期望是 1、4、1、4……，不會收斂。每兩期合計 5，若期數為奇數只多一個 1；除以期數後仍趨近 5/2。</p>
+<div class="reading-check-prompt" id="markov-peak-three-period-check"><p><strong>自查｜如果現在是尖峰，前三期合計多少？</strong></p><p>平時下一期轉尖峰的機率是 1/4；尖峰下一期回平時的機率是 1/2，其餘機率留在原狀態。平時與尖峰的當期期望警報數分別是 1 次、4 次，只由當期狀態決定。已知第 0 期是尖峰，先計當期再轉移。</p><p>求第 0、1、2 期各自的期望警報數與三期合計，並判斷改從尖峰出發是否會改變長期每期平均。</p><details class="reading-check"><summary>查看解答</summary>
+<p>改從 q₀＝1 起算，所以 q₁＝1/2，q₂＝(1/2)(1/4)＋(1/2)(1/2)＝3/8。前三期期望分別為 4、5/2、17/8，合計 69/8 次。轉移機率沒變，穩態分布也沒變，因此長期仍是每期 2 次。</p>
+</details></div>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/3558b08622765d26c2b0a7d2eeeac885_MIT6_262S11_chap03.pdf#page=23">MIT 6.262，講義第 3 章 §3.5.2，式 (3.33)</a>。講義的轉移矩陣採列為出發狀態，本站用欄；算的是同一個期望。</p>
+</section>
+
+<section id="markov-relative-gain">
+<h2 data-topic-terms="相對收益|偏差向量|relative gain|Markov Poisson equation">相對收益：扣除長期平均後，起點還差多少？</h2>
+<p>設有限、不可約的 Markov 鏈維持同一轉移矩陣 <var>P</var>，沿用本站慣例 <var>P</var><sub>ji</sub> 是從 <var>i</var> 到 <var>j</var> 的機率。令 <var>V</var><sub>n</sub> 的第 <var>i</var> 格是從 <var>i</var> 出發、前 <var>n</var> 期（0 到 <var>n</var>−1）的累計期望。每期的穩態基準是 <var>g</var>＝πᵀ<var>r</var>。<strong>相對收益</strong> <var>w</var> 在非週期情況下描述從不同起點出發，長期累計相對於 <var>ng</var> 的差額；它不是每期收益。</p>
+<h3>首步遞推與歸零基準</h3>
+<p>從狀態 <var>i</var> 先收 <var>r</var><sub>i</sub>，再依從 <var>i</var> 出發的機率平均剩下的收益。因為是對每個「起點」算值，作用在值向量上的是 <var>Q</var>＝<var>P</var>ᵀ：<var>V</var><sub>0</sub>＝0，<var>V</var><sub>n+1</sub>＝<var>r</var>＋<var>QV</var><sub>n</sub>。令全 1 欄向量為 <var>1</var>，扣除穩態基準後，<var>D</var><sub>n</sub>＝<var>V</var><sub>n</sub>−<var>ng1</var>，滿足 <var>D</var><sub>n+1</sub>＝(<var>r</var>−<var>g1</var>)＋<var>QD</var><sub>n</sub>。</p>
+<p>先求線性方程 <strong>(<var>I</var>−<var>Q</var>)<var>w</var>＝<var>r</var>−<var>g1</var>，且 πᵀ<var>w</var>＝0</strong>。理由是 πᵀ<var>Q</var>＝πᵀ，右側的穩態加權和為零。若 <var>Qx</var>＝<var>x</var>，取 <var>x</var> 的最大分量，其所有一步可達的分量必同樣大；沿路傳下去，不可約性使 <var>x</var> 各分量相等。因此 <var>I</var>−<var>Q</var> 的核只有常數向量，像空間正好是 πᵀ 加權為零的空間。原方程可解；把常數平移消掉以後，歸零條件讓解唯一。</p>
+<p>將 <var>r</var>−<var>g1</var>＝<var>w</var>−<var>Qw</var> 代回，各期相鄰項互消：<strong><var>D</var><sub>n</sub>＝<var>w</var>−<var>Q</var><sup>n</sup><var>w</var></strong>。對非週期鏈，<var>Q</var><sup>n</sup><var>w</var> 的每個分量都趨近共同的穩態均值 0，因此扣除長期基準的累計期望真的趨近 <var>w</var>。這也說明為何不是直接把 <var>w</var> 當有限期的修正量。</p>
+<h3>算到底｜平時與尖峰的累計差額</h3>
+<p>沿用上一節轉移與收益：<var>r</var>＝(1,4)ᵀ、π＝(2/3,1/3)ᵀ、<var>g</var>＝2。平時的方程是 <var>w</var><sub>平</sub>＝−1＋(3/4)<var>w</var><sub>平</sub>＋(1/4)<var>w</var><sub>尖</sub>，所以 <var>w</var><sub>尖</sub>−<var>w</var><sub>平</sub>＝4；尖峰方程給同一差值。用 2<var>w</var><sub>平</sub>＋<var>w</var><sub>尖</sub>＝0，得到 <var>w</var><sub>平</sub>＝−4/3，<var>w</var><sub>尖</sub>＝8/3。兩個起點的長期每期平均都是 2，但長時間累計時，從尖峰起步比從平時起步平均多約 4 次警報。</p>
+<p>代回可驗 <var>Qw</var>＝<var>w</var>/4。從平時出發的前三期累計是 6−(4/3)(1−4<sup>−3</sup>)＝75/16，與上一節的逐期加總相同。從尖峰出發的結果留在上一節的自查解答，可用同一式獨立核對。</p>
+<h3>教材圖 3.7–3.8｜慢轉移使起點優勢慢慢顯現</h3>
+<p>教材的兩狀態例中，從任一狀態留在原處的機率是 0.99，換邊是 0.01；A、B 的收益分別是 0、1。因此 π 各半，<var>g</var>＝1/2。A 的線性方程給 <var>w</var><sub>B</sub>−<var>w</var><sub>A</sub>＝50，歸零後為 (−25,25)ᵀ。此時 <var>Qw</var>＝0.98<var>w</var>，B 的有限期差額是 25(1−0.98<sup>n</sup>)：</p>
+<table><caption>同一長期基準，不同累計期數</caption><thead><tr><th scope="col">期數</th><th scope="col">從 A 出發的差額</th><th scope="col">從 B 出發的差額</th></tr></thead><tbody><tr><th scope="row">2</th><td>−0.99</td><td>0.99</td></tr><tr><th scope="row">40</th><td>−13.86</td><td>13.86</td></tr><tr><th scope="row">400</th><td>−24.99</td><td>24.99</td></tr></tbody></table>
+<h3>成立界線：線性方程可解，不等於序列有極限</h3>
+<p>若兩狀態每期必定交替，收益仍為 1、4，則 <var>g</var>＝5/2，方程有唯一歸零解 (−3/4,3/4)ᵀ。可是從平時出發，偶數期的差額為 0、奇數期為 −3/2，永遠交替，不能把方程解稱為逐期累計差額的極限。若再拿掉不可約性，甚至可能沒有共用的 <var>g</var>；例如兩態都吸收而每期收益分別為 1 與 4。</p>
+<div class="reading-check-prompt" id="markov-reward-shift-check"><p><strong>自查｜兩狀態的每期收益都加 3，起點優勢會改變嗎？</strong></p><p>平時下一期轉尖峰的機率是 1/4，尖峰下一期回平時的機率是 1/2，其餘機率留在原狀態。轉移不改；把平時與尖峰的每期收益從 1、4 一起提高為 4、7。照原例先計當期，再轉移。</p><p>求新的穩態每期基準 <var>g</var>，並判斷去掉基準後的相對收益 <var>w</var> 和尖峰相對於平時的長期累計優勢是否改變。再求從尖峰出發第 0 到第 3 期的累計期望，以及超過同四期穩態基準的差額。</p><details class="reading-check"><summary>查看解答</summary><p>回到平時／尖峰原轉移。收益從 (1,4)ᵀ 改為 (4,7)ᵀ，<var>g</var> 從 2 升到 5，但去掉穩態基準後的每期向量仍是 (−1,2)ᵀ。因此 <var>w</var> 不變、兩起點長期累計差仍是 4。尖峰出發四期，超過新基準 20 的量為 (8/3)(1−4<sup>−4</sup>)＝85/32；完整累計是 725/32，而不是 20＋8/3。</p></details></div>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/3558b08622765d26c2b0a7d2eeeac885_MIT6_262S11_chap03.pdf#page=23">MIT 6.262，Gallager 第 3 章 §3.5.2（印 125–127／PDF 23–25，式 3.33–3.37，圖 3.7–3.8）</a>。本節先限定有限不可約鏈；更一般的單常返類見<a href="#markov-transient-gain">暫態起點</a>。圖 3.7 的對稱轉移與自環用文字列出，圖 3.8 依原例重算成「扣除基準」的比較表；警報例與自查沿用本站模型。教材的轉移矩陣用橫列表示起點；本站的 <var>Q</var>＝<var>P</var>ᵀ 對應教材矩陣。</p>
+</section>
+
+<section id="markov-transient-gain">
+<h2 data-topic-terms="單常返類|暫態起點|unichain|transient state|relative gain">暫態起點也有相對收益：先到常返類，再沿用它的基準</h2>
+<p><strong>只要有限鏈只有一個常返類，暫態起點不會改變長期每期平均，卻仍可改變累計差額。</strong> 沿用 <var>Q</var>＝<var>P</var>ᵀ，令 <var>C</var> 是這個不會再離開的常返類，其外的狀態皆為暫態。穩態權重 π 在暫態狀態全為 0。因此先在 <var>C</var> 解穩態分布，再算 <var>g</var>＝πᵀ<var>r</var>，也在 <var>C</var> 解出歸零後的 <var>w</var>。這時還不知道暫態的 <var>w</var>；穩態權重為 0 不表示相對收益也為 0。</p>
+<h3>首次進入前只算淨收益，進入時接上常返類的值</h3>
+<p>令 τ 為首次進入 <var>C</var> 的時刻，淨收益 <var>s</var><sub>i</sub>＝<var>r</var><sub>i</sub>−<var>g</var>。從暫態 <var>i</var> 出發，先把時刻 0 到 τ−1 的淨收益加起來，在時刻 τ 只接一次進入狀態的 <var>w</var>：</p>
+<div class="eq"><p><var>w</var><sub>i</sub>＝E<sub>i</sub>[入類前累計的淨收益＋<var>w</var>(<var>X</var><sub>τ</sub>)]。</p></div>
+<p>這個平均有限：有限個暫態狀態各自都有正機率的路徑通到 <var>C</var>，可取共同的步數上限 <var>m</var> 及正的抵達機率下界 ε。每過 <var>m</var> 步仍未進入的機率，至多再乘 (1−ε)，所以 E<sub>i</sub>[τ] 有限；每期淨收益與進入時接上的值也都有界。</p>
+<p>對第一步分情況：進入 <var>C</var> 就直接接其值，仍在暫態則從下一狀態重算。因此每一列都是 <var>w</var><sub>i</sub>＝<var>s</var><sub>i</sub>＋∑<sub>j</sub> <var>Q</var><sub>ij</sub><var>w</var><sub>j</sub>，正是前節相對收益方程。若有兩個暫態解，它們的差在 <var>C</var> 已是 0；套用首步方程 <var>n</var> 次後，差值的絕對值不超過「兩解最大差」乘上 P<sub>i</sub>(τ &gt; <var>n</var>)，所以差必為 0。特別是若常返類的每期收益全為 0，<var>g</var> 與類內 <var>w</var> 都為 0；此時暫態的 <var>w</var> 就是進入前的累計收益期望。</p>
+<p>全鏈解出 <var>w</var> 後，前節逐期互消的式子仍成立：<var>V</var><sub>n</sub>−<var>ng1</var>＝<var>w</var>−<var>Q</var><sup>n</sup><var>w</var>。右邊有限且一致有界，所以每期平均 <var>V</var><sub>n</sub>/<var>n</var> 從所有起點都趨向 <var>g</var>。唯一常返類若非週期，<var>Q</var><sup>n</sup> 的各列都趨向穩態列，因此可保證差額趨向 <var>w</var>；有週期時方程仍有解，但並不保證差額有極限。</p>
+<h3>算例｜多一個暖機狀態，穩態基準不變</h3>
+<p>沿用常返類「平時、尖峰」：從平時轉尖峰是 1/4，尖峰轉平時是 1/2，其餘留在原態；每期收益依序為 1、4。新增「暖機」狀態，每期收益是 5。每次都先領當期收益，再依下表走一步。</p>
+<table data-reading-table="standard"><caption>一步轉移機率（列為起點，欄為下一期狀態）</caption><thead><tr><th scope="col">起點</th><th scope="col">暖機</th><th scope="col">平時</th><th scope="col">尖峰</th></tr></thead><tbody><tr><th scope="row">暖機</th><td>1/2</td><td>1/4</td><td>1/4</td></tr><tr><th scope="row">平時</th><td>0</td><td>3/4</td><td>1/4</td></tr><tr><th scope="row">尖峰</th><td>0</td><td>1/2</td><td>1/2</td></tr></tbody></table>
+<p>平時、尖峰不會退回暖機，故 π＝(0, 2/3, 1/3)ᵀ，<var>g</var>＝2。類內相對收益仍是 −4/3 與 8/3。暖機的第一步方程為：</p>
+<div class="eq"><p><var>w</var><sub>暖</sub>＝(5−2)＋(1/2)<var>w</var><sub>暖</sub>＋(1/4)(−4/3)＋(1/4)(8/3)。</p><p>(1/2)<var>w</var><sub>暖</sub>＝3＋1/3＝10/3，所以 <var>w</var><sub>暖</sub>＝<strong>20/3</strong>。</p></div>
+<p>換個方向驗算：暖機每步以 1/2 機率離開，平均先領 2 期暖機淨收益 3；離開時兩個入口各半，接上的平均值為 (−4/3＋8/3)/2＝2/3。因此一共 2×3＋2/3＝20/3。暖機可增加長期累計期望相對於基準的差額，並未提高穩態每期基準 2。</p>
+<div class="reading-check-prompt" id="markov-transient-gain-check">
+<p><strong>自查｜暖機改成只會進平時。</strong> 每次暖機一樣有 1/2 機率留在原態，但離開時一定進平時，暖機每期收益也由 5 改為 1。常返類的轉移和收益不變。先領當期收益，再轉移。求新模型的每期基準 <var>g</var> 與暖機相對收益 <var>w</var><sub>暖</sub>；說明兩者為何一個不變、一個改變。</p>
+<details class="reading-check"><summary>查看解答</summary><p>暖機仍無穩態權重，常返類不變，所以 <var>g</var>＝2。進入前期數平均為 2，每期淨收益 1−2＝−1；入口一定是平時，故 <var>w</var><sub>暖</sub>＝2(−1)−4/3＝<strong>−10/3</strong>。首步方程也給 <var>w</var><sub>暖</sub>＝−1＋(1/2)<var>w</var><sub>暖</sub>＋(1/2)(−4/3)。暖機收入與入口都變了，只有累計差額受影響。</p></details>
+</div>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/3558b08622765d26c2b0a7d2eeeac885_MIT6_262S11_chap03.pdf#page=24">MIT 6.262，Gallager 第 3 章 §3.5.2，印 126–128／PDF 24–26</a>；按定理 3.5.1、式 (3.37) 及首達解釋拆成兩段；類內零收益的特例見推論 3.5.1。三態轉移表、數值算例與自查為本站編寫。</p>
+<h3 id="markov-transient-reward-monotonicity">只提高暫態收益，哪些起點會受益？</h3>
+<p>固定同一條有限單常返類鏈。把每期收益從 <var>r</var> 改為 <var>r′</var>：常返類 <var>C</var> 的收益完全不變，只有某些暫態收益提高。因為穩態權重全部在 <var>C</var>，每期基準 <var>g</var> 不變；類內的相對收益方程和歸零條件也沒變，所以進入 <var>C</var> 時接上的值相同。沿同一條路徑比較，只剩進入前每次多領的金額。</p>
+<div class="eq"><p>Δ<var>w</var><sub>i</sub>＝E<sub>i</sub>[∑<sub>t＝0</sub><sup>τ−1</sup> Δ<var>r</var>(<var>X</var><sub>t</sub>)]，其中 Δ<var>r</var>＝<var>r′</var>−<var>r</var>，τ 是首次進入 <var>C</var> 的時刻。</p></div>
+<p>每項增加量都非負，故任何起點的相對收益都不下降。若起點本身加薪，時刻 0 就多領；若起點沒加薪，但入類前有正機率到達加薪狀態，累計增加量仍有正機率大於 0，所以其期望嚴格增加。反之，入類前不可能走到任何加薪狀態，就一分也不多領。這也說明教材的零基準特例：類內收益全為 0 時，以「所有收益都為 0」作比較，非負暫態收益只會讓相對收益增加或不變。</p>
+<p><strong>例｜只提高檢查站收益。</strong> 從暖機出發，每步以 1/2 留在暖機、1/4 到檢查站、1/4 到穩定；檢查站下一步必到穩定，穩定不再離開。先領當期收益再走一步。原本暖機、檢查站、穩定每期分別給 1、0、0，現在只把檢查站調到 4。兩版的 <var>g</var> 都是 0，穩定的相對收益也都是 0。檢查站只領一次，所以相對收益從 0 變成 4。</p>
+<p>暖機的舊值滿足 <var>w</var><sub>暖</sub>＝1＋(1/2)<var>w</var><sub>暖</sub>，解得 2。新值滿足 <var>w′</var><sub>暖</sub>＝1＋(1/2)<var>w′</var><sub>暖</sub>＋(1/4)×4，解得 4，增加 2。另可由路徑核對：離開暖機時，檢查站和穩定各占一半機率；只有經檢查站的路徑多領 4，平均增加 (1/2)×4＝2。</p>
+<p><strong>這個保證不能直接套到常返收益改變。</strong> 以同一個原模型為例，若只把穩定的收益從 0 提到 1，基準就從 0 變成 1。此時暖機的淨收益從 1 變 0；檢查站的淨收益從 0 變 −1，又有一半機率經過，所以暖機相對收益反從 2 變 −1/2。增加的收益提高了長期基準，不保證提高相對於基準的餘額。</p>
+<div class="reading-check-prompt" id="markov-transient-reward-monotonicity-check">
+<p><strong>自查｜起點沒加薪，還是會多領嗎？</strong> 一條鏈有暖機、檢查、穩定三個狀態。暖機每步以 1/2 留在暖機、1/2 直接到穩定；檢查下一步必到穩定；穩定不再離開。每期先領收益再走一步。三個狀態原本分別給 1、0、0；現在只把檢查的收益提高到 4。這次選從暖機或檢查起步，各自的相對收益增加多少？每期基準是否改變？請說明理由。</p>
+<details class="reading-check"><summary>查看解答</summary><p>暖機只會留在暖機或直接進穩定，永遠到不了檢查，故相對收益不變（仍為 2）。從檢查出發在時刻 0 就多領 4，下一步到穩定不再多領，故相對收益增加 4。穩定是唯一常返狀態，且其收益仍是 0，故每期基準不變。</p></details>
+</div>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/3558b08622765d26c2b0a7d2eeeac885_MIT6_262S11_chap03.pdf#page=26">Gallager，MIT 6.262 §3.5.2，印 128／PDF 26，推論 3.5.1</a>；可達性判斷由首達公式推得，三態算例與自查為本站編寫。</p>
+<h3 id="markov-queue-until-empty">第一次清空前：等了幾期，和顧客一共待了幾人期，不是同一題</h3>
+<p>令 <var>X</var><sub>t</sub> 是第 <var>t</var> 期在系統內的顧客數（含服務中的人），入場與離場只在期界發生。令 τ 是從現在算起第一次看到 0 人的時刻；若一開始就空，τ＝0。經過時間是 τ 期，而顧客合計停留時間是 ∑<sub>t＝0</sub><sup>τ−1</sup><var>X</var><sub>t</sub> 人期。這裏算的是<strong>在系統內</strong>的時間，不是只排隊、未受服務的時間。</p>
+<p>為什麼把每期人數相加就對？每位顧客每待一期，便在那一期的人數中貢獻 1。按期加，是先數每一期有幾人；按人加，是先數每人待了幾期，兩種順序數的是同一批「人 × 期」。例如路徑 1→2→1→0，第一位初始顧客在期界 1 仍在、在期界 2 離開；另一位在期界 1 進入、在期界 3 清空時離開。兩人各待兩期，合計 4 人期，也等於每期人數 1＋2＋1；牆上時鐘卻只過 3 期。</p>
+<h4>同一張轉移表，只換每期要累加的量</h4>
+<p>令 <var>H</var><sub>i</sub> 是起始有 <var>i</var> 人時的清空期數期望，<var>V</var><sub>i</sub> 是合計停留時間期望。到 0 就停止，可以把 0 視為吸收狀態，此後每期不計任何量。對於有限模型，假設每個非零狀態都有正機率路到 0，則清空時間期望有限；顧客數也有上界，所以合計停留時間的期望有限。沿用列為起點的 <var>Q</var>，先計這一期，再對下一期條件平均：</p>
+<div class="eq"><p><var>H</var><sub>0</sub>＝<var>V</var><sub>0</sub>＝0；<var>H</var><sub>i</sub>＝1＋∑<sub>j＞0</sub><var>Q</var><sub>ij</sub><var>H</var><sub>j</sub>；<var>V</var><sub>i</sub>＝<var>i</var>＋∑<sub>j＞0</sub><var>Q</var><sub>ij</sub><var>V</var><sub>j</sub>（<var>i</var>＞0）。</p></div>
+<p><strong>算例｜一位顧客起步。</strong> 有 1 人時，下一期各以 1/2 機率到 0 人或 2 人；有 2 人時，下一期必回 1 人。先算清空時間：<var>H</var><sub>1</sub>＝1＋<var>H</var><sub>2</sub>/2、<var>H</var><sub>2</sub>＝1＋<var>H</var><sub>1</sub>，代入整理得 <var>H</var><sub>1</sub>/2＝3/2，所以 <var>H</var><sub>1</sub>＝3 期。再算合計停留：<var>V</var><sub>1</sub>＝1＋<var>V</var><sub>2</sub>/2、<var>V</var><sub>2</sub>＝2＋<var>V</var><sub>1</sub>，代入得 <var>V</var><sub>1</sub>/2＝2，所以 <var>V</var><sub>1</sub>＝4 人期。也可以把每次 1→2→1 當成一次繞行，清空前平均繞行一次：每繞一次加 2 期與 3 人期，最後 1→0 再各加 1。</p>
+<div class="reading-check-prompt" id="markov-queue-until-empty-check">
+<p><strong>自查｜提高直接清空的機率。</strong> 從 1 人起步，現在有 1 人時下一期以 3/4 到 0 人、1/4 到 2 人；有 2 人時下一期仍必回 1 人。到 0 立即停止。請分別寫出兩個首步方程組，再算清空期數與顧客合計停留時間的期望，注意單位。</p>
+<details class="reading-check"><summary>查看解答</summary><p>期數：<var>H</var><sub>1</sub>＝1＋<var>H</var><sub>2</sub>/4，<var>H</var><sub>2</sub>＝1＋<var>H</var><sub>1</sub>，所以 3<var>H</var><sub>1</sub>/4＝5/4，得 5/3 期。人期：<var>V</var><sub>1</sub>＝1＋<var>V</var><sub>2</sub>/4，<var>V</var><sub>2</sub>＝2＋<var>V</var><sub>1</sub>，所以 3<var>V</var><sub>1</sub>/4＝3/2，得 2 人期。</p></details>
+</div>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/3558b08622765d26c2b0a7d2eeeac885_MIT6_262S11_chap03.pdf#page=22">Gallager，MIT 6.262 §3.5.1，印 124／PDF 22，例 3.5.2；比較例 3.5.1</a>。教材的 waiting time 在此是入系統至離開（初始顧客從觀測時起算）；本站補逐路徑計數與三態數值例。</p>
+</section>
+
+<section id="markov-terminal-reward">
+<h2 data-topic-terms="期末收益|終端收益|終端報酬|terminal reward">期末收益：最後一個狀態要用哪張收益表？</h2>
+<p>固定有限、時間齊次的 Markov 鏈，從狀態 <var>X</var><sub>0</sub> 開始走 <var>n</var> 步。在時刻 0 到 <var>n</var>−1，按當時狀態收每期收益 <var>r</var>；到時刻 <var>n</var>，只收一次按終點狀態決定的期末收益 <var>u</var>，不再收一次 <var>r</var>。以兩步為例，依序是 <var>r</var>(<var>X</var><sub>0</sub>)、<var>r</var>(<var>X</var><sub>1</sub>)、<var>u</var>(<var>X</var><sub>2</sub>)。本站以 <var>P</var><sub>ji</sub> 表示從 <var>i</var> 到 <var>j</var> 的機率，以下沿用 <var>Q</var>＝<var>P</var>ᵀ，讓矩陣作用在「各起點的期望」上。</p>
+<h3>零步也有期末收益</h3>
+<p>令 <var>V</var><sub>n</sub>(<var>u</var>) 是從各狀態出發的總收益期望向量。零步時已在終點，所以 <var>V</var><sub>0</sub>(<var>u</var>)＝<var>u</var>。至少一步時，先收 <var>r</var><sub>i</sub>，再以一步後狀態 <var>j</var> 的機率加權 <var>V</var><sub>n−1</sub>(<var>u</var>)<sub>j</sub>。因而 <strong><var>V</var><sub>n</sub>(<var>u</var>)＝<var>r</var>＋<var>QV</var><sub>n−1</sub>(<var>u</var>)</strong>。展開就是 <strong><var>V</var><sub>n</sub>(<var>u</var>)＝Σ<sub>h=0</sub><sup>n−1</sup> <var>Q</var><sup>h</sup><var>r</var>＋<var>Q</var><sup>n</sup><var>u</var></strong>。期末項只有一項；若無期末收益，取 <var>u</var>＝0 即回到前節。這套計算只需固定的轉移與收益表，不要求鏈不可約或非週期。</p>
+<p>也可把終點收益當作後續的期望：若還要走 ℓ 步、最後收 <var>u</var>，就先算好 <var>V</var><sub>ℓ</sub>(<var>u</var>)，把它當作前 <var>n</var> 步的終點收益。知道 <var>X</var><sub>n</sub> 就能依 Markov 性質算後半段，因此 <var>V</var><sub>n+ℓ</sub>(<var>u</var>)＝<var>V</var><sub>n</sub>(<var>V</var><sub>ℓ</sub>(<var>u</var>))，不必在交界時刻重收一筆 <var>r</var>。</p>
+<h3>相對收益當期末值：消掉終點對差額的影響</h3>
+<p>沿用前節有限單常返類鏈的 <var>g</var> 與 <var>w</var>。若 <var>u</var>＝<var>w</var>，每期的 <var>r</var>＝<var>g</var>𝟙＋<var>w</var>−<var>Qw</var>。逐項乘上 <var>Q</var><sup>h</sup> 後相加，因 <var>Q</var>𝟙＝𝟙，常數部分得 <var>ng</var>𝟙，其餘只剩 <var>w</var>−<var>Q</var><sup>n</sup><var>w</var>；再加上期末的 <var>Q</var><sup>n</sup><var>w</var> 就互消。用其他 <var>u</var> 時，兩種算法只差期末的期望，因此 <strong><var>V</var><sub>n</sub>(<var>u</var>)＝<var>ng</var>𝟙＋<var>w</var>＋<var>Q</var><sup>n</sup>(<var>u</var>−<var>w</var>)</strong>。這是逐個有限 <var>n</var> 的等式，不需要取極限，週期鏈也可用。這也涵蓋只有一個封閉常返類但可有暫態的有限鏈；下面的算例仍用原來的兩態模型。</p>
+<h3>算例｜從平時開始，兩步後若在尖峰多得 8</h3>
+<p>沿用平時與尖峰的轉移：從平時到兩個狀態的機率分別為 3/4、1/4；從尖峰則是 1/2、1/2。每期收益為 (1, 4)ᵀ，期末收益 <var>u</var>＝(0, 8)ᵀ。先算 <var>V</var><sub>1</sub>：從平時為 1＋(1/4)×8＝3，從尖峰為 4＋(1/2)×8＝8。再算 <var>V</var><sub>2</sub>：從平時為 1＋(3/4)×3＋(1/4)×8＝21/4；從尖峰為 4＋(1/2)×3＋(1/2)×8＝19/2。</p>
+<p>用期末分布交叉驗算平時起點：兩步後在尖峰的機率是 (3/4)(1/4)＋(1/4)(1/2)＝5/16；期末期望為 8×(5/16)＝5/2。前兩期的收益期望是 1＋[(3/4)×1＋(1/4)×4]＝11/4，兩者相加恰為 21/4。若把同一模型的期末表換成前節的 <var>w</var>＝(−4/3, 8/3)ᵀ，因 <var>g</var>＝2，從平時的兩步總期望為 4−4/3＝8/3；這時兩步後的期末期望為 −1/12，與原本的 11/4 相加也得到 8/3。</p>
+<p><strong>自查｜每期必定交替時，期末值還會互消嗎？</strong> 從平時出發，平時與尖峰每期必定換邊、收益仍為 1、4。前節已得 <var>g</var>＝5/2、<var>w</var>＝(−3/4,3/4)ᵀ。三步後若不收期末收益，總值是多少？若改用 <var>u</var>＝<var>w</var> 呢？</p>
+<details class="note" data-reading-details><summary>查看期末收益自查解答</summary><p>前三期依序是平時、尖峰、平時，因此不收期末收益就是 1＋4＋1＝6。第三步抵達尖峰，只另外收 3/4，總值是 27/4。也可代入 3×(5/2)−3/4＝27/4。這條鏈雖有週期，有限步的期末項仍然精確互消。</p></details>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/3558b08622765d26c2b0a7d2eeeac885_MIT6_262S11_chap03.pdf#page=26">MIT 6.262，Gallager 第 3 章 §3.5.3，印 128–129／PDF 26–27，式 (3.38)–(3.41) 與定理 3.5.2</a>。期末收益的符號與推導依正文慣例改寫，兩個數值問題為本站自編。</p>
+<h3 id="markov-terminal-continuation">把後半段折成期末收益：分段算，不重複收</h3>
+<p>想算一共 <var>n</var>＋<var>ℓ</var> 步的收益，不一定要從頭列出所有路徑。先在第 <var>n</var> 步切開：前段收時刻 0 到 <var>n</var>−1 的收益；後段從時刻 <var>n</var> 開始收，共收 <var>ℓ</var> 期。已知切點狀態 <var>X</var><sub>n</sub>＝<var>j</var>，依 Markov 性質，後段的期望就是從 <var>j</var> 走 <var>ℓ</var> 步的 <var>V</var><sub>ℓ</sub>(0)<sub>j</sub>，不必知道前段如何走到 <var>j</var>。</p>
+<p>因此選用期末表 <var>u</var>＝<var>V</var><sub>ℓ</sub>(0)。從狀態 <var>i</var> 出發，後段的期望就是把各個 <var>u</var><sub>j</sub> 乘上抵達切點狀態 <var>j</var> 的機率 <var>Q</var><sup>n</sup><sub>ij</sub> 後相加。再加上前段，就得到下式：</p>
+<div class="formula-note"><var>V</var><sub>n＋ℓ</sub>(0)＝<var>V</var><sub>n</sub>(0)＋<var>Q</var><sup>n</sup><var>V</var><sub>ℓ</sub>(0)＝<var>V</var><sub>n</sub>(<var>V</var><sub>ℓ</sub>(0))。</div>
+<p>這張 <var>u</var> 表已包含時刻 <var>n</var> 的收益（若 <var>ℓ</var>≥1），所以切點不能再另收一次 <var>r</var>。反過來，<var>ℓ</var>＝0 時，後段完全不收，這時 <var>u</var>＝0。</p>
+<p><strong>例｜四期拆成兩期＋兩期。</strong> 沿用平時、尖峰模型：每期收益分別為 1、4，從平時下一期到平時／尖峰的機率是 3/4、1/4，從尖峰是 1/2、1/2。兩期的期望從平時算為 1＋(3/4)×1＋(1/4)×4＝11/4；從尖峰算為 4＋(1/2)×1＋(1/2)×4＝13/2。於是這兩個數也正是切點在平時／尖峰時，後兩期的期望收益。</p>
+<p>從平時出發，兩步後到尖峰的機率由「先平時」和「先尖峰」兩條路相加： (3/4)(1/4)＋(1/4)(1/2)＝5/16；其餘 11/16 到平時。故前兩期的 11/4，加上後兩期的 (11/16)×(11/4)＋(5/16)×(13/2)，得到 <strong>427/64</strong>。用一步遞迴交叉核對：先得 <var>V</var><sub>3</sub>(0)＝(75/16, 69/8)ᵀ，再從平時算 1＋(3/4)×(75/16)＋(1/4)×(69/8)＝427/64。</p>
+<p id="markov-terminal-continuation-check"><strong>自查｜切點是哪一期開始收？</strong> 從尖峰開始，算三期、不另給期末獎金。平時、尖峰的每期收益分別是 1、4；從平時到平時／尖峰的機率是 3/4、1/4，從尖峰是 1/2、1/2。請把三期切成「一期＋兩期」，寫出切點的期末表、三期的期望總收益，並指出時刻 1 的收益由哪一段計入。</p>
+<details class="note" data-reading-details><summary>查看分段收益自查解答</summary><p>期末表按平時／尖峰排列是 (11/4, 13/2)ᵀ。前段只收時刻 0 的 4；一步後兩種狀態各有 1/2，所以後段期望為 (1/2)×(11/4)＋(1/2)×(13/2)＝37/8，總收益為 69/8。時刻 1 是後兩期的第一期，已在期末表裏，不另加一次。</p></details>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/3558b08622765d26c2b0a7d2eeeac885_MIT6_262S11_chap03.pdf#page=26">MIT 6.262，Gallager 第 3 章 §3.5.3，印 128／PDF 26，開頭兩段與式 (3.38)</a>。分段法依教材，數值沿用本站例題。</p>
+</section>
+
+<section id="markov-finite-horizon-decisions">
+<h2 data-topic-terms="馬可夫決策|動態規劃|有限期|Bellman">有限期馬可夫決策：最後一步的最佳選擇，不一定適合現在</h2>
+<p>前面每個狀態只有一張收益與轉移表；若觀察到狀態後還能選動作，就要比較不同動作的「當期收益＋後續期望」。在狀態 <var>i</var> 選動作 <var>a</var>，兩者由同一個動作決定：這期領 <var>r</var><sub>i</sub>(<var>a</var>)，下一期到 <var>j</var> 的機率為 <var>Q</var><sub>ij</sub>(<var>a</var>)。不能把某一動作的收益配上另一動作的轉移。假設狀態和動作集合有限、每期都看得到當前狀態，且給定狀態與動作後，轉移不再依賴先前歷史。</p>
+<h3>先算零步，再倒推到現在</h3>
+<p>令 <var>F</var><sub>h</sub>(<var>i</var>) 是從狀態 <var>i</var> 出發、剩下 <var>h</var> 次決策時的最大總收益期望。零步不再決策，只領指定的期末收益 <var>u</var><sub>i</sub>，所以 <var>F</var><sub>0</sub>(<var>i</var>)＝<var>u</var><sub>i</sub>。若還有一步以上，先固定現在的動作，並等下一期看到狀態 <var>j</var> 後再選後續動作。每個 <var>j</var> 的後續期望都不可能超過 <var>F</var><sub>h−1</sub>(<var>j</var>)；在各個 <var>j</var> 分別照其最佳做法，就能同時達到這些條件上界。因此先加權後續值，再在當前可選動作中取最大：</p>
+<div class="eq"><p><var>F</var><sub>h</sub>(<var>i</var>)＝max<sub>可選動作 a</sub> [<var>r</var><sub>i</sub>(<var>a</var>)＋∑<sub>j</sub> <var>Q</var><sub>ij</sub>(<var>a</var>)<var>F</var><sub>h−1</sub>(<var>j</var>)]。</p></div>
+<p>每算完一個 <var>h</var> 就記下各狀態使括號最大的動作，實際執行時再按「當前狀態、還剩幾步」查表。同一個狀態可以在最後一步跟倒數第二步採不同動作。隨機混合當前動作只會得到各候選值的加權平均，也不會超過最大值。</p>
+<h3>教材算例｜現在就收 50，還是先維持一期？</h3>
+<table data-reading-table="standard"><caption>教材圖 3.9 的轉移重製成表：收益先領，之後才轉移</caption><thead><tr><th scope="col">當前狀態與決策</th><th scope="col">當期收益</th><th scope="col">下一期到 1</th><th scope="col">下一期到 2</th></tr></thead><tbody><tr><th scope="row">狀態 1，唯一動作</th><td>0</td><td>0.99</td><td>0.01</td></tr><tr><th scope="row">狀態 2，維持（決策 1）</th><td>1</td><td>0.01</td><td>0.99</td></tr><tr><th scope="row">狀態 2，兌現（決策 2）</th><td>50</td><td>1</td><td>0</td></tr></tbody></table>
+<p>令期末收益兩個狀態都為 0。還剩一步時，狀態 1 只有 0 可領；狀態 2 在 1 與 50 中選 50，所以 <var>F</var><sub>1</sub>(1)＝0、<var>F</var><sub>1</sub>(2)＝50。還剩兩步時，從狀態 1 只能得到 0＋0.99×0＋0.01×50＝0.50；從狀態 2 若先維持，得到 1＋0.01×0＋0.99×50＝50.50；若先兌現，則得到 50＋1×0＝50。因此狀態 2 倒數第二步應維持，若下一期仍在狀態 2，最後一步才兌現。只挑眼前收益最高的動作會少 0.50。</p>
+<div class="reading-check-prompt" id="markov-finite-horizon-decisions-check">
+<p><strong>自查｜期末還在狀態 2 有獎金。</strong> 還剩一次決策，現在在狀態 2。「維持」當期領 1，下一期有 0.01 到狀態 1、0.99 到狀態 2；「兌現」當期領 50，下一期一定到狀態 1。這次停止時在狀態 1 領 0，在狀態 2 領 60。請算出兩種動作的總收益期望，選擇最佳動作。</p>
+<details class="reading-check"><summary>查看解答</summary><p>維持為 1＋0.01×0＋0.99×60＝60.4；兌現為 50＋1×0＝50。故最後一步也該維持，因為還有期末收益；零步沒有決策，不等於零步沒有收益。</p></details>
+</div>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/3558b08622765d26c2b0a7d2eeeac885_MIT6_262S11_chap03.pdf#page=28">Gallager，MIT 6.262 §3.6–3.6.1，印 129–133／PDF 27–31，圖 3.9、例 3.6.1 與式 (3.42)、(3.46)–(3.47)</a>。轉移表保留教材圖的各動作、收益及機率；兩期算例依教材重述，期末獎金自查為本站編寫。</p>
+<h3 id="markov-finite-horizon-all-stages">剩幾步都能算：為什麼只在最後一步兌現？</h3>
+<p>仍用上表，期末兩態都領 0。一步時 <var>F</var><sub>1</sub>(1)＝0、<var>F</var><sub>1</sub>(2)＝50。要將兩步算例推廣，先觀察：<strong>只要前一階段兩個狀態的值差 50，兩態這階段就各加 0.5。</strong> 令剩 <var>h</var>−1 步時的兩態最佳期望是 <var>b</var> 與 <var>b</var>＋50。剩 <var>h</var> 步時，把它們代回上一節的遞迴：</p>
+<div class="eq"><p>狀態 1：0＋0.99<var>b</var>＋0.01(<var>b</var>＋50)＝<var>b</var>＋0.5。</p><p>狀態 2、維持：1＋0.01<var>b</var>＋0.99(<var>b</var>＋50)＝<var>b</var>＋50.5。</p><p>狀態 2、兌現：50＋<var>b</var>。</p></div>
+<p>所以在狀態 2 維持比兌現多 0.5，而且選維持後兩態的值仍差 50。從一步的值開始作歸納，剩 <var>h</var>≥1 步時兩態的最佳期望依序為 <strong>(<var>h</var>−1)/2</strong> 與 <strong>50＋(<var>h</var>−1)/2</strong>。例如剩三步時，拿兩步的值 0.5、50.5 當後續：從狀態 1 得 1；狀態 2 維持得 51、兌現得 50.5，故選維持。這個策略只在最後一步的狀態 2 兌現；剩兩步以上時，狀態 2 都先維持。這是期末收益為 0 的結論，不可直接搬到剛才有期末獎金的情況。</p>
+<p>這裡最大化的是<strong>期望</strong>，不是保證到手的金額。還剩兩步而現在在狀態 2 時，立刻兌現可保證拿到 50，下一期在狀態 1 領 0。先維持則有 99% 機率兩期共領 51，但也有 1% 機率兩期合計只領 1；它的期望 50.5 較大，結果卻不一定較好。</p>
+<div class="reading-check-prompt" id="markov-finite-horizon-all-stages-check">
+<p><strong>自查｜剩五步，狀態 2 要怎麼選？</strong> 期末收益仍為 0。狀態 1 當期領 0，轉到 1／2 的機率為 0.99／0.01；狀態 2 可以「維持」領 1，轉到 1／2 的機率為 0.01／0.99，或「兌現」領 50 並必到 1。現在還剩五次決策且在狀態 2。請先由通式算剩四步時兩態各值多少，再算現在兩種動作的總收益期望並比較。</p>
+<details class="reading-check"><summary>查看解答</summary><p>剩四步時兩態的值是 1.5、51.5。維持為 1＋0.01×1.5＋0.99×51.5＝52；兌現為 50＋1.5＝51.5。因此這一步先維持。剩五步的通式也給 50＋4/2＝52。</p></details>
+</div>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/3558b08622765d26c2b0a7d2eeeac885_MIT6_262S11_chap03.pdf#page=31">Gallager，MIT 6.262 §3.6.1，印 133／PDF 31，例 3.6.1 後半</a>。教材在兩步值後把一般式寫成 <var>h</var>/2 與 50＋<var>h</var>/2；若 <var>h</var> 指剩餘決策次數，該式與教材列出的一步、兩步值各差 0.5。這裏按相同遞迴和起始值推成 (<var>h</var>−1)/2，策略結論不變。</p>
+<h3 id="markov-shortest-path-hop-budget">限跳最短路：把選邊當成確定性決策</h3>
+<p>在有限有向圖上找通往目標的最短路，可以把「走哪一條邊」看成 Markov 決策的特例：選定 <var>i</var>→<var>j</var> 就一定抵達 <var>j</var>，沒有機率加權。邊權 <var>c</var><sub>ij</sub> 是這一步的成本；沿用教材，除了目標的零成本自環，普通邊成本皆為正。把前節的「最大收益」改成「最小成本」。</p>
+<p>令 <var>D</var><sub>h</sub>(<var>i</var>) 是從 <var>i</var> 出發、<strong>最多走 <var>h</var> 條邊</strong>抵達目標的最低成本。零步時只有已在目標才成功，所以目標成本為 0，其他為 ∞。目標只保留一條零成本自環，表示抵達後停止，不再走原圖上離開目標的邊。這樣「最多 <var>h</var> 條邊」就能當成「剛好 <var>h</var> 步（不足的步數以零成本補齊）」。</p>
+<div class="eq"><p><var>D</var><sub>0</sub>(目標)＝0；其他 <var>D</var><sub>0</sub>(<var>i</var>)＝∞。</p><p><var>D</var><sub>h</sub>(<var>i</var>)＝min<sub>可走的 i→j</sub> [<var>c</var><sub>ij</sub>＋<var>D</var><sub>h−1</sub>(<var>j</var>)]。</p></div>
+<p>固定第一條邊後，剩下的問題就是從 <var>j</var> 用至多 <var>h</var>−1 條邊到目標，故每條候選的最佳成本是上式中括號裏的值。若所有選法都來不及抵達，或根本沒有可走的邊，答案都是 ∞，不是 0。原圖的邊成本若皆為正，真正的最短路不會繞回已走過的節點：拿掉那段迴圈只會降低成本。因此 <var>M</var> 個節點的圖至多用 <var>M</var>−1 條非自環邊，就可得到不限跳數的最短成本（到不了仍是 ∞）。</p>
+<h4 id="markov-gallager-fig310">教材算例｜第 3 個節點為什麼第三步才換路？</h4>
+<figure style="margin:1rem auto;max-width:33rem"><svg viewBox="0 0 430 269" style="display:block;width:100%;height:auto" role="img" aria-labelledby="markov-gallager-fig310-title" xmlns="http://www.w3.org/2000/svg">
+<title id="markov-gallager-fig310-title">四點最短路，目標 1 有零成本自環，2 到 1 和 3 到 4 成本 4，3 到 2 成本 2，其餘箭頭成本 1</title>
+<defs><marker id="markov-gallager-fig310-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#245344"/></marker></defs>
+<g fill="none" stroke="#245344" stroke-width="2.8" marker-end="url(#markov-gallager-fig310-arrow)">
+<path d="M56 130C10 91 10 177 56 144"/><path d="M190 56 L89 125"/>
+<path d="M218 58 Q244 112 325 132"/><path d="M333 120 Q324 68 225 49"/>
+<path d="M196 209 Q170 140 194 65"/><path d="M212 65 Q239 139 211 209"/>
+<path d="M223 215 Q252 167 325 143"/><path d="M333 151 Q315 211 226 226"/>
+<path d="M187 218 L91 149"/><path d="M365 130C415 92 415 177 364 144"/>
+</g>
+<g fill="#f0f6ed" stroke="#245344" stroke-width="2"><circle cx="73" cy="137" r="18"/><circle cx="205" cy="47" r="18"/><circle cx="346" cy="137" r="18"/><circle cx="205" cy="229" r="18"/></g>
+<g fill="#193b2f" font-family="system-ui,sans-serif" font-size="20" font-weight="650" text-anchor="middle" dominant-baseline="central"><text x="73" y="137">1</text><text x="205" y="47">2</text><text x="346" y="137">3</text><text x="205" y="229">4</text></g>
+<g fill="#73451e" font-family="system-ui,sans-serif" font-size="19" font-weight="650" text-anchor="middle"><text x="29" y="108">0</text><text x="127" y="82">4</text><text x="298" y="66">2</text><text x="301" y="214">4</text></g>
+</svg><figcaption>教材圖 3.10 重繪：保留全部十條有向邊。未標數字的邊成本為 1，包括節點 3 的自環；只有目標 1 的自環成本為 0。</figcaption></figure>
+<table data-reading-table="standard"><caption>圖 3.10 全部有向邊的成本</caption><thead><tr><th scope="col">起點</th><th scope="col">終點：一步成本</th></tr></thead><tbody><tr><th scope="row">1</th><td>1：0</td></tr><tr><th scope="row">2</th><td>1：4；3：1；4：1</td></tr><tr><th scope="row">3</th><td>2：2；3：1；4：4</td></tr><tr><th scope="row">4</th><td>1：1；2：1；3：1</td></tr></tbody></table>
+<p>按節點 1、2、3、4 排列，零步成本是 (0,∞,∞,∞)，一步後是 (0,4,∞,1)。用一步表回推兩步：節點 2 的候選成本依上表順序是 4、∞、2；節點 3 是 6、∞、5；節點 4 是 1、5、∞。逐列取最小，得到 (0,2,5,1)。</p>
+<p>三步時重新用兩步表計算：節點 2 的候選是 4、6、2；節點 3 是 4、6、5；節點 4 是 1、3、6，因此得 (0,2,4,1)。只有節點 3 的最佳路改為 3→2→4→1。節點 3 的自環花 1 又回原處，同時少了一步可用，所以沒能改善。四點圖上的最短路至多用三條非自環邊，這就是不限跳數的答案。</p>
+<div class="reading-check-prompt" id="markov-shortest-path-hop-budget-check">
+<p><strong>自查｜保留原圖所有邊，只讓 3→4 便宜一點。</strong> 以節點 1 為目標，它可零成本留在原處。從 2 到 1、3、4 的成本為 4、1、1；從 3 到 2、3、4 的成本為 2、1、<strong>2（原本是 4）</strong>；從 4 到 1、2、3 的成本都是 1。從 3 出發，最多走一跳、兩跳、三跳的最低成本各是多少？請分別列出兩跳和三跳時所有首步候選，檢查多一跳會不會改路。</p>
+<details class="reading-check"><summary>查看解答</summary><p>一跳到不了，成本 ∞。兩跳時，首步去 2、留 3、去 4 的候選為 2＋4＝6、1＋∞＝∞、2＋1＝3。兩步表中節點 2、3、4 分別得 2、3、1，因此三跳時三個候選是 2＋2＝4、1＋3＝4、2＋1＝3。兩跳和三跳的最低成本都是 3，仍走 3→4→1。</p></details>
+</div>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/3558b08622765d26c2b0a7d2eeeac885_MIT6_262S11_chap03.pdf#page=32">Gallager，MIT 6.262 §3.6.1，印 134–135／PDF 32–33，例 3.6.2、圖 3.10</a>。逐一保留原圖所有箭頭及成本，展開教材逐階計算；改邊權自查為本站編寫。</p>
+</section>
+
+<section id="markov-policy-bias-terminal">
+<h2 data-topic-terms="固定策略|定常策略|期末相對收益|stationary policy">固定策略怎樣在每一步都最佳？用相對收益當期末表</h2>
+<p>有限期問題的最佳動作可能隨剩餘期數改變。<strong>固定策略</strong>則為每個狀態指定一個動作，以後每次到該狀態都照做。教材給了一個可以驗證的條件：若把這個策略自己的相對收益當期末表，它能在每個狀態通過一步比較，就能在每個有限期都保持最佳。</p>
+<h3>先評估候選策略，再驗證一步選擇</h3>
+<p>候選策略記為 <var>a</var><sub>0</sub>。它誘導的有限 Markov 鏈須只有一個封閉常返類；依前節求其每期基準 <var>g</var><sub>0</sub> 與歸零的相對收益 <var>w</var><sub>0</sub>。候選動作在每個狀態的「立即收益＋下一期的相對收益期望」是 <var>g</var><sub>0</sub>＋<var>w</var><sub>0</sub>(<var>i</var>)。用同一張 <var>w</var><sub>0</sub> 表檢查所有可選動作；每個狀態的候選動作都須達到最大值，並列最大也可以。</p>
+<div class="eq"><p><var>g</var><sub>0</sub>＋<var>w</var><sub>0</sub>(<var>i</var>)＝max<sub>可選動作 a</sub> [<var>r</var><sub>i</sub>(<var>a</var>)＋∑<sub>j</sub> <var>Q</var><sub>ij</sub>(<var>a</var>)<var>w</var><sub>0</sub>(<var>j</var>)]。</p></div>
+<p>把期末表設成 <var>w</var><sub>0</sub>，零步值就是 <var>w</var><sub>0</sub>。若剩 <var>h</var> 步時各狀態的最佳值皆為 <var>w</var><sub>0</sub>(<var>j</var>)＋<var>h g</var><sub>0</sub>，再多一步的每個動作都在原本的一步比較上增加同一個 <var>h g</var><sub>0</sub>，因為下一期的機率總和為 1。這個常數不改變哪個動作最大，所以依然可選 <var>a</var><sub>0</sub>，新值是 <var>w</var><sub>0</sub>(<var>i</var>)＋(<var>h</var>＋1)<var>g</var><sub>0</sub>。從零步歸納，即得任意期數的最佳值與策略。這個逐期結論用了指定的期末表；改成零或其他表，不保證同一策略在短期最佳。</p>
+<h3>算例｜固定維持，可以消掉最後一步的改選嗎？</h3>
+<p>沿用上節圖 3.9 的兩態模型：狀態 1 領 0 且有 0.01 轉到 2；狀態 2 若維持，領 1 且有 0.01 轉到 1；若兌現，領 50 且必到 1。候選策略在狀態 2 永遠維持。兩態轉移對稱，穩態各半，故 <var>g</var><sub>0</sub>＝1/2。把狀態 1 的收益方程整理成 0.01[<var>w</var><sub>0</sub>(2)−<var>w</var><sub>0</sub>(1)]＝1/2，再用兩態相對收益平均為 0，可得期末表 (−25, 25)。</p>
+<p>狀態 1 沒有其他選擇。狀態 2 維持的比較值為 1＋0.01×(−25)＋0.99×25＝25.5；兌現為 50−25＝25，兩態都通過檢查。因而結束時採 (−25, 25) 計價，任意期數都可固定維持。再驗算剩兩步、從狀態 2：最佳值為 25＋2×0.5＝26；直接倒推，一步後若在狀態 1 的最佳值為 −24.5，在狀態 2 為 25.5，維持便得到 1＋0.01×(−24.5)＋0.99×25.5＝26。</p>
+<div class="reading-check-prompt" id="markov-policy-bias-terminal-check">
+<p><strong>自查｜只把兌現提高到 51。</strong> 候選策略仍是到狀態 2 時固定維持，其相對收益仍是狀態 1 的 −25、狀態 2 的 25。從狀態 2 維持當期領 1，下一期以 0.01 到 1、0.99 到 2；兌現改領 51 並必到 1。用候選的相對收益作期末表，兩個動作各得多少？原候選還能通過一步檢查嗎？</p>
+<details class="reading-check"><summary>查看解答</summary><p>維持為 1＋0.01×(−25)＋0.99×25＝25.5；兌現為 51−25＝26。所以候選在狀態 2 沒有達到最大值，且在這個期末表下剩一步已不是最佳。提高的是候選從不使用的動作收益，因此候選本身的轉移、收益、相對收益表沒有改變。</p></details>
+</div>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/3558b08622765d26c2b0a7d2eeeac885_MIT6_262S11_chap03.pdf#page=33">Gallager，MIT 6.262 §3.6.2，印 135–136／PDF 33–34，式 (3.50)–(3.56)、定理 3.6.1</a>。兩態模型沿用圖 3.9，期末表的逐步算例與自查為本站推演。本節以圖上的收益和轉移核對：原例的零期末表在最後一步選兌現（決策 2），其餘先維持（決策 1）；§3.6.2 開頭兩個決策編號寫反了。</p>
+<h3 id="markov-inherent-reachability">模型本身可達，不代表每套固定策略都可達</h3>
+<p>檢查最佳固定策略前，要先分清「模型提供哪些路」和「這套策略實際留下哪些路」。以下的固定策略在每個狀態只指定一個動作，不在動作之間隨機抽選。把每個狀態所有可選動作的正機率轉移合在一起，得到一張有向圖。若每對狀態都可沿這張圖互相抵達，教材稱為<strong>固有可達性</strong>（inherent reachability）。不同路徑可用不同策略；不要求有一套固定策略能讓每對狀態都互達。</p>
+<p><strong>為什麼看合併圖就夠？</strong> 若圖上從 <var>i</var> 到 <var>j</var> 有路，先刪掉繞回同一狀態的迴圈，讓每個中途狀態只出現一次，再為各中途狀態選擇讓下一條邊具有正機率的動作。這些選擇不互相衝突；補齊其他狀態的動作，就得到一套固定策略，使這條路的機率（各步機率之積）大於 0。反過來，任何固定策略留下的路都必在合併圖內。</p>
+<h4>指定一個目標，就能挑出一套單常返類策略</h4>
+<p>固定目標 <var>j</var>，令 <var>d</var>(<var>i</var>) 是由 <var>i</var> 沿合併圖到 <var>j</var> 最少要走幾條邊。固有可達性保證每個 <var>d</var>(<var>i</var>) 都有限。對每個非目標狀態，選一個有正機率轉向距離 <var>d</var>(<var>i</var>)−1 的狀態的動作；目標本身任選合法動作。其他轉移仍可能發生，但從任一狀態沿著逐步減一的邊走到底，都有一條到 <var>j</var> 的正機率路。</p>
+<p>有限鏈至少有一個封閉常返類；一旦進入，就不能離開。既然每個狀態仍有路通到 <var>j</var>，任何封閉常返類都必包含 <var>j</var>，否則類內就能沿這條路走出去。不同常返類不會重疊，所以恰有一個，而 <var>j</var> 就在其中。這個構造只保證可達和單常返類，不要求轉移下一步必朝目標，也不保證所有狀態都常返。</p>
+<p><strong>算例｜中轉站一次只能開一條支線。</strong> 中轉站 <var>A</var> 有兩個動作，分別確定到 <var>B</var> 或 <var>C</var>；<var>B</var> 和 <var>C</var> 都只有回 <var>A</var> 的動作。合併圖是 <var>B</var>⇄<var>A</var>⇄<var>C</var>，因此每對狀態互達。例如 <var>B</var> 到 <var>C</var> 要讓 <var>A</var> 選 <var>C</var>，而 <var>C</var> 到 <var>B</var> 則要讓 <var>A</var> 選 <var>B</var>，同一套固定策略無法同時留下兩條路。若指定 <var>C</var> 為目標，<var>A</var> 距離 1、<var>B</var> 距離 2；在 <var>A</var> 選往 <var>C</var> 即讓兩地都有路可達 <var>C</var>，唯一封閉常返類為 {<var>A</var>, <var>C</var>}，<var>B</var> 是暫態。</p>
+<div class="reading-check-prompt" id="markov-inherent-reachability-check">
+<p><strong>自查｜移除 C 的回程。</strong> <var>A</var> 仍可選確定到 <var>B</var> 或確定到 <var>C</var>，<var>B</var> 必回 <var>A</var>；現在 <var>C</var> 唯一動作改成留在 <var>C</var>，不再能回 <var>A</var>。請判斷模型是否還具固有可達性。若指定 <var>C</var> 為目標，能否選一套固定策略，讓所有狀態都可達 <var>C</var>？此時唯一的封閉常返類是什麼？</p>
+<details class="reading-check"><summary>查看解答</summary><p>不具固有可達性，因為 <var>C</var> 到不了 <var>A</var> 或 <var>B</var>。但若只要求所有狀態可達指定的 <var>C</var>，在 <var>A</var> 選往 <var>C</var> 即可，使 <var>B</var>→<var>A</var>→<var>C</var>。唯一封閉常返類是 {<var>C</var>}，其餘兩態都是暫態。能讓大家抵達某一個目標，不等於任意兩點互達。</p></details>
+</div>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/3558b08622765d26c2b0a7d2eeeac885_MIT6_262S11_chap03.pdf#page=34">Gallager，MIT 6.262 §3.6.2，印 136–137／PDF 34–35，固有可達性</a>；指定目標的構造以最少步數改寫同章練習 3.31（印 152／PDF 50）的分層構造，中轉站例及自查為本站編寫。</p>
+</section>
+
+<section id="markov-policy-improvement-recurrent">
+<h2 data-topic-terms="策略改善|常返狀態|平均收益|policy improvement">策略改善：只改一個常返狀態，何時保證提高平均收益？</h2>
+<p>用舊策略自己的相對收益表比較動作時，某個狀態的新動作得分較高。這不只是「最後一步換動作更好」：若舊策略只有一個封閉常返類，被改的狀態屬於該類，而且其餘狀態動作全不變，那麼新策略仍只有一個封閉常返類，長期每期平均收益也會嚴格提高。</p>
+<h3>從一步的改善推到長期平均</h3>
+<p>記被改的狀態為 <var>i</var>。舊策略下，每個狀態都有一條正機率路通到常返狀態 <var>i</var>。只看第一次抵達 <var>i</var> 之前的路，就不會用到從 <var>i</var> 出發的轉移，因此換掉 <var>i</var> 的動作不會切斷這些路。新策略的所有封閉常返類都必包含 <var>i</var>，所以只有一類，且新穩態權重 π′<sub>i</sub> &gt; 0。</p>
+<p>令 <var>w</var><sub>0</sub> 和 <var>g</var><sub>0</sub> 分別為舊策略的相對收益及平均收益。把新策略的報酬與轉移寫成 <var>r′</var>、<var>Q′</var>，定義每個狀態的改善量為：</p>
+<div class="eq"><p>Δ<sub>j</sub>＝<var>r′</var><sub>j</sub>＋∑<sub>k</sub> <var>Q′</var><sub>jk</sub><var>w</var><sub>0</sub>(<var>k</var>)−[<var>g</var><sub>0</sub>＋<var>w</var><sub>0</sub>(<var>j</var>)]。</p></div>
+<p>括號是舊策略的一步得分，所以除了 <var>i</var> 的 Δ<sub>i</sub> &gt; 0，其他 Δ 都是 0。用<strong>新策略</strong>的穩態分布 π′ 平均：下一期的相對收益期望與本期的平均相同，兩項恰好互消。留下的新策略平均收益減舊基準，就是：</p>
+<div class="eq"><p><var>g′</var>−<var>g</var><sub>0</sub>＝∑<sub>j</sub> π′<sub>j</sub>Δ<sub>j</sub>＝π′<sub>i</sub>Δ<sub>i</sub> &gt; 0。</p></div>
+<p>這也說明為何不能把最後一步的改善量直接當平均增幅：長期只有在被改的狀態才吃得到改善，還要乘其<strong>新</strong>穩態權重。若被改的是暫態，這個正權重的證明不適用。</p>
+<h3>算例｜從固定兌現改成固定維持</h3>
+<p>沿用圖 3.9：狀態 1 領 0，以 0.01 機率到 2；在狀態 2，兌現領 50 並必回 1，維持領 1 並以 0.99 機率留在 2。舊策略固定兌現，穩態流量平衡給 π<sub>2</sub>＝0.01π<sub>1</sub>，故 π<sub>2</sub>＝1/101，<var>g</var><sub>0</sub>＝50/101。把狀態 1 的相對收益方程移項，得到 0.01[<var>w</var><sub>0</sub>(2)−<var>w</var><sub>0</sub>(1)]＝<var>g</var><sub>0</sub>，所以差值是 5000/101。</p>
+<p>在狀態 2，改維持的一步得分相對於兌現增加 1−50＋0.99×(5000/101)＝1/101。兩個狀態本來都常返，換成固定維持後轉移對稱，新穩態權重各半。因此長期每期增幅是 (1/2)×(1/101)＝1/202。直接從新穩態驗算也得到 1/2−50/101＝1/202。</p>
+<div class="reading-check-prompt" id="markov-policy-improvement-recurrent-check">
+<p><strong>自查｜用另一組小數字試一次。</strong> 狀態 1 當期領 0，接著各以 1/2 到狀態 1 或 2；狀態 2 舊動作領 1 並必回 1，新動作也領 1，但接著各以 1/2 到狀態 1 或 2。只有狀態 2 改動作。請用舊策略的狀態 1 方程求 <var>w</var><sub>0</sub>(2)−<var>w</var><sub>0</sub>(1)，比較狀態 2 的一步得分，並算平均收益增加多少。</p>
+<details class="reading-check"><summary>查看解答</summary><p>舊穩態滿足 π<sub>2</sub>＝π<sub>1</sub>/2，故 π<sub>2</sub>＝1/3、<var>g</var><sub>0</sub>＝1/3。狀態 1 的方程是 <var>g</var><sub>0</sub>＝[<var>w</var><sub>0</sub>(2)−<var>w</var><sub>0</sub>(1)]/2，給差值 2/3。兩個動作即時收益一樣；改用新動作後，下一期有一半的機率從原本的 1 改到 2，一步得分增加 (1/2)×(2/3)＝1/3。新穩態各半，平均收益增加 (1/2)×(1/3)＝1/6，與 1/2−1/3 一致。</p></details>
+</div>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/3558b08622765d26c2b0a7d2eeeac885_MIT6_262S11_chap03.pdf#page=36">Gallager，MIT 6.262 §3.6.3，印 138／PDF 36，引理 3.6.1、式 (3.57)–(3.59)</a>。差額等式由教材證明補寫；算例沿用圖 3.9 模型，自查為本站編寫。</p>
+<h3 id="markov-policy-improvement-split-class">改動暫態後回不去：保留較好的常返類，再導向它</h3>
+<p>假設舊策略只有一個封閉常返類 <var>C</var><sub>0</sub>，而且只在暫態 <var>i</var> 改動作；新動作用舊相對收益表評分，嚴格比舊動作好。如果換完之後，<var>i</var> 已沒有路抵達 <var>C</var><sub>0</sub>，就不能直接說整條新鏈有同一個長期平均：舊類的轉移未變，仍是封閉的，但從 <var>i</var> 出發只會進入別的常返類。</p>
+<h4>先比較新的常返類，再修補策略</h4>
+<p>有限鏈中，從 <var>i</var> 有正機率路能通往至少一個封閉常返類 <var>C</var>，且 <var>C</var> 不可能是 <var>C</var><sub>0</sub>。任取 <var>j</var>∈<var>C</var>：舊策略下有一條從 <var>j</var> 到 <var>C</var><sub>0</sub> 的路，這條路必經 <var>i</var>。否則沿路的動作都沒被改過，新策略也會留下這條路，違反 <var>C</var> 封閉。舊路第一次到 <var>i</var> 之前的路段依然存在，所以 <var>i</var> 本身就在 <var>C</var>。</p>
+<p>用 <var>C</var> 內的穩態分布 π<sub>C</sub> 來平均前述一步改善量 Δ。只有被改動的狀態 <var>i</var> 的 Δ<sub>i</sub> &gt; 0，且它在新類中是常返狀態，故 π<sub>C</sub>(<var>i</var>) &gt; 0。類內穩態會消掉前後的相對收益期望，得到 <var>C</var> 的每期平均比舊平均多 π<sub>C</sub>(<var>i</var>)Δ<sub>i</sub>。這只是在比較<strong>新類的平均</strong>，還不能說其他起點也得到它。</p>
+<p>若模型具固有可達性，可保留 <var>C</var> 內所有動作，僅在類外挑到 <var>C</var> 的路：每個類外狀態選一個能以正機率步向更接近 <var>C</var> 的動作（距離沿合併圖算）。因為所有狀態都有路到這個仍封閉的類，修補後只剩 <var>C</var> 一個常返類。它的收益與轉移原樣保留，因此從任一狀態出發，新的長期平均都嚴格高於舊基準。</p>
+<p><strong>算例｜先開出更好的工作模式，再接通入口。</strong> 狀態 <var>A</var> 原本留在 <var>A</var> 領 1，也可選領 −2 後去 <var>B</var>；<var>B</var> 原本領 0 後去 <var>A</var>，也可選留在 <var>B</var> 領 3。所有轉移皆確定。舊策略唯一常返類是 {<var>A</var>}，所以 <var>g</var><sub>0</sub>＝1、<var>w</var><sub>0</sub>(<var>A</var>)＝0，<var>B</var> 先領一筆淨收益 0−1 再進 <var>A</var>，故 <var>w</var><sub>0</sub>(<var>B</var>)＝−1。</p>
+<p>只改 <var>B</var> 時，一步得分由 0＋0＝0 變成 3−1＝2；但 {<var>A</var>} 和 {<var>B</var>} 各自封閉，分別給長期平均 1 和 3。保留 <var>B</var> 留下領 3 的動作，再改 <var>A</var> 走向 <var>B</var>，就只剩 {<var>B</var>} 是常返類。即使進入 <var>B</var> 的第一步要付出 2，從 <var>A</var> 出發走 <var>n</var> 步的平均是 [−2＋3(<var>n</var>−1)]/<var>n</var>，仍趨近 3。平均增幅也可用新類權重 1 乘一步改善 2 得到。</p>
+<div class="reading-check-prompt" id="markov-policy-improvement-split-class-check">
+<p><strong>自查｜入口動作如果不存在。</strong> 狀態 <var>A</var> 只能留在原處領 2；<var>B</var> 原本領 0 後必去 <var>A</var>，也可改成留下領 5。先算舊策略的 <var>g</var><sub>0</sub> 及 <var>w</var><sub>0</sub>(<var>B</var>)（將 <var>A</var> 的相對收益設為 0），比較 <var>B</var> 換動作前後的一步得分。換完後有哪些常返類？能否保留 <var>B</var> 的新動作，再用其他動作把所有起點的長期平均提高到 5？</p>
+<details class="reading-check"><summary>查看解答</summary><p>舊基準 2、<var>w</var><sub>0</sub>(<var>B</var>)＝0−2＝−2。舊動作得 0＋0＝0，新動作得 5−2＝3。換完後 {<var>A</var>} 與 {<var>B</var>} 都封閉，分別給平均 2 和 5。但 <var>A</var> 沒有任何動作可去 <var>B</var>，所以做不到，正是缺少固有可達性時的限制。</p></details>
+</div>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/3558b08622765d26c2b0a7d2eeeac885_MIT6_262S11_chap03.pdf#page=36">Gallager，MIT 6.262 §3.6.3，印 138–139／PDF 36–37，引理 3.6.2</a>。以教材證明末行的比較對象（舊平均 <var>g</var><sub>0</sub>）為準；類已分裂時不能用一個數代表修補前整條鏈的平均。算例與自查為本站編寫。</p>
+<h3 id="markov-policy-improvement-same-class">改動暫態後還回得去：相對收益提高，平均收益不變</h3>
+<p>舊策略只有一個封閉常返類 <var>C</var>，而且只在暫態 <var>i</var> 換上一個得分嚴格較高的動作。若換完以後 <var>i</var> <strong>仍有正機率路可通往 <var>C</var></strong>，則整條鏈仍只有原本的常返類。理由是舊路若不經 <var>i</var>，就原封不動；若經過，保留第一次到 <var>i</var> 的路段，後面換成新路。因此所有狀態依然能到同一個封閉的 <var>C</var>。類內轉移和收益沒動，長期每期基準 <var>g</var> 與類內的相對收益也都不變。</p>
+<h4>一步多得多少，要乘入類前平均造訪幾次</h4>
+<p>用舊相對收益 <var>w</var><sub>0</sub> 評分，令 Δ<sub>j</sub>＝<var>r′</var><sub>j</sub>＋∑<sub>k</sub><var>Q′</var><sub>jk</sub><var>w</var><sub>0</sub>(<var>k</var>)−<var>g</var>−<var>w</var><sub>0</sub>(<var>j</var>)。只有被改的 <var>i</var> 有 Δ<sub>i</sub> &gt; 0。新舊方程相減後，差額 <var>b</var>＝<var>w′</var>−<var>w</var><sub>0</sub> 滿足 <var>b</var><sub>j</sub>＝Δ<sub>j</sub>＋∑<sub>k</sub><var>Q′</var><sub>jk</sub><var>b</var><sub>k</sub>，而 <var>b</var> 在 <var>C</var> 內為 0。</p>
+<p>這正是前面「入類前累計收益」的首步方程：每次訪問 <var>i</var> 收一筆 Δ<sub>i</sub>，進入 <var>C</var> 就停止，沒有額外收益。有限單常返類的首入時間期望有限，所以可以寫成：</p>
+<div class="eq"><p><var>w′</var>(<var>j</var>)−<var>w</var><sub>0</sub>(<var>j</var>)＝Δ<sub>i</sub> × 從 <var>j</var> 出發、首次進入 <var>C</var> 前造訪 <var>i</var> 的期望次數（按新策略）。</p></div>
+<p>起點就是 <var>i</var> 時，時刻 0 至少算一次，所以嚴格提高；其他起點只在入類前有正機率造訪 <var>i</var> 時才提高。這裏乘的是入類前的造訪次數，不是穩態權重；<var>i</var> 依然是暫態，穩態權重仍是 0。</p>
+<p><strong>算例｜暖機會多停一會，但每期給較多。</strong> 穩定狀態 <var>A</var> 留在原處、每期領 2；上游 <var>B</var> 領 0 並必去暖機狀態 <var>T</var>。舊策略在 <var>T</var> 領 0 後必去 <var>A</var>。因此 <var>g</var>＝2，<var>w</var><sub>0</sub>(<var>A</var>)＝0、<var>w</var><sub>0</sub>(<var>T</var>)＝−2、<var>w</var><sub>0</sub>(<var>B</var>)＝−4。改在 <var>T</var> 領 1.5，然後各以一半機率留在 <var>T</var> 或去 <var>A</var>。舊動作得分為 0；新動作以舊表算得 1.5＋(1/2)×(−2)＋(1/2)×0＝0.5。</p>
+<p>新策略下從 <var>T</var> 到 <var>A</var> 前平均造訪 <var>T</var> 兩次，故相對收益增加 0.5×2＝1，由 −2 變成 −1。從 <var>B</var> 必先到 <var>T</var>，也增加 1，由 −4 變 −3。直接代新方程核對：<var>w′</var>(<var>T</var>)＝1.5−2＋(1/2)<var>w′</var>(<var>T</var>)，解得 −1。<var>A</var> 是唯一常返類，每期仍領 2，所以長期基準不變。</p>
+<div class="reading-check-prompt" id="markov-policy-improvement-same-class-check">
+<p><strong>自查｜再拉長暖機時間。</strong> <var>A</var> 留在原處每期領 2；舊動作在 <var>T</var> 領 0 後必去 <var>A</var>。另一動作在 <var>T</var> 領 1.5，之後以 3/4 留在 <var>T</var>、1/4 去 <var>A</var>。求舊策略的 <var>w</var><sub>0</sub>(<var>T</var>)，再用舊表比較兩個動作的得分。立即收益變高，是否真的改善暖機的相對收益？長期每期平均有沒有變？</p>
+<details class="reading-check"><summary>查看解答</summary><p>穩定狀態的相對收益為 0，基準為 2，所以舊的 <var>w</var><sub>0</sub>(<var>T</var>)＝0−2＝−2。舊動作得分 0，新動作得分 1.5＋(3/4)×(−2)＝0，並沒有嚴格改善。新策略平均在暖機領四次 −0.5 的淨收益，仍得 −2；從任何起點的每期平均也仍趨向 2。</p></details>
+</div>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/3558b08622765d26c2b0a7d2eeeac885_MIT6_262S11_chap03.pdf#page=37">Gallager，MIT 6.262 §3.6.3，印 139–140／PDF 37–38，引理 3.6.3</a>；將相對收益之差改寫成首入前造訪次數。算例、自查為本站編寫。</p>
+<h3 id="markov-policy-improvement-stop">策略改善何時停止？換期末表也不會提高長期平均</h3>
+<p>在有限狀態、每態可選動作有限，且具固有可達性的模型中，可先挑一套單常返類策略。算出它的每期基準 <var>g</var> 和相對收益 <var>w</var>，再以 <var>w</var> 比較各狀態的一步得分。若各態都沒有嚴格較好的動作，就停止；遇到並列不換。否則選一個有嚴格改善的狀態換動作；若換後分裂成多個常返類，就依前節保留改動狀態所屬的新類，再重接類外動作。</p>
+<p>前面三種情況說明，每次修正後不是 <var>g</var> 嚴格上升，就是 <var>g</var> 不變而 <var>w</var> 每項不減、至少一項嚴格上升。把 (<var>g</var>, <var>w</var>) 按這個順序比較：只要 <var>g</var> 已上升，就回不到舊值；若一段內 <var>g</var> 一直不變，其中至少一項 <var>w</var> 已上升，也回不到起點。因此同一套固定策略不可能重複出現，因為它會給出相同的 <var>g</var> 和歸零的 <var>w</var>。固定策略數有限，算法必在「沒有嚴格改善」時停止。</p>
+<h4>不同期末表可以改變短期選擇，不能改變最佳長期平均</h4>
+<p>令停止策略的基準與相對收益為 <var>g</var><sub>0</sub>、<var>w</var><sub>0</sub>。它通過一步檢查，所以用 <var>w</var><sub>0</sub> 當期末表時，最佳有限期收益等於 <var>ng</var><sub>0</sub>＋<var>w</var><sub>0</sub>(<var>i</var>)。若換成固定的期末表 <var>u</var>，對任何策略、任何長度的路徑，都只會改最後一筆；這筆差額必介於 α<sub>下</sub>＝min<sub>j</sub>[<var>u</var>(<var>j</var>)−<var>w</var><sub>0</sub>(<var>j</var>)] 與 α<sub>上</sub>＝max<sub>j</sub>[<var>u</var>(<var>j</var>)−<var>w</var><sub>0</sub>(<var>j</var>)]。取期望，再對兩邊各自挑最佳策略，不等式仍成立（上下兩界對所有策略都一樣）：</p>
+<div class="eq"><p><var>ng</var><sub>0</sub>＋<var>w</var><sub>0</sub>(<var>i</var>)＋α<sub>下</sub> ≤ <var>F</var><sub>n</sub>(<var>i</var>；<var>u</var>) ≤ <var>ng</var><sub>0</sub>＋<var>w</var><sub>0</sub>(<var>i</var>)＋α<sub>上</sub>。</p></div>
+<p>除以 <var>n</var>，兩側固定的差額都趨於 0，所以最佳有限期總收益除以期數必趨向 <var>g</var><sub>0</sub>。任一固定策略也是有限期可選策略，長期平均不可能更高；已找到的停止策略則確實達到它。這並不保證任意期末表在有限期選出相同策略，也沒有把隨 <var>n</var> 一起成長的期末獎金包括進來。</p>
+<p><strong>算例｜兩個期末表的收益可以差多少？</strong> 沿用圖 3.9：固定維持已通過一步檢查，<var>g</var><sub>0</sub>＝0.5、<var>w</var><sub>0</sub>＝(−25, 25)。若改用 <var>u</var>＝(10, −5)，兩態的期末差額是 10−(−25)＝35 和 −5−25＝−30。從狀態 2 出發、走 100 步，用舊表的最佳收益是 100×0.5＋25＝75；換表後只知落在 75−30＝45 與 75＋35＝110 之間。這是上下界，不是在宣稱兩個端點皆可達到。不必重算每一步也看得出來：步數越大，這筆固定差額除以步數越小。</p>
+<div class="reading-check-prompt" id="markov-policy-improvement-stop-check">
+<p><strong>自查｜換一張期末表。</strong> 已通過一步檢查的固定策略有 <var>g</var><sub>0</sub>＝1/2、<var>w</var><sub>0</sub>＝(−25, 25)，按狀態 1、2 排列。改用固定期末表 (−22, 20)，從狀態 2 出發走 20 步。請不要重新找最佳策略，僅以兩態的期末差額求最佳期望總收益的上下界，並判斷換表能不能改變步數趨近無限時的最佳每期平均。</p>
+<details class="reading-check"><summary>查看解答</summary><p>差額依序為 3、−5；按原表的最佳值為 20×(1/2)＋25＝35。換表後最佳值介於 35−5＝30 與 35＋3＝38。換表只能改一筆有界的期末收益，除以期數後影響消失，最佳每期平均仍趨向 1/2。</p></details>
+</div>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/3558b08622765d26c2b0a7d2eeeac885_MIT6_262S11_chap03.pdf#page=38">Gallager，MIT 6.262 §3.6.3，印 140／PDF 38，定理 3.6.2</a>；雙邊界由同章練習 3.30（印 152／PDF 50）的單邊比較反向再用一次得出。終點表數值例與自查為本站編寫。</p>
+<h3 id="markov-policy-improvement-bias-optimal">平均收益相同：何時能比較入類前的相對收益？</h3>
+<p>策略改善停止後，還可以問一個比「平均收益最高」更細的問題：如果另一套策略保留<strong>同一個唯一封閉常返類，且類內完全採同樣的動作</strong>，只改進入這個類以前的做法，能不能讓某個起點的相對收益更高？教材的答案是不能：停止策略的相對收益逐態不小於這類競爭策略。</p>
+<p>記停止策略的相對收益為 <var>w</var><sub>0</sub>。因為兩套策略類內的轉移與收益相同，長期基準 <var>g</var> 與類內歸零後的相對收益也相同。停止條件表示，任何動作拿舊表評分，都不超過停止策略的得分。對競爭策略在狀態 <var>j</var> 採取的動作，記這個差距為 <var>L</var><sub>j</sub>：</p>
+<div class="eq"><p><var>L</var><sub>j</sub>＝<var>g</var>＋<var>w</var><sub>0</sub>(<var>j</var>)−[<var>r</var><sub>j</sub>＋∑<sub>k</sub><var>Q</var><sub>jk</sub><var>w</var><sub>0</sub>(<var>k</var>)] ≥ 0。</p></div>
+<p>把競爭策略的相對收益 <var>w</var> 方程代入，就得 <var>w</var><sub>0</sub>−<var>w</var>＝<var>L</var>＋<var>Q</var>(<var>w</var><sub>0</sub>−<var>w</var>)。差額在常返類中是 0；從類外按競爭策略逐步走，每步在當前狀態加一筆 <var>L</var><sub>j</sub>，到類內停止。這是前面用過的首入公式，所以兩個相對收益的差，正是<strong>競爭策略進入常返類前所累積的評分損失的期望</strong>，一定非負。若一個起點入類前有正機率遇上 <var>L</var><sub>j</sub> &gt; 0 的狀態，該起點就嚴格較差。</p>
+<p><strong>算例｜多繞幾次，長期仍領同樣多。</strong> 穩定狀態 <var>A</var> 每期領 2，必留原處；暖機狀態 <var>T</var> 每期領 0，有兩個動作：立刻去 <var>A</var>，或以 1/2 機率多留一期、1/2 去 <var>A</var>。立刻去的策略有 <var>g</var>＝2，<var>w</var><sub>0</sub>(<var>A</var>)＝0、<var>w</var><sub>0</sub>(<var>T</var>)＝−2。以這張表評分，立刻去得 0，延後得 (1/2)×(−2)＝−1，故立刻去通過停止檢查。</p>
+<p>若改選延後，每次在暖機都少得 1 的評分，入類前平均有兩次暖機，因此相對收益比停止策略少 2。直接算也一樣：延後策略的暖機值解 <var>w</var>(<var>T</var>)＝−2＋<var>w</var>(<var>T</var>)/2，得 −4，恰比 −2 低 2。兩套策略的長期基準卻都是 2。</p>
+<div class="reading-check-prompt" id="markov-policy-improvement-bias-optimal-check">
+<p><strong>自查｜另一條入口不經過暖機。</strong> 穩定狀態 <var>A</var> 每期領 3 並留下。入口 <var>B</var> 領 0 並直接去 <var>A</var>。暖機 <var>T</var> 的原動作領 1 並直達 <var>A</var>；競爭動作領 1.5，再以一半機率留在 <var>T</var>、一半去 <var>A</var>。原策略選暖機直達，競爭策略只把暖機改為延後。請用原相對收益表比較暖機的兩個動作，並分別算出從 <var>T</var>、<var>B</var> 起步時，改策略會少多少相對收益。</p>
+<details class="reading-check"><summary>查看解答</summary><p>原策略的基準為 3，<var>A</var>、<var>T</var>、<var>B</var> 的相對收益依序為 0、−2、−3。直達得 1；延後得 1.5＋(1/2)×(−2)＝0.5，故暖機每次少得 0.5 的評分。從 <var>T</var> 出發，延後策略平均造訪暖機兩次，故相對收益比原策略少 1（從 −2 變 −3）。從 <var>B</var> 出發根本不經暖機，相對收益仍為 −3。逐態不小於，不表示每個起點都嚴格勝出。</p></details>
+</div>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/3558b08622765d26c2b0a7d2eeeac885_MIT6_262S11_chap03.pdf#page=39">Gallager，MIT 6.262 §3.6.3，印 141／PDF 39，推論 3.6.1</a>，證明依練習 3.33（印 153／PDF 51）和首入公式改寫；兩態算例、自查為本站編寫。若改的是常返類或類內動作，本推論不比較相對收益。</p>
+<h3 id="markov-policy-bias-different-classes">長期平均一樣，兩套策略的相對收益卻不能排出高下</h3>
+<p>上節的逐態比較有一道界線：兩套策略必須保留同一個唯一常返類及類內動作。若常返類不同，即使兩套策略都通過一步停止檢查、都有最高平均收益，仍可能各自在不同起點表現較好。教材圖 3.11 展示了往左與往右的兩套策略；下面用確定性轉移重現同一個對照。</p>
+<table data-reading-table="standard"><caption>三個狀態的動作（表內寫下一狀態與當期收益）</caption><thead><tr><th scope="col">狀態</th><th scope="col">往左</th><th scope="col">往右</th></tr></thead><tbody><tr><th scope="row">A</th><td>A，0</td><td>B，−4</td></tr><tr><th scope="row">B</th><td>A，−1</td><td>C，−1</td></tr><tr><th scope="row">C</th><td>B，−4</td><td>C，0</td></tr></tbody></table>
+<p>固定往左時，唯一常返類是 {<var>A</var>}，平均收益為 0。相對收益由進入前的成本決定：<var>A</var> 為 0，<var>B</var> 先付 1 所以是 −1，<var>C</var> 先付 4 再付 1 所以是 −5。固定往右時同理，唯一常返類是 {<var>C</var>}，平均也是 0，相對收益依 <var>A</var>、<var>B</var>、<var>C</var> 排列為 (−5, −1, 0)。從 <var>A</var> 起步左邊較好，從 <var>C</var> 起步右邊較好。</p>
+<p>兩套策略也真的都通過停止檢查。用往左的表 (0, −1, −5) 評分，<var>A</var> 左／右得 0／−5，<var>B</var> 得 −1／−6，<var>C</var> 得 −5／−5。每列選左都達到最大值，並列的地方不必換；往右則由左右對稱得到相同結果。這不是其中一套沒做到最佳，而是「最佳平均」本來就沒有決定哪個常返類的相對收益較好。</p>
+<div class="reading-check-prompt" id="markov-policy-bias-different-classes-check">
+<p><strong>自查｜如果期末表全為 0 呢？</strong> 仍用上表：<var>A</var> 左留原處領 0、右去 <var>B</var> 領 −4；<var>B</var> 去 <var>A</var> 或 <var>C</var> 都領 −1；<var>C</var> 左去 <var>B</var> 領 −4、右留原處領 0。期末三個狀態都領 0。先算剩一步的三態最佳值，再算剩兩步在 <var>A</var>、<var>C</var> 各會採取什麼動作。把這兩步的首步動作與在 <var>B</var> 任選一個最佳動作合成固定策略，會有幾個封閉常返類？</p>
+<details class="reading-check"><summary>查看解答</summary><p>剩一步的值依序為 (0, −1, 0)。剩兩步時，<var>A</var> 留下得 0、去 <var>B</var> 得 −5，所以留下；<var>C</var> 同理留下。在 <var>B</var>，走哪邊都得 −1。若把這些動作固定，{<var>A</var>} 與 {<var>C</var>} 各自封閉，<var>B</var> 是暫態，故有兩個封閉常返類。有限期最佳不一定只留下單一常返類。</p></details>
+</div>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/3558b08622765d26c2b0a7d2eeeac885_MIT6_262S11_chap03.pdf#page=39">Gallager，MIT 6.262 §3.6.3，印 140–141／PDF 38–39，圖 3.11 及推論 3.6.1 的適用界線</a>。表為確定性教學變體，不是原圖機率或數值的重製；保留兩套停止策略不可逐態排序、零期末表可選出多常返類策略等結論。</p>
+<h4 id="markov-figure-311-source">回看教材圖 3.11：箭頭能照讀，收益標籤有矛盾</h4>
+<p>原圖的符號 <var>P</var><sub>ij</sub><sup>(<var>a</var>)</sup> 表示採動作 <var>a</var> 時從 <var>i</var> 到 <var>j</var> 的機率。依圖逐條讀取，以下六條箭頭的機率都標為 1。表中收益保留圖上的下標，不把重複的下標默默改成 3。</p>
+<table data-reading-table="standard"><caption>圖 3.11 的箭頭與原印收益標籤</caption><thead><tr><th scope="col">起點</th><th scope="col">動作 1（往左）</th><th scope="col">動作 2（往右）</th></tr></thead><tbody><tr><th scope="row">1</th><td>1→1；<var>r</var><sub>1</sub><sup>(1)</sup>＝0</td><td>1→2；<var>r</var><sub>1</sub><sup>(2)</sup>＝−20</td></tr><tr><th scope="row">2</th><td>2→1；<var>r</var><sub>2</sub><sup>(1)</sup>＝2</td><td>2→3；<var>r</var><sub>2</sub><sup>(2)</sup>＝1</td></tr><tr><th scope="row">3</th><td>3→2；節點旁印的是 <var>r</var><sub>2</sub><sup>(1)</sup>＝0</td><td>3→3；節點旁印的是 <var>r</var><sub>2</sub><sup>(2)</sup>＝−20</td></tr></tbody></table>
+<p>矛盾有兩處。第一，節點 3 旁的收益仍標 <var>r</var><sub>2</sub>；即使只把下標改成 3，固定往右也會永遠在 3 領 −20，和圖說「兩套策略的平均都是 0」不合。第二，圖說把零期末表下採動作 1 的 {1,2} 稱作同一常返類，但箭頭顯示 2→1 而 1→1；2 離開後回不去，不是常返態。因此不能把四周的標籤和圖說一起原樣拿來算。</p>
+<p><strong>一個可核算的修補版本（不是教材勘誤）：</strong> 保留箭頭及狀態 1、2 的收益，另外指定狀態 3 往左領 −20、往右領 0。固定往左永遠落到 1，固定往右永遠落到 3；兩邊每期基準都為 0，按各自常返態的相對收益歸零後，往左得到 (0, 2, −18)，往右得到 (−19, 1, 0)。在往左表上，各態的左／右一步得分是 (0, −18)、(2, −17)、(−18, −18)，各列都能選左；用往右表則是 (−19, −19)、(−17, 1)、(−19, 0)，各列都能選右。兩套確實都通過檢查，而且在狀態 1 和 3 各有輸贏。</p>
+<div class="reading-check-prompt" id="markov-figure-311-source-check">
+<p><strong>自查｜修補版的零期末表。</strong> 三態的左／右「下一態、當期收益」依序是：狀態 1 (1,0)／(2,−20)，狀態 2 (1,2)／(3,1)，狀態 3 (2,−20)／(3,0)。期末三態均領 0，先求剩一步的最佳值，再求剩兩步的首步動作；將後一組動作固定使用，哪些為常返態、哪個為暫態？</p>
+<details class="reading-check"><summary>查看解答</summary><p>剩一步各態選左、左、右，值為 (0,2,0)。剩兩步時左／右候選依序為 (0, −18)、(2, 1)、(−18, 0)，仍是左、左、右。若固定使用，1→1、2→1、3→3，故有兩個單點常返類 {1}、{3}，而狀態 2 是暫態。</p></details>
+</div>
+<p>原圖：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/3558b08622765d26c2b0a7d2eeeac885_MIT6_262S11_chap03.pdf#page=39">Gallager，MIT 6.262 §3.6.3，印 141／PDF 39，圖 3.11</a>。上表是原圖可核對的視覺讀值；修補版及自查由本站另算。</p>
+</section>
+
+<section id="practice" data-reader-check>
+<h2>自查｜改成從高負載開始</h2>
+<p>算從 1 開始，兩步後在 0 的機率。若改問兩步內至少一次到過
+0，結果相同嗎？</p>
+<details class="note"><summary>核對答案</summary><p>兩步後在 0 包括 1→0→0 和 1→1→0，機率是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>21</mn><mi>/</mi><mn>64</mn><mo>+</mo><mn>15</mn><mi>/</mi><mn>64</mn><mo>=</mo><mn>9</mn><mi>/</mi><mn>16</mn></mrow><annotation encoding="application/x-tex">21/64+15/64=9/16</annotation></semantics></math>。在兩步內曾到
+0 還會包含 1→0→1。直接用補事件，兩步都留在 1 的機率為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>25</mn><mi>/</mi><mn>64</mn></mrow><annotation encoding="application/x-tex">25/64</annotation></semantics></math>，所以至少一次到
+0 的機率為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>39</mn><mi>/</mi><mn>64</mn></mrow><annotation encoding="application/x-tex">39/64</annotation></semantics></math>。</p></details>
+</section>
+
+<footer>
+<h2>來源與回讀</h2>
+<p>Bertsekas 與 Tsitsiklis《Introduction to Probability》2e
+§§7.1–7.4，Ross《Introduction to Probability Models》10e §§4.1–4.6，MIT
+6.041SC 第 16–18 講。 <a href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/pages/resource-index/">MIT 6.041SC 講義索引</a></p>
+<p><a href="/principle-explorer-pages/mathematics/linear-algebra/markov-matrices-and-steady-states/#stationary-distribution">矩陣與穩態</a></p>
+<p><a href="/principle-explorer-pages/mathematics/stochastic-processes/lessons/continuous-markov-and-queues/">讀下一篇</a> · <a href="/principle-explorer-pages/mathematics/stochastic-processes/discrete-markov-chains/">回單元目錄</a></p>
+</footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

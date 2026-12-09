@@ -1,0 +1,55 @@
+body.course-unified main.unit-page.regular-lab,
+main.unit-page.regular-lab {
+  width: min(calc(100% - 2rem), 51rem);
+  max-width: none;
+  padding: .6rem 0 1.4rem;
+}
+.regular-lab .phase-intro {margin: 0 0 .65rem; padding: 0}
+body.course-unified main.regular-lab .phase-intro h1,
+main.regular-lab .phase-intro h1 {
+  margin: 0 0 .25rem;
+  font-size: clamp(1.48rem, 3.3vw, 2.5rem);
+  line-height: 1.2;
+}
+.regular-lab .phase-intro p {margin: 0; line-height: 1.5}
+.regular-lab .phase-lab-work {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: .55rem 1.2rem;
+  margin: 0;
+}
+.regular-lab [hidden] {display: none}
+.regular-lab .phase-plot {margin: 0; padding: 0; border: 0; background: transparent;}
+.regular-lab .phase-plot :is(svg,img) {display: block; width: 100%; height: auto; background: #f3f6ef;}
+.regular-lab .phase-plot figcaption {margin: .25rem 0 0; font-size: .86rem; line-height: 1.35;}
+.regular-lab .phase-controls fieldset {min-width: 0; margin: 0; padding: 0; border: 0;}
+.regular-lab .phase-controls legend, .regular-lab .phase-composition {font-weight: 660;}
+.regular-lab .phase-modes {display: flex; gap: 1rem; flex-wrap: wrap;}
+.regular-lab .phase-modes label {display: inline-flex; align-items: center; min-height: 40px; gap: .32rem;}
+.regular-lab input {accent-color: #216a5a;}
+.regular-lab .phase-composition {display: block; margin-block-start: .2rem;}
+.regular-lab input[type=range] {display: block; width: 100%; min-height: 38px; margin: 0;}
+.regular-lab #phase-result {margin: .2rem 0 0; line-height: 1.38;}
+.regular-lab #phase-result p {margin: 0;}
+.regular-lab .phase-followup {margin-top: 1rem; padding-top: .65rem; border-top: 1px solid var(--course-line,#c6cfc2);}
+.regular-lab .unit-footer {display: flex; flex-wrap: wrap; gap: .4rem 1rem;}
+.regular-lab .phase-followup h2 {margin: 0 0 .25rem;}
+.regular-lab .phase-followup details p {margin-top: .35rem;}
+@media (max-width:719px) {
+  html body.unit-index main.unit-page.regular-lab {padding-block-start: .35rem;}
+  html body.unit-index main.unit-page.regular-lab > .phase-intro {
+    padding: 0;
+    margin: 0 0 .5rem;
+    border: 0;
+  }
+  html body.unit-index main.unit-page.regular-lab > .phase-lab-work {margin-block: 0;}
+}
+@media (min-width:720px), (min-width:540px) and (max-height:560px) {
+  .regular-lab .phase-lab-work {grid-template-columns: minmax(0,1.65fr) minmax(12rem,1fr); align-items: start;}
+}
+@media (min-width:540px) and (max-height:560px) {
+  .regular-lab .phase-lab-work {grid-template-columns: minmax(0,1.55fr) minmax(13rem,1fr); column-gap: .8rem;}
+  .regular-lab .phase-modes label, .regular-lab input[type=range] {min-height: 32px;}
+  .regular-lab .phase-composition {margin-block-start: 0;}
+  .regular-lab #phase-result {font-size: .875rem; line-height: 1.35;}
+}

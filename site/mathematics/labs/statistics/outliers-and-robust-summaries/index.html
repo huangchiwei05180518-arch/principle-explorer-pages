@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>移動一筆資料，右鬚會去哪？｜原理探索所</title>
+  <meta name="description" content="只移動第九筆，看看平均數、中位數和箱鬚各怎麼變。">
+  <link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+  <link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+  <link rel="stylesheet" href="/principle-explorer-pages/mathematics/labs/lab.css">
+</head>
+<body class="unit-index" data-atlas-domain="domain-math">
+<main class="unit-page math-lab" id="main" data-math-lab="outliers-and-robust-summaries" data-math-lab-course="statistics" data-math-lab-unit="/principle-explorer-pages/mathematics/units/statistical-exploration-and-design-unit/">
+<header class="unit-intro">
+  <h1>移動一筆資料，右鬚會去哪？</h1>
+
+</header>
+<section class="unit-section" id="experiment">
+  <h2 class="lab-accessible-heading">動手試</h2>
+  <p class="lab-first-action">把第九筆從 27 移到 26，看看下排的右鬚接到哪裡。</p>
+  <p data-lab-loading>正在載入實驗。</p>
+<noscript><p>開啟 JavaScript 即可操作。也可從頁尾回到課文。</p></noscript>
+<div class="lab-panel" data-lab-workspace hidden>
+  <div class="lab-visual" data-lab-visual></div>
+  <p class="lab-outcome" data-lab-outcome role="status" aria-atomic="true"></p>
+  <div class="lab-primary-control" data-lab-primary hidden></div>
+  <div class="lab-comparison" data-lab-comparison hidden>
+    <p>上一次<span data-lab-previous></span></p>
+  </div>
+  <div class="lab-more">
+    <details data-lab-custom><summary>調整其他條件</summary>
+      <div class="lab-presets" role="group" aria-label="切換實驗條件" data-lab-presets></div>
+      <div class="lab-controls" data-lab-settings></div>
+      <p><button type="button" data-lab-reset>重設</button></p>
+    </details>
+    <details data-lab-details><summary>為什麼會這樣？</summary>
+      <p data-lab-reason></p>
+      <div data-lab-output></div>
+    </details>
+  </div>
+</div>
+</section>
+<section class="unit-section lab-interpretation" id="interpretation">
+  <h2>看完圖，再想一想</h2>
+  <p>最大值從 26 移到 27，右鬚為什麼縮回 13？</p>
+  <details><summary>看解釋</summary><p>兩個箱子的右界都是 26。當第九筆是 26，右鬚就能接到它。移到 27 後，它變成紅點，界線內最大的觀察值剩下 13。</p></details>
+  <details><summary>回顧用到的觀念</summary>
+    <div class="lab-lead"><p>八筆資料留在原位，只動第九筆。看右鬚、紅點和代表平均數的藍點各往哪裡走。</p>
+<p>先除去中位數，再取前、後四筆各自的中位數為 Q1 和 Q3。四分位距 IQR = Q3 − Q1。箱鬚延伸到 Q1 − 1.5 IQR 與 Q3 + 1.5 IQR 之內（含端點）最遠的觀察值。</p></div>
+    <ol class="lab-instructions" start="2"><li>再把第九筆移到 7，比較箱內的中位數線和上方的平均數點。</li></ol>
+  </details>
+</section>
+
+<section class="unit-section" id="references">
+  <h2>回到課文與教材</h2>
+  <ul class="lab-reading-links"><li><a href="/principle-explorer-pages/mathematics/statistics/descriptive-distributions-and-robust-summaries/#quartiles-and-boxplots">由四分位數與 1.5 IQR 讀出箱形圖</a></li><li><a href="/principle-explorer-pages/mathematics/statistics/descriptive-distributions-and-robust-summaries/#location-and-spread">平均數、中位數與散布的定義</a></li></ul>
+  <ul class="lab-reading-links"><li>參考箱形圖、中心量與散布量的定義。本 Lab 固定同一種四分位數規約，資料與比較題為本站自編。 <a href="https://www.onlinestatbook.com/Online_Statistics_Education.pdf#page=92">David M. Lane 等《Introduction to Statistics》頁 92–96、131–135、144–148</a></li><li>參考讓讀者修改資料再比較中心量的設計。 <a href="https://www.onlinestatbook.com/2/summarizing_distributions/mean_median_sim.html">Online Statistics Education｜Mean and Median Demonstration</a></li></ul>
+</section>
+<footer class="unit-footer lab-footer"><a class="unit-link" href="/principle-explorer-pages/mathematics/units/statistical-exploration-and-design-unit/#unit-labs">回對應單元</a><a class="unit-link" href="/principle-explorer-pages/mathematics/statistics/#math-labs">本課其他 Lab</a><a class="unit-link" href="/principle-explorer-pages/mathematics/labs/">六門數學 Lab</a></footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/mathematics/labs/lab.mjs" type="module"></script>
+</body></html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>用時鐘約束讀懂 STA 報告｜原理探索所</title>
+<meta name="description" content="用時鐘約束讀懂 STA 報告">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>用時鐘約束讀懂 STA 報告</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/sta-report-cover.svg" width="520" height="152" alt="同一條暫存器路徑，用最慢到達時間檢查 setup，用最快到達時間檢查 hold。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">在四位元註冊加法器中，從 a_q 或 b_q 的 Q 經過加法邏輯，到 result 的 D，是一條暫存器到暫存器的資料路徑。即使功能測試逐拍正確，這條路徑仍要在時鐘約束下檢查最慢與最快的到達時間。</p>
+<section id="先從時鐘和路徑端點讀起" class="level2">
+<h2>先從時鐘和路徑端點讀起</h2>
+<p>在設計約束中定義 clk 的週期，工具才能找出相鄰的取樣邊緣。板外輸入、輸出若也要分析，還需要依介面規格設定對應延遲。讀報告時，先認出 startpoint、endpoint、時鐘與檢查類型，再沿著時鐘路徑、clock-to-Q、組合元件和連線的各欄找出到達時間。</p>
+<p>沿用 U5 的手算條件。週期 500 ps，後級時鐘比前級晚 30 ps。把前級發送邊緣定為 0 ps，便能像讀報告一樣核對以下兩列。</p>
+<div class="table-scroll"><table data-reading-table="standard" aria-label="時序報告各路徑的到達、要求與餘裕">
+<thead>
+<tr>
+<th>路徑檢查</th>
+<th>到達時間</th>
+<th>要求時間</th>
+<th>餘裕</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Setup</td>
+<td>最晚 490 ps</td>
+<td>下一拍 530 ps 減 setup 60 ps，得 470 ps</td>
+<td>−20 ps</td>
+</tr>
+<tr>
+<td>Hold</td>
+<td>最早 55 ps</td>
+<td>同拍 30 ps 加 hold 40 ps，得 70 ps</td>
+<td>−15 ps</td>
+</tr>
+</tbody>
+</table></div>
+<p>這是手算的教學報告摘要。實際報告還會帶製程角落、時鐘不確定性及實際的延遲來源。看到數字前也要確認路徑受正確約束。沒有被時鐘約束的路徑，不能由報告中其他路徑的正餘裕推論安全。</p>
+<p><b>自我檢查</b>　把週期調長 40 ps，哪一項改善？在這組假設下，setup 餘裕增加 40 ps，hold 不變。</p>
+<p>教材對照採周世傑 A7 PDF 第 8–9 頁與 EnICS 83-612《STA》PDF 第 7、14、21 頁。</p>
+</section>
+
+<p>練習讀過手算摘要後，可到 <a href="/principle-explorer-pages/digital-integrated-circuits/registered-adder/#rtl-download">U7 的加法器實作</a>對照實際合成網表與 OpenSTA 報告。</p>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/rtl-to-layout/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/sdc-constraints-and-slack/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

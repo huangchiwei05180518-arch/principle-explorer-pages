@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>矩陣樹定理：由行列式計數生成樹｜原理探索所</title><meta name="description" content="用縮減關聯矩陣和行列式數生成樹，驗證同一張四點圖的結果。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/graph-theory/">圖論</a> / <a href="/principle-explorer-pages/mathematics/graph-theory/spanning-trees-and-counting/">生成樹與計數</a></p>
+<h1>矩陣樹定理：由行列式計數生成樹</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/graph-theory/covers/matrix-tree-theorem.svg" width="650" height="166" alt="用縮減關聯矩陣和行列式數生成樹，驗證同一張四點圖的結果。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead"><strong>矩陣樹定理</strong>把有限簡單無向圖的生成樹數寫成一個行列式。設圖有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>≥</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">n\ge2</annotation></semantics></math> 個頂點。先建立拉普拉斯矩陣 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>=</mo><mi>D</mi><mo>−</mo><mi>A</mi></mrow><annotation encoding="application/x-tex">L=D-A</annotation></semantics></math>，其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math> 的對角線是各頂點度數，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math> 是鄰接矩陣。刪除 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math> 的同標號一列一欄，把所得矩陣記為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>L</mi><mo>*</mo></msub><annotation encoding="application/x-tex">L_*</annotation></semantics></math>。生成樹數就是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">det</mi><mo>⁡</mo></mrow><msub><mi>L</mi><mo>*</mo></msub></mrow><annotation encoding="application/x-tex">\det L_*</annotation></semantics></math>。先算原圖的度數，再刪矩陣的列欄，剩下頂點的對角值仍保留原度數。</p></header>
+<section id="laplacian-factorization">
+<h2 data-topic-terms="矩陣樹定理|matrix-tree theorem">把一條邊變成一欄</h2>
+<p>暫任意給每條無向邊選一個方向。建立關聯矩陣 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>，每條邊是一欄，起點放 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">+1</annotation></semantics></math>，終點放 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math>，其他列放 0。乘出 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><msup><mi>B</mi><mi>⊤</mi></msup></mrow><annotation encoding="application/x-tex">BB^\top</annotation></semantics></math> 時，對角項會為每條接到該點的邊加 1，兩個不同點若有共用邊，交叉項就加 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math>。因此 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><msup><mi>B</mi><mi>⊤</mi></msup><mo>=</mo><mi>L</mi></mrow><annotation encoding="application/x-tex">BB^\top=L</annotation></semantics></math>。</p>
+<p>把 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math> 的同一個頂點列拿掉，得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mo>*</mo></msub><annotation encoding="application/x-tex">B_*</annotation></semantics></math>。這只移除相應的列與欄，所以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mo>*</mo></msub><mo>=</mo><msub><mi>B</mi><mo>*</mo></msub><msubsup><mi>B</mi><mo>*</mo><mi>⊤</mi></msubsup></mrow><annotation encoding="application/x-tex">L_*=B_*B_*^\top</annotation></semantics></math>。Cauchy–Binet 公式將乘積的行列式改成一串較小行列式的和：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">det</mi><mo>⁡</mo></mrow><msub><mi>L</mi><mo>*</mo></msub><mo>=</mo><munder><mo>∑</mo><mrow><mo form="prefix" stretchy="false">|</mo><mi>S</mi><mo form="prefix" stretchy="false">|</mo><mo>=</mo><mi>n</mi><mo>−</mo><mn>1</mn></mrow></munder><mo form="prefix" stretchy="false">(</mo><mrow><mi mathvariant="normal">det</mi><mo>⁡</mo></mrow><msub><mi>B</mi><mrow><mi>*</mi><mo>,</mo><mi>S</mi></mrow></msub><msup><mo form="postfix" stretchy="false">)</mo><mn>2</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">\det L_*=\sum_{|S|=n-1}(\det B_{*,S})^2.</annotation></semantics></math></p>
+<p>這裡的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math> 是任選的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math> 條候選邊，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mrow><mi>*</mi><mo>,</mo><mi>S</mi></mrow></msub><annotation encoding="application/x-tex">B_{*,S}</annotation></semantics></math> 只取這些邊的欄。候選邊少於 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math> 時，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>B</mi><mo>*</mo></msub><annotation encoding="application/x-tex">B_*</annotation></semantics></math> 的欄數不足，乘積的秩也不足，行列式為零，此時右邊是空和。其餘情況，公式右邊剛好逐一走過所有可能的樹邊集。</p>
+
+</section>
+<section id="matrix-tree-proof">
+<h2 data-topic-terms="生成樹與 Cauchy–Binet">為什麼每棵樹剛好加一</h2>
+<p>若選出的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math> 條邊含有迴路，沿迴路的方向把相關欄加減相消，得到非平凡的零和。就算刪掉一列，這個關係仍在，所以該行列式是 0。</p>
+<p>若選出的邊無圈，它們構成森林。若森林有多個分量，每個分量都比自己的頂點少一條邊，總邊數便會少於 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>。所以這時選出的邊構成生成樹。至少兩點的樹有兩個以上的葉，而矩陣只先刪了一個頂點的列，所以仍能找到一個保留列的葉。它只接一條邊，按這一列展開行列式時只得到一項，係數為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">+1</annotation></semantics></math> 或 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math>。反覆刪葉和那條邊，剩兩點時行列式的絕對值為 1。每棵樹平方後恰加 1。若原圖不連通，沒有任何選法會通過，結果為 0。</p>
+</section>
+<section id="four-point-laplacian">
+<h2 data-topic-terms="縮減拉普拉斯矩陣">從同一個菱形重算八種</h2>
+<p>仍用 AB、AC、AD、BC、BD。A、B 的度數都是 3，C、D 的度數都是 2。刪去 D 的列與欄後得到</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>L</mi><mo>*</mo></msub><mo>=</mo><mrow><mo form="prefix" stretchy="true">(</mo><mtable><mtr><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>3</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd></mtr><mtr><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mi>−</mi><mn>1</mn></mtd><mtd columnalign="center" style="text-align: center"><mn>2</mn></mtd></mtr></mtable><mo form="postfix" stretchy="true">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+L_*=
+\begin{pmatrix}
+3&amp;-1&amp;-1\\
+-1&amp;3&amp;-1\\
+-1&amp;-1&amp;2
+\end{pmatrix}.
+</annotation></semantics></math></p>
+<p>沿第一列展開，三項分別是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>15</mn><annotation encoding="application/x-tex">15</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>3</mn></mrow><annotation encoding="application/x-tex">-3</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">-4</annotation></semantics></math>，得到 8，和按 AB 有無分類的結果相同。C 的對角項仍是原來的 2。矩陣的縮減與實際拆除頂點的道路是兩件操作。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 158" role="img" aria-label="Removing the D row and column keeps the other original degrees" data-lesson-diagram>
+<text x="82" y="17" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Original graph</text>
+<text x="253" y="17" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Laplacian matrix</text>
+<polyline points="167.00,22.00 167.00,140.00" fill="none" stroke="#789386" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="36.00,74.00 127.00,74.00" fill="none" stroke="#a34b30" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="36.00,74.00 81.00,36.00" fill="none" stroke="#2c7261" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="36.00,74.00 81.00,112.00" fill="none" stroke="#2c7261" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="127.00,74.00 81.00,36.00" fill="none" stroke="#2c7261" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="127.00,74.00 81.00,112.00" fill="none" stroke="#2c7261" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="36" cy="74" r="9" fill="#eff3e8" stroke="#234638"/>
+<text x="36" y="78" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">A</text>
+<circle cx="127" cy="74" r="9" fill="#eff3e8" stroke="#234638"/>
+<text x="127" y="78" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">B</text>
+<circle cx="81" cy="36" r="9" fill="#eff3e8" stroke="#234638"/>
+<text x="81" y="40" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">C</text>
+<circle cx="81" cy="112" r="9" fill="#eff3e8" stroke="#234638"/>
+<text x="81" y="116" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">D</text>
+<text x="218" y="36" fill="#2c7261" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">A</text>
+<text x="190" y="59" fill="#2c7261" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">A</text>
+<text x="218" y="59" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">3</text>
+<text x="247" y="59" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">−1</text>
+<text x="276" y="59" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">−1</text>
+<text x="305" y="59" fill="#789386" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">−1</text>
+<text x="247" y="36" fill="#2c7261" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">B</text>
+<text x="190" y="81" fill="#2c7261" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">B</text>
+<text x="218" y="81" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">−1</text>
+<text x="247" y="81" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">3</text>
+<text x="276" y="81" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">−1</text>
+<text x="305" y="81" fill="#789386" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">−1</text>
+<text x="276" y="36" fill="#2c7261" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">C</text>
+<text x="190" y="103" fill="#2c7261" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">C</text>
+<text x="218" y="103" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">−1</text>
+<text x="247" y="103" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">−1</text>
+<text x="276" y="103" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">2</text>
+<text x="305" y="103" fill="#789386" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">0</text>
+<text x="305" y="36" fill="#a34b30" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">D</text>
+<text x="190" y="125" fill="#a34b30" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">D</text>
+<text x="218" y="125" fill="#789386" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">−1</text>
+<text x="247" y="125" fill="#789386" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">−1</text>
+<text x="276" y="125" fill="#789386" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">0</text>
+<text x="305" y="125" fill="#789386" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">2</text>
+<polyline points="292.00,41.00 292.00,127.00" fill="none" stroke="#789386" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="203.00,108.00 319.00,108.00" fill="none" stroke="#789386" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="255" y="147" fill="#a34b30" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">Remove row D and column D</text>
+</svg><figcaption>先由整張圖寫出矩陣，再略去 D 的一列一欄。A、B 的對角值仍是 3，C 仍是 2，因為度數是從原圖算出來的。</figcaption></figure>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜真正封閉 AB</h2>
+<p>把原圖的 AB 去掉，但仍用 D 作縮減。矩陣的哪幾項要改，生成樹數是多少？</p>
+<details class="note"><summary>核對答案</summary><p>A、B 的對角項各由 3 變為 2，兩個 AB 的非對角項由 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math> 變為 0，其他不變。新的行列式是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>⋅</mo><mn>3</mn><mo>−</mo><mn>2</mn><mo>=</mo><mn>4</mn></mrow><annotation encoding="application/x-tex">2\cdot3-2=4</annotation></semantics></math>。剩下的圖是四環，任意拿掉一條邊皆為一棵生成樹。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Chartrand–Zhang《A First Course in Graph Theory》§4.4，本地 PDF 第 133–134 頁。關聯矩陣與 Cauchy–Binet 的證明依 MIT 18.212 第 28 講第 1–2 頁改寫，菱形與自查為自編。<a href="https://ocw.mit.edu/courses/18-212-algebraic-combinatorics-spring-2019/094b76c5c29782d6279ab112f2e75328_MIT18_212S19_lec28.pdf">MIT 18.212 第 28 講</a></p><p><a href="/principle-explorer-pages/mathematics/graph-theory/spanning-trees-and-counting/#article-directory">回單元文章目錄</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>對稱加密模式：PRF 的保密證明、CBC 的 IV 與 CTR 的計數值｜原理探索所</title><meta name="description" content="用理想函數推一區塊保密界，再分清 ECB、CBC 與 CTR。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/symmetric-encryption/">PRF、PRP 與對稱加密</a></p>
+<h1>對稱加密模式：PRF 的保密證明、CBC 的 IV 與 CTR 的計數值</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/covers/symmetric-modes-and-prf-hybrids.svg" width="650" height="166" alt="用理想函數推一區塊保密界，再分清 ECB、CBC 與 CTR。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">加密模式將定長區塊工具用到整則訊息。本篇先用單區塊的抽象 PRF 遮罩解釋保密證明，再比較 ECB、CBC 和 CTR 的規格條件。這三個模式的主要目標是保密。若應用需要驗證資料是否被改動，還要使用相應的認證加密介面。</p></header>
+<section id="prf-mode-hybrid">
+<h2 data-topic-terms="PRF 遮罩|nonce-respecting">先換掉 PRF，再看遮罩輸入是否重複</h2>
+<p>假設每則通知恰是一個固定長度區塊。以下採一次等長挑戰，其他同鍵加密可以在挑戰前後詢問。挑戰隱藏位元均勻抽取，猜測優勢是猜中率與 1/2 的絕對差。加密時取得公開值 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>，用固定祕密金鑰的 PRF 算 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mi>k</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>r</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">F_k(r)</annotation></semantics></math>，再和明文 XOR。輸出包括 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> 和遮罩後的區塊。</p>
+<p>第一步用 PRF 假設，將它換成固定抽出的一張理想函數表。不同輸入的遮罩是彼此獨立的均勻字串。只要各次加密用到的輸入都不重複，挑戰遮罩就像一次性密碼本，等長候選的挑戰分布相同。若某個輸入重複，固定函數會交回同一遮罩，這個證明的獨立性條件就不成立。</p>
+<p>在隨機化模型，每次的公開值從大小為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> 的空間獨立均勻抽出。共有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> 次加密（含挑戰）時，每對值相等的機率為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>N</mi></mrow><annotation encoding="application/x-tex">1/N</annotation></semantics></math>，故有任一對重複的機率至多 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo form="prefix" stretchy="false">(</mo><mi>q</mi><mo>−</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mi>N</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">q(q-1)/(2N)</annotation></semantics></math>。令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math> 為同一觀察者在真實和理想實驗中猜中率差的絕對值上界。這可由 PRF 假設給出，因為歸約能自行抽挑戰位元並檢查猜測。預先抽足 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> 個公開值，按順序供各次加密使用。條件在這些值彼此不同時，理想實驗的猜中率是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math>；有重複的情況即使猜中率偏離最多，整體的偏離也至多是重複機率的一半。因此總猜測優勢至多為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ε</mi><annotation encoding="application/x-tex">\varepsilon</annotation></semantics></math> 加上重複機率的一半。另一種模型由介面接收 nonce，保證限於同一金鑰下遵守不重複的請求（也包含挑戰）。在本篇一區塊形式，公開輸入可直接用該 nonce。完整 CTR 還要查每項區塊索引，確認所有實際計數區塊皆不重複。</p>
+
+
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 163" role="img" aria-label="Replace the PRF, check for distinct inputs, then use the one-time-pad argument." data-lesson-diagram>
+<polyline points="28.00,28.00 28.00,123.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="28" cy="27" r="5" fill="#a34b30"/>
+<text x="179" y="31" fill="#234638" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">Replace the keyed PRF</text>
+<text x="179" y="51" fill="#2c7261" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Draw one ideal function</text>
+<circle cx="28" cy="74" r="5" fill="#a34b30"/>
+<text x="179" y="78" fill="#234638" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">Check the public inputs</text>
+<text x="179" y="98" fill="#2c7261" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Distinct inputs yield independent pads</text>
+<circle cx="28" cy="121" r="5" fill="#a34b30"/>
+<text x="179" y="125" fill="#234638" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">Compare challenge outputs</text>
+<text x="179" y="145" fill="#2c7261" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">One-time pad on the distinct-input event</text>
+</svg><figcaption>先換理想函數，再排除輸入重複，最後使用一次性遮罩的分布。</figcaption></figure>
+</section>
+<section id="ecb-cbc-ctr-contracts">
+<h2 data-topic-terms="ECB|CBC|CTR">三種模式各自怎麼接區塊</h2>
+<div class="table-scroll"><table aria-label="用理想函數推一區塊保密界，再分清 ECB、CBC 與 CTR。" data-reading-table="standard">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr>
+<th scope="col">模式</th>
+<th scope="col">區塊處理</th>
+<th scope="col">要核對的條件</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">ECB</th>
+<td>每個明文區塊各自直接加密</td>
+<td>同鍵下相同區塊得到同結果，會暴露相等模式。</td>
+</tr>
+<tr>
+<th scope="row">CBC</th>
+<td>明文與前一塊密文 XOR 後加密，第一塊改用 IV</td>
+<td>IV 可公開，選定明文時須不可預測。規格另建議保護 IV 的完整性。</td>
+</tr>
+<tr>
+<th scope="row">CTR</th>
+<td>對計數區塊加密取得遮罩，再與明文 XOR</td>
+<td>同一金鑰下，跨整則或多則訊息的全部計數區塊須唯一。</td>
+</tr>
+</tbody>
+</table></div>
+<p>ECB 的結構可用來辨認歷史格式。新資料的保密需求應改用具備適當保證的介面。CBC 與 CTR 的公開參數契約不同，兩者即使滿足保密條件，收件端仍需另有驗證機制。下一單元會先拆解 MAC 的角色。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜四次單區塊加密，重複的上界是多少？</h2>
+<p>抽象 PRF 模型中，四次加密都從八個值中獨立抽取公開值。重複事件的上界是多少？若同一把金鑰下保證四次輸入各不相同，這項誤差還是多少？</p>
+<details class="note"><summary>核對答案</summary><p>四次共有六對，每對相等機率為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">1/8</annotation></semantics></math>，所以重複事件的機率至多 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi>/</mi><mn>8</mn><mo>=</mo><mn>3</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">6/8=3/4</annotation></semantics></math>。若四個輸入各不相同，重複事件的機率為零。仍需計入真實 PRF 換成理想函數的差。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Boneh–Shoup v0.6 §4.1.4（PDF 第 118–121 頁）、§§5.4–5.5（PDF 第 199–220 頁）。一區塊模型依定理 5.3 與 §5.5.2 的證明想法簡化。規格條件依 <a href="https://csrc.nist.gov/pubs/sp/800/38/a/final">NIST SP 800-38A §§5.3、6.1–6.2、6.5 及附錄 B、C、D</a>。</p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/symmetric-encryption/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/repeated-messages-and-nonces/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/hashes-and-message-authentication/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>影格差分與參考背景｜原理探索所</title><meta name="description" content="用四張小影格比較相鄰差分、累積差分和固定背景，找出停住後還看得見的物件。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/computer-vision/processing-figures.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head><body data-course-subject="資訊">
+<main id="main" data-article-body>
+<h1>影格差分與參考背景</h1>
+<p class="lead">影格差分用來找出哪些位置發生變化。把兩張影格逐格相減，再用門檻挑出變化夠大的位置。下面比較物件移動和停住時，相鄰影格與參考背景各會留下哪些格。</p>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/computer-vision/previews/frame-differencing.svg" width="520" height="152" alt="物件向右移，原先占用與新占用的位置都出現在變化遮罩。" fetchpriority="high" decoding="async">
+  <a class="article-cover-link" href="#frame-difference">看圖解</a>
+</div>
+<!-- article-cover:end -->
+<section id="frame-difference">
+  <h2 data-topic-terms="影格差分|相鄰影格差分|畫格相減|frame differencing|absolute frame difference">物件移一格，差分看見哪兩格？</h2>
+  <p>相機固定，用一列六格表示每張影像。背景灰階 20，物件灰階 80。每次都用後一張減前一張，再取絕對值。差值嚴格大於 30 的格子標成 1，其餘標成 0。這裡的門檻套在差值上，和<a href="/principle-explorer-pages/computer-vision/global-thresholding/#otsu-score">直接對灰階設門檻</a>是不同的輸入。</p>
+<figure id="sequence-figure" class="cv-static-comparison" data-reader-visual>
+<svg data-cv-diagram xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 246" width="420" height="246" lang="en" role="img" aria-labelledby="sequence-figure-title sequence-figure-desc">
+<title id="sequence-figure-title">Four frames and a signed difference</title><desc id="sequence-figure-desc">A two-pixel object moves right twice and stops. Frame 2 minus frame 1 is minus 60 at pixel 2, plus 60 at pixel 4, and zero elsewhere.</desc>
+
+<g data-stage="frame-1" transform="translate(0 20)" font-family="system-ui,sans-serif" text-anchor="middle" fill="var(--cv-ink)">
+<text x="22" y="22" text-anchor="start" font-size="16" font-weight="650">Frame 1</text>
+<g data-position="1" data-value="20" transform="translate(132 0)"><rect width="40" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">20</text></g>
+<g data-position="2" data-value="80" transform="translate(175 0)"><rect width="40" height="32" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">80</text></g>
+<g data-position="3" data-value="80" transform="translate(218 0)"><rect width="40" height="32" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">80</text></g>
+<g data-position="4" data-value="20" transform="translate(261 0)"><rect width="40" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">20</text></g>
+<g data-position="5" data-value="20" transform="translate(304 0)"><rect width="40" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">20</text></g>
+<g data-position="6" data-value="20" transform="translate(347 0)"><rect width="40" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">20</text></g>
+</g>
+<g data-stage="frame-2" transform="translate(0 63)" font-family="system-ui,sans-serif" text-anchor="middle" fill="var(--cv-ink)">
+<text x="22" y="22" text-anchor="start" font-size="16" font-weight="650">Frame 2</text>
+<g data-position="1" data-value="20" transform="translate(132 0)"><rect width="40" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">20</text></g>
+<g data-position="2" data-value="20" transform="translate(175 0)"><rect width="40" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">20</text></g>
+<g data-position="3" data-value="80" transform="translate(218 0)"><rect width="40" height="32" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">80</text></g>
+<g data-position="4" data-value="80" transform="translate(261 0)"><rect width="40" height="32" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">80</text></g>
+<g data-position="5" data-value="20" transform="translate(304 0)"><rect width="40" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">20</text></g>
+<g data-position="6" data-value="20" transform="translate(347 0)"><rect width="40" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">20</text></g>
+</g>
+<g data-stage="frame-3" transform="translate(0 106)" font-family="system-ui,sans-serif" text-anchor="middle" fill="var(--cv-ink)">
+<text x="22" y="22" text-anchor="start" font-size="16" font-weight="650">Frame 3</text>
+<g data-position="1" data-value="20" transform="translate(132 0)"><rect width="40" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">20</text></g>
+<g data-position="2" data-value="20" transform="translate(175 0)"><rect width="40" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">20</text></g>
+<g data-position="3" data-value="20" transform="translate(218 0)"><rect width="40" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">20</text></g>
+<g data-position="4" data-value="80" transform="translate(261 0)"><rect width="40" height="32" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">80</text></g>
+<g data-position="5" data-value="80" transform="translate(304 0)"><rect width="40" height="32" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">80</text></g>
+<g data-position="6" data-value="20" transform="translate(347 0)"><rect width="40" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">20</text></g>
+</g>
+<g data-stage="frame-4" transform="translate(0 149)" font-family="system-ui,sans-serif" text-anchor="middle" fill="var(--cv-ink)">
+<text x="22" y="22" text-anchor="start" font-size="16" font-weight="650">Frame 4</text>
+<g data-position="1" data-value="20" transform="translate(132 0)"><rect width="40" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">20</text></g>
+<g data-position="2" data-value="20" transform="translate(175 0)"><rect width="40" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">20</text></g>
+<g data-position="3" data-value="20" transform="translate(218 0)"><rect width="40" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">20</text></g>
+<g data-position="4" data-value="80" transform="translate(261 0)"><rect width="40" height="32" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">80</text></g>
+<g data-position="5" data-value="80" transform="translate(304 0)"><rect width="40" height="32" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">80</text></g>
+<g data-position="6" data-value="20" transform="translate(347 0)"><rect width="40" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">20</text></g>
+</g>
+<g data-stage="signed-21" transform="translate(0 192)" font-family="system-ui,sans-serif" text-anchor="middle" fill="var(--cv-ink)">
+<text x="22" y="22" text-anchor="start" font-size="16" font-weight="650">F2 − F1</text>
+<g data-position="1" data-value="0" transform="translate(132 0)"><rect width="40" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">0</text></g>
+<g data-position="2" data-value="-60" transform="translate(175 0)"><rect width="40" height="32" fill="var(--cv-alternate)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">−60</text></g>
+<g data-position="3" data-value="0" transform="translate(218 0)"><rect width="40" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">0</text></g>
+<g data-position="4" data-value="60" transform="translate(261 0)"><rect width="40" height="32" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">+60</text></g>
+<g data-position="5" data-value="0" transform="translate(304 0)"><rect width="40" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">0</text></g>
+<g data-position="6" data-value="0" transform="translate(347 0)"><rect width="40" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">0</text></g>
+</g>
+</svg><figcaption>四張影格的欄位置相同。物件由第 2、3 格移到第 4、5 格後停住。末排示範第二張減第一張，原位置變暗、新位置變亮，重疊的第 3 格差值是 0。</figcaption></figure>
+  <p>第二張減第一張，第 2 格是 20−80＝−60，第 4 格是 80−20＝60，兩格都會進遮罩。第三張減第二張時，遮罩改為第 3、5 格。最後兩張相同，差分就是全 0。</p>
+</section>
+<section id="accumulated-differences">
+  <h2 data-topic-terms="累積差分|累積差異影像|正負累積差分|accumulative difference image|motion history">累積幾次，選同一張參考或一路換參考？</h2>
+  <p>把三張相鄰差分的 0、1 遮罩逐格相加，第 2、3、4、5 格各記一次。這張圖保留哪些地方曾改變過，因此會包含物件離開的位置。</p>
+  <p>教材示範累積差分影像（ADI）時固定第一張 F1 當參考。本文用 F2、F3、F4 各減 F1。這樣第 2 格在後三張持續比第一張暗，會記三次，即使最後兩張之間沒有移動。絕對累積合計亮、暗兩種變化，也可把大於 30 和小於 −30 分開計數。本例的正差記在第 4、5 格，負差記在第 2、3 格。若像教材那樣用參考減後張，正負兩組計數互換，絕對計數相同。</p>
+</section>
+<section id="background-reference">
+  <h2 data-topic-terms="參考背景|背景減除|時間中位數|background subtraction|reference image|temporal median">物件停住，和空場背景比還看得到嗎？</h2>
+  <p>先拍一張空場背景 B，六格都是 20。第四張和第三張相比沒變化，但和 B 相比，第 4、5 格仍各差 60，因此還能標出停住的物件。下面把最後兩種遮罩和前面兩種累積計數對齊在相同格位。</p>
+<figure id="reference-figure" class="cv-static-comparison" data-reader-visual>
+<svg data-cv-diagram xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 222" width="420" height="222" lang="en" role="img" aria-labelledby="reference-figure-title reference-figure-desc">
+<title id="reference-figure-title">Last-frame masks and two ways to count changes</title><desc id="reference-figure-desc">Frame 4 is identical to frame 3, so adjacent differencing detects nothing. Comparing frame 4 with clean background detects pixels 4 and 5. Comparing three adjacent pairs gives counts zero, one, one, one, one, zero. Comparing each later frame to frame 1 gives counts zero, three, two, three, two, zero.</desc>
+
+<g data-stage="last-adjacent" transform="translate(0 20)" font-family="system-ui,sans-serif" text-anchor="middle" fill="var(--cv-ink)">
+<text x="22" y="22" text-anchor="start" font-size="16" font-weight="650">F4 vs F3</text>
+<g data-position="1" data-value="0" transform="translate(132 0)"><rect width="40" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">0</text></g>
+<g data-position="2" data-value="0" transform="translate(175 0)"><rect width="40" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">0</text></g>
+<g data-position="3" data-value="0" transform="translate(218 0)"><rect width="40" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">0</text></g>
+<g data-position="4" data-value="0" transform="translate(261 0)"><rect width="40" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">0</text></g>
+<g data-position="5" data-value="0" transform="translate(304 0)"><rect width="40" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">0</text></g>
+<g data-position="6" data-value="0" transform="translate(347 0)"><rect width="40" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">0</text></g>
+</g>
+<g data-stage="last-background" transform="translate(0 63)" font-family="system-ui,sans-serif" text-anchor="middle" fill="var(--cv-ink)">
+<text x="22" y="22" text-anchor="start" font-size="16" font-weight="650">F4 vs B</text>
+<g data-position="1" data-value="0" transform="translate(132 0)"><rect width="40" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">0</text></g>
+<g data-position="2" data-value="0" transform="translate(175 0)"><rect width="40" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">0</text></g>
+<g data-position="3" data-value="0" transform="translate(218 0)"><rect width="40" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">0</text></g>
+<g data-position="4" data-value="1" transform="translate(261 0)"><rect width="40" height="32" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">1</text></g>
+<g data-position="5" data-value="1" transform="translate(304 0)"><rect width="40" height="32" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">1</text></g>
+<g data-position="6" data-value="0" transform="translate(347 0)"><rect width="40" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">0</text></g>
+</g>
+<g data-stage="adjacent-hits" transform="translate(0 127)" font-family="system-ui,sans-serif" text-anchor="middle" fill="var(--cv-ink)">
+<text x="22" y="22" text-anchor="start" font-size="16" font-weight="650">Adjacent hits</text>
+<g data-position="1" data-value="0" transform="translate(132 0)"><rect width="40" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">0</text></g>
+<g data-position="2" data-value="1" transform="translate(175 0)"><rect width="40" height="32" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">1</text></g>
+<g data-position="3" data-value="1" transform="translate(218 0)"><rect width="40" height="32" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">1</text></g>
+<g data-position="4" data-value="1" transform="translate(261 0)"><rect width="40" height="32" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">1</text></g>
+<g data-position="5" data-value="1" transform="translate(304 0)"><rect width="40" height="32" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">1</text></g>
+<g data-position="6" data-value="0" transform="translate(347 0)"><rect width="40" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">0</text></g>
+</g>
+<g data-stage="reference-hits" transform="translate(0 170)" font-family="system-ui,sans-serif" text-anchor="middle" fill="var(--cv-ink)">
+<text x="22" y="22" text-anchor="start" font-size="16" font-weight="650">F1 ref. hits</text>
+<g data-position="1" data-value="0" transform="translate(132 0)"><rect width="40" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">0</text></g>
+<g data-position="2" data-value="3" transform="translate(175 0)"><rect width="40" height="32" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">3</text></g>
+<g data-position="3" data-value="2" transform="translate(218 0)"><rect width="40" height="32" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">2</text></g>
+<g data-position="4" data-value="3" transform="translate(261 0)"><rect width="40" height="32" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">3</text></g>
+<g data-position="5" data-value="2" transform="translate(304 0)"><rect width="40" height="32" fill="var(--cv-signal)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">2</text></g>
+<g data-position="6" data-value="0" transform="translate(347 0)"><rect width="40" height="32" fill="var(--cv-pixel)" stroke="var(--cv-line)"/><text x="20" y="22" font-size="19" font-weight="650">0</text></g>
+</g>
+</svg><figcaption>上兩排是最後一張的遮罩，B 是空場背景。下兩排累計各格超過門檻的次數。固定第一張當參考時，第一張中的物件原位置也會留下差異。</figcaption></figure>
+  <p>沒有空場畫面時，可以等物件移開，把露出的背景補到參考圖。若有一段固定相機拍的影格，也可用各位置的時間中位數估計背景。若物件在第 4 格佔了四張中的三張，樣本就成了 20、80、80、80，中位數是 80，會把物件算進背景。光線變化或相機移動也可能讓原本靜止的區域被標出。</p>
+</section>
+<section id="self-check" data-reader-check>
+  <h2>自查｜最後一張的背景從 20 變成 55</h2>
+  <p>物件仍是 80，空場參考仍是 20，門檻維持 30。第四張與空場相比，有幾格會被標成 1？</p>
+  <details><summary>核對答案</summary><p>六格。四個背景格各差 35，兩個物件格各差 60，都嚴格大於 30。即使相機沒動，舊的參考背景也把這次的光線變化算成前景。</p></details>
+</section>
+<section id="references">
+  <h2>參考教材</h2>
+  <p>González、Woods《Digital Image Processing》第四版 §10.8 的空間方法包含差分、ADI 與建立參考影像。站內六格、灰階與門檻為教學算例。動態背景的延伸可看 Stauffer 與 Grimson 的適應式背景模型。 <a href="https://imageprocessingplace.com/downloads_V3/dip4e_downloads/dip4e_sample_book_material/dip4e_detailed_TOC.pdf#page=11">第四版目錄</a> · <a href="https://cse.buffalo.edu/courses/cse725/peter/Stauffer_1999.pdf">Adaptive Background Mixture Models 原論文</a></p>
+</section>
+<noscript><nav aria-label="課程導覽"><a href="/principle-explorer-pages/computer-vision/watershed-segmentation/">上一篇</a> · <a href="/principle-explorer-pages/computer-vision/thresholding-unit/#article-directory">單元目錄</a> · <a href="/principle-explorer-pages/computer-vision/motion-frequency/">下一篇</a></nav></noscript>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

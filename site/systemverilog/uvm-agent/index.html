@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UVM 主動與被動代理｜原理探索所</title>
+<meta name="description" content="讓同一套 UVM 代理只由一個實例驅動，另一個實例獨立監看；分清多訂閱者與重複記帳。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<style>
+.sv-agent figure{margin:1rem 0;display:flex;flex-direction:column}.sv-agent figure>.figure-actions{order:2;align-self:flex-end;margin:.43rem 0 0}.sv-agent .agent-diagram{display:block;width:100%;height:auto;max-width:29rem;margin-inline:auto}.sv-agent .agent-diagram text{font:15px system-ui,sans-serif;fill:#16382d}.sv-agent .agent-diagram .key{font-weight:750;font-size:16px}.sv-agent .agent-diagram .panel{fill:#edf4ee;stroke:#52705f;stroke-width:1.25}.sv-agent .agent-diagram .audit{fill:#fff4e2;stroke:#8a612d;stroke-width:1.25}.sv-agent .agent-diagram .arrow{fill:none;stroke:#315c50;stroke-width:1.5}.sv-agent :is(figcaption,caption){font-size:.96rem;line-height:1.62;color:#3d584d;text-align:left}.sv-agent figcaption{margin-top:.5rem}.sv-agent caption{padding-bottom:.45rem}.sv-agent table{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums}.sv-agent table th:first-child{width:30%}.sv-agent :is(td,th){padding:.42rem .42rem;border-bottom:1px solid #cad8cf;vertical-align:top;text-align:left}.sv-agent .key-note{background:#edf5ee;border-left:3px solid #286652;padding:.64rem .8rem}.sv-agent code{overflow-wrap:anywhere}.sv-agent pre{padding:.68rem .8rem;border:1px solid #c4d4cc;border-radius:.4rem;background:#f1f5f2;white-space:pre;overflow:auto;font-size:.9rem;line-height:1.5}.sv-agent pre code{overflow-wrap:normal}.sv-agent details{margin:.7rem 0}.sv-agent summary{font-weight:650;cursor:pointer}.sv-agent :is(pre,summary):focus-visible{outline:3px solid #92541e;outline-offset:2px}@media(max-width:34rem){.sv-agent :is(td,th){padding:.36rem .28rem;font-size:.9rem;line-height:1.45}}
+</style><link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css"></head>
+<body class="bond"><main class="bond-page sv-agent" data-article-body>
+<header><p class="eyebrow ui-eyebrow"><a href="/principle-explorer-pages/uvm/">UVM 驗證實務</a> / UVM 主動與被動代理</p>
+<h1 data-search-alias="SystemVerilog UVM uvm_agent active passive 主動代理 被動代理 driver sequencer monitor scoreboard duplicate sample 重複記帳|UVM 主動與被動代理：多一雙眼睛，不多一個驅動器">UVM 主動與被動代理</h1>
+<p class="lede">緩衝器旁想加第二個監看器，用來另外數進出筆數。兩個監看器會看到同一次交付，若都送進同一份交易帳，筆數就會重算。</p>
+<p class="lede">接下來把兩個代理的分工接好，讓一邊負責驅動，兩份觀測各有用途。</p></header>
+<p class="sv-lesson-goal"><strong>這課要會</strong> 說明主動和被動代理各會建立哪些元件。</p>
+<p class="sv-first-rule">代理把與介面有關的元件組在一起。主動端在本例有驅動器、sequencer 和監看器；被動端只觀察，不另驅動同一條線。</p>
+
+<section id="roles"><h2>同一種代理，兩種分工</h2>
+<p><strong>先看圖中的兩個代理。</strong> 找出誰驅動入口，以及兩份監看快照分別送去哪裡。</p><p>沿用<a class="prior-lesson" href="/principle-explorer-pages/systemverilog/uvm-config/">上一課的緩衝器與介面設定</a>。這次把驅動器、排程器和監看器的建構與接線裝進一個 <code>uvm_agent</code>（驗證代理）。主動代理 <code>source</code> 負責送刺激，也監看；被動代理 <code>tap</code> 不送刺激，只重用同一種監看器。</p>
+<figure id="agent-flow">
+<svg class="agent-diagram" viewbox="0 0 360 242" role="img" aria-labelledby="agent-title agent-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="agent-title">同一緩衝器只有一個入口驅動器，兩份觀測各給一個用途</title>
+<desc id="agent-desc">主動代理 source 和被動代理 tap 都觀察單格緩衝器已接好的 bus 介面。只有 source 有驅動器與排程器。source 的監看快照個別送給交易帳比對；tap 的監看快照個別送給獨立計數器。</desc>
+<defs><marker id="agent-arrow" viewbox="0 0 8 8" refx="7" refy="4" markerwidth="8" markerheight="8" orient="auto" markerunits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z" fill="#315c50"></path></marker></defs>
+<rect class="panel" x="51" y="4" width="258" height="49" rx="7"></rect>
+<rect class="panel" x="5" y="84" width="169" height="77" rx="7"></rect><rect class="audit" x="186" y="84" width="169" height="77" rx="7"></rect>
+<rect class="panel" x="5" y="195" width="169" height="39" rx="7"></rect><rect class="audit" x="186" y="195" width="169" height="39" rx="7"></rect>
+<path class="arrow" d="M78 83V55" marker-end="url(#agent-arrow)"></path><path class="arrow" d="M101 54V82" marker-end="url(#agent-arrow)"></path><path class="arrow" d="M270.5 54V82" marker-end="url(#agent-arrow)"></path><path class="arrow" d="M89.5 162V193" marker-end="url(#agent-arrow)"></path><path class="arrow" d="M270.5 162V193" marker-end="url(#agent-arrow)"></path>
+<g text-anchor="middle">
+<g transform="translate(180 0)"><text class="key" y="25">單格緩衝器的介面 bus</text><text y="43">同一份握手與資料</text></g>
+<g transform="translate(89.5 0)"><text class="key" y="107">主動 source</text><text y="129">唯一入口驅動器</text><text y="150">含排程器、監看器</text></g>
+<g transform="translate(270.5 0)"><text class="key" y="107">被動 tap</text><text y="129">沒有入口驅動器</text><text y="150">只有監看器</text></g>
+<g transform="translate(89.5 0)"><text class="key" y="220">核對交易帳</text></g>
+<g transform="translate(270.5 0)"><text class="key" y="220">獨立數握手</text></g>
+</g>
+</svg>
+<figcaption>原本的單格緩衝器不改：<code>source</code> 的驅動器控制入口；兩邊的監看器都讀 <code>bus</code>。上方連線表示誰驅動、誰觀測；下方箭頭才是各自送出的上升緣快照。</figcaption>
+</figure>
+<p>「被動」不是等到測試開始才叫驅動器別動，而是一開始就<strong>不建立驅動器和替它取交易的排程器</strong>；監看器照樣在每個上升緣讀訊號，所以即使沒有握手，也能記下空槽的那一拍。</p>
+</section>
+<section id="mode"><h2>先依模式建構，再接有建立的元件</h2>
+<p>上層把同一份 <code>bus</code> 參照，分別交給 <code>uvm_test_top.source</code> 和 <code>uvm_test_top.tap</code>。兩個代理的設定名都叫 <code>"mode"</code>；值分別是表示主動的 <code>UVM_ACTIVE</code> 與表示被動的 <code>UVM_PASSIVE</code>。代理在建構時讀取模式；<code>get_is_active()</code> 讓後面的建構與接線都判斷同一種模式。</p>
+<p>代理也把 <code>bus</code> 轉交給它自己的子元件。<code>set(this, "drv", "bus", bus)</code> 的範圍是「當前代理下面的 <code>drv</code>」；放在 <code>source</code> 內就到 <code>uvm_test_top.source.drv</code>，不會設定給另一個代理的子元件。下段的 <code>sqr</code> 是排程器，<code>drv</code> 是入口驅動器，<code>mon</code> 是監看器。</p>
+<pre tabindex="0" aria-label="兩種模式都建監看器，只有主動模式建驅動與排程" data-language="systemverilog"><code>mon = new("mon", this);
+if (get_is_active() == UVM_ACTIVE) begin
+  uvm_config_db #(virtual rv_link)::set(this, "drv", "bus", bus);
+  sqr = new("sqr", this);
+  drv = new("drv", this);
+end</code></pre>
+<p>在 <code>connect_phase</code>，也只替主動代理接上驅動器與排程器。本例在開始交易前確認「<code>source</code> 能驅動、<code>tap</code> 只監看」。這是本測試對<strong>同一組入口訊號</strong>的要求，不是 UVM 自動檢查所有接線，也不代表兩條獨立介面只能有一個主動代理。</p>
+</section>
+<section id="uvm-agent-config-object">
+<h2>Agent 的設定物件：模式由 Agent 使用，介面由子元件使用</h2>
+<p><a href="#mode">前面用分開的設定</a>交代了模式與介面。也可以把它們放在同一個設定物件：<code>mode</code> 決定 Agent 要建哪些子元件，<code>vif</code> 指出子元件要讀寫哪個實體介面。收在同一個物件不表示 UVM 自動把設定拆給子元件。</p>
+<figure data-reader-visual>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 604 290" role="img" aria-label="Agent 內有 Sequencer、Driver、Monitor；Driver 向 Sequencer 取交易，Driver 與 Monitor 分別取得指向同一個實體介面的虛擬介面。設定物件的模式控制主動元件是否存在，Monitor 可分開執行檢查與覆蓋率。" style="display:block;max-width:100%;height:auto;margin:auto;background:#fff;border-radius:12px;color:#192a36">
+<defs><marker id="f13arr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#31516a"/></marker></defs>
+<rect x="12" y="12" width="425" height="263" rx="12" fill="#f8fafc" stroke="#647b88"/>
+<g fill="#edf6fa" stroke="#31516a"><rect x="66" y="62" width="124" height="55" rx="6"/><rect x="245" y="62" width="130" height="55" rx="6"/><rect x="245" y="170" width="130" height="72" rx="6"/><rect x="473" y="74" width="118" height="156" rx="6"/></g>
+<rect x="36" y="164" width="154" height="82" rx="6" fill="#fff2dc" stroke="#856a43"/>
+<g stroke="#31516a" stroke-width="2" fill="none" marker-end="url(#f13arr)"><path d="M245 89H192"/><path d="M375 98H471"/><path d="M375 207H471"/><path d="M110 164V120" stroke-dasharray="4 4"/><path d="M155 164V135H262V119" stroke-dasharray="4 4"/></g>
+<g font-size="16" text-anchor="middle" fill="currentColor" font-family="system-ui,sans-serif">
+<text x="49" y="39" font-weight="bold">Agent</text><text x="128" y="83">Sequencer</text><text x="128" y="104">供應交易</text>
+<text x="310" y="83">Driver</text><text x="310" y="104">驅動訊號</text><text x="414" y="88">vif</text>
+<text x="310" y="192">Monitor</text><text x="310" y="214">協定檢查</text><text x="310" y="234">覆蓋率</text><text x="414" y="197">vif</text>
+<text x="532" y="157">實體介面</text><text x="113" y="187" font-weight="bold">設定物件</text><text x="113" y="209">模式 is_active</text><text x="113" y="232">其他設定</text></g>
+</svg>
+<figcaption>依教材圖 13 重製的 UVM 元件關係圖。左側虛線是模式控制，不是交易線；Driver 指向 Sequencer 表示發出取件呼叫，取到的交易則交給 Driver。兩條 <code>vif</code> 箭頭跨出 Agent 邊界，指向類別階層外的同一個實體介面，不表示 Monitor 會驅動它。</figcaption>
+</figure>
+<p>以下是一種<strong>自編的傳遞方式</strong>。假設 <code>rv_agent_cfg</code> 包含 <code>mode</code>（<code>uvm_active_passive_enum</code>）和 <code>vif</code>（<code>virtual rv_link</code>）。上層先填好物件，再在子 Agent 的 <code>build_phase</code> 讀取前寫入指定路徑。Agent 用相同型別讀回物件、確認物件與介面均已設定，才建立元件。<code>monitor</code> 和 <code>driver</code> 各有可接收這個虛擬介面的 <code>vif</code> 成員。</p>
+<pre><code>// 上層的 build_phase（cfg 已填好，a0 是子 Agent 的實例名）
+uvm_config_db#(rv_agent_cfg)::set(this, "a0", "cfg", cfg);
+
+// Agent 的 build_phase（省略已說明的 get 與有效性檢查）
+monitor = rv_monitor::type_id::create("monitor", this);
+monitor.vif = cfg.vif;
+if (cfg.mode == UVM_ACTIVE) begin
+  sequencer = rv_sequencer::type_id::create("sequencer", this);
+  driver = rv_driver::type_id::create("driver", this);
+  driver.vif = cfg.vif;
+end</code></pre>
+<p>本例採<strong>直接指定成員</strong>，所以子元件不用再從設定庫找 <code>cfg</code>。也可像<a href="#mode">本站原例</a>那樣，由 Agent 為子元件寫入虛擬介面、子元件各自 <code>get</code>。兩種方式擇一並對齊讀法，不能搭一半。<code>connect_phase</code> 依同一個模式，只在主動時用 <code>driver.seq_item_port.connect(sequencer.seq_item_export)</code> 接線；被動時 Monitor 仍有 <code>vif</code>，但沒有 Driver 或 Sequencer。若使用 UVM 內建 <code>is_active</code> 來判斷，須以讀到的模式為準；本例直接用 <code>cfg.mode</code>，不會自動替內建欄位改值。</p>
+<p>教材圖 13 畫出了設定物件與兩條虛擬介面參照，但 §3.8.1 的 <code>simple_agent</code> 程式只示範依模式建立、接線，沒有把設定物件或介面向下傳的程式。官方 §4.4.2 的 UBus 示範是上層透過設定庫的階層樣式直接把 <code>vif</code> 設給相符位置；它不是 §3.8 的 Agent 自動轉交。</p>
+<div id="check-uvm-agent-config-object" data-reader-check>
+<h3>自查｜兩個 Agent 都看得到同一介面嗎？</h3>
+<p>上層分別寫入兩份有效的 <code>rv_agent_cfg</code>：<code>a0</code> 的模式為 <code>UVM_PASSIVE</code>，指向介面 A；<code>a1</code> 的模式為 <code>UVM_ACTIVE</code>，指向另一個介面 B。兩個 Agent 都採本節的直接指定方式，但程式漏掉了 <code>monitor.vif = cfg.vif;</code>，沒有其它介面設定。請逐一列出各 Agent 建了什麼；哪個 Driver 能使用介面、哪個 Monitor 能讀到介面；最小修正在哪個位置？</p>
+<details><summary>核對兩個 Agent 的元件與介面</summary><p><code>a0</code> 只建 Monitor；<code>a1</code> 三個元件都建，Driver 可用介面 B。兩個 Monitor 都沒拿到參照。把指定寫在建立 Monitor 後、主動條件外面，<code>a0</code> 就讀介面 A，<code>a1</code> 就讀介面 B。只在主動條件裡補這句仍會漏掉 <code>a0</code>。</p></details>
+</div>
+<p>教材依據：<a href="https://accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=47">Accellera《UVM 1.2 User’s Guide》§3.8，印刷第 41–43 頁、圖 13</a>；上層以階層樣式設定介面的例子見<a href="https://accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=65">§4.4.2，印刷第 59 頁</a>。程式片段與自查為自編，未執行 SystemVerilog 模擬。</p>
+</section>
+
+<section id="subscribers"><h2>兩份觀測分開用，不讓交易帳重算</h2>
+<p>用交付資料 2 那一拍做判斷。若一個監看器分送給交易帳和統計器，各做自己的工作；若兩個監看器都把同一次交付送到同一份帳，這份帳就會收到兩份證據，必須辨認來源才能避免重算。</p><p>兩個監看器讀同一個時脈和同一份 <code>bus</code>。例如 65 ns 的上升緣，同時交出十進位 2、收到十進位 9；兩個監看器各送一份包含這兩件事的快照。這是兩份記錄，不是兩次交出或兩次收到。</p>
+<p>把 <code>source</code> 的快照送給 <code>sb</code>（比對器），核對資料與次序；把 <code>tap</code> 的快照送給 <code>audit</code>（獨立計數器），只證明被動端也看到了同樣數目的握手。<code>analysis_export</code> 是這個訂閱元件接收快照的入口。</p>
+<pre tabindex="0" aria-label="主動與被動監看的快照分別送到交易帳和計數器" data-language="systemverilog"><code>source_agent.mon.samples.connect(sb.samples);
+tap_agent.mon.samples.connect(audit.analysis_export);</code></pre>
+<p class="key-note"><strong>一份觀測可以給不同用途，不能把重複的觀測當成更多交易。</strong>同一個監看器也可以同時送給比對器和另一個統計元件，兩者各處理一次。若反過來把兩個監看器都接進本例同一個交易帳，帳會在同一個上升緣收到兩份快照。</p>
+</section>
+
+<section id="tlm-direct-put-get">
+<h2>直接 put／get：誰發出呼叫，誰交出交易？</h2>
+<p>先看沒有 FIFO 的情況。<a href="/principle-explorer-pages/uvm/transactions/#response">交易</a>是一次要傳的工作資料；這兩張圖的資料都從 producer 流向 consumer，差別在於誰先開口。<code>put()</code> 是 producer 呼叫 consumer 把資料送過去；<code>get()</code> 是 consumer 呼叫 producer，把資料拿回來。</p>
+<div class="note-grid"><figure data-reader-visual><img src="/principle-explorer-pages/systemverilog/uvm-agent/uvm-fig4-direct-put.native.svg" alt="直接 put：producer 的呼叫和資料都往 consumer，consumer 的 imp 提供方法。"><figcaption>圖 4：呼叫和資料同向。</figcaption></figure><figure data-reader-visual><img src="/principle-explorer-pages/systemverilog/uvm-agent/uvm-fig5-direct-get.native.svg" alt="直接 get：consumer 的呼叫往 producer，交易再從 producer 回到 consumer。"><figcaption>圖 5：呼叫與資料回傳方向相反。</figcaption></figure></div>
+<p>這兩個都是阻塞 task。被呼叫的方法在呼叫方的流程中執行，方法返回後，這個呼叫方才會執行下一句。「阻塞」是必須等方法做完，不表示每次一定會耗掉模擬時間。其他不相干的流程不會因此一起停下。</p>
+<p>在宣告裡，<code>port#(T)</code> 是發出呼叫的端點，<code>export#(T)</code> 可以把已提供的方法接到外層，<code>imp#(T, 提供者類別)</code> 才會把呼叫交給提供者的實作。原圖把提供端畫出來，書中的變數也用 <code>put_export</code> 或 <code>get_export</code> 命名；要靠宣告判斷，這兩個直接例的類別實際是 <code>uvm_blocking_put_imp</code> 和 <code>uvm_blocking_get_imp</code>。接線兩端需要相同交易型別，提供端也要有呼叫端要求的方法。</p>
+<p><a href="/principle-explorer-pages/courses/labs/uvm-tlm-direct/?mode=put">用原例切換 put／get 並匯出圖</a>。下一段再看<a href="#tlm-fifo-blocking">加 FIFO 之後兩條流程如何各自運作</a>。工作台只示意呼叫與回傳，不是 SystemVerilog 模擬。</p>
+<div id="check-tlm-direct-put-get" data-reader-check="">
+<h3>自查｜誰需要等到第 3 拍？</h3>
+<p>第 2 拍 consumer 呼叫沒有 FIFO 的阻塞 <code>get()</code>。producer 提供的 task 要等到第 3 拍才準備好交易並返回。consumer 第 2 拍能繼續執行呼叫之後的下一句嗎？這次的呼叫方向與資料方向各是什麼？</p>
+<details><summary>核對呼叫、回傳和等待</summary><p>不能。consumer 呼叫 producer 後，這條流程要等到第 3 拍 task 返回，consumer 才能繼續。呼叫由 consumer 指向 producer，交易則由 producer 回到 consumer。只有題目指定的方法會等一拍；不是每次 <code>get()</code> 都要等一個時脈。</p></details>
+</div>
+<p class="figure-note">主教材：<a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=15">Accellera《UVM 1.2 User’s Guide》§2.3.1.3，印刷頁 9–10，圖 4／5</a>。自查的等待條件為自製。</p>
+</section>
+<section id="tlm-fifo-blocking">
+<h2>一般 TLM FIFO：滿了要等，還是立即回報？</h2>
+<p>送的人和取的人不必同時呼叫。兩者可以各跑各的流程：<code>producer</code> 用 <code>put()</code> 把交易交給 FIFO，<code>consumer</code> 用 <code>get()</code> 取出；FIFO 把先收到的交易先交付。從接線看，<code>get()</code> 的呼叫由 consumer 指向 FIFO，拿回來的資料則往相反方向走。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/systemverilog/uvm-agent/uvm-fig6-tlm-fifo.native.svg" alt="producer 的 put port 接到一般 FIFO 寫入端，consumer 的 get port 接到 FIFO 讀取端；資料從左端沿 FIFO 到右端。"><figcaption>圖 6 重製。兩邊是獨立流程，FIFO 接在中間；這裡不是用 <code>write()</code> 廣播的分析 FIFO。</figcaption></figure>
+<div class="table-wrap"><table><thead><tr><th>想做什麼？</th><th>可以等：阻塞呼叫</th><th>不想等：立即回報</th></tr></thead><tbody>
+<tr><th scope="row">存一筆</th><td><code>put()</code>；若滿了，這個呼叫等到能存入。</td><td><code>try_put()</code>；能存回傳 1，滿了回傳 0，沒有存入。</td></tr>
+<tr><th scope="row">取走最早的一筆</th><td><code>get()</code>；若空了，這個呼叫等到有資料。</td><td><code>try_get()</code>；成功回傳 1 並取走；否則回傳 0，不把輸出當有效交易使用。</td></tr>
+<tr><th scope="row">只看最早的一筆</th><td><code>peek()</code>；若空了會等，有資料也不會移除。</td><td><code>try_peek()</code>；有資料回傳 1 但不取走；無資料回傳 0。</td></tr>
+</tbody></table></div>
+<p>例如 FIFO 只有一格、裡面有 T1，先用 <code>peek()</code> 看見 T1，再用 <code>get()</code> 才真的取走 T1。只看不會騰出空位，也不代表替類別物件做出獨立副本。如果下一次可能要改交易內容，別把 FIFO 回傳當成自動深拷貝。容量的建構預設值是 1；容量設定為 0 表示沒有上限，不是不能存。</p>
+<p><a href="/principle-explorer-pages/courses/labs/uvm-tlm-fifo/">用一格 FIFO 重開同一例</a>。在示意工作台比較等候與立即回報，再<a href="#tlm-hierarchy">看如何接到外層</a>。這裡只示意呼叫與佇列狀態，不定義 SystemVerilog 的實際排程時刻。</p>
+<div id="check-tlm-fifo-blocking" data-reader-check="">
+<h3>自查｜看見交易之後，空位有沒有出現？</h3>
+<p>FIFO 容量為 1，起初有 T7，只有一個存入方和一個取出方。依序做四件事：取出方先 <code>try_peek()</code>，存入方 <code>try_put(T8)</code>，取出方 <code>try_get()</code>，存入方再次 <code>try_put(T8)</code>。四步間沒有其他操作。每一步會回傳 0 還是 1？最後 FIFO 裡是什麼？</p>
+<details><summary>核對成功旗標與佇列內容</summary><p>依序為 1、0、1、1。第一步只看到 T7，FIFO 還滿；第二步不能存。第三步真的取走 T7，第四步才存入 T8。最後只有 T8。</p></details>
+</div>
+<p class="figure-note">主教材：<a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=17">Accellera《UVM 1.2 User’s Guide》§§2.3.1.4–2.3.1.5，印刷頁 10–11，圖 6</a>。方法與容量另核對<a href="https://www.accellera.org/images/downloads/standards/uvm/UVM_Class_Reference_Manual_1.2.pdf">同版 Class Reference</a> §14；題目為自製。</p>
+</section>
+<section id="tlm-hierarchy">
+<h2>跨階層的 TLM：把子元件的接點接到外層</h2>
+<p>頂層只要知道 <code>producer</code> 要送交易、<code>consumer</code> 能收交易，不需要直接碰兩邊內部的元件。做法是先在父子元件之間接出對外的接點，再由頂層把兩個接點連起來。接點本身不存交易；圖中兩個 FIFO 才各有一份佇列。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/systemverilog/uvm-agent/uvm-fig7-tlm-hierarchy.native.svg" alt="兩個父元件各包含一個 FIFO。轉換元件的 put port 經 producer 邊界、consumer 邊界接到第二個 FIFO；conv 和 drv 各自用 get 取出前方 FIFO 的資料。"><figcaption>指南圖 7 重製。C 把子元件的呼叫接到外層；E 把外層的收件接點接回內部實作。A–F 是接線編號，不是模擬時刻。</figcaption></figure>
+<div class="table-wrap"><table><thead><tr><th>位置</th><th>在這一層怎麼接</th><th>作用</th></tr></thead><tbody>
+<tr><th scope="row">A、B、F</th><td>同層的 port 接另一元件的 export</td><td>A 存入第一個 FIFO；B 讓 <code>conv</code> 取第一個 FIFO；F 讓 <code>drv</code> 取第二個 FIFO。</td></tr>
+<tr><th scope="row">C</th><td>子元件的 port 接父元件的 port</td><td><code>conv</code> 的 <code>put()</code> 往外走到 <code>producer</code> 的接點。</td></tr>
+<tr><th scope="row">D</th><td>頂層把 producer 的 port 接 consumer 的 export</td><td>把兩個同層元件接起來；頂層不用知道 FIFO 的名稱。</td></tr>
+<tr><th scope="row">E</th><td>父元件的 export 接子元件的 export</td><td><code>consumer</code> 對外接到的 <code>put()</code>，由它內部 FIFO 實作。</td></tr>
+</tbody></table></div>
+<p>讀程式時，先看是哪一層在接線。C 在 <code>producer</code> 內寫 <code>conv.put_port.connect(put_port)</code>；D 在頂層寫 <code>producer.put_port.connect(consumer.put_export)</code>；E 在 <code>consumer</code> 內寫 <code>put_export.connect(fifo.put_export)</code>。這裡用圖上的名稱指稱元件；同一條路上的交易型別必須相容。</p>
+<p>追這筆資料時，先看 <code>conv</code> 怎麼取，再看它怎麼送。B 的 <code>get()</code> 是 <code>conv</code> 向第一個 FIFO 發出呼叫，拿回的資料則從 FIFO 回到 <code>conv</code>。送出時，呼叫沿 C、D、E 到第二個 FIFO，之後才由 <code>drv</code> 透過 F 自己取走；E 不會主動把交易推給 <code>drv</code>。</p>
+<p><a href="/principle-explorer-pages/courses/labs/uvm-tlm-hierarchy/">在同一案例追 A–F 並匯出接線圖</a>。這是呼叫路徑的教學模型，不是 SystemVerilog 模擬。</p>
+<div id="check-tlm-hierarchy" data-reader-check="">
+<h3>自查｜頂層的線還在，為什麼收不到？</h3>
+<p>第一個 FIFO 有一筆交易，B、C、D、F 都接好，但 E 漏接。<code>conv</code> 從第一個 FIFO 取出後，再呼叫 <code>put()</code>。請指出這個呼叫缺了哪一段實作路徑，以及應由哪個元件，將哪兩個接點接起來。圖上的 <code>drv</code> 能靠 F 拿到這筆交易嗎？</p>
+<details><summary>核對呼叫路徑</summary><p>缺的是 <code>consumer</code> 的對外 export 通往它內部 FIFO 的 put export。由 <code>consumer</code> 在接線階段把自己的 export 接到子 FIFO 的 export；不是讓頂層或 <code>drv</code> 接進去。只有 D 接好並不會讓交易抵達 FIFO；未修 E 前，F 不能取到這筆。這是在定位接線缺漏，不預測特定模擬器的報錯時刻。</p></details>
+</div>
+<p class="figure-note">主教材：<a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=19">Accellera《UVM 1.2 User’s Guide》§2.3.2，印刷頁 12–14，圖 7 與表 1</a>。</p>
+</section>
+<section id="tlm-binding-compatibility">
+<h2>TLM 接線何時生效？型別相同還要看什麼？</h2>
+<p>同層元件由父元件在 <code>connect_phase</code> 設定接線。接線收集完，UVM 在呼叫 <code>end_of_elaboration_phase</code> 之前會把相連的 port、export 解析到最後的實作端。所以先看<a href="#tlm-hierarchy">圖 7 中誰負責接哪一段</a>，再追到提供方法的端點；運行時不是每次呼叫才逐層搜尋，也不等到 <code>end_of_elaboration_phase</code> 才補接線。</p>
+<p>能不能接，需要同時滿足兩個條件：<strong>交易型別相同</strong>，而且<strong>提供端的方法涵蓋呼叫端所需</strong>。多提供方法沒問題，少一種才不行。</p>
+<div class="table-wrap"><table><thead><tr><th>同樣傳 T 的呼叫端</th><th>提供端的方法</th><th>能接嗎？</th></tr></thead><tbody>
+<tr><th scope="row">blocking_put_port：只需 put</th><td>blocking_put_export：只有 put</td><td>能。</td></tr>
+<tr><th scope="row">blocking_put_port：只需 put</th><td>put_export：有 put、try_put、can_put</td><td>能。提供的方法多一些，並不妨礙使用 put。</td></tr>
+<tr><th scope="row">put_port：需要 put、try_put、can_put</th><td>blocking_put_export：只有 put</td><td>不能。型別配對了，方法仍少了兩種。</td></tr>
+</tbody></table></div>
+<p><a href="/principle-explorer-pages/courses/labs/uvm-tlm-hierarchy/?edge=D">在圖 7 比較型別與方法是否相容</a>。這是接線判斷示意，不是在網頁編譯 SystemVerilog。</p>
+<div id="check-tlm-binding-compatibility" data-reader-check="">
+<h3>自查｜兩條線分別少了什麼？</h3>
+<p>一個父元件在 <code>connect_phase</code> 比較兩條接線。甲的呼叫端要傳 <code>req</code>，並需要阻塞與非阻塞 put；提供端也收 <code>req</code>，卻只提供阻塞 put。乙的呼叫端只要阻塞 put 且要傳 <code>req</code>；提供端有完整 put 方法，但收的是另一個類別 <code>resp</code>。哪條是方法不足、哪條是型別不合？</p>
+<details><summary>核對兩個接線條件</summary><p>甲的方法不足：同是 <code>req</code>，但只有阻塞 put，不能接給需要完整 put 介面的呼叫端。乙的型別不合：方法足夠，<code>req</code> 和 <code>resp</code> 卻不是同一交易型別。兩條都不能接。</p></details>
+</div>
+<p class="figure-note">主教材：<a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=17">Accellera《UVM 1.2 User’s Guide》§§2.3.1.6–.8，印刷頁 11–12</a>；接線解析階段另核同版 <code>uvm_port_base</code>。自查為自製。</p>
+</section>
+<section id="analysis-port-fanout">
+<h2>分析埠：取出一筆資料，再分送給多個觀察者</h2>
+<p>Accellera 指南圖 8 把兩件事畫在一起。主路上，<code>producer</code> 用 <code>put()</code> 把交易放進一般 TLM FIFO；<code>consumer</code> 用 <code>get()</code> 從 FIFO 取走它。取到之後，才由 <code>consumer</code> 的分析埠把這筆交易送給兩個觀察者。它們不是分頭去 FIFO 拿交易，也不是各拿走一份佇列資料。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/systemverilog/uvm-agent/uvm-fig8-analysis-fanout.native.svg" alt="producer 將交易交給 TLM FIFO，consumer 取出；consumer 的菱形分析埠把同一筆交易送給 sub 與 sub2。"><figcaption>指南圖 8：主路是 FIFO 的 put／get，支路是 consumer 呼叫分析埠的 write。<a href="/principle-explorer-pages/courses/labs/uvm-analysis-fanout/?subscribers=2">重開兩個訂閱端的教學範例</a>。</figcaption></figure>
+<p>這個例子的分析埠是 <code>uvm_analysis_port#(my_trans)</code>。訂閱端也要接收 <code>my_trans</code>。在上層環境的 <code>connect_phase</code>，把 <code>consumer.ap</code> 分別接上兩個訂閱端的 <code>analysis_export</code>。取走交易後，consumer 呼叫一次 <code>ap.write(t)</code>，分析埠會依序呼叫各訂閱端的 <code>write(t)</code>。</p>
+<ul><li><strong>沒接觀察者：</strong><code>write(t)</code> 直接返回；主路仍可照常取走一筆。</li><li><strong>接了兩個：</strong>同一輪會各呼叫一次。<code>write()</code> 是不能等待模擬時間的函式，這兩次呼叫都在同一個 delta（同一模擬時刻的更新步）完成，但不是同時並行執行。</li></ul>
+<p>若交易是類別物件，兩邊收到的是<strong>同一個物件的參照</strong>，不是兩份獨立物件。要改資料，應先做本地副本。若某個訂閱端需要等時脈再處理，可以另接<a href="/principle-explorer-pages/systemverilog/uvm-analysis-fifo/#connection">分析 FIFO</a>；那不是圖 8 主路上的一般 TLM FIFO。</p>
+<div id="check-analysis-port-fanout" data-reader-check>
+<h3>自查｜兩個觀察者會讓 FIFO 少兩筆嗎？</h3>
+<p>主路 FIFO 裡只有一筆 <code>my_trans</code>，值是 7。consumer 取出它後呼叫一次 <code>ap.write(t)</code>。兩個同型的訂閱端依序被呼叫；第一個先複製交易，再把副本改成 9，第二個只讀原物件。這一輪 FIFO 被取走幾筆？第二個看見 7 還是 9？若拔掉兩個訂閱端，下一回主路對一筆新交易還能照常取走嗎？</p>
+<details><summary>核對主路筆數與觀察到的數值</summary><p>FIFO 只被取走一筆。第一個改的是副本，第二個仍看見 7。拔掉兩個訂閱端後，分析埠沒有可呼叫的對象，直接返回；只要主路有資料，consumer 還是能從一般 TLM FIFO 取走一筆。</p></details>
+</div>
+<p class="figure-note">主教材：<a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=21">Accellera《UVM 1.2 User’s Guide》§2.3.3，印刷頁 14–16，圖 8</a>。工作台是行為示意，不是 SystemVerilog 編譯或模擬結果。</p>
+</section>
+<section id="worked-check" data-prose-estimate="exclude"><h2>手算與自我檢查</h2>
+<p>同一拍出口交出 2、入口收下 9。主動代理和被動代理的 monitor 都正常，但兩個輸出接到同一個 scoreboard。Scoreboard 會收到幾份快照？應該怎麼接線？</p>
+<details class="reading-check"><summary>核對推理</summary><p>同一拍會進來兩份快照。Scoreboard 處理第一份後，待交資料只剩 9。第二份仍記著「交出 2」，可能立刻出現資料不符。保留 <code>source</code> 的監看連到 scoreboard，將 <code>tap</code> 的監看接到獨立的 <code>audit</code>。</p></details>
+</section>
+<section id="sources"><h2>教材與適用範圍</h2>
+<p>本例用兩個代理監看同一條連線，目的只是對照驅動權與觀測分工。若不需要驗證第二條觀測路徑，通常一個監看器分送給不同訂閱者就夠；若改成兩條獨立連線，要保留各自來源再決定如何比對。</p>
+<ul><li><a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf">Accellera《UVM 1.2 User’s Guide》</a>，§2.3.2（印刷頁 12–14，圖 7）：跨階層的 TLM 連接；§2.3.3：分析連接與多個訂閱者；§§3.8–3.8.2（頁 41–43）：代理、主動與被動模式及元件連接。</li>
+<li><a href="https://www.accellera.org/images/downloads/standards/uvm/UVM_Class_Reference_Manual_1.2.pdf">Accellera《UVM 1.2 Class Reference》</a>，§10.3：設定的相對路徑；<code>uvm_agent</code>、<code>get_is_active()</code>：代理模式。</li></ul>
+<noscript><p><a href="/principle-explorer-pages/uvm/#unit-directory">回 UVM 單元目錄</a></p></noscript>
+</section>
+<div hidden><a id="lab" href="/principle-explorer-pages/uvm/capstone/#uvm-agent-work" data-practice-destination></a><a id="program" href="/principle-explorer-pages/uvm/capstone/#uvm-agent-program" data-practice-destination></a><a id="practice" href="/principle-explorer-pages/uvm/capstone/#uvm-agent-practice" data-practice-destination></a></div></main><script defer src="/principle-explorer-pages/course-ui.js"></script><script defer src="/principle-explorer-pages/course-tools.js"></script><script src="/principle-explorer-pages/courses/code-blocks.js" defer></script><script src="/principle-explorer-pages/systemverilog/legacy-reading.js" defer></script></body></html>

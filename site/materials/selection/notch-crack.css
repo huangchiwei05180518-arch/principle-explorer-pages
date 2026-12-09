@@ -1,0 +1,19 @@
+.notch .nc-figure{margin-block:1.05rem;padding:clamp(.55rem,2vw,1rem);border:1px solid #b7c9be;border-radius:.8rem;background:#fff}
+.notch .nc-figure svg{display:block;width:min(100%,27rem);margin:.4rem auto}
+.notch .nc-figure figcaption{border-top:1px solid #dae5db;padding-top:.55rem;line-height:1.65}
+.nc-panel{fill:#e5eee8;stroke:#527262;stroke-width:1.4}.nc-hole{fill:white;stroke:#28513e;stroke-width:2}
+.nc-force{stroke:#246451;stroke-width:3;fill:none;stroke-linejoin:round}
+.nc-mark{stroke:#8f4827;stroke-width:1.35;stroke-dasharray:3 2;fill:none}.nc-pin{fill:#8f4827;stroke:#fff;stroke-width:1;stroke-dasharray:none}
+.nc-letter{font:700 18px system-ui,sans-serif;fill:#284a3a}
+.notch .nc-control{display:flex;align-items:center;gap:.5rem;width:fit-content;min-height:44px;font-weight:650;cursor:pointer}
+.notch .nc-control input{width:1.2rem;height:1.2rem;margin:0;accent-color:#206954}
+.notch .nc-mark,.notch .nc-key{display:none}.notch .nc-two:has(#nc-guide:checked) :is(.nc-mark,.nc-key){display:inline}
+.nc-slit{fill:white;stroke:#764525;stroke-width:1.7;stroke-linejoin:round}
+.nc-line{stroke:#70432a;stroke-width:1.6;fill:none}.nc-badge{fill:#794528}
+.notch .nc-label text{fill:white;font:700 18px system-ui,sans-serif}
+.notch .nc-records,.notch .nc-ledger{margin:1rem 0;border:1px solid #c3cfc4;background:white;border-radius:.75rem;overflow-wrap:break-word}
+.notch :is(.nc-records,.nc-ledger) dt{font-weight:750;padding:.7rem 1rem 0}
+.notch :is(.nc-records,.nc-ledger) dd{margin:0;padding:.2rem 1rem .85rem}
+.notch :is(.nc-records,.nc-ledger) dd+dt{border-top:1px solid #d4e0d6}
+.notch summary{min-height:44px}
+@media print{.notch .nc-mark,.notch .nc-key{display:inline!important}.notch .nc-control{display:none}}

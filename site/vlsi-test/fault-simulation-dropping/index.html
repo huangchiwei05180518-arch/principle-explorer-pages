@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>故障模擬：從逐次重算到故障丟棄｜原理探索所</title>
+<meta name="description" content="故障模擬先有測試向量，再找這些向量能偵測哪些故障。最簡單的做法是給一個向量、跑一遍正常網表，再為清單中每個故障重跑一遍。這種逐一模擬容易當參考答案。當故障變多，可以把相同的閘運算合在一起，或只追蹤哪些故障會改變各訊號。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="故障模擬|Fault dropping|Deductive|Parallel fault simulation">故障模擬：從逐次重算到故障丟棄</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-test/previews/fault-simulation-dropping.svg" width="520" height="140" alt="故障模擬：從逐次重算到故障丟棄" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">故障模擬先有測試向量，再找這些向量能偵測哪些故障。最簡單的做法是給一個向量、跑一遍正常網表，再為清單中每個故障重跑一遍。這種逐一模擬容易當參考答案。當故障變多，可以把相同的閘運算合在一起，或只追蹤哪些故障會改變各訊號。</p>
+<section id="parallel"><h2>一個字同時計算多個電路</h2>
+<p>沿用多工器，固定向量 111。把一個位元字的四個位元依序分給正常、A→U/0、A 線幹／0、W/0。四欄每欄只帶自己那個故障。每過一個閘，用 AND、OR、NOT 同時算四個位元，然後在相應的位置用遮罩覆寫被強制的那一欄。原始 A 在第三欄覆寫為 0，A→U 還要在第二欄另覆寫。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="一個字同時計算多個電路"><table data-reading-table="standard" aria-label="一個字同時計算多個電路">
+<thead>
+<tr>
+<th scope="col">位置</th>
+<th scope="col">四個位元（正常 → W/0）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A 在 U 的輸入端</td>
+<td>1001</td>
+</tr>
+<tr>
+<td>N</td>
+<td>0010</td>
+</tr>
+<tr>
+<td>U</td>
+<td>1001</td>
+</tr>
+<tr>
+<td>W</td>
+<td>0010</td>
+</tr>
+<tr>
+<td>Y</td>
+<td>1011</td>
+</tr>
+</tbody>
+</table></div>
+<p>因正常位元為 1，只有第二欄的 0 是本次偵測。這個例子是固定向量、平行多故障。若把位元改成多個向量而固定一個故障，就是另一種平行方向。本例的位元式推理使用已知 0、1，加入 X 時需要額外編碼。</p>
+</section>
+<section id="deductive"><h2>用故障集合追過重匯合</h2>
+<p>演繹式模擬先算每個訊號的正常值，維護集合 L(s)，其中每個故障若獨自施加，都會使 s 翻轉。正常 A=1，因此 A/0 進入兩條分支的集合。A→U/0 只加入送 U 的那份。然後用閘的正常輸入值決定集合運算，並將該閘輸出自身的相反 stuck-at 加入。</p>
+<p>在向量 111，正常 U=1、W=0。OR 的輸出要翻成 0，必須故障讓 U 下降且不讓 W 上升。因此在輸出故障注入前取 L(U) 減 L(W)。若故障同時出現在兩份集合，OR 兩腳改成 0、1，Y 仍為 1。這就是為什麼要把同一個重匯合故障消掉。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="用故障集合追過重匯合"><table data-reading-table="standard" aria-label="用故障集合追過重匯合">
+<thead>
+<tr>
+<th scope="col">位置</th>
+<th scope="col">會翻轉的故障集合</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>U</td>
+<td>{A/0, A→U/0, B/0, U/0}</td>
+</tr>
+<tr>
+<td>W</td>
+<td>{A/0, A→N/0, N/1, W/1}</td>
+</tr>
+<tr>
+<td>Y</td>
+<td>{A→U/0, B/0, U/0, Y/0}</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="dropping"><h2>何時可以丟棄已偵測的故障？</h2>
+<p>若只需要最後偵測數與首次命中，可在每次觀測後把已偵測的故障從待模擬清單移出，並在結果表保留它的命中。先用 111 偵測 4 個，待模擬由 18 降至 14。再用 110，新偵測的是 A 線幹／0，另四個已在上一組命中。最後記 5/18，待模擬剩 13 個。若要完整矩陣、從診斷症狀比對每個向量，或要算每個故障被幾組向量命中，就不能在首個命中後直接跳過。</p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>把 111 和 110 對調，最後覆蓋會改嗎？</p><details><summary>看解答</summary><p>110 先命中 5 個，111 沒有新的故障。最終仍為 5/18，首次命中的記錄會不同。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>李建模《VLSI Test》5.1 PDF 第 9、11 頁，5.2 第 2–4 頁，5.3 第 3–8 頁。位元欄、集合與順序為同一多工器的可重算例。</p></section>
+<p class="directory-note"><a href="/principle-explorer-pages/vlsi-test/combinational-atpg/">下一單元 U4 可測性與組合 ATPG</a></p>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-test/fault-equivalence-dominance/">上一篇</a> <a href="/principle-explorer-pages/vlsi-test/fault-coverage-and-simulation/">返回單元</a> <a href="/principle-explorer-pages/vlsi-test/scoap/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

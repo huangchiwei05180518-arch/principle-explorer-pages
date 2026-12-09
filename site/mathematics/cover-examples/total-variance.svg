@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 160" role="img" aria-label="Three packet probabilities placed on a common scale">
+<rect width="650" height="160" fill="#142a30"/>
+<path d="M58 99H592" stroke="#a3b5ad" stroke-width="2"/>
+<g fill="#ebf0e7" font-size="17" font-family="system-ui,sans-serif" text-anchor="middle">
+<text x="192" y="125">1/4</text><text x="259" y="125">3/8</text><text x="458" y="125">3/4</text>
+<text x="159" y="56">Low load</text><text x="280" y="42" fill="#f7c691">Overall</text><text x="458" y="56">High load</text>
+</g>
+<path d="M159 61L192 99 M280 48L259 99 M458 62V99" fill="none" stroke="#88c9b4" stroke-width="2"/>
+<circle cx="192" cy="99" r="5" fill="#88c9b4"/><circle cx="259" cy="99" r="6" fill="#f7c691"/><circle cx="458" cy="99" r="5" fill="#88c9b4"/>
+</svg>

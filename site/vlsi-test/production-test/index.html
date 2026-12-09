@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>製造測試要在哪裡判定一顆晶片能出貨｜原理探索所</title>
+<meta name="description" content="製造測試在指定條件下施加刺激、量測實體晶片的回應，再依判定準則決定通過或失敗。一次可重現的判定至少需要輸入或測試向量、觀測點、取樣時間、供電和時脈等條件，以及可接受的預期值或量測區間。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="製造測試|ATE|製造測試與驗證">製造測試要在哪裡判定一顆晶片能出貨</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-test/previews/production-test.svg" width="520" height="140" alt="製造測試要在哪裡判定一顆晶片能出貨" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">製造測試在指定條件下施加刺激、量測實體晶片的回應，再依判定準則決定通過或失敗。一次可重現的判定至少需要輸入或測試向量、觀測點、取樣時間、供電和時脈等條件，以及可接受的預期值或量測區間。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 259" role="img" aria-label="基準測試的四種判定結果依真實良窳與測試輸出排列" width="560" height="259" data-lesson-diagram=""><title>Base test decision matrix</title><g font-family="Arial,sans-serif" fill="#1d343a"><text x="22" y="28" font-size="17">Base test · Lot 10,000</text><text x="244" y="64" font-size="17" text-anchor="middle">True good: 9,800</text><text x="431" y="64" font-size="17" text-anchor="middle">True bad: 200</text><text x="24" y="114" font-size="17">PASS</text><rect x="155" y="78" width="178" height="62" rx="3" fill="#d7eee6" stroke="#799793"/><text x="244" y="102" font-size="17" text-anchor="middle">True pass</text><text x="244" y="127" font-size="17" text-anchor="middle">9,780</text><rect x="341" y="78" width="178" height="62" rx="3" fill="#f5ddd6" stroke="#799793"/><text x="430" y="102" font-size="17" text-anchor="middle">Escape</text><text x="430" y="127" font-size="17" text-anchor="middle">80</text><text x="24" y="182" font-size="17">FAIL</text><rect x="155" y="146" width="178" height="62" rx="3" fill="#f8e4bd" stroke="#799793"/><text x="244" y="170" font-size="17" text-anchor="middle">False reject</text><text x="244" y="195" font-size="17" text-anchor="middle">20</text><rect x="341" y="146" width="178" height="62" rx="3" fill="#d7eee6" stroke="#799793"/><text x="430" y="170" font-size="17" text-anchor="middle">True reject</text><text x="430" y="195" font-size="17" text-anchor="middle">120</text><text x="22" y="245" font-size="17">Pass: 9,860     Outgoing DPM: 8,113.59</text></g></svg><figcaption>基準測試的四種判定結果依真實良窳與測試輸出排列</figcaption></figure>
+<section id="verification"><h2>設計驗證和製造測試各在哪裡工作</h2>
+<p>設計驗證先問「設計描述是否符合規格」。例如 RTL 中有一種加法器進位算錯，即使每顆晶片的製程都理想，實作仍共同犯錯。製造測試則在既定設計下抽查每顆晶片的可觀測行為。同一份設計中，局部斷線、短接或接觸電阻偏高可能只讓部分晶片失敗。一個矽晶片上的 FAIL 也可能來自插座接觸、量測設定或設計本身；FAIL 能用於分流，根因要經診斷或其他證據確認。</p>
+<p>以加法器的單一輸出位為例，某個向量的期望輸出是 1。若晶片穩定輸出 0，對這個觀測點的比較會失敗。若它在較慢的測試下終於到 1，但規定的時脈邊緣到了仍為 0，低速邏輯測試可能放行，按額定時間取樣的延遲測試則可能拒收。輸入一樣，測試要區分的行為取決於何時取樣。</p>
+</section>
+<section id="test-dimensions"><h2>測試目的、站點和技術是三個維度</h2>
+<div class="table-scroll" tabindex="0" role="region" aria-label="測試目的、站點和技術是三個維度"><table data-reading-table="standard" aria-label="測試目的、站點和技術是三個維度">
+<thead>
+<tr>
+<th scope="col">維度</th>
+<th scope="col">決定的問題</th>
+<th scope="col">例子</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>目的</td>
+<td>這次拿結果做什麼？</td>
+<td>量產篩選、特性量測、可靠度試驗、故障診斷</td>
+</tr>
+<tr>
+<td>站點</td>
+<td>何時、在哪個介面施測？</td>
+<td>晶圓探測、封裝後終測、板級或系統級</td>
+</tr>
+<tr>
+<td>技術</td>
+<td>刺激和量測什麼？</td>
+<td>DC 參數、低速布林向量、額定時序測試、功能測試</td>
+</tr>
+</tbody>
+</table></div>
+<p>晶圓測試可及早攔下部分不良裸晶，節省後續封裝與終測。封裝後的測試則可碰到晶圓階段未觀察到的封裝接線問題及不同量測條件。分級也可以使用量測結果，例如依可達時脈分成不同產品規格。各站實際交換的項目依產品與成本配置。</p>
+</section>
+<section id="batch"><h2>四種判定共用一個批次</h2>
+<p>接下來三篇共用一批 10,000 顆合成晶片。假定用額外的參考判定知道其中 9,800 顆良好、200 顆不良。基準測試對其中 80 顆不良品輸出 PASS，對 20 顆良品輸出 FAIL。於是正確放行 9,780 顆，正確拒收 120 顆。80 顆是漏測（test escapes），20 顆是誤判拒收（false rejects／overkill）。量產通常只會直接看見 PASS／FAIL；要估這四格得另有抽樣複測、診斷或場域資料。</p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2>
+<p><strong>題目</strong>　有 100 顆在晶圓階段 PASS，最後封裝測試有 3 顆 FAIL。僅憑這個數字，能說晶圓測試漏測 3 顆嗎？</p>
+<details><summary>看解答</summary><p><strong>核對</strong>　要知道同一顆在兩個時點的真實狀態。3 顆可能晶圓時就有缺陷，也可能在封裝後才產生缺陷，或其中有誤判。選一批做對照複測並確認故障何時發生，才有資料估晶圓站的漏測。</p></details>
+</section>
+<section id="references"><h2>教材對照</h2><p>李建模《VLSI Test》1.1 PDF pp.4–5、1.2 PDF pp.2–6。此批次與加法器觀測例為自製。</p></section>
+<nav aria-label="課程導覽"> <a href="/principle-explorer-pages/vlsi-test/test-quality-cost/">返回單元</a> <a href="/principle-explorer-pages/vlsi-test/quality/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

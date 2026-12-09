@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>共晶、包晶與相律｜原理探索所</title>
+<meta name="description" content="從水平線上下的相區判斷冷卻反應，理解固定壓力下的相律。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/materials/mixture-equilibrium/figures.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="材料科學">
+<main id="main" data-article-body>
+<h1>共晶、包晶與相律</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/article-covers/eutectic-and-peritectic.svg" width="520" height="152" alt="共晶由液相得到兩個固相；包晶則由液相和一個固相得到另一個固相。" fetchpriority="high" decoding="async">
+  <a class="article-cover-link" href="#free-energy-plot">看圖解</a>
+</div>
+<!-- article-cover:end -->
+<p><b>先看冷卻前有哪些相，再看冷卻後留下哪些相。</b> 共晶是一個液相變成兩個固相；包晶是一個液相和原有的一個固相，合起來形成另一個固相。兩種反應在固定壓力的二元相圖上都能讓三相於同一溫度共存，但它們的冷卻箭頭不同。</p>
+<section id="定義把冷卻方向寫清楚" class="level2">
+<h2>定義｜把冷卻方向寫清楚</h2>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math> 是液相，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> 與 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math> 是不同固相，不是兩種純元素的代號。沿著溫度降低的方向寫：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">共晶（eutectic）：</mtext></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mspace width="1.0em"></mspace><mi>L</mi><mo>→</mo><mi>α</mi><mo>+</mo><mi>β</mi><mo>,</mo></mtd></mtr><mtr><mtd columnalign="right" style="text-align: right; padding-right: 0"><mtext mathvariant="normal">包晶（peritectic）：</mtext></mtd><mtd columnalign="left" style="text-align: left; padding-left: 0"><mspace width="1.0em"></mspace><mi>L</mi><mo>+</mo><mi>α</mi><mo>→</mo><mi>β</mi><mi>.</mi></mtd></mtr></mtable><annotation encoding="application/x-tex">
+\begin{aligned}
+\text{共晶（eutectic）：}&amp;\quad L\to\alpha+\beta,\\
+\text{包晶（peritectic）：}&amp;\quad L+\alpha\to\beta.
+\end{aligned}
+</annotation></semantics></math></p>
+<p>共晶消耗的是<b>液相</b>，同時生成兩種固相；包晶會<b>消耗一部分或全部的原有固相</b> <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>，而不是只從液體再長一種固相。這些箭頭說明參與的相，沒有寫出各相的量，也不代表整塊試片在事件結束後一定只剩箭頭右邊的相。</p>
+</section>
+<section id="判讀同一張圖往下看水平線的前後" class="level2">
+<h2>判讀｜同一張圖，往下看水平線的前後</h2>
+<p>下圖是固定壓力的兩個局部示意，橫向都往 B 含量較高處增加，縱向都往上升溫。兩格各有自己的反應溫度，不能拿圖上的高度比較它們的實際溫度。</p>
+<figure id="free-energy-plot" data-reader-visual>
+<svg data-lesson-diagram xmlns="http://www.w3.org/2000/svg" width="400" height="244" viewBox="0 0 400 244" role="img" aria-labelledby="plot-title plot-desc"><title id="plot-title">Eutectic and peritectic cooling</title><desc id="plot-desc">The eutectic path changes L into alpha and beta. The peritectic path changes alpha and L into beta.</desc><g font-family="system-ui,sans-serif" font-size="15" fill="var(--material-ink)"><text x="28" y="31" >Eutectic</text><text x="225" y="31" >Peritectic</text><polyline points="26.00,48.00 26.00,191.00 183.00,191.00" fill="none" stroke="var(--material-axis)" stroke-width="2.5"/><polyline points="221.00,48.00 221.00,191.00 376.00,191.00" fill="none" stroke="var(--material-axis)" stroke-width="2.5"/><polyline points="33.00,55.00 109.00,121.00 177.00,59.00" fill="none" stroke="var(--material-energy)" stroke-width="2.5"/><polyline points="37.00,121.00 179.00,121.00" fill="none" stroke="var(--material-phase)" stroke-width="2.5"/><polyline points="229.00,70.00 287.00,121.00" fill="none" stroke="var(--material-energy)" stroke-width="2.5"/><polyline points="235.00,82.00 358.00,121.00" fill="none" stroke="var(--material-energy)" stroke-width="2.5"/><polyline points="256.00,121.00 367.00,121.00" fill="none" stroke="var(--material-phase)" stroke-width="2.5"/><polyline points="300.00,121.00 283.00,179.00" fill="none" stroke="var(--material-phase)" stroke-width="2.5"/><polyline points="300.00,121.00 325.00,179.00" fill="none" stroke="var(--material-phase)" stroke-width="2.5"/><polyline points="109.00,60.00 109.00,168.00" fill="none" stroke="var(--material-mix)" stroke-width="2.5" stroke-dasharray="5 4"/><polyline points="103.00,160.00 109.00,168.00 115.00,160.00" fill="none" stroke="var(--material-mix)" stroke-width="2.5"/><polyline points="300.00,60.00 300.00,168.00" fill="none" stroke="var(--material-mix)" stroke-width="2.5" stroke-dasharray="5 4"/><polyline points="294.00,160.00 300.00,168.00 306.00,160.00" fill="none" stroke="var(--material-mix)" stroke-width="2.5"/><text x="125" y="90" >L</text><text x="118" y="151" >α + β</text><text x="305" y="108" >α + L</text><text x="303" y="166" >β</text><text x="184" y="214" text-anchor="end">Composition →</text><text x="382" y="214" text-anchor="end">Composition →</text></g></svg>
+<figcaption>兩圖都是反應點附近的局部示意。沿橘色路徑下讀，共晶從 L 進到 α + β，包晶在產物組成從 α + L 進到 β。</figcaption>
+</figure>
+
+<ul>
+<li><b>共晶圖：看液相成分 </b><b><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>L</mi></msub><annotation encoding="application/x-tex">x_L</annotation></semantics></math></b><b> 上的路徑。</b> 水平線上方是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>，下方是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>+</mo><mi>β</mi></mrow><annotation encoding="application/x-tex">\alpha+\beta</annotation></semantics></math>。兩固相的 B 含量不同，而原液相成分介在它們之間，才能合起來守住原有組成。</li>
+<li><b>包晶圖：看產物成分 </b><b><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>β</mi></msub><annotation encoding="application/x-tex">x_\beta</annotation></semantics></math></b><b> 上的路徑。</b> 水平線上方是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>α</mi><mo>+</mo><mi>L</mi></mrow><annotation encoding="application/x-tex">\alpha+L</annotation></semantics></math>；在理想平衡且整體成分恰合於產物時，下方可以只剩 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>。這次是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> 與 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math> 的成分夾住 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>x</mi><mi>β</mi></msub><annotation encoding="application/x-tex">x_\beta</annotation></semantics></math>，供出形成新固相的材料。</li>
+</ul>
+<p>若換成其他整體組成，事件前可能已經有先形成的固相，事件後也可能留下某一相。先核對冷卻路徑經過的相區，不要看到反應式就把整片材料都判成同一組產物。</p>
+</section>
+<section id="為什麼都發生在一個固定溫度" class="level2">
+<h2>為什麼都發生在一個固定溫度？</h2>
+<p>Gibbs 相律計算的是平衡時還能獨立改動的<b>強度變數</b>，例如溫度與各相組成，不是相的量。記成分數為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>C</mi><annotation encoding="application/x-tex">C</annotation></semantics></math>、共存相數為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mi>ϕ</mi></msub><annotation encoding="application/x-tex">N_\phi</annotation></semantics></math>，壓力已固定時：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mi>C</mi><mo>−</mo><msub><mi>N</mi><mi>ϕ</mi></msub><mo>+</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+F=C-N_\phi+1.
+</annotation></semantics></math></p>
+<p>二元、三相便是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>F</mi><mo>=</mo><mn>2</mn><mo>−</mo><mn>3</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">F=2-3+1=0</annotation></semantics></math>。所以在這個固定壓力下，只要三相仍然共存，<b>反應溫度和三個相各自的成分都不能獨立改動</b>。這就是為什麼兩圖的三相共存都畫在一條水平線上。</p>
+<p>水平線上有不同的<b>整體組成</b>，不表示每個相的成分也跟著變。若三相都存在，每相的量都必須大於零；因此整體組成必須嚴格介於最左與最右的相成分。水平線的最外端只剩相應極端成分的相，不能說三相都在場。即使知道線段內某塊試片的整體組成，仍不能只憑這條線唯一決定三相各有多少。</p>
+</section>
+<section id="自查看到三相的水平線就能說是共晶嗎" class="level2" data-reader-check>
+<h2>自查｜看到三相的水平線，就能說是共晶嗎？</h2>
+<p>如果在一條冷卻路徑上，線上方已有液相 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math> 和固相 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math>，線下方形成了新固相 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>，這是哪一種反應？相律能不能單獨幫你判別？</p>
+<details><summary>核對答案</summary>
+<p>解答：這是包晶，因為反應物是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>L</mi><mo>+</mo><mi>α</mi></mrow><annotation encoding="application/x-tex">L+\alpha</annotation></semantics></math>，而不是只有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>。相律只告訴你固定壓力下三相平衡的溫度與相成分沒有自由度；<b>誰被消耗、誰生成</b>，要由冷卻方向和相區判斷。</p>
+
+</details>
+<p><a href="/principle-explorer-pages/materials/phase-diagram-assessment/calphad/">從量測到相圖：CALPHAD</a></p>
+</section>
+<section id="教材與出處" class="level2">
+<h2>教材與出處</h2>
+<ul>
+<li>Howard DeVoe，<a href="https://upload.wikimedia.org/wikipedia/commons/7/7d/DeVoe%2C_Howard._%C2%ABThermodynamics_and_Chemistry%C2%BB.pdf">《Thermodynamics and Chemistry》</a>，2e v10，§13.2.1 頁 426、§13.2.2 頁 426–427、429，圖 13.1、13.4。原書以共晶冷卻和包晶熔化說明相區；本文將後者按冷卻方向比較。</li>
+<li>Northwestern MSE Faculty，<a href="https://msecore.northwestern.edu/314/314text.pdf">《314: Thermodynamics of Materials》</a>，2025-01-11，§14.2 頁 74：Gibbs 相律。本文固定了壓力，故比一般相律少一個自由度。</li>
+<li><a href="https://ocw.mit.edu/courses/3-020-thermodynamics-of-materials-spring-2021/">MIT 3.020《Thermodynamics of Materials》</a>，Lecture 23–24：共晶、包晶冷卻方向與不變反應。兩面板圖及自查為本站自編，不是特定合金的相圖。</li>
+</ul>
+</section>
+
+<noscript><nav aria-label="課程導覽"><a href="/principle-explorer-pages/materials/binary-phase-diagrams/tie-lines/">上一篇</a> · <a href="/principle-explorer-pages/materials/binary-phase-diagrams/#article-directory">單元目錄</a></nav></noscript>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

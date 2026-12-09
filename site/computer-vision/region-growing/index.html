@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>區域成長與切分合併｜原理探索所</title><meta name="description" content="用同一張像素格比較從種子連成區域，以及先切分、再合併整張影像。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/computer-vision/processing-figures.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head><body data-course-subject="資訊">
+<main id="main" data-article-body>
+<h1>區域成長與切分合併</h1>
+<p class="lead">一個灰階範圍可能同時圈住好幾塊。想從指定位置找出一區，就從種子往外走。想依同一條規則分完整張影像，就先切開差異大的區塊，再把合得起來的鄰區接回去。</p>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/computer-vision/previews/region-growing.svg" width="520" height="152" alt="從一顆種子沿合格像素擴張，遠處合格但無路可達的像素留在區域外。" fetchpriority="high" decoding="async">
+  <a class="article-cover-link" href="#seeded-growth">看圖解</a>
+</div>
+<!-- article-cover:end -->
+<section id="seeded-growth">
+  <h2 data-topic-terms="區域成長|region growing|seeded region growing|種子像素">從種子出發，哪些格子走得到？</h2>
+  <p>取左上角的 10 當種子。灰階與 10 相差不超過 3 才能進區域，而且每一步只走<a href="/principle-explorer-pages/computer-vision/pixel-connectivity/#observe">共邊的四鄰域</a>。先把所有符合灰階差的格子找出來，再看哪些能從種子一路走到。</p>
+<figure id="growth-figure" class="cv-static-comparison" data-reader-visual>
+<svg data-cv-diagram xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 236" width="420" height="236" lang="en" role="img" aria-labelledby="growth-figure-title growth-figure-desc">
+<title id="growth-figure-title">Eligible pixels and the seed-connected region</title><desc id="growth-figure-desc">Both panels show the same four-by-four grayscale grid. Left: nine pixels match the seed intensity range. Right: seven match and connect to the upper-left seed by shared edges. Two matching pixels in the lower-right corner are disconnected and outlined with dashes.</desc>
+
+<g transform="translate(20 48)" font-family="system-ui,sans-serif" font-size="22" fill="var(--cv-ink)">
+<text x="84" y="-17" text-anchor="middle" font-size="19" font-weight="650">Eligible pixels</text>
+<g data-pixel="1,1" data-value="10"><rect x="0" y="0" width="42" height="42" fill="var(--cv-signal)" stroke="var(--cv-accent)"/><text x="21" y="28" text-anchor="middle">10</text></g>
+<g data-pixel="1,2" data-value="11"><rect x="42" y="0" width="42" height="42" fill="var(--cv-signal)" stroke="var(--cv-accent)"/><text x="63" y="28" text-anchor="middle">11</text></g>
+<g data-pixel="1,3" data-value="48"><rect x="84" y="0" width="42" height="42" fill="var(--cv-slate)" stroke="var(--cv-pixel)"/><text x="105" y="28" text-anchor="middle">48</text></g>
+<g data-pixel="1,4" data-value="49"><rect x="126" y="0" width="42" height="42" fill="var(--cv-slate)" stroke="var(--cv-pixel)"/><text x="147" y="28" text-anchor="middle">49</text></g>
+<g data-pixel="2,1" data-value="11"><rect x="0" y="42" width="42" height="42" fill="var(--cv-signal)" stroke="var(--cv-accent)"/><text x="21" y="70" text-anchor="middle">11</text></g>
+<g data-pixel="2,2" data-value="12"><rect x="42" y="42" width="42" height="42" fill="var(--cv-signal)" stroke="var(--cv-accent)"/><text x="63" y="70" text-anchor="middle">12</text></g>
+<g data-pixel="2,3" data-value="49"><rect x="84" y="42" width="42" height="42" fill="var(--cv-slate)" stroke="var(--cv-pixel)"/><text x="105" y="70" text-anchor="middle">49</text></g>
+<g data-pixel="2,4" data-value="50"><rect x="126" y="42" width="42" height="42" fill="var(--cv-slate)" stroke="var(--cv-pixel)"/><text x="147" y="70" text-anchor="middle">50</text></g>
+<g data-pixel="3,1" data-value="12"><rect x="0" y="84" width="42" height="42" fill="var(--cv-signal)" stroke="var(--cv-accent)"/><text x="21" y="112" text-anchor="middle">12</text></g>
+<g data-pixel="3,2" data-value="13"><rect x="42" y="84" width="42" height="42" fill="var(--cv-signal)" stroke="var(--cv-accent)"/><text x="63" y="112" text-anchor="middle">13</text></g>
+<g data-pixel="3,3" data-value="50"><rect x="84" y="84" width="42" height="42" fill="var(--cv-slate)" stroke="var(--cv-pixel)"/><text x="105" y="112" text-anchor="middle">50</text></g>
+<g data-pixel="3,4" data-value="11"><rect x="126" y="84" width="42" height="42" fill="var(--cv-signal)" stroke="var(--cv-accent)"/><text x="147" y="112" text-anchor="middle">11</text></g>
+<g data-pixel="4,1" data-value="13"><rect x="0" y="126" width="42" height="42" fill="var(--cv-signal)" stroke="var(--cv-accent)"/><text x="21" y="154" text-anchor="middle">13</text></g>
+<g data-pixel="4,2" data-value="14"><rect x="42" y="126" width="42" height="42" fill="var(--cv-pixel)" stroke="var(--cv-pixel)"/><text x="63" y="154" text-anchor="middle">14</text></g>
+<g data-pixel="4,3" data-value="51"><rect x="84" y="126" width="42" height="42" fill="var(--cv-slate)" stroke="var(--cv-pixel)"/><text x="105" y="154" text-anchor="middle">51</text></g>
+<g data-pixel="4,4" data-value="12"><rect x="126" y="126" width="42" height="42" fill="var(--cv-signal)" stroke="var(--cv-accent)"/><text x="147" y="154" text-anchor="middle">12</text></g>
+<rect x="2" y="2" width="38" height="38" fill="none" stroke="var(--cv-ochre)" stroke-width="3"/>
+</g>
+<g transform="translate(232 48)" font-family="system-ui,sans-serif" font-size="22" fill="var(--cv-ink)">
+<text x="84" y="-17" text-anchor="middle" font-size="19" font-weight="650">From the seed</text>
+<g data-pixel="1,1" data-value="10"><rect x="0" y="0" width="42" height="42" fill="var(--cv-signal)" stroke="var(--cv-accent)"/><text x="21" y="28" text-anchor="middle">10</text></g>
+<g data-pixel="1,2" data-value="11"><rect x="42" y="0" width="42" height="42" fill="var(--cv-signal)" stroke="var(--cv-accent)"/><text x="63" y="28" text-anchor="middle">11</text></g>
+<g data-pixel="1,3" data-value="48"><rect x="84" y="0" width="42" height="42" fill="var(--cv-slate)" stroke="var(--cv-pixel)"/><text x="105" y="28" text-anchor="middle">48</text></g>
+<g data-pixel="1,4" data-value="49"><rect x="126" y="0" width="42" height="42" fill="var(--cv-slate)" stroke="var(--cv-pixel)"/><text x="147" y="28" text-anchor="middle">49</text></g>
+<g data-pixel="2,1" data-value="11"><rect x="0" y="42" width="42" height="42" fill="var(--cv-signal)" stroke="var(--cv-accent)"/><text x="21" y="70" text-anchor="middle">11</text></g>
+<g data-pixel="2,2" data-value="12"><rect x="42" y="42" width="42" height="42" fill="var(--cv-signal)" stroke="var(--cv-accent)"/><text x="63" y="70" text-anchor="middle">12</text></g>
+<g data-pixel="2,3" data-value="49"><rect x="84" y="42" width="42" height="42" fill="var(--cv-slate)" stroke="var(--cv-pixel)"/><text x="105" y="70" text-anchor="middle">49</text></g>
+<g data-pixel="2,4" data-value="50"><rect x="126" y="42" width="42" height="42" fill="var(--cv-slate)" stroke="var(--cv-pixel)"/><text x="147" y="70" text-anchor="middle">50</text></g>
+<g data-pixel="3,1" data-value="12"><rect x="0" y="84" width="42" height="42" fill="var(--cv-signal)" stroke="var(--cv-accent)"/><text x="21" y="112" text-anchor="middle">12</text></g>
+<g data-pixel="3,2" data-value="13"><rect x="42" y="84" width="42" height="42" fill="var(--cv-signal)" stroke="var(--cv-accent)"/><text x="63" y="112" text-anchor="middle">13</text></g>
+<g data-pixel="3,3" data-value="50"><rect x="84" y="84" width="42" height="42" fill="var(--cv-slate)" stroke="var(--cv-pixel)"/><text x="105" y="112" text-anchor="middle">50</text></g>
+<g data-pixel="3,4" data-value="11"><rect x="126" y="84" width="42" height="42" fill="var(--cv-pixel)" stroke="var(--cv-pixel)"/><text x="147" y="112" text-anchor="middle">11</text></g>
+<g data-pixel="4,1" data-value="13"><rect x="0" y="126" width="42" height="42" fill="var(--cv-signal)" stroke="var(--cv-accent)"/><text x="21" y="154" text-anchor="middle">13</text></g>
+<g data-pixel="4,2" data-value="14"><rect x="42" y="126" width="42" height="42" fill="var(--cv-pixel)" stroke="var(--cv-pixel)"/><text x="63" y="154" text-anchor="middle">14</text></g>
+<g data-pixel="4,3" data-value="51"><rect x="84" y="126" width="42" height="42" fill="var(--cv-slate)" stroke="var(--cv-pixel)"/><text x="105" y="154" text-anchor="middle">51</text></g>
+<g data-pixel="4,4" data-value="12"><rect x="126" y="126" width="42" height="42" fill="var(--cv-pixel)" stroke="var(--cv-pixel)"/><text x="147" y="154" text-anchor="middle">12</text></g>
+<rect x="2" y="2" width="38" height="38" fill="none" stroke="var(--cv-ochre)" stroke-width="3"/>
+<rect x="129" y="87" width="36" height="36" fill="none" stroke="var(--cv-accent)" stroke-width="2" stroke-dasharray="4 3"/>
+<rect x="129" y="129" width="36" height="36" fill="none" stroke="var(--cv-accent)" stroke-width="2" stroke-dasharray="4 3"/>
+</g>
+</svg><figcaption>左圖有 9 格符合灰階差。右圖從左上種子（橘框）沿共邊前進，留下 7 格。右下兩格（虛線）符合灰階差，但走不到。</figcaption></figure>
+  <p>種子先收進來，再檢查它右邊與下方的兩個 11。加入任何新格後，都要繼續檢查它的鄰格，直到沒有新格可加。左半部最下排的 14 雖然共邊，灰階差 4，會被擋下。右下的 11 與 12 雖符合灰階差，卻隔著一條亮帶，從左上走不到。</p>
+  <p>每次都和種子的 10 比，這樣換檢查順序也會得到同一批格子。若把判準改成和「目前區域的平均」比，加入一格就可能改變下一步的判斷，必須另外說清楚更新與檢查順序。</p>
+</section>
+<section id="split-merge">
+  <h2 data-topic-terms="區域切分與合併|四分樹影像分割|灰階極差|region splitting and merging|quadtree segmentation">整張圖先切，再把接得起來的區塊合回去</h2>
+  <p>沿用同一張圖。這次判斷一個區塊的最大灰階減最小灰階，差距最多 4 就可保留。整張圖的差距是 51−10＝41，所以先切成四個 2 × 2 小塊。其中右下塊的差距是 51−11＝40，再切成四個單格。每次都把方塊分成四個子塊，這個切分過程可記成四分樹。</p>
+<figure id="split-figure" class="cv-static-comparison" data-reader-visual>
+<svg data-cv-diagram xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 236" width="420" height="236" lang="en" role="img" aria-labelledby="split-figure-title split-figure-desc">
+<title id="split-figure-title">Seven blocks after splitting and three regions after merging</title><desc id="split-figure-desc">Left: three quadrants stay intact and the bottom-right quadrant splits into four pixels. Right: shared boundaries disappear wherever adjacent blocks can merge. Three regions remain: the left half, the upper right with two cells added below it, and two cells in the bottom-right corner.</desc>
+
+<g transform="translate(20 48)" font-family="system-ui,sans-serif" font-size="22" fill="var(--cv-ink)">
+<text x="84" y="-17" text-anchor="middle" font-size="19" font-weight="650">Split: 7 blocks</text>
+<g data-pixel="1,1" data-value="10"><rect x="0" y="0" width="42" height="42" fill="var(--cv-pixel)" stroke="var(--cv-pixel)"/><text x="21" y="28" text-anchor="middle">10</text></g>
+<g data-pixel="1,2" data-value="11"><rect x="42" y="0" width="42" height="42" fill="var(--cv-pixel)" stroke="var(--cv-pixel)"/><text x="63" y="28" text-anchor="middle">11</text></g>
+<g data-pixel="1,3" data-value="48"><rect x="84" y="0" width="42" height="42" fill="var(--cv-slate)" stroke="var(--cv-pixel)"/><text x="105" y="28" text-anchor="middle">48</text></g>
+<g data-pixel="1,4" data-value="49"><rect x="126" y="0" width="42" height="42" fill="var(--cv-slate)" stroke="var(--cv-pixel)"/><text x="147" y="28" text-anchor="middle">49</text></g>
+<g data-pixel="2,1" data-value="11"><rect x="0" y="42" width="42" height="42" fill="var(--cv-pixel)" stroke="var(--cv-pixel)"/><text x="21" y="70" text-anchor="middle">11</text></g>
+<g data-pixel="2,2" data-value="12"><rect x="42" y="42" width="42" height="42" fill="var(--cv-pixel)" stroke="var(--cv-pixel)"/><text x="63" y="70" text-anchor="middle">12</text></g>
+<g data-pixel="2,3" data-value="49"><rect x="84" y="42" width="42" height="42" fill="var(--cv-slate)" stroke="var(--cv-pixel)"/><text x="105" y="70" text-anchor="middle">49</text></g>
+<g data-pixel="2,4" data-value="50"><rect x="126" y="42" width="42" height="42" fill="var(--cv-slate)" stroke="var(--cv-pixel)"/><text x="147" y="70" text-anchor="middle">50</text></g>
+<g data-pixel="3,1" data-value="12"><rect x="0" y="84" width="42" height="42" fill="var(--cv-pixel)" stroke="var(--cv-pixel)"/><text x="21" y="112" text-anchor="middle">12</text></g>
+<g data-pixel="3,2" data-value="13"><rect x="42" y="84" width="42" height="42" fill="var(--cv-pixel)" stroke="var(--cv-pixel)"/><text x="63" y="112" text-anchor="middle">13</text></g>
+<g data-pixel="3,3" data-value="50"><rect x="84" y="84" width="42" height="42" fill="var(--cv-slate)" stroke="var(--cv-pixel)"/><text x="105" y="112" text-anchor="middle">50</text></g>
+<g data-pixel="3,4" data-value="11"><rect x="126" y="84" width="42" height="42" fill="var(--cv-pixel)" stroke="var(--cv-pixel)"/><text x="147" y="112" text-anchor="middle">11</text></g>
+<g data-pixel="4,1" data-value="13"><rect x="0" y="126" width="42" height="42" fill="var(--cv-pixel)" stroke="var(--cv-pixel)"/><text x="21" y="154" text-anchor="middle">13</text></g>
+<g data-pixel="4,2" data-value="14"><rect x="42" y="126" width="42" height="42" fill="var(--cv-pixel)" stroke="var(--cv-pixel)"/><text x="63" y="154" text-anchor="middle">14</text></g>
+<g data-pixel="4,3" data-value="51"><rect x="84" y="126" width="42" height="42" fill="var(--cv-slate)" stroke="var(--cv-pixel)"/><text x="105" y="154" text-anchor="middle">51</text></g>
+<g data-pixel="4,4" data-value="12"><rect x="126" y="126" width="42" height="42" fill="var(--cv-pixel)" stroke="var(--cv-pixel)"/><text x="147" y="154" text-anchor="middle">12</text></g>
+<path d="M0 0H168V168H0Z M84 0V168 M0 84H168 M126 84V168 M84 126H168" fill="none" stroke="var(--cv-accent)" stroke-width="2.5"/>
+</g>
+<g transform="translate(232 48)" font-family="system-ui,sans-serif" font-size="22" fill="var(--cv-ink)">
+<text x="84" y="-17" text-anchor="middle" font-size="19" font-weight="650">Merge: 3 regions</text>
+<g data-pixel="1,1" data-value="10"><rect x="0" y="0" width="42" height="42" fill="var(--cv-signal)" stroke="var(--cv-pixel)"/><text x="21" y="28" text-anchor="middle">10</text></g>
+<g data-pixel="1,2" data-value="11"><rect x="42" y="0" width="42" height="42" fill="var(--cv-signal)" stroke="var(--cv-pixel)"/><text x="63" y="28" text-anchor="middle">11</text></g>
+<g data-pixel="1,3" data-value="48"><rect x="84" y="0" width="42" height="42" fill="var(--cv-slate)" stroke="var(--cv-pixel)"/><text x="105" y="28" text-anchor="middle">48</text></g>
+<g data-pixel="1,4" data-value="49"><rect x="126" y="0" width="42" height="42" fill="var(--cv-slate)" stroke="var(--cv-pixel)"/><text x="147" y="28" text-anchor="middle">49</text></g>
+<g data-pixel="2,1" data-value="11"><rect x="0" y="42" width="42" height="42" fill="var(--cv-signal)" stroke="var(--cv-pixel)"/><text x="21" y="70" text-anchor="middle">11</text></g>
+<g data-pixel="2,2" data-value="12"><rect x="42" y="42" width="42" height="42" fill="var(--cv-signal)" stroke="var(--cv-pixel)"/><text x="63" y="70" text-anchor="middle">12</text></g>
+<g data-pixel="2,3" data-value="49"><rect x="84" y="42" width="42" height="42" fill="var(--cv-slate)" stroke="var(--cv-pixel)"/><text x="105" y="70" text-anchor="middle">49</text></g>
+<g data-pixel="2,4" data-value="50"><rect x="126" y="42" width="42" height="42" fill="var(--cv-slate)" stroke="var(--cv-pixel)"/><text x="147" y="70" text-anchor="middle">50</text></g>
+<g data-pixel="3,1" data-value="12"><rect x="0" y="84" width="42" height="42" fill="var(--cv-signal)" stroke="var(--cv-pixel)"/><text x="21" y="112" text-anchor="middle">12</text></g>
+<g data-pixel="3,2" data-value="13"><rect x="42" y="84" width="42" height="42" fill="var(--cv-signal)" stroke="var(--cv-pixel)"/><text x="63" y="112" text-anchor="middle">13</text></g>
+<g data-pixel="3,3" data-value="50"><rect x="84" y="84" width="42" height="42" fill="var(--cv-slate)" stroke="var(--cv-pixel)"/><text x="105" y="112" text-anchor="middle">50</text></g>
+<g data-pixel="3,4" data-value="11"><rect x="126" y="84" width="42" height="42" fill="var(--cv-rose)" stroke="var(--cv-pixel)"/><text x="147" y="112" text-anchor="middle">11</text></g>
+<g data-pixel="4,1" data-value="13"><rect x="0" y="126" width="42" height="42" fill="var(--cv-signal)" stroke="var(--cv-pixel)"/><text x="21" y="154" text-anchor="middle">13</text></g>
+<g data-pixel="4,2" data-value="14"><rect x="42" y="126" width="42" height="42" fill="var(--cv-signal)" stroke="var(--cv-pixel)"/><text x="63" y="154" text-anchor="middle">14</text></g>
+<g data-pixel="4,3" data-value="51"><rect x="84" y="126" width="42" height="42" fill="var(--cv-slate)" stroke="var(--cv-pixel)"/><text x="105" y="154" text-anchor="middle">51</text></g>
+<g data-pixel="4,4" data-value="12"><rect x="126" y="126" width="42" height="42" fill="var(--cv-rose)" stroke="var(--cv-pixel)"/><text x="147" y="154" text-anchor="middle">12</text></g>
+<path d="M0 0H168V168H0Z M84 0V168 M168 84H126V168" fill="none" stroke="var(--cv-accent)" stroke-width="2.5"/>
+</g>
+</svg><figcaption>左圖切出 7 塊。右圖換成合併後的 3 區，原本在區內的分界消失。灰階值與格子位置都相同。</figcaption></figure>
+  <p>接著試合併共邊的區塊。左上與左下合起來仍只跨 10 到 14，可以合。右上先和第三欄下方的 50 合，新區再把共邊的 51 合進來。這一區只跨 48 到 51。最右下的 11 與 12 也能合成一小區。每次都要重新檢查<strong>合起來後</strong>的最大與最小灰階。兩塊各自過關，而且彼此相鄰，仍可能在合併後超過 4。</p>
+  <p>這個例子的三區都通過極差條件，再合任何相鄰兩區就會超標。合併後可以是長方形或不規則形狀。其他影像若有幾組相鄰區能先合，先後順序也可能改變結果。</p>
+</section>
+<section id="self-check" data-reader-check>
+  <h2>自查｜把容許差改 1</h2>
+  <p>成長時把灰階差從 3 放寬到 4，哪些格子會新增？切分合併時把極差上限從 4 收緊到 3，左上與左下還能合嗎？</p>
+  <details><summary>核對答案</summary><p>區域成長只會新增左半部最下排的 14。右下兩格仍隔著亮帶。切分時左上、左下各自都過關，但合併後的極差仍是 4，所以這次不能合。</p></details>
+</section>
+<section id="references">
+  <h2>參考教材</h2>
+  <p>González、Woods《Digital Image Processing》第四版 §10.4 介紹區域成長與切分合併。Adams 與 Bischof 的論文是種子式區域成長的延伸閱讀。本站以固定種子灰階、四鄰域和極差示範。 <a href="https://imageprocessingplace.com/downloads_V3/dip4e_downloads/dip4e_sample_book_material/dip4e_detailed_TOC.pdf">第四版目錄</a> · <a href="https://doi.org/10.1109/34.295913">Seeded Region Growing</a></p>
+</section>
+<noscript><nav aria-label="課程導覽"><a href="/principle-explorer-pages/computer-vision/local-thresholding/">上一篇</a> · <a href="/principle-explorer-pages/computer-vision/thresholding-unit/#article-directory">單元目錄</a> · <a href="/principle-explorer-pages/computer-vision/clustering-superpixels/">下一篇</a></nav></noscript>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

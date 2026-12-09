@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UVM Factory 與覆寫範圍｜原理探索所</title>
+<meta name="description" content="在同一個 ready/valid 緩衝器的兩個監看器中，對照 UVM factory 的實例覆寫、型別覆寫與直接 new。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<style>
+.sv-factory figure{margin:1rem 0;display:flex;flex-direction:column}.sv-factory figure>.figure-actions{order:2;align-self:flex-end;margin:.43rem 0 0}.sv-factory .factory-diagram{display:block;width:100%;height:auto;max-width:29rem;margin-inline:auto}.sv-factory .factory-diagram text{font:15px system-ui,sans-serif;fill:#16382d}.sv-factory .factory-diagram .key{font-weight:750;font-size:16px}.sv-factory .factory-diagram .type{font:13.5px ui-monospace,monospace}.sv-factory .factory-diagram .panel{fill:#edf4ee;stroke:#52705f;stroke-width:1.25}.sv-factory .factory-diagram .alt{fill:#fff4e2;stroke:#8a612d;stroke-width:1.25}.sv-factory :is(figcaption,caption){font-size:.96rem;line-height:1.62;color:#3d584d;text-align:left}.sv-factory figcaption{margin-top:.5rem}.sv-factory caption{padding-bottom:.45rem}.sv-factory table{width:100%;table-layout:fixed;border-collapse:collapse;font-variant-numeric:tabular-nums}.sv-factory table th:first-child{width:30%}.sv-factory :is(td,th){padding:.42rem .42rem;border-bottom:1px solid #cad8cf;vertical-align:top;text-align:left}.sv-factory .key-note{background:#edf5ee;border-left:3px solid #286652;padding:.64rem .8rem}.sv-factory code{overflow-wrap:anywhere}.sv-factory pre{padding:.68rem .8rem;border:1px solid #c4d4cc;border-radius:.4rem;background:#f1f5f2;white-space:pre;overflow:auto;font-size:.9rem;line-height:1.5}.sv-factory pre code{overflow-wrap:normal}.sv-factory details{margin:.7rem 0}.sv-factory summary{font-weight:650;cursor:pointer}.sv-factory :is(pre,summary):focus-visible{outline:3px solid #92541e;outline-offset:2px}@media(max-width:34rem){.sv-factory :is(td,th){padding:.36rem .28rem;font-size:.9rem;line-height:1.45}}
+</style><link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css"></head>
+<body class="bond"><main class="bond-page sv-factory" data-article-body>
+<header><p class="eyebrow ui-eyebrow"><a href="/principle-explorer-pages/uvm/">UVM 驗證實務</a> / UVM Factory 與覆寫範圍</p>
+<h1 data-search-alias="SystemVerilog UVM factory instance override type override 實例覆寫 型別覆寫 type_id create new buffer_monitor stall_monitor|UVM Factory：只替換一個監看器，還是同一型別？">UVM Factory 與覆寫範圍</h1>
+<p class="lede">兩個監看器原本用同一種程式。這次只想讓其中一個多記等待拍數，另一個繼續原本的工作。</p>
+<p class="lede">接下來用 UVM Factory，在建立元件前指定要替換哪一個監看器。</p></header>
+<p class="sv-lesson-goal"><strong>這課要會</strong> 用有名稱的元件路徑指定覆寫的實際範圍。</p>
+<p class="sv-first-rule">Factory 是 UVM 建立物件或元件時可替換型別的機制。要讓規則生效，先設定覆寫，再由 Factory 建立；直接呼叫 <code>new</code> 不會套用它。</p>
+
+<section id="observe"><h2>保留原本的訊號，只增加一個觀察</h2>
+<p>沿用<a class="prior-lesson" href="/principle-explorer-pages/systemverilog/uvm-agent/">「主動與被動代理」一課的主動與被動代理</a>。<code>source.mon</code> 是主動代理裡的監看器，仍把快照送給交易帳；<code>tap.mon</code> 是被動代理裡的監看器，仍把快照送給獨立計數器。兩者都讀同一個 DUT 的介面，不驅動訊號。</p>
+<p>原型別 <code>buffer_monitor</code> 擷取時脈上升緣的快照。新增的子型別 <code>stall_monitor</code> 沿用整套擷取和傳送，另外在重設結束後數出「入口有資料，卻未就緒」的上升緣，即 <code>in_valid=1</code> 且 <code>in_ready=0</code>。本例 9 在 40 ns 放到入口，45、55 ns 各等一拍，所以新型別應數到 2。原來的快照、入口驅動和交易時序都不改。</p>
+</section>
+<section id="creation"><h2>覆寫要在建立之前，而且建立得經過 Factory</h2>
+<div class="table-scroll"><table data-reading-table="standard"><caption>同樣建立 mon，先看有沒有經過 Factory</caption><thead><tr><th scope="col">寫法</th><th scope="col">已設定 tap.mon 覆寫時</th></tr></thead><tbody><tr><th scope="row"><code>mon = new("mon", this);</code></th><td>直接建立原本的 <code>buffer_monitor</code>。</td></tr><tr><th scope="row"><code>mon = buffer_monitor::type_id::create("mon", this);</code></th><td>先比對覆寫規則；若子元件是 <code>tap.mon</code>，就改建 <code>stall_monitor</code>。</td></tr></tbody></table></div><p><strong>Factory</strong> 是 UVM 幫你建立元件、套用替換規則的機制。要讓兩個監看類別能被它選用，類別各用 <code>uvm_component_utils</code> 登記。代理的 <code>mon</code> 欄位仍宣告為 <code>buffer_monitor</code>，但建立時改成向 Factory 請求這個基底型別：</p>
+<pre tabindex="0" aria-label="請 Factory 建立名字為 mon 的監看器" data-language="systemverilog"><code>mon = buffer_monitor::type_id::create("mon", this);</code></pre>
+<p><code>type_id</code> 是登記後用來向 Factory 申請建立的入口。<code>"mon"</code> 是要建立的元件名稱，<code>this</code> 是父代理；放在 <code>tap</code> 裡時，完整 UVM 路徑是 <code>uvm_test_top.tap.mon</code>。如果沒有符合的規則，就建立原型別；找到覆寫才建立替代型別。<code>stall_monitor</code> 是 <code>buffer_monitor</code> 的子型別，回來一樣能存入原欄位，既有連線不必重寫。</p>
+<p>反過來，寫 <code>mon = new("mon", this);</code> 就是在這裡直接建構 <code>buffer_monitor</code>。此時即使已設定覆寫，也沒有詢問 Factory；它不會事後把元件換掉。</p>
+</section>
+<section id="scope"><h2>把替換規則寫成一條確切的範圍</h2>
+<p>本例先選好規則，再讓兩個代理建立監看器。<strong>實例覆寫</strong>要對上請求型別與元件路徑。<code>get_type()</code> 提供代表該型別的登記資料，下面三項依序是請求型別、替代型別、完整目標路徑：</p>
+<pre tabindex="0" aria-label="只對 tap.mon 設定實例覆寫" data-language="systemverilog"><code>factory.set_inst_override_by_type(buffer_monitor::get_type(),
+  stall_monitor::get_type(), "uvm_test_top.tap.mon");</code></pre>
+<p><strong>型別覆寫</strong>則不指定一條元件路徑，本例用 <code>set_type_override_by_type</code> 把所有匹配的 <code>buffer_monitor</code> 建立請求改為 <code>stall_monitor</code>。兩端都透過 Factory 建立時，兩端都會換；若被動端特意改直接 <code>new</code>，只有主動端還會套用這條規則。</p>
+<figure id="factory-comparison">
+<svg class="factory-diagram" viewbox="0 0 360 187" role="img" aria-labelledby="factory-title factory-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="factory-title">比較兩個同型監看器經三種建立設定後的實際類別</title>
+<desc id="factory-desc">三列比較實際建出的類別。指定 tap.mon 的實例覆寫只有 tap 是 stall_monitor；型別覆寫令 source 與 tap 都是 stall_monitor；型別覆寫但 tap 改直接 new 時，source 是 stall_monitor，tap 是 buffer_monitor。</desc>
+<rect class="panel" x="5" y="33" width="88" height="44" rx="5"></rect><rect class="panel" x="98" y="33" width="126" height="44" rx="5"></rect><rect class="alt" x="229" y="33" width="126" height="44" rx="5"></rect>
+<rect class="panel" x="5" y="85" width="88" height="44" rx="5"></rect><rect class="alt" x="98" y="85" width="126" height="44" rx="5"></rect><rect class="alt" x="229" y="85" width="126" height="44" rx="5"></rect>
+<rect class="panel" x="5" y="137" width="88" height="44" rx="5"></rect><rect class="alt" x="98" y="137" width="126" height="44" rx="5"></rect><rect class="panel" x="229" y="137" width="126" height="44" rx="5"></rect>
+<g text-anchor="middle">
+<text class="key" x="49" y="22">設定</text><text class="key" x="161" y="22">source.mon</text><text class="key" x="292" y="22">tap.mon</text>
+<g transform="translate(49 0)"><text y="60">實例覆寫</text></g><g transform="translate(161 0)"><text class="type" y="60">buffer_monitor</text></g><g transform="translate(292 0)"><text class="type" y="60">stall_monitor</text></g>
+<g transform="translate(49 0)"><text y="112">型別覆寫</text></g><g transform="translate(161 0)"><text class="type" y="112">stall_monitor</text></g><g transform="translate(292 0)"><text class="type" y="112">stall_monitor</text></g>
+<g transform="translate(49 0)"><text y="154">型別覆寫</text><text y="173">tap 用 new</text></g><g transform="translate(161 0)"><text class="type" y="164">stall_monitor</text></g><g transform="translate(292 0)"><text class="type" y="164">buffer_monitor</text></g>
+</g>
+</svg>
+<figcaption>欄位是主動、被動代理各自的監看器，格內是「實際建立的型別」。兩端原本都請求 <code>buffer_monitor</code>，<code>stall_monitor</code> 才多一個停等計數；第一列只指定被動端。第三列只讓被動端直接 <code>new</code>，主動端仍向 Factory 請求。</figcaption>
+</figure>
+<p class="key-note"><strong>想只改一個元件，就對準它的實例路徑。</strong>如果同一次建立同時符合實例覆寫與型別覆寫，Factory 先用匹配的實例規則。這三個案例分開比較，沒有把兩條規則疊在同一個案例裡。</p>
+</section>
+
+<section id="worked-check" data-prose-estimate="exclude"><h2>手算與自我檢查</h2>
+<p>覆寫規則在建構之前設定，路徑也正確。若有人把 <code>tap</code> 裡的 monitor 改成用 <code>new</code> 直接建立 <code>buffer_monitor</code>，實際會建出哪個型別？你會先去哪裡找錯？</p>
+<details class="reading-check"><summary>核對推理</summary><p>直接建立的仍是 <code>buffer_monitor</code>。這次應先看建構那一行，改回 <code>buffer_monitor::type_id::create("mon", this)</code>。Factory 收到建立請求後，才有機會依元件路徑挑選 <code>stall_monitor</code>。</p></details>
+</section>
+<section id="sources"><h2>教材與適用範圍</h2>
+<p>這裡只替換監看器的建立結果，不改 DUT 的訊號、握手時序或觀測連線。例子用可替代原監看器的子類別；不要把 Factory 當成執行中重接硬體或跳過型別相容性的機制。</p>
+<ul><li><a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf">Accellera《UVM 1.2 User’s Guide》</a> §3.7（頁 40–41）：直接建構、Factory 建立及用子類別替換元件。</li>
+<li><a href="https://www.accellera.org/images/downloads/standards/uvm/UVM_Class_Reference_Manual_1.2.pdf">Accellera《UVM 1.2 Class Reference》</a> §§8.1–8.2：登記、實例與型別覆寫、建立的路徑。</li>
+<li>Chris Spear、Greg Tumbush，<i>SystemVerilog for Verification</i> 第 3 版，<a href="https://link.springer.com/chapter/10.1007/978-1-4614-0715-7_10">§10.1.2</a>（頁 366–369）：監看類別連到介面。Factory 的行為以 Accellera 為準。</li></ul>
+<noscript><p><a href="/principle-explorer-pages/uvm/#unit-directory">回 UVM 單元目錄</a></p></noscript>
+</section>
+<div hidden><a id="lab" href="/principle-explorer-pages/uvm/capstone/#uvm-factory-work" data-practice-destination></a><a id="program" href="/principle-explorer-pages/uvm/capstone/#uvm-factory-program" data-practice-destination></a><a id="practice" href="/principle-explorer-pages/uvm/capstone/#uvm-factory-practice" data-practice-destination></a></div></main><script defer src="/principle-explorer-pages/course-ui.js"></script><script defer src="/principle-explorer-pages/course-tools.js"></script><script src="/principle-explorer-pages/courses/code-blocks.js" defer></script><script src="/principle-explorer-pages/systemverilog/legacy-reading.js" defer></script></body></html>

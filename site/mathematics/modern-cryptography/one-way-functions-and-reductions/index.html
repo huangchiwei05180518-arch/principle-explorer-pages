@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一個方向容易算，什麼時候叫單向？｜原理探索所</title><meta name="description" content="以任一原像為目標，讀懂歸約把哪個問題接到哪邊。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/one-way-functions/">單向函數與歸約</a></p>
+<h1>一個方向容易算，什麼時候叫單向？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/previews/one-way-functions-and-reductions.svg" width="650" height="166" alt="以任一原像為目標，讀懂歸約把哪個問題接到哪邊。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">看見一個函數把不同輸入混在一起，不能只憑外觀斷定它「難以反轉」。在密碼學裡，要交代輸入怎麼抽、觀察者拿到什麼，以及找不到原像的說法適用多大的運算資源。</p></header>
+<section id="preimage-condition">
+<h2 data-topic-terms="單向函數|one-way function">原像可以不是當初的那一個</h2>
+<p>給定安全參數 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>，取均勻的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 位元 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>。反轉者收到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>1</mn><mi>n</mi></msup><annotation encoding="application/x-tex">1^n</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><msub><mi>f</mi><mi>n</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>X</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">Y=f_n(X)</annotation></semantics></math>，並知道要找的是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 位元輸入。考慮一族可高效正向計算的函數。若任何多項式時間反轉者找到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 位元的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>X</mi><mo>′</mo></msup><annotation encoding="application/x-tex">X'</annotation></semantics></math>，使 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>f</mi><mi>n</mi></msub><mo form="prefix" stretchy="false">(</mo><msup><mi>X</mi><mo>′</mo></msup><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>Y</mi></mrow><annotation encoding="application/x-tex">f_n(X')=Y</annotation></semantics></math> 的成功機率都可忽略，便稱這族函數在此抽樣模型下單向。找到任一符合條件的原像都算成功。</p>
+<p>只證明某一個特別挑的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math> 難，並不等於在指定的輸入分布下平均地難。相反，有些容易處理的個別輸出存在，也不必然否定平均情況的定義。要算的是在隨機輸入和算法隨機性下的整體成功機率。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 133" role="img" aria-label="Random input / Function output / Any preimage" data-lesson-diagram>
+<rect x="12.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="60.0" y="40" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Random input</text>
+<text x="60.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">Uniform sample</text>
+<rect x="124.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="172.0" y="40" fill="#a34b30" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Function</text>
+<text x="172.0" y="54" fill="#a34b30" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">output</text>
+<text x="172.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">Given result</text>
+<rect x="236.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="284.0" y="40" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Any preimage</text>
+<text x="284.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">Counts as</text>
+<text x="284.0" y="85" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">success</text>
+<polyline points="110.00,56.00 122.00,56.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="118.00,52.00 122.00,56.00 118.00,60.00" fill="none" stroke="#2c7261" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="222.00,56.00 234.00,56.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="230.00,52.00 234.00,56.00 230.00,60.00" fill="none" stroke="#2c7261" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg><figcaption>以任一原像為目標，讀懂歸約把哪個問題接到哪邊。</figcaption></figure>
+</section>
+<section id="trapdoor-distinction">
+<h2 data-topic-terms="陷門排列|trapdoor permutation">單向性和陷門各自保證什麼</h2>
+<p>單向性同時要求正向計算有效率，以及對均勻輸入的反轉成功率可忽略。手上已經有候選原像時，直接算函數就能檢查。這項檢查只解決「給定答案是否正確」。例如輸出一律等於輸入第一個位元的函數，給定輸入長度後就能迅速補出一個合格原像，所以多對一也可以很好反轉。</p>
+<p>陷門排列還有金鑰產生程序。它交出公開的排列描述與一份配對的秘密陷門。只拿公開描述時，反轉隨機輸出仍應困難。拿到正確陷門時，則能有效找回每個輸出的唯一原像。單向函數的一般定義沒有要求存在這條快速反轉途徑。</p>
+</section>
+<section id="reduction-direction">
+<h2 data-topic-terms="困難性歸約|hardness reduction">歸約的箭頭應朝哪裡？</h2>
+<p>若希望從「問題 B 很難」推得「問題 A 很難」，證明可以先假設有快速解 A 的程序，再用它造出快速解 B 的程序。這要交代如何把 B 的輸入變成 A 的輸入，以及如何把 A 的結果轉回 B 的解。最後核對花費時間、成功率與輸入分布是否仍在假設範圍。</p>
+<p>在先前的偽隨機遮罩證明裡，也有同樣的方向：假設看得出加密實驗的差異，就用那個程序辨認產生器輸出。這一支箭頭連到用來假設困難的問題。</p>
+</section>
+<section id="hard-core-predicate">
+<h2 data-topic-terms="硬核心位元|Goldreich–Levin|hard-core predicate|HILL 定理">硬核心位元怎麼用來多產生一位</h2>
+<p>硬核心位元是從原始輸入就能輕易算出的位元。只知道公開函數值時，有效率的程序預測它的成功率至多是 1/2 加可忽略量。單向性談的是整個原像的反轉困難，硬核心位元則說明特定一位也難以猜中。</p>
+<p>Goldreich–Levin 先增廣單向函數。令 <var>x</var> 和 <var>r</var> 為獨立均勻的兩組 <var>n</var> 位元，公開 ( <var>f</var>(<var>x</var>), <var>r</var> )。硬核心位元是 <var>x</var> 與 <var>r</var> 的模 2 內積。做法是把對位相乘，再把乘積做 XOR。例如 101 與 110 的內積是 1 ⊕ 0 ⊕ 0 = 1。遮罩 <var>r</var> 公開，定理保證的仍是對這個抽樣模型的平均預測難度。</p>
+<p>若 <var>f</var> 同時是 <var>n</var> 位元的單向排列，前綴 ( <var>f</var>(<var>x</var>), <var>r</var> ) 就是均勻的 2<var>n</var> 位元。把硬核心位元接在後面，輸出比種子多一位。附加位元若可和獨立隨機位元區分，給定公開前綴後，隨機送入測試位元。區分器若回答像真實分布，就猜送入的位元，否則猜反面。若送入真位元與反位元時的接受率分別為 <var>a</var>、<var>b</var>，獨立隨機位元的接受率是 (<var>a</var> + <var>b</var>)/2。猜對的機率是 (<var>a</var> + 1 − <var>b</var>)/2。超過 1/2 的幅度正好等於真位元與隨機位元的接受率差。若差為負，對調猜測規則。同一個不可忽略的差會違反硬核心位元的保證。</p>
+<p>一般單向函數的公開前綴未必均勻。可以把任何單向函數的輸出再接一個固定的 0，反轉一樣困難，但輸出有一位永遠固定。上面的多一位證明因此需要排列假設。由任意單向函數推出偽隨機產生器，是 Håstad、Impagliazzo、Levin、Luby 的 HILL 定理。</p>
+</section>
+<section id="ggm-prefix-tree">
+<h2 data-topic-terms="GGM 構造|前綴樹|PRG 到 PRF">用二元前綴樹把 PRG 變成 PRF</h2>
+<p>取一個把 <var>n</var> 位元擴成 2<var>n</var> 位元的安全 PRG，把輸出分成左、右兩半。根的標籤是均勻的秘密金鑰。每個父節點以標籤作種子展開，第一半放在 0 分支，第二半放在 1 分支。輸入是長度 <var>d</var> 的位元串，沿著位元指定的路徑到葉節點，葉標籤就是函數值。查詢 00 與 01 共用第一層的 0 節點，並讀取該節點展開後的兩個不同子標籤。</p>
+<p>定義實驗 <var>H</var><sub><var>j</var></sub>。對每個遇到的長度 <var>j</var> 前綴，獨立抽一個均勻標籤並記住，後續層再照 PRG 展開。<var>H</var><sub>0</sub> 是原函數，<var>H</var><sub><var>d</var></sub> 是均勻隨機函數。查到同一前綴或同一輸入時都沿用已記住的值。</p>
+<p>比較 <var>H</var><sub><var>j</var></sub> 和 <var>H</var><sub><var>j</var>+1</sub> 時，只把長度 <var>j</var> 的父前綴所展開的那一對子標籤，從一份 PRG 輸出換成兩個獨立均勻值。一批最多 <var>q</var> 次查詢，只會遇到至多 <var>q</var> 個這樣的父前綴。按首次遇到的順序逐對替換，每對只替一次，兩個孩子之後都沿用，查詢可以依前面答案來選。若一次替換能被有效區分，就把該對填成待辨認的 PRG 或均勻樣本，模擬其餘對，得到 PRG 區分器。</p>
+<p>從根到葉有 <var>d</var> 層。以三角不等式把相鄰差距相加，若每次替換的區分優勢最多 <var>ε</var>，整體最多 <var>dqε</var>。這裡 <var>ε</var> 取自能負擔查詢模擬成本的 PRG 區分器。當 <var>d</var> 與 <var>q</var> 對安全參數 <var>n</var> 都至多為多項式，而 <var>ε</var> 可忽略時，總差距仍可忽略。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜指定的原像一定要被找回嗎？</h2>
+<p>若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>X</mi><mo>′</mo></msup><mo>≠</mo><mi>X</mi></mrow><annotation encoding="application/x-tex">X'\ne X</annotation></semantics></math>，但兩者同樣映到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>，在單向性定義裡是否算成功？</p>
+<p>若把單向排列的輸出另接固定的 0，同樣附加 Goldreich–Levin 位元，前綴會均勻嗎？再看查詢 00、01，第二層替換會碰到幾個父前綴？</p>
+<details class="note"><summary>核對答案</summary><p>算。題目要求找任一適當原像。若想談還原原抽樣的特定輸入，那是另一項要求，不能用它替代單向性的成功判準。</p><p>前綴有固定的 0，因此可以直接和同長度的均勻位元串區分。第二層只碰到父前綴 0，替換一次就要同時處理它的兩個子標籤。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p><a href="https://sites.google.com/view/alex-lombardi/home/cos-433-fall-2025-princeton">Princeton COS 433 課程資料</a>，2025 年 9 月 30 日第 9 講第 14 頁。銜接本課的計算不可區分與 PRG 單次模型。陷門排列對照 <a href="https://www.boazbarak.org/cs127spring16/chap11_concrete_pkc">Barak CS 127 第 11 講的陷門排列定義</a>。硬核心位元與排列的多一位推導對照 Princeton COS 433 第 10 講第 2–4 頁、<a href="https://www.wisdom.weizmann.ac.il/~/oded/gl.html">Goldreich–Levin 原論文</a>及<a href="https://www.cs.bu.edu/fac/lnd/pdf/hill.pdf">HILL 原論文</a>。混合實驗與前綴樹改寫自 <a href="https://crypto.stanford.edu/~dabo/cryptobook/">Boneh–Shoup v0.6 §§3.4.1、4.6</a>，本地 PDF 第 70–74、164–168 頁。位元內積及前綴題為自編。</p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/one-way-functions/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/cryptography-capstone-evidence/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/lattices-and-lwe-notation/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

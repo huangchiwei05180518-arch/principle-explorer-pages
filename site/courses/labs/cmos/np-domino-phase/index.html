@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>N/P/N 動態級聯｜數位積體電路</title>
+<style>
+body{margin:0;background:#f3f7f4;color:#244d45;font:16px/1.43 system-ui,sans-serif}main{max-width:1400px;padding:14px 20px;margin:auto}h1{font-size:1.6rem;margin:.2rem 0}p{margin:.45rem 0}nav{display:flex;gap:.65rem;align-items:center;flex-wrap:wrap;margin:.7rem 0}.grid{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);gap:12px}section{min-width:0;background:#fbfdf9;border:1px solid #c4d9d0;border-radius:9px;padding:10px}svg{display:block;width:100%}button,select{font:inherit}a{color:#185d4e}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{padding:.22rem;border-bottom:1px solid #d6e3dc;text-align:center}[hidden]{display:none!important}@media(max-width:820px){.grid{grid-template-columns:1fr}}
+</style>
+<script src="../schematic.js"></script>
+<main><p><a href="/principle-explorer-pages/digital-integrated-circuits/domino-cascade/#a5-fig846-np-domino">返回課文</a> · <a href="./variants.html?variant=B01">比較 P 級並聯與分支</a></p>
+<h1>N/P/N 動態級聯</h1>
+<p>數位 IC 講義第 5-13 頁圖 8.46(a) 的簡化模型：每級以一顆電晶體代表邏輯網路。用同一份接線比較「A 保持低」與「評估時 A 上升」。</p>
+<nav><label>輸入 <select id="case"><option value="hold">A 保持低</option><option value="trigger">評估時 A 上升</option></select></label><button id="run">重跑模擬</button><a id="scheme">匯出接線 SVG</a><a id="net" hidden>匯出網表</a><a id="svg" hidden>匯出波形 SVG</a><a id="csv" hidden>匯出原始資料</a></nav>
+<div class="grid"><section><h2>電路圖</h2><div id="circuit"></div><p>沿 X1 往右可追到 P 級的輸入；沿 X2 往右則進入最後的 N 級。</p></section>
+<section><h2>電壓波形</h2><p id="status" role="status">準備模擬</p><div id="wave"></div>
+<table hidden id="samples"><thead><tr><th>時間（ns）</th><th>φ</th><th>φ̅</th><th>A</th><th>X1</th><th>X2</th><th>X3</th></tr></thead><tbody></tbody></table>
+<p>表內電壓單位為 V；模型的元件尺寸與時間只是示意，不用來比較速度。</p></section></div>
+</main>
+<script type="module" src="./run.mjs"></script>

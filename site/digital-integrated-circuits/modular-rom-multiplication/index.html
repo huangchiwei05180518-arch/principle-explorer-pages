@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>模組查表乘法如何用一張小表重組乘積？｜原理探索所</title>
+<meta name="description" content="把兩個八位元運算元各拆兩塊，從四個查表結果恢復精確乘積。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>模組查表乘法如何用一張小表重組乘積？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/modular-rom-multiplication-cover.svg" width="520" height="152" alt="四個查表結果按位權合成一個乘積。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">兩個 8 位元數各有 256 種輸入。若每一組直接查完整乘積，需要 65,536 個表項。把輸入各拆成兩個 4 位元區塊，則可用同一張小表查四次，再按位權組合出精確乘積。</p>
+<section id="split-and-recombine"><h2>四個查表結果放回哪一欄？</h2>
+<p>令 A＝16A₁＋A₀、B＝16B₁＋B₀。展開得到 <span class="math-inline">AB＝A₀B₀＋16(A₀B₁＋A₁B₀)＋256A₁B₁</span>。每一項的兩個輸入都只有 4 位元，可以把 A 的區塊放在地址的高四位、B 的區塊放在低四位。表中每格存一個 8 位元乘積。</p>
+<p>A＝189＝0xBD、B＝211＝0xD3。最低項查 0xD3，得到 13×3＝39。兩個中間項分別得到 169 和 33，高項是 143。依公式放回權重就得到 <span class="math-inline">39＋16(169＋33)＋256×143＝39879</span>。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 405 371" role="img" aria-label="Four ROM reads feed the upper carry-save adder and lower bypass"><title>Four ROM reads feed the upper carry-save adder and lower bypass</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="12" y="22" font-weight="700">Split each operand into two 4-bit blocks</text><text x="13" y="44" >A = 189 · B = 211</text><text x="50" y="67" text-anchor="middle">A0 | B0</text><path d="M50 72v11" fill="none" stroke="#087366" stroke-width="1.65" /><rect x="11" y="84" width="78" height="36" fill="#dceee8" stroke="#087366"/><text x="50" y="107" text-anchor="middle">ROM 0xD3</text><text x="55" y="140" >39</text><text x="146" y="67" text-anchor="middle">A0 | B1</text><path d="M146 72v11" fill="none" stroke="#087366" stroke-width="1.65" /><rect x="107" y="84" width="78" height="36" fill="#dceee8" stroke="#087366"/><text x="146" y="107" text-anchor="middle">ROM 0xDD</text><text x="151" y="140" >169</text><text x="242" y="67" text-anchor="middle">A1 | B0</text><path d="M242 72v11" fill="none" stroke="#087366" stroke-width="1.65" /><rect x="203" y="84" width="78" height="36" fill="#dceee8" stroke="#087366"/><text x="242" y="107" text-anchor="middle">ROM 0xB3</text><text x="247" y="140" >33</text><text x="338" y="67" text-anchor="middle">A1 | B1</text><path d="M338 72v11" fill="none" stroke="#087366" stroke-width="1.65" /><rect x="299" y="84" width="78" height="36" fill="#dceee8" stroke="#087366"/><text x="338" y="107" text-anchor="middle">ROM 0xBD</text><text x="343" y="140" >143</text><path d="M50 120v73h40 M146 120v57 M242 120v57 M338 120v73h-35" fill="none" stroke="#087366" stroke-width="1.65" /><path d="M50 154H26V301h66" fill="none" stroke="#96532e" stroke-width="1.65" /><circle cx="50" cy="154" r="3" fill="#087366"/><text x="56" y="168" >High 4</text><text x="152" y="168" >×1</text><text x="248" y="168" >×1</text><text x="344" y="168" >×16</text><rect x="90" y="177" width="213" height="29" fill="#dceee8" stroke="#087366"/><text x="196.5" y="196.5" text-anchor="middle">Upper slices → 3:2 reduction</text><path d="M173 206v34 M220 206v34" fill="none" stroke="#087366" stroke-width="1.65" /><text x="153" y="229" >S</text><text x="226" y="230" >2C</text><rect x="104" y="240" width="184" height="29" fill="#dceee8" stroke="#087366"/><text x="196" y="259.5" text-anchor="middle">12-bit CPA</text><text x="31" y="278" >Low 4</text><rect x="92" y="286" width="121" height="30" fill="#dceee8" stroke="#087366"/><text x="152.5" y="306" text-anchor="middle">P[3:0] = 7</text><path d="M196 269v8h113v9" fill="none" stroke="#087366" stroke-width="1.65" /><rect x="242" y="286" width="134" height="30" fill="#dceee8" stroke="#087366"/><text x="309" y="306" text-anchor="middle">P[15:4] = 2492</text><path d="M13 328H394" fill="none" stroke="#b8cbc1" stroke-width="1.65" /><text x="12" y="353" font-weight="700">Product = 39879</text></g></svg><figcaption>順著四張 ROM 讀出部分積。低低項的低四位直通 P[3:0]，其餘按位權壓成 S 與 2C，經 12 位元 CPA 送到 P[15:4]。<a href="/principle-explorer-pages/courses/labs/workspace/?course=digital-ic&amp;lab=b5&amp;mode=fixed&amp;method=lookup&amp;example=book">重開模組查表 189 × 211</a>。</figcaption></figure>
+</section>
+<section id="storage-budget"><h2>省下的表空間要用讀取次數換</h2>
+<p>一張直接查 8×8 完整乘積的表要 65,536×16＝1,048,576 位元。小表是 256×8＝2,048 位元，也就是 256 位元組。這是單張表的容量。若同一個讀取埠依序查四次，要安排讀取與累加的時間；若一拍同時查四個地址，要用多埠讀取或複製表。四份小表的內容合計為 8,192 位元，還需加回後段位移與加法。</p>
+<p>直接表也能先把結果四捨五入，讓每格只存 8 位。此時容量為 524,288 位元，輸出改成量化後的乘積。比較兩種實作要先固定輸出位寬和取整規則。</p>
+<p><strong>自查</strong>　若 A 的高四位變成 0，哪些項消失？A₁B₀ 和 A₁B₁ 都會查到 0，其餘兩項照原位權相加。</p></section>
+<p><a href="/principle-explorer-pages/digital-integrated-circuits/measurements/DIC-B5-fixed-examples.zip" download>下載圖解、運算資料和可重跑模型</a>。查表對照周世傑 NCTU DIC B5 講義第 18 頁圖 5.13，分塊及低四位直通對照圖 5.14。Lab 把原圖的兩棵壓縮樹合併成一個功能區塊，仍保留進位傳播加法器和低位直通兩條路，未模擬實際 SRAM 週期。</p>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/canonical-signed-digit-multiplication/">上一篇</a> <a href="/principle-explorer-pages/digital-integrated-circuits/arithmetic-datapath/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/logarithmic-table-multiplication/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

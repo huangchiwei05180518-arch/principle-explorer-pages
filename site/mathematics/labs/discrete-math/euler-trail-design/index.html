@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>一筆畫的連通與度數實驗｜原理探索所</title>
+  <meta name="description" content="增減無向圖的邊，分辨圖不連通、起終點不同和可以繞回起點的情況。">
+  <link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+  <link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+  <link rel="stylesheet" href="/principle-explorer-pages/mathematics/labs/lab.css">
+</head>
+<body class="unit-index" data-atlas-domain="domain-math">
+<main class="unit-page math-lab" id="main" data-math-lab="euler-trail-design" data-math-lab-course="discrete-math" data-math-lab-unit="/principle-explorer-pages/mathematics/units/graphs/">
+<header class="unit-intro">
+  <h1>一筆畫的連通與度數實驗</h1>
+
+</header>
+<section class="unit-section" id="experiment">
+  <h2 class="lab-accessible-heading">動手試</h2>
+  <p class="lab-first-action">按「加入 C–D」接起兩個三角形。看哪兩點變紅。</p>
+  <p data-lab-loading>正在載入實驗。</p>
+<noscript><p>開啟 JavaScript 即可操作。也可從頁尾回到課文。</p></noscript>
+<div class="lab-panel" data-lab-workspace hidden>
+  <div class="lab-visual" data-lab-visual></div>
+  <p class="lab-outcome" data-lab-outcome role="status" aria-atomic="true"></p>
+  <div class="lab-primary-control" data-lab-primary hidden></div>
+  <div class="lab-comparison" data-lab-comparison hidden>
+    <p>上一次<span data-lab-previous></span></p>
+  </div>
+  <div class="lab-more">
+    <details data-lab-custom><summary>調整其他條件</summary>
+      <div class="lab-presets" role="group" aria-label="切換實驗條件" data-lab-presets></div>
+      <div class="lab-controls" data-lab-settings></div>
+      <p><button type="button" data-lab-reset>重設</button></p>
+    </details>
+    <details data-lab-details><summary>為什麼會這樣？</summary>
+      <p data-lab-reason></p>
+      <div data-lab-output></div>
+    </details>
+  </div>
+</div>
+</section>
+<section class="unit-section lab-interpretation" id="interpretation">
+  <h2>看完圖，再想一想</h2>
+  <p>若一張圖所有頂點的度數都是偶數，還要檢查什麼，才能保證走成歐拉迴路？</p>
+  <details><summary>看解釋</summary><p>至少有一條邊，且所有與邊相接的頂點都連在同一個分量。若分成多塊，從一塊出發的走法到不了另一塊；孤立點不需要走。</p></details>
+  <details><summary>回顧用到的觀念</summary>
+    <div class="lab-lead"><p>一筆畫要把每條邊恰好走一次，途中可以重訪同一個點。回到出發點的走法叫歐拉迴路。</p>
+<p>先看有邊的點是否連在一起。中途每到一點，都要一進一出。若正好兩點各接奇數條邊，那兩點就是起終點。若所有點都接偶數條邊，連通時就能走回起點。</p></div>
+    <ol class="lab-instructions" start="2"><li>再加 B–E，查哪些點接了奇數條邊。</li><li>保留兩條跨接邊，再移除 B–C 和 D–E，看起終點怎麼變。</li></ol>
+  </details>
+</section>
+
+<section class="unit-section" id="references">
+  <h2>回到課文與教材</h2>
+  <ul class="lab-reading-links"><li><a href="/principle-explorer-pages/mathematics/graph-euler-trails/#parity">回讀歐拉路徑的奇偶判準</a></li><li><a href="/principle-explorer-pages/mathematics/graph-euler-trails/#splice">回讀如何接合兩段迴路</a></li></ul>
+  <ul class="lab-reading-links"><li>§2.4.2 的進出配對與迴路接合提供推論依據。沿用本站課文明示的連通前提，將雙三角形延伸成跨接與刪邊實驗。 <a href="https://discrete.openmathbooks.org/dmoi4/sec_gt-paths.html">Oscar Levin《Discrete Mathematics: An Open Introduction》第 4 版 §2.4</a></li></ul>
+</section>
+<footer class="unit-footer lab-footer"><a class="unit-link" href="/principle-explorer-pages/mathematics/units/graphs/#unit-labs">回對應單元</a><a class="unit-link" href="/principle-explorer-pages/mathematics/discrete-math/#math-labs">本課其他 Lab</a><a class="unit-link" href="/principle-explorer-pages/mathematics/labs/">六門數學 Lab</a></footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/mathematics/labs/lab.mjs" type="module"></script>
+</body></html>

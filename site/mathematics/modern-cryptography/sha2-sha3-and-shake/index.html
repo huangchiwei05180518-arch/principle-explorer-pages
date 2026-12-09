@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SHA-2、SHA-3 與 SHAKE：摘要長度由誰決定？｜原理探索所</title><meta name="description" content="分辨 SHA-2、SHA-3 和 SHAKE 由誰指定輸出長度。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/hashing-and-key-derivation/">雜湊、MAC 與 HKDF</a></p>
+<h1>SHA-2、SHA-3 與 SHAKE：摘要長度由誰決定？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/covers/sha2-sha3-and-shake.svg" width="650" height="166" alt="分辨 SHA-2、SHA-3 和 SHAKE 由誰指定輸出長度。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">固定輸出的雜湊函數由演算法決定摘要長度。可延伸輸出函數（XOF）另收輸出長度，由使用它的規格指定要讀幾個位元。SHA-2 和 SHA-3 都有固定輸出的成員。NIST 也在 SHA-3 標準裡定義了可延伸輸出的 SHAKE。</p></header>
+<section id="fixed-length-hash">
+<h2 data-topic-terms="SHA-2|SHA-3|SHA3-256">固定輸出先選演算法</h2>
+<p>SHA-256 屬於 SHA-2，SHA3-256 屬於 SHA-3。兩者都輸出 256 位元，使用不同的計算規則。協定若指定 SHA-256，收發兩端就要使用 SHA-256，摘要長度相同也不能直接互換。</p>
+<p>若從內部看，SHA-2 把訊息分成區塊，以壓縮函數逐塊更新狀態。SHA-3 所用的海綿構造（sponge）先把輸入逐塊吸收進狀態，再從狀態擠出輸出。這個區別可解釋 SHAKE 為何能繼續讀出下一段，並不使固定輸出的 SHA3-256 自動變成可變長度。</p>
+
+</section>
+<section id="extendable-output">
+<h2 data-topic-terms="SHAKE|XOF">可延伸輸出還要指定長度</h2>
+<p>SHAKE128 和 SHAKE256 的名稱用來識別兩個函數。以 SHAKE128 為例，對同一訊息請求 128 和 256 位元，前一個輸出就是後一個輸出的前 128 位元。長度是要讀取多少位元，換長度會改變所讀範圍，不能用來得到彼此獨立的輸出。</p>
+<p>對照規格時，先找演算法完整名稱，若是 SHAKE 再找請求的輸出位元數。若還要把檔案和持有共享金鑰的一方連起來，就需要訊息認證，見<a href="../hashes-and-message-authentication/#message-authentication">訊息認證碼</a>。</p>
+
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 154" role="img" aria-label="For the same input, the 128-bit SHAKE output matches the first 128 bits of a 256-bit request." data-lesson-diagram>
+<text x="56" y="39" fill="#234638" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">128 bits</text>
+<rect x="108" y="24" width="95" height="21" fill="none" stroke="#2c7261" stroke-width="2"/>
+<rect x="109" y="25" width="93" height="19" fill="#82dcc0"/>
+<text x="56" y="88" fill="#234638" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">256 bits</text>
+<rect x="108" y="73" width="190" height="21" fill="none" stroke="#2c7261" stroke-width="2"/>
+<rect x="109" y="74" width="93" height="19" fill="#82dcc0"/>
+<polyline points="108.00,103.00 108.00,118.00 203.00,118.00 203.00,103.00" fill="none" stroke="#a34b30" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="156" y="140" fill="#234638" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">Same prefix</text>
+</svg><figcaption>同一訊息使用同一 SHAKE 函數，較短的輸出就是較長的輸出前綴。</figcaption></figure>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜兩個 256 位元輸出能互換嗎？</h2>
+<p>一個欄位指定 SHA3-256，另一個欄位指定 SHAKE128 輸出 256 位元。核對同一訊息時，可以把同一個 256 位元值填到兩欄嗎？</p>
+<details class="note"><summary>核對答案</summary><p>兩欄各自按指定演算法計算。SHA3-256 的 256 位元是函數規格的一部分，SHAKE128 的 256 位元是這次指定讀取的長度。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Boneh–Shoup 同書 §§8.4、8.6、8.8，本地 PDF 第 311、319、329 頁起。介面依 <a href="https://csrc.nist.gov/pubs/fips/180-4/upd1/final">NIST FIPS 180-4</a> 與 <a href="https://csrc.nist.gov/pubs/fips/202/final">FIPS 202</a>，圖為自編。</p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/hashing-and-key-derivation/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/ideal-hash-birthday-bound/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/universal-hashing-collision-bound/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

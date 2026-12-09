@@ -1,0 +1,73 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>自訂運算排程｜原理探索所</title><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<style>body{margin:0;background:#f9f6ee;color:#203940;font:16px/1.55 system-ui,sans-serif}main{max-width:1160px;margin:auto;padding:1rem 1.2rem 2rem}a{color:#1a6555}h1{margin:.4em 0 .2em}h2{font-size:1.15rem}.panel{border:1px solid #bdcdc3;background:#fffdf7;border-radius:12px;padding:.8rem 1rem;margin:.8rem 0}.row{display:flex;align-items:center;gap:.7rem;flex-wrap:wrap}.row>label{display:inline-flex;gap:.35rem;align-items:center}button,select,input{font:inherit;color:inherit;max-width:100%;border:1px solid #8ca79b;background:#fff;border-radius:5px;padding:.3rem .45rem;min-height:36px;box-sizing:border-box}.primary{background:#15594c;color:white}.table-scroll{overflow:auto}table{border-collapse:collapse;width:100%;text-align:left}th,td{padding:.3rem .35rem;border-bottom:1px solid #d7e0d8}td input{width:100%;min-width:4.8rem}td button{white-space:nowrap}td input[type=number],.row input[type=number]{width:4.2rem;min-width:3.8rem}.status{min-height:1.5em;color:#215c4b}.err{color:#992f24}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #197d66;outline-offset:2px}.muted{font-size:.9rem;color:#48615a}.compact{margin:.35rem 0}.readout td:first-child{font-weight:700} #hu-graph svg{max-width:100%;height:auto} [hidden]{display:none!important} #window-charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem} #window-charts>div{overflow:auto;max-height:53vh;border:1px solid #bdcdc3} #window-charts svg{display:block;width:100%;height:auto;min-width:305px} #operations-scroll{max-height:22vh;min-height:120px} #operations-scroll th{position:sticky;top:0;background:#fffdf7;z-index:1} [data-window-op]{cursor:pointer} [data-window-op]:focus{outline:none} [data-window-op]:focus-visible circle{stroke:#9b4c25;stroke-width:3} @media(max-width:720px){#window-charts{grid-template-columns:1fr}}  .binding-timing{margin:.42rem 0 .55rem;max-height:46vh}.binding-timing svg{display:block;width:auto;max-width:none;height:auto}.binding-timing+button{margin:.15rem 0 .55rem} .adder-compare-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}.adder-compare-summary p{background:#edf5ef;padding:.36rem;border-radius:.3rem;margin:.35rem 0;overflow-wrap:anywhere}#adder-compare{margin-top:.7rem;padding-top:.5rem;border-top:1px solid #bdcdc3}</style><link rel="stylesheet" href="./editor-layout.css?v=l11-binding-1">
+<main class="schedule-app"><header class="schedule-head"><nav><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=u2">回 U2 簡明比較</a></nav><h1>自訂運算排程</h1><p class="compact">自己填一組運算，看有限的加法器、乘法器怎麼分配。輸入可填整數、具名值（例如 x=15），或引用另一筆運算。</p></header><div class="schedule-bench">
+<section class="panel schedule-inputs" aria-label="運算設定"><div class="row schedule-presets"><button id="example" type="button">載入課文範例</button><button id="example-windows" type="button">載入 L11 雙圖範例</button><button id="fresh" type="button">從空白開始</button><button id="add" type="button">新增運算</button></div>
+<form id="project"><p class="row"><label>檢視 <select id="mode"><option value="resources">資源受限排程</option><option value="windows">最早／最晚排程</option><option value="binding">講義資源分組</option><option value="control">綁定與控制時序</option><option value="hu">Hu 逐拍排程</option><option value="force">Force 時窗比較</option><option value="ilp">期限可行性（ILP）</option></select></label></p><p class="row" id="resource-options"><label>加減／比較單元 <input id="adders" type="number" value="1" min="0" max="4" required></label><label>乘法器 <input id="multipliers" type="number" value="1" min="0" max="4" required></label></p>
+<p id="hu-options" class="row" hidden><label>同型單元 <input id="hu-units" type="number" value="3" min="1" max="4" required disabled></label><span class="muted">每個單元都能做表中的任何運算；每筆須為一拍。</span></p>
+<p id="force-options" class="row" hidden><label>完成期限 <input id="force-deadline" type="number" min="1" max="256" placeholder="自動" disabled></label><span id="deadline-hint" class="muted">留空用最短拍數。</span></p>
+<div class="table-scroll" id="operations-scroll"><table aria-label="運算與輸入"><thead><tr><th>名稱</th><th>運算</th><th>左輸入</th><th>右輸入</th><th>占用拍數</th><th>移除</th></tr></thead><tbody id="ops"></tbody></table></div>
+<p class="row"><button class="primary" type="submit">計算排程</button><button type="button" id="save" hidden>下載專案與結果 JSON</button><button type="button" id="save-control-project" hidden>儲存可重開的控制專案 JSON</button></p></form>
+<p class="row"><label>開啟控制專案 JSON <input type="file" id="open-control-project" accept=".json,application/json"></label><span id="control-project-status" role="status"></span></p>
+<p class="status" id="status" role="status"></p></section>
+<div class="schedule-output" aria-label="排程結果"><section class="panel schedule-empty"><h2>排程結果</h2><p>填入運算後按「計算排程」，結果會在這裡顯示。</p></section>
+<section id="results" class="panel" hidden><h2 id="summary"></h2><div class="table-scroll"><table class="readout" aria-label="逐拍排程與寫回"><thead><tr><th>拍次</th><th>運算單元與輸入</th><th>拍末寫回</th></tr></thead><tbody id="steps"></tbody></table></div><p class="muted">同拍有多筆準備好時，依輸入表順序取用空閒單元。結果在拍末寫回，下一拍才能使用。多拍運算在完成前會持續占用該單元；這是教學排程與控制表，不會自動產生 RTL。</p></section>
+<section id="binding-control-panel" class="panel" hidden><h2>綁定與控制時序</h2>
+<p class="muted">使用目前排程。SEL 選同一單元的運算輸入，WE 只在運算完成的拍末開啟。多拍運算保持同一 SEL；這是資料路徑控制讀數，不會產生 RTL。</p>
+<div id="binding-control-table"></div><details id="adder-compare"></details></section>
+<section id="windows" class="panel" hidden><h2 id="window-heading">最早／最晚排程</h2><p id="window-horizon"></p><p id="window-guide" class="muted">先只看前後依賴，不限制單元數；最晚是在不延後整份設計的前提下。圖上標的是開始拍。</p>
+<div id="window-charts"></div><p id="binding-legend" class="muted" hidden></p><p id="window-info" role="status"></p>
+<p class="row"><button type="button" id="export-binding" hidden>匯出講義分組 SVG</button><button type="button" data-window-export="early">匯出 ASAP SVG</button><button type="button" data-window-export="late">匯出 ALAP SVG</button><button type="button" id="share-windows">複製狀態連結</button></p></section>
+<section id="hu-panel" class="panel" hidden><h2>Hu 逐拍排程</h2><p class="muted" id="hu-scope"></p>
+<div class="row"><button type="button" id="hu-prev">上一拍</button><strong id="hu-beat" aria-live="polite"></strong><button type="button" id="hu-next">下一拍</button><button type="button" id="hu-export">匯出排程 SVG</button><button type="button" id="share-hu">複製 Hu 狀態連結</button></div>
+<div id="hu-result" aria-live="polite"></div><div class="table-scroll" id="hu-graph"></div><p id="hu-node-note" role="status"></p>
+</section>
+<section id="force-panel" class="panel" hidden><h2>Force 時窗比較</h2>
+<div class="row force-controls">
+<label>固定運算 <select id="force-op" aria-label="固定運算"></select></label>
+<label>開始拍 <select id="force-beat" aria-label="開始拍"></select></label>
+<button type="button" id="force-view" aria-pressed="false">看資源負載</button>
+</div>
+<p class="muted">圓圈位置＝最早開始拍；棕色拍數＝可開始的範圍。範圍縮小時，圓圈不一定會移動。</p>
+<p id="force-window-delta" aria-live="polite"></p>
+<div id="force-charts"></div><div id="force-load" hidden></div>
+<p id="force-summary" aria-live="polite"></p>
+<details id="force-changes"><summary>查看受影響的時窗</summary><ul id="force-changes-list"></ul></details>
+<div class="row force-exports"><button type="button" data-force-export="before">匯出固定前 SVG</button><button type="button" data-force-export="after">匯出固定後 SVG</button><button type="button" data-force-export="load">匯出負載 SVG</button><button type="button" id="share-force">複製 Force 狀態連結</button></div>
+</section>
+<section id="ilp-panel" class="panel" hidden><h2>期限可行性（ILP）</h2>
+<div class="row ilp-controls"><label>查看運算 <select id="ilp-op" aria-label="查看運算"></select></label><button id="ilp-view" type="button" aria-pressed="false">看變數與資源</button></div>
+<p id="ilp-status" role="status"></p>
+<p id="ilp-reason" class="muted"></p>
+<div id="ilp-chart"></div>
+<div id="ilp-vars" hidden></div>
+<div class="row ilp-exports"><button type="button" id="ilp-export-chart">匯出排法 SVG</button><button type="button" id="ilp-export-vars">匯出變數與資源 SVG</button><button type="button" id="share-ilp">複製可行性連結</button></div>
+</section><label id="share-fallback" hidden>請複製連結 <input id="share-link" type="text" readonly></label><p id="share-status" role="status"></p></div></div></main>
+<main id="occupancy-app" hidden>
+<header><a href="/principle-explorer-pages/vlsi-design/resource-constrained-scheduling/#lecture-ilp-start-occupancy-p45-p49">回課文</a> · <a href="./">回運算排程工作台</a>
+<h1>開始拍與占用拍</h1><p>改一個條件，看哪些開始拍會占到指定的那一拍。每欄是同一個運算的不同排法。</p></header>
+<div class="panel">
+<form id="occupancy-form" class="row">
+<label>最早開始拍 <input id="occ-first" type="number" min="1" max="256" required></label>
+<label>最晚開始拍 <input id="occ-last" type="number" min="1" max="256" required></label>
+<label>連續占用拍數 <input id="occ-duration" type="number" min="1" max="256" required></label>
+<label>要檢查的拍次 <input id="occ-sample" type="number" min="1" max="256" required></label>
+<button type="submit" class="primary">更新時序圖</button><button type="button" id="occupancy-reset">講義設定</button><button type="button" id="occupancy-download" disabled>匯出 SVG</button></form>
+<p id="occupancy-status" role="status"></p>
+<div class="table-scroll" id="occupancy-figure" style="max-height:60vh" aria-label="開始拍時序圖"></div>
+</div></main>
+<script type="module">
+const params=new URLSearchParams(location.search);
+if(params.get('view')==='occupancy'){
+  document.querySelector('main.schedule-app').hidden=true;
+  document.getElementById('occupancy-app').hidden=false;
+  import('./occupancy-ui.mjs?v=l11-occupancy-1');
+}else if(params.get('standalone')!=='1'&&/^https?:$/.test(location.protocol)){
+  const target=new URL('../../workspace/',location.href);
+  target.search=params;
+  target.searchParams.set('course','vlsi-design');
+  target.searchParams.set('lab','u2');
+  target.searchParams.set('editor','1');
+  target.hash=location.hash;
+  location.replace(target.href);
+}else import('./editor.mjs?v=workspace-native-2').then(({mountScheduleEditor})=>mountScheduleEditor(document.querySelector('.schedule-app')));
+</script></html>

@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>切換活動與功耗：同一批加法，改順序會差多少？｜原理探索所</title>
+<meta name="description" content="固定兩種加法器的運算量並改變輸入順序，量化切換活動對功耗的影響。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body data-topic-terms="VCD|切換活動|功耗|Gray|OpenROAD">
+<h1>切換活動與功耗：同一批加法，改順序會差多少？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/adder-switching-power-cover.svg" width="520" height="152" alt="固定兩種加法器的運算量並改變輸入順序，量化切換活動對功耗的影響。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">把同樣的 512
+組輸入交給同一顆加法器，位元可能切得很頻繁，也可能每次只變一位。時鐘週期、供應電壓和完成的運算數都相同，功耗估算仍會不同。這一篇沿用前面兩份已繞線的四位元加法器，看看變動來自哪裡。</p>
+<section class="level2" id="固定工作量只改輸入的排列">
+<h2>固定工作量，只改輸入的排列</h2>
+<p>把兩個四位元運算元與一個進位輸入合成九個位元。一共 512
+組，兩次各做一遍。第一次依二進位計數排序；第二次把索引 i 轉成反射 Gray
+碼
+<code>i ^ (i &gt;&gt; 1)</code>，再將九個位元拆回原來的三個欄位。兩種排序都有相同輸入集合，Gray
+順序只改相鄰兩組的關係。</p>
+<p>在 511 次交接中，二進位順序累計翻轉 1,013 個輸入位元，平均每次交接約
+1.98 位。Gray 順序累計翻轉 511 位，平均每次 1 位。以
+<code>0111 → 1000</code>
+為例，二進位計數遇到進位時會一次翻四位。這個翻轉數沒有把第一組送入前的初始化或最後一組讀出時的等待算進去。</p>
+</section>
+<section class="level2" id="到報告裡找內部網路與漏電">
+<h2>到報告裡找內部、網路與漏電</h2>
+<p>在一條電容近似固定的網路上，每次從 0 充到 VDD，電源供給約 <strong>C ×
+VDD²</strong> 的能量。若每拍平均有 α₀₁ 次上升、時脈頻率為
+f，這條網路的切換功率約為 <strong>α₀₁ × C × VDD² ×
+f</strong>。本例在輸入端數的是兩個方向的翻轉，幫讀者分辨工作負載；功耗工具另用每條網路的活動、電容與元件模型計算。</p>
+<p>用 500 ps 時鐘做零延遲閘級模擬，四組都逐筆核對了 512
+筆加法。保留相同長度的 VCD，交給 OpenROAD 讀入同一組 Nangate45 typical
+Liberty 與各自的繞線 SPEF。報告分成三欄：</p>
+<ul>
+<li><strong>Internal</strong>
+是標準元件內部的功耗，包含內部節點切換及模型涵蓋的短路電流。</li>
+<li><strong>Switching</strong> 是輸出驅動外部網路電容的切換功耗。</li>
+<li><strong>Leakage</strong>
+是漏電功耗。這四組維持同一典型元件庫與電壓，漏電估算只稍微變動。</li>
+</ul>
+<p>圖中的深色是工具歸為 <strong>Clock</strong>
+的部分，主要是時鐘樹相關元件及網路。暫存器內部因時鐘切換而耗用的功率仍有一部分列在
+Sequential。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 455 226" role="img" aria-label="OpenROAD power across two input orders and two adders"><title>OpenROAD power across two input orders and two adders</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="143" y="23" font-weight="700">Power (μW)</text><rect x="0" y="39" width="453" height="29" fill="#e5efeb"/><text x="8" y="58" font-weight="700">Ripple · Binary</text><path d="M143 53H368.042734375" fill="none" stroke="#73a497" stroke-width="1.65" style="stroke-width:11"/><path d="M143 53H211.1662578125" fill="none" stroke="#5b4f89" stroke-width="1.65" style="stroke-width:11"/><text x="375.042734375" y="58" >288.1</text><text x="8" y="92" >Ripple · Gray</text><path d="M143 87H361.028203125" fill="none" stroke="#73a497" stroke-width="1.65" style="stroke-width:11"/><path d="M143 87H211.1662578125" fill="none" stroke="#5b4f89" stroke-width="1.65" style="stroke-width:11"/><text x="368.028203125" y="92" >279.1</text><text x="8" y="126" >Lookahead · Binary</text><path d="M143 121H361.04742187499994" fill="none" stroke="#73a497" stroke-width="1.65" style="stroke-width:11"/><path d="M143 121H203.846203125" fill="none" stroke="#5b4f89" stroke-width="1.65" style="stroke-width:11"/><text x="368.04742187499994" y="126" >279.1</text><text x="8" y="160" >Lookahead · Gray</text><path d="M143 155H353.890625" fill="none" stroke="#73a497" stroke-width="1.65" style="stroke-width:11"/><path d="M143 155H203.846203125" fill="none" stroke="#5b4f89" stroke-width="1.65" style="stroke-width:11"/><text x="360.890625" y="160" >269.9</text><path d="M143 177H393" fill="none" stroke="#a6b7af" stroke-width="1.65" /><text x="143" y="194" >0</text><text x="393" y="194" text-anchor="end">320</text><path d="M143 211h16" fill="none" stroke="#5b4f89" stroke-width="1.65" style="stroke-width:5"/><text x="168" y="216" >Clock group</text></g></svg><figcaption>從零開始的功耗長條。兩種加法器在 Gray 順序下的總功耗都略低，時鐘群組的深色區在每組內等長。</figcaption></figure>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=digital-ic&amp;lab=u6&amp;report=power&amp;condition=ripple-binary">在工程實驗工作區重開並匯出這張圖</a>。工作區從這組 LEF 資料或 EDA 工具報告產生圖解，附件保留原始數值與重跑方式。</p>
+<div class="table-scroll"><table data-reading-table="standard"><caption>兩種加法器及兩種輸入順序的平均功耗</caption>
+<thead>
+<tr>
+<th scope="col">已繞線實作</th>
+<th scope="col">輸入順序</th>
+<th scope="col" style="text-align: right;">內部</th>
+<th scope="col" style="text-align: right;">網路切換</th>
+<th scope="col" style="text-align: right;">漏電</th>
+<th scope="col" style="text-align: right;">總功耗</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>逐位進位</td>
+<td>二進位</td>
+<td style="text-align: right;">208.40 µW</td>
+<td style="text-align: right;">77.88 µW</td>
+<td style="text-align: right;">1.77 µW</td>
+<td style="text-align: right;">288.05 µW</td>
+</tr>
+<tr>
+<td>逐位進位</td>
+<td>Gray</td>
+<td style="text-align: right;">205.47 µW</td>
+<td style="text-align: right;">71.84 µW</td>
+<td style="text-align: right;">1.77 µW</td>
+<td style="text-align: right;">279.08 µW</td>
+</tr>
+<tr>
+<td>群組進位</td>
+<td>二進位</td>
+<td style="text-align: right;">204.52 µW</td>
+<td style="text-align: right;">72.83 µW</td>
+<td style="text-align: right;">1.75 µW</td>
+<td style="text-align: right;">279.10 µW</td>
+</tr>
+<tr>
+<td>群組進位</td>
+<td>Gray</td>
+<td style="text-align: right;">201.67 µW</td>
+<td style="text-align: right;">66.52 µW</td>
+<td style="text-align: right;">1.75 µW</td>
+<td style="text-align: right;">269.94 µW</td>
+</tr>
+</tbody>
+</table></div>
+<p>逐位進位的輸入翻轉近乎減半，總功耗只降約
+3.1%。首先，輸入每次翻幾位不能直接推得所有內部網路翻幾次。其次，逐位進位的
+Clock 群組在兩組都約 87.25
+µW，時鐘樹一直在切換。計數時即使輸入很安靜，這一部分仍有功耗。</p>
+</section>
+<section class="level2" id="把功耗放回時序和面積一起讀">
+<h2>把功耗放回時序和面積一起讀</h2>
+<p>用同一個二進位工作負載，群組進位的功耗估算低約 8.95
+µW。用同兩份繞線結果的 STA 與元件資料比較：</p>
+<div class="table-scroll"><table data-reading-table="standard"><caption>同兩份繞線結果的元件面積與時序餘裕</caption>
+<thead>
+<tr>
+<th scope="col">已繞線實作</th>
+<th scope="col" style="text-align: right;">標準元件面積合計</th>
+<th scope="col" style="text-align: right;">最緊 setup 餘裕</th>
+<th scope="col" style="text-align: right;">最緊 hold 餘裕</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>逐位進位</td>
+<td style="text-align: right;">90.706 µm²</td>
+<td style="text-align: right;">+143.5 ps</td>
+<td style="text-align: right;">+76.5 ps</td>
+</tr>
+<tr>
+<td>群組進位</td>
+<td style="text-align: right;">90.174 µm²</td>
+<td style="text-align: right;">+133.9 ps</td>
+<td style="text-align: right;">+77.8 ps</td>
+</tr>
+</tbody>
+</table></div>
+<p>在這兩個四位元實例與 500 ps
+約束下，群組進位的面積合計較小、功耗較低，同時 setup
+餘裕也較少。面積合計由繞線網表的元件數和各型號的 Liberty
+面積加總。要談整塊晶片的面積，還要另外看晶粒框、布線和其他基礎設施。</p>
+<p>這是以典型元件資料和一次特定工作負載作出的估算。零延遲 VCD
+看得到邏輯值切換，無法可靠量到因路徑延遲不同造成的 glitch；要研究
+glitch，需用具時序的閘級波形重跑。正式功耗判斷也還需確認工作負載、輸出負載、電源網路和分析條件。</p>
+<p><strong>自查</strong>　如果不動逐位進位的時鐘和網表，只把資料換成另一種低翻轉排列，能否先把報告中的時鐘群組降幅估為
+50%？這個例子的 Clock
+群組與輸入順序無關。要降低它，得有不同的時鐘活動、電容或時鐘樹條件，再用相應的資料重跑。</p>
+<p>教材對照為周世傑 NCTU_DIC A7 PDF 第 18–21 頁。方法採 <a href="https://openroad.readthedocs.io/en/latest/main/openroad/sta/doc/Examples.html#power-analysis">OpenSTA
+的 VCD 功耗案例</a>。本例使用原課程的繞線檔，附 <a download="" href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-U6-power-readback.zip">四份 VCD、功耗報告與重跑指令</a>。</p>
+</section>
+
+<section class="level2" id="path-delay-glitch">
+<h2>兩個穩態都為 0，中間為什麼會跳成 1？</h2>
+<p>同樣的四輸入 AND 可用兩種接線。平衡接線先分別對 A、B 和 C、D 做 NAND，再用 NOR 合成 Y。串接電路把 A、B 的結果逐級和 C、D 相乘，得到 Z。讓 B、D 維持 1，A 從 1 降到 0、C 從 0 升到 1。切換前後，Y、Z 都是 0。差別在於 C 上升時，各級看見的 A 是否已經變了。</p>
+<figure class="figure-full-column">
+<img src="/principle-explorer-pages/digital-integrated-circuits/measurements/c-glitch-circuit.svg" width="400" height="204" loading="lazy" alt="上圖兩組 NAND 的輸出 n1、n2 匯入 NOR 得 Y。下圖 A、B 經 NAND、反相器到 n4，與 C 進下一級，再與 D 結合得到 Z。">
+<figcaption>沿下圖找 n4：A 要先經過一個 NAND 和一個反相器，才會到 C 所在的 NAND。</figcaption>
+</figure>
+<p>先把每閘延遲都設成 20 ps，A、C 在 100 ps 同時翻轉。平衡接線的 n1、n2 在 120 ps 同時換值，NOR 的輸出保持 0。串接電路的 n4 要到 140 ps 才降下來，因此在 100–140 ps，接收 C 的 NAND 暫時看見 n4 和 C 同為 1。跟著 n5 往後數三閘，Z 在 180 ps 上升、220 ps 下降。這個只出現在切換途中的短脈波叫<strong>毛刺（glitch）</strong>。</p>
+<figure class="figure-full-column">
+<img src="/principle-explorer-pages/digital-integrated-circuits/measurements/c-glitch-waveform.svg" width="400" height="222" loading="lazy" alt="A 和 C 同在 100 ps 切換。n4 仍保持高電位到 140 ps，Y 一直為 0，Z 在 180 到 220 ps 出現 40 ps 高脈波。">
+<figcaption>在同一條時間軸上看 n4、n5 和 Z。n5 的低脈波經過後續三閘才反映在 Z。</figcaption>
+</figure>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=digital-ic&amp;lab=c-glitch&amp;skew=0">在工程工作區比較三種輸入時差</a>。把 C 提早 20 ps，Y 也會跳高 20 ps，Z 跳高 60 ps。把 C 延後 40 ps，C 的上升正好遇到 n4 的下降，兩個輸出都保持 0。平衡路徑下仍要留意輸入到達的時差。</p>
+<p>VCD 保留每次翻轉的時間，可用來重看毛刺。SAIF 彙總每條訊號的活動，可搭配元件庫估算功耗。在 0–300 ps 的同時切換例中，Z 一次上升、一次下降，故 SAIF 的切換總數 <code>TC=2</code>，累計高電位時間 <code>T1=40 ps</code>。只比較起點和終點，會少算這一次替負載充電的事件。讀動態功耗式 <em>P</em><sub>dyn</sub> ≈ <em>C</em><sub>L</sub><em>V</em><sub>DD</sub><sup>2</sup> × 上升次數／觀察時間時，要用上升次數。SAIF 的 <code>TC</code> 同時計入兩個方向，<code>T1</code> 除以觀察時間則是高電位比例。</p>
+<p>教材對照為周世傑 NCTU_DIC C《Low Voltage and Low Power》PDF 第 33–34 頁圖 4.9–4.10、以及第 49 頁的活動資料流程。<a download href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-C-glitch.zip">下載三組設定、原始波形與活動資料</a>。這個固定傳輸延遲模型會保留短脈波。實際元件可能濾掉短脈波，電壓、負載和製程條件也會改變延遲。</p>
+</section>
+
+<section class="level2" id="operand-isolation">
+<h2>結果沒被選中，乘法器為什麼還在算？</h2>
+<p>輸出多工器可以選擇乘積 <em>M</em> 或現成的旁路資料 <em>D</em>。當 <em>SEL</em>＝0，輸出用 <em>D</em>，但原本接在乘法器的 A、B 還會繼續變。要停下這段切換，可以用 <em>SEL</em> 先遮住 A、B 的每個位元。這叫<strong>運算元隔離（operand isolation）</strong>。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/c-operand-circuit.svg" width="400" height="251" loading="lazy" alt="上方 A、B 直接進乘法器；下方兩路先和同一 SEL 做逐位 AND。兩路電路的多工器都在 SEL 為 1 選乘積、為 0 選 D。"><figcaption>沿 SEL 找三個接點：兩個輸入遮罩和輸出多工器。兩個乘法器都採四位元無號運算，輸出為八位元。</figcaption></figure>
+<p><em>SEL</em>＝1 時遮罩讓 A、B 通過，兩版都輸出 A × B。<em>SEL</em>＝0 時隔離版的乘積會變成 0，但兩版的多工器都選 <em>D</em>。因此每筆穩態資料的 <em>Y</em> 一致，遮罩只影響當下沒有被選中的分支。</p>
+<p>講義第 64 頁把這個想法推廣為守衛求值。它的 <em>S</em>＝1 表示這段結果用不到，正好和本例 <em>SEL</em>＝1 表示「選乘積」的方向相反。若 <em>S</em> 由其他邏輯計算，也要把它到達遮罩的延遲算進路徑。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/c-operand-activity.svg" width="400" height="179" loading="lazy" alt="連續八筆樣本中，第 3 到 6 筆走旁路。隔離版乘積保持 00，基準版持續變動。兩版的 Y 在八筆樣本都相同。"><figcaption>第 3 到 6 拍旁路。隔離版的乘積保持 00，Y 仍由旁路資料決定。數字用十六進位。</figcaption></figure>
+<p>對相鄰兩筆資料逐位 XOR，再數有幾個 1，就得到這次交接改了幾位。八筆樣本共有七次交接，包含切入和離開隔離的兩次。這組負載下，乘法器輸入的切換從 29 位降到 17 位，乘積從 23 位降到 13 位，Y 在兩版都是 21 位。</p>
+<p>把 A、B 都固定為 15，讓 <em>SEL</em> 每拍交替，情況會反過來。基準乘法器的輸入原本不會改。加入遮罩後，兩個四位元輸入在 1111 和 0000 間來回切換，七次交接共多出 56 位。要判斷隔離值不值得，還得看連續旁路多久、進出旁路有多頻繁，以及遮罩新增的面積和延遲。</p>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=digital-ic&amp;lab=c-operand&amp;pattern=burst">在站內實驗切換兩種工作負載</a> · <a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-C-operand-isolation.zip" download>下載設定、刺激與接線</a>。教材對照採周世傑 C 講義 PDF 第 61–64 頁。講義第 63 頁的兩顆 16 位元乘法器在 100 MHz 下，功耗由 0.21 mW 降到 0.15 mW，閘數由 3361 增到 3452。本例只計穩態樣本的位元變化，功耗、切換中的毛刺和遮罩延遲要用有時序與負載的實作另量。</p>
+</section>
+
+<section class="level2" id="bus-invert">
+<h2>多一條反相線，能不能少翻幾條資料線？</h2>
+<p>想像八條資料線剛送出 <code>00</code>，下一拍要送 <code>FF</code>。照送會翻八位。若仍送 <code>00</code>，再把額外的反相旗標 INV 拉成 1，接收端就能逐位反相取回 <code>FF</code>。這是匯流排反相編碼（bus-invert coding）。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/c-bus-invert-circuit.svg" width="400" height="198" loading="lazy" alt="輸出暫存器保留上拍實送 BUS、INV，回送比較器。比較器決定新旗標，XOR 切換資料。接收端依 INV 做 XOR 還原。"><figcaption>循回授線找上一拍的 BUS 和 INV。比較器用的是線上實際送過的位元，接收端只需本拍的 BUS 和 INV。</figcaption></figure>
+<p>原始資料為 <em>D</em>，與前次實送的 BUS 相比有 <em>h</em> 個位元不同，前次旗標為 <em>i</em>（0 或 1）。送原值的總翻轉數是 <em>h</em>＋<em>i</em>，因為旗標要變成 0。送反相值則翻轉 8−<em>h</em> 個資料位，旗標變成 1 的代價是 1−<em>i</em>，合計 9−<em>h</em>−<em>i</em>。兩種代價之和是 9。當 <em>h</em>＋<em>i</em> ≥ 5 就反相，對應講義的「9 條線至少 5 條要翻」判斷。每拍選較便宜的送法，最多翻 4 條線，含旗標。接收端把 BUS 的每一位和 INV 做 XOR，就能還原原值。若兩種送法的資料線都翻 4 位，就讓旗標維持原值。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/c-bus-invert-timeline.svg" width="400" height="198" loading="lazy" alt="第三拍原資料 F0，上拍實送 00，INV 已為 1。本拍送 0F，資料翻四位，旗標不變，接收端解回 F0。"><figcaption>第三拍要送 F0。前一拍實送 00，且 INV＝1。送 F0 的代價是 4＋1，送 0F 的代價是 4＋0，所以保留 INV＝1。</figcaption></figure>
+<p>從 BUS＝<code>00</code>、INV＝0 開始，兩組資料用同一個初始值。混合序列直接送會翻 24 位，編碼後翻 16 個資料位和 1 個旗標位。<code>00</code>、<code>FF</code> 交替的序列則由 32 降到 4，四次都發生在旗標線。這些數字把每條線的翻轉視為等價。若線的電容差很多，翻轉次數相同也可能耗用不同能量。相鄰線同向或反向切換的耦合代價、編解碼邏輯成本也要另算。</p>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=digital-ic&amp;lab=c-bus-invert&amp;pattern=mixed&amp;beat=3">到站內 Lab 換資料或逐拍看代價</a> · <a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-C-bus-invert.zip" download>下載接線、資料和重開設定</a>。教材對照周世傑 C 講義 PDF 第 65、70 頁；本例用 8 條資料線和 1 條旗標線來重現逐拍選擇。</p>
+</section>
+
+<p>本篇沿用課程的<a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-U6-adder-routed.zip" download>四位元加法器繞線資料</a>。</p>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/rtl-to-layout/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/physical-signoff/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

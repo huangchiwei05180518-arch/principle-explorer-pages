@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>費馬小定理｜原理探索所</title>
+<meta name="description" content="先在七格鐘面預測落點，再用非零餘數的重排證明費馬小定理，判斷何時能縮短指數。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head><body class="reading-width-pilot"><main data-article-body id="main">
+<header><p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/number-theory/">數論</a> / 同餘的應用</p>
+<h1 data-search-alias="七格鐘面上，指數為什麼可以少六？">費馬小定理</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/fermat.svg" width="640" height="262" alt="模 7 的六個非零餘數各乘 3，六支箭頭到達六個不同位置，因此只把 1 到 6 重排。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">費馬小定理告訴我們，在質數模下何時能把一段冪次換成 1。先看條件與重排證明，再用同一次證明的數字縮指數。</p></header>
+<section id="clock"><h2>定理與兩個條件</h2>
+<p>若 p 是質數，a 是整數，且 p 不整除 a，則 <strong>a<sup>p − 1</sup> ≡ 1（mod p）</strong>。這是保證回到 1 的步數，不表示 p − 1 是最小步數。</p>
+</section>
+<section id="permutation"><h2>例題：模 7 下把非零餘數重排</h2>
+<p>例題先取 a = 3、p = 7。每欄是一個不同的非零餘數，各乘 3 一次，不是從 1 連乘六次。下排仍是 1 到 6 的重排。</p><figure class="permutation"><table data-reading-table="standard"><caption>六根指針同時乘 3，再取模 7</caption><tbody>
+<tr><th scope="row">起點</th><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td><td>6</td></tr>
+<tr><th scope="row">落點</th><td>3</td><td>6</td><td>2</td><td>5</td><td>1</td><td>4</td></tr></tbody></table><figcaption>兩列都有 1 到 6，每個數恰好一次；只換了排列順序。</figcaption></figure>
+</section>
+<section id="proof"><h2>為何所有非零餘數都會重排？</h2>
+
+<p>固定質數 <i>p</i>，讓非零餘數 1、…、<i>p</i> − 1 各乘一次整數 <i>a</i>。這裡要求 <strong><i>a</i> 不被 <i>p</i> 整除</strong>。這樣 <i>a</i> 與 <i>p</i> 互質，便有一個<a href="/principle-explorer-pages/mathematics/number-theory/inverse/#criterion">模逆元</a> <i>u</i>，使 <i>ua</i> ≡ 1（mod <i>p</i>）。</p>
+<p>若兩個起點 <i>i</i>、<i>j</i> 的落點相同，則 <i>ai</i> ≡ <i>aj</i>。兩邊乘 <i>u</i> 得 <i>i</i> ≡ <i>j</i>；起點都是 1 到 <i>p</i> − 1 的標準餘數，所以兩者其實是同一格。若 <i>ai</i> ≡ 0，乘 <i>u</i> 則得 <i>i</i> ≡ 0，也排除了非零起點落到 0。於是，這 <i>p</i> − 1 個落點恰好是所有非零餘數的重排。</p>
+<p>把所有起點的乘積記作 <i>R</i> = 1 × 2 × ⋯ × (<i>p</i> − 1)。把所有落點相乘，一方面重排不改變乘積，另一方面每個起點各多乘一個 <i>a</i>，故</p>
+<p class="eq"><i>a</i><sup>p − 1</sup> × <i>R</i> ≡ <i>R</i>（mod <i>p</i>）。</p>
+<p><strong>不是因為兩邊都有 <i>R</i> 就能刪掉。</strong>1 到 <i>p</i> − 1 中每一個數都與質數 <i>p</i> 互質，所以每個因數都有逆元。把這些逆元相乘就得到 <i>R</i> 的逆元：它與 <i>R</i> 相乘，每一對都還原成 1。現在才可在同餘式兩側乘上這個逆元，得到<strong>費馬小定理</strong>的非零底數形式：</p>
+<p class="eq">若 <i>p</i> 是質數且 <i>p</i> 不整除 <i>a</i>，則 <strong><i>a</i><sup>p − 1</sup> ≡ 1（mod <i>p</i>）</strong>。</p>
+<details class="note" id="wilson-theorem" data-reading-details>
+<summary>選讀｜Wilson 定理：非零餘數的乘積</summary>
+<p>上面只用到乘積 <i>R</i> 可逆。要算它的餘數，先假設 <i>p</i> 是奇質數。每個非零餘數與自己的逆元相配：逆元的逆元仍是原來那個數，所以兩個不同餘數配成一對後，各只出現一次，每對的乘積都同餘於 1。</p>
+<p>只剩下和自己配對的餘數。這等價於 <i>x</i>² ≡ 1（mod <i>p</i>），所以 <i>p</i> 整除 (<i>x</i> − 1)(<i>x</i> ＋ 1)。<i>p</i> 是質數，必整除其中一個因子，因此只剩 1 與 −1 這兩類，乘積同餘於 −1。若 <i>p</i> = 2，唯一的非零類是 1，而 1 ≡ −1（mod 2），結論也成立。</p>
+<p class="eq"><strong>Wilson 定理（威爾遜定理）：</strong>若 <i>p</i> 是質數，則 (<i>p</i> − 1)! ≡ −1（mod <i>p</i>）。</p>
+<h3 id="wilson-converse">合數能不能得到同樣的餘數？</h3>
+<p>對任何整數 <i>n</i> ≥ 2，若 (<i>n</i> − 1)! ≡ −1（mod <i>n</i>），那麼 <i>n</i> 一定是質數。理由是：若 <i>n</i> 有真因數 <i>d</i>（1 &lt; <i>d</i> &lt; <i>n</i>），那 <i>d</i> 已出現在階乘裡，所以它整除 (<i>n</i> − 1)!。另一方面，同餘式表示 <i>n</i> 整除 (<i>n</i> − 1)! ＋ 1，所以 <i>d</i> 也整除這個數。相減後得到 <i>d</i> 整除 1，與 <i>d</i> &gt; 1 矛盾。加上前面已證明的正向，這就得到一個充要判準。</p>
+<p><strong>例：模 4。</strong>選真因數 2，3! 是偶數，3! ＋ 1 是奇數，因此 4 不可能整除 3! ＋ 1。直接算 3!＝6 時，餘數確實是 2，不是 −1 所代表的 3。注意反向證明只需要一個真因數整除階乘，不要求合數本身整除階乘。</p>
+<details class="reading-check" id="wilson-converse-check"><summary>自查：不展開 48!，用 49 的一個因數判斷它能否同餘於 −1。</summary><p>7 已包含在 48! 裡，所以 48! ＋ 1 除以 7 餘 1，不可能被 49 整除。</p></details>
+<p>反向證明可對照 <a href="https://math.gordon.edu/ntic/ntic.pdf#page=123">Crisman 2024 §7.7 第 11 題</a>（印刷第 100 頁）。</p>
+<p>這個定理在此用來解釋階乘的餘數，不當成快速的質數檢查。</p>
+</details>
+</section>
+<section id="apply"><h2>怎樣用定理縮指數？</h2>
+<p>一般而言，若定理條件成立，把非負 e 寫成 e = q(p − 1) ＋ r，0 ≤ r &lt; p − 1。前 q 段各與 1 同餘，所以 a<sup>e</sup> ≡ a<sup>r</sup>（mod p）。</p><p>沿用 3、7：101 = 16 × 6 ＋ 5，故 3<sup>101</sup> ≡ 3<sup>5</sup> ≡ <strong>5</strong>（mod 7）。用 6 縮指數，最後仍模 7 取餘。</p><details class="note"><summary>選讀：看同一算例的單指針回程</summary><div class="lab" id="dial-lab" hidden>
+<svg id="dial" viewBox="0 0 260 218" role="img" aria-labelledby="clock-title clock-desc"><title id="clock-title">七格乘法鐘面</title><desc id="clock-desc">格號從 0 到 6；雙圈標出目前所在的格，起點是 1。</desc>
+<circle cx="130" cy="108" r="77" fill="none" stroke="#9cab9e" stroke-width="2"/>
+<g fill="#fffef8" stroke="#71897a" stroke-width="1.5"><circle cx="130" cy="31" r="16"/><circle cx="190" cy="60" r="16"/><circle cx="205" cy="125" r="16"/><circle cx="163" cy="177" r="16"/><circle cx="97" cy="177" r="16"/><circle cx="55" cy="125" r="16"/><circle cx="70" cy="60" r="16"/></g>
+<circle id="marker" cx="190" cy="60" r="21" fill="none" stroke="#14553d" stroke-width="4"/>
+<g text-anchor="middle" fill="#183e30" font-family="system-ui,sans-serif" font-size="16" font-weight="700"><text x="130" y="37">0</text><text x="190" y="66">1</text><text x="205" y="131">2</text><text x="163" y="183">3</text><text x="97" y="183">4</text><text x="55" y="131">5</text><text x="70" y="66">6</text></g>
+<text x="130" y="109" text-anchor="middle" fill="#345546" font-size="14">乘 3，模 7</text></svg>
+<div class="actions"><button type="button" id="step">走一步</button><button type="button" id="six" class="secondary">直接看第六步</button><button type="button" id="reset" class="secondary">回到起點</button></div>
+<p id="dial-result" role="status">起點是 1，還沒有按。可以連走十二步，比較兩次回到起點的時刻。</p><p id="trail"></p></div><p>從 1 連乘 3 的前六步為 3、2、6、4、5、1，和重排表不同。</p></details>
+</section>
+<section id="boundary"><h2>兩個定理寫法與一題自查</h2>
+<p>只要求 p 是質數時，另一種寫法是 a<sup>p</sup> ≡ a（mod p），可用於所有整數 a。若 p 不整除 a，把定理兩邊乘 a；若 p 整除 a，兩邊都餘 0。但後者不可拿 a<sup>p − 1</sup> 當成 1。</p><p><strong>自查：</strong>3 和 8 互質，可以將 3<sup>7</sup> 的指數對 8 − 1 取餘嗎？</p><details class="note"><summary>核對：為什麼互質還不夠？</summary><p>8 不是質數，不能據此把指數變成 0。3² ≡ 1（mod 8），所以 3<sup>7</sup> ≡ <strong>3</strong>，不餘 1。</p></details>
+</section>
+<section id="readback"><h2>回讀與依據</h2>
+<p>如果卡在「怎麼撤銷一次乘法」，回看<a href="/principle-explorer-pages/mathematics/number-theory/inverse/#cancel">何時可以把兩邊的乘數劃掉</a>。如果只是無法縮指數，<a href="/principle-explorer-pages/mathematics/number-theory/powers/">重複平方</a>仍可用，不必先知道週期。</p>
+<details class="note"><summary>定理的教材出處</summary><p><a href="https://math.oxford.emory.edu/site/math125/fermatsLittleTheorem/">Emory University，Fermat’s Little Theorem</a>：以乘 3、模 7 的重排說明乘積證法。<a href="https://crypto.stanford.edu/pbc/notes/numbertheory/order.html">Stanford，The Order of a Unit</a>：區分保證回到 1 的步數與最小正週期，並列出定理的兩種表述。</p></details>
+<p><a href="/principle-explorer-pages/mathematics/number-theory/">回數論課程</a></p><p>教材主線：<a href="https://math.gordon.edu/ntic/ntic/ntic.html">Crisman《Number Theory》</a>（2024） §7.5.2（印刷頁 96–97）定理 7.5.3，及 <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/99bdcf03b1cd4507047f1a6eea37dbd9_ln6.pdf">MIT 6.042J Week 6</a> §8.3。Crisman 以 Wilson 定理收尾；本站改用已教過的互質消去。</p>
+<p>Wilson 定理：<a href="https://math.gordon.edu/ntic/ntic.pdf#page=118">Crisman 2024 §7.5.1 定理 7.5.1</a>（印刷頁 95–96，PDF 第 118–119 頁）。</p>
+</section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script><script type="module" src="app.mjs"></script></body></html>

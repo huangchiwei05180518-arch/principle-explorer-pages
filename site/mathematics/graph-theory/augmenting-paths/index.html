@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>配對到再也加不進去，為什麼可能還不夠多？｜原理探索所</title><meta name="description" content="沿 A、C、F、D 翻轉，原來的一組配對可換成兩組。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-theory/figures.css"></head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/graph-theory/">圖論</a> / <a href="/principle-explorer-pages/mathematics/graph-theory/matching-and-cover/">匹配與頂點覆蓋</a></p>
+<h1>配對到再也加不進去，為什麼可能還不夠多？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/graph-theory/previews/augmenting-paths.svg" width="620" height="190" alt="沿 A、C、F、D 翻轉，原來的一組配對可換成兩組。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">有兩位志工 A、F 和兩個工作 C、D。A 只能做 C，F 可以做 C 或
+D。如果先把 F 配給 C，剩下的 A、D 之間沒有邊，已經加不進第二對。但把 F
+改派到 D，就能把 C 留給
+A。這個例子要做的是調整已配的邊，讓總數變大。</p></header>
+<section id="augmenting-path">
+<h2 data-topic-terms="極大匹配|增廣路|augmenting path">極大只保證不能直接加，最大才比較了所有配法</h2>
+<p>匹配是一組互不共用頂點的邊。沒有任何一條新邊可直接加入時，叫極大匹配。邊數達到全圖可能的最多，則叫最大匹配。只有
+F–C 的匹配是極大的，兩對 A–C、F–D
+才是最大的。因為左側只有兩位志工，兩對已達上界。</p>
+<p>增廣路從一個未配頂點走到另一個未配頂點，沿路交替使用未配邊和已配邊，首尾皆是未配邊。路徑
+A–C–F–D
+就有這個順序。把沿路原本已配的邊拿掉、原本未配的邊放進，內點仍各配一次，兩端各從未配變成已配。新加入的邊多一條，所以匹配總數增加
+1。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 210" role="img" aria-label="沿 A、C、F、D 翻轉，原來的一組配對可換成兩組。" data-lesson-diagram>
+<polyline points="64.00,38.00 263.00,65.00" fill="none" stroke="#2c7261" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="64.00,153.00 263.00,65.00" fill="none" stroke="#a34b30" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="64.00,153.00 263.00,128.00" fill="none" stroke="#2c7261" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="64" cy="38" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="64" y="42" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">A</text>
+<circle cx="64" cy="153" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="64" y="157" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">F</text>
+<circle cx="263" cy="65" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="263" y="69" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">C</text>
+<circle cx="263" cy="128" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="263" y="132" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">D</text>
+<text x="164" y="186" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">A–C–F–D</text>
+</svg><figcaption>沿 A、C、F、D 翻轉，原來的一組配對可換成兩組。</figcaption></figure>
+</section>
+<section id="berge-criterion">
+<h2 data-topic-terms="Berge 定理|Berge theorem">找不到增廣路，為什麼已經最大？</h2>
+<p>假設現有匹配 M 仍小於另一個匹配
+M′。把兩套配法疊在原圖上，把兩套都使用的邊去掉。剩下的每個頂點至多接一條
+M 邊和一條 M′
+邊。於是剩餘邊組成若干條交錯路徑或交錯迴圈。每個迴圈兩套邊一樣多。由於
+M′ 的總邊數較多，至少一條路徑會有一條額外的 M′ 邊。</p>
+<p>這條路首尾都屬於 M′。它兩端不可能另有 M 邊。若有一條只屬於
+M，它會延長這條路；若是兩套共用的邊，同一端點就已在 M′
+被配兩次。這兩端於是在 M
+中未配，路本身就是增廣路。合起來，存在增廣路才有機會增大，沒有增廣路就已經是最大匹配。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜再加入只會做 C 的志工 B</h2>
+<p>令左側為 A、B、F，右側仍是 C、D，只有 A–C、B–C、F–C、F–D
+四條邊。哪些志工無法全部配到？整張圖最多可配幾對？</p>
+<details class="note"><summary>核對答案</summary><p>A、B 的鄰集只有 C，兩人不可能都配到。A–C 與 F–D
+可以同時配上，而右側只有兩個工作，故最大匹配恰有兩對。若沿未配的 B
+出發，只能到 C，再沿已配邊回 A，遇不到未配的右端點。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Chartrand–Zhang《A First Course in Graph
+Theory》§8.1，PDF pp.225–233，提供匹配與 Hall 條件。增廣路的最大性判準見
+Claude Berge（1957）〈<a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC534337/?page=2">Two
+Theorems in Graph Theory</a>〉定理 1，本文用對稱差重證。</p><p><a href="/principle-explorer-pages/mathematics/graph-theory/matching-and-cover/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/graph-theory/vertex-menger/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/graph-theory/konig-vertex-cover/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

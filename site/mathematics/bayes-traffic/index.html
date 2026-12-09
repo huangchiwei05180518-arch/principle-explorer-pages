@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>看到封包，能判斷目前的負載嗎？｜原理探索所</title>
+<meta name="description" content="先把高負載與低負載的到達機率合在一起，再根據看到封包這個條件更新判斷。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot">
+<main data-article-body id="main">
+<header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/probability/">機率</a> / <a href="/principle-explorer-pages/mathematics/probability/model-and-conditioning/">樣本空間、條件與獨立</a></p>
+<h1>看到封包，能判斷目前的負載嗎？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/bayes-traffic.svg" width="650" height="160" alt="同一批到達案例分別來自高低負載，觀察封包後可重新計算比例。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">監看一個網路入口。先替每格記兩件事：這段是高負載或低負載，這一格有或沒有收到封包。負載在抽到這格之前已經決定。令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math>
+表示高負載，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+表示這一格收到封包。</p>
+<p>假設抽到高負載的機率為 1/4。模型也指定高負載時的到達機率為
+3/4，低負載時為
+1/4。這三個數字說的是三件不同的事。現在只知道有封包，想問這格是高負載的機率。</p>
+</header>
+
+<section id="total-probability">
+<h2 data-topic-terms="全機率|total probability">先把兩條到達路徑加起來</h2>
+<p>可以想成用 16 張等權的記錄卡表示這個模型。先分出 4 張高負載與 12
+張低負載。高負載那 4 張裡有 3 張到達，低負載的 12 張裡也有 3
+張到達。</p>
+<table data-reading-table="standard"><caption>十六張記錄卡的負載與到達次數</caption>
+<thead>
+<tr>
+<th scope="col">負載</th>
+<th scope="col" style="text-align: right;">有封包</th>
+<th scope="col" style="text-align: right;">無封包</th>
+<th scope="col" style="text-align: right;">小計</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">高</th>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">4</td>
+</tr>
+<tr>
+<th scope="row">低</th>
+<td style="text-align: right;">3</td>
+<td style="text-align: right;">9</td>
+<td style="text-align: right;">12</td>
+</tr>
+<tr>
+<th scope="row">合計</th>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">16</td>
+</tr>
+</tbody>
+</table>
+<p>第一個 3 來自
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mi>/</mi><mn>4</mn><mo form="postfix" stretchy="false">)</mo><mo form="prefix" stretchy="false">(</mo><mn>3</mn><mi>/</mi><mn>4</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(1/4)(3/4)</annotation></semantics></math>
+乘上 16，第二個 3 來自
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>3</mn><mi>/</mi><mn>4</mn><mo form="postfix" stretchy="false">)</mo><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mi>/</mi><mn>4</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(3/4)(1/4)</annotation></semantics></math>
+乘上 16。兩條路互斥，可相加，得到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>A</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>6</mn><mi>/</mi><mn>16</mn><mo>=</mo><mn>3</mn><mi>/</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">P(A)=6/16=3/8</annotation></semantics></math>。</p>
+<p>這張表是依設定的機率配出來的。例如真實觀察 16
+格時，高負載收到封包的次數就可能不是 3。表中的 16 張用來算模型機率。</p>
+</section>
+
+<section id="bayes-update">
+<h2 data-topic-terms="貝氏定理|後驗機率|Bayes rule">換一個條件，就換要看的那一列或欄</h2>
+<p>若已知高負載，先看高負載那列，4 張裡有 3 張到達，所以
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>A</mi><mo>∣</mo><mi>H</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>3</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">P(A\mid H)=3/4</annotation></semantics></math>。若已知有封包，先看有封包那欄，6
+張裡有 3 張出自高負載，所以
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>H</mi><mo>∣</mo><mi>A</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">P(H\mid A)=1/2</annotation></semantics></math>。交集都在同一格，分母是各自留下的資料。</p>
+<p>公式是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>H</mi><mo>∣</mo><mi>A</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>H</mi><mo>∩</mo><mi>A</mi><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>A</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(H\mid A)=P(H\cap A)/P(A)</annotation></semantics></math>。把分子換成
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>H</mi><mo form="postfix" stretchy="false">)</mo><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>A</mi><mo>∣</mo><mi>H</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(H)P(A\mid H)</annotation></semantics></math>，就是貝氏公式。此例中，觀察到封包後，對高負載的判斷從
+1/4 提高到
+1/2。兩者不同，已足以看出負載與封包事件不獨立。也可反過來檢查，如果事件獨立，得知有封包後對負載的機率不應改變。</p>
+</section>
+
+<section id="conditional-independence">
+<h2 data-topic-terms="條件獨立">兩格共用同一個負載，還能相乘嗎？</h2>
+<p>給定一個正機率事件 <i>G</i>，兩事件在 <i>G</i> 下<strong>條件獨立</strong>，是指：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mtable columnalign="left" rowspacing="0.18em"><mtr><mtd><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>A</mi><mn>1</mn></msub><mo>∩</mo><msub><mi>A</mi><mn>2</mn></msub><mo>∣</mo><mi>G</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mtd></mtr><mtr><mtd><mrow><mo>=</mo><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>A</mi><mn>1</mn></msub><mo>∣</mo><mi>G</mi><mo stretchy="true" form="postfix">)</mo></mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>A</mi><mn>2</mn></msub><mo>∣</mo><mi>G</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow></mtd></mtr></mtable></mrow><annotation encoding="application/x-tex">P(A_1\cap A_2\mid G)=P(A_1\mid G)P(A_2\mid G)</annotation></semantics></math></p>
+<p>乘法法則原本的第二項是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>A</mi><mn>2</mn></msub><mo>∣</mo><msub><mi>A</mi><mn>1</mn></msub><mo>∩</mo><mi>G</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(A_2\mid A_1\cap G)</annotation></semantics></math>；若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>A</mi><mn>1</mn></msub><mo>∩</mo><mi>G</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">P(A_1\cap G)&gt;0</annotation></semantics></math>，判準等價於知道 <i>A₁</i> 之後，不再改變 <i>G</i> 下對 <i>A₂</i> 的機率。條件的分母為零時，不能用這個等價寫法。</p>
+<p>沿用高負載占 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math> 的設定。令 <i>A₁</i>、<i>A₂</i> 分別是第一格、第二格收到封包。現在兩格<strong>共用</strong>同一個負載；另假設在每一種負載內兩格的到達獨立。這是新增的模型假設，不是所有網路流量都有的性質。</p>
+<p>先固定負載再相乘，最後依負載占比相加：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>A</mi><mn>1</mn></msub><mo>∩</mo><msub><mi>A</mi><mn>2</mn></msub><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mi>/</mi><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup><mo>+</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mi>/</mi><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><msup><mrow><mo stretchy="true" form="prefix">(</mo><mn>1</mn><mi>/</mi><mn>4</mn><mo stretchy="true" form="postfix">)</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">P(A_1\cap A_2)=(1/4)(3/4)^2+(3/4)(1/4)^2</annotation></semantics></math></p>
+<p>因此兩格都有封包的機率是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>/</mi><mn>16</mn></mrow><annotation encoding="application/x-tex">3/16</annotation></semantics></math>。</p>
+<p>每格各自仍有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>/</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">3/8</annotation></semantics></math> 的到達機率，但直接乘兩格的邊際機率只會得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mi>/</mi><mn>64</mn></mrow><annotation encoding="application/x-tex">9/64</annotation></semantics></math>，不是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>/</mi><mn>16</mn></mrow><annotation encoding="application/x-tex">3/16</annotation></semantics></math>。看到第一格收到封包後，第二格到達的機率是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mi>/</mi><mn>16</mn><mo stretchy="true" form="postfix">)</mo></mrow><mi>/</mi><mrow><mo stretchy="true" form="prefix">(</mo><mn>3</mn><mi>/</mi><mn>8</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">(3/16)/(3/8)=1/2</annotation></semantics></math>，不是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>/</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">3/8</annotation></semantics></math>：第一格的觀測改變了我們對共享負載的判斷。</p>
+<article class="practice-card" id="independently-redrawn-load-check">
+<h3 data-toc-omit>自查：如果每格獨立重抽負載呢？</h3>
+<p>兩格各自獨立抽一次負載。每格抽到高負載的機率是 1/4，抽到低負載的機率是 3/4；高負載時這格收到封包的機率是 3/4，低負載時是 1/4。給定兩格各自的負載後，兩格是否收到封包的結果彼此獨立，且各格的到達機率只由自己的負載決定。</p>
+<p>求每一格收到封包的機率，以及兩格都收到封包的機率。和前面共用同一個負載的模型相比，哪個機率改變了？</p>
+<details class="note"><summary>核對答案</summary>
+<p>若每格獨立重抽負載，且各格在給定各自負載後也各自獨立產生訊號，兩次抽樣沒有共享的負載。各格到達機率仍是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>/</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">3/8</annotation></semantics></math>，但聯合機率改為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>9</mn><mi>/</mi><mn>64</mn></mrow><annotation encoding="application/x-tex">9/64</annotation></semantics></math>。改的是共同來源，不是單格的機率。</p><p>先按機率加權得到單格到達率：(1/4) × (3/4) ＋ (3/4) × (1/4) ＝ 3/8。因兩格的負載也獨立，對兩個負載分別加權，便是把這兩個單格到達率相乘。</p>
+</details>
+</article>
+<p>反方向也不成立：兩次公平擲幣本來獨立；若已知兩擲結果相同，兩次都是正面的條件機率為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math>，而各自為正面的條件機率乘積是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math>。所以原本獨立，也不保證給定事件後獨立。</p>
+</section>
+
+<section id="practice" data-reader-check>
+<h2>自查｜高負載變多以後</h2>
+<p>保持兩種負載下的到達機率，將高負載占比改為 1/2。求
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>A</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(A)</annotation></semantics></math>
+與
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>H</mi><mo>∣</mo><mi>A</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(H\mid A)</annotation></semantics></math>，再判斷觀察到封包是否仍會改變負載判斷。</p>
+<details class="note"><summary>核對答案</summary><p>兩組各占一半，有封包的機率是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo form="postfix" stretchy="false">)</mo><mo form="prefix" stretchy="false">(</mo><mn>3</mn><mi>/</mi><mn>4</mn><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mi>/</mi><mn>2</mn><mo form="postfix" stretchy="false">)</mo><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mi>/</mi><mn>4</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">(1/2)(3/4)+(1/2)(1/4)=1/2</annotation></semantics></math>。其中來自高負載的聯合機率為
+3/8，除以 1/2 得 3/4。先驗為 1/2，答案更新後是 3/4。</p></details>
+</section>
+
+<footer>
+<h2>來源與回讀</h2>
+<p>Bertsekas 與 Tsitsiklis《Introduction to Probability》2e §§1.3–1.5、MIT 6.041SC 第 2–3 講。封包案例和等權卡片為本站自編。 <a href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/pages/resource-index/">MIT 6.041SC 講義索引</a></p>
+<p><a href="/principle-explorer-pages/mathematics/conditional-probability/#formula">條件機率</a> · <a href="/principle-explorer-pages/mathematics/independent-events/#rule">獨立的機率判準</a></p>
+<p><a href="/principle-explorer-pages/mathematics/probability/model-and-conditioning/#article-directory">回單元文章目錄</a></p>
+</footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

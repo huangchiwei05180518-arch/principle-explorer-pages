@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>四人交換名牌，有幾種方式讓每個人都拿錯？｜原理探索所</title><meta name="description" content="四人每人都拿錯名牌，從 24 種一一分配算出 9 種錯排。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/combinatorics/">組合數學</a> / <a href="/principle-explorer-pages/mathematics/combinatorics/inclusion-exclusion/">容斥、錯排與滿射</a></p>
+<h1>四人交換名牌，有幾種方式讓每個人都拿錯？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/combinatorics/previews/derangements-by-violations.svg" width="650" height="166" alt="四人每人都拿錯名牌，從 24 種一一分配算出 9 種錯排。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">校園活動結束後，A、B、C、D 四人各拿走一張名牌。每張只能交給一個人。讓所有人都沒拿到自己的名牌，有幾種方式？先讓所有分配都進來，再扣掉有人拿對的分配。</p></header>
+<section id="fixed-points">
+<h2 data-topic-terms="錯排|derangement">貼上違規標記</h2>
+<p>全集是四張不同名牌的一一分配，共 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>!</mi><mo>=</mo><mn>24</mn></mrow><annotation encoding="application/x-tex">4!=24</annotation></semantics></math> 種。若 A 拿到自己的牌，就給該分配一個 A 標記，其他人各有一種標記。完全沒有標記的分配叫作<strong>錯排</strong>。</p>
+<p>指定 A 有標記時，把 A 和他的牌從桌上移走。其他三人和三張牌仍可任意一一分配，所以有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>!</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">3!=6</annotation></semantics></math> 種。若指定 A 和 B 都拿對，剩下 C、D 可照原樣領取或互換，共 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>!</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">2!=2</annotation></semantics></math> 種；即使 C、D 也拿對，仍在這個交集裡。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 144" role="img" aria-label="A and B receive their own tags; C and D can keep or exchange theirs." data-lesson-diagram>
+<text x="64" y="39" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">People</text>
+<text x="144" y="39" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">A</text>
+<text x="168" y="39" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">B</text>
+<text x="192" y="39" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">C</text>
+<text x="216" y="39" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">D</text>
+<text x="64" y="76" fill="#2c7261" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">Tags</text>
+<text x="144" y="76" fill="#a34b30" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">A</text>
+<text x="168" y="76" fill="#a34b30" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">B</text>
+<text x="192" y="76" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">D</text>
+<text x="216" y="76" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">C</text>
+<polyline points="144.00,45.00 144.00,59.00" fill="none" stroke="#a34b30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="168.00,45.00 168.00,59.00" fill="none" stroke="#a34b30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="192.00,45.00 216.00,59.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="216.00,45.00 192.00,59.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="176" y="111" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">A and B fixed · two completions</text>
+</svg><figcaption>固定 A、B 拿到自己的名牌。圖中 C、D 互換，兩人都拿回原牌也是一種。</figcaption></figure>
+</section>
+<section id="overlap">
+<h2 data-topic-terms="固定點|fixed point">同時有好幾個標記的結果會被數幾次？</h2>
+<p>把四種「指定一人拿對」全扣掉後，同時有兩個標記的結果被扣了兩次，所以把每組兩人拿對的數量加回去。接著扣掉三人都拿對，最後把四人都拿對加回去。四張牌的情況不會恰有三人拿對，然而指定三人拿對的交集仍然存在，裡面是四人全拿對。</p>
+<p>例如四人全拿對的那一種分配，淨權重是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mn>4</mn><mo>+</mo><mn>6</mn><mo>−</mo><mn>4</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">1-4+6-4+1=0</annotation></semantics></math>。恰有兩人拿對則是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><mn>2</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">1-2+1=0</annotation></semantics></math>。沒有標記的分配只出現在全集，權重保留為 1。</p>
+</section>
+<section id="derangement-count">
+<h2 data-topic-terms="容斥錯排">把同樣大小的交集合起來</h2>
+<p>指定 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 人拿對有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="true">(</mo><mfrac linethickness="0"><mn>4</mn><mi>k</mi></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><annotation encoding="application/x-tex">\binom4k</annotation></semantics></math> 種指定法，每個交集裡有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>4</mn><mo>−</mo><mi>k</mi><mo form="postfix" stretchy="false">)</mo><mi>!</mi></mrow><annotation encoding="application/x-tex">(4-k)!</annotation></semantics></math> 種分配。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>!</mi><mo>−</mo><mrow><mo form="prefix" stretchy="true">(</mo><mfrac linethickness="0"><mn>4</mn><mn>1</mn></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><mn>3</mn><mi>!</mi><mo>+</mo><mrow><mo form="prefix" stretchy="true">(</mo><mfrac linethickness="0"><mn>4</mn><mn>2</mn></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><mn>2</mn><mi>!</mi><mo>−</mo><mrow><mo form="prefix" stretchy="true">(</mo><mfrac linethickness="0"><mn>4</mn><mn>3</mn></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><mn>1</mn><mi>!</mi><mo>+</mo><mrow><mo form="prefix" stretchy="true">(</mo><mfrac linethickness="0"><mn>4</mn><mn>4</mn></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><mn>0</mn><mi>!</mi><mo>=</mo><mn>9</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">4!-\binom41 3!+\binom42 2!-\binom43 1!+\binom44 0!=9.</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mi>!</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0!=1</annotation></semantics></math> 對應到最後沒有名牌要發的唯一方式。若有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 人，同樣先選 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 個固定點，再排列剩下的人，得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>D</mi><mi>n</mi></msub><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><mi>n</mi></msubsup><mo form="prefix" stretchy="false">(</mo><mi>−</mi><mn>1</mn><msup><mo form="postfix" stretchy="false">)</mo><mi>k</mi></msup><mrow><mo form="prefix" stretchy="true">(</mo><mfrac linethickness="0"><mi>n</mi><mi>k</mi></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>n</mi><mo>−</mo><mi>k</mi><mo form="postfix" stretchy="false">)</mo><mi>!</mi></mrow><annotation encoding="application/x-tex">D_n=\sum_{k=0}^n(-1)^k\binom nk(n-k)!</annotation></semantics></math>。</p>
+</section>
+<section id="exact-fixed-points">
+<h2 data-topic-terms="恰有固定點|exactly k fixed points">要恰有幾張拿對，先選人再錯排</h2>
+<p>若 <var>n</var> 人中恰有 <var>k</var> 人拿回自己的牌，先從 <var>n</var> 人選出這 <var>k</var> 人。固定好他們的名牌，再對剩下 <var>n</var> − <var>k</var> 人做一次錯排。若某位剩下的人也拿對，就多出一個固定點。反過來，每份恰有 <var>k</var> 人拿對的分配，只會在它真正的固定點集合被數到一次。</p>
+<p>因此答案是「從 <var>n</var> 人選 <var>k</var> 人的方式數」乘上 <var>D</var><sub><var>n</var>−<var>k</var></sub>，其中 <var>D</var><sub>0</sub> = 1，<var>D</var><sub>1</sub> = 0。四人恰有兩人拿對是 6 × 1 = 6 種。恰有三人拿對卻是 0 種，因為最後一人只有自己的牌可拿。這也解釋了為何「指定三人都拿對」的交集仍有一種分配，它是四人全拿對。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜加一張名牌</h2>
+<p>五人交換名牌。指定 A 和 C 都拿到自己的名牌，這個交集有幾種分配？再用容斥算所有人都拿錯的分配數。</p>
+<p>同樣五個人，若改問恰有兩人拿對，共有幾種分配？</p>
+<details class="note"><summary>核對答案</summary><p>指定 A、C 之後還有三人可任意分配，所以有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>!</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">3!=6</annotation></semantics></math> 種。所有人都拿錯共有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>120</mn><mo>−</mo><mn>120</mn><mo>+</mo><mn>60</mn><mo>−</mo><mn>20</mn><mo>+</mo><mn>5</mn><mo>−</mo><mn>1</mn><mo>=</mo><mn>44</mn></mrow><annotation encoding="application/x-tex">120-120+60-20+5-1=44</annotation></semantics></math> 種。</p><p>先選兩人共有 10 種，剩下三人的錯排有 2 種。總數為 10 × 2 = 20。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p><a href="https://www.appliedcombinatorics.org/book/s_inclusion-exclusion_derangements.html">Keller–Trotter §7.4 Derangements</a>，本地 PDF 第 171–172 頁。恰有固定點的推導對照例 7.13，四人和五人算例為本站自編。<a href="https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/inclusion-exclusion/#general">容斥的交集符號</a>。</p><p><a href="/principle-explorer-pages/mathematics/combinatorics/inclusion-exclusion/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/combinatorics/lattice-path-reflection/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/combinatorics/surjections-by-missing-labels/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

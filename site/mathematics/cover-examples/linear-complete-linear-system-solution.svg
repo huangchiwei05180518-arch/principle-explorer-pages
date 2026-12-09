@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<defs>
+<marker id="arrow0" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#7ae0c9" stroke-width="2"/></marker>
+<marker id="arrow1" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#f8ca8a" stroke-width="2"/></marker>
+<marker id="arrow2" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#ff9988" stroke-width="2"/></marker>
+<marker id="arrow3" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#abc1c6" stroke-width="2"/></marker>
+</defs>
+<rect width="640" height="262" fill="#10202b"/>
+<line x1="132.00" y1="179.00" x2="526.00" y2="179.00" stroke="#abc1c6" stroke-width="2" stroke-linecap="round"/>
+<line x1="235.00" y1="30.00" x2="235.00" y2="222.00" stroke="#abc1c6" stroke-width="2" stroke-linecap="round"/>
+<line x1="151.00" y1="218.00" x2="487.00" y2="50.00" stroke="#7ae0c9" stroke-width="4" stroke-linecap="round"/>
+<line x1="151.00" y1="179.00" x2="514.00" y2="179.00" stroke="#34505b" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 6"/>
+<line x1="235.00" y1="179.00" x2="347.00" y2="120.00" stroke="#f8ca8a" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow1)"/>
+<circle cx="347.00" cy="120.00" r="7" fill="#f8ca8a" stroke="none" stroke-width="2"/>
+<circle cx="263.00" cy="162.00" r="6" fill="#7ae0c9" stroke="none" stroke-width="2"/>
+<circle cx="403.00" cy="92.00" r="6" fill="#7ae0c9" stroke="none" stroke-width="2"/>
+<circle cx="459.00" cy="64.00" r="6" fill="#7ae0c9" stroke="none" stroke-width="2"/>
+<text x="352.00" y="153.00" fill="#f8ca8a" font-size="28" font-weight="600" text-anchor="middle">x₀</text>
+<text x="492.00" y="43.00" fill="#7ae0c9" font-size="26" font-weight="600" text-anchor="middle">x₀ + ker A</text>
+<text x="421.00" y="232.00" fill="#f1f5eb" font-size="28" font-weight="600" text-anchor="middle">Ax = b</text>
+</svg>

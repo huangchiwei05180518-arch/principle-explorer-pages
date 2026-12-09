@@ -1,0 +1,29 @@
+main[data-article-body] {
+  padding-inline: 1rem;
+  line-height: 1.7;
+}
+main[data-article-body] > section {
+  padding-block: 1.25rem;
+}
+main[data-article-body] :where(.equation) {
+  padding: .85rem 1rem;
+  background: var(--course-soft, #edf2e9);
+  overflow-x: auto;
+}
+main[data-article-body] :where(figure) {
+  margin-block: 1rem;
+}
+main[data-article-body] figure img {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  margin-inline: auto;
+}
+main[data-article-body] details {
+  padding: .65rem .9rem;
+  border: 1px solid var(--course-line, #c6cec3);
+}
+main[data-article-body] summary {
+  cursor: pointer;
+  padding-block: .35rem;
+}

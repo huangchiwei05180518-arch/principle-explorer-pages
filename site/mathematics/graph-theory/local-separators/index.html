@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>兩條路共用一個中庭，算不算兩條？｜原理探索所</title><meta name="description" content="刪一條邊無法同時截斷兩條路，刪去共用頂點 C 就能使 A 到不了 E。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-theory/figures.css"></head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/graph-theory/">圖論</a> / <a href="/principle-explorer-pages/mathematics/graph-theory/disjoint-paths/">不相交路徑與 Menger 定理</a></p>
+<h1>兩條路共用一個中庭，算不算兩條？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/graph-theory/previews/local-separators.svg" width="620" height="190" alt="刪一條邊無法同時截斷兩條路，刪去共用頂點 C 就能使 A 到不了 E。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">固定兩個端點，<strong>邊割</strong>刪去一組邊，<strong>內點割</strong>刪去一組端點以外的頂點。兩者都要讓這對端點之間沒有路。校園有兩個三角形共用中庭 C。從校門 A 到展館 E，可以走 A–C–E，也能走
+A–B–C–D–E。兩條路沒有共用步道，卻都經過
+C。若要知道備援能承受什麼故障，得先說清楚是封一條路，還是關閉一個地點。</p></header>
+<section id="terminal-pair">
+<h2 data-topic-terms="局部割|local separator">固定出發點和終點</h2>
+<p>只看 A、E 這一對端點。邊割是一組刪除後使 A 到不了 E
+的邊。內點割是一組刪除後有同樣效果的頂點，其中不能包含 A 或
+E。刪頂點同時刪掉所有與它相接的邊。這兩個定義問的是指定端點之間的路，其他地方還有沒有互通並不影響答案。</p>
+<p>兩條路「邊不相交」，表示沒有共用邊。「內點不相交」允許兩條路同從 A
+出發、同到
+E，但不能共用其他頂點。對相異、不相鄰的端點，任何一條路都有內點，也總可以刪除所有其他頂點做成一個合法的內點割。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 210" role="img" aria-label="刪一條邊無法同時截斷兩條路，刪去共用頂點 C 就能使 A 到不了 E。" data-lesson-diagram>
+<polyline points="28.00,111.00 82.00,40.00" fill="none" stroke="#a34b30" stroke-width="4" stroke-dasharray="8 5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="28.00,111.00 143.00,111.00" fill="none" stroke="#2c7261" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="82.00,40.00 143.00,111.00" fill="none" stroke="#a34b30" stroke-width="4" stroke-dasharray="8 5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="143.00,111.00 225.00,40.00" fill="none" stroke="#a34b30" stroke-width="4" stroke-dasharray="8 5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="143.00,111.00 302.00,111.00" fill="none" stroke="#2c7261" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="225.00,40.00 302.00,111.00" fill="none" stroke="#a34b30" stroke-width="4" stroke-dasharray="8 5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="28" cy="111" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="28" y="115" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">A</text>
+<circle cx="82" cy="40" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="82" y="44" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">B</text>
+<circle cx="143" cy="111" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="143" y="115" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">C</text>
+<circle cx="225" cy="40" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="225" y="44" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">D</text>
+<circle cx="302" cy="111" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="302" y="115" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">E</text>
+<text x="165" y="150" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Solid: A–C–E</text>
+<text x="165" y="176" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Dashed: A–B–C–D–E</text>
+</svg><figcaption>刪一條邊無法同時截斷兩條路，刪去共用頂點 C 就能使 A 到不了 E。</figcaption></figure>
+</section>
+<section id="cut-bounds">
+<h2 data-topic-terms="不相交路徑|disjoint paths">用一組路和一組割夾住答案</h2>
+<p>如果交出兩條邊不相交的 A–E
+路，任何邊割至少要從每條路各刪一條邊。因此至少要刪兩條。反過來，刪 AB 和
+AC 便讓 A 無路可走，所以兩條已足夠。這兩個方向合起來才證明最小邊割恰是
+2。</p>
+<p>若改關地點，原本至少有一條路，因此至少關一點。關掉 C 後，左側 A、B
+只剩 AB，右側 D、E 只剩 DE，因此 C
+一點已足夠。也可用同一個事實排除兩條內點不相交的路：每條 A–E
+路都必須經過 C。這組例子的最小內點割與最多內點不相交路徑都是 1。</p>
+<p>一般而言，每組不相交路徑都給最小割一個下界，每組割也給可用路徑數一個上界。什麼時候一定能找到數目相同的兩份證據？接下來用
+Menger 定理回答。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜改從圖書館到溫室</h2>
+<p>取端點 B、D。各找一組邊割、內點割，以及足以驗最小值的路。</p>
+<details class="note"><summary>核對答案</summary><p>B–C–D 和 B–A–C–E–D 邊不相交，刪 AB、BC 剛好斷開
+B，所以最小邊割是 2。兩條路都必須經 C，刪 C 已足夠，而且未刪任何點時
+B–C–D 存在，所以最小內點割是 1。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Chartrand 與 Zhang《A First Course in Graph
+Theory》§5.4，PDF
+pp.157–158、164。校園座標與步道沿用〈割點與連通分量〉。</p><p><a href="/principle-explorer-pages/mathematics/graph-theory/disjoint-paths/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/graph-theory/strongly-connected-components/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/graph-theory/edge-menger/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

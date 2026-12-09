@@ -1,0 +1,11 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>運算先後與虛擬起終點｜VLSI Lab</title><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<style>main{max-width:1020px;margin:auto;padding:16px 24px}main a,main a:visited{color:#245d55}p{line-height:1.6}button{border:1px solid #629487;border-radius:.5rem;background:#eaf4f0;color:#183d34;padding:.45em .75em;font:inherit;min-height:38px}button:focus-visible,a:focus-visible{outline:2px solid #1e5b76}button[aria-pressed=true]{background:#275f52;color:white}button:disabled{opacity:.5}figure{margin:.6em 0}figure img{display:block;max-width:722px;width:100%;height:auto}#ops{display:flex;flex-wrap:wrap;gap:.35em}#views{display:flex;gap:.4em}</style></head><body><main>
+<p><a href="/principle-explorer-pages/vlsi-design/hypergraph/#lecture-operation-dependencies">回運算相依課文</a></p>
+<h1>運算先後與虛擬起終點</h1>
+<p>切換兩張圖看同一組運算。下方選一個目前能做的運算，看看做完後哪些運算才拿得到所需結果。每按一次只是替運算排先後，不代表走了一個時脈週期。</p>
+<div id="views" aria-label="圖解視圖"><button type="button" id="data" aria-pressed="true">資料流圖</button><button type="button" id="sequence" aria-pressed="false">排序相依圖</button></div>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,28%);align-items:start;gap:.85rem"><figure id="graphic"></figure><div>
+<p id="info" role="status" aria-live="polite"></p><div id="ops" aria-label="目前可做的運算"></div><p id="order" style="overflow-wrap:anywhere"></p><button type="button" id="reset">重來</button></div></div>
+<p>來源：台科 CS5140《L02 Modeling》p.27；保留原運算編號與相依。此工具只檢查順序，不分配運算單元，也不估時間。</p>
+</main><script type="module" src="./run.mjs"></script></body></html>

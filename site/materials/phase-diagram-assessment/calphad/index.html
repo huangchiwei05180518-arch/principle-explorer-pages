@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>從量測到相圖：CALPHAD｜原理探索所</title>
+<meta name="description" content="分辨用來校正模型的量測、獨立驗證和外推。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/materials/mixture-equilibrium/figures.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="材料科學">
+<main id="main" data-article-body>
+<h1>從量測到相圖：CALPHAD</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/article-covers/calphad.svg" width="520" height="152" alt="用一個資料點校準自由能模型，再拿另一個組成的資料檢查預測。" fetchpriority="high" decoding="async">
+  <a class="article-cover-link" href="#free-energy-plot">看圖解</a>
+</div>
+<!-- article-cover:end -->
+<p><b>CALPHAD 不是把已知的相界點連起來。</b> 它先用資料建立各相的 Gibbs 自由能模型，再問：在指定溫度、壓力和整體組成下，哪一種相的組合能讓總自由能最低？算出來的相圖是這個模型的結果，不是新增的量測。</p>
+<section id="第一步先選各相的模型再用資料約束參數" class="level2">
+<h2>第一步｜先選各相的模型，再用資料約束參數</h2>
+<p>CALPHAD 是「相圖計算」（<i>CALculation of PHAse Diagrams</i>）的方法。液相 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>L</mi><annotation encoding="application/x-tex">L</annotation></semantics></math>、固溶體 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>α</mi><annotation encoding="application/x-tex">\alpha</annotation></semantics></math> 和金屬間化合物 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math> 不必用同一種成分模型。液體與固溶體可能容許成分連續變化，要描述一整段自由能曲線；只容許很窄組成範圍的化合物，有時可近似成固定組成的一點。這是依材料物理做的選擇，不是把每條曲線都套成同一個正規溶液。</p>
+<p>即使能用正規溶液，前課的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi mathvariant="normal">Ω</mi><annotation encoding="application/x-tex">\Omega</annotation></semantics></math> 也只是<b>指定相的模型參數</b>。液相和固相的混合方式不同，不能把量到的固相參數直接套給液相。各相的能量還須換到一致的參考和莫耳基準；若某份資料是每莫耳化學式、另一份是每莫耳原子，要先換算才能比較。</p>
+<p>建立資料庫時，通常把不同種類的資料一起用：</p>
+<ul>
+<li><b>混合焓、形成焓、活度等熱力學資料</b>，用來約束各相的自由能模型。</li>
+<li><b>相界溫度、平衡時各相的組成等相平衡資料</b>，用來限制各相之間怎麼競爭。</li>
+</ul>
+<p>調整參數，讓模型在量測誤差允許的範圍內盡可能同時描述這些資料，稱為<b>熱力學評估</b>。把評估後的各相模型與參數存下來，就是熱力學資料庫的核心。</p>
+</section>
+<section id="第二步固定整體組成比較整塊材料的自由能" class="level2">
+<h2>第二步｜固定整體組成，比較整塊材料的自由能</h2>
+<p>以封閉系統為例，令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>n</mi><mi>ϕ</mi></msub><annotation encoding="application/x-tex">n_\phi</annotation></semantics></math> 是相 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ϕ</mi><annotation encoding="application/x-tex">\phi</annotation></semantics></math> 的量，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>g</mi><mi>ϕ</mi></msub><annotation encoding="application/x-tex">g_\phi</annotation></semantics></math> 是該相在自身組成下的每莫耳 Gibbs 自由能，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>x</mi><mi>i</mi><mi>ϕ</mi></msubsup><annotation encoding="application/x-tex">x_i^\phi</annotation></semantics></math> 是成分 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 在該相的莫耳分率。所有相沿用同一莫耳基準。在固定溫度與壓力下，忽略界面等非體相效應，可比較</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><munder><mo>∑</mo><mi>ϕ</mi></munder><msub><mi>n</mi><mi>ϕ</mi></msub><msub><mi>g</mi><mi>ϕ</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+G=\sum_\phi n_\phi g_\phi.
+</annotation></semantics></math></p>
+<p>計算可以改變各相的組成與量，但相的量不能為負，也不能憑空增加或移走元素：每種成分都須滿足 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>ϕ</mi></msub><msub><mi>n</mi><mi>ϕ</mi></msub><msubsup><mi>x</mi><mi>i</mi><mi>ϕ</mi></msubsup><mo>=</mo><msubsup><mi>n</mi><mi>i</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi></mrow></msubsup></mrow><annotation encoding="application/x-tex">\sum_\phi n_\phi x_i^\phi=n_i^{\mathrm{total}}</annotation></semantics></math>，其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>n</mi><mi>i</mi><mrow><mi mathvariant="normal">t</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">t</mi><mi mathvariant="normal">a</mi><mi mathvariant="normal">l</mi></mrow></msubsup><annotation encoding="application/x-tex">n_i^{\mathrm{total}}</annotation></semantics></math> 是整塊試片中成分 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 的總莫耳數。符合條件又讓 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math> 最小的分配，才是<b>模型預測的平衡</b>。前面二元自由能圖上的全域共切線，就是這個判準的圖形版本。改變溫度或整體組成重算，便能找出相區和邊界。</p>
+</section>
+<section id="算例量到一個點可以定出參數不表示曲線都對了" class="level2">
+<h2>算例｜量到一個點，可以定出參數，不表示曲線都對了</h2>
+<p>假設在一個溫度下，某均勻固相的等莫耳混合焓量得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4.0</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">J</mi><mi mathvariant="normal">/</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow></mrow><annotation encoding="application/x-tex">4.0\ \mathrm{kJ/mol}</annotation></semantics></math>。若先採用前課的單參數模型 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Δ</mi><mrow><mi mathvariant="normal">m</mi><mi mathvariant="normal">i</mi><mi mathvariant="normal">x</mi></mrow></msub><mi>h</mi><mo>=</mo><mi mathvariant="normal">Ω</mi><mi>x</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Delta_{\mathrm{mix}}h=\Omega x(1-x)</annotation></semantics></math>，等莫耳時 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>−</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">x(1-x)=0.25</annotation></semantics></math>，便得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Ω</mi><mo>=</mo><mn>16</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">J</mi><mi mathvariant="normal">/</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow></mrow><annotation encoding="application/x-tex">\Omega=16\ \mathrm{kJ/mol}</annotation></semantics></math>。</p>
+<figure id="free-energy-plot" data-reader-visual>
+<svg data-lesson-diagram xmlns="http://www.w3.org/2000/svg" width="400" height="244" viewBox="0 0 400 244" role="img" aria-labelledby="plot-title plot-desc"><title id="plot-title">Calibration and independent checking</title><desc id="plot-desc">An equimolar fit predicts an enthalpy at a different composition that can be tested separately.</desc><g font-family="system-ui,sans-serif" font-size="15" fill="var(--material-ink)"><polyline points="58.00,32.00 58.00,197.00 369.00,197.00" fill="none" stroke="var(--material-axis)" stroke-width="2.5"/><text x="58" y="23" >Mixing enthalpy (kJ/mol)</text><text x="369" y="234" text-anchor="end">Mole fraction B</text><polyline points="58.00,197.00 61.05,192.09 64.10,187.28 67.15,182.57 70.20,177.95 73.25,173.44 76.30,169.03 79.35,164.71 82.40,160.49 85.45,156.38 88.50,152.36 91.55,148.44 94.60,144.62 97.65,140.90 100.70,137.28 103.75,133.76 106.80,130.34 109.85,127.01 112.90,123.79 115.95,120.67 119.00,117.64 122.05,114.71 125.10,111.89 128.15,109.16 131.20,106.53 134.25,104.00 137.30,101.57 140.35,99.24 143.40,97.01 146.45,94.87 149.50,92.84 152.55,90.91 155.60,89.07 158.65,87.33 161.70,85.70 164.75,84.16 167.80,82.72 170.85,81.38 173.90,80.14 176.95,79.00 180.00,77.96 183.05,77.02 186.10,76.17 189.15,75.43 192.20,74.79 195.25,74.24 198.30,73.79 201.35,73.45 204.40,73.20 207.45,73.05 210.50,73.00 213.55,73.05 216.60,73.20 219.65,73.45 222.70,73.79 225.75,74.24 228.80,74.79 231.85,75.43 234.90,76.17 237.95,77.02 241.00,77.96 244.05,79.00 247.10,80.14 250.15,81.38 253.20,82.72 256.25,84.16 259.30,85.70 262.35,87.33 265.40,89.07 268.45,90.91 271.50,92.84 274.55,94.87 277.60,97.01 280.65,99.24 283.70,101.57 286.75,104.00 289.80,106.53 292.85,109.16 295.90,111.89 298.95,114.71 302.00,117.64 305.05,120.67 308.10,123.79 311.15,127.01 314.20,130.34 317.25,133.76 320.30,137.28 323.35,140.90 326.40,144.62 329.45,148.44 332.50,152.36 335.55,156.38 338.60,160.49 341.65,164.71 344.70,169.03 347.75,173.44 350.80,177.95 353.85,182.57 356.90,187.28 359.95,192.09 363.00,197.00" fill="none" stroke="var(--material-energy)" stroke-width="2.5"/><circle cx="210.50" cy="73.00" r="4.1" fill="var(--material-mix)"/><text x="150" y="60" >Fit: 4.0 at 0.50</text><circle cx="134.25" cy="104.00" r="5" fill="#172f2b" stroke="var(--material-phase)" stroke-width="2"/><text x="70" y="136" >Prediction: 3.0 at 0.25</text><polyline points="58.00,197.00 58.00,202.00" fill="none" stroke="var(--material-axis)" stroke-width="2.5"/><text x="58" y="219" text-anchor="middle">0</text><polyline points="134.25,197.00 134.25,202.00" fill="none" stroke="var(--material-axis)" stroke-width="2.5"/><text x="134.25" y="219" text-anchor="middle">0.25</text><polyline points="210.50,197.00 210.50,202.00" fill="none" stroke="var(--material-axis)" stroke-width="2.5"/><text x="210.5" y="219" text-anchor="middle">0.50</text><polyline points="363.00,197.00 363.00,202.00" fill="none" stroke="var(--material-axis)" stroke-width="2.5"/><text x="363" y="219" text-anchor="middle">1</text></g></svg>
+<figcaption>用等莫耳的 4.0 kJ/mol 定出模型參數後，另外選 x = 0.25 檢查 3.0 kJ/mol 的預測。圖中的數值是教學例。</figcaption>
+</figure>
+
+<p>這一步只保證模型通過用來定參數的那一點。拿另一個組成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>=</mo><mn>0.25</mn></mrow><annotation encoding="application/x-tex">x=0.25</annotation></semantics></math> 做獨立檢查，模型預測混合焓為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3.0</mn><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">k</mi><mi mathvariant="normal">J</mi><mi mathvariant="normal">/</mi><mi mathvariant="normal">m</mi><mi mathvariant="normal">o</mi><mi mathvariant="normal">l</mi></mrow></mrow><annotation encoding="application/x-tex">3.0\ \mathrm{kJ/mol}</annotation></semantics></math>；若量測明顯偏離，就要先檢查量測條件與模型假設，不能直接把整條曲線拿去算相界。這組數值是自編示意，並非一個真實合金的評估結果。</p>
+</section>
+<section id="判讀哪些結果值得信哪些要先驗證" class="level2">
+<h2>判讀｜哪些結果值得信？哪些要先驗證？</h2>
+<p>模型在<b>有資料支持的相、溫度與組成範圍</b>內，且通過未用來校正的量測核對，通常比較有依據。CALPHAD 也能把已評估的二元或三元模型組合起來，推估更高元系統；這可用來選擇下一個量測條件，但不是對未量過材料的實驗驗證。若新成分造成原本未列入的相，或溫度超出資料支持範圍太遠，就可能得到差很多的結果。</p>
+<p>因此查看一張計算相圖時，至少問三件事：<b>用哪一版資料庫？候選相有沒有包含與材料有關的結構？這個溫度和組成範圍有哪些量測約束？</b> 一條畫得很平滑的相界可能仍有很大的不確定性。若兩種相組合的自由能相差很小，量測誤差或模型假設的差異就可能改變預測的穩定相。平衡計算也沒有回答快冷時會先生成哪一相或需要多久。</p>
+</section>
+<section id="自查資料庫裡沒有-beta算不到它代表不存在嗎" class="level2" data-reader-check>
+<h2>自查｜資料庫裡沒有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math>，算不到它代表不存在嗎？</h2>
+<details><summary>核對答案</summary>
+<p><b>解答：不代表。</b> 最小化只比較被納入的候選相；沒有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>β</mi><annotation encoding="application/x-tex">\beta</annotation></semantics></math> 的模型，計算就不能檢驗它是不是更穩定。應先確認資料庫的相與適用範圍，再找相鑑定或其他獨立資料核對，不把「未列入」當成「材料不會形成」。</p>
+
+</details>
+<p><a href="/principle-explorer-pages/materials/thermodynamics-course/">回材料熱力學課程</a></p>
+</section>
+<section id="教材與出處" class="level2">
+<h2>教材與出處</h2>
+<ul>
+<li>MIT OCW 3.020，<a href="https://ocw.mit.edu/courses/3-020-thermodynamics-of-materials-spring-2021/mit3_020s21_l25.pdf">Lecture 25 講義</a>，PDF 第 4–5 頁：用混合焓約束正規溶液參數，分別建立固相與液相模型。本站短例只借用方法，不使用講義的合金參數。</li>
+<li>同校 <a href="https://ocw.mit.edu/courses/3-020-thermodynamics-of-materials-spring-2021/mit3_020s21_l30.pdf">Lecture 30 講義</a>，PDF 第 2、4–6 頁：窄成分相的固定組成近似，以及形成自由能的莫耳基準。</li>
+<li>Ursula R. Kattner，<a href="https://tsapps.nist.gov/publication/get_pdf.cfm?pub_id=928536">NIST：〈The Need for Reliable Experimental Data in Computational Thermodynamics〉</a>，§§2–2.4：CALPHAD 各相模型、資料評估、平衡計算與外推限制；<a href="https://www.nist.gov/programs-projects/assessment-uncertainty-calphad-descriptions">NIST 的 CALPHAD 不確定性研究</a>。</li>
+</ul>
+</section>
+
+<noscript><nav aria-label="課程導覽"><a href="/principle-explorer-pages/materials/binary-phase-diagrams/eutectic-and-peritectic/">上一篇</a> · <a href="/principle-explorer-pages/materials/phase-diagram-assessment/#article-directory">單元目錄</a></nav></noscript>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

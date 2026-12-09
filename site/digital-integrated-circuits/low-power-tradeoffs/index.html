@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>降壓、時鐘閘控與電源閘控｜原理探索所</title>
+<meta name="description" content="降壓、時鐘閘控與電源閘控">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>降壓、時鐘閘控與電源閘控</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/low-power-tradeoffs-cover.svg" width="520" height="152" alt="同一反相器降壓時，示意每次切換所需的能量下降，但延遲增加。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">低功耗設計得先決定要省什麼。若電池供電的感測器要在事件後限時回應，降低每筆資料的能量很重要，資料也得在期限前處理完。用同一顆反相器先看降壓的代價。</p>
+<section id="同樣一次操作只改電源條件" class="level2">
+<h2>同樣一次操作，只改電源條件</h2>
+<p>固定 20 fF、25 °C、同一對電晶體、輸入邊緣 80 ps、同一個 7 ns 窗口。只改 VDD，輸入高電位也跟隨 VDD。每段量一次完整的輸出放電、充電，對電源提供的功率積分。下降傳播延遲在各條件以自己的半電源電壓量測。</p>
+<div class="table-scroll"><table data-reading-table="standard" aria-label="不同供應電壓下的能量、功率與延遲">
+<thead>
+<tr>
+<th>VDD</th>
+<th><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><msubsup><mi>V</mi><mrow><mi>D</mi><mi>D</mi></mrow><mn>2</mn></msubsup></mrow><annotation encoding="application/x-tex">CV_{DD}^2</annotation></semantics></math> 估計</th>
+<th>一次操作的模擬供電能量</th>
+<th>窗口平均功率</th>
+<th>下降延遲</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.8 V</td>
+<td>64.8 fJ</td>
+<td>65.33 fJ</td>
+<td>9.33 µW</td>
+<td>51.3 ps</td>
+</tr>
+<tr>
+<td>1.2 V</td>
+<td>28.8 fJ</td>
+<td>28.80 fJ</td>
+<td>4.11 µW</td>
+<td>90.7 ps</td>
+</tr>
+</tbody>
+</table></div>
+<p>降壓後這個例子的供電能量下降，輸出也更慢。如果規格要求 70 ps 內切換，表中的 1.2 V 條件會超過期限。這些是同一教學模型的比較。</p>
+<p>重跑時可沿用 U3 的反相器網表，將 VDD 與 Vin 脈衝的高電位同步改成 1.8 或 1.2 V，設定暫態為 <code>.tran 2p 7n 0 2p</code>，保存 <code>.save v(a) v(y) i(vdd)</code>。對 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><msub><mi>V</mi><mrow><mi>D</mi><mi>D</mi></mrow></msub><mi>i</mi><mo stretchy="false" form="prefix">(</mo><mi>V</mi><mi>d</mi><mi>d</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">-V_{DD}i(Vdd)</annotation></semantics></math> 作梯形積分。負號來自 SPICE 對電壓源電流的方向定義。兩種條件均已用課程 Lab 的 ngspice 引擎執行，網站滑桿的供電目前固定在 1.8 V。</p>
+<p><a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-U9-low-voltage.zip" download>下載兩種供電條件的網表、電流 CSV 與重算程式</a>。</p>
+</section>
+<section id="等待資料時關時鐘還是關電源" class="level2">
+<h2>等待資料時，關時鐘還是關電源</h2>
+<p>短暫沒資料時，時鐘閘控可以減少時脈和受控邏輯的切換，受控區仍有供電。若停機較長，電源閘控可降低掉電區的漏電，但重新喚醒要花時間和能量。狀態要保留時，還得指定哪些暫存器需要保留，以及掉電區的輸出如何隔離。</p>
+<p><b>自我檢查</b>　若感測器只睡很短一下，電源閘控的喚醒時間已超過回應期限，你會先評估時鐘閘控，或讓該區持續供電。</p>
+<p>教材對照採周世傑 C 講義 PDF 第 27、41、49 頁。</p>
+</section>
+
+<section id="power-gating-wake" class="level2">
+<h2>電源閘控後，哪一條電源軌要等它回來？</h2>
+<p>電源閘控把一個邏輯區塊和電源軌分開。多臨界電壓 CMOS（MTCMOS）的常見做法是用低臨界電壓元件跑邏輯，再用高臨界電壓的睡眠電晶體串在電源路徑上，休眠時關斷以減少漏電。PMOS 放在上方會切開 VDD，使虛擬電源 VDDV 在睡眠時降低。NMOS 放在下方會切開地，使虛擬地 VSSV 在睡眠時升高。兩種情況都會縮小邏輯實際看到的電壓差。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/c-power-footer-circuit.svg" width="400" height="240" loading="lazy" alt="左圖低臨界電壓邏輯的下端是虛擬地 VSSV，透過高臨界電壓 NMOS 接 VSS。右圖以並聯電阻和電容表示核心負載，串聯開關表示 NMOS。"><figcaption>切地的版本。喚醒時 VSSV 要降回接近地，核心的供電差 VDD−VSSV 才會升高。</figcaption></figure>
+<p>用 100 kΩ 與 60 fF 並聯近似核心，並用可斷開的電阻代表睡眠電晶體。休眠 6 ns，等於這個核心支路的一個 RC 時間常數。用 <em>V</em><sub>core</sub> 表示核心兩端的供電差，等待喚醒時它已降到原本穩態值的約 37%。重接後，<em>V</em><sub>core</sub> 朝電阻分壓得到的穩態值 <em>V</em><sub>∞</sub>＝<em>V</em><sub>DD</sub> × 100 kΩ／（<em>R</em><sub>on</sub>＋100 kΩ）回升，時間常數為（<em>R</em><sub>on</sub> ∥ 100 kΩ）× 60 fF。由 <em>V</em><sub>core</sub>(<em>t</em>)＝<em>V</em><sub>∞</sub>−（<em>V</em><sub>∞</sub>−<em>V</em><sub>start</sub>）e<sup>−t/τ</sup> 解得 <em>t</em><sub>ready</sub>＝τ ln[(<em>V</em><sub>∞</sub>−<em>V</em><sub>start</sub>)／(<em>V</em><sub>∞</sub>−<em>V</em><sub>target</sub>)]。這個式子用在起始電壓低於門檻、穩態電壓高於門檻時。若穩態電壓達不到門檻，再等也不會跨過。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/c-power-footer-waveform.svg" width="400" height="194" loading="lazy" alt="在 6.5 ns 接通地端開關。虛擬地下降，核心供電差上升，在約 7.39 ns 到 1.62 V。"><figcaption>6 kΩ 切地範例在 6.50 ns 喚醒，約 7.39 ns 跨過 1.62 V。圓點標出判讀位置。</figcaption></figure>
+<p>同一平台的 ngspice 以 1.62 V（1.8 V 的九成）為教學門檻。開關用 1 kΩ 時需 115.1 ps，用 6 kΩ 時需 889.9 ps。兩個位置用相同 RC，所以模型裡的恢復時間相同。<a href="/principle-explorer-pages/courses/labs/cmos/?experiment=power-gate&amp;condition=header-1k">切到 PMOS 上方開關</a>，比較核心電壓上升是來自 VDDV 回升，還是 VSSV 下降。等效開關的阻值用來展示變化方向，實際 PMOS 和 NMOS 的電流、尾端電壓、喚醒電流和時序須按電路另量。</p>
+<p>若這個區塊和仍通電的區塊相連，先保存需要的狀態，再隔離輸出、切電源。喚醒時先接回電源，等電源合格，再依設計恢復狀態並解除隔離，接著才讓接收端使用輸出。停機夠不夠長，可先以「進出休眠的額外能量 ÷ 休眠省下的穩態功率」估回本時間，再另外檢查回應期限。這個 Lab 只量電源軌恢復，並未模擬保留電路或整個喚醒流程。</p>
+<p><a href="/principle-explorer-pages/courses/labs/cmos/?experiment=power-gate&amp;condition=footer-6k">重開切地波形</a> · <a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-C-power-gate.zip" download>下載四組網表、波形與原始 CSV</a>。電路對照周世傑 C 講義 PDF 第 41 頁的 MTCMOS 圖；這裡用等效 RC 和自訂門檻說明恢復時間。</p>
+</section>
+
+<section id="clock-gating-edges" class="level2">
+<h2>關時鐘前，先把 EN 鎖在哪一段？</h2>
+<p>正緣觸發的暫存器把每個送到時鐘腳的上升沿當成取樣機會。如果直接接 <code>GCLK = CLK AND EN</code>，CLK 已經是 1 時把 EN 拉高，GCLK 也會立刻上升，產生一次原時鐘沒有的取樣。若在同一個高電位期間關掉 EN，這次脈波也會被截短。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/c-clock-gate-circuit.svg" width="400" height="180" loading="lazy" alt="直接閘控將 CLK 和 EN 送入 AND。鎖存版讓 CLK 同時控制低電位透明鎖存器，EN 經它送入 AND，再由 AND 輸出接正緣暫存器的時鐘腳。"><figcaption>下方的鎖存器只在 CLK＝0 時讓 EN 通過。CLK 升高後，送進 AND 的 EN_L 會保持到下一個低電位期間。</figcaption></figure>
+<p>當 CLK＝0，AND 輸出固定為 0，這時更新 EN_L 不會製造上升沿。等 CLK 升到 1，鎖存器已關閉，GCLK 只取決於剛鎖住的 EN_L。例中 EN 在 60 ps 才升高，第一個 CLK 正緣 40 ps 已經過了，所以鎖存版等到下一個正緣 140 ps 才放行。EN 在 160 ps 下降時，鎖存版仍讓這個週期的高脈波走完。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/c-clock-gate-waveform.svg" width="400" height="232" loading="lazy" alt="CLK 在 40、140、240 ps 上升。直接接 EN 的 RAW 在 60、140 ps 上升。帶低電位鎖存器的 SAFE 只在 140 ps 上升。"><figcaption>圈起來的 60 ps 是多出來的正緣。比較第二次 CLK 高電位期間，RAW 提早落下，SAFE 到 190 ps 才和 CLK 一起落下。</figcaption></figure>
+<p>若用 OR，停用時要把 GCLK 固定在 1。保留相同的 EN 意義，接成 <code>GCLK = CLK OR NOT EN_L</code>，鎖存器改為 CLK＝1 時透明。這時在高電位更新 EN_L 不會影響已經為 1 的輸出。OR 圖上輸入端的小圓表示反相。若省去鎖存器、保留這個反相，CLK 為 0 時撤銷 EN 就會把 GCLK 強迫拉高。<a href="/principle-explorer-pages/courses/labs/workspace/?course=digital-ic&amp;lab=c-clock-gate&amp;mode=or&amp;phase=low">切到 OR 實驗</a>，找出 115 ps 多出的正緣。</p>
+<p>時鐘閘控和暫存器的資料致能有相同的保持目的。用 <code>if (EN) Q &lt;= D;</code> 可以表達保持 Q，但時鐘腳仍可能每拍切換，是否轉換成時鐘閘控由實作流程決定。ASIC 通常採用元件庫裡的整合式時鐘閘控單元，並檢查 EN 的時序和時鐘最小脈寬。以下模型以理想邏輯追蹤邊緣，沒有模擬閘延遲、亞穩態或短脈波能否真的被暫存器擷取。</p>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=digital-ic&amp;lab=c-clock-gate&amp;mode=and&amp;phase=high">重開 AND／OR 閘控 Lab</a> · <a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-C-clock-gating.zip" download>下載四例接線、波形與原始時序</a>。教材對照為周世傑 C 講義 PDF 第 52–56 頁。</p>
+</section>
+
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/power/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/equal-throughput-low-power/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

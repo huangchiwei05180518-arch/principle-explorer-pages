@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TLS 金鑰生命週期：簽章私鑰、臨時私值與流量金鑰｜原理探索所</title><meta name="description" content="分清憑證私鑰、臨時交換私值與流量金鑰的退出時點。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/tls-handshake-and-keys/">TLS 1.3 與金鑰生命週期</a></p>
+<h1>TLS 金鑰生命週期：簽章私鑰、臨時私值與流量金鑰</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/covers/tls-key-material-lifetimes.svg" width="650" height="166" alt="分清憑證私鑰、臨時交換私值與流量金鑰的退出時點。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">金鑰生命週期描述祕密何時生成、開始可用、停止使用以及銷毀。以下沿用使用臨時交換與伺服器憑證認證的 TLS 1.3 連線。伺服器握手簽章用的私鑰與憑證公鑰成對，可橫跨多條連線。臨時交換私值只服務一次握手。流量祕密再依階段與方向分開，衍生保護記錄所需的金鑰。</p></header>
+<section id="tls-key-use-and-retirement">
+<h2 data-topic-terms="金鑰生命週期|cryptoperiod">用途決定啟用與退出的時點</h2>
+<div class="table-scroll"><table aria-label="分清憑證私鑰、臨時交換私值與流量金鑰的退出時點。" data-reading-table="standard">
+<colgroup>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+<col style="width: 33%"/>
+</colgroup>
+<thead>
+<tr>
+<th scope="col">材料</th>
+<th scope="col">何時開始使用</th>
+<th scope="col">何時退出</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">伺服器握手簽章私鑰</th>
+<td>受控產生，完成身分與憑證配置後，用於握手簽章</td>
+<td>正常換發時停止新簽。若懷疑失密，另依政策停止使用並處理憑證撤銷</td>
+</tr>
+<tr>
+<th scope="row">臨時交換私值</th>
+<td>為本次交換產生，用來計算共享材料</td>
+<td>求出所需材料且協定不再使用時清除</td>
+</tr>
+<tr>
+<th scope="row">單方向流量祕密與寫入金鑰</th>
+<td>該方向開始送握手或應用記錄時使用</td>
+<td>握手階段結束、該方向的新世代接替，或連線結束後，依角色在不再需要舊值時清除</td>
+</tr>
+</tbody>
+</table></div>
+<p>生成、啟用與換發可發生在不同時點。例如替換憑證可先準備新簽章私鑰，切換服務後才退出舊金鑰。若疑似失密，停止使用和撤銷不必等到憑證到期。效期寫在憑證裡，保護用途的實際使用期還受政策、用量和風險影響。</p>
+
+</section>
+<section id="directional-key-update">
+<h2 data-topic-terms="KeyUpdate|金鑰銷毀">KeyUpdate 只切換指定方向的一代流量祕密</h2>
+<p>假設伺服器主動更新自己的發送方向。它先用舊寫入金鑰保護 KeyUpdate，送出後衍生並改用新一代金鑰。用戶端用原來的接收金鑰驗證 KeyUpdate，接著更新對應的接收方向。用戶端的發送方向不會因此自動換代。KeyUpdate 用於發送 Finished 後的應用流量。若收到更新請求，須在送下一筆應用資料記錄之前，以當時的發送金鑰送出自己的 KeyUpdate，再更新自己的發送方向。更新後應清除已退役的流量祕密和衍生金鑰。</p>
+<p>封存是受控保留仍有後續用途的材料，例如另一套儲存系統為了依法讀回舊資料而保留解密金鑰。它不等於一律複製所有祕密。TLS 的臨時交換私值與退役流量材料應依協定適時銷毀。仍需查驗歷史簽章時，通常保留相應的公鑰與必要驗證資料，無須為此留下舊簽章私鑰。本文時間點是用途判準，實際秒數依協定階段與使用政策而定。</p>
+
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 200" role="img" aria-label="The server signing key spans stages. The ephemeral secret ends in the handshake. KeyUpdate changes the server write key from its old generation to its new one." data-lesson-diagram>
+<text x="99" y="23" fill="#234638" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">Handshake</text>
+<text x="250" y="23" fill="#234638" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">Application data</text>
+<polyline points="161.00,17.00 161.00,34.00" fill="none" stroke="#2c7261" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="172" y="54" fill="#234638" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">Server handshake signing key</text>
+<polyline points="30.00,66.00 315.00,66.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="309.00,61.00 315.00,66.00 309.00,71.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="88" y="94" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">Ephemeral private value</text>
+<polyline points="27.00,106.00 140.00,106.00" fill="none" stroke="#a34b30" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="140" cy="106" r="4" fill="#a34b30"/>
+<text x="239" y="129" fill="#234638" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">Server app write key</text>
+<polyline points="164.00,158.00 232.00,158.00" fill="none" stroke="#a34b30" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="232" cy="158" r="4" fill="#a34b30"/>
+<polyline points="240.00,158.00 319.00,158.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="313.00,153.00 319.00,158.00 313.00,163.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="193" y="150" fill="#a34b30" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">Old</text>
+<text x="281" y="150" fill="#2c7261" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">New</text>
+<text x="234" y="184" fill="#2c7261" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">KeyUpdate</text>
+</svg><figcaption>上方伺服器握手簽章私鑰跨越多條連線。中間的臨時私值在握手用完即退出。下方示意單一伺服器發送方向換代。</figcaption></figure>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜伺服器只更新一個方向</h2>
+<p>雙方已用臨時交換完成握手，正在收送應用資料。伺服器先更新它的應用發送金鑰，沒有請求用戶端回更。畫出此時三種材料各在哪個階段：臨時交換私值、伺服器舊應用寫入金鑰、伺服器握手簽章私鑰。用戶端發送方向換代了嗎？</p>
+<details class="note"><summary>核對答案</summary><p>臨時交換私值在用完後應清除。伺服器舊應用寫入金鑰在新一代接替、舊值已無用途時清除。伺服器握手簽章私鑰仍依原本的使用期與撤銷政策管理。用戶端發送方向不因本次更新而換代。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Boneh–Shoup 同書 §21.3–21.4，本地 PDF 第 881–889 頁，用於比較 AKE 的臨時與長期材料。§21.8（第 898–899 頁）另談通道綁定。生命週期、使用期與銷毀依 <a href="https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final">NIST SP 800-57 Part 1 Rev. 5 §§5.3、7–8</a>，TLS 時序依 <a href="https://www.rfc-editor.org/rfc/rfc9846.html#section-4.7.3">RFC 9846 §§4.7.3、7.1–7.2</a>。</p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/tls-handshake-and-keys/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/tls-key-lifecycle-and-early-data/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/tls-version-exchange-and-signature/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

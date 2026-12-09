@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>隱藏馬可夫鏈：前向、後向與最佳路徑｜原理探索所</title><meta name="description" content="從看不見的狀態與可觀察的訊號，推算似然、狀態後驗和最可能的整條路徑。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<style>
+.hmm-lesson .eq{max-width:100%;padding:.65rem .8rem;border-inline-start:.2rem solid #417565;background:#edf4f1;overflow-wrap:anywhere}
+.hmm-lesson figure table{width:100%;table-layout:fixed}
+.hmm-lesson figure th,.hmm-lesson figure td{overflow-wrap:anywhere;text-align:start;padding:.38rem}
+.hmm-lesson figure{margin-inline:0}
+</style></head>
+<body class="reading-width-pilot"><main data-article-body id="main" class="hmm-lesson"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/stochastic-processes/">隨機過程</a> / <a href="/principle-explorer-pages/mathematics/stochastic-processes/discrete-markov-chains/">離散時間 Markov 鏈</a></p>
+<h1 data-search-alias="隱藏馬可夫模型|HMM|Hidden Markov Model|Viterbi">隱藏馬可夫鏈：前向、後向與最佳路徑</h1>
+<p class="lead">隱藏馬可夫鏈用狀態描述看不見的機制，用訊號描述看得到的結果。讀完能從轉移機率與發射機率求觀測序列的機率，並分辨「每一格最可能」和「整條路徑最可能」。</p>
+<p>先備：<a href="/principle-explorer-pages/mathematics/stochastic-processes/lessons/markov-state-and-stationarity/#transition-matrix">狀態轉移矩陣</a>與<a href="/principle-explorer-pages/mathematics/stochastic-processes/lessons/markov-state-and-stationarity/#two-step">按中間狀態拆開兩步機率</a>。這一篇多放進一層訊號，從看得到的結果反推看不到的狀態。</p>
+</header>
+<section id="hmm-model"><h2 data-topic-terms="隱藏馬可夫模型|HMM|Hidden Markov Model">狀態決定下一格，也決定本格訊號</h2>
+<p>狀態 Xₖ 自時間 1 起，初始分布是 π(j)=P(X₁=j)。記 T(i→j) 為狀態轉移機率，eⱼ(s) 為已知本格狀態是 j 時出現訊號 s 的機率。隱狀態在已知當前狀態後不依更早的狀態；訊號在給定整條狀態路徑後，各格獨立且只依賴各自那格的狀態。只看訊號序列一般不具有馬可夫性：同一個最新訊號，若先前訊號不同，對當前隱狀態的推斷可能不同。</p>
+<figure aria-label="三格隱狀態與同期觀測"><table><thead><tr><th scope="col">時間 1</th><th scope="col">時間 2</th><th scope="col">時間 3</th></tr></thead><tbody><tr><td>X₁ →</td><td>X₂ →</td><td>X₃</td></tr><tr><td>↓ 本格發射</td><td>↓ 本格發射</td><td>↓ 本格發射</td></tr><tr><td>S₁</td><td>S₂</td><td>S₃</td></tr></tbody></table><figcaption>上排從左向右用 T 轉移；往下用本格 e 發射。先從 π 抽 X₁，再發射 S₁，沒有從 X₀ 預先轉一步。自編圖。</figcaption></figure>
+</section>
+<section id="hmm-forward"><h2>前向量：把能到達同一狀態的路徑加總</h2>
+<p>固定收到的訊號 s₁,…,sₙ。令 Fₖ(j) 為「前 k 格訊號剛好吻合，且第 k 格狀態是 j」的聯合機率，<strong>不是已正規化的狀態機率</strong>。首格先乘初始比例與發射機率；其後先向前轉移，再乘本格發射機率：</p>
+<div class="eq">F₁(j) = π(j)eⱼ(s₁)<br>Fₖ(j) = eⱼ(sₖ) ∑<sub>i</sub> Fₖ₋₁(i) T(i→j)</div>
+<p>和式依上一格的狀態分層，每項是已有前綴的質量再乘轉移機率；到達 j 後，所有進來的路徑共用 eⱼ(sₖ)。最後所有終點加總，就是整串訊號的機率。若有 M 個狀態、T 是密矩陣，遞迴約做 nM² 次運算，不必各自列出 Mⁿ 條路徑。</p>
+<figure><table><thead><tr><th scope="col">收到訊號</th><th scope="col">Fₖ（良好）</th><th scope="col">Fₖ（老化）</th></tr></thead><tbody><tr><th scope="row">a</th><td>0.792</td><td>0.192</td></tr><tr><th scope="row">a,u</th><td>0.007128</td><td>0.010848</td></tr><tr><th scope="row">a,u,a</th><td>0.006351048</td><td>0.011098368</td></tr></tbody></table><figcaption>Ross 例 4.42–4.43 的重算。良好初始占 0.8，每期以 0.1 轉為老化；老化不恢復。良好與老化的合格（a）機率分別為 0.99 與 0.96，u 為不合格。例如 F₂(老化)=0.04×(0.792×0.1+0.192×1)。</figcaption></figure>
+<p>觀測 a,u,a 的機率為 0.017449416，故已看到這三格時，第 3 格良好機率約 0.3640。要預測第 4 格良好，才將這個機率乘 0.9，約 0.3276；第 4 格訊號合格則再按兩種狀態的發射機率加權，約 0.96983。一般而言，已看到第 n 格時，先拿 Fₙ 的正規化分布乘轉移機率得到下期狀態分布，再乘下期想預測訊號的發射機率並加總。</p>
+</section>
+<section id="hmm-backward"><h2>後向量：給定本格狀態，只看右側訊號</h2>
+<p>令 Bₖ(i) 為已知 Xₖ=i 時，<strong>第 k+1 格起</strong>的指定訊號全出現的機率；不把 sₖ 再乘一次。最後一格右方是空的，因此 Bₙ(i)=1。從下一格 j 分層，先轉移，再放入下一格訊號：</p>
+<div class="eq">Bₖ(i) = ∑<sub>j</sub> T(i→j) eⱼ(sₖ₊₁) Bₖ₊₁(j)</div>
+<p>在 Xₖ=j 的條件下，右側和前綴可分開算。因此 Fₖ(j)Bₖ(j) 是整串觀測加上 Xₖ=j 的聯合機率。對 j 加總得整串機率 L；若 L&gt;0，除以 L 就得到用了完整觀測的狀態後驗。機台例在第 2 格，B₂(良好)=0.9×0.99+0.1×0.96=0.987，B₂(老化)=0.96；乘回 F₂ 後再加總，仍是 0.017449416。也可用後向量單獨算：把第一格的初始與發射質量 π(j)eⱼ(s₁) 乘上 B₁(j)，再對 j 加總。若 L=0，這串訊號按模型不可能，不可硬算後驗或照常報解碼路徑。</p>
+</section>
+<section id="hmm-decode"><h2 data-topic-terms="Viterbi|維特比演算法|狀態解碼">逐格最可能，不等於最可能的整條路徑</h2>
+<p>若評分是「猜對了幾格」，期望得分是每格猜對機率的加總；每格選 Fₖ(j)Bₖ(j) 最大的狀態即可。若評分是「整串是否全對」，則要選聯合機率最大的單一路徑。以 Vₖ(j) 表示收到前 k 格訊號且以 j 結尾的<strong>最佳單一路徑的聯合機率</strong>。Viterbi 首格和前向法相同，其後把加總改為最大值，並在每一格與終點 j 記下最佳前一格：</p>
+<div class="eq">V₁(j) = π(j)eⱼ(s₁)<br>Vₖ(j) = eⱼ(sₖ) max<sub>i</sub> [Vₖ₋₁(i) T(i→j)]</div>
+<p>到末格選 Vₙ 最大的終點，再循記錄一路倒推。如果最大值並列，依固定規則保留任一前驅與終點可得到一條最佳路徑；若要列出所有最佳解，須保留並列者。不能把每列 V 的最大狀態直接接起來，那不是倒推。完整觀測的分母對所有路徑相同，故最大化聯合機率和最大化路徑後驗等價（前提 L&gt;0）。</p>
+</section>
+<section id="hmm-check" data-reader-check><h2>自查｜逐格解碼與整條路徑會選同一組嗎？</h2><p>取兩格狀態 A、B，兩格訊號對兩態都無區別（例如唯一可能訊號的發射機率為 1）。初始 A、B 機率為 0.4、0.6；A→B 為 0.2，B→A 為 0.4。先判斷逐格和整條路徑各選什麼，再展開核對。</p><details class="note"><summary>核對答案</summary><p>直接乘得 AA、AB、BA、BB 的路徑機率分別為 0.32、0.08、0.24、0.36。第一格 B 占 0.60，第二格 A 占 0.56，逐格法選 BA；整條路徑應選 BB：V₂(A)=0.32（前驅 A），V₂(B)=0.36（前驅 B），從終點 B 倒回 B。這不是遞迴算錯，而是目標不同。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Sheldon M. Ross，《Introduction to Probability Models》第 10 版，§4.11–4.11.1，印 269–275 頁／PDF 286–292 頁，例 4.42–4.43、式 (4.35)–(4.37)。三格時序與兩格反例為自編。</p><p><a href="/principle-explorer-pages/mathematics/stochastic-processes/discrete-markov-chains/#article-directory">回單元文章目錄</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

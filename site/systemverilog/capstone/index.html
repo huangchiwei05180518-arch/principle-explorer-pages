@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 04｜組成完整測試台｜原理探索所</title>
+<meta name="description" content="沿用單格 Ready/Valid 緩衝器，完成持穩檢查，拆出驅動、監看和比對，再用握手紀錄定位故障。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"><link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css"><meta name="robots" content="noindex">
+<link rel="canonical" href="https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/interface-testbench/">
+<script src="/principle-explorer-pages/systemverilog/legacy-reading.js" defer></script>
+</head>
+<body class="bond"><main class="bond-page sv-practice">
+<header><p class="eyebrow ui-eyebrow"><a href="/principle-explorer-pages/systemverilog/">SystemVerilog 設計與驗證</a> / 實作</p>
+<h1>Lab 04｜組成完整測試台</h1>
+<p class="lede">沿用 Lab 03 的單格緩衝器，依序補持穩檢查、拆分測試台，再用入口與出口的握手紀錄定位故障。</p>
+<p>先備是<a href="/principle-explorer-pages/systemverilog/lessons/ready-valid-buffer/#elastic-buffer-replace">看懂同拍收送和待交資料</a>。</p>
+<nav class="hardware-quick-links sv-lab-actions" aria-label="開始實作">
+<a href="sv-lab04-testbench.zip" data-lab-bundle download>下載實作包（ZIP）</a>
+<a href="#lab-commands" data-lab-command-link>模擬指令</a>
+<a href="#lab-evidence" data-lab-check-link>核對結果</a>
+</nav>
+
+<p class="key-note">實作已併入課文。<a data-reading-destination data-keep-unmapped-fragments href="/principle-explorer-pages/systemverilog/lessons/interface-testbench/#project-interface-run">前往課文的選做實作</a>。</p>
+</header>
+<section id="stall-trace" data-moved-to="/principle-explorer-pages/systemverilog/lessons/sva/#stall-hold-run"><h2>步驟 1｜補寫停等持穩檢查</h2>
+<figure id="stall-waveform" data-reader-visual>
+<svg viewBox="0 0 350 204" role="img" aria-labelledby="stall-wave-title stall-wave-desc" style="display:block;width:100%;max-width:34rem;height:auto" xmlns="http://www.w3.org/2000/svg">
+<title id="stall-wave-title">第 3、4 拍的出口持穩對照</title>
+<desc id="stall-wave-desc">第 3 拍在 35 ns，出口有效、下游未就緒，取樣到資料 2。故障版在此上升緣更新後覆寫成 9。第 4 拍在 45 ns，正常版仍為 2，故障版取樣到 9。</desc>
+<path d="M155 14v158 M275 14v158" stroke="#7c8d87" fill="none" stroke-dasharray="4 3"/>
+<g fill="#183d34" font-family="system-ui" font-size="13">
+<text x="4" y="38">clk</text><text x="4" y="67">out_valid</text><text x="4" y="96">out_ready</text><text x="4" y="128">正常資料</text><text x="4" y="159">故障資料</text>
+</g>
+<g fill="none" stroke="#294e42" stroke-width="2">
+<path d="M95 43H155V27H215V43H275V27H311"/>
+<path d="M95 61H311 M95 100H311"/>
+<path d="M95 113H311V134H95Z"/>
+<path d="M95 144H311V165H95Z M155 144v21"/>
+</g>
+<g fill="#183d34" font-family="system-ui" font-size="14" text-anchor="middle">
+<text x="203" y="129">2</text><text x="125" y="160">2</text><text x="232" y="160">9</text>
+<text x="155" y="191">35 ns · 第 3 拍</text><text x="275" y="191">45 ns · 第 4 拍</text>
+</g>
+</svg>
+<figcaption>沿兩條虛線比較取樣值。第 3 拍取樣時兩版都看到 2；故障版在這拍更新後才寫入 9，所以第一次讀到錯值是在第 4 拍。</figcaption>
+</figure>
+<div class="table-scroll"><table data-reading-table="standard" data-reading-rows="停等時的出口取樣">
+<caption>兩個上升緣的出口取樣</caption>
+<thead><tr><th scope="col">拍次</th><th scope="col">有效／就緒</th><th scope="col">正常資料</th><th scope="col">故障資料</th></tr></thead>
+<tbody><tr><th scope="row">第 3 拍</th><td>1／0</td><td>2</td><td>2</td></tr>
+<tr><th scope="row">第 4 拍</th><td>1／0</td><td>2</td><td>9</td></tr></tbody>
+</table></div>
+<h3>寫在兩個 TODO 裡</h3>
+<p><code>was_waiting</code> 表示上一個上升緣是否停等，<code>held_data</code> 是那一拍的出口值。同步重設會清除停等紀錄。</p>
+<ol>
+<li>先查上一拍。若上一拍停等，這一拍必須仍有效且資料等於 <code>held_data</code>。即使下游現在已就緒，這項檢查仍要執行。遇到違規就用 <code>$fatal</code> 報出拍次、預期值和實際值。</li>
+<li>最後記這一拍。用 <code>out_valid</code> 和 <code>out_ready</code> 更新 <code>was_waiting</code>，並保存本拍的 <code>out_data</code>，供下一拍檢查。</li>
+</ol>
+<p>兩個 TODO 之間的交易比對已經寫好。它會先核對出口成交，再記錄入口成交。</p>
+<pre tabindex="0" aria-label="停等檢查骨架" data-language="systemverilog"><code>      // TODO: Check that an item stalled at the previous edge is still valid and unchanged.
+
+      // 已提供：出口比對與入口入帳。
+
+      // TODO: Save whether the output is stalled now and the sampled data.</code></pre>
+<details><summary>看解答</summary>
+<p>第一段放在交易比對之前。用四態比較檢查，讓未知值也會觸發錯誤。</p>
+<pre tabindex="0" aria-label="檢查上一拍的停等資料" data-language="systemverilog"><code>      if (was_waiting &amp;&amp; (out_valid !== 1'b1 || out_data !== held_data))
+        $fatal(1, "beat %0d: stall expected %0d, got valid=%b data=%0d",
+               beat, held_data, out_valid, out_data);</code></pre>
+<p>第二段放在交易比對之後，保存這拍的取樣結果。</p>
+<pre tabindex="0" aria-label="保存本拍的停等狀態與資料" data-language="systemverilog"><code>      was_waiting = out_valid &amp;&amp; !out_ready;
+      held_data = out_data;</code></pre>
+</details>
+</section>
+<section id="lab" data-moved-to="/principle-explorer-pages/systemverilog/lessons/interface-testbench/#project-interface-run" aria-labelledby="lab-setup-title"><div id="lab-commands" data-moved-to="/principle-explorer-pages/systemverilog/lessons/interface-testbench/#project-interface-run">
+<h3 id="lab-setup-title" data-moved-to="/principle-explorer-pages/systemverilog/lessons/interface-testbench/#project-interface-run">步驟 1 的模擬指令</h3>
+<p><span data-lab-tools>Icarus Verilog 12.0（<code>iverilog</code> 與 <code>vvp</code>）</span></p>
+<p><a href="ready_valid_stall_exercise.sv" download>持穩檢查練習版</a> · <a href="ready_valid_stall_solution.sv" download>步驟 1 完成版</a></p>
+<p>兩版都附測試台。填好 TODO 後，在檔案所在的資料夾依序執行：</p>
+<pre tabindex="0" aria-label="編譯並執行正常版與兩種故障" data-lab-start data-language="bash"><code>iverilog -g2012 -s lab_tb -o lab.vvp ready_valid_stall_exercise.sv
+vvp lab.vvp
+vvp lab.vvp +FAULT=1
+vvp lab.vvp +FAULT=2</code></pre>
+</div>
+<p>跑完整解答版時，把第一行的檔名換成 <code>ready_valid_stall_solution.sv</code>。</p>
+<p>正常版應顯示 <code>PASS: 2 accepted, 2 delivered, nothing pending</code>。<code>+FAULT=1</code> 應在第 4 拍報停等覆寫，<code>+FAULT=2</code> 應在第 7 拍報多交一筆。保留這三次的輸出，下一步重跑對照。</p>
+</section>
+<section id="split-testbench" data-moved-to="/principle-explorer-pages/systemverilog/lessons/interface-testbench/#project-components"><h2>步驟 2｜接上監看器，把取樣和比對拆開</h2>
+<p>同一個測試台現在分三段。<code>drive_before_edge</code> 在下降緣送值，<code>sample_edge</code> 在上升緣記錄握手當下的訊號，<code>check_sample</code> 接收這份快照，檢查持穩、交付與入帳。第 5 拍同時交出舊的 2、收下新的 9。上升緣取樣的出口值仍是 2，這一拍寫入的 9 留到第 6 拍交付。</p>
+<p>開啟 <a href="ready_valid_split_exercise.svh" download>拆分練習檔</a>，把兩個 TODO 所在的 <code>$fatal</code> 換成下列動作。</p>
+<ol>
+<li>在 <code>sample_edge</code> 填入七個欄位的賦值。<code>observed.reset</code> 對應 <code>rst</code>，其餘六個欄位和兩端的訊號同名。保留 <code>@(posedge clk)</code>，接著直接取樣。</li>
+<li>在 <code>run_beat</code> 送值後，呼叫 <code>sample_edge</code> 取得 <code>observed</code>，再把拍次加一。用 <code>trace_sample</code> 印出快照，最後把同一份 <code>observed</code> 和 <code>planned_data</code> 傳給 <code>check_sample</code>。</li>
+</ol>
+<details><summary>看監看器和比對器的接法</summary>
+<pre tabindex="0" aria-label="上升緣擷取握手快照" data-language="systemverilog"><code>    observed.reset = rst;
+    observed.in_valid = in_valid;
+    observed.in_ready = in_ready;
+    observed.in_data = in_data;
+    observed.out_valid = out_valid;
+    observed.out_ready = out_ready;
+    observed.out_data = out_data;</code></pre>
+<pre tabindex="0" aria-label="依序取樣、顯示與比對" data-language="systemverilog"><code>    sample_edge(observed);
+    beat++;
+    trace_sample(observed);
+    check_sample(observed, planned_data);</code></pre>
+<p>第 5 拍開始時，待交清單只有 2。比對器先用快照的出口值核對 2，再將同一份快照的入口值 9 加到清單，留給第 6 拍。</p>
+</details>
+<p><a href="ready_valid_split_tb.sv" download>拆分後的測試台</a> · <a href="ready_valid_split_solution.svh" download>步驟 2 完成版</a>。從步驟 1 完成版取用同一個 DUT，模擬頂層改選 <code>ready_valid_split_tb</code>。</p>
+<pre tabindex="0" aria-label="編譯並核對拆分後三種結果" data-lab-step="步驟 2｜核對拆分後的結果" data-language="bash"><code>iverilog -g2012 -I . -DSPLIT_EXERCISE -s ready_valid_split_tb -o split.vvp ready_valid_stall_solution.sv ready_valid_split_tb.sv
+vvp split.vvp
+vvp split.vvp +FAULT=1
+vvp split.vvp +FAULT=2</code></pre>
+<p>要直接跑步驟 2 完成版，移除編譯指令中的 <code>-DSPLIT_EXERCISE</code>。兩個版本使用同一組刺激和比對器。比較步驟 1 與步驟 2 的逐拍紀錄，正常版的交付順序仍是 2、9，兩個故障的首次報錯仍在第 4 與第 7 拍。</p>
+</section>
+<section id="diagnose-path" data-moved-to="/principle-explorer-pages/systemverilog/lessons/interface-testbench/#project-interface-run"><h2>步驟 3｜從握手紀錄找出值在哪裡變成 8</h2>
+<p>兩個故障都讓出口交出 8。先看 <code>IN</code> 的 <code>planned</code> 和 <code>actual</code>，它們分別是計畫值和入口握手值。再看 <code>OUT</code> 的 <code>expected</code> 和 <code>actual</code>，它們分別是由入口實收值寫入待交清單的資料和出口握手值。記下每種故障第一次出現差異的拍次與邊界。</p>
+<pre tabindex="0" aria-label="用完成版分別執行兩種資料路徑故障" data-lab-step="步驟 3｜定位資料路徑故障" data-language="bash"><code>iverilog -g2012 -I . -s ready_valid_split_tb -o split.vvp ready_valid_stall_solution.sv ready_valid_split_tb.sv
+vvp split.vvp +TRACE_PATH
+vvp split.vvp +TRACE_PATH +BAD_DRIVER
+vvp split.vvp +TRACE_PATH +FAULT=3</code></pre>
+<p>兩個故障各自執行，都應以失敗結束。入口發現 driver 偏離計畫時，測試會記下錯誤並繼續收完，讓你能看到同一筆值怎麼從入口傳到出口。</p>
+<details class="reading-check"><summary>核對故障位置與證據</summary>
+<p><code>+BAD_DRIVER</code> 在第 5 拍就收到 8，和計畫的 9 不同。第 6 拍出口交出同一個 8，入口的紀錄已能定位到 driver。<code>+FAULT=3</code> 在第 5 拍確實收到 9，但第 6 拍交出 8。第一處差異在 DUT 的交付，出口預期仍是 9。</p>
+</details>
+</section>
+<section id="lab-evidence" data-moved-to="/principle-explorer-pages/systemverilog/lessons/interface-testbench/#project-interface-result"><h2>完成條件</h2>
+<div class="table-scroll"><table data-lab-results data-reading-table="standard">
+<caption>三個步驟的模擬結果</caption>
+<thead><tr><th scope="col">情境</th><th scope="col">應看到的輸出</th><th scope="col">卡住時回讀</th></tr></thead>
+<tbody>
+<tr><th scope="row">步驟 1、2｜正常版</th><td><code data-lab-expected>PASS: 2 accepted, 2 delivered, nothing pending</code>。兩版的逐拍紀錄一致。</td><td><a href="/principle-explorer-pages/systemverilog/lessons/ready-valid-buffer/#elastic-buffer-replace">第 09 篇同拍收送</a></td></tr>
+<tr><th scope="row">步驟 1、2｜停等覆寫</th><td><code>beat 4: stall expected 2, got valid=1 data=9</code></td><td><a href="/principle-explorer-pages/systemverilog/lessons/sva/#stall-assertion-assertion">跨拍持穩規則</a></td></tr>
+<tr><th scope="row">步驟 1、2｜額外交付</th><td><code>beat 7: unexpected output 9</code></td><td><a href="/principle-explorer-pages/systemverilog/capstone/#trace-fault-title">第 7 拍的逐拍紀錄</a></td></tr>
+<tr><th scope="row">步驟 3｜driver 送錯</th><td><code>beat 5: driver expected 9, got 8</code></td><td><a href="/principle-explorer-pages/systemverilog/capstone/#diagnose-path">入口握手值</a></td></tr>
+<tr><th scope="row">步驟 3｜DUT 交出錯值</th><td><code>beat 6: expected 9, got 8</code></td><td><a href="/principle-explorer-pages/systemverilog/capstone/#diagnose-path">出口握手值</a></td></tr>
+</tbody></table></div>
+<p><a href="/principle-explorer-pages/uvm/#course-guide">接續 UVM 驗證實務</a> · <a href="/principle-explorer-pages/systemverilog/units/testbench/#article-directory">回單元目錄</a></p>
+</section>
+<details id="lesson-practice" data-moved-to="/principle-explorer-pages/systemverilog/lessons/interface-testbench/#project-interface-run" data-lab-supplement data-reading-details data-sv-resource-group><summary>課文配套練習（選做）</summary>
+<details id="trace-practice" data-moved-to="/principle-explorer-pages/systemverilog/lessons/ready-valid-buffer/#buffer-checkpoint" data-reading-details data-sv-resource-group><summary>逐拍排錯</summary>
+<section class="sv-trace" id="handshake-trace" data-moved-to="/principle-explorer-pages/systemverilog/lessons/ready-valid-buffer/#buffer-check"><h2>逐拍排錯｜停等覆寫與額外交付</h2>
+<p>先用正常版填交易紀錄，再找出兩種故障首次偏離規格的上升緣。可以直接作答，也可以<a href="#single-file-commands">先執行模擬</a>查原始輸出。</p>
+<h3 id="trace-normal-title" data-moved-to="/principle-explorer-pages/systemverilog/lessons/ready-valid-buffer/#buffer-check">先記正常版的進出</h3>
+<p>第 1 拍是重設，待交清單從空開始。每組訊號按 <code>valid/ready:data</code> 排列，在上升緣上兩個控制訊號都為 1 才記帳。出口先從舊清單扣除，再加入同拍收到的資料。</p>
+<form aria-labelledby="trace-normal-title" data-trace-form data-success="正常版全對。帶著第 6 拍的待交紀錄，往下判斷故障版。">
+<fieldset data-trace-group data-hint="先查入口的 valid 與 ready，再判斷這次收到的資料是否還欠交。">
+<legend>第 2 拍</legend>
+<p id="sv-beat-2-signals">入口 <code>1/1:2</code>，出口 <code>0/0:0</code>。</p>
+<div class="sv-trace-fields"><label>入口實收<select aria-describedby="sv-beat-2-signals sv-beat-2-note" data-answer="2"><option value="">請選擇</option><option value="none">無</option><option value="2">資料 2</option><option value="9">資料 9</option></select></label><label>出口交付<select aria-describedby="sv-beat-2-signals sv-beat-2-note" data-answer="none"><option value="">請選擇</option><option value="none">無</option><option value="2">資料 2</option><option value="9">資料 9</option></select></label><label>這拍後待交<select aria-describedby="sv-beat-2-signals sv-beat-2-note" data-answer="2"><option value="">請選擇</option><option value="none">空</option><option value="2">資料 2</option><option value="9">資料 9</option></select></label></div>
+<p id="sv-beat-2-note" data-trace-note></p>
+</fieldset>
+<fieldset data-trace-group data-hint="兩端的 ready 都是 0。回到第 2 拍留下的待交資料。">
+<legend>第 3、4 拍（每一拍）</legend>
+<p id="sv-beat-34-signals">入口 <code>1/0:9</code>，出口 <code>1/0:2</code>。</p>
+<div class="sv-trace-fields"><label>入口實收<select aria-describedby="sv-beat-34-signals sv-beat-34-note" data-answer="none"><option value="">請選擇</option><option value="none">無</option><option value="2">資料 2</option><option value="9">資料 9</option></select></label><label>出口交付<select aria-describedby="sv-beat-34-signals sv-beat-34-note" data-answer="none"><option value="">請選擇</option><option value="none">無</option><option value="2">資料 2</option><option value="9">資料 9</option></select></label><label>這拍後待交<select aria-describedby="sv-beat-34-signals sv-beat-34-note" data-answer="2"><option value="">請選擇</option><option value="none">空</option><option value="2">資料 2</option><option value="9">資料 9</option></select></label></div>
+<p id="sv-beat-34-note" data-trace-note></p>
+</fieldset>
+<fieldset data-trace-group data-hint="同拍先用待交的舊資料核對出口，再把這一拍的入口記入。">
+<legend>第 5 拍</legend>
+<p id="sv-beat-5-signals">入口 <code>1/1:9</code>，出口 <code>1/1:2</code>。</p>
+<div class="sv-trace-fields"><label>入口實收<select aria-describedby="sv-beat-5-signals sv-beat-5-note" data-answer="9"><option value="">請選擇</option><option value="none">無</option><option value="2">資料 2</option><option value="9">資料 9</option></select></label><label>出口交付<select aria-describedby="sv-beat-5-signals sv-beat-5-note" data-answer="2"><option value="">請選擇</option><option value="none">無</option><option value="2">資料 2</option><option value="9">資料 9</option></select></label><label>這拍後待交<select aria-describedby="sv-beat-5-signals sv-beat-5-note" data-answer="9"><option value="">請選擇</option><option value="none">空</option><option value="2">資料 2</option><option value="9">資料 9</option></select></label></div>
+<p id="sv-beat-5-note" data-trace-note></p>
+</fieldset>
+<fieldset data-trace-group data-hint="先用上拍留下的資料核對出口，再看看有沒有新的入口握手。">
+<legend>第 6 拍</legend>
+<p id="sv-beat-6-signals">入口 <code>0/1:0</code>，出口 <code>1/1:9</code>。</p>
+<div class="sv-trace-fields"><label>入口實收<select aria-describedby="sv-beat-6-signals sv-beat-6-note" data-answer="none"><option value="">請選擇</option><option value="none">無</option><option value="2">資料 2</option><option value="9">資料 9</option></select></label><label>出口交付<select aria-describedby="sv-beat-6-signals sv-beat-6-note" data-answer="9"><option value="">請選擇</option><option value="none">無</option><option value="2">資料 2</option><option value="9">資料 9</option></select></label><label>這拍後待交<select aria-describedby="sv-beat-6-signals sv-beat-6-note" data-answer="none"><option value="">請選擇</option><option value="none">空</option><option value="2">資料 2</option><option value="9">資料 9</option></select></label></div>
+<p id="sv-beat-6-note" data-trace-note></p>
+</fieldset>
+<fieldset data-trace-group data-hint="出口雖然還讀得到數字，記帳前要先核對 out_valid。">
+<legend>第 7 拍</legend>
+<p id="sv-beat-7-signals">入口 <code>0/1:0</code>，出口 <code>0/1:9</code>。</p>
+<div class="sv-trace-fields"><label>入口實收<select aria-describedby="sv-beat-7-signals sv-beat-7-note" data-answer="none"><option value="">請選擇</option><option value="none">無</option><option value="2">資料 2</option><option value="9">資料 9</option></select></label><label>出口交付<select aria-describedby="sv-beat-7-signals sv-beat-7-note" data-answer="none"><option value="">請選擇</option><option value="none">無</option><option value="2">資料 2</option><option value="9">資料 9</option></select></label><label>這拍後待交<select aria-describedby="sv-beat-7-signals sv-beat-7-note" data-answer="none"><option value="">請選擇</option><option value="none">空</option><option value="2">資料 2</option><option value="9">資料 9</option></select></label></div>
+<p id="sv-beat-7-note" data-trace-note></p>
+</fieldset>
+<div class="sv-trace-actions" data-trace-actions hidden>
+<button type="submit">核對正常版</button>
+<button type="reset">清除本題</button>
+</div>
+<p role="status" data-trace-status></p>
+</form>
+<details><summary>核對正常版的逐拍紀錄</summary>
+<table data-reading-table="standard"><caption>每個上升緣成交的資料與更新後的待交清單</caption>
+<thead><tr><th scope="col">拍次</th><th scope="col">實收</th><th scope="col">交付</th><th scope="col">待交</th></tr></thead>
+<tbody><tr><th scope="row">第 2 拍</th><td>2</td><td>無</td><td>2</td></tr>
+<tr><th scope="row">第 3、4 拍（每一拍）</th><td>無</td><td>無</td><td>2</td></tr>
+<tr><th scope="row">第 5 拍</th><td>9</td><td>2</td><td>9</td></tr>
+<tr><th scope="row">第 6 拍</th><td>無</td><td>9</td><td>空</td></tr>
+<tr><th scope="row">第 7 拍</th><td>無</td><td>無</td><td>空</td></tr></tbody>
+</table>
+<p>第 7 拍的 <code>out_valid=0</code>，資料線仍保留 9，這一拍沒有出口交易。</p>
+</details>
+<section id="trace-stall-activity" data-moved-to="/principle-explorer-pages/systemverilog/lessons/sva/#stall-hold-run" aria-labelledby="trace-stall-title">
+<h3 id="trace-stall-title" data-moved-to="/principle-explorer-pages/systemverilog/lessons/sva/#stall-hold-run">找出等待中的覆寫</h3>
+<p>從空的緩衝器開始，讀 <code>+FAULT=1</code> 的上升緣訊號。先找哪一拍開始要求出口持穩，再核對下一拍還看不看得到原本的資料。</p>
+<table data-reading-table="standard"><caption>停等覆寫故障的取樣紀錄（valid/ready:data）</caption>
+<thead><tr><th scope="col">拍次</th><th scope="col">入口</th><th scope="col">出口</th></tr></thead>
+<tbody>
+<tr><th scope="row">第 2 拍</th><td><code>1/1:2</code></td><td><code>0/0:0</code></td></tr>
+<tr><th scope="row">第 3 拍</th><td><code>1/0:9</code></td><td><code>1/0:2</code></td></tr>
+<tr><th scope="row">第 4 拍</th><td><code>1/0:9</code></td><td><code>1/0:9</code></td></tr>
+</tbody></table>
+<form aria-labelledby="trace-stall-title" data-trace-form data-success="停等題全對。第 4 拍尚未交付，持穩檢查已經能抓到覆寫。">
+<fieldset data-trace-group data-hint="先看出口。out_valid=1 且 out_ready=0 時，已經提出的資料必須留到下一拍。">
+<legend>找出持穩的起點</legend>
+<div class="sv-trace-fields">
+<label>出口首次停等的拍次<select aria-describedby="sv-stall-start-note" data-answer="3">
+<option value="">請選擇</option><option value="2">第 2 拍</option><option value="3">第 3 拍</option><option value="4">第 4 拍</option>
+</select></label>
+</div>
+<p id="sv-stall-start-note" data-trace-note></p>
+</fieldset>
+<fieldset data-trace-group data-hint="用停等那拍的出口資料當作預期，再看下一拍取樣到的有效訊號和資料。">
+<legend>找出第一次觀察到的違規</legend>
+<div class="sv-trace-fields">
+<label>首次違規的取樣拍次<select aria-describedby="sv-stall-failure-note" data-answer="4">
+<option value="">請選擇</option><option value="3">第 3 拍</option><option value="4">第 4 拍</option><option value="5">第 5 拍</option>
+</select></label>
+<label>當拍的出口證據<select aria-describedby="sv-stall-failure-note" data-answer="changed">
+<option value="">請選擇</option><option value="changed">仍有效，資料由 2 變 9</option><option value="invalid">有效訊號變成 0</option><option value="extra">出口多成交一筆</option>
+</select></label>
+</div>
+<p id="sv-stall-failure-note" data-trace-note></p>
+</fieldset>
+<div class="sv-trace-actions" data-trace-actions hidden>
+<button type="submit">核對停等覆寫</button>
+<button type="reset">清除本題</button>
+</div>
+<p role="status" data-trace-status></p>
+</form>
+<details><summary>核對覆寫時點與首次報錯</summary>
+<p>第 3 拍取樣時，出口有效、下游未就緒，資料仍是 2。此時入口的 9 也沒有握手。故障電路卻在第 3 拍的上升緣更新時寫入 9。下一次取樣在第 4 拍，出口仍有效，卻讀到 9。原本的 2 還沒交付，持穩檢查此時就應報錯。</p>
+<p>補齊下方的參考檢查器，再執行 <code>vvp lab.vvp +FAULT=1</code>，找到 <code>beat 4: stall expected 2, got valid=1 data=9</code>。握手用來記交易，持穩檢查則會保護尚未握手的資料。</p>
+</details>
+<p><a href="/principle-explorer-pages/systemverilog/lessons/sva/#stall-assertion-assertion">回讀 SVA 的停等持穩規則</a>，或<a href="#single-file-commands">前往模擬指令</a>。</p>
+</section>
+<h3 id="trace-fault-title" data-moved-to="/principle-explorer-pages/systemverilog/lessons/ready-valid-buffer/#buffer-checkpoint">再找故障版第一次多送</h3>
+<p>從第 4 拍後的待交清單開始，逐列讀 <code>+FAULT=2</code> 的訊號。遇到出口握手時，先問清單上還有沒有資料可比。</p>
+<table data-reading-table="standard"><caption>故障版上升緣訊號（valid/ready:data）</caption>
+<thead><tr><th scope="col">拍次</th><th scope="col">入口</th><th scope="col">出口</th></tr></thead>
+<tbody>
+<tr><th scope="row">第 5 拍</th><td><code>1/1:9</code></td><td><code>1/1:2</code></td></tr>
+<tr><th scope="row">第 6 拍</th><td><code>0/1:0</code></td><td><code>1/1:9</code></td></tr>
+<tr><th scope="row">第 7 拍</th><td><code>0/1:0</code></td><td><code>1/1:9</code></td></tr>
+</tbody></table>
+<form aria-labelledby="trace-fault-title" data-trace-form data-success="故障判斷全對。可用 UVM Lab 01 的紀錄核對同一種錯誤。">
+<fieldset data-trace-group data-hint="先找最後一次正常交付，再看下一次出口握手時還有沒有資料可比。">
+<legend>圈出第一個違規</legend>
+<div class="sv-trace-fields"><label>第一個違規拍次<select aria-describedby="sv-fault-note" data-answer="7"><option value="">請選擇</option><option value="5">第 5 拍</option><option value="6">第 6 拍</option><option value="7">第 7 拍</option></select></label><label>違規的證據<select aria-describedby="sv-fault-note" data-answer="extra"><option value="">請選擇</option><option value="value">出口值與待交資料不同</option><option value="extra">出口成交，待交清單已空</option><option value="stall">出口等待時資料改變</option></select></label></div>
+<p id="sv-fault-note" data-trace-note></p>
+</fieldset>
+<div class="sv-trace-actions" data-trace-actions hidden>
+<button type="submit">核對故障判斷</button>
+<button type="reset">清除本題</button>
+</div>
+<p role="status" data-trace-status></p>
+</form>
+<details><summary>核對首次違規的時點與原因</summary>
+<p>第 6 拍已交付 9，待交清單變空。故障版在這一緣更新後仍把格子標成有效。第 7 拍下游保持就緒，又成交一次 9，這是第一次出現無待交資料卻交付的情況。補完下方的 <code>check_edge</code> 後，應看到 <code>beat 7: unexpected output 9</code>。</p>
+</details>
+<p><a href="#single-file-lab">繼續完成 SV 檢查器</a>，或<a href="/principle-explorer-pages/uvm/capstone/#duplicate-output">到 UVM Lab 01 重現同一種多送</a>。</p>
+</section>
+</details>
+
+<details id="single-file-practice" data-reading-details data-sv-resource-group><summary>單檔練習與模擬指令</summary>
+<aside aria-labelledby="lab-start-title">
+<h2 id="lab-start-title">開始實作</h2>
+<p><strong>先備工具</strong> <span data-lab-tools>Icarus Verilog 12.0（<code>iverilog</code> 與 <code>vvp</code>）</span></p>
+<p><strong>第一輪要看到</strong> <span data-lab-expected>看到 <code>TRACE COMPLETE (checker TODO)</code> 就完成第一步。</span></p>
+<nav class="hardware-quick-links" aria-label="單檔版操作">
+<a href="/principle-explorer-pages/systemverilog/capstone/ready_valid_lab.sv" download>下載延伸用起始檔</a>
+<a href="#single-file-commands" data-lab-command-link>第一組指令</a>
+<a href="#single-file-evidence" data-lab-check-link>核對結果</a>
+<a href="/principle-explorer-pages/systemverilog/units/testbench/#article-directory">回單元目錄</a>
+</nav>
+
+</aside>
+
+
+<section id="single-file-lab"><h2>實作步驟</h2>
+<h3>任務 1｜跑起始檔</h3>
+<div class="sv-run" id="single-file-commands">
+<p><a href="/principle-explorer-pages/systemverilog/capstone/ready_valid_lab.sv" download>下載 ready_valid_lab.sv</a>。環境為 Icarus Verilog 12.0，模擬頂層是 <code>lab_tb</code>。</p>
+<pre tabindex="0" aria-label="編譯及執行正常起始檔" data-resource-command data-language="bash"><code>iverilog -g2012 -s lab_tb -o lab.vvp ready_valid_lab.sv
+vvp lab.vvp</code></pre>
+<p>看到 <code>TRACE COMPLETE (checker TODO)</code> 就先過關。這一輪只確認可以跑到結尾，下一步再讀一行輸出。</p>
+</div>
+<h3>任務 2｜讀懂一次收送</h3>
+<p>找第 5 拍的輸出。每組依序是 <code>valid / ready : data</code>，兩個控制值都是 1 才算成交。</p>
+<pre tabindex="0" aria-label="正常版第 5 拍的模擬輸出" data-language="text"><code>beat=5 reset=0 in=1/1:9 out=1/1:2</code></pre>
+<p><strong>做到這裡：</strong>能指出這一拍先核對出口交出的 2，再把入口收下的 9 留在待交清單。想多看幾拍時，開啟<a href="#handshake-trace">逐拍練習</a>。</p>
+<h3>任務 3｜補檢查器，重跑三組</h3>
+<ol>
+<li>打開 <code>ready_valid_lab.sv</code>，找 <code>check_edge</code>。在這裡加入停等持穩和交易比對。可先從下方參考檢查器起步。</li>
+<li>在同一個檔案的結尾換掉 <code>TRACE COMPLETE</code> 那行，讓測試查完兩筆交易才印 <code>PASS</code>。</li>
+<li>用<a href="#single-file-commands">任務 1 的指令</a>重新編譯並跑正常版，再分別跑以下兩組故障。</li>
+</ol>
+<details><summary>看要補上的兩段程式</summary>
+<p>第一段取代原本的 <code>check_edge</code>。上一拍停等時，先核對本拍出口是否仍有效且資料持穩。出口成交就從待交清單取一筆核對，接著才記同拍的入口成交。本次只送兩筆，預期陣列有兩格。</p>
+<pre tabindex="0" aria-label="結課實作參考檢查器" data-language="systemverilog"><code>  task automatic check_edge;
+    if (rst) begin
+      head = 0;
+      tail = 0;
+      was_waiting = 0;
+    end else begin
+      if (was_waiting &amp;&amp; (out_valid !== 1'b1 || out_data !== held_data))
+        $fatal(1, "beat %0d: stall expected %0d, got valid=%b data=%0d",
+               beat, held_data, out_valid, out_data);
+
+      if (out_valid &amp;&amp; out_ready) begin
+        if (head == tail)
+          $fatal(1, "beat %0d: unexpected output %0d", beat, out_data);
+        if (out_data !== expected[head])
+          $fatal(1, "beat %0d: expected %0d, got %0d",
+                 beat, expected[head], out_data);
+        head++;
+      end
+      if (in_valid &amp;&amp; in_ready) begin
+        if (tail == $size(expected))
+          $fatal(1, "beat %0d: unexpected input %0d", beat, in_data);
+        expected[tail++] = in_data;
+      end
+
+      was_waiting = out_valid &amp;&amp; !out_ready;
+      held_data = out_data;
+    end
+  endtask</code></pre>
+<p>最後用這三行取代原來顯示 <code>TRACE COMPLETE</code> 的那行，保留 <code>$finish</code>。</p>
+<pre tabindex="0" aria-label="結課實作最後的驗收" data-language="systemverilog"><code>    if (tail != 2 || head != tail)
+      $fatal(1, "expected 2 accepted and delivered, got in=%0d out=%0d", tail, head);
+    $display("PASS: 2 accepted, 2 delivered, nothing pending");</code></pre>
+</details>
+<pre tabindex="0" aria-label="分開執行兩個故障對照" data-language="bash"><code>vvp lab.vvp +FAULT=1
+vvp lab.vvp +FAULT=2</code></pre>
+<p>每跑完一組，對照下表找 <code>PASS</code> 或第一個錯誤。保存三組結果各一行即可。</p>
+<h3 id="single-file-evidence">完成時應能交出的證據</h3>
+<div class="table-scroll"><table data-lab-results data-reading-table="standard" data-reading-rows="實作驗收對照表">
+<caption>實作驗收對照表</caption>
+<thead><tr><th scope="col">情境</th><th scope="col">應看到的證據</th><th scope="col">卡住時回讀</th></tr></thead><tbody>
+<tr><th scope="row">正常版 · 補完檢查器後</th><td><code>PASS: 2 accepted, 2 delivered, nothing pending</code></td><td><a href="/principle-explorer-pages/systemverilog/lessons/ready-valid-buffer/#elastic-buffer-end">排空後何時可以結束</a></td></tr>
+<tr><th scope="row">故障 1 · 停等時覆寫</th><td><code>beat 4: stall expected 2</code>。還沒交付就讀到被覆寫的 9。</td><td><a href="/principle-explorer-pages/systemverilog/lessons/sva/#stall-assertion-assertion">停等時應保持哪些訊號</a></td></tr>
+<tr><th scope="row">故障 2 · 額外交付</th><td><code>beat 7: unexpected output 9</code>。待交清單已空，出口卻再次握手。</td><td><a href="/principle-explorer-pages/systemverilog/lessons/interface-testbench/#verification-roles-compare">從最後一次握手往回查帳</a></td></tr>
+</tbody></table></div>
+</section>
+
+</details>
+
+<details id="more-testbench" data-moved-to="/principle-explorer-pages/systemverilog/lessons/interface-testbench/#project-interface-run" data-reading-details data-sv-resource-group><summary>分工、回顧與 UVM 銜接</summary>
+<details data-reading-details><summary>回顧：替同步暫存器寫預期值</summary><section id="stage-1"><h2>練習 A｜替同步暫存器寫預期值</h2>
+<p>暫存器原本存著 10。這次把 <code>rst=1</code>、<code>en=1</code> 和 <code>d=15</code> 同時設好，規格要求同步重設優先。請畫出上升緣前後的 <code>q</code>，並決定要在哪裡讀取新值，才不會把舊值當成電路故障。</p>
+<details><summary>核對預期值與取樣位置</summary><p>上升緣前是 10。該緣判定重設，應在同一模擬時刻完成 NBA 更新後看到 0。若採用課內的 46 ns 程序式讀值，先確認 45 到 46 ns 之間沒有其他會改寫輸出的事件。</p><p><a href="/principle-explorer-pages/systemverilog/lessons/directed-sampling/">回看時序取樣對照</a></p></details>
+</section>
+</details><details data-reading-details><summary>回顧：三種證據各回答什麼</summary><section id="stage-2"><h2>練習 B｜三種證據各回答什麼</h2>
+<p>起始檔的正常版依序接收 2、9，下游停等兩拍後持續就緒。請列出你會保留的三種紀錄，分別用來回答「交付順序對嗎」「停等時資料有改嗎」「停等中的訊號有遇到重設嗎」。</p>
+<details><summary>核對比對、斷言與覆蓋的任務</summary><p>scoreboard 用已完成握手的資料核對順序。跨拍檢查比較上一拍停等時的資料與下一拍的資料。覆蓋紀錄要數到有有效資料在等待、隨後於重設時被取消的案例。這組刺激只有起始重設，第三種情境還要另補。</p><p><a href="/principle-explorer-pages/systemverilog/lessons/functional-coverage/">回看功能覆蓋與補測</a></p></details>
+</section>
+</details><details data-reading-details><summary>回顧：出口是 8，先查哪裡</summary><section id="stage-3"><h2>練習 C｜出口是 8，先查哪裡</h2>
+<p>計畫送 9，最後卻收到 8。請設計最少要記的訊號和拍次，區分「driver 真的送了 8」與「DUT 收到 9 後存錯」。如果只記下測試計畫的 9 和最後出口的 8，還缺哪個事實？</p>
+<details><summary>核對入口與出口的證據</summary><p>在各自握手的上升緣記錄資料。先拿入口實收值對計畫，再用同一筆入口實收值當成出口的預期。若入口已是 8，第一道檢查應先指出 driver 路徑偏離計畫。若入口是 9、出口是 8，第二道檢查才會指出 DUT 的交付偏離規格。</p><p><a href="/principle-explorer-pages/systemverilog/lessons/interface-testbench/">回看分工驗證的兩種故障</a></p></details>
+</section>
+</details><section id="transfer"><h2>延伸｜換成兩格，哪些檢查還能用</h2>
+<p>假設新的緩衝器也保持輸出順序，最多容納兩筆，滿格時允許同拍交舊與收新。想一組刺激讓兩格都滿，再比對當拍進出後有哪些資料仍欠交。請分開寫出沿用的協定檢查和要擴充的模型。</p>
+<details><summary>核對可以沿用的條件</summary><p>停等持穩、只在成對握手時記帳，以及照順序比對都可沿用。預期模型要能容納兩筆在途資料，也要檢查滿格時的接收時點。等實際排空再驗筆數，並保留有限的超時上限。</p></details>
+<p><a href="/principle-explorer-pages/systemverilog/#unit-directory">返回 SystemVerilog 課程目錄</a></p>
+</section>
+<section id="stage-4" data-moved-to="/principle-explorer-pages/systemverilog/lessons/interface-testbench/#project-to-uvm"><h2>接續 UVM</h2>
+<p>先回看自己記的入口、出口和比對紀錄。假設同一拍交出 2 並收下 9，你能指出哪一筆可以比對，以及哪一筆還在待交佇列嗎？</p>
+<p><a href="/principle-explorer-pages/uvm/#course-guide">核對先備觀念</a>，或直接讀<a href="/principle-explorer-pages/systemverilog/uvm-completion/">最小 UVM 與測試收尾</a>。第一篇沿用這裡的單格緩衝器和兩筆資料，再把你的驅動、監看與比對接到 UVM 元件。</p></section>
+<section id="seed-replay" data-moved-to="/principle-explorer-pages/systemverilog/lessons/constrained-random/#project-seed-run"><h2>加入可重播的刺激</h2>
+<p>用 Icarus Verilog 12.0。<a href="/principle-explorer-pages/systemverilog/seeded-stimulus/seeded_buffer_stimulus.sv" download>下載 seeded_buffer_stimulus.sv</a>。完成前面的分工後，用相同種子重跑，核對候選與握手順序。在待交資料排空後才結束測試。</p><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>iverilog -g2012 -s tb -o seeded.vvp seeded_buffer_stimulus.sv
+vvp seeded.vvp</code></pre><p>保留種子、第一筆錯誤位置和最後尚未交付筆數。修改檔案內的非零 SEED 並重新編譯，對照是否仍維持有效資料及已收、已交和取消的帳務一致。</p>
+</section>
+</details>
+</details>
+<details id="reference-examples" data-moved-to="/principle-explorer-pages/systemverilog/lessons/objects-and-transactions/#project-snapshot-run" data-lab-supplement data-reading-details data-sv-resource-group><summary>課文範例程式（按需查閱）</summary>
+<details id="class-basics-files" data-moved-to="/principle-explorer-pages/systemverilog/lessons/objects-and-transactions/#class-basics-files" data-reading-details>
+<summary>類別、物件與 handle：從共用物件到多型</summary>
+<p>模擬工具 <strong>Verilator 5.048</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/class-basics/class_basics.sv" download>下載 class_basics.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>verilator --binary --timing --top-module tb class_basics.sv
+./obj_dir/Vtb</code></pre>
+</details>
+<details id="transaction-snapshot-files" data-moved-to="/principle-explorer-pages/systemverilog/lessons/objects-and-transactions/#transaction-snapshot-files" data-reading-details>
+<summary>交易快照：第 5 拍為什麼比對失敗？</summary>
+<p>模擬工具 <strong>Verilator 5.048</strong></p>
+
+<p>第 5 拍，出口交出舊資料 <code>2</code>，入口同時收下 <code>9</code>。先預測兩種模式下，比對器會拿哪一個值當預期。</p>
+<p><a href="/principle-explorer-pages/systemverilog/transaction-snapshot/buffer_txn_snapshot.sv" download>下載 buffer_txn_snapshot.sv</a>。把 <code>SNAPSHOT_MODE</code> 改成 <code>1</code>（共用物件），編譯後執行。再改成 <code>2</code>（保存快照），用同一組指令重新編譯與執行。</p>
+<pre tabindex="0" aria-label="編譯並執行目前的交易快照模式" data-language="bash"><code>verilator --binary --timing --assert -Wno-fatal --top-module tb buffer_txn_snapshot.sv
+./obj_dir/Vtb</code></pre>
+<details><summary>核對第 5 拍的結果</summary>
+<ul>
+<li><strong>模式 1</strong> 預期在第 5 拍報錯，訊息包含 <code>expected data=9 (accepted at beat 5), got=2</code>。監看器先把新收的 <code>9</code> 寫進共用物件，待比對的舊紀錄也跟著變了。</li>
+<li><strong>模式 2</strong> 預期印出 <code>beat=5: OUT 2 (accepted at beat 2)</code>，最後是 <code>PASS: 13 edges, 5 accepted, 4 delivered, 1 reset drop</code>。待比對的是第 2 拍留下的獨立快照。</li>
+</ul>
+</details>
+</details>
+<details id="constrained-stimulus-files" data-moved-to="/principle-explorer-pages/systemverilog/lessons/constrained-random/#constrained-stimulus-files" data-reading-details>
+<summary>約束式隨機化：哪一筆請求會被拒絕？</summary>
+<p>模擬工具 <strong>Verilator 5.048 ＋ Z3 4.13.3</strong></p>
+
+<p>規格要求有停等的交易，其資料至少為 <code>8</code>。原版的第二次定向求解要求「資料為 <code>3</code>、等兩拍」。先預測這次求解會回傳什麼，入口實收筆數會怎麼變。</p>
+<p><a href="/principle-explorer-pages/systemverilog/constrained-stimulus/constrained_buffer_stimulus.sv" download>下載 constrained_buffer_stimulus.sv</a>，用有 Z3 求解器的 Verilator 環境跑原版。再只把第二次定向求解中的 <code>payload == 4'd3</code> 改成 <code>payload == 4'd10</code>，保留預期拒絕的檢查並重跑。</p>
+<pre tabindex="0" aria-label="編譯並執行約束求解和送出檢查" data-language="bash"><code>verilator --binary --timing --assert -Wno-fatal --top-module tb constrained_buffer_stimulus.sv
+./obj_dir/Vtb</code></pre>
+<details><summary>核對求解結果與入口筆數</summary>
+<p>原版印出 <code>REJECT: no solution; accepted remains=1</code>，矛盾的請求沒有送進 DUT。把資料改成 <code>10</code> 後，條件有解，測試在送出前就回報 <code>FAIL: contradictory request unexpectedly solved</code>，指出「這次應被拒絕」的預期已經過期。</p>
+</details>
+</details>
+<details id="constraint-ordering-files" data-moved-to="/principle-explorer-pages/systemverilog/lessons/constrained-random/#constraint-ordering-files" data-reading-details>
+<summary>約束的求解順序：合法組合不變，抽到的機率會變</summary>
+<p>模擬工具 <strong>Verilator 5.048 ＋ Z3 4.13.3</strong>（先用 <code>z3 --version</code> 確認終端機找得到求解器）</p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/constraint-ordering/buffer_solve_order.sv" download>下載 buffer_solve_order.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>verilator --binary --timing -Wno-fatal --top-module tb buffer_solve_order.sv
+./obj_dir/Vtb</code></pre>
+<p>這組工具實測時，開啟 <code>solve before</code> 的 2,200 次抽樣未抽到「等 2 拍」。同一程式仍能定向求解「資料 8、等 2 拍」，並拒絕「資料 7、等 2 拍」。用定向結果驗證合法範圍，機率則按課文的理論表推導。</p>
+</details>
+<details id="weighted-random-files" data-moved-to="/principle-explorer-pages/systemverilog/lessons/constrained-random/#weighted-random-files" data-reading-details>
+<summary>隨機刺激｜dist 加權與 randc 循環抽樣</summary>
+<p>模擬工具 <strong>Verilator 5.048 ＋ Z3 4.13.3</strong>（先用 <code>z3 --version</code> 確認終端機找得到求解器）</p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/weighted-random/weighted_choices.sv" download>下載 weighted_choices.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>verilator --binary --timing --top-module tb weighted_choices.sv
+./obj_dir/Vtb +SEED=7142
+./obj_dir/Vtb +SEED=792
+
+verilator --binary --timing --top-module tb --Mdir obj_total -DRANGE_TOTAL weighted_choices.sv
+./obj_total/Vtb +SEED=7142</code></pre>
+</details>
+<details id="seeded-stimulus-files" data-moved-to="/principle-explorer-pages/systemverilog/lessons/constrained-random/#seeded-stimulus-files" data-reading-details>
+<summary>可重播的隨機刺激：換種子，不換等待中的資料</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/seeded-stimulus/seeded_buffer_stimulus.sv" download>下載 seeded_buffer_stimulus.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>iverilog -g2012 -s tb -o lesson.vvp seeded_buffer_stimulus.sv
+vvp lesson.vvp</code></pre>
+</details>
+<details id="process-coordination-files" data-moved-to="/principle-explorer-pages/systemverilog/lessons/concurrent-handoff/#process-coordination-files" data-reading-details>
+<summary>並行程序：啟動、等待與結束</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/process-coordination/process_coordination.sv" download>下載 process_coordination.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>iverilog -g2012 -s tb -o lesson.vvp process_coordination.sv
+vvp lesson.vvp</code></pre>
+</details>
+<details id="thread-signaling-files" data-moved-to="/principle-explorer-pages/systemverilog/lessons/concurrent-handoff/#thread-signaling-files" data-reading-details>
+<summary>執行緒同步｜event 通知與 semaphore 互斥</summary>
+<p>模擬工具 <strong>Verilator 5.048</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/thread-signaling/thread_signals.sv" download>下載 thread_signals.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>verilator --binary --timing --assert --top-module tb thread_signals.sv
+./obj_dir/Vtb
+./obj_dir/Vtb +NO_LOCK</code></pre>
+</details>
+<details id="mailbox-handoff-files" data-moved-to="/principle-explorer-pages/systemverilog/lessons/concurrent-handoff/#mailbox-handoff-files" data-reading-details>
+<summary>Mailbox 的交接：出隊不等於握手，傳 handle 不等於複製</summary>
+<p>模擬工具 <strong>Verilator 5.048</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/mailbox-handoff/mailbox_buffer_handoff.sv" download>下載 mailbox_buffer_handoff.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>verilator --binary --timing --assert -Wno-fatal --top-module tb mailbox_buffer_handoff.sv
+./obj_dir/Vtb</code></pre>
+</details>
+<details id="verification-roles-files" data-moved-to="/principle-explorer-pages/systemverilog/lessons/interface-testbench/#verification-roles-files" data-reading-details>
+<summary>分工驗證：輸入計畫與 DUT 的交易比對</summary>
+<p>模擬工具 <strong>Verilator 5.048</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/verification-roles/buffer_verification_roles.sv" download>下載 buffer_verification_roles.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>verilator --binary --timing --assert -Wno-fatal --top-module tb buffer_verification_roles.sv
+./obj_dir/Vtb</code></pre>
+</details>
+<details id="interface-roles-files" data-moved-to="/principle-explorer-pages/systemverilog/lessons/interface-testbench/#interface-roles-files" data-reading-details>
+<summary>介面的角色視角：interface、modport 與 virtual interface</summary>
+<p>模擬工具 <strong>Verilator 5.048</strong></p>
+<p><strong>監看器接到同型別的另一個介面時，錯在哪裡？</strong> 先下載 <a href="/principle-explorer-pages/systemverilog/interface-roles/buffer_virtual_interface.sv" download>buffer_virtual_interface.sv</a> 跑原版。在 <code>tb</code> 的 <code>rv_link bus(clk);</code> 下新增一個同時脈的空閒介面，再把監看器建構子的第一個引數改為 <code>idle_bus</code>。DUT 和 driver 仍使用 <code>bus</code>。</p>
+<pre tabindex="0" aria-label="新增一個同時脈的空閒介面" data-language="systemverilog"><code>rv_link idle_bus(clk);
+initial begin
+  idle_bus.rst = 0;
+  idle_bus.in_ready = 1;
+  idle_bus.out_valid = 0;
+end</code></pre>
+<p>先預測這份程式能不能編譯、監看器會看到幾次入口握手，再用同一組指令重跑。</p>
+<pre tabindex="0" aria-label="重跑原版和監看器接錯的版本" data-language="bash"><code>verilator --binary --timing --assert -Wno-fatal --top-module tb buffer_virtual_interface.sv
+./obj_dir/Vtb</code></pre>
+<details><summary>核對交易筆數與排錯位置</summary>
+<p>原版收 2 筆、交 2 筆。改接後仍能編譯，但監看器看到的介面一直沒有有效資料，記錄為 <code>accepted=0 delivered=0</code>，並出現 <code>PLAN FAIL: expected 2 accepts; got 0</code>。第一步查上層傳給 monitor 的實例名稱，確認它和 DUT 連的是同一份 <code>bus</code>。</p>
+</details>
+</details>
+</details>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+<script src="/principle-explorer-pages/systemverilog/capstone/handshake-trace.js" defer></script>
+</body></html>

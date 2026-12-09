@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>用 SystemVerilog 寫 RTL｜原理探索所</title>
+<meta name="description" content="從數值和資料型別開始，推導組合、時序與狀態機，最後選出能抓錯的測試。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+<link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+</head>
+<body class="unit-index course-index sv-course"><main class="unit-page unit-roadmap">
+<header class="unit-intro"><h1>用 SystemVerilog 寫 RTL</h1>
+<p class="unit-summary">從一筆資料的位元開始，寫出組合與時序邏輯。讀完六篇後，把三狀態規格寫成 RTL，再用定向測試找出提早輸出的錯。</p>
+<p class="unit-count">6 篇文章</p>
+<p>六篇正文閱讀約 25–45 分鐘（不含選做實作）。</p>
+<details class="unit-prerequisites"><summary>先備與學習目標</summary>
+<p><strong>先備</strong> 具備基本 Verilog。能讀模組、向量宣告與索引、<code>always @*</code>、<code>posedge</code> 和 <code>=</code>／<code>&lt;=</code>，也能從簡單 testbench 和波形辨認輸入何時送出、時脈何時上升。四態值 <code>0/1/X/Z</code> 會在第一篇複習，<code>logic</code>、<code>always_comb</code>、<code>always_ff</code> 和 FSM 寫法會在本單元教。</p>
+<p>想複習模組接線、波形或測試台，可看<a href="/principle-explorer-pages/systemverilog/units/first-design/">讀懂第一個設計</a>。</p>
+</details>
+</header>
+<section class="unit-section unit-directory"><h2 id="article-directory">文章目錄</h2>
+<ol id="curriculum-directory" data-directory="articles" aria-label="文章目錄">
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/numbers-and-operators/"><span class="directory-number">01</span><span class="directory-copy"><strong>數值、位寬與運算</strong><span class="directory-note">從位元宣告推得數值，判斷進位何時保留或被截掉。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/arrays-and-types/"><span class="directory-number">02</span><span class="directory-copy"><strong>陣列與自訂型別</strong><span class="directory-note">先用索引找資料，再把欄位排成固定寬度的向量。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/routines-and-scope/"><span class="directory-number">03</span><span class="directory-copy"><strong>函式、工作與名稱範圍</strong><span class="directory-note">用函式計算、用 task 核對結果，再讀懂 ALU 模組與測試台如何共用型別。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/combinational/"><span class="directory-number">04</span><span class="directory-copy"><strong>組合邏輯與分支</strong><span class="directory-note">從兩路授權學完整賦值與優先順序，再寫控制器的下一狀態及 ALU 運算分支。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/sequential-fsm/"><span class="directory-number">05</span><span class="directory-copy"><strong>時序邏輯與有限狀態機</strong><span class="directory-note">把同一個 next_state 接到狀態暫存器，逐拍推得 busy 和 done。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/lessons/directed-sampling/"><span class="directory-number">06</span><span class="directory-copy"><strong>定向測試與取樣</strong><span class="directory-note">替同一個控制器列預期、送刺激，並檢查 busy 有沒有提早升高。</span></span></a></li>
+</ol>
+<p id="rtl-lab-task">可在<a href="/principle-explorer-pages/systemverilog/lessons/directed-sampling/#controller-fault-run">〈定向測試與取樣〉的選做實作</a>核對狀態機的五項定向檢查，找出故障版首次讀到 <code>busy=1</code> 的時點。</p>
+<a class="curriculum-next" href="/principle-explorer-pages/systemverilog/units/data-flow/"><span>下一單元</span><strong>驗證跨拍的資料流</strong></a>
+</section>
+<footer class="unit-footer"><noscript><a class="unit-link" href="/principle-explorer-pages/systemverilog/#unit-directory">回 SystemVerilog 課程</a></noscript></footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

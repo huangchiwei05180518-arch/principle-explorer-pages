@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<rect width="640" height="262" fill="#edf4ef"/>
+<path d="M124.00 185.00L516.00 185.00" stroke="#c5d5ce" stroke-width="2" stroke-linecap="round"/>
+<rect x="129.00" y="121.00" width="33.00" height="64.00" fill="#c7e4d8" stroke="#17695f" stroke-width="2"/>
+<rect x="174.00" y="105.00" width="33.00" height="80.00" fill="#f7e4cd" stroke="#915027" stroke-width="2"/>
+<text x="168.00" y="218.00" font-size="24" text-anchor="middle" font-weight="650" fill="#48645a">A</text>
+<rect x="281.00" y="81.00" width="33.00" height="104.00" fill="#c7e4d8" stroke="#17695f" stroke-width="2"/>
+<rect x="326.00" y="105.00" width="33.00" height="80.00" fill="#f7e4cd" stroke="#915027" stroke-width="2"/>
+<text x="320.00" y="218.00" font-size="24" text-anchor="middle" font-weight="650" fill="#48645a">B</text>
+<rect x="433.00" y="113.00" width="33.00" height="72.00" fill="#c7e4d8" stroke="#17695f" stroke-width="2"/>
+<rect x="478.00" y="105.00" width="33.00" height="80.00" fill="#f7e4cd" stroke="#915027" stroke-width="2"/>
+<text x="472.00" y="218.00" font-size="24" text-anchor="middle" font-weight="650" fill="#48645a">C</text>
+<circle cx="188.00" cy="37.00" r="7" fill="#17695f" stroke="none" stroke-width="2"/>
+<text x="206.00" y="45.00" font-size="23" text-anchor="start" font-weight="650" fill="#17695f">Observed</text>
+<circle cx="376.00" cy="37.00" r="7" fill="#915027" stroke="none" stroke-width="2"/>
+<text x="394.00" y="45.00" font-size="23" text-anchor="start" font-weight="650" fill="#915027">Expected</text>
+</svg>

@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>非同步流程：Promise 與 async/await｜原理探索所</title><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="../web.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"><style>.lab{background:#e9eee4;padding:18px;border-radius:12px}button,select{font:inherit;padding:12px;max-width:100%;margin:8px 0}#log li{padding:8px 0;overflow-wrap:anywhere}:focus-visible{outline:3px solid #b65e30;outline-offset:3px}</style></head><body><main data-article-body><header><p class="ui-eyebrow">網頁程式設計 / 網站如何取得資料</p><h1 data-search-alias="等待結果，要把下一步放在哪裡？">非同步流程：Promise 與 async/await</h1><p class="lead">讀取名額的函式先交回一個 Promise。等它成功後，才從結果取出名額。用 <code>then</code> 接成功的值，或在 <code>async</code> 函式內用 <code>await</code> 取得它。兩種寫法都要處理失敗，最後把按鈕恢復成可以再試的狀態。</p><p>下方教具用同一份資料比較兩種寫法。依序看呼叫、接到 Promise、拿到結果或錯誤，最後恢復按鈕。</p><p>先備：<a href="../data-waiting/">JSON、try/catch與回呼等待</a>。這篇用同一個固定資料來源，對照Promise的then鏈與async/await；不把網路、格式解析和時間順序一次混在一起。</p><nav class="reader-shortcuts" data-lesson-shortcuts aria-label="核心讀法"><a href="#promise">從 Promise 學起</a><a href="#await">看 async 與 await</a><a href="#lab">比較兩種寫法的執行順序</a></nav></header>
+<section id="promise"><h2 data-topic-terms="Promise|JavaScript Promise">1. 核心概念：Promise 代表稍後的結果</h2><pre aria-label="1. 核心概念：Promise 代表稍後的結果" data-language="javascript"><code>const pending = getActivity(false);
+// pending 是 Promise，不是 { title, seats }</code></pre><p>getActivity是本篇提供的模擬函式，參數false表示模擬成功，true表示模擬失敗。它立即回傳Promise：一個用來接續成功或失敗處理的物件。工作開始時可能仍在pending（等待），之後成為fulfilled（成功）或rejected（失敗）。一旦確定結果，不會再從成功跳成失敗。</p><p>所以pending.title不會是你想要的活動名稱。不要靠「等個兩秒應該夠了」猜結果；應把依賴結果的步驟接在Promise上。</p></section>
+<section id="then"><h2>2. then接成功，catch接失敗</h2><pre aria-label="2. then接成功，catch接失敗" data-language="javascript"><code>getActivity(false)
+  .then(function (data) {
+    console.log(data.title);
+  })
+  .catch(function (error) {
+    console.log(error.message);
+  });</code></pre><p>then收到成功值data；catch收到失敗原因。函式現在是交給Promise，等結果確定才執行，不是在寫下then時立刻取得data。</p><p>then還會回傳一個新的Promise，因此可以接下一步。成功處理中的return會成為下一步收到的值；若處理時拋出錯誤，也能流向後面的catch。</p><pre aria-label="2. then接成功，catch接失敗" data-language="javascript"><code>getActivity(false)
+  .then(function (data) {
+    return data.title;
+  })
+  .then(function (title) {
+    console.log('活動：' + title);
+  })
+  .catch(function (error) {
+    console.log('無法完成：' + error.message);
+  });</code></pre><details data-reading-details><summary>展開說明：第一個then忘記return，下一個then會拿到什麼？</summary><p>若函式正常結束卻沒有return，回傳值是undefined，下一步不會自動收到原來的data或title。資料要沿著明確的回傳往下走。</p></details></section>
+<section id="await"><h2 data-topic-terms="async/await|async await">3. await把依賴關係寫成由上往下</h2><pre aria-label="3. await把依賴關係寫成由上往下" data-language="javascript"><code>async function showActivity() {
+  try {
+    const data = await getActivity(false);
+    console.log(data.title);
+  } catch (error) {
+    console.log(error.message);
+  }
+}
+showActivity();</code></pre><p>async放在函式前，讓函式裡能使用await。await在這個函式內等待Promise結果；成功時得到值，失敗時像拋出例外一樣進入catch。這不是把整個瀏覽器暫停，外面的事件仍可處理。</p><p>async函式呼叫後也回傳Promise。即使函式內寫return 12，呼叫者拿到的仍是包住結果的Promise，而不是直接的12。因此把async函式當一般同步函式使用，問題並沒有消失。</p><pre aria-label="3. await把依賴關係寫成由上往下" data-language="javascript"><code>console.log('A');
+showActivity();
+console.log('B');</code></pre><p>在本篇延遲模擬中，先印A、再B，活動名稱稍後才出現。await後的程式暫停，不等於呼叫showActivity的外部程式也暫停。</p></section>
+<section id="cleanup"><h2>4. 不管成功或失敗，都要恢復按鈕</h2><pre aria-label="4. 不管成功或失敗，都要恢復按鈕" data-language="javascript"><code>async function load() {
+  try {
+    const data = await getActivity(true);
+    console.log(data.title);
+  } catch (error) {
+    console.log('失敗：' + error.message);
+  } finally {
+    console.log('收尾：可以再試');
+  }
+}
+load();</code></pre><p>finally是try/catch之後的收尾區。這裡用來恢復介面，而不是宣告成功。then鏈也有.finally可做同類收尾。不要在finally額外return或拋錯覆蓋原來的結果；本例只更新控制項。注意：Promise的.finally()一般回傳值會被忽略，並不像try/finally裡的return；若它拋錯或回傳拒絕的Promise，才會改變後續結果。</p><p>重試是啟動新工作，不是讓已失敗的同一個Promise變成功。為了讓第一版行為清楚，本教具在等待中停用啟動按鈕，避免同時開始多個工作。</p></section>
+<section id="lab"><h2>5. 對照兩種寫法的實際順序</h2><p>資料固定，沒有發出HTTP請求。兩種寫法都呼叫同一個模擬函式；約1.2秒後完成。先預測紀錄順序，再操作。</p><div class="lab"><label for="style">寫法</label><select id="style"><option value="then">then / catch / finally</option><option value="await">async / await</option></select><br><label for="mode">模擬結果</label><select id="mode"><option value="ok">成功</option><option value="fail">失敗</option></select><div><button id="run" type="button">執行一次</button> <button id="count" type="button">獨立計數</button></div><p id="status" role="status">尚未執行。</p><p id="counter" role="status">獨立操作0次。</p><ol id="log" aria-label="執行紀錄"></ol></div><p>驗收四組：then成功、then失敗、await成功、await失敗。四組都應先1再2，最後3、4；失敗時不能顯示剩餘席次，按鈕最後必須恢復。等待中可按獨立計數。</p></section>
+<section id="simulator-source"><h2>6. 延伸閱讀：模擬資料從哪裡來</h2>
+<p>想知道練習為什麼等約 1.2 秒，以及成功和失敗怎麼控制，可以打開原始程式。</p><details data-reading-details><summary>展開模擬來源的原始程式</summary><p>實務上常直接使用瀏覽器提供的Promise。這裡為了可重複測試才自己建立一個：</p><pre aria-label="6. 延伸閱讀：模擬資料從哪裡來" data-language="javascript"><code>function getActivity(shouldFail) {
+  return new Promise(function (resolve, reject) {
+    setTimeout(function () {
+      if (shouldFail) {
+        reject(new Error('模擬活動來源暫時不可用'));
+        return;
+      }
+      resolve({ title: '週六觀星', seats: 12 });
+    }, 1200);
+  });
+}</code></pre><p>new Promise建立物件；傳入的函式會立即執行以安排計時器。resolve在本例交出成功的普通物件，reject交出失敗原因；new Error建立含message的錯誤物件。不是所有Promise都必須包計時器，這只是可控制的資料替身。</p><p>可以先把<a href="model.js">model.js</a>完整內容貼入自己的瀏覽器主控台，再執行前面的showActivity或load例子。它們只排程固定資料，不連網。<a href="app.js">app.js</a>則是本頁按鈕與紀錄的完整接線。</p></details></section>
+<section id="practice"><h2>7. 別只記住await這個字</h2><details><summary>const data = getActivity(false); console.log(data.title); 哪裡錯？</summary><p>data其實是Promise。若在async函式內，可改const data = await getActivity(false)，再使用title並處理catch；或用then接收值。</p></details><details><summary>為什麼只把呼叫包在一般try/catch裡，可能接不到稍後的失敗？</summary><p>呼叫立即回傳Promise時還沒拋出那個稍後的拒絕。要用.catch處理Promise，或在async函式的try中await它。try/catch不是跨時間自動監聽所有錯誤的裝置。</p></details><details><summary>要先取活動再以它的ID取名額，能把兩個工作同時開嗎？</summary><p>第二步需要第一步的結果，就必須等ID取得後才開始。互不依賴的工作才有機會並行；本篇尚不展開Promise.all，先把依賴關係說清楚。</p></details></section>
+<section><h2>來源與下一步</h2><p><a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Extensions/Async_JS/Promises">MDN：Promise接續與錯誤</a>、<a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/async_function">MDN：async函式與await</a>。觀星案例與驗收問題為自編。下一篇再把固定來源換成同站fetch，分別處理HTTP狀態、JSON解析與欄位驗證；本篇沒有真的取得遠端活動資料。</p></section><footer><a href="../data-waiting/">← 資料格式與等待</a> · <a href="../">返回課程</a></footer></main><script src="model.js" defer></script><script src="app.js" defer></script><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script><script defer src="/principle-explorer-pages/courses/code-blocks.js"></script></body></html>

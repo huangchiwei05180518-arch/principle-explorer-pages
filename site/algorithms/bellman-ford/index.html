@@ -1,0 +1,103 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bellman–Ford 演算法與負環偵測｜原理探索所</title>
+<link rel="stylesheet" href="bellman.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"><link rel="stylesheet" href="/principle-explorer-pages/algorithms/figure-palette.css">
+</head>
+<body><header><a href="/principle-explorer-pages/courses/">原理探索所</a> / 資工 / <a href="/principle-explorer-pages/algorithms/foundations/">演算法</a></header>
+<main data-article-body id="main"><h1 data-search-alias="有一段路會退點，最低總價怎麼算？">Bellman–Ford 演算法與負環偵測</h1>
+<p>直達 A 花 3 點，先花 7 點到 B，再走一段退 6 點的路到 A，反而只花 1 點。<a href="/principle-explorer-pages/algorithms/dijkstra-shortest-path/#limits">Dijkstra 的定案規則</a>在這裡出了問題：它可能先把 A 的 3 點當成最低價，錯過從 B 回來的優惠。這次不急著宣布哪一站已經最便宜，改問：<strong>如果最多只能走 k 段，現在最便宜的是多少？</strong></p>
+<section id="routes"><h2>負邊不是負環：先看這條路能不能繞回來</h2>
+<p>下面是單行路網。路線的成本等於經過各邊的點數相加；B → A 的 −6 表示每經過一次會退 6 點。從 S 出發，容許重複經過站點與道路，不另設總段數上限。這一張圖沒有任何路能回到原站，因此退點優惠不能無限使用。</p>
+<figure class="algorithm-map"><svg class="algorithm-map-graphic" viewBox="0 0 326 160" width="326" height="160" role="img" aria-labelledby="bf-title bf-desc"><title id="bf-title">有退款路段、沒有迴圈的單行圖</title><desc id="bf-desc">S 到 A 為 3，到 B 為 7，到 T 為 8；B 到 A 為負 6；A 到 T 為 2。</desc><rect width="326" height="160" fill="var(--algorithm-plot)"/><defs><marker id="bf-tip" markerWidth="5" markerHeight="5" refX="4.5" refY="2.5" orient="auto"><path d="M0 0 5 2.5 0 5z"/></marker></defs>
+<g class="algorithm-edges" marker-end="url(#bf-tip)"><path data-edge="S-A" d="M43 87 130 116"/><path data-edge="S-B" d="M42 70 130 42"/><path data-edge="S-T" d="M32 62 C48 -5 277 -5 290 61"/><path data-edge="B-A" d="M146 53 146 104"/><path data-edge="A-T" d="M162 117 277 85"/></g>
+<g class="algorithm-costs" font-size="15" text-anchor="middle"><text x="89" y="114">3</text><text x="86" y="48">7</text><text x="180" y="13">8</text><text data-negative-cost="" x="166" y="82">−6</text><text x="219" y="111">2</text></g>
+<g class="algorithm-nodes" font-size="15" dominant-baseline="central" text-anchor="middle"><g><circle cx="28" cy="78" r="14"/><text x="28" y="78">S</text></g><g><circle cx="146" cy="37" r="14"/><text x="146" y="37">B</text></g><g><circle cx="146" cy="122" r="14"/><text x="146" y="122">A</text></g><g><circle cx="292" cy="78" r="14"/><text x="292" y="78">T</text></g></g></svg>
+<figcaption>圖 1｜直達 T 花 8 點；走 S → A → T 是 3 + 2 = 5 點；走 S → B → A → T 是 7 − 6 + 2 = 3 點。</figcaption></figure>
+<p>這三種價錢恰好對應最多一段、兩段、三段的結果。加入負邊代表多走一段<strong>可能</strong>省錢，並不表示一定沒有最低價。</p></section>
+<section id="round"><h2>新的一輪，只能用上一輪的報價</h2>
+<p>用 <strong>D<sub>k</sub>(v)</strong> 表示從 S 到 v <strong>至多走 k 條邊</strong>的最低成本。一條都不走時，D<sub>0</sub>(S) = 0，其他站是 ∞，表示在這個段數限制內還走不到。每一輪把限制增加一段；這是 <strong>Bellman–Ford 演算法的同步更新版本</strong>。</p>
+<ol><li><strong>保留舊價：</strong>至多 k − 1 段的路在新限制下仍合法，所以先照抄上一輪的價錢。不是每輪都必須多走一步。</li>
+<li><strong>試最後一段：</strong>對每條進入 v 的邊 u → v，用「上一輪到 u 的價錢」加這條邊的費用 w(u,v)。若上一輪 u 是 ∞，就沒有可接上這條邊的路。</li></ol>
+<p class="bf-formula"><strong>D<sub>k</sub>(v) = min{ D<sub>k−1</sub>(v)，所有 D<sub>k−1</sub>(u) + w(u,v)（對每條 u → v）}</strong></p>
+<p>用兩張價目表來做：舊表只讀，新表先複製舊表，所有候選都從舊表起算，取最便宜者寫進新表。一整輪結束才交換表。這樣同一輪不會連接兩條新邊，邊的檢查順序也不會改變這一輪的數值。</p>
+<p><strong>先預測：</strong>第 1 輪寫下 A = 3、B = 7、T = 8。第 2 輪你發現經 B 到 A 是 1 點。能不能立刻拿這個 1 再加 A → T 的 2，把第 2 輪的 T 填為 3？</p>
+<details><summary>核對：第 2 輪 T 應填 3 還是 5？</summary><p>填 5。新找到的 A = 1 已經用了 S → B → A 兩段，再到 T 就成了三段。算第 2 輪的 T 只能用第 1 輪的 A = 3，所以比較舊 T = 8 和 3 + 2 = 5；要等第 3 輪才能用 A = 1。</p></details>
+<details data-reading-details><summary>選讀｜原地更新時，掃邊順序會改變哪一格？</summary>
+<section id="round-in-place" data-toc-omit="">
+<h3 data-topic-terms="原地鬆弛|in-place relaxation|掃邊順序">同一輪可以接上兩段新邊</h3>
+<p>有些實作只用一張表：每次找到更低的價錢就寫回，接下來掃到的邊直接讀新值。仍沿用圖 1，從第 1 輪的 A = 3、B = 7、T = 8 開始。其他三條從 S 出發的邊本輪都不會改善價錢。</p>
+<table data-reading-table="standard">
+<caption>第 2 輪沿同一張圖掃邊</caption>
+<thead><tr><th scope="col">更新方式</th><th scope="col">處理 A → T 時讀到的 A</th><th scope="col">本輪結束時的 T</th></tr></thead>
+<tbody>
+<tr><th scope="row">同步，從舊表讀</th><td>3</td><td>3 + 2 = 5</td></tr>
+<tr><th scope="row">原地，先 B → A</th><td>7 − 6 = 1</td><td>1 + 2 = 3</td></tr>
+<tr><th scope="row">原地，先 A → T</th><td>3，稍後才改成 1</td><td>3 + 2 = 5</td></tr>
+</tbody>
+</table>
+<p>第二列的 3 點已沿著 S → B → A → T 走了三段。原地寫法每輪掃遍所有邊，較早發現的價錢可能在同輪傳到更遠的站。若要精確回答「至多兩段最低多少」，就從同步表的第 2 列讀 T = 5。</p>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/1a34924a2ee4e08c580c2268f8e854ee_MIT6_006S20_r12.pdf#page=2">MIT 6.006 Recitation 12，第 2 頁</a>比較兩種更新方式。上表沿用本站路網。</p>
+</section></details></section>
+<section id="trace"><h2>從每輪的價格，倒推是哪一條路</h2>
+<table id="bf-paper" data-reading-table="standard"><caption>表 1｜每一列是「至多」，每一欄是一個目的站</caption><thead><tr><th scope="col">最多段數 k</th><th scope="col">S</th><th scope="col">A</th><th scope="col">B</th><th scope="col">T</th></tr></thead><tbody>
+<tr><th scope="row">0</th><td>0</td><td>∞</td><td>∞</td><td>∞</td></tr><tr><th scope="row">1</th><td>0</td><td>3</td><td>7</td><td>8</td></tr><tr><th scope="row">2</th><td>0</td><td>1</td><td>7</td><td>5</td></tr><tr><th scope="row">3</th><td>0</td><td>1</td><td>7</td><td>3</td></tr></tbody></table>
+<p>填表時順手記下每格是「沿用舊格」，還是「從哪個站走最後一段」。回推時<strong>每一步都回上一輪</strong>：若沿用就留在同一站；若選的是 u → v，就把這一段記下，回到上一輪的 u。同價時可以保留原本選擇。</p>
+<p>本例從 (第 3 輪, T) 回到 (2, A)，因為 3 = 1 + 2；再回到 (1, B)，因為 1 = 7 − 6；最後回到 (0, S)。倒過來就是 <strong>S → B → A → T，淨花 3 點</strong>。若從 (3, B) 回推，第 3、2 輪都是保留 7 點，只有第 1 輪要記 S → B；不要把「保留」誤畫成多走一段。</p></section>
+<section id="layered-dag">
+<h2>Bellman–Ford 的分層圖：把「最多幾段」畫成 DAG</h2>
+<p>同步表的一列可以看成一層圖。頂點 v 在第 k 層的副本記為 v<sub>k</sub>，表示「最多走 k 段，到達 v」。只從上一層往下一層接線：</p>
+<ul>
+<li><strong>使用一段：</strong>原圖每條 u → v、費用 w，都接成 u<sub>k−1</sub> → v<sub>k</sub>、同樣費用 w。</li>
+<li><strong>保留舊價：</strong>每站另接 v<sub>k−1</sub> → v<sub>k</sub>、費用 0。它不是原路網的新路，只是把原有報價帶到下一列，不多走一段。</li>
+</ul>
+<p>每條邊的層數都加一，回不到出發層，所以新圖是<strong>有向無環圖（DAG）</strong>，即使原圖有負環也一樣。從起點副本 s<sub>0</sub> 按層做 <a href="/principle-explorer-pages/algorithms/dag-shortest-path/">DAG 最短路</a>：對 v<sub>k</sub> 而言，來自保留邊的是上一層 v 的舊價；來自原邊副本的是上一層 u 的價加 w。取最小值，恰好就是同步表的更新規則；第 0 層也只有 s<sub>0</sub> 的價格 0 可達。</p>
+<figure data-reader-visual><img src="lecture12-layered-dag.svg" alt="講義的四站五層圖：a 到 b 負 5、a 到 c 為 6、b 到 c 負 4、c 到 d 為 3、d 到 b 負 1。五條原邊在相鄰各層重複，每兩層間有四條零費用保留邊，各自連同一站。到 b 的報價在第 4 層由負 5 降為負 7。"><figcaption>依 MIT 第 12 講第 3 頁重繪。斜實線箭頭複製原邊；每兩層之間的四條直虛線各把同一站的舊價帶下去。格內是從 a<sub>0</sub> 算出的價。</figcaption></figure>
+<p>以圖為例，第 3 層 d 的 −6 加上 d → b 的 −1，得到第 4 層 b 的 −7，比從 b<sub>3</sub> 帶來的 −5 更低。若有 V 個原頂點，要做最後一輪負環診斷，就畫第 0 到第 V 層。每次換層要掃原圖的 E 條邊與 V 條保留邊，總工作 O(V(V + E))；只求數值時直接滾動兩列即可，不必真的把副本建出來。</p>
+<div data-reader-check id="check-layered-dag"><h3>自查｜原圖的邊可以留在同一層嗎？</h3><p>新圖的原路網只有 S → A（4）、A → T（−2）、S → T（5）。列出第 1 層到第 2 層之間，接入 T<sub>2</sub> 的所有邊及其費用；算出第 1 層與第 2 層到 T 的價格。若誤接成 A<sub>1</sub> → T<sub>1</sub>，哪個價格的段數限制會被破壞？</p>
+<details><summary>核對分層接法與價格</summary><p>T<sub>2</sub> 的入邊是 T<sub>1</sub> → T<sub>2</sub>（0）、A<sub>1</sub> → T<sub>2</sub>（−2）、S<sub>1</sub> → T<sub>2</sub>（5）。T<sub>1</sub> 是 5；T<sub>2</sub> 比較 5 + 0、4 − 2、0 + 5，取 2。若把 −2 的邊接在同層，走了兩段卻會把第 1 層的 T 降至 2，不再代表「最多一段」。</p></details>
+</div>
+<p class="figure-note">教材：<a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/2430d7903a5529451d80c17f89a41fe8_MIT6_006S20_lec12.pdf#page=3">MIT 6.006（2020 春季）第 12 講，第 3–4 頁</a>。原講義圖的邊與價格保留，自查為自製。</p>
+</section>
+
+<section id="why"><h2>為什麼通常看 V − 1 輪，卻還要多查一輪？</h2>
+<p>先證明每一輪的意思是對的。至多 k 段的路若沒用到第 k 段，舊表已經考慮過；若有最後一段 u → v，把它拿掉，就剩下至多 k − 1 段到 u 的路。反過來，任何舊表的合法走法加上這條邊，都符合新限制。兩支都比較就既不會漏，也不會添加假的走法。從第 0 輪成立，一輪一輪接下去，表中的定義便一直成立。</p>
+<p>如果從起點<strong>走不到任何總成本為負的迴圈</strong>，路上重訪某站時，可以刪掉中間那個非負迴圈而不增加成本。因此每個可達目的站都有一條不重複頂點的最佳走法。若圖有 V 個頂點，這樣的走法最多 V − 1 條邊，故 D<sub>V−1</sub> 已夠。圖 1 有四站，三輪就能得到全部有限答案。</p>
+<p>怎麼知道有沒有例外？<strong>拿第 V 輪與第 V − 1 輪比較。</strong>若某格嚴格下降，新的最佳走法必須用滿 V 條邊，因此有重複頂點；若其中重複部分都可不增成本地刪除，較短走法就早該得到同樣低的價，矛盾。這個下降指出：從 S 可走到某個負環，並可再走到下降的站。反過來，若全表都不降，下一輪輸入與輸出相同，以後也不會再降；可達負環卻能反覆繞行使某些價格一直降低，兩者不能同時成立。因此，不必硬做滿 V 輪：只要某一輪掃完所有邊，整張表都沒變，下輪仍會得到同一張表，可以提早停止。只看一個目的站沒變，還不能停。</p></section>
+<section id="cycles"><h2>有負環，不代表每一站都沒有最低價</h2>
+<figure id="reachable-negative-cycle" data-reader-visual><img src="reachable-negative-cycle.svg" width="540" height="186" loading="lazy" decoding="async" alt="S 以 7 點到 B。B 到 A 為負 6，A 回 B 為 5，繞一圈少 1。還可以從 A 花 2 點走向 T。"><figcaption>跟著 B → A → B 繞一圈，再從 A 離開往 T。圖保留這次用到的四條邊。</figcaption></figure>
+<p>只在圖 1 加一條 <strong>A → B，5 點</strong>：B → A → B 繞一圈是 −6 + 5 = −1。從 S 能進入這個環，之後又能從 A 去 T。原本的 3 點路線若多繞一次就成 2 點、再繞就成 1 點，沒有最低的有限數字。<strong>−∞ 表示成本沒有下界，不是一條真的走法能花「負無窮點」。</strong></p>
+<p>第 3 輪中 B = 6、A = 1、T = 3。到了第 4 輪，經 B → A 使 A 由 1 降到 0，<strong>T 這一輪卻仍是 3</strong>。所以不能只看「哪些格這輪降了」就結束：從所有下降的站，沿單行邊把能走到的站都標為受影響。從 A 能到 B、T，故 A、B、T 都是 −∞；從環走不回 S，所以 S 仍是 0。</p>
+<details><summary>為什麼從「下降的站」往下游找，不會漏掉另一個可達負環？</summary><p>第 V − 1 輪時，能從 S 走到的站至少都有一條已知路線，價格有限。假設一個可達負環上的每條 u → v 都無法再改進，也就是每一條都有 D(v) ≤ D(u) + w(u,v)。把這一圈的不等式相加，每個站的 D 在兩邊各出現一次，抵消後竟得到 0 ≤ 這圈的負成本，矛盾。故每個可達負環至少有一條邊會觸發下一輪的下降；從所有下降站往後找，就不會漏掉該環能到的目的站。</p></details>
+<p>反過來，不加 A → B，而在另一區新增 X → Y 為 −3、Y → X 為 1 的環，且兩區完全不連通。圖裡確實有負環，但從 S 出發看不到 X、Y，所以它們是 <strong>∞（不可到達）</strong>，不是 −∞。到 T 的最低成本仍是 3。</p>
+<div id="bf-lab" class="bf-lab" hidden><h3>改一條回邊，看看誰真的受到負環影響</h3>
+<label for="bf-case">路網設定<select id="bf-case"><option value="base">只有退點邊，沒有環</option><option value="reachable">加 A → B（5 點）：可達負環</option><option value="island">加孤立 X、Y 區：不可達負環</option></select></label>
+<p>每次只放寬一段，切換路網重新開始。最後多算一輪做診斷；之前顯示的是有限段數內的價格，不要提前當作無限制答案。</p>
+<div class="bf-actions"><button type="button" id="bf-prev">上一步</button><button type="button" id="bf-next">再算一輪</button></div>
+<p id="bf-status" role="status" aria-atomic="true"></p><div class="bf-cards"><div><strong>該輪各站的值</strong><p id="bf-values"></p></div><div><strong>到 T 的判讀</strong><p id="bf-verdict"></p></div></div></div></section>
+<section id="negative-cycle-from-witness">
+<h2>Bellman–Ford：從下降的報價找出負環</h2>
+<p><a href="#cycles">第 V 輪仍降價的站</a>是負環存在的證據，但這個站不一定在環上。要找出是哪幾條邊形成負環，不是從這個站任意往回走，而是沿著<strong>第 V 輪那筆更低報價</strong>的逐層紀錄回推。</p>
+<ol>
+<li>選一個第 V 輪比第 V−1 輪嚴格下降的站 v。從第 V 層的 v 回推到第 0 層的起點，依<a href="#trace">逐輪回推規則</a>只記原圖的邊，略過保留舊價的步驟，最後把記下的邊反過來讀。</li>
+<li>從起點沿這串邊往前看，找到<strong>第一個第二次出現的頂點</strong>。留下它兩次出現之間的邊。這段回到同一點，中間沒有再重複的頂點，因此是一個簡單的有向環。</li>
+<li>依序列出環上的原始邊，把權重相加。起點可以沿回推出來的走法走到這個環，因此找到的是起點可達的負環。</li>
+</ol>
+<p><strong>為什麼切出的環一定是負的？</strong>回推的走法必須真的用了 V 條原邊；否則第 V−1 輪就能走出同樣的低價。V 條邊經過 V＋1 個頂點位置，所以原圖中必有重複。若切下的環權重不是負的，刪去它仍能到同一個終點、邊數至多 V−1，而且費用只會更低或不變。這與第 V 輪才出現更低的報價矛盾。</p>
+<p>沿用<a href="#layered-dag">前面教材的四站圖</a>。b 的報價在第 4 輪從 −5 降到 −7；回推得到 a<sub>0</sub> → b<sub>1</sub> → c<sub>2</sub> → d<sub>3</sub> → b<sub>4</sub>。原圖的第一個重複頂點是 b，所以取 b → c → d → b，環的費用是 −4 ＋ 3 − 1＝−2；a → b 是進入環的路，不算在環裏。若只保留最近兩輪的距離、沒保留逐層選擇，就不能直接這樣回推。</p>
+<p>這也接到<a href="/principle-explorer-pages/algorithms/johnson-all-pairs-shortest-path/#potential">Johnson 的臨時起點</a>：原起點走不到的負環不影響該次單一起點計算；改從可抵達每個原頂點的臨時起點出發，原圖任何負環都能被發現。Johnson 在這種情況下回報負環並停止，不再算距離表。</p>
+<div data-reader-check id="check-negative-cycle-from-witness">
+<h3>自查｜最後一輪降價的站，也在環上嗎？</h3>
+<p>圖中有五站 S、A、B、T、X，只有四條有向邊：S → A（0）、A → B（−3）、B → A（1）、B → T（0）；X 沒有任何邊。從 S 出發，照同步表計算，保留每輪選了哪條邊。請算第 4、5 輪到 T 的報價；從第 5 輪的 T 回推原圖走法，標出負環的邊與總權重，並說明 T 是否在環上。</p>
+<details><summary>核對第五輪、回推走法與負環</summary><p>第 4 輪到 T 的報價是 −3（S → A → B → T，三條邊）。第 5 輪到 T 是 −5；從 T<sub>5</sub> 依序回到 B<sub>4</sub>、A<sub>3</sub>、B<sub>2</sub>、A<sub>1</sub>、S<sub>0</sub>，正讀為 S → A → B → A → B → T。第一次遇到重複點是在第二次抵達 A；切出 A → B → A，總權重 −3 ＋ 1＝−2。T 只是走出負環後可以抵達的站，本身不在環上。</p></details>
+</div>
+<p class="figure-note">教材：<a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/2430d7903a5529451d80c17f89a41fe8_MIT6_006S20_lec12.pdf#page=4">MIT 6.006（2020 春季）第 12 講，第 1、3–4 頁，命題 5</a>。沿用前文第 3 頁原圖；自查為本站自編。</p>
+</section>
+
+<section id="cost"><h2>這個逐輪版本花多少時間？</h2>
+<p>有 V 個站、E 條單行邊。每輪先複製 V 個值，再掃 E 條邊，連最後的檢查至多 V 輪。<strong>這個完整同步表的時間為 O(V(V + E))</strong>；最後標出受影響的所有下游站，用鄰接串列只需再 O(V + E)。只有價格時兩輪交替需 O(V) 額外空間；像這份教學保留每輪數值與回推選擇，則需 O(V²) 額外空間，不含輸入圖。</p></section>
+<section id="practice"><h2>換圖自測：有負環，目的站就沒有答案嗎？</h2>
+<p>單行邊為 P → Q：4、P → R：2、R → Q：−1、Q → Z：3。先不加任何其他邊。請算第 2 輪 Q 和 Z、第 3 輪 Z，並列出到 Z 的最低價路線。</p>
+<details><summary>核對每輪必須讀哪個數</summary><p>第 1 輪 Q = 4、R = 2、Z = ∞。第 2 輪 Q = 2 − 1 = 1，但 Z 只能用上一輪的 Q，所以為 4 + 3 = 7。第 3 輪 Z = 1 + 3 = 4，對應 P → R → Q → Z。</p></details>
+<p><strong>再做一題：</strong>在上面的圖加兩個點 U、V，以及三條有向邊 P → U：1、U → V：−3、V → U：1。除此之外沒有新增其他邊。仍從 P 出發，哪些點的最低成本要記為 −∞？到 Z 的最低成本會改變嗎？請指出負環能到哪些點。</p>
+<details><summary>核對負環能影響哪些點</summary><p>U → V → U 的總權重是 −2，且 P 可以走到 U。繞越多次成本就越低，所以 U、V 記為 −∞；沒有邊能從 U、V 回到原來的區域，Z 不受影響，最低成本仍是 4。要把目的站記為 −∞，須同時確認起點能到負環、負環也能到目的站。</p></details></section>
+<section id="reading"><h2>延伸閱讀</h2><p>想對照最短路、負環與鬆弛的標準定義，可讀 <a href="https://algs4.cs.princeton.edu/44sp/">Princeton《Algorithms》第 4.4 節：Shortest Paths</a>。重做本篇手算時，仍以「上一輪只讀、本輪另寫」為準。</p></section>
+<noscript><nav aria-label="課程導覽"><a href="/principle-explorer-pages/algorithms/dijkstra-shortest-path/">← 上一篇：Dijkstra 的非負邊定案</a> · <a href="/principle-explorer-pages/algorithms/foundations/">回演算法課程</a></nav></noscript></main><script type="module" src="bellman-app.mjs"></script><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

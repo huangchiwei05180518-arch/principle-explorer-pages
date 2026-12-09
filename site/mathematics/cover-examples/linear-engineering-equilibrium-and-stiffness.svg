@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<defs>
+<marker id="arrow0" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#1a6e60" stroke-width="2"/></marker>
+<marker id="arrow1" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#995029" stroke-width="2"/></marker>
+<marker id="arrow2" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#a04444" stroke-width="2"/></marker>
+<marker id="arrow3" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#49655b" stroke-width="2"/></marker>
+</defs>
+<rect width="640" height="262" fill="#edf4ef"/>
+<line x1="101.00" y1="137.00" x2="158.00" y2="137.00" stroke="#49655b" stroke-width="3" stroke-linecap="round"/>
+<line x1="96.00" y1="93.00" x2="80.00" y2="103.00" stroke="#49655b" stroke-width="2" stroke-linecap="round"/>
+<line x1="96.00" y1="107.00" x2="80.00" y2="117.00" stroke="#49655b" stroke-width="2" stroke-linecap="round"/>
+<line x1="96.00" y1="121.00" x2="80.00" y2="131.00" stroke="#49655b" stroke-width="2" stroke-linecap="round"/>
+<line x1="96.00" y1="135.00" x2="80.00" y2="145.00" stroke="#49655b" stroke-width="2" stroke-linecap="round"/>
+<line x1="96.00" y1="149.00" x2="80.00" y2="159.00" stroke="#49655b" stroke-width="2" stroke-linecap="round"/>
+<line x1="96.00" y1="163.00" x2="80.00" y2="173.00" stroke="#49655b" stroke-width="2" stroke-linecap="round"/>
+<line x1="96.00" y1="177.00" x2="80.00" y2="187.00" stroke="#49655b" stroke-width="2" stroke-linecap="round"/>
+<line x1="101.00" y1="88.00" x2="101.00" y2="186.00" stroke="#49655b" stroke-width="4" stroke-linecap="round"/>
+<polyline points="158.00,137.00 186.00,137.00 202.00,107.00 222.00,167.00 242.00,107.00 262.00,167.00 282.00,107.00 302.00,167.00 319.00,137.00 367.00,137.00" fill="none" stroke="#1a6e60" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="367.00" cy="137.00" r="12" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<line x1="382.00" y1="137.00" x2="518.00" y2="137.00" stroke="#995029" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow1)"/>
+<text x="447.00" y="117.00" fill="#995029" font-size="27" font-weight="600" text-anchor="middle">F</text>
+<text x="258.00" y="83.00" fill="#1a6e60" font-size="27" font-weight="600" text-anchor="middle">k</text>
+<line x1="367.00" y1="164.00" x2="367.00" y2="198.00" stroke="#49655b" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 6"/>
+<line x1="447.00" y1="164.00" x2="447.00" y2="198.00" stroke="#49655b" stroke-width="2" stroke-linecap="round" stroke-dasharray="6 6"/>
+<line x1="371.00" y1="188.00" x2="444.00" y2="188.00" stroke="#1a6e60" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow0)"/>
+<text x="406.00" y="223.00" fill="#1a6e60" font-size="27" font-weight="600" text-anchor="middle">Δx</text>
+</svg>

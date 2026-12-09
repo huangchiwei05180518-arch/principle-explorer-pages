@@ -1,0 +1,138 @@
+OpenSTA 2.0.17 GITDIR-NOT Copyright (c) 2019, Parallax Software, Inc.
+License GPLv3: GNU GPL version 3 <http://gnu.org/licenses/gpl.html>
+
+This is free software, and you are free to change and redistribute it
+under certain conditions; type `show_copying' for details. 
+This program comes with ABSOLUTELY NO WARRANTY; for details type `show_warranty'.
+=== SETUP REG -> REG ===
+Startpoint: _50_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _57_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+Fanout        Cap       Slew      Delay       Time   Description
+----------------------------------------------------------------------------------------
+                               0.00000    0.00000   clock clk (rise edge)
+                               0.06540    0.06540   clock network delay (propagated)
+                    0.02511    0.00000    0.06540 ^ _50_/CK (DFF_X1)
+                    0.00891    0.09295    0.15835 v _50_/Q (DFF_X1)
+    3    4.48248                                    b_q[0] (net)
+                    0.00891    0.00006    0.15841 v _33_/A2 (OR2_X1)
+                    0.00899    0.04958    0.20799 v _33_/ZN (OR2_X1)
+    1    1.74593                                    _04_ (net)
+                    0.00899    0.00005    0.20804 v _35_/B1 (AOI21_X1)
+                    0.03266    0.03932    0.24736 ^ _35_/ZN (AOI21_X1)
+    2    4.29654                                    _06_ (net)
+                    0.03266    0.00012    0.24748 ^ _38_/B1 (OAI21_X1)
+                    0.01546    0.02622    0.27371 v _38_/ZN (OAI21_X1)
+    2    4.25461                                    _09_ (net)
+                    0.01546    0.00016    0.27387 v _41_/B1 (AOI21_X1)
+                    0.03733    0.04705    0.32092 ^ _41_/ZN (AOI21_X1)
+    2    5.35206                                    _12_ (net)
+                    0.03733    0.00036    0.32128 ^ _45_/A (XNOR2_X1)
+                    0.01639    0.04464    0.36592 ^ _45_/ZN (XNOR2_X1)
+    1    1.23847                                    _00_[3] (net)
+                    0.01639    0.00002    0.36594 ^ _57_/D (DFF_X1)
+                                          0.36594   data arrival time
+
+                               0.40000    0.40000   clock clk (rise edge)
+                               0.06521    0.46521   clock network delay (propagated)
+                              -0.02500    0.44021   clock uncertainty
+                               0.00000    0.44021   clock reconvergence pessimism
+                                          0.44021 ^ _57_/CK (DFF_X1)
+                              -0.03044    0.40977   library setup time
+                                          0.40977   data required time
+----------------------------------------------------------------------------------------
+                                          0.40977   data required time
+                                         -0.36594   data arrival time
+----------------------------------------------------------------------------------------
+                                          0.04382   slack (MET)
+
+
+=== HOLD REG -> REG ===
+Startpoint: _63_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: _54_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: min
+
+     Delay       Time   Description
+---------------------------------------------------------------
+   0.00000    0.00000   clock clk (rise edge)
+   0.06389    0.06389   clock network delay (propagated)
+   0.00000    0.06389 ^ _63_/CK (DFF_X1)
+   0.09172    0.15560 v _63_/Q (DFF_X1)
+   0.02486    0.18046 ^ _47_/ZN (XNOR2_X1)
+   0.00004    0.18050 ^ _54_/D (DFF_X1)
+              0.18050   data arrival time
+
+   0.00000    0.00000   clock clk (rise edge)
+   0.06536    0.06536   clock network delay (propagated)
+   0.02500    0.09036   clock uncertainty
+   0.00000    0.09036   clock reconvergence pessimism
+              0.09036 ^ _54_/CK (DFF_X1)
+   0.01374    0.10410   library hold time
+              0.10410   data required time
+---------------------------------------------------------------
+              0.10410   data required time
+             -0.18050   data arrival time
+---------------------------------------------------------------
+              0.07640   slack (MET)
+
+
+=== INPUT -> REG ===
+Startpoint: b[1] (input port clocked by clk)
+Endpoint: _51_ (rising edge-triggered flip-flop clocked by clk)
+Path Group: clk
+Path Type: max
+
+     Delay       Time   Description
+---------------------------------------------------------------
+   0.00000    0.00000   clock clk (rise edge)
+   0.00000    0.00000   clock network delay (propagated)
+   0.05000    0.05000 v input external delay
+   0.00000    0.05000 v b[1] (in)
+   0.00005    0.05005 v _51_/D (DFF_X1)
+              0.05005   data arrival time
+
+   0.40000    0.40000   clock clk (rise edge)
+   0.06385    0.46385   clock network delay (propagated)
+  -0.02500    0.43885   clock uncertainty
+   0.00000    0.43885   clock reconvergence pessimism
+              0.43885 ^ _51_/CK (DFF_X1)
+  -0.04847    0.39038   library setup time
+              0.39038   data required time
+---------------------------------------------------------------
+              0.39038   data required time
+             -0.05005   data arrival time
+---------------------------------------------------------------
+              0.34033   slack (MET)
+
+
+=== REG -> OUTPUT ===
+Startpoint: _56_ (rising edge-triggered flip-flop clocked by clk)
+Endpoint: result[2] (output port clocked by clk)
+Path Group: clk
+Path Type: max
+
+     Delay       Time   Description
+---------------------------------------------------------------
+   0.00000    0.00000   clock clk (rise edge)
+   0.06530    0.06530   clock network delay (propagated)
+   0.00000    0.06530 ^ _56_/CK (DFF_X1)
+   0.09286    0.15816 ^ _56_/Q (DFF_X1)
+   0.00004    0.15819 ^ result[2] (out)
+              0.15819   data arrival time
+
+   0.40000    0.40000   clock clk (rise edge)
+   0.00000    0.40000   clock network delay (propagated)
+  -0.02500    0.37500   clock uncertainty
+   0.00000    0.37500   clock reconvergence pessimism
+  -0.05000    0.32500   output external delay
+              0.32500   data required time
+---------------------------------------------------------------
+              0.32500   data required time
+             -0.15819   data arrival time
+---------------------------------------------------------------
+              0.16681   slack (MET)
+
+

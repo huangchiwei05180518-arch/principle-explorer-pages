@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UVM 虛擬序列｜協調資料與下游控制｜原理探索所</title>
+<meta name="description" content="用同一個 Ready/Valid 緩衝器，協調送資料與改變下游就緒狀態，重現同拍交舊收新。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+<link rel="stylesheet" href="/principle-explorer-pages/uvm/assets/diagrams.css">
+</head><body class="bond" data-atlas-domain="domain-cs"><main class="bond-page sv-uvm sv-merged" data-article-body>
+<header><p class="eyebrow ui-eyebrow"><a href="/principle-explorer-pages/uvm/stimulus/#article-directory">交易、虛擬序列與驗證環境</a></p>
+<h1 data-search-alias="uvm virtual sequence virtual sequencer arbitration fork join multi-agent reset ready p_sequencer">UVM 虛擬序列｜協調資料與下游控制</h1><p class="lede">用同一個 Ready/Valid 緩衝器，協調送資料與改變下游就緒狀態，重現同拍交舊收新。</p></header>
+<p class="sv-lesson-goal"><strong>這課要會</strong> 能在兩個 sequencer 啟動子序列，並用觀測條件協調一次同拍進出。</p><section id="scenario"><h2>先把同拍進出的條件寫清楚</h2>
+<p>緩衝器已存資料 2，下游暫停接收，2 必須留在出口。這次希望同一個上升緣送出 2 並收進 9。需要兩個獨立動作在該緣前就位：資料端提出 9，下游將 <code>ready</code> 拉高。</p>
+</section>
+<section id="coordinate"><h2>虛擬序列負責安排情境</h2>
+<p>單一路序列安排一類 item 的先後。虛擬序列安排多條子序列的關係。本例 test 將兩個實際 sequencer 參照交給 <code>buffer_scenario</code>，再用 <code>scenario.start(null)</code> 啟動。這是因為該序列本身只協調子序列，不直接發 item。</p>
+<figure id="virtual-flow" class="uvm-figure" aria-labelledby="virtual-flow-title">
+  <div class="uvm-figure-body">
+    <strong class="uvm-figure-title" id="virtual-flow-title">同一個虛擬序列協調兩個 Driver</strong>
+<div class="uvm-hub"><strong>Monitor 看見舊值 2 正在停等</strong><span>虛擬序列此時啟動兩條子序列</span></div>
+    <div class="uvm-branches">
+      <div class="uvm-node"><span class="uvm-overline">資料路徑 · <code>send(9)</code></span><strong>Payload Sequencer</strong><span>資料 Driver 在下降緣提出 9，等待入口握手。</span></div>
+      <div class="uvm-node uvm-node--observe"><span class="uvm-overline">下游控制 · <code>drive(1, 0)</code></span><strong>Control Sequencer</strong><span>控制 Driver 在同一個下降緣讓 <code>out_ready=1</code>。</span></div>
+    </div>
+    <div class="uvm-hub uvm-hub--result"><strong>下一個上升緣</strong><span>出口交出舊值 <b>2</b>，入口收下新值 <b>9</b>。</span></div>
+  </div>
+  <figcaption>先看兩個 Driver 各改哪個訊號，再看底部的共同結果。本例靠相同的送值邊緣對齊，<code>fork</code> 讓兩條序列可以同時進行。</figcaption>
+</figure>
+<pre tabindex="0" aria-label="等到 Scoreboard 觀察到停等" data-language="systemverilog"><code>wait (scoreboard.stalls &gt; 0);
+fork
+  send(9);
+  drive(1, 0);
+join</code></pre>
+<p>若兩個 Driver 的送值時機不同，並行啟動也可能落在不同拍。圖中的結果依賴已觀察到的停等狀態，以及兩路 Driver 都在下降緣送值的約定。</p>
+<p>如果多個 sequence 都送到同一個 sequencer，才會由該 sequencer 依仲裁規則挑選要求。大型環境也可以建立專放子 sequencer 參照的 virtual sequencer。本例先直接傳參照，容易逐一辨認哪條路會改哪個訊號。</p></section>
+<section id="deadlock"><h2>先送再開，為什麼可能一直等？</h2>
+<p>若改成依序呼叫 <code>send(9)</code> 再呼叫 <code>drive(1, 0)</code>，9 要等緩衝器有空位才能握手。此時格內還有 2，而且 <code>ready</code> 仍為 0。第一個呼叫等不到完成，第二個呼叫也永遠執行不到。用觀測到的停等作起點，再並行把兩個條件準備好，就能重現指定的同拍案例。</p></section><section id="worked-check"><h2>手算與自我檢查</h2><p>把兩條子序列改成並行後，是不是每次都會在同一個上升緣生效？</p><details><summary>核對自己的判斷</summary><p>要核對兩個 driver 的送值規則，以及發送前的佇列與握手狀態。本例兩邊都在同一個下降緣送值，且監看已證實舊資料在格內，因此下一個上升緣可以同拍進出。</p></details></section><section id="apply"><h2>動手驗證</h2><p>到<a href="/principle-explorer-pages/uvm/stimulus-lab/">Lab 02｜協調兩路序列，核對同拍進出</a>觀察實際紀錄。</p></section><section id="resources"><h2>教材與參考</h2><ul><li><a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf">Accellera《UVM 1.2 User’s Guide》</a>，§4.7.1–4.7.4，圖 19。</li><li><a href="https://verificationacademy.com/cookbook/">Verification Academy《UVM Cookbook》</a>。附檔版對應 Sequences/Virtual、Sequences/VirtualSequencer，頁 223、231 起。</li><li>本課例程以 <a href="https://github.com/accellera-official/uvm-core/tree/2020.3.1">Accellera UVM 2020.3.1 參考實作</a>驗證。</li></ul></section><noscript><p><a href="/principle-explorer-pages/uvm/stimulus/#article-directory">返回 UVM 文章目錄</a></p></noscript>
+</main><script defer src="/principle-explorer-pages/course-ui.js"></script><script defer src="/principle-explorer-pages/course-tools.js"></script><script defer src="/principle-explorer-pages/courses/code-blocks.js"></script></body></html>

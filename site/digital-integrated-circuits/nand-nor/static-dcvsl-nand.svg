@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 525 350" data-dcvsl="" role="img"><title>靜態 DCVSL NAND：左為反相輸出 Y̅，右為 Y</title><style>svg[data-dcvsl] :is(.wire,.channel,.gate-plate,.gate-bubble){stroke:#31564c;stroke-width:2.5;fill:none;stroke-linejoin:round}svg[data-dcvsl] text{font:17px system-ui,sans-serif;fill:#203940}</style><text x="238" y="25">VDD</text><path class="wire" d="M130 38H390M130 38v32M390 38v32M130 102V167M390 102v84M69 167H191M85 167v41M175 167v41M85 240v69M175 240v69M68 309H193M130 309v12M390 218v38M390 288v33M130 157H29M390 157h92"/><path class="wire" d="M182 86H237v30H390"/><path d="M338 86H283V139H130" fill="none" stroke="#fff" stroke-width="7"/><path class="wire" d="M338 86H283V139H130"/><path class="wire" d="M47 224H28M213 224h22M352 202h-25M352 272h-25"/><path class="wire" d="M117 321h26m-21 6h16m-12 6h8"/><path class="wire" d="M377 321h26m-21 6h16m-12 6h8"/><circle cx="130" cy="157" r="4" fill="#31564c"/><circle cx="390" cy="157" r="4" fill="#31564c"/><circle cx="130" cy="139" r="4" fill="#31564c"/><circle cx="390" cy="116" r="4" fill="#31564c"/><circle cx="85" cy="167" r="4" fill="#31564c"/><circle cx="175" cy="167" r="4" fill="#31564c"/><circle cx="85" cy="309" r="4" fill="#31564c"/><circle cx="175" cy="309" r="4" fill="#31564c"/><circle cx="130" cy="309" r="4" fill="#31564c"/><g class="mos-device" data-device="MPleft" data-type="p" data-state="off" transform="translate(130 86) scale(-1 1)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g><g class="mos-device" data-device="MPright" data-type="p" data-state="off" transform="translate(390 86)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g><g class="mos-device" data-device="MNab" data-type="n" data-state="off" transform="translate(85 224)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><g class="mos-device" data-device="MNbb" data-type="n" data-state="off" transform="translate(175 224) scale(-1 1)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><g class="mos-device" data-device="MNa" data-type="n" data-state="off" transform="translate(390 202)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><g class="mos-device" data-device="MNb" data-type="n" data-state="off" transform="translate(390 272)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><text x="10" y="150">Y̅ = AB</text><text x="417" y="150">Y = (AB)̅</text><text x="12" y="231">A̅</text><text x="241" y="231">B̅</text><text x="305" y="207">A</text><text x="305" y="278">B</text></svg>

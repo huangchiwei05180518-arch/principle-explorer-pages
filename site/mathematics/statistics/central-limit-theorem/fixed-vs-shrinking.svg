@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="268" viewBox="0 0 520 268" role="img" aria-labelledby="title desc">
+  <title id="title">固定區間和隨樣本數縮小的區間</title>
+  <desc id="desc">用同一條原始誤差軸比較較小和較大樣本。弱大數法則的兩個區間同寬；中央極限定理的第二個區間較窄。全部以零誤差為中心。此圖只畫區間，未表示任何樣本的分布。</desc>
+  <rect x="1" y="1" width="518" height="266" rx="16" fill="#f7fafb" stroke="#c8d9dc"/>
+  <g font-family="system-ui,sans-serif" fill="#173249">
+    <path d="M280 42V226" stroke="#9baeb9" stroke-width="2" stroke-dasharray="4 5"/>
+    <text x="30" y="35" font-size="24">弱大數法則：區間不變</text>
+    <text x="30" y="143" font-size="24">中央極限定理：區間縮小</text>
+    <g font-size="20"><text x="32" y="67">較小 n</text><text x="32" y="101">較大 n</text><text x="32" y="177">較小 n</text><text x="32" y="211">較大 n</text></g>
+    <path d="M164 60H396 M164 94H396" stroke="#176d62" stroke-width="8" stroke-linecap="round"/>
+    <path d="M164 170H396 M222 204H338" stroke="#875139" stroke-width="8" stroke-linecap="round"/>
+    <path d="M128 230H486l-8-5m8 5-8 5" fill="none" stroke="#667f8d" stroke-width="2"/>
+    <text x="280" y="253" text-anchor="middle" font-size="20">0</text><text x="487" y="253" text-anchor="end" font-size="19">樣本平均 − 母體平均</text>
+  </g>
+</svg>

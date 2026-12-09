@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>列聯表的卡方獨立性檢定｜原理探索所</title>
+<meta name="description" content="從兩個類別變數的樣本邊際估計期望次數，說明 Pearson 獨立性檢定的自由度、右尾卡方近似與限制。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/number-theory/lesson-signposts.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<style>main[data-article-body] math[display=block]{display:block;max-width:100%;overflow:auto;padding-block:.2rem}</style>
+</head>
+<body class="reading-width-pilot">
+<main data-article-body id="main">
+<header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/statistics/">統計</a> / <a href="/principle-explorer-pages/mathematics/units/chi-square-goodness-of-fit/">卡方檢定</a> / 第 2 篇</p>
+<h1>列聯表的卡方獨立性檢定</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/statistics-pearson-contingency-independence-cover.svg" width="640" height="262" alt="把同一個二乘二表格的觀測次數與依列欄邊際總數算出的獨立預期次數並列。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead"><strong>檢定兩個類別變數是否獨立，不必事先指定每一格的機率。</strong> 獨立時，任一格的聯合機率等於兩個邊際機率相乘。這次先用同一張表估計邊際，再看各格的觀測次數與獨立模型相差多少。</p>
+</header>
+<section id="independence-model" data-lesson-kind="definition" data-topic-terms="列聯表|交叉表|卡方獨立性檢定|contingency table|chi-square test of independence">
+<span class="lesson-signpost">Definition｜定義</span><h2>一個觀測單位只填一格</h2>
+<p>列聯表的一個橫列代表第一個變數的一個類別，一個直欄代表第二個變數的一個類別。橫列有 <i>r</i> 個，直欄有 <i>c</i> 個，兩者都至少為 2。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> 個觀測單位彼此獨立，且依同一個聯合分布取樣。每個單位只記一組類別，一次只計入一格。</p>
+<p>令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">p_{ij}</annotation></semantics></math> 為落在第 <i>i</i> 列、第 <i>j</i> 欄的聯合機率，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi>i</mi><mo>+</mo></mrow></msub><mo>、</mo><msub><mi>p</mi><mrow><mo>+</mo><mi>j</mi></mrow></msub></mrow><annotation encoding="application/x-tex">p_{i+},p_{+j}</annotation></semantics></math> 是各自的邊際機率（加總另一個變數的類別）。假設兩邊的母體邊際機率皆正。原假設 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math> 是兩變數獨立，也就是每格都滿足 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mrow><msub><mi>p</mi><mrow><mi>i</mi><mo>+</mo></mrow></msub><mo>⁢</mo><msub><mi>p</mi><mrow><mo>+</mo><mi>j</mi></mrow></msub></mrow></mrow><annotation encoding="application/x-tex">p_{ij}=p_{i+}p_{+j}</annotation></semantics></math>；對立假設是至少一格不滿足。這與「觀測單位彼此獨立」是兩個不同條件。</p>
+<p>例如有 40 位讀者，假設各人的觀測互相獨立；每人只選一種教材，也只記一次是否完成練習。20 人選短片，24 人完成練習；其中同時「選短片且完成」的是 14 人。怎麼從這三個數字填表？</p>
+<p>先把交集 14 填進左上格。短片組剩下 20 − 14 = 6 人未完成；完成者還有 24 − 14 = 10 人在文章組；最後剩 40 − 14 − 6 − 10 = 10 人，填進「文章且未完成」。<strong>20 和 24 是邊際總數，不是兩個互斥的格子</strong>，不能直接加起來當人數。</p>
+<div class="table-scroll">
+<table data-reading-table="standard">
+<caption>教材選擇與練習完成情形</caption>
+<thead>
+<tr><th scope="col">選擇</th><th scope="col">有完成</th><th scope="col">未完成</th><th scope="col">合計</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">短片</th><td>14</td><td>6</td><td>20</td></tr>
+<tr><th scope="row">文章</th><td>10</td><td>10</td><td>20</td></tr>
+</tbody>
+<tfoot>
+<tr><th scope="row">合計</th><td>24</td><td>16</td><td>40</td></tr>
+</tfoot>
+</table>
+</div>
+</section>
+<section id="expected-counts" data-topic-terms="列總和|欄總和|邊際總數|期望次數">
+<h2>用樣本的列總、欄總算每格期望次數</h2>
+<p>令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>O</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><annotation encoding="application/x-tex">O_{ij}</annotation></semantics></math> 是觀測次數，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mi>i</mi></msub><annotation encoding="application/x-tex">R_i</annotation></semantics></math> 是第 <i>i</i> 列總和，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mi>j</mi></msub><annotation encoding="application/x-tex">C_j</annotation></semantics></math> 是第 <i>j</i> 欄總和。以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><msub><mi>R</mi><mi>i</mi></msub><mi>N</mi></mfrac><annotation encoding="application/x-tex">R_i/N</annotation></semantics></math> 與 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mfrac><msub><mi>C</mi><mi>j</mi></msub><mi>N</mi></mfrac><annotation encoding="application/x-tex">C_j/N</annotation></semantics></math> 估計原假設下的兩個邊際機率。把它們相乘，再乘總樣本數，就得到獨立模型下由資料估出的期望次數：</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><msub><mi>E</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>=</mo><mfrac><mrow><msub><mi>R</mi><mi>i</mi></msub><mo>⁢</mo><msub><mi>C</mi><mi>j</mi></msub></mrow><mi>N</mi></mfrac></mrow><mo>.</mo></mrow><annotation encoding="application/x-tex">E_{ij}=\frac{R_i C_j}{N}.</annotation></semantics></math>
+<p>算出的期望次數不必是整數。加總任一橫列或直欄，都會回到原表相同的邊際總數。與<a href="/principle-explorer-pages/mathematics/statistics/pearson-goodness-of-fit/#fixed-probabilities">事前給定機率的適合度檢定</a>不同，這些期望次數隨抽到的資料而變。事先列出的類別若整列或整欄沒有觀測，對應期望次數是 0，不可直接套入後面的分式。</p>
+<p>若教材選擇與完成情形獨立，短片組 20 人也應有全體的完成比例 24/40，左上格的期望次數就是 20 × 24/40 = 12。實際有 14 人，這格比期望多 2 人。</p>
+</section>
+<section id="degrees-of-freedom" data-topic-terms="列聯表自由度|卡方自由度">
+<h2>列、欄各自在限制哪些差值？</h2>
+<p>逐格用觀測減去期望。因為兩張表的邊際總數相同，每列的差值和都是 0，每欄也都是 0。一旦知道左上方去掉最後一列和最後一欄的差值，便可用各列和為 0 補最後一欄，用各欄和為 0 補最後一列。右下角用兩種方式補都相同，因為所有列和加總就是所有欄和加總。</p>
+<p>就這些線性限制而言，只有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ν</mi><mo>=</mo><mrow><mrow><mo>(</mo><mrow><mi>r</mi><mo>−</mo><mn>1</mn></mrow><mo>)</mo></mrow><mo>⁢</mo><mrow><mo>(</mo><mrow><mi>c</mi><mo>−</mo><mn>1</mn></mrow><mo>)</mo></mrow></mrow></mrow><annotation encoding="application/x-tex">\nu=(r-1)(c-1)</annotation></semantics></math> 個差值可自由指定，這是獨立性檢定的卡方自由度；不能沿用把各格機率都事先指定時的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi>r</mi><mo>⁢</mo><mi>c</mi></mrow><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">rc-1</annotation></semantics></math>。自由度的計數說明分布參數，不等於證明卡方近似。</p>
+<p>在這張 2 × 2 表裡，知道左上角多 2，就知道右上角少 2、左下角少 2、右下角多 2。四格的差值只需要一個數就定得下來。</p>
+</section>
+<section id="pearson-right-tail" data-topic-terms="Pearson 卡方統計量|右尾近似">
+<h2>沿用 Pearson 統計量，但換成對應自由度</h2>
+<p>在樣本各列與各欄總和皆正的前提下，每格期望次數都為正。沿用前篇：每格差值平方後除以該格期望次數，把所有格的貢獻加起來。</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi>Q</mi><mo>=</mo><mrow><munderover><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>r</mi></munderover><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mn>1</mn></mrow><mi>c</mi></munderover><mfrac><msup><mrow><mo>(</mo><mrow><msub><mi>O</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub><mo>−</mo><msub><mi>E</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mrow><mo>)</mo></mrow><mn>2</mn></msup><msub><mi>E</mi><mrow><mi>i</mi><mi>j</mi></mrow></msub></mfrac></mrow></mrow><mo>.</mo></mrow><annotation encoding="application/x-tex">Q=\sum_{i=1}^r\sum_{j=1}^c\frac{(O_{ij}-E_{ij})^2}{E_{ij}}.</annotation></semantics></math>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>H</mi><mn>0</mn></msub><annotation encoding="application/x-tex">H_0</annotation></semantics></math> 成立、表格大小固定且母體邊際機率都是固定的正數時，隨 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>N</mi><annotation encoding="application/x-tex">N</annotation></semantics></math> 增大，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math> 的分布趨近自由度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ν</mi><annotation encoding="application/x-tex">\nu</annotation></semantics></math> 的卡方分布。若算得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>q</mi><mi>obs</mi></msub><annotation encoding="application/x-tex">q_{\mathrm{obs}}</annotation></semantics></math>，用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>Pr</mo><mrow><mo>(</mo><mrow><msub><msup><mi>χ</mi><mn>2</mn></msup><mi>ν</mi></msub><mo>≥</mo><msub><mi>q</mi><mi>obs</mi></msub></mrow><mo>)</mo></mrow></mrow><annotation encoding="application/x-tex">\Pr(\chi_{\nu}^2\ge q_{\mathrm{obs}})</annotation></semantics></math> 當近似 p 值：格子的偏差不論正負都會增加 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Q</mi><annotation encoding="application/x-tex">Q</annotation></semantics></math>，所以只查右尾。這不是有限樣本的精確校準，也不表示拒絕後就知道哪一格造成關聯或有因果關係。</p>
+<p>要注意的是<strong>期望</strong>次數是否太稀疏，而不是某個觀測次數等於 0 就刪格；期望為正的觀測零格仍要算。沒有一條「每格至少 5」就保證近似準確的規則。若有設計上不可能出現的格子、重複量測、成群相依或期望次數稀疏，不能靠表格總人數大就照用上述近似，也不要擅自刪併類別求通過。</p>
+<h3 id="observed-versus-expected">把四格從觀測值比到右尾機率</h3>
+<p>兩組都各有 20 人。若教材選擇與完成練習在母體中獨立，兩組在模型下都使用由全體估出的完成比例 24/40、未完成比例 16/40。因此每組的期望次數分別為 12 和 8：</p>
+<table data-reading-table="standard">
+<caption>教材選擇與練習完成：觀測次數與獨立模型下的期望次數</caption>
+<thead><tr><th scope="col">類別</th><th scope="col">觀測</th><th scope="col">期望</th><th scope="col">差值</th></tr></thead>
+<tbody>
+<tr><th scope="row">短片、有完成</th><td>14</td><td>12</td><td>+2</td></tr>
+<tr><th scope="row">短片、未完成</th><td>6</td><td>8</td><td>−2</td></tr>
+<tr><th scope="row">文章、有完成</th><td>10</td><td>12</td><td>−2</td></tr>
+<tr><th scope="row">文章、未完成</th><td>10</td><td>8</td><td>+2</td></tr>
+</tbody></table>
+<p>四格的平方差都是 4，依序除以各自的期望次數再相加，得到 <i>Q</i> = 4/12 + 4/8 + 4/12 + 4/8 = 5/3。自由度是 (2 − 1)(2 − 1) = 1。查卡方右尾得到近似 <i>p</i> 值 0.1967。若事先採 5% 顯著水準，這份資料不足以拒絕獨立；不是說兩個變數已被證明獨立，也不是證明兩種教材的效果相同。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜期望次數夠大，能忽略重複計數嗎？</h2>
+<p>一個觀測單位被記入兩格。即使各格的期望次數都不小，這張表能直接用本篇的檢定嗎？</p>
+<details class="note"><summary>核對理由</summary>
+<p>不能。每個獨立觀測單位只應提供一組類別；期望次數夠大至多有助卡方近似，不能修正重複計數或相依的抽樣設計。</p>
+</details>
+<details class="reading-check">
+<summary>另有 30 位獨立讀者，18 人選短片、15 人完成，兩者交集是 12 人。如何填表並判斷？</summary>
+<p>依序填交集 12、短片組其餘 6、完成者其餘 3，以及剩下的 9。列總是 18、12；完成和未完成的欄總各是 15，所以期望次數為短片 9、9，文章 6、6，並不是四格各 7.5。四格平方差皆為 9，得到 <i>Q</i> = 9/9 + 9/9 + 9/6 + 9/6 = 5。自由度 1，查右尾得到近似 <i>p</i> 值 0.0253。若事先採 5% 顯著水準，按此近似拒絕獨立；不是由此判定有因果關係。</p>
+</details>
+</section>
+<section id="sources" data-lesson-kind="links">
+<span class="lesson-signpost">Links｜回讀與來源</span><h2>教材與銜接</h2>
+<p>David M. Lane 主編《Introduction to Statistics》：<a href="https://onlinestatbook.com/mobile/chi_square/chi_square.pdf#page=9">第 17 章〈Contingency Tables〉印刷頁 607–609</a>，對應期望次數、Pearson 統計量、自由度與每單位只計一格。從敘述建表也對照<a href="https://onlinestatbook.com/2/chi_square/chi_square.pdf#page=15">本章習題 4（印刷頁 613）</a>。本站讀者情境、列欄制約說明及自查為自編。稀疏 2×2 表的條件式精確法與連續性修正不在本篇範圍。</p>
+<p>需要回顧：<a href="/principle-explorer-pages/mathematics/statistics/pearson-goodness-of-fit/#pearson-statistic">Pearson 統計量</a> · <a href="/principle-explorer-pages/mathematics/statistics/pearson-goodness-of-fit/#right-tail">卡方右尾近似</a></p>
+</section>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

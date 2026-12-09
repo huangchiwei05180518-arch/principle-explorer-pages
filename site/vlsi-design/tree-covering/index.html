@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>樹覆蓋：元件匹配之後，怎麼算出最小成本？｜原理探索所</title>
+<meta name="description" content="上一課得到不只一個能替換邏輯的元件。樹覆蓋要決定在哪些節點停下來，讓每個匹配接在其他元件或主要輸入上。下面仍用 N=A′、U=NC、V=AB、Q=U+V。比較固定結構的樹覆蓋時，將 A 的多次使用視為同一個主要輸入的多個葉端。在本例的簡化延遲模型下，這些葉端到達時間都為 0 ps。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="樹覆蓋|Tree Covering|動態規劃">樹覆蓋：元件匹配之後，怎麼算出最小成本？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-design/previews/tree-covering.svg" width="520" height="140" alt="樹覆蓋：元件匹配之後，怎麼算出最小成本？" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">上一課得到不只一個能替換邏輯的元件。樹覆蓋要決定在哪些節點停下來，讓每個匹配接在其他元件或主要輸入上。下面仍用 N=A′、U=NC、V=AB、Q=U+V。比較固定結構的樹覆蓋時，將 A 的多次使用視為同一個主要輸入的多個葉端。在本例的簡化延遲模型下，這些葉端到達時間都為 0 ps。</p>
+<section id="recurrence"><h2>從葉端往輸出填表</h2>
+<p>對某個節點 v，列出能以它為輸出的每一種匹配。匹配吃掉的內部節點無須另外付費。匹配外緣的輸入還要接到其他覆蓋，所以從已算好的子樹取它們的成本。主要輸入的額外成本為 0，已知到達時間直接從葉端帶入。</p>
+<ul>
+<li><strong>面積。</strong> 將元件面積加上各邊界子樹的最小面積，再從所有匹配選最小。用 C(v) 表示，單一匹配成本為「元件面積 + Σ C(邊界輸入)」。</li>
+<li><strong>延遲。</strong> 本課每個元件的固定延遲不隨腳位或負載改變。取各邊界輸入中最晚的到達時間，再加元件延遲。若腳位具有各自固定延遲，就先對每腳算「該腳輸入到達時間 + 該腳延遲」，再取最大。</li>
+<li><strong>回讀元件。</strong> 更新最小值時一併記下勝出的匹配。走到 Q 再往回追，需要接出哪些元件就由這份紀錄決定。</li>
+</ul>
+<p>這個遞迴成立，因為在樹上，邊界子樹的內部彼此獨立，換掉一個子樹的覆蓋不改變另一個的接線或成本。葉端起算，逐層替換所有可改進的子解，就得到固定分解和候選模式下的最優結果。</p>
+</section>
+<section id="worked-cover"><h2>手算同一棵樹</h2>
+<p>先把 N、U、V 所用的元件記下。N 花 1、20 ps。U 連 N，所以總面積 3，50 ps 才可用。V 花 2，30 ps 可用。到了 Q，試三個結構匹配。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 396 209" role="img" aria-label="虛線圈住 AO21 覆蓋的 U、Q。從外面進來的 N、C、V 是這個匹配的三個輸入。" width="396" height="209" data-lesson-diagram=""><title>AO21 covers U + Q</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="12" y="23" font-size="18" font-weight="bold">Subject tree · selected cover</text><path d="M25 50H56M115 50H141V62H160M25 84H160M25 130H160M25 164H160" fill="none" stroke="#065e54" stroke-width="1.65"/><rect x="56" y="36" width="59" height="28" rx="2" fill="#e0eee7" stroke="#065e54"/><text x="85.5" y="55" text-anchor="middle" font-size="15">N: INV</text><text x="17" y="55" text-anchor="middle" font-size="15">A</text><text x="17" y="89" text-anchor="middle" font-size="15">C</text><text x="17" y="135" text-anchor="middle" font-size="15">A</text><text x="17" y="169" text-anchor="middle" font-size="15">B</text><path d="M224 73H239V90H267M224 147H239V130H267M332 110H370" fill="none" stroke="#065e54" stroke-width="1.65"/><rect x="160" y="51" width="64" height="44" rx="2" fill="#e0eee7" stroke="#065e54"/><text x="192" y="78" text-anchor="middle" font-size="15">U: AND2</text><rect x="160" y="125" width="64" height="44" rx="2" fill="#e0eee7" stroke="#065e54"/><text x="192" y="152" text-anchor="middle" font-size="15">V: AND2</text><rect x="267" y="76" width="65" height="68" rx="2" fill="#e0eee7" stroke="#065e54"/><text x="299.5" y="115" text-anchor="middle" font-size="15">Q: OR2</text><text x="380" y="115" text-anchor="middle" font-size="15">Q</text><path d="M149 44H344V147H253V103H149Z" fill="none" stroke="#a24928" stroke-width="1.65" stroke-dasharray="5 4"/><text x="14" y="198" font-size="16" font-weight="bold">Total area 6 · Q arrival 85 ps</text></g></svg><figcaption>虛線圈住 AO21 覆蓋的 U、Q。從外面進來的 N、C、V 是這個匹配的三個輸入。</figcaption></figure>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 396 209" role="img" aria-label="改覆蓋 V、Q，邊界改成 A、B、U。兩種覆蓋面積相同，到達時間不同。" width="396" height="209" data-lesson-diagram=""><title>AO21 covers V + Q</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="12" y="23" font-size="18" font-weight="bold">Subject tree · selected cover</text><path d="M25 50H56M115 50H141V62H160M25 84H160M25 130H160M25 164H160" fill="none" stroke="#065e54" stroke-width="1.65"/><rect x="56" y="36" width="59" height="28" rx="2" fill="#e0eee7" stroke="#065e54"/><text x="85.5" y="55" text-anchor="middle" font-size="15">N: INV</text><text x="17" y="55" text-anchor="middle" font-size="15">A</text><text x="17" y="89" text-anchor="middle" font-size="15">C</text><text x="17" y="135" text-anchor="middle" font-size="15">A</text><text x="17" y="169" text-anchor="middle" font-size="15">B</text><path d="M224 73H239V90H267M224 147H239V130H267M332 110H370" fill="none" stroke="#065e54" stroke-width="1.65"/><rect x="160" y="51" width="64" height="44" rx="2" fill="#e0eee7" stroke="#065e54"/><text x="192" y="78" text-anchor="middle" font-size="15">U: AND2</text><rect x="160" y="125" width="64" height="44" rx="2" fill="#e0eee7" stroke="#065e54"/><text x="192" y="152" text-anchor="middle" font-size="15">V: AND2</text><rect x="267" y="76" width="65" height="68" rx="2" fill="#e0eee7" stroke="#065e54"/><text x="299.5" y="115" text-anchor="middle" font-size="15">Q: OR2</text><text x="380" y="115" text-anchor="middle" font-size="15">Q</text><path d="M253 74H344V178H149V117H253Z" fill="none" stroke="#a24928" stroke-width="1.65" stroke-dasharray="5 4"/><text x="14" y="198" font-size="16" font-weight="bold">Total area 6 · Q arrival 105 ps</text></g></svg><figcaption>改覆蓋 V、Q，邊界改成 A、B、U。兩種覆蓋面積相同，到達時間不同。</figcaption></figure>
+<div class="table-scroll" tabindex="0" role="region" aria-label="手算同一棵樹"><table data-reading-table="standard" aria-label="手算同一棵樹">
+<thead>
+<tr>
+<th scope="col">Q 的匹配</th>
+<th scope="col">仍需先接出的邊界</th>
+<th style="text-align:right" scope="col">面積</th>
+<th style="text-align:right" scope="col">Q 到達時間（ps）</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>OR2</td>
+<td>U、V</td>
+<td style="text-align:right">2+3+2=7</td>
+<td style="text-align:right">max(50,30)+30=80</td>
+</tr>
+<tr>
+<td>AO21 吃掉 U</td>
+<td>N、C、V</td>
+<td style="text-align:right">3+1+0+2=6</td>
+<td style="text-align:right">max(20,0,30)+55=85</td>
+</tr>
+<tr>
+<td>AO21 吃掉 V</td>
+<td>A、B、U</td>
+<td style="text-align:right">3+0+0+3=6</td>
+<td style="text-align:right">max(0,0,50)+55=105</td>
+</tr>
+</tbody>
+</table></div>
+<p>只看面積，兩個 AO21 接法並列。兩者面積相同時再看延遲，選吃掉 U 的接法。若要求 Q 在 82 ps 前到達，這三個固定結構選項裡只有 OR2 接法合格。本例把三個候選都留到最後才套限制。在更深的樹上，同時有面積與延遲限制時，可能得保留多個尚無法互相淘汰的子解。</p>
+<p>上一課的 MUX2 是對整段函數做的布林匹配，A 在原圖內同時走正相與反相。若把這個布林匹配也納入候選，它提供面積 7、45 ps 的選項。這說明最優值也取決於工具允許哪些分解和匹配。</p>
+
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=mapping&amp;mapping=u&amp;view=cover">在工作台重跑</a></p>
+
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=mapping&amp;mapping=v&amp;view=cover">在工作台重跑</a></p>
+</section>
+<section id="shared-dag"><h2>把 Q 接回兩個輸出</h2>
+<p>U3 中 Y=DQ+E 和 Z=GQ+H 都要讀 Q。若把兩個輸出各當一棵樹展開，兩次算出的 Q 成本相加，等於複製 Q。若實際保留共用節點，面積只能記一次。共用也會讓 Q 多驅動一個下游腳位，實際到達時間可能改變。單棵樹的最優覆蓋因此不能直接推出整張共用 DAG 的最優接法。</p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>若只把 AO21 延遲改成 45 ps，兩種 AO21 接法各需要多少時間？</p><details><summary>看解答</summary><p>吃掉 U 為 max(20,0,30)+45=75 ps，吃掉 V 為 95 ps。原離散接法仍為 80 ps。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>L17《Libraries and Mapping》PDF 第 11–20、22–24、31 頁。手算共用 U3 的多工器與本單元自製元件庫。</p></section>
+<p class="directory-note"><a href="/principle-explorer-pages/vlsi-design/partitioning-and-floorplanning/">下一單元 U5 分割與平面規劃</a></p>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-design/cell-matching/">上一篇</a> <a href="/principle-explorer-pages/vlsi-design/technology-mapping/">返回單元</a> <a href="/principle-explorer-pages/vlsi-design/balanced-partition/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

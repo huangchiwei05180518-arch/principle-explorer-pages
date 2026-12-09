@@ -1,0 +1,9 @@
+<!doctype html>
+<html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>有無底部開關的動態閘｜數位積體電路</title><style>
+body{margin:0;background:#f6f7f2;color:#25413b;font:16px system-ui,sans-serif}main{max-width:1260px;margin:auto;padding:16px}h1{font-size:1.5rem;margin:.45rem 0}p{margin:.4rem 0 .8rem}.split{display:grid;grid-template-columns:minmax(320px,1fr) minmax(350px,1.35fr);gap:12px}section{background:#fffdf7;border:1px solid #d5ded8;border-radius:12px;padding:12px;min-width:0}svg{display:block;width:100%;height:auto}#schematic svg{max-height:580px}button{font:inherit;color:white;background:#315e50;border:0;border-radius:7px;padding:8px 12px;cursor:pointer}a{color:#285a4c}nav{display:flex;gap:12px;flex-wrap:wrap;margin:.65rem 0}table{width:100%;border-collapse:collapse;text-align:right}th,td{padding:5px;border-bottom:1px solid #dedfd4}tr>*:first-child{text-align:left}#readout{max-height:210px;overflow:auto}#status{min-height:1.5em}@media(max-width:750px){.split{grid-template-columns:minmax(0,1fr)}}
+</style><script src="../schematic.js"></script><main>
+<a href="/principle-explorer-pages/digital-integrated-circuits/dynamic-charge-sharing/#a5-footed-unfooted">返回課文</a>
+<h1>有無底部開關的動態閘</h1><p>周世傑 A5 5-7 圖 9.24 的兩種接法；用一顆 A 控制的 NMOS 代表下拉邏輯。兩組共用同一組時脈與輸入，分別量供電電流。</p>
+<nav><button id="run" type="button">模擬預充突波</button><a id="export-diagram">匯出電路 SVG</a><a id="export-deck">匯出網表</a><a id="export-wave" hidden>匯出波形 SVG</a><a id="export-csv" hidden>匯出取樣 CSV</a></nav>
+<div class="split"><section id="schematic" aria-label="電路圖"></section><section><p id="status" role="status">按下模擬後，比較兩側的輸出電壓與供電電流。</p><div id="wave"></div><div id="readout"><table id="samples" hidden><thead><tr><th>取樣</th><th>有（V）</th><th>無（V）</th><th>有（µA）</th><th>無（µA）</th></tr></thead><tbody></tbody></table></div></section></div>
+</main><script type="module" src="./run.mjs"></script></html>

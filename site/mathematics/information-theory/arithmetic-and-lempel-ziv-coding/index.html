@@ -1,0 +1,97 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>算術編碼與 Lempel–Ziv 字典編碼｜原理探索所</title><meta name="description" content="連乘機率的區間表示、有限位碼長界、LZ78 的片語字典與尾段處理"><link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="/principle-explorer-pages/mathematics/number-theory/lesson-signposts.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"><link rel="stylesheet" href="/principle-explorer-pages/mathematics/lesson-visuals.css"></head><body class="reading-width-pilot"><main data-article-body id="main"><header><p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/information-theory/">資訊理論</a> / <a href="/principle-explorer-pages/mathematics/units/advanced-lossless-information-unit/">資料處理與無失真壓縮</a> / 選修第 4 篇</p><h1>算術編碼與 Lempel–Ziv 字典編碼</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/article-covers/arithmetic-and-lempel-ziv-coding.svg" width="520" height="152" alt="將 ABB 所對應的狹窄區間放大，裡面容得下前綴 10111 所占的區間。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">算術編碼每讀一個符號，就依機率把區間再切小一點。最後送出一串指向該區間的位元。Lempel–Ziv 字典編碼用讀過的片語建立字典，讓接收端也能用索引找回這些片語。</p></header>
+<section id="arithmetic-interval"><h2 data-topic-terms="算術編碼|arithmetic coding">用累積機率縮小區間</h2>
+<p>先固定符號順序，並讓編解碼兩端共用機率模型。初始區間是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[0,1)</annotation></semantics></math>。若目前區間是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[a,b)</annotation></semantics></math>、寬度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>=</mo><mi>b</mi><mo>−</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">w=b-a</annotation></semantics></math>，模型給出下一符號 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 之前的累積機率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mo>−</mo></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">F_-(x)</annotation></semantics></math>，以及含 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 的累積機率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>F</mi><mo>+</mo></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">F_+(x)</annotation></semantics></math>。讀到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 時，把區間改為</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>a</mi><mo>+</mo><mi>w</mi><msub><mi>F</mi><mo>−</mo></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mspace width="0.167em"></mspace><mi>a</mi><mo>+</mo><mi>w</mi><msub><mi>F</mi><mo>+</mo></msub><mrow><mo stretchy="true" form="prefix">(</mo><mi>x</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+[a+wF_-(x),\,a+wF_+(x)).
+</annotation></semantics></math></p>
+<p>寬度剛好乘上該符號的條件機率。逐步相乘便得到模型對整串給出的機率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>x</mi><mi>n</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">p(x^n)</annotation></semantics></math>。所有等長字串的最終區間互不相交。解碼器用同一模型，找出已傳數值所在的子區間，逐個還原符號，直到已知長度或約定的結尾符號。</p>
+<p>例若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>,</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">A,B</annotation></semantics></math> 的機率依序為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>/</mi><mn>4</mn><mo>,</mo><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">3/4,1/4</annotation></semantics></math>，讀入 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>B</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">ABB</annotation></semantics></math> 時，區間依序縮為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>0</mn><mo>,</mo><mn>3</mn><mi>/</mi><mn>4</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[0,3/4)</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>9</mn><mi>/</mi><mn>16</mn><mo>,</mo><mn>3</mn><mi>/</mi><mn>4</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[9/16,3/4)</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>45</mn><mi>/</mi><mn>64</mn><mo>,</mo><mn>48</mn><mi>/</mi><mn>64</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[45/64,48/64)</annotation></semantics></math>。五位前綴 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>10111</mn><annotation encoding="application/x-tex">10111</annotation></semantics></math> 對應 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>23</mn><mi>/</mi><mn>32</mn><mo>,</mo><mn>24</mn><mi>/</mi><mn>32</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[23/32,24/32)</annotation></semantics></math>，整段都在最後的區間裡。解碼端只需在約定的前綴區間裡選一點。這裡取左端，逐步定位到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>,</mo><mi>B</mi><mo>,</mo><mi>B</mi></mrow><annotation encoding="application/x-tex">A,B,B</annotation></semantics></math>。</p>
+<figure id="arithmetic-interval-example" class="math-lesson-visual" data-reader-visual data-math-steps>
+<svg data-lesson-diagram id="arithmetic-interval-example-image" viewBox="0 0 420 222" role="img" aria-labelledby="arithmetic-interval-example-title" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif">
+<title id="arithmetic-interval-example-title">AB 區間內再取最後四分之一。放大圖顯示 ABB 為四十五到四十八個六十四分之一，10111 為四十六到四十八個六十四分之一，完整包含在 ABB 裡。</title>
+
+<g data-math-frame data-action="再讀一個 B" data-summary="讀到 ABB" data-description="AB 區間內再取最後四分之一。放大圖顯示 ABB 為四十五到四十八個六十四分之一，10111 為四十六到四十八個六十四分之一，完整包含在 ABB 裡。">
+<path d="M73 55L391 55" fill="none" stroke="#bdcec6" stroke-width="1.5" stroke-linecap="round" />
+<text x="73" y="42" font-size="15" fill="#52675f" font-weight="600" text-anchor="middle" >0</text>
+<text x="391" y="42" font-size="15" fill="#52675f" font-weight="600" text-anchor="middle" >1</text>
+<text x="15" y="60" font-size="16" fill="#52675f" font-weight="600" text-anchor="start" >AB</text>
+<path d="M251.875 55L311.5 55" fill="none" stroke="#52675f" stroke-width="3" stroke-linecap="round" />
+<circle cx="251.875" cy="55" r="4.5" fill="#52675f"/>
+<circle cx="311.5" cy="55" r="4.5" fill="#fafcf9" stroke="#52675f" stroke-width="2"/>
+<text x="15" y="87" font-size="16" fill="#18695d" font-weight="600" text-anchor="start" >ABB</text>
+<path d="M296.594 82L311.5 82" fill="none" stroke="#18695d" stroke-width="5" stroke-linecap="round" />
+<circle cx="296.594" cy="82" r="4.5" fill="#18695d"/>
+<circle cx="311.5" cy="82" r="4.5" fill="#fafcf9" stroke="#18695d" stroke-width="2"/>
+<text x="15" y="125" font-size="15" fill="#52675f" font-weight="600" text-anchor="start" >Last quarter enlarged</text>
+<text x="15" y="159" font-size="17" fill="#18695d" font-weight="600" text-anchor="start" >ABB</text>
+<path d="M92 153L377 153" fill="none" stroke="#18695d" stroke-width="5" stroke-linecap="round" />
+<circle cx="92" cy="153" r="4.5" fill="#18695d"/>
+<circle cx="377" cy="153" r="4.5" fill="#fafcf9" stroke="#18695d" stroke-width="2"/>
+<text x="15" y="190" font-size="17" fill="#8d411d" font-weight="600" text-anchor="start" >10111</text>
+<path d="M187 184L377 184" fill="none" stroke="#8d411d" stroke-width="5" stroke-linecap="round" />
+<circle cx="187" cy="184" r="4.5" fill="#8d411d"/>
+<circle cx="377" cy="184" r="4.5" fill="#fafcf9" stroke="#8d411d" stroke-width="2"/>
+<text x="92" y="212" font-size="15" fill="#52675f" font-weight="600" text-anchor="middle" >45/64</text>
+<text x="187" y="212" font-size="15" fill="#52675f" font-weight="600" text-anchor="middle" >46/64</text>
+<text x="377" y="212" font-size="15" fill="#52675f" font-weight="600" text-anchor="middle" >48/64</text>
+</g>
+<g data-math-frame data-action="從 A 重看" data-summary="讀到 A" data-description="初始區間由零到一。讀到 A，保留從零到四分之三。" hidden>
+<path d="M73 61L391 61" fill="none" stroke="#bdcec6" stroke-width="1.5" stroke-linecap="round" />
+<text x="73" y="48" font-size="15" fill="#52675f" font-weight="600" text-anchor="middle" >0</text>
+<text x="391" y="48" font-size="15" fill="#52675f" font-weight="600" text-anchor="middle" >1</text>
+<text x="15" y="66" font-size="16" fill="#52675f" font-weight="600" text-anchor="start" >起點</text>
+<path d="M73 61L391 61" fill="none" stroke="#52675f" stroke-width="3" stroke-linecap="round" />
+<circle cx="73" cy="61" r="4.5" fill="#52675f"/>
+<circle cx="391" cy="61" r="4.5" fill="#fafcf9" stroke="#52675f" stroke-width="2"/>
+<text x="15" y="117" font-size="16" fill="#18695d" font-weight="600" text-anchor="start" >A</text>
+<path d="M73 112L311.5 112" fill="none" stroke="#18695d" stroke-width="5" stroke-linecap="round" />
+<circle cx="73" cy="112" r="4.5" fill="#18695d"/>
+<circle cx="311.5" cy="112" r="4.5" fill="#fafcf9" stroke="#18695d" stroke-width="2"/>
+<text x="311.5" y="140" font-size="16" fill="#18695d" font-weight="600" text-anchor="middle" >3/4</text>
+</g>
+<g data-math-frame data-action="接著讀 B" data-summary="讀到 AB" data-description="讀到 B，在 A 的區間內取最後四分之一：從十六分之九到四分之三。" hidden>
+<path d="M73 61L391 61" fill="none" stroke="#bdcec6" stroke-width="1.5" stroke-linecap="round" />
+<text x="73" y="48" font-size="15" fill="#52675f" font-weight="600" text-anchor="middle" >0</text>
+<text x="391" y="48" font-size="15" fill="#52675f" font-weight="600" text-anchor="middle" >1</text>
+<text x="15" y="66" font-size="16" fill="#52675f" font-weight="600" text-anchor="start" >A</text>
+<path d="M73 61L311.5 61" fill="none" stroke="#52675f" stroke-width="3" stroke-linecap="round" />
+<circle cx="73" cy="61" r="4.5" fill="#52675f"/>
+<circle cx="311.5" cy="61" r="4.5" fill="#fafcf9" stroke="#52675f" stroke-width="2"/>
+<text x="15" y="117" font-size="16" fill="#18695d" font-weight="600" text-anchor="start" >AB</text>
+<path d="M251.875 112L311.5 112" fill="none" stroke="#18695d" stroke-width="5" stroke-linecap="round" />
+<circle cx="251.875" cy="112" r="4.5" fill="#18695d"/>
+<circle cx="311.5" cy="112" r="4.5" fill="#fafcf9" stroke="#18695d" stroke-width="2"/>
+<text x="251.875" y="140" font-size="16" fill="#18695d" font-weight="600" text-anchor="middle" >9/16</text>
+<text x="311.5" y="140" font-size="16" fill="#18695d" font-weight="600" text-anchor="middle" >3/4</text>
+</g>
+</svg>
+<div class="math-visual-controls" data-math-controls hidden>
+  <button type="button" data-math-next aria-controls="arithmetic-interval-example-image">從 A 重看</button>
+  <output data-math-result aria-live="polite">讀到 ABB</output>
+</div>
+<figcaption>前綴 10111 的整段都在 ABB 區間內。空心端點不包含在內。</figcaption>
+</figure>
+</section>
+<section id="arithmetic-length"><h2>整串的取整開銷</h2>
+<p>長度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mo>ℓ</mo><annotation encoding="application/x-tex">\ell</annotation></semantics></math> 的二進位前綴圈出寬度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mrow><mi>−</mi><mo>ℓ</mo></mrow></msup><annotation encoding="application/x-tex">2^{-\ell}</annotation></semantics></math> 的二進網格區間。若網格寬度不超過目標區間長度的一半，從目標左端往右找第一個網格點，還至少有一整格能落在目標中。因此 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">⌈</mo><mi>−</mi><msub><mo>log</mo><mn>2</mn></msub><mi>p</mi><mrow><mo stretchy="true" form="prefix">(</mo><msup><mi>x</mi><mi>n</mi></msup><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="false" form="postfix">⌉</mo><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\lceil-\log_2p(x^n)\rceil+1</annotation></semantics></math> 位就足夠選到這樣的前綴。若模型不準，這裡的長度跟隨模型機率，編碼器與解碼器仍可在共用模型下正確還原。真實系統須明定有限精度、樣本數或結尾、和更新模型的規則。</p>
+</section>
+<section id="lz78-dictionary"><h2 data-topic-terms="Lempel–Ziv 字典編碼|Lempel-Ziv coding|LZ78">字典索引如何同步增加？</h2>
+<p>LZ78 從索引 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>0</mn><annotation encoding="application/x-tex">0</annotation></semantics></math> 的空片語開始。每一步找「未讀資料以哪個既知片語開頭」的最長匹配，輸出該索引和緊接的一個新符號，將兩者合成新片語插入字典。解碼器收到同一索引與符號，也能順次加上同一條目，因為這個索引當時已在字典中。若未讀尾段恰是一個既有片語，後面沒有新符號，可用約定的終止記號表示最後只傳索引。實際位元串還須有一致的索引位數與封裝規則。</p>
+<p>例如讀入 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>011011</mn><annotation encoding="application/x-tex">011011</annotation></semantics></math>，新片語依序是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>10</mn><mo>,</mo><mn>11</mn></mrow><annotation encoding="application/x-tex">0,1,10,11</annotation></semantics></math>。因此送出的配對為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>0</mn><mo stretchy="true" form="postfix">)</mo></mrow><mo>,</mo><mrow><mo stretchy="true" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">(0,0),(0,1),(2,0),(2,1)</annotation></semantics></math>。第一個分量是字典索引，所以第三個配對的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math> 代表先前存好的片語 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math>。標準 LZ78 在有限字母的平穩遍歷來源下可漸近達到熵率，短資料仍有索引與封裝成本。</p>
+</section>
+<section id="practice" data-reader-check><h2>自查</h2>
+<p>算術編碼短例的最終區間若改選六位前綴 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>101101</mn><annotation encoding="application/x-tex">101101</annotation></semantics></math>，能否解回同一串？如何檢查？</p>
+<details class="reading-check">
+<summary>檢查答案</summary>
+<p>可以。這個前綴是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>45</mn><mi>/</mi><mn>64</mn></mrow><annotation encoding="application/x-tex">45/64</annotation></semantics></math>，代表區間 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>45</mn><mi>/</mi><mn>64</mn><mo>,</mo><mn>46</mn><mi>/</mi><mn>64</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[45/64,46/64)</annotation></semantics></math>，完全落在原本的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mn>45</mn><mi>/</mi><mn>64</mn><mo>,</mo><mn>48</mn><mi>/</mi><mn>64</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[45/64,48/64)</annotation></semantics></math>。半開區間含左端，解碼端用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>45</mn><mi>/</mi><mn>64</mn></mrow><annotation encoding="application/x-tex">45/64</annotation></semantics></math> 就會沿同一條細分路徑解回 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>B</mi><mi>B</mi></mrow><annotation encoding="application/x-tex">ABB</annotation></semantics></math>。</p>
+</details>
+</section>
+<section id="sources"><h2>教材與銜接</h2>
+<p>LZ78 的前綴索引與熵率對照陳伯寧《資訊理論》Ch3 印刷 I:3-91–93。算術編碼的區間遞推與有限位表示對照 MacKay《Information Theory, Inference, and Learning Algorithms》印刷 pp.111–115 §6.2。例題、終止案例與用網格解釋長度界為本站自編。 <a href="https://video.ocw.nycu.edu.tw/pub/inft072/handout/Chapter%203.pdf#page=92">陳伯寧 Ch3 講義</a> · <a href="https://oa.ee.tsinghua.edu.cn/ouzhijian/pgm/pgm-pdf/MacKay%20book.pdf">MacKay 教材 §6.2</a></p>
+</section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script><script type="module" src="/principle-explorer-pages/mathematics/lesson-visuals.mjs"></script></body></html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hamilton 路徑與迴路：刪點後怎麼判斷無解？｜原理探索所</title>
+<meta name="description" content="用同一個五點圖找到 Hamilton 路徑，再用刪點後的連通分量證明 Hamilton 迴路不存在。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head><body class="reading-width-pilot"><main data-article-body id="main">
+<header><p class="ui-eyebrow">數學 / 離散數學 / <a href="/principle-explorer-pages/mathematics/units/graphs/#extension">圖論入門</a> / 選讀</p>
+<h1 data-search-alias="Hamiltonian path|Hamilton cycle|哈密頓路徑|哈密頓迴路">Hamilton 路徑與迴路：刪點後怎麼判斷無解？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/article-covers/graph-hamilton-paths.svg" width="520" height="152" alt="原本能一筆走過各點，刪去中間的兩點後，剩下的三點互不相通。" fetchpriority="high" decoding="async">
+  <a class="article-cover-link" href="#separating-vertices">看刪點圖解</a>
+</div>
+<!-- article-cover:end -->
+<p class="lead">Hamilton 路徑讓每個頂點恰好到一次。若走完後還能用一條邊回到起點，就得到 Hamilton 迴路。要證明走法存在，可以直接列出頂點順序。要證明無解，可以試著刪去幾個點，看看剩下的分量多不多。</p></header>
+
+<section id="definition"><h2 tabindex="-1" data-topic-terms="Hamilton 路徑|Hamilton 迴路|哈密頓路徑|哈密頓迴路">逐點走，先核相鄰配對</h2>
+<p>本篇考慮至少三個頂點的有限簡單無向圖。列 Hamilton 路徑時，相鄰兩項必須有邊，而且原圖的每個頂點都要在表中恰出現一次。列迴路時，只在末尾再寫一次起點，表示閉合。原圖中有些邊可以不用走。若改成要求每條邊走一次，就回到<a href="/principle-explorer-pages/mathematics/graph-euler-trails/#edges">歐拉路徑</a>的問題。</p>
+</section>
+
+<section id="separating-vertices"><h2 tabindex="-1" data-topic-terms="Hamilton 反例|刪點判準|Hamilton 刪點與分量|Hamilton 不存在">刪掉兩點，為什麼三個分量就夠排除迴路？</h2>
+<p>看同一張五點圖。沿粗線走 C → A → D → B → E，四步都有邊，五點也都到了。再暫時刪去 A、B 和接在它們上的邊。</p>
+<figure class="map" id="cut-diagram"><svg data-lesson-diagram xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 174" role="img" aria-labelledby="hamilton-cut-title" lang="en" text-anchor="middle" font-family="system-ui, sans-serif">
+<title id="hamilton-cut-title">The thick edges trace C, A, D, B, E through all five vertices. Removing A and B leaves C, D and E as three isolated components.</title>
+<g data-state="original">
+<text x="105" y="20" fill="#183e30" font-size="18" font-weight="700">A Hamilton path</text>
+<g stroke-linecap="round"><line data-edge="AE" x1="70" y1="48" x2="167" y2="126" stroke="#81988e" stroke-width="2" stroke-dasharray="4 4"/><line data-edge="BC" x1="140" y1="48" x2="43" y2="126" stroke="#81988e" stroke-width="2" stroke-dasharray="4 4"/><line data-edge="AC" x1="70" y1="48" x2="43" y2="126" stroke="#17695f" stroke-width="4" data-path="true"/><line data-edge="AD" x1="70" y1="48" x2="105" y2="126" stroke="#17695f" stroke-width="4" data-path="true"/><line data-edge="BD" x1="140" y1="48" x2="105" y2="126" stroke="#17695f" stroke-width="4" data-path="true"/><line data-edge="BE" x1="140" y1="48" x2="167" y2="126" stroke="#17695f" stroke-width="4" data-path="true"/></g>
+<g data-vertex="A" transform="translate(70 48)"><circle r="12" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="5.7" fill="#183e30" font-size="17" font-weight="700">A</text></g>
+<g data-vertex="B" transform="translate(140 48)"><circle r="12" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="5.7" fill="#183e30" font-size="17" font-weight="700">B</text></g>
+<g data-vertex="C" transform="translate(43 126)"><circle r="12" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="5.7" fill="#183e30" font-size="17" font-weight="700">C</text></g>
+<g data-vertex="D" transform="translate(105 126)"><circle r="12" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="5.7" fill="#183e30" font-size="17" font-weight="700">D</text></g>
+<g data-vertex="E" transform="translate(167 126)"><circle r="12" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="5.7" fill="#183e30" font-size="17" font-weight="700">E</text></g>
+<text x="105" y="163" fill="#183e30" font-size="16" font-weight="650">C → A → D → B → E</text></g>
+<line x1="210" x2="210" y1="17" y2="153" stroke="#9baea3" stroke-width="1" stroke-dasharray="3 4"/>
+<g data-state="removed" transform="translate(210 0)">
+<text x="105" y="20" fill="#183e30" font-size="18" font-weight="700">Remove A and B</text>
+<g data-vertex="C" transform="translate(43 126)"><circle r="12" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="5.7" fill="#183e30" font-size="17" font-weight="700">C</text></g>
+<g data-vertex="D" transform="translate(105 126)"><circle r="12" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="5.7" fill="#183e30" font-size="17" font-weight="700">D</text></g>
+<g data-vertex="E" transform="translate(167 126)"><circle r="12" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="5.7" fill="#183e30" font-size="17" font-weight="700">E</text></g>
+<text x="105" y="163" fill="#183e30" font-size="16" font-weight="650">3 components</text></g>
+</svg><figcaption>左圖粗線走遍五點，虛線是原圖中這次沒走的邊。右圖的 C、D、E 各自成一個分量。</figcaption></figure>
+<p>刪兩點後剩三個分量。如果原來有一條走遍五點的迴路，從那條迴路挖掉兩點，最多只能剩兩段。那兩段不可能覆蓋彼此無路可通的三組頂點。所以原圖有 Hamilton 路徑，但沒有 Hamilton 迴路。</p>
+<p>這個比較可以用於任意刪點集合 <i>S</i>。想像原圖真的有一條走遍所有點的路。只看那條路，在每個被刪的點切開，得到的非空段數有上限。把原圖中其餘未刪的邊加回，只可能把幾段連起來。因此<strong>剩下的分量數不能超過段數上限</strong>。</p>
+<ul>
+<li><strong>要有 Hamilton 迴路：</strong>刪一個點先把環打開成一段。再每刪一個點，最多多出一段。對任何非空 <i>S</i>，刪後分量最多 |<i>S</i>| 個。</li>
+<li><strong>要有 Hamilton 路徑：</strong>原路從一段開始。對任何 <i>S</i>，每刪一個點最多多出一段，刪後分量最多 |<i>S</i>| ＋ 1 個。</li>
+</ul>
+<p>找出一組 <i>S</i> 超過對應上限，就能證明無解。若這次刪完仍在上限內，可以另選一組 <i>S</i>，或直接找一條確切的走法。</p>
+</section>
+
+<section id="practice"><h2 tabindex="-1">自查：同樣兩個轉接點，再多接一點</h2>
+<p>在上圖加一個頂點 F，只連 AF 和 BF。刪去 A、B 後有幾個分量？原圖還有 Hamilton 路徑嗎？</p>
+<details><summary>看解答：把分量數跟路徑上限比</summary><p>刪去 A、B，剩下 C、D、E、F 四個孤立分量。刪兩點最多把一路分成三段，少於四個分量，所以原圖沒有 Hamilton 路徑。迴路的上限更只有兩段，也不可能。</p></details>
+</section>
+
+<section id="reading"><h2 tabindex="-1">來源與回讀</h2>
+<p><a href="https://discrete.openmathbooks.org/pdfs/dmoi4.pdf#page=164">Oscar Levin 第 4 版 §2.4.3（印刷第 144–145 頁）</a>介紹逐點走的定義與反例。<a href="https://facultyweb.kennesaw.edu/mlavrov/courses/graph-theory/lecture18.pdf#page=4">Mikhail Lavrov《Graph Theory》第 18 講</a>用刪點後的分量排除 Hamilton 迴路。本篇沿同一小圖將推理延伸到開放路徑。</p>
+<p><a href="/principle-explorer-pages/mathematics/graph-euler-trails/#edges">回讀歐拉路徑</a> · <a href="/principle-explorer-pages/mathematics/units/graphs/#extension">回圖論單元延伸閱讀</a></p>
+</section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ramsey 與極值圖論 · 圖論｜原理探索所</title><meta name="description" content="先用鴿籠證單色三角形，再找禁止三角形與大團時的最大邊數。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+</head>
+<body class="unit-index" data-atlas-domain="domain-math">
+<main class="unit-page unit-roadmap">
+<header class="unit-intro"><h1>Ramsey 與極值圖論</h1><p class="unit-summary">先用鴿籠證單色三角形，再找禁止三角形與大團時的最大邊數。</p><p class="unit-count">3 篇文章</p></header>
+<section class="unit-section unit-directory" id="route"><h2 id="article-directory">文章目錄</h2>
+<ol id="curriculum-directory" data-directory="articles" aria-label="文章目錄">
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/graph-theory/ramsey-monochromatic-triangles/"><span class="directory-number">01</span><span class="directory-copy"><strong>Ramsey 數與單色三角形</strong><span class="directory-note">在五點構造反例，對六點證全稱保證，再推一般 Ramsey 上界。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/graph-theory/mantel-triangle-free-graphs/"><span class="directory-number">02</span><span class="directory-copy"><strong>Mantel 定理：禁止三角形的最大邊數</strong><span class="directory-note">用邊兩端的度數不等式，證明無三角形圖的精確邊數界。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/graph-theory/turan-forbidden-cliques/"><span class="directory-number">03</span><span class="directory-copy"><strong>Turán 定理：禁止大團時怎麼連最多邊？</strong><span class="directory-note">先平衡分組，再用最大團和強歸納證明一般禁團的精確上界。</span></span></a></li>
+</ol></section>
+<section class="unit-section unit-guide" id="check"><h2>單元自查</h2>
+<a class="unit-link" href="/principle-explorer-pages/mathematics/graph-theory/turan-forbidden-cliques/#practice">開始自查</a>
+<div id="six-vertex-review">
+<h3>累積自查｜六點圖的禁形、賽程與因子</h3>
+<p>先用 A、B、C 和 D、E、F 分兩組，跨組全連，組內無邊。第三問另建一張圖。</p>
+<ol>
+<li>原圖為何達到六點無三角形圖的邊數上限？若加一條 AB，新增幾個三角形？</li>
+<li>跨組連線是待排的場次，每個地點每輪最多一場。最少幾輪能排完？</li>
+<li>另將六點分成 AD、BE、CF 三組，跨組全連。此圖達到禁四點團的邊數上限嗎？分成兩個 2-因子（每點度數均為 2 的生成子圖）。任何這樣的分解都至少有一個 Hamilton 環嗎？</li>
+</ol>
+<details class="note"><summary>核對答案</summary>
+<p>第一問，原圖有九條跨組邊，達到 Mantel 界。加入 AB 以後，A、B 共享 D、E、F 三個鄰點，正好新增 ABD、ABE、ABF 三個三角形。</p>
+<p>第二問，每點有三場，至少需三輪。可依序排 AD／BE／CF、AE／BF／CD、AF／BD／CE。每輪都涵蓋全點，九場恰好排一次。</p>
+<p>第三問，每對組有四條邊，三對共十二條，達到 Turán 界。第一個因子可取兩個三角形 A–B–C–A、D–E–F–D，第二個取六環 A–E–C–D–B–F–A。</p>
+<p>任意六點 2-因子若不是一個六環，就只能是兩個三角形。兩個三角形各用完自己三點之間的邊，另一個因子只剩連接兩個三角形的邊，為二分圖，無法再分成三角形，因此必為六環。</p>
+</details>
+<p>可回讀<a href="/principle-explorer-pages/mathematics/graph-theory/euler-to-two-factorization/#six-vertex-factorization">六點圖的兩個 2-因子</a>。</p>
+</div>
+</section>
+<footer class="unit-footer"><noscript><a class="unit-link" href="/principle-explorer-pages/mathematics/graph-theory/">返回圖論</a></noscript></footer>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script></body></html>

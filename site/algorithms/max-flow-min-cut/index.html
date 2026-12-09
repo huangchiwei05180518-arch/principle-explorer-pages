@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>最大流最小割與 Edmonds–Karp｜原理探索所</title><meta name="description" content="割把起點和終點分到兩側。跨出起點這一側的邊容量，決定任何流都不可能超過的上界。Edmonds–Karp 用 BFS 一輪輪找增廣路，最後從殘餘網路讀出剛好達到上界的最小割。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+
+</head>
+<body>
+<a class="skip" href="#main">跳至本文內容</a>
+<header><a class="brand" href="/principle-explorer-pages/courses/">原理探索所</a><a href="/principle-explorer-pages/algorithms/units/network-flow/#article-directory">文章目錄</a></header>
+<main id="main" data-article-body tabindex="-1">
+<section class="hero">
+<div class="eyebrow">資工 / 演算法 / 網路流與最小割</div>
+<h1 data-search-alias="最大流|最小割|Edmonds Karp|max flow|min cut">最大流最小割與 Edmonds–Karp</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/algorithms/lesson-visuals/flow-second-path.svg" width="640" height="234" alt="完成改道後，上下兩條路各送 1，總流值為 2。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">割把起點和終點分到兩側。跨出起點這一側的邊容量，決定任何流都不可能超過的上界。Edmonds–Karp 用 BFS 一輪輪找增廣路，最後從殘餘網路讀出剛好達到上界的最小割。</p>
+</section>
+
+<section id="cut-capacity">
+<h2 data-topic-terms="最小割|割容量|minimum cut|cut capacity">先用割求上界</h2>
+<p>沿用前篇的四個頂點，把 U 取成 {S}，W 放其餘所有點。原圖跨出 U 的邊只有 S→A、S→B，各有容量 1，合計是 2。前篇已找到可行流 2，因此這個流已是最大流，這個割也已是最小割。</p>
+<figure class="algorithm-map" data-reader-visual><img src="/principle-explorer-pages/algorithms/lesson-visuals/flow-cut-capacity.svg" width="640" height="234" alt="最小割左側只有 S，跨出的兩條邊各有容量 1。"><figcaption>虛線隔開割的兩側，琥珀色標出從 U 指向 W 的兩條邊。</figcaption></figure>
+<p>理由是，將 U 中各頂點的淨流出加起來。U 內部的邊在兩端正負抵消，中繼點的淨流出也是零。所以總和就是 S 的淨流出，等於跨割流出去的量減掉流回來的量。前者最多是割容量，後者至少是零。因此任何可行流都不會超過任一割的容量。</p>
+<div id="check-cut-backflow" data-reader-check>
+<h3>自查｜回流跨過割線，怎麼算淨流量和割容量？</h3>
+<p>有向網路只有起點 S、中繼點 A、B、終點 T，以及下表四條原邊。表中給的是一組可行流。</p>
+<table>
+<caption>原邊的流量和容量</caption>
+<thead><tr><th scope="col">原邊</th><th scope="col">流量</th><th scope="col">容量</th></tr></thead>
+<tbody>
+<tr><th scope="row">S→B</th><td>3</td><td>3</td></tr>
+<tr><th scope="row">B→A</th><td>2</td><td>2</td></tr>
+<tr><th scope="row">A→T</th><td>2</td><td>2</td></tr>
+<tr><th scope="row">B→T</th><td>1</td><td>1</td></tr>
+</tbody>
+</table>
+<p>取 U＝{S, A}、W＝{B, T}。算出從 U 流到 W 的量、從 W 流回 U 的量、跨割淨流量和割容量。單靠這個割能證明目前流量最大嗎？若不能，請找一個能證明它的割。</p>
+<details>
+<summary>核對流量、割容量與最優證明</summary>
+<p>從 U 到 W 的 S→B 和 A→T 合計送出 3＋2＝5。B→A 跨回 U，送回 2，所以跨割淨流量是 5−2＝3。割容量只加 U→W 的容量，等於 3＋2＝5，不加也不減 B→A 的容量。B→T 留在 W 裡，不計入兩者。</p>
+<p>這個割只證明流值不超過 5，還不能證明流值 3 已經最大。改取 U＝{S}、W＝{A, B, T}，唯一從 U 跨到 W 的原邊是 S→B，容量是 3；可行流值也等於 3，因此已經最大。</p>
+</details>
+</div>
+</section>
+<section id="reachable-cut">
+<h2 data-topic-terms="最大流最小割定理|殘餘可達集合|max-flow min-cut theorem|reachable cut">找不到增廣路時，從殘餘圖讀出最小割</h2>
+<p>令 U 包含殘餘圖中從 S 能走到的所有點，W 放其餘的點。如果沒有增廣路，T 必在 W。此時從 U 到 W 不可能再有正的殘餘容量，因為只要多走一步，就能把那個點也放進 U。</p>
+<ul><li>原圖每條 U→W 邊都已滿。若還能正向加流，W 的端點就可達。</li><li>原圖每條 W→U 邊的流量都是零。若還有流，反向殘餘邊便可從 U 走回 W。</li></ul>
+<p>所以跨割淨流出恰等於割容量。這就是最大流最小割定理提供的驗證方式。如果有一組可行流和一個割，兩者數值相等，只靠容量限制、守恆與原圖就能核對最優性。</p>
+<div id="check-reachable-cut" data-reader-check>
+<h3>自查｜同一張網路，什麼時候才能從殘餘圖讀出最小割？</h3>
+<p>起點是 S、終點是 T，中繼點是 A、B、C。下表列出全部六條有向原邊，甲、乙是同一張網路的兩組可行流。</p>
+<table>
+<caption>原邊容量，以及甲、乙各邊的流量</caption>
+<thead><tr><th scope="col">原邊</th><th scope="col">容量</th><th scope="col">甲的流量</th><th scope="col">乙的流量</th></tr></thead>
+<tbody>
+<tr><th scope="row">S→A</th><td>1</td><td>1</td><td>1</td></tr>
+<tr><th scope="row">S→B</th><td>2</td><td>0</td><td>1</td></tr>
+<tr><th scope="row">A→B</th><td>1</td><td>1</td><td>1</td></tr>
+<tr><th scope="row">B→C</th><td>1</td><td>0</td><td>1</td></tr>
+<tr><th scope="row">B→T</th><td>1</td><td>1</td><td>1</td></tr>
+<tr><th scope="row">C→T</th><td>1</td><td>0</td><td>1</td></tr>
+</tbody>
+</table>
+<p>分別在甲、乙的殘餘圖上從 S 出發。若能到 T，寫出一條每段都有正殘餘容量的路。若不能，列出從 S 可達的集合 U 和其餘頂點 W，說明 A 為什麼在這一側，再算原圖的割容量與流值，判斷能否證明最優。</p>
+<details>
+<summary>核對兩組可達性與最小割</summary>
+<p><strong>甲：</strong>S→B→C→T 的殘餘容量依序是 2、1、1。T 仍可達，把所有可達點放在 U 就不能把 S、T 分開。這不表示原圖沒有其他割，而是目前還不能用可達集合構造最小割。</p>
+<p><strong>乙：</strong>S→B 尚有殘餘容量 1；接著可沿 B→A 撤回 A→B 上的 1，雖然原圖沒有 B→A。S→A 已滿，但 A 仍可達。B→C、B→T 已滿，其他剩餘方向也走不到 C 或 T，因此 U＝{S, A, B}、W＝{C, T}。原圖跨出 U 的只有 B→C、B→T，割容量為 1＋1＝2。S 淨流出也是 2，等於割容量，所以乙是最大流，這是最小割。</p>
+</details>
+</div>
+</section>
+<section id="ford-fulkerson-integer-termination">
+<h2>整數容量時，任選增廣路也會停</h2>
+<p>「找不到增廣路時已是最大流」是判準，還得說明演算法何時一定能到達這一步。若原邊容量都是<strong>非負整數</strong>，從零流出發，Ford–Fulkerson 每輪可任選一條正殘餘容量的 S→T 路，並送滿該路的瓶頸。</p>
+<p>起初每條流量是 0。若本輪開始時流量都是整數，可加量與可撤回量也是整數，所以這條路的最小殘餘容量是<strong>至少 1</strong> 的整數。沿路加減這個量之後，每條原邊的流量仍是整數，總流值至少增加 1。流值又不會超過最大流值 <var>F</var>，因此成功增廣最多 <var>F</var> 次；最後由無增廣路的判準知道結果已最優。</p>
+<p>用鄰接串列，從 S 找路與回推更新每輪最多掃 <var>O</var>(<var>E</var>) 條邊。不計初始化，連最後一次找不到路在內花 <var>O</var>(<var>E</var>(<var>F</var>＋1))；<var>F</var> ≥ 1 時即為講義的 <var>O</var>(<var>EF</var>)。這個界依賴容量的數值，不只是輸入位數；把容量換成任意實數時，正增廣量未必有固定下限，任選路可能不停。下一節以 BFS 固定選路規則，得到不依賴 <var>F</var> 的界。</p>
+<div id="check-integer-termination" data-reader-check><h3>自查｜送出 1 之後最多還能增廣幾次？</h3>
+<p>有向圖只有 S、A、B、T 四點，五條邊的容量為 S→A：4、S→B：3、A→B：1、A→T：3、B→T：4。從零流沿 S→A→B→T 送滿瓶頸後，僅用 S 的出邊上界與整數性，給出還可能成功增廣幾次的上界，並說明為什麼這不等於知道實際輪數。</p>
+<details><summary>查看解答</summary><p>第一輪瓶頸是 1，當前流值也是 1。S 的總出邊容量是 4＋3＝7，還能增長至多 6；每次至少增加 1，所以還可能成功增廣至多 6 次。這不是實際輪數：此時可選 S→A→T 和 S→B→T，各再送 3，兩輪就到流值 7。</p></details></div>
+</section>
+<section id="edmonds-karp">
+<h2 data-topic-terms="Edmonds–Karp|Edmonds Karp|BFS 增廣路|shortest augmenting path">Edmonds–Karp 每輪用 BFS 選一條路</h2>
+<p>每條正殘餘容量的邊都算一步。用 <a href="/principle-explorer-pages/algorithms/bfs-shortest-path/">BFS</a> 找從 S 到 T 邊數最少的路，沿前驅回推，再用路上的最小殘餘容量更新。BFS 比較的是步數，容量用於決定這一輪送多少。</p>
+<p>在這張圖，從零流開始，BFS 會先找到 S→A→T 或 S→B→T，兩條都只走兩步。更新後走另一條，流值升到 2。下一輪找不到 T，把仍可達的 {S} 交回去，就得到圖上的割。</p>
+<h3 id="edmonds-karp-bound">為什麼容量變大，不會讓 BFS 版本的上界變大？</h3>
+<p>設 V 是頂點數、E 是原始邊數。Edmonds–Karp 會增廣至多 O(VE) 次。用鄰接串列與按需建立的前驅表，每輪 BFS、回推與更新所掃的邊數是 O(E)，所以總時間為 O(VE²)（另有 O(V+E) 的初始化）。這裡計的是演算法的操作次數，不是大整數運算的位元成本。</p>
+<p>關鍵是增廣後，從 S 到各頂點的最短步數不會縮短。同一個方向如果已用到殘餘容量歸零，要再用到歸零，得先沿反方向把容量補回來。這一來一回，會讓那個方向的起點離 S 至少再遠兩步。最短路最多 V−1 步，所以每個方向至多歸零 O(V) 次；每輪至少有一個方向歸零，一共又只有 O(E) 個方向。</p>
+<p>對照前一節：任選增廣路時，整數只保證每次至少多送 1，所以那個上界依賴最大流值；改用 BFS 以後，限制次數的是路在圖上能變長幾次，不是管線上標的容量有多大。</p>
+<details><summary>選讀｜增廣次數為什麼至多是 O(VE)？</summary>
+<p>先看為什麼增廣後的 BFS 距離不會縮短。若增廣後有點距離縮短，沿一條新最短路取第一個縮短的點 v，令 u 為前一點。u 的距離沒有縮短。若 u→v 原本就存在，舊距離至多是舊 u 的距離再加 1，因而不會大於新距離。若 u→v 是剛新增的，上一輪必走過反向 v→u，當時 u 比 v 遠 1。於是新 v 反而至少比舊 v 遠 2。兩種情況都矛盾。</p>
+<p>每輪增廣至少使一條邊的殘餘容量歸零。若方向 u→v 要再次從正容量變成零，中間必先沿 v→u 增廣。前一次 u→v 歸零時，v 比 u 遠 1。走反向時，u 比 v 遠 1。由於距離不會縮短，從 S 到 u 的 BFS 距離已至少增加 2。有路時距離至多 V−1，故每個殘餘方向至多歸零 O(V) 次。方向數是 O(E)，所以總增廣 O(VE) 次。</p>
+</details>
+<h3 id="edmonds-karp-real-capacities">容量不是整數，BFS 版本還會停嗎？</h3>
+<p>會。有限網路的容量即使是非負實數，只要能精確比較並更新殘餘容量，Edmonds–Karp 仍會停止。上面的證明只用兩件事：增廣後的 BFS 距離不會縮短，每輪至少使一個殘餘方向的容量歸零；不必假設每輪至少多送 1。這個輪數上界不包含數值表示或運算成本。下節的 Python 範例只接受非負整數容量，是這份程式的限制，不是定理的條件。</p>
+<div id="check-edmonds-karp-real-capacities" data-reader-check>
+<h4>自查｜一條容量是 √2 的邊</h4>
+<p>網路只有 S、A、T，原邊容量為 S→T：√2、S→A：√2、A→T：1。從零流開始，假設能精確計算。用 BFS 選路，前兩次成功增廣各走哪條路、送多少？最後的流值是多少？下節附的 Python 範例能直接輸入這組容量嗎？</p>
+<details><summary>核對增廣順序、流值和程式限制</summary>
+<p>BFS 先選一步就到 T 的 S→T，送 √2；再選 S→A→T，瓶頸為 1。流值是 √2＋1。取 U＝{S, A}、W＝{T}，跨出 U 的兩條原邊都已滿，割容量也是 √2＋1，因此已達最大流。兩個方向的殘餘更新在精確算術下仍成立，但這份 Python 範例會拒絕非整數容量，不能直接代入。</p>
+</details>
+</div>
+<div id="check-edmonds-karp-bound" data-reader-check><h3>自查｜把容量全部放大一百倍</h3>
+<p>一張有 6 個頂點、8 條正整數容量邊的網路，原本最大流值是 7。只把每條邊的容量乘 100，頂點和接線都不改；兩種方法都從零流開始。任選增廣路時，「每次至少多送 1」給的次數上界現在是多少？Edmonds–Karp 的 O(VE) 次數上界是否也要乘 100？說明這兩個上界為何反應不同。</p>
+<details><summary>看解答</summary><p>用原最大流的每邊流量乘 100，可得到新圖的可行流 700；任何新圖的可行流除以 100，又會成為原圖的可行流，所以新最大流值恰是 700。只憑整數與「每次至少多送 1」，可以保證最多 700 次，並不是說一定要跑 700 次。Edmonds–Karp 不用把 O(VE) 上界乘 100，因為 V、E 不變，而這個界只數方向用盡的次數。不因此宣稱實際執行次數一定等於上界。</p></details>
+</div>
+</section>
+<section id="implementation">
+<h2>用 Python 檢查流量與割</h2>
+<p>輸入列出頂點、原邊和非負整數容量。同一對頂點使用一個原方向。程式為每條原邊保留兩個殘餘方向，更新時一減一加。最後一次 BFS 找不到 T，回傳流值、每條原邊的流量，以及從 S 還能到的割左側集合。</p>
+<h3 id="implementation-split-antiparallel">原圖有雙向邊，怎麼讀回程式結果？</h3>
+<p>這份 Python 程式不接受同一對頂點的兩個原始方向。先用<a href="/principle-explorer-pages/algorithms/network-flow/#split-antiparallel-edge">中繼點轉換</a>拆開其中一邊。讀回結果時，新邊的兩段流量必相等，取其中一個值還原成原邊流量，不是把兩段加起來。最大流值不用換算。</p>
+<p>如要在原圖標出<a href="#reachable-cut">最小割</a>，從程式回傳的割左側集合移除新增的中繼點即可。理由是每一條原本從左側指向右側的被拆邊，兩段中至少有一段同容量的邊跨向右側；因此投影回原圖的割容量不會增加。最大流值又沒有改，原圖的割容量不能比它小，所以投影後仍是最小割。</p>
+<div id="check-implementation-split-antiparallel" data-reader-check><h4>自查｜把 Python 輸出轉回原來的圖</h4><p>原圖只有 S→B（5）、B→A（4）、A→B（6）、A→T（3），括號內是容量。先把 B→A 拆成 B→X→A。程式回傳最大流值 3、B→X 與 X→A 各送 3，以及割左側集合 {S, A, B, X}。回到原圖時，B→A 的流量、最大流值、割左側集合和割容量各是多少？</p><details><summary>看解答</summary><p>B→A 流量是 3，不是 6；最大流值仍是 3。移除只在新圖出現的 X，原圖的割左側是 {S, A, B}。只有 A→T 從左側跨到右側，容量是 3，等於最大流值。</p></details></div>
+<p class="figure-note">中繼點轉換與割的判準對照 <a href="https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2012/7c2927794e61bd70c14c07728fa54375_MIT6_046JS12_lec13.pdf#page=7">MIT 6.046J（2012 春）第 13 講，頁 7–9</a>；自查為本站自編。</p>
+
+<details><summary>展開完整程式</summary>
+<pre aria-label="Edmonds–Karp 與最小割範例" data-language="python"><code>from collections import deque
+
+
+def edmonds_karp(vertices, capacities, source, sink):
+    &quot;&quot;&quot;Return the maximum flow value, original-edge flows, and the source side of a minimum cut.&quot;&quot;&quot;
+    neighbors = {node: [] for node in vertices}
+    if source == sink or source not in neighbors or sink not in neighbors:
+        raise ValueError(&quot;Source and sink must be two distinct vertices.&quot;)
+
+    residual = {}
+    for (u, v), capacity in capacities.items():
+        if u not in neighbors or v not in neighbors or u == v or (v, u) in capacities:
+            raise ValueError(&quot;Use known vertices, distinct endpoints and only one original direction per pair.&quot;)
+        if type(capacity) is not int or capacity &lt; 0:
+            raise ValueError(&quot;Capacities must be nonnegative integers.&quot;)
+        residual[u, v] = capacity
+        residual[v, u] = 0
+        neighbors[u].append(v)
+        neighbors[v].append(u)
+
+    total = 0
+    while True:
+        parent = {source: source}
+        queue = deque([source])
+        while queue and sink not in parent:
+            u = queue.popleft()
+            for v in neighbors[u]:
+                if v not in parent and residual[u, v] &gt; 0:
+                    parent[v] = u
+                    queue.append(v)
+
+        if sink not in parent:
+            flows = {edge: capacity - residual[edge] for edge, capacity in capacities.items()}
+            return total, flows, set(parent)
+
+        path = []
+        v = sink
+        while v != source:
+            u = parent[v]
+            path.append((u, v))
+            v = u
+
+        amount = min(residual[edge] for edge in path)
+        for u, v in path:
+            residual[u, v] -= amount
+            residual[v, u] += amount
+        total += amount
+
+
+if __name__ == &quot;__main__&quot;:
+    capacities = {(&quot;S&quot;, &quot;A&quot;): 1, (&quot;S&quot;, &quot;B&quot;): 1, (&quot;A&quot;, &quot;B&quot;): 1, (&quot;A&quot;, &quot;T&quot;): 1, (&quot;B&quot;, &quot;T&quot;): 1}
+    value, flows, source_side = edmonds_karp(&quot;SABT&quot;, capacities, &quot;S&quot;, &quot;T&quot;)
+    print(value)
+    print(flows)
+    print(sorted(source_side))
+</code></pre>
+</details>
+<p>執行範例會印出流值 2。A→B 的流量為 0，割左側只包含 S。<a href="/principle-explorer-pages/algorithms/max-flow-min-cut/edmonds_karp.py" download>下載 Python 範例</a></p>
+</section>
+<section id="sources">
+<h2>來源與回讀</h2>
+<p>割的上界和最小割證明對照 <a href="https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/resources/lecture-13-incremental-improvement-max-flow-min-cut/">MIT 6.046J Lecture 13</a>與<a href="https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/bdafe05f4f3c20cabfd08d2fbd099f63_MIT6_046JS15_lec14A.pdf">Lecture 14 課堂投影片</a>。距離引理和複雜度對照 <a href="https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/ba74f89434fc261d9366ebf136c04b52_MIT6_046JS15_Recitation7.pdf">Recitation 7</a>。整數容量時的終止界對照 <a href="https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2012/7c2927794e61bd70c14c07728fa54375_MIT6_046JS12_lec13.pdf#page=6">MIT 6.046J（2012 春）第 13 講，頁 6，命題 13.2</a>；Edmonds–Karp 的增廣次數與總時間對照同講第 6–7 頁，命題 13.4。算例、程式與圖為本站自製。</p>
+<p><a href="/principle-explorer-pages/algorithms/network-flow/#residual-network">回讀殘餘網路</a> · <a href="/principle-explorer-pages/algorithms/bipartite-matching-via-flow/">下一篇：二分圖最大匹配</a> · <a href="/principle-explorer-pages/algorithms/units/network-flow/#article-directory">回單元文章目錄</a></p>
+</section>
+
+</main>
+<script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

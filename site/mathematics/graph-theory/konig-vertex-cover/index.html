@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>用兩個點蓋住四條邊，怎麼證明已經最少？｜原理探索所</title><meta name="description" content="選 F、C 兩點，就可以覆蓋全部四條邊。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-theory/figures.css"></head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/graph-theory/">圖論</a> / <a href="/principle-explorer-pages/mathematics/graph-theory/matching-and-cover/">匹配與頂點覆蓋</a></p>
+<h1>用兩個點蓋住四條邊，怎麼證明已經最少？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/graph-theory/previews/konig-vertex-cover.svg" width="620" height="190" alt="選 F、C 兩點，就可以覆蓋全部四條邊。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">沿用 A、B、F 三位志工和 C、D 兩個工作。兩組配對 A–C、F–D
+沒有共用頂點。如果想挑幾個頂點，讓每條邊至少接到其中一個，至少得為這兩條互不相交的邊各挑一點。這類集合叫頂點覆蓋。</p></header>
+<section id="matching-bound">
+<h2 data-topic-terms="匹配下界">由已配的邊得到下界</h2>
+<p>任何頂點覆蓋都要碰到每條已配邊，而匹配的邊彼此不共享端點。因此每條已配邊都得用不同的點覆蓋，覆蓋大小至少是匹配大小。Kőnig
+定理說，對有限二分圖，從某個最大匹配出發，一定找得到剛好等大的頂點覆蓋。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 210" role="img" aria-label="選 F、C 兩點，就可以覆蓋全部四條邊。" data-lesson-diagram>
+<polyline points="64.00,38.00 263.00,65.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="64.00,96.00 263.00,65.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="64.00,153.00 263.00,65.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="64.00,153.00 263.00,128.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="64" cy="38" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="64" y="42" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">A</text>
+<circle cx="64" cy="96" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="64" y="100" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">B</text>
+<circle cx="64" cy="153" r="12" fill="#ffd9ca" stroke="#2c7261" stroke-width="2"/>
+<text x="64" y="157" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">F</text>
+<circle cx="263" cy="65" r="12" fill="#ffd9ca" stroke="#2c7261" stroke-width="2"/>
+<text x="263" y="69" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">C</text>
+<circle cx="263" cy="128" r="12" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="263" y="132" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">D</text>
+<text x="164" y="186" fill="#a34b30" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Vertex cover: F and C</text>
+</svg><figcaption>選 F、C 兩點，就可以覆蓋全部四條邊。</figcaption></figure>
+</section>
+<section id="alternating-reachability">
+<h2 data-topic-terms="Kőnig 定理|König theorem|最小頂點覆蓋">從所有未配的左點出發</h2>
+<p>設左右部為
+L、R。沿左到右只走未配邊，沿右到左只走已配邊。從所有未配的左點起走，把可達集合記成左側
+ZL、右側 ZR。最後挑「左側沒走到的點」和「右側走到的點」。</p>
+<p>先證這組點覆蓋每條邊。考慮一條 x–y，其中 x 在左、y 在右。若 x
+沒走到，已把 x 選進覆蓋。若 x 走到了，而且這是未配邊，就可以從 x 走到
+y，所以選了 y。若這是已配邊，x 不是起點，必定是從它的配對 y 走回來，仍有
+y 已被選。</p>
+<p>再數頂點。若某個走到的右點未配，就得到一條增廣路，與匹配最大矛盾。所有未配左點一開始都在可達集合內，因此也沒被選。對每條已配邊，兩端要嘛都可達，要嘛都不可達：右端可達就沿已配邊走回左端，已配左端可達也必從右端走來。於是一對恰好選一個，覆蓋和最大匹配一樣大。</p>
+</section>
+<section id="cover-example">
+<h2>把選點規則套回例子</h2>
+<p>取 A–C、F–D 為匹配，未配的左點是 B。可沿 B–C 走到 C，再沿配對邊回到
+A，無法到 F、D。故選左側的 F 和右側的 C。C 蓋住 A–C、B–C、F–C，F 蓋住
+F–D。只選一點不可能蓋住兩條不相交的已配邊，故最小覆蓋就是 2。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜改成三角形</h2>
+<p>三角形的最大匹配和最小頂點覆蓋各是多少？</p>
+<details class="note"><summary>核對答案</summary><p>任兩條邊必共用一個端點，所以最大匹配大小為
+1。選一點只能蓋住兩邊，第三邊仍露出來；任選兩點即可蓋住全部，因此最小覆蓋大小為
+2。這說明等式需要二分圖條件。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Chartrand–Zhang《A First Course in Graph
+Theory》§8.1，PDF pp.234–236，提供頂點覆蓋定義。Kőnig 的交錯路構造見
+1931 年論文的<a href="https://arxiv.org/abs/2009.03780">英譯</a>。本地
+UCSD Math 154 第 22 講 pp.10–14 另用 Hall 條件推同一等式。</p><p><a href="/principle-explorer-pages/mathematics/graph-theory/matching-and-cover/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/graph-theory/augmenting-paths/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/graph-theory/planar-drawings-and-edge-bounds/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

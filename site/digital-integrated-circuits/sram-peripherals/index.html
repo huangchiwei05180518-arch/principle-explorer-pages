@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>從位線波形讀懂 SRAM 周邊｜原理探索所</title>
+<meta name="description" content="從位線波形讀懂 SRAM 周邊">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>從位線波形讀懂 SRAM 周邊</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/sram-peripherals-cover.svg" width="520" height="152" alt="預充電時兩條位線等高，選中單元後一條位線略降，讓感測電路辨出差值。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">SRAM 陣列用列解碼器選一條 WL，同一欄上的單元共用一對位線。欄多工器把要讀寫的欄接到周邊電路。讀取時由預充電與感測電路接手，寫入時則讓寫入驅動器控制位線。</p>
+<section id="row-column-decoding" class="level2">
+<h2>讀一個位址，要先選哪一列和哪一欄？</h2>
+<p>把記憶體縮成 4 列 × 4 欄，每個位址讀 1 位元。讓位址的高兩位 A[3:2] 選列，低兩位 A[1:0] 選欄。例如 <code>1001</code> 拆開是 <code>10</code> 和 <code>01</code>，所以選 WL2 與第 1 欄。列解碼器只開一條字線，但這條線會同時接通整列的四個單元。欄多工器才把其中一對 BL／BLB 接到共用感測器。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/b4-address-array.svg" width="410" height="293" loading="lazy" alt="位址 1001 選擇 WL2，並由欄多工器把第 1 欄的 BL 和 BLB 送入感測器，讀出 1。"><figcaption>從左往右沿 WL2 看這一列，再從第 1 欄沿成對的位線向下看到欄多工器。圖只畫讀取選址路徑，預充和寫入由同篇後面的電路說明。</figcaption></figure>
+<p>每一列都對應一個只有該組合才能成立的邏輯式。例如 WL2 的列條件是 A3 AND NOT A2。兩個條件先進 NAND，再接反相器，就得到 AND；再與讀取使能 READ 相乘。其餘三條字線各用另一組位元或反相。READ＝1 且位址穩定時，四條中恰有一條為 1，稱為 one-hot。READ＝0 時字線全為 0，這個模型也斷開欄選，因此沒有讀值。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/b4-address-decoder.svg" width="410" height="224" loading="lazy" alt="WL2 電路把 A3 和反相後的 A2 送進 NAND、反相器，最後和 READ 做 AND。四個字線輸出只有 WL2 等於 1。"><figcaption>把位址換成 <code>1011</code>，WL2 維持開啟，欄多工器改選第 3 欄。再停用 READ，看兩個選擇如何一起關閉。</figcaption></figure>
+<p>列數增加後，可以先算會重複用到的條件。講義用 4 個列位址位元選 16 條字線：把高、低兩組各做 4 個二輸入 NAND，得到兩組各有一條為 0 的結果。每條字線用一顆 NOR 合成相應的高、低組，兩條都為 0 輸出才為 1。若 16 條字線各做自己的兩顆 NAND，需要 32 顆；共享預解碼後只需 8 顆，後級 16 顆 NOR 都保留。這個數量比較未計反相與驅動，預解碼也不會自動消除長字線上的 RC。</p>
+<p>上圖是邏輯選址模型，只表示哪條字線與哪一欄被選中；不能從它讀出實際位線電壓。以位址 1011 自查時，WL2 不變，只有欄位從 1 改選 3。</p>
+</section>
+
+<section id="沿同一顆-6t-單元讀三段波形" class="level2">
+<h2>沿同一顆 6T 單元讀三段波形</h2>
+<p>下表是教學用 Level 1 模型、1.8 V 下的取樣，電壓均以 V 為單位。PC 是預充電開關的控制訊號，WE 只控制此例的位線寫入驅動器。</p>
+<div class="table-scroll"><table data-reading-table="standard" aria-label="讀寫不同時間的 SRAM 控制訊號與節點狀態">
+<thead>
+<tr>
+<th>約略時間</th>
+<th>操作</th>
+<th>PC／WL／WE</th>
+<th>BL／BLB</th>
+<th>Q／QB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1.0 ns</td>
+<td>單元保持 0，位線預充</td>
+<td>高／低／低</td>
+<td>1.80／1.80</td>
+<td>0.00／1.80</td>
+</tr>
+<tr>
+<td>2.1 ns</td>
+<td>讀取 0</td>
+<td>低／高／低</td>
+<td>0.14／1.80</td>
+<td>0.05／1.80</td>
+</tr>
+<tr>
+<td>5.7 ns</td>
+<td>寫入 1</td>
+<td>低／高／高</td>
+<td>1.80／0.00</td>
+<td>1.80／0.00</td>
+</tr>
+<tr>
+<td>7.5 ns</td>
+<td>寫入驅動移除，保持 1</td>
+<td>低／低／低</td>
+<td>1.80／0.00</td>
+<td>1.80／0.00</td>
+</tr>
+</tbody>
+</table></div>
+<figure><img src="/principle-explorer-pages/digital-integrated-circuits/previews/sram-read-write-wave.svg" width="570" height="270" alt="SRAM 的字線、差動位線與兩個儲存節點隨時間變化，讀取時 Q 保持低電位，寫入後 Q 維持高電位。"><figcaption>同一份 ngspice 波形。第二列的綠線是 BL，橘線是 BLB。第三列的綠線是 Q，橘線是 QB。垂直虛線標出表中取樣時刻。</figcaption></figure>
+<p>讀取時看 BL 先降、Q 有小幅抬升但未翻轉。此例為了把變化讀清楚，讓位線差繼續拉大。實際讀取會用感測放大器判別差動訊號，無須等低側掉到接近 0 V。表中最後一列的位線靠電容保留電位，判定寫入成功要看 <b>WL 關閉後 Q 與 QB 仍維持新資料</b>。</p>
+<p><b>自我檢查</b>　若讀取時預充電仍開著，為什麼感測容易失敗？預充電還在把位線拉回高電位，會抵銷儲存單元造成的差動變化。</p>
+</section>
+<section id="clocked-sense-amplifier">
+<h2>位線只差一點，怎麼讀成 0 或 1？</h2>
+<p>預充關閉後，WL 選中單元，儲存低電位那側的位線先下降。感測啟動 SAE 還是低電位時，兩顆 PMOS 隔離管導通，所以 BL 接到 S，BLB 接到 SB。底端 NMOS 截止，這時只先建立小差值。</p>
+<figure><img src="/principle-explorer-pages/digital-integrated-circuits/previews/sram-sense-lab.svg" width="440" height="319" alt="BL 與 BLB 各經 PMOS 隔離管接到 S 與 SB，SAE 同時接兩顆 PMOS 閘極與接地的 NMOS 閘極。兩個反相器交叉回授。"><figcaption>從 BL 沿隔離管到 S，再沿回授線走到右側反相器的閘極。SB 則控制左側。跨線小弧沒有接點，實心點才表示導線相連。</figcaption></figure>
+<p>SAE 上升後，兩顆隔離管關閉，底端 NMOS 打開。若 S 原本比 SB 低，右側 PMOS 就更能把 SB 拉高，左側 NMOS 也會把 S 拉得更低。交叉回授把一開始的微小差值放大。WL 在這次操作也同時下降，儲存節點與位線斷開。位線端不必跟著閂鎖輸出拉到電源兩端。</p>
+<figure><img src="/principle-explorer-pages/digital-integrated-circuits/previews/sram-sense-wave-lab.svg" width="414" height="278" alt="讀 0 時 BL 比 BLB 低約 160 mV，SAE 上升後 S 降到零伏附近、SB 維持約 1.8 伏。"><figcaption>虛線取在 1042 ps，SAE 上升邊緣開始前。上排的位線仍接近高電位，下排的 S、SB 在感測後分開。最底列是 WL 與 SAE。</figcaption></figure>
+<div class="table-scroll"><table data-reading-table="standard"><caption>同一組 100 fF 位線負載的感測結果</caption><thead><tr><th scope="col">條件</th><th scope="col">啟動前 BLB−BL</th><th scope="col">當時 SB−S</th><th scope="col">1.40 ns 的 S／SB</th></tr></thead><tbody>
+<tr><th scope="row">讀 0，45 ps</th><td>160 mV</td><td>135 mV</td><td>0.00／1.80 V</td></tr>
+<tr><th scope="row">讀 1，45 ps</th><td>−160 mV</td><td>−135 mV</td><td>1.80／0.00 V</td></tr>
+<tr><th scope="row">讀 0，SAE 維持低</th><td>160 mV</td><td>135 mV</td><td>1.64／1.80 V</td></tr>
+</tbody></table></div>
+<p>表中的 45 ps 是從 WL 越過 0.9 V 到 SAE 越過 0.9 V 的間隔。未啟動一組於相同時間取樣。先切「不啟動 SAE」，確認位線差仍然存在，再切回 45 ps 比較 S 與 SB。提早到 20 ps 時，這次讀 0 的位線差只有約 67 mV，理想對稱的模型仍可讀出。真實電路還需把失配、雜訊和設計角落算進感測時機。</p>
+<p>感測級保留 B4 第 10 頁圖 12.28(b) 的共用感測時脈、隔離管及交叉回授；位線前端另接一顆 6T 與理想預充開關。以上電壓只對應本課的 1.8 V Level 1 模型。</p>
+</section>
+<section id="重現波形" class="level2">
+<h2>重現波形</h2>
+<p>以下網表重現前段單顆 6T 的讀寫波形：初始設 Q＝0，以受控開關簡化位線預充與寫入。它不包含感測級；要重現小位線差的再生，使用感測級的獨立網表。</p><details class="evidence-links"><summary>選做｜重跑與下載</summary><p><a href="/principle-explorer-pages/courses/labs/workspace/?course=digital-ic&amp;lab=b4-sram-address&amp;address=9&amp;read=1">在工作區換位址、沿線追讀值</a> · <a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-B4-sram-address.zip" download>下載接線、內容表和設定</a></p><p><a href="/principle-explorer-pages/courses/labs/cmos/?experiment=sram-sense&amp;senseBit=0&amp;senseCase=normal">在 CMOS Lab 重開讀 0</a> · <a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-B4-sense-amplifier.zip" download>下載八組網表、原始波形與兩種讀值的匯出圖</a></p></details>
+<div class="sourceCode" id="cb1"><pre data-language="text" aria-label="6T SRAM 讀寫的 SPICE 網表"><code><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="dv">6</span><span class="er">T</span> SRAM isolated cell</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>VDD vdd <span class="dv">0</span> <span class="fl">1.8</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>Vwl wl <span class="dv">0</span> <span class="fu">PWL</span>(<span class="dv">0</span> <span class="dv">0</span> <span class="fl">1.9</span>n <span class="dv">0</span> <span class="dv">2</span>n <span class="fl">1.8</span> <span class="fl">3.2</span>n <span class="fl">1.8</span> <span class="fl">3.3</span>n <span class="dv">0</span> <span class="dv">5</span>n <span class="dv">0</span> <span class="fl">5.1</span>n <span class="fl">1.8</span> <span class="fl">6.5</span>n <span class="fl">1.8</span> <span class="fl">6.6</span>n <span class="dv">0</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>Vpc pc <span class="dv">0</span> <span class="fu">PWL</span>(<span class="dv">0</span> <span class="fl">1.8</span> <span class="fl">1.6</span>n <span class="fl">1.8</span> <span class="fl">1.7</span>n <span class="dv">0</span>)</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>Vwe we <span class="dv">0</span> <span class="fu">PWL</span>(<span class="dv">0</span> <span class="dv">0</span> <span class="fl">4.4</span>n <span class="dv">0</span> <span class="fl">4.5</span>n <span class="fl">1.8</span> <span class="fl">6.8</span>n <span class="fl">1.8</span> <span class="fl">6.9</span>n <span class="dv">0</span>)</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>Spre1 bl vdd pc <span class="dv">0</span> PASS</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>Spre2 blb vdd pc <span class="dv">0</span> PASS</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>Swrite1 bl vdd we <span class="dv">0</span> PASS</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>Swrite2 blb <span class="dv">0</span> we <span class="dv">0</span> PASS</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>MP1 q qb vdd vdd P W<span class="op">=</span><span class="dv">1</span><span class="er">u</span> L<span class="op">=.</span><span class="dv">18</span><span class="er">u</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>MN1 q qb <span class="dv">0</span> <span class="dv">0</span> N W<span class="op">=</span><span class="dv">2</span><span class="er">u</span> L<span class="op">=.</span><span class="dv">18</span><span class="er">u</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>MP2 qb q vdd vdd P W<span class="op">=</span><span class="dv">1</span><span class="er">u</span> L<span class="op">=.</span><span class="dv">18</span><span class="er">u</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>MN2 qb q <span class="dv">0</span> <span class="dv">0</span> N W<span class="op">=</span><span class="dv">2</span><span class="er">u</span> L<span class="op">=.</span><span class="dv">18</span><span class="er">u</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>MA1 bl wl q <span class="dv">0</span> N W<span class="op">=</span><span class="dv">1</span><span class="er">u</span> L<span class="op">=.</span><span class="dv">18</span><span class="er">u</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>MA2 blb wl qb <span class="dv">0</span> N W<span class="op">=</span><span class="dv">1</span><span class="er">u</span> L<span class="op">=.</span><span class="dv">18</span><span class="er">u</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a>Cq q <span class="dv">0</span> <span class="dv">2</span><span class="er">f</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a>Cqb qb <span class="dv">0</span> <span class="dv">2</span><span class="er">f</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a>Cbl bl <span class="dv">0</span> <span class="dv">20</span><span class="er">f</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a>Cblb blb <span class="dv">0</span> <span class="dv">20</span><span class="er">f</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="at">ic</span> <span class="fu">v</span>(q)<span class="op">=</span><span class="dv">0</span> <span class="fu">v</span>(qb)<span class="op">=</span><span class="fl">1.8</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="at">model</span> N <span class="fu">NMOS</span> (LEVEL<span class="op">=</span><span class="dv">1</span> VTO<span class="op">=.</span><span class="dv">45</span> KP<span class="op">=</span><span class="dv">110</span><span class="er">u</span> LAMBDA<span class="op">=.</span><span class="bn">04</span>)</span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="at">model</span> P <span class="fu">PMOS</span> (LEVEL<span class="op">=</span><span class="dv">1</span> VTO<span class="op">=-.</span><span class="dv">45</span> KP<span class="op">=</span><span class="dv">55</span><span class="er">u</span> LAMBDA<span class="op">=.</span><span class="bn">04</span>)</span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="at">model</span> PASS <span class="fu">SW</span>(RON<span class="op">=</span><span class="dv">10</span> ROFF<span class="op">=</span><span class="fl">1e12</span> VT<span class="op">=.</span><span class="dv">9</span> VH<span class="op">=.</span><span class="bn">05</span>)</span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="at">temp</span> <span class="dv">25</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="at">tran</span> <span class="dv">5</span><span class="er">p</span> <span class="dv">8</span>n <span class="dv">0</span> <span class="dv">5</span><span class="er">p</span> UIC</span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="at">save</span> <span class="fu">v</span>(q) <span class="fu">v</span>(qb) <span class="fu">v</span>(bl) <span class="fu">v</span>(blb) <span class="fu">v</span>(wl) <span class="fu">v</span>(pc) <span class="fu">v</span>(we)</span>
+<span id="cb1-27"><a href="#cb1-27" aria-hidden="true" tabindex="-1"></a><span class="op">.</span><span class="at">end</span></span></code></pre></div>
+<p>教材對照採周世傑 B4 PDF 第 2–4、8、10–11 頁，以及 EnICS 83-313 第 9 講 PDF 第 6、9 頁。</p>
+</section>
+
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/sram/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/serial-access-delay-buffer/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body>
+</html>

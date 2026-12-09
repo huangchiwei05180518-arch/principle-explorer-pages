@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>選擇密文安全（IND-CCA）與 RSA-OAEP｜原理探索所</title><meta name="description" content="讀懂選擇密文的查詢限制，並把 OAEP 編碼接回 RSA 陷門排列。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/public-key-and-key-establishment/">數論、公鑰與金鑰建立</a></p>
+<h1>選擇密文安全（IND-CCA）與 RSA-OAEP</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/covers/chosen-ciphertext-security-and-oaep.svg" width="650" height="166" alt="讀懂選擇密文的查詢限制，並把 OAEP 編碼接回 RSA 陷門排列。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">選擇密文安全（IND-CCA）沿用公鑰加密的挑戰實驗，但把驗證條件加嚴。除了拿到公鑰和一份挑戰密文，判斷者在挑戰前後都可請實驗解開其他密文。判斷者收到挑戰密文後，挑戰者只禁止查詢那份挑戰密文本身。即使有這些額外資訊，有效率的判斷者猜對的機率超過一半的幅度仍應可忽略。</p></header>
+<section id="cca-challenge-and-queries">
+<h2 data-topic-terms="IND-CCA|選擇密文">解密查詢多了哪一條規則</h2>
+<p>挑戰者生成公私鑰，將公鑰交給判斷者，私鑰留在實驗內。判斷者給出兩個等長的訊息 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>m</mi><mn>0</mn></msub><mo>,</mo><msub><mi>m</mi><mn>1</mn></msub></mrow><annotation encoding="application/x-tex">m_0,m_1</annotation></semantics></math>。挑戰者均勻抽取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>，用新隨機性加密 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>m</mi><mi>b</mi></msub><annotation encoding="application/x-tex">m_b</annotation></semantics></math>，交回 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>C</mi><mo>⋆</mo></msup><annotation encoding="application/x-tex">C^\star</annotation></semantics></math>。在挑戰前可選擇解密查詢，在挑戰後也可以，但後段收到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>C</mi><mo>⋆</mo></msup><annotation encoding="application/x-tex">C^\star</annotation></semantics></math> 時必須擋下。其餘合法查詢得到解密結果，無效密文則依抽象介面回傳失敗。前段還未產生挑戰密文，因此後段的禁止條件只檢查收到挑戰以後的查詢。</p>
+<p>為什麼要禁止原樣查詢？實驗若直接交回挑戰明文，兩個不同候選裡就能立刻選中答案。這條限制先排除實驗本身提供答案的捷徑。若一個方案達到 IND-CCA，它也達到 IND-CPA，因為 CPA 的判斷者可以原樣放進 CCA 實驗，完全略過解密查詢。兩個實驗的成功機率相同。某個方案只有 IND-CPA 證明時，那份證明的界線就到 CPA 為止。</p>
+
+
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 165" role="img" aria-label="Queries are allowed before and after the challenge. The challenge ciphertext itself is excluded afterward." data-lesson-diagram>
+<polyline points="23.00,17.00 23.00,140.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="23" cy="21" r="5" fill="#2c7261"/>
+<text x="170" y="26" fill="#234638" font-family="system-ui,sans-serif" font-size="17" text-anchor="middle">Before challenge</text>
+<text x="170" y="45" fill="#2c7261" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Decryption queries allowed</text>
+<circle cx="23" cy="74" r="5" fill="#2c7261"/>
+<text x="170" y="79" fill="#234638" font-family="system-ui,sans-serif" font-size="17" text-anchor="middle">Challenge</text>
+<text x="170" y="98" fill="#2c7261" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Receive C★</text>
+<circle cx="23" cy="127" r="5" fill="#a34b30"/>
+<text x="170" y="132" fill="#234638" font-family="system-ui,sans-serif" font-size="17" text-anchor="middle">After challenge</text>
+<text x="170" y="151" fill="#a34b30" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Queries allowed except C★</text>
+</svg><figcaption>查詢在挑戰前後都可進行。收到挑戰密文後，就不能把同一份密文交回解密。</figcaption></figure>
+</section>
+<section id="oaep-encoding-and-limit">
+<h2 data-topic-terms="OAEP|RSA-OAEP">RSA-OAEP 如何把訊息編碼接到 RSA</h2>
+<p>前課的 RSA 陷門排列說明一個整數怎麼經公鑰運算再由私鑰還原。RSA-OAEP 加上隨機化編碼。加密時，先用新種子把訊息編成符合 RSA 輸入格式的區塊，再做 RSA 公鑰運算。解密時，先做 RSA 私鑰運算，再檢查區塊能否成功解碼。加密的輸入是訊息，解密的成功輸出也是訊息。若介面只封裝並交付共享秘密材料，那是 KEM 的介面。</p>
+<p>編碼佔用空間。RFC 8017 §7.1 規定最大訊息長度是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>−</mo><mn>2</mn><mi>h</mi><mo>−</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">k-2h-2</annotation></semantics></math> 個位元組，其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 為 RSA 模數的位元組長度，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>h</mi><annotation encoding="application/x-tex">h</annotation></semantics></math> 為所選雜湊函式的輸出位元組數。例如 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>256</mn></mrow><annotation encoding="application/x-tex">k=256</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>h</mi><mo>=</mo><mn>32</mn></mrow><annotation encoding="application/x-tex">h=32</annotation></semantics></math> 時，最多可放 190 個位元組。較長資料通常由對稱加密處理。在<a href="https://www.rfc-editor.org/rfc/rfc9846.html#section-2">RFC 9846 §2</a>的 TLS 1.3 握手沒有使用 RSA-OAEP 傳送金鑰。RSA 可用於握手簽章。</p>
+<p>教材定理 12.13 把 OAEP 的兩個遮罩函式建模成隨機預言機，並對種子長度給出條件。在這些條件下，RSA 單向性可推出證明所需的部分單向性，進而得到 RSA-OAEP 的 CCA 安全。能由私鑰反解是正確性，隨機化編碼本身也只是一項構造特徵。兩者都不足以替代安全證明。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜哪筆查詢會被規則擋下？</h2>
+<p>收到挑戰密文之後，判斷者送回一份逐位元相同的副本，應該交給解密嗎？如果編碼上限是 190 個位元組，191 個位元組的訊息能直接交給這個 RSA-OAEP 加密介面嗎？</p>
+<details class="note"><summary>核對答案</summary><p>原樣副本等於挑戰密文，必須禁止查詢。191 個位元組超過這組參數下的上限。前一個限制來自安全實驗，後一個來自編碼格式。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Boneh–Shoup《A Graduate Course in Applied Cryptography》v0.6 §12.1、§12.8.4，本地 PDF 第 483–485、524–526 頁。長度計算和介面對照依 <a href="https://www.rfc-editor.org/rfc/rfc8017.html#section-7.1">RFC 8017 §7.1</a> 改寫。<a href="/principle-explorer-pages/mathematics/modern-cryptography/public-key-indistinguishability-and-elgamal/#pke-challenge-game">回讀公鑰加密的挑戰實驗</a>。</p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/public-key-and-key-establishment/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/rsa-trapdoor-permutation-correctness/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/elliptic-curve-point-addition/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

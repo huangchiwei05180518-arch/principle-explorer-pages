@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>兩格消失和一格錯誤，哪個能救？｜原理探索所</title>
+  <meta name="description" content="控制擦除、錯值與容許範圍，觀察 Reed–Solomon 何時能唯一還原。">
+  <link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+  <link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+  <link rel="stylesheet" href="/principle-explorer-pages/mathematics/labs/lab.css">
+</head>
+<body class="unit-index" data-atlas-domain="domain-math">
+<main class="unit-page math-lab" id="main" data-math-lab="reed-solomon-recovery" data-math-lab-course="coding-theory" data-math-lab-unit="/principle-explorer-pages/mathematics/units/reed-solomon-codes/">
+<header class="unit-intro">
+  <h1>兩格消失和一格錯誤，哪個能救？</h1>
+
+</header>
+<section class="unit-section" id="experiment">
+  <h2 class="lab-accessible-heading">動手試</h2>
+  <p class="lab-first-action">把「兩格擦除」換成「一格錯值」，看兩次各剩幾個候選。</p>
+  <p data-lab-loading>正在載入實驗。</p>
+<noscript><p>開啟 JavaScript 即可操作。也可從頁尾回到課文。</p></noscript>
+<div class="lab-panel" data-lab-workspace hidden>
+  <div class="lab-visual" data-lab-visual></div>
+  <p class="lab-outcome" data-lab-outcome role="status" aria-atomic="true"></p>
+  <div class="lab-primary-control" data-lab-primary hidden></div>
+  <div class="lab-comparison" data-lab-comparison hidden>
+    <p>上一次<span data-lab-previous></span></p>
+  </div>
+  <div class="lab-more">
+    <details data-lab-custom><summary>調整其他條件</summary>
+      <div class="lab-presets" role="group" aria-label="切換實驗條件" data-lab-presets></div>
+      <div class="lab-controls" data-lab-settings></div>
+      <p><button type="button" data-lab-reset>重設</button></p>
+    </details>
+    <details data-lab-details><summary>為什麼會這樣？</summary>
+      <p data-lab-reason></p>
+      <div data-lab-output></div>
+    </details>
+  </div>
+</div>
+</section>
+<section class="unit-section lab-interpretation" id="interpretation">
+  <h2>看完圖，再想一想</h2>
+  <p>容許一格錯值又擦除一格時，為什麼有時會找到多個候選，有時仍可找出唯一候選？</p>
+  <details><summary>看解釋</summary><p>兩個候選最多可能差三格，已經可以是兩個不同碼字。如果留下的三點剛好落在同一條模 5 的直線上，任兩點已經固定同一個答案，所以只得到一個候選。若留下的三點分別能配成不同的式子，這些式子各只和一格不合，都可能通過。</p></details>
+  <details><summary>回顧用到的觀念</summary>
+    <div class="lab-lead"><p>訊息是 f(x) = 1 + 2x 的兩個係數。模 5 取值後，送出四格 1、3、0、2。任意兩個正確取值就能定出原式。</p>
+<p>問號標出擦除的位置。錯值沒有標記，接收端只知道最多可以有幾格錯；它會用剩下的值篩選候選。</p></div>
+    <ol class="lab-instructions" start="2"><li>再比較「一擦除，無錯值」和「一擦除，一錯值」，找出答案何時不只一個。</li></ol>
+  </details>
+</section>
+
+<section class="unit-section" id="references">
+  <h2>回到課文與教材</h2>
+  <ul class="lab-reading-links"><li><a href="/principle-explorer-pages/mathematics/coding-theory/reed-solomon-evaluation/#evaluation">回讀用有限體取值編碼</a></li><li><a href="/principle-explorer-pages/mathematics/coding-theory/reed-solomon-errors-and-erasures/#uniqueness-bound">回讀擦除與未知錯誤的判準</a></li></ul>
+  <ul class="lab-reading-links"><li>模質數的有限體運算。採用本站課文的模 5 算例。 Raymond Hill，《A First Course in Coding Theory》第 3 章，印刷頁 31–36</li><li>Reed–Solomon 的取值編碼和距離。 <a href="https://www.cs.cmu.edu/~venkatg/teaching/codingtheory/notes/notes6.pdf">CMU《Introduction to Coding Theory》，Notes 6，Definition 1、Theorem 2</a></li><li>參考用保留點插值及錯誤與擦除的可解範圍。本頁用 25 個小例候選直接核對。 <a href="https://www.cs.cmu.edu/~venkatg/teaching/codingtheory/notes/notes7.pdf#page=5">CMU《Introduction to Coding Theory》，Notes 7，§§3.2–3.3、§5.2</a></li></ul>
+</section>
+<footer class="unit-footer lab-footer"><a class="unit-link" href="/principle-explorer-pages/mathematics/units/reed-solomon-codes/#unit-labs">回對應單元</a><a class="unit-link" href="/principle-explorer-pages/mathematics/coding-theory/#math-labs">本課其他 Lab</a><a class="unit-link" href="/principle-explorer-pages/mathematics/labs/">六門數學 Lab</a></footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/mathematics/labs/lab.mjs" type="module"></script>
+</body></html>

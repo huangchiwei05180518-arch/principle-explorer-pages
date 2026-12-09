@@ -1,0 +1,135 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>分治法：二分搜尋與合併排序｜原理探索所</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"><header><a href="/principle-explorer-pages/courses/">原理探索所</a> / 資工 / <a href="/principle-explorer-pages/algorithms/foundations/">演算法</a></header><main data-article-body id="main"><h1 data-search-alias="從二分搜尋到合併排序|縮小問題與分治">分治法：二分搜尋與合併排序</h1><p>從找出一條界線，到把兩份答案組成完整結果。這四節把程式的每一步，連回正確性和工作量。</p><aside>先備：會用陣列索引與迴圈。用<a href="/principle-explorer-pages/algorithms/correctness/#search-proof">搜尋的不變量</a>理解界線如何縮小；用<a href="/principle-explorer-pages/algorithms/correctness/#cost">比較次數與漸近記號</a>讀成本；到合併排序的證明時，再用<a href="/principle-explorer-pages/logic/induction/#strong-induction">強歸納法</a>。本篇不把動畫快照所需空間當成演算法本身的必要空間。</aside><nav aria-label="本篇目錄"><a href="#lesson1">二分搜尋</a><a href="#lesson2">穩定合併</a><a href="#lesson3">合併排序</a><a href="#lesson4">成本樹</a></nav>
+<section id="lesson1">
+<h2>第一節：不是找任意一個，而是找界線</h2>
+<p>有一列已按非遞減順序排列的數字A。給門檻x，找第一個A[i]≥x的位置；若不存在，回傳n。這個位置可能等於陣列長度，它是合法回傳結果，但不能拿來讀取A[n]。</p>
+<p>這個位置叫 <strong>lower bound</strong>。下方都用同一列已排序數字。門檻比最大值大時回傳陣列長度 <var>n</var>，空陣列則回傳 0。</p>
+<h3>用半開區間避免邊界混亂</h3>
+<p>維持兩個邊界lo、hi；尚未判定的元素位置是[lo,hi)，包括lo、不包括hi。不變量是：</p>
+<p>1. 0≤lo≤hi≤n。</p>
+<p>2. 所有i&lt;lo皆有A[i]&lt;x。</p>
+<p>3. 所有i≥hi且i&lt;n皆有A[i]≥x。</p>
+<p>起初lo=0、hi=n，兩側範圍都空，條件成立。答案邊界介於lo與hi之間，兩端都可能是答案。</p>
+<div class="lab" id="binary-first-prediction">
+<h3>先預測：中點符合門檻，接下來查哪裡？</h3>
+<p>已排序的 A = [1, 2, 4, 6, 6, 8, 9, 11]，門檻 x = 6，索引從 0 開始。第一次比較的是位置 4，A[4] = 6。</p>
+<p>找的是「第一個不小於 6 的位置」。只憑這次比較，下一個未知區間是哪一段？再從數列裡指出：若直接回傳 4，會漏掉左邊哪個也符合的位置？</p>
+<label for="bound-range">下一個未知區間</label><select id="bound-range"><option value="">請選擇</option><option value="stop">不再查找，直接回傳 4</option><option value="left">[0, 4)</option><option value="right">[5, 8)</option></select>
+<label for="bound-witness">左邊也符合門檻的位置（填索引）</label><input id="bound-witness" inputmode="numeric" autocomplete="off" placeholder="0 到 3">
+<button type="button" id="bound-check">核對預測</button><p id="bound-feedback" role="status"></p>
+<noscript><details><summary>核對預測與理由</summary><p>設 hi = 4，未知元素在 [0, 4)。位置 3 的值也是 6；所以位置 4 不是第一個。位置 2 的值為 4，因為陣列已排序，更早的值也未達門檻。</p></details></noscript></div>
+<p>陣列位置必須是整數。<strong>floor(x)</strong> 是不大於 x 的最大整數，<strong>ceil(x)</strong> 是不小於 x 的最小整數。例如 5/2 = 2.5，floor(5/2)=2，ceil(5/2)=3；若 x 已是整數，兩者都等於 x。</p><p>當lo&lt;hi，取mid=lo+floor((hi−lo)/2)。這裡向下取整，讓中點落在有效的整數位置。</p>
+<p>- 若A[mid]&lt;x，已排序保證mid以前也不夠大，設lo=mid+1。</p>
+<p>- 否則A[mid]≥x，mid及之後都夠大，設hi=mid。不能設mid−1，因為mid本身可能正是第一個。</p>
+<p>每次hi−lo嚴格減少，且是非負整數，所以必定停止。結束時lo=hi；左側全小於x，右側全不小於x，因此lo正是規格要求的第一個位置。這份證明同時涵蓋空輸入、找不到和重複值。</p>
+<h3>例題：同樣的值，怎麼避免回傳太晚？</h3>
+<p>沿用 A = [1, 2, 4, 6, 6, 8, 9, 11] 和 x = 6。第一次比較後變成 [0, 4)。接著查位置 2，值 4 太小，於是 lo = 3。再查位置 3，值 6 夠大，於是 hi = 3。兩端在 3 會合，所以回傳 3。下方互動分別標出已排除、待判定和已確認夠大的位置。</p>
+<h3>複雜度與成本界線</h3><p>先不看符號，想像每次把範圍減半：16 → 8 → 4 → 2 → 1，共減半四次。反過來看，2×2×2×2=16，也就是 2⁴=16。我們把「2 要乘幾次才得到 16」記成 log₂16=4；log₂n 讀作「以 2 為底的 n 的對數」。它描述反覆減半所需的尺度，不是將 n 除以 2。</p><p>範圍剩一個候選位置時，仍可能需要一次比較才能決定邊界，所以「減半到一個」與「演算法結束」不是同一步。對 16 個元素，下述上界是 4+1=5 次，不是保證恰好四次。</p>
+<p>每輪做一次A[mid]與x的關鍵比較，區間長度至少約減半。n≥1時最多floor(log₂n)+1次，成長為O(log n)。空輸入0次。這裡假定可O(1)隨機讀取陣列元素；若資料放在只能循鏈走訪的結構，不能不加分析便保留同樣總時間。</p>
+<h3 id="binary-optimal">最壞情況，還能比二分搜尋少比幾次嗎？</h3>
+<p>前一單元看到：沒有排序，只靠比較，最壞要查到線性次數。現在陣列已排序，問題改成求插入邊界。要證明二分搜尋已經夠好，不能只算它自己比幾次；還要證明任何只靠比較的方法，都得分辨多少種可能答案。</p>
+<p>先固定陣列 [1, 3, 5]，門檻分別用 0、2、4、6，正確答案是 0、1、2、3。四個門檻都不會等於陣列裡的任何數，所以把門檻和某格比較時，只有「該格小於門檻」和「該格大於門檻」兩種結果；即使允許比較回傳「等於」，這四個輸入也走不到等號那條路。互比兩個陣列值則每次都得出同一結果，不會分辨門檻。在這裡，門檻只能拿來和陣列值比較，不另外按數字本身算出位置。</p>
+<p>第一次比較最多把可能答案分成兩路，第二次在每路又最多分成兩路。把每次比較畫成分岔、把確定的答案放在末端，就是<strong>決策樹</strong>。如果最多只比 <var>h</var> 次，最多有 2<sup><var>h</var></sup> 個末端：0 次只能回傳 1 個答案，每多一次最多把末端數翻倍。兩個正確位置不同的門檻不能走到同一個末端，否則程式只能給出同一個位置。</p>
+<p>同理，長度 <var>n</var> 的陣列可以固定為遞增的奇數，用偶數作門檻，令每條縫和兩端各對應一個門檻。總共有 <var>n</var>＋1 個不同答案，所以必須有 2<sup><var>h</var></sup> ≥ <var>n</var>＋1，也就是 <var>h</var> 至少為 ceil(log₂(<var>n</var>＋1))。對 <var>n</var>≥1，前面的 floor(log₂<var>n</var>)＋1 剛好就是這個數：若 2<sup><var>k</var></sup> ≤ <var>n</var> &lt; 2<sup><var>k</var>＋1</sup>，則 2<sup><var>k</var></sup> &lt; <var>n</var>＋1 ≤ 2<sup><var>k</var>＋1</sup>，兩式都得到 <var>k</var>＋1。空陣列只有一個答案，不必比較。這是<strong>比較模型下最佳的最壞次數</strong>，不是每筆輸入的比較數都一樣。</p>
+<h4 id="binary-optimal-check">自查｜已知一部分結果，最低需要測幾次？</h4>
+<p>一列位置 0 到 11 的預約方案，測試一個位置只會回報「不可行」或「可行」；某位置一旦可行，後面也都可行。已知位置 0 不可行、11 可行。你要找第一個可行的位置：至少要準備做幾次額外測試，才可能保證找出答案？如果又免費得知位置 4 不可行、8 可行，現在最少要準備做幾次？請指出第一個可測的位置，並說明後續如何找出答案。</p>
+<details><summary>查看解答與理由</summary><p>起初第一個可行位置可能是 1 到 11。三次二選一最多分出 8 個答案，不夠；四次最多分出 16 個，而本節的二分法足以在四次內找出，因此最壞需四次。新增資訊將答案縮到 5、6、7、8 四個，至少要兩次。先測 6：若可行，再測 5，就能分出 5 或 6；若不可行，再測 7，就能分出 7 或 8。因此兩次確實足夠。即使整列仍有 12 項，決定下界的是目前仍可能的答案數。</p></details>
+<h3>遷移練習</h3>
+<p>1. 找第一個嚴格大於x的位置，要改哪個比較？</p>
+<details><summary>查看解答與理由</summary><p>若A[mid]≤x則lo=mid+1，否則hi=mid；兩側不變量相應改成≤x與&gt;x。</p></details>
+<p>2. 已排序A=[2,2,2]，某實作在A[mid]≥x時寫hi=mid−1。用x=2追蹤並指出為何不符合半開區間設計。</p>
+<details><summary>查看解答與理由</summary><p>mid=1後hi=0，雖這筆碰巧回0，但更新跳過mid並破壞『未知仍在[lo,hi)』的統一推導；反例A=[1,2]、x=2，mid=1後hi=0，回0而正解1。碰巧通過不能代替不變量。</p></details>
+<p>3. 預約可行性依資源數k單調：k可行則更大的k也可行。已知0..N，怎麼找最小可行k？</p>
+<details><summary>查看解答與理由</summary><p>把比較替換成可行性測試，用[0,N+1)搜尋，N+1作『不存在』哨兵不呼叫測試。需先證明單調，再分析每次測試成本C，最多做⌈log₂(N+2)⌉次可行性測試，若每次測試最多花C，總時間可寫成O(C log(N+2))；這也涵蓋N=0。不能忽略每次測試的成本。</p></details>
+<div class="lab"><h3>找第一個不小於門檻的位置</h3><label>已排序數列（留空測試空列）<input id="binary-input" value="1,2,4,6,6,8,9,11"></label><label>門檻<input id="binary-target" type="number" value="6"></label><button id="binary-run">重新開始</button><button id="binary-prev">上一步</button><button id="binary-next">下一步</button><p id="binary-count"></p><p id="binary-error" role="alert"></p><div id="binary-view" aria-live="polite"></div></div>
+</section>
+<section id="binary-insertion">
+<h2>二分插入排序：比較變少，搬移還在</h2>
+<p>延續<a href="/principle-explorer-pages/algorithms/correctness/#insertion-full-trace">前篇的逐輪插入</a>與<a href="/principle-explorer-pages/algorithms/correctness/#sort-proof">插入排序不變量</a>：處理原陣列第 <var>i</var> 格之前，前 <var>i</var> 格已排好。先暫存新元素，再用二分搜尋找前綴中第一個<strong>嚴格大於</strong>它的位置 <var>p</var>；找不到就令 <var>p</var>＝<var>i</var>。把位置 <var>p</var> 到 <var>i</var>−1 的元素從右往左各搬一格，最後把新元素放入 <var>p</var>。較大的都在它右側，原先同值的仍在它左側，前綴因此保持有序，且同值元素不換順序。</p>
+<p>例如前綴 [2a, 4b, 4c, 8d]，新元素為 4e（字母標原序）。第一個大於 4 的是位置 3；只搬 8d 一格，插入後為 [2a, 4b, 4c, 4e, 8d]。若改用「第一個<strong>不小於</strong>」，4e 反而會到 4b 以前：數值仍有序，但不穩定。</p>
+<p>把<a href="/principle-explorer-pages/algorithms/correctness/#cost">比較次數與搬移次數分開計</a>。第 <var>i</var> 輪的比較最多為 floor(log₂<var>i</var>)＋1；搬移正好 <var>i</var>−<var>p</var> 次，新元素寫入不計入搬移。若整列嚴格反序，每輪新元素都比前綴所有元素小，<var>p</var>＝0。二分每步把前綴的待查長度向下折半，從 <var>i</var> 到 0，恰好達到 floor(log₂<var>i</var>)＋1 次比較。全程不到 <var>n</var> 輪，每輪至多 O(log <var>n</var>) 次。反序時最後約一半的輪次，其前綴長度均至少約為 <var>n</var>/2，每輪有 Ω(log <var>n</var>) 次比較，因此全程比較最壞為 Θ(<var>n</var> log <var>n</var>)。同一組反序輸入仍要搬 1＋2＋⋯＋(<var>n</var>−1)＝<var>n</var>(<var>n</var>−1)/2 次，故一般陣列、每格搬移為常數成本時，整體最壞時間仍是 Θ(<var>n</var>²)。這是對可隨機存取的陣列而言，不是說每種資料結構都要逐格搬移。</p>
+<h3 id="binary-insertion-check">自查｜換掉比較條件，誰會被搬走？</h3>
+<p>已排序前綴 [1a, 2b, 2c, 2d, 5e, 9f]，現在要插入 2g。字母是原先的順序，索引從 0 開始。若分別以「第一個大於」和「第一個不小於」作插入位置，請寫出各自找到的位置、需要右移幾格、以及四個值為 2 的元素最後如何排列。哪個版本保留原序？依本頁半開區間的二分法，兩種做法這輪各比較幾次？比較與搬移是否同步變化？</p>
+<details><summary>查看解答與理由</summary><p>「第一個大於」是位置 4，5e、9f 各右移一格，共 2 次；四個 2 的次序是 2b、2c、2d、2g，保留原序。「第一個不小於」是位置 1，位置 1 到 5 的元素各右移一格，共 5 次；次序變成 2g、2b、2c、2d。兩者數值都已排序，只有前者把新出現的同值元素留在原有同值元素之後。找第一個大於時依序比位置 3、5、4；找第一個不小於時依序比位置 3、1、0。兩種都是 3 次比較，搬移卻是 2 次與 5 次。</p></details>
+</section>
+<section id="lesson2">
+<h2>第二節：合併兩份已排好的結果</h2>
+<p>兩列已排序的資料L、R，維持各自尚未輸出的第一個位置i、j。比較兩個頭，輸出較小者。相等時取左列，使原先位於左半部的相等元素保持在右半部元素之前。某列用完後，其餘直接接上。</p>
+<p>不變量：輸出是原兩列中已消耗的i+j個元素，依排序順序構成完整結果的前綴；尚未輸出的每列仍有序。兩列頭就是各列剩餘最小值，選兩頭較小者所以不會漏過更小元素。每步消耗一個元素，總共m+n步即結束，元素不丟失、不複製。</p>
+<p>若兩列都非空，關鍵比較最多m+n−1次；輸出與拷貝的工作仍為Θ(m+n)。相等先取左只在兩列本身穩定、而且左列原本在右列之前時，構成全局穩定排序的一環。</p>
+<h3 id="merge-heads-trace">逐步合併：只看還沒取出的兩個頭</h3>
+<p>左列是 2、5、5，右列是 1、5、7。下標記原來的來源和位置，例如 5<sub>L2</sub> 是左列第 2 個。每一行先看取出之前的兩個頭，只移動被取的那一列。另一列的頭留給下一次。</p>
+<div class="trace-table"><table data-reading-table="standard"><caption>每步比較的頭、選擇理由與新輸出</caption><thead><tr><th scope="col">左頭</th><th scope="col">右頭</th><th scope="col">理由</th><th scope="col">這一步輸出</th></tr></thead><tbody>
+<tr><td>2<sub>L1</sub></td><td>1<sub>R1</sub></td><td>右頭較小</td><td>1<sub>R1</sub></td></tr>
+<tr><td>2<sub>L1</sub></td><td>5<sub>R2</sub></td><td>左頭較小</td><td>2<sub>L1</sub></td></tr>
+<tr><td>5<sub>L2</sub></td><td>5<sub>R2</sub></td><td>同值先取左</td><td>5<sub>L2</sub></td></tr>
+<tr><td>5<sub>L3</sub></td><td>5<sub>R2</sub></td><td>同值先取左</td><td>5<sub>L3</sub></td></tr>
+<tr><td>空</td><td>5<sub>R2</sub></td><td>左列已空</td><td>5<sub>R2</sub></td></tr>
+<tr><td>空</td><td>7<sub>R3</sub></td><td>左列已空</td><td>7<sub>R3</sub></td></tr>
+</tbody></table></div>
+<p>依序接上得到 1<sub>R1</sub>、2<sub>L1</sub>、5<sub>L2</sub>、5<sub>L3</sub>、5<sub>R2</sub>、7<sub>R3</sub>。同值的三個 5 仍依原來的次序出現。這個例子共比較兩個頭 4 次，但確實輸出 6 次；最後只剩右列，就不必再比較。</p>
+<h3 id="merge-heads-check">自查｜一列先用完時，還要比較幾次？</h3>
+<p>左列是 1<sub>L1</sub>、4<sub>L2</sub>，右列是 1<sub>R1</sub>、6<sub>R2</sub>、9<sub>R3</sub>，相等時先取左。寫出含下標的輸出序列，並分別算比較兩個頭的次數與輸出元素的次數。</p>
+<details><summary>查看解答與理由</summary><p>先比較 1 與 1，取 1<sub>L1</sub>；比較 4 與 1，取 1<sub>R1</sub>；比較 4 與 6，取 4<sub>L2</sub>。左列已空，接上 6<sub>R2</sub>、9<sub>R3</sub>。答案為 1<sub>L1</sub>、1<sub>R1</sub>、4<sub>L2</sub>、6<sub>R2</sub>、9<sub>R3</sub>，比較 3 次、輸出 5 次。</p></details>
+<p>在下面的互動中，每個元素都保留來源和序號；重複數值也能追蹤原先次序。</p>
+<div data-article-width="workspace" class="lab"><h3>保留來源，觀察穩定合併</h3><label>左列<input aria-describedby="merge-limit" id="merge-left" value="1,3,3"></label><label>右列<input aria-describedby="merge-limit" id="merge-right" value="2,3,4"></label><p id="merge-limit">兩列須各自由小到大排列，合計最多 32 個有限數字；空列可以留白。此上限用來維持逐步快照的可讀性與效能，不是合併演算法的限制。</p><button id="merge-run">重新開始</button><button id="merge-prev">上一步</button><button id="merge-next">下一步</button><p id="merge-count"></p><p id="merge-error" role="alert"></p><div id="merge-view" aria-live="polite"></div></div>
+</section>
+<section id="lesson3">
+<h2>第三節：把兩份較小的排序工作，組成完整答案</h2>
+<p><a href="/principle-explorer-pages/algorithms/correctness/#insertion-full-trace">插入排序每次擴張一個有序前綴</a>。現在採不同分工：先把原列切成左右兩半，分別排好，再用<a href="#lesson2">前一節的穩定合併</a>組合。兩種排序都要保留原有元素和同值的先後順序，差別是怎麼產生下一段有序結果。</p>
+<p>長度n≤1時直接回傳；n≥2時，左半長floor(n/2)，右半長ceil(n/2)。這裡的「遞迴」是同一個方法處理更短的輸入，不是無條件相信自己。要先確認每個子問題都變小，最後一定到達基底。</p>
+<h3>正確性用強歸納，不能只畫一棵樹</h3>
+<p>欲證明對每個n，排序輸出既有序，又是原元素的排列，而且相等鍵的原先次序保留。</p>
+<p>- 基底：空列或單一元素自然有序，沒有遺失、重複或改變相等鍵次序。</p>
+<p>- 歸納假設：所有長度小於n的輸入都滿足上述性質。</p>
+<p>- 歸納步：n≥2時兩半都比n短，故遞迴輸出的兩列各自正確。上一課的合併證明保證結果有序、每個元素恰好輸出一次。相等鍵若原本在同一半，其次序由假設保留；若分居兩半，左半元素原本就在前，合併遇相等先取左，故也保留。三個要求全成立。</p>
+<p>這段證明先給較小問題的理由，再使用它；不是「因為程式叫排序，所以它會排序」。</p>
+<h3>例題：標記不可丟掉</h3>
+<p>輸入[4a,1b,4c,2d,1e]，數字是排序鍵，字母是原來的位置標記。左右切為[4a,1b]與[4c,2d,1e]。各自穩定排序後為[1b,4a]與[1e,2d,4c]。合併得[1b,1e,2d,4a,4c]。若相等時先取右，第一對1會顛倒，數字雖仍有序，卻不穩定。</p>
+<h3>輔助空間要說是哪種實作</h3>
+<p>分析的標準實作採一個長度n的共用輔助陣列，每層以區間索引處理子範圍；合併寫入輔助區再複製回原列。輔助陣列Θ(n)，遞迴呼叫堆疊O(log n)，總額外空間Θ(n)。本頁步進模型為了讓過程可回看，會切出左右陣列並保留每一步快照；這不是上述共用輔助陣列的記憶體實作。配置量與記憶體壽命不同，不能把動畫儲存量當成演算法必要空間。</p>
+<h3>練習</h3>
+<p>1. 為何只證明輸出有序還不夠？</p>
+<details><summary>查看解答與理由</summary><p>永遠回傳空列或只回傳最小值，也可能看起來有序，卻沒有保全原元素。規格需要同時有序及排列。</p></details>
+<p>2. 有人把基底只寫n=1，對空列也遞迴切半。會怎樣？</p>
+<details><summary>查看解答與理由</summary><p>空列的兩半仍是空列，問題沒有縮小。需n≤1，或入口另處理n=0。</p></details>
+<p>3. 左半[2a,2b]、右半[2c]，相等時先取右的結果是什麼？</p>
+<details><summary>查看解答與理由</summary><p>[2c,2a,2b]，有序但破壞a,b在c之前的原次序。穩定性與有序性是不同條件。</p></details>
+<div class="lab"><h3>追蹤分割與合併</h3><label>輸入數列（至多32個）<input id="sort-input" value="4,1,4,2,1"></label><button id="sort-run">重新開始</button><button id="sort-prev">上一步</button><button id="sort-next">下一步</button><p id="sort-count"></p><p id="sort-error" role="alert"></p><div id="sort-view" aria-live="polite"></div></div>
+</section>
+<section id="lesson4">
+<h2>第四節：縮小一半，不一定都是對數時間</h2>
+<p>二分搜尋每輪只繼續一個半區間；合併排序要解左右兩個子問題，再做線性合併。不能只看到「切一半」便把兩者都說成O(log n)。</p>
+<h3>先從n為2的次冪看清每層</h3>
+<figure id="merge-work-by-level" data-reader-visual><img src="merge-work-by-level.svg" width="540" height="266" loading="lazy" decoding="async" alt="八個元素的三層合併，問題大小依次為 8、4 加 4、四個 2，每層工作都是 8c。最下方八個大小為 1 的基底不合併，每個成本 d，合計 8d。"><figcaption>前三層各有 8c 的合併成本。最底層有 8 個大小為 1 的子問題，不再合併，各花 d，因此總共是 24c＋8d。</figcaption></figure>
+<p>先假設 <var>n</var>＝2<sup><var>k</var></sup>，<var>k</var> 是非負整數，讓每層都能剛好等分。把合併排序的總工作寫成T(n)=2T(n/2)+cn，T(1)=d；c、d代表固定成本尺度。第0層一個大小n的合併，第1層兩個大小n/2，第j層有2^j個大小n/2^j的問題，各層加起來都是cn。共log₂n層合併，底層n個基底共dn，所以T(n)=cn log₂n+dn，得到Θ(n log n)。</p>
+<p>這是時間模型的簡化式，不是宣稱實際每層恰好做n次鍵比較。即使某次合併提早耗盡一列，仍須輸出或複製所有元素，所以這種標準實作的合併總工作是線性。</p>
+<h3 id="merge-leaf-cost-check">自查｜最底一層也在合併嗎？</h3>
+<p>令 <var>T</var>(1)＝3，且 <var>n</var>＝16。每個非基底節點合併長度為 <var>m</var> 的資料時花 2<var>m</var> 步。請算內層共有幾層、每層幾步、葉層共幾步，以及整棵樹幾步。能不能把內層的每層成本直接乘以包含葉層的層數？</p>
+<details><summary>查看解答與理由</summary><p>大小從 16、8、4、2 到 1；前四層才合併，每層的問題大小總和都是 16，因此每層花 32 步。葉層有 16 個大小為 1 的基底，各花 3 步，共 48 步。總成本是 4×32＋48＝176 步。不能把 32 乘以 5，因為葉層用的是基底成本，不是合併成本。</p></details>
+<h3 id="recurrence-work-distribution">遞迴樹的每層成本：底層主導與頂層主導</h3>
+<p>沿用上面的二分遞迴樹。假設 <var>n</var>＝2<sup><var>k</var></sup>，每個非基底節點都解兩個大小減半的子問題，葉節點的成本是 <var>d</var>。第 <var>j</var> 層有 2<sup><var>j</var></sup> 個節點，每個問題的大小是 <var>n</var>/2<sup><var>j</var></sup>。<strong>把單個節點的成本乘上該層節點數，再加總各層</strong>；葉層直接加 <var>dn</var>。前面的線性合併用這個算法得到每層 <var>cn</var>，現在只換每個非基底節點自己的工作量。</p>
+<div class="trace-table"><table data-reading-table="standard"><caption>同一棵樹（<var>n</var>＝8，<var>c</var>＝<var>d</var>＝1），兩種成本分布</caption>
+<thead><tr><th scope="col">層</th><th scope="col">節點數 × 大小</th><th scope="col">常數工作</th><th scope="col">平方工作</th></tr></thead><tbody>
+<tr><th scope="row">0（根）</th><td>1 × 8</td><td>1</td><td>64</td></tr>
+<tr><th scope="row">1</th><td>2 × 4</td><td>2</td><td>32</td></tr>
+<tr><th scope="row">2</th><td>4 × 2</td><td>4</td><td>16</td></tr>
+<tr><th scope="row">3（葉）</th><td>8 × 1</td><td>8</td><td>8</td></tr>
+</tbody></table></div>
+<p><strong>常數工作：<var>T</var>(<var>n</var>)＝2<var>T</var>(<var>n</var>/2)＋<var>c</var>。</strong>每層為 <var>c</var>·2<sup><var>j</var></sup>。內部各層加起來是 <var>c</var>(1＋2＋⋯＋2<sup><var>k</var>−1</sup>)＝<var>c</var>(<var>n</var>−1)。加上葉層後得 <var>c</var>(<var>n</var>−1)＋<var>dn</var>＝Θ(<var>n</var>)。根只花 <var>c</var>，靠近底部的單一層就已有線性工作，所以稱為底層主導；不是說葉層一定比所有內層的總和大。</p>
+<p><strong>平方工作：<var>T</var>(<var>n</var>)＝2<var>T</var>(<var>n</var>/2)＋<var>cn</var>²。</strong>第 <var>j</var> 層是 2<sup><var>j</var></sup>·<var>c</var>(<var>n</var>/2<sup><var>j</var></sup>)²＝<var>cn</var>²/2<sup><var>j</var></sup>。內層總和是 <var>cn</var>²(1＋1/2＋⋯＋1/2<sup><var>k</var>−1</sup>)＝2<var>cn</var>²(1−1/<var>n</var>)。再加葉層，共 2<var>cn</var>²(1−1/<var>n</var>)＋<var>dn</var>。從根開始，每層工作減半；根已提供 Ω(<var>n</var>²)，而內層總和不到根的兩倍，葉層又只線性，故總時間 Θ(<var>n</var>²)，不是 Θ(<var>n</var>² log <var>n</var>)。這裡的 <var>c</var>、<var>d</var> 是正的固定常數；<var>n</var>＝1 時沒有內層，兩個總式都回到 <var>d</var>。</p>
+<h3>非2次冪也不能跳過</h3>
+<p>對一般n，子問題大小取floor(n/2)、ceil(n/2)，樹高最多ceil(log₂n)。同一深度的區間互不重疊，總長不超過n，故每層工作O(n)，給O(n log n)上界。</p>
+<p>對下界，可觀察在深度j&lt;floor(log₂n)時各區間長至少2，所有元素仍參與一個該層的合併工作；每一層總長為n，且標準合併要輸出這些元素，故至少有floor(log₂n)層的Ω(n)工作。對n≥2，合起來得Ω(n log n)。上下界一致，才可寫Θ(n log n)。</p>
+<h3>與二分搜尋並排</h3>
+<p>二分搜尋的區間長每次至少約減半，且只保留一側；每層只一次關鍵比較，總O(log n)。若是在長n區間中先做一次完整掃描，再只遞迴一半，則工作為n+n/2+n/4+…&lt;2n，反而是Θ(n)，不是Θ(n log n)。</p>
+<h3>遷移練習</h3>
+<p>1. 程式做兩次獨立的二分搜尋，總成本是O(log²n)嗎？</p>
+<details><summary>查看解答與理由</summary><p>不是，兩個連續成本相加，2O(log n)=O(log n)。巢狀反覆呼叫才可能相乘，仍需核實次數。</p></details>
+<p>2. 每次把n分為兩半，只解其中一半，但分割前掃完目前全部元素。寫遞迴式並求界。</p>
+<details><summary>查看解答與理由</summary><p>T(n)=T(ceil(n/2))+Θ(n)。層成本形成幾何級數，O(n)；僅第一層已需Ω(n)，所以Θ(n)。</p></details>
+<h4 id="recurrence-distribution-check">自查｜只看根節點，能猜整棵樹花多少嗎？</h4>
+<p>兩個程式都把長度 16 反覆等分，每個葉節點都花 3 步。甲的每個非基底節點固定花 2 步；乙的非基底節點在大小為 <var>m</var> 時花 2<var>m</var>² 步。請分別算出甲、乙的<strong>內層總和</strong>和<strong>含葉層的總步數</strong>，再說明各是哪一端的層決定成長階。不要用單一層乘樹高。</p>
+<details><summary>查看解答與理由</summary><p>兩者都有 16 個葉節點，葉層都花 48 步。甲的內層成本為 2、4、8、16，合計 30 步，整棵樹 78 步；往底層節點愈多，總時間是線性的。乙的內層成本為 512、256、128、64，合計 960 步，整棵樹 1008 步；根節點的平方工作已經決定總量級。</p></details>
+<div class="lab"><h3>比較三種遞迴的工作分布</h3><label>輸入長度 n（1–128）<input id="tree-n" type="number" min="1" max="128" value="8"></label><label>模型<select id="tree-mode"><option value="merge">兩個半問題＋線性合併</option><option value="binary">單路徑二分成本模型</option><option value="scan">掃完整段，再只解一半</option></select></label><button id="tree-run">更新工作樹</button><p id="tree-error" role="alert"></p><div id="tree-view" aria-live="polite"></div></div>
+</section>
+<noscript><nav aria-label="課程導覽"><a href="/principle-explorer-pages/algorithms/interval-scheduling/">下一單元：從貪婪選擇到動態規劃 →</a> · <a href="/principle-explorer-pages/algorithms/foundations/">回演算法課程</a></nav></noscript></main><footer><h2>資料來源</h2><p>依 MIT 6.006 排序與遞迴樹概念重新編排，例題、練習與互動為本網站設計。</p><a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/pages/lecture-notes/">MIT 6.006 Fall 2011 課程講義，Lecture 3</a>（<a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/90a37c49b07b105ea7a027abc67eddc6_MIT6_006F11_lec03.pdf#page=17">p.17：二分插入排序</a>；<a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/90a37c49b07b105ea7a027abc67eddc6_MIT6_006F11_lec03.pdf#page=19">pp.19–31：逐步合併兩列</a>；<a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/90a37c49b07b105ea7a027abc67eddc6_MIT6_006F11_lec03.pdf#page=32">pp.32–44：線性合併、遞迴樹與葉層成本</a>；<a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/90a37c49b07b105ea7a027abc67eddc6_MIT6_006F11_lec03.pdf#page=45">pp.45–46：底層與頂層主導的遞迴樹</a>） · <a href="https://student.cs.uwaterloo.ca/~cs240/w25/modules/class_module06.pdf#page=5">University of Waterloo CS 240 Winter 2025，Module 6，p.5：搜尋的決策樹下界</a>（本站改以插入邊界為輸出）。</footer><script type="module" src="app.mjs"></script><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></html>

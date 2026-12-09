@@ -1,0 +1,52 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>證明方法｜原理探索所</title><link rel="stylesheet" href="/principle-explorer-pages/logic/style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head><body><a class="skip" href="#main">跳至本文內容</a><header><a class="brand" href="/principle-explorer-pages/courses/">原理探索所 <span>/ 數學探索室</span></a><a href="/principle-explorer-pages/mathematics/logic-proof/#article-directory">文章目錄</a></header><main data-article-body id="main"><section class="hero"><div class="eyebrow">離散數學 / 邏輯與證明 / 03</div><h1>證明方法</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/lesson-proof-methods.svg" width="640" height="262" alt="直接證明從 P 推 Q，逆否證明則從非 Q 推非 P，兩者證明同一個條件句。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">證明要從給定條件出發，用有效推論得到要證的結論。用直接證明、逆否、反證或分情況，取決於哪一邊的條件足以推進。</p></section>
+<section id="l3"><h2>每一步，都要有理由。</h2><p>寫證明前，先標出<strong>範圍、前提 P、結論 Q</strong>。要證明範圍內每個對象都滿足 P → Q，就得排除所有「P 真、Q 假」的情況。試算幾個對象不夠；反過來，要推翻主張，只須找到一個範圍內的對象，使 P 真且 Q 假。</p><h3 id="axiomatic-dependencies" data-topic-terms="公理方法|公理|引理|推論規則|推論依據">公理方法：證明能以哪些事實為起點？</h3>
+<p><strong>公理</strong>是在指定的數學系統中先採用、不在該系統裡再證明的起點。證明用推論規則，從公理、題目假設和已證結果推出目標。新證出的結果可能叫定理；為後續證明先建立的結果常叫引理，從一個已證結果接著推出的結論常叫推論。這些名稱說的是用途，不會改變它們需要證明的事實。</p>
+<p>在整數上證明加法消去律：「若 x + z = y + z，則 x = y。」這裡把整數加法的結合律、零的單位元性質、每個整數 z 有加法反元素 −z 當作可用的已知事實；不把要證的消去律當成已知。</p>
+<ol>
+<li>由 x + z = y + z，在相等式兩側都加上 −z，得 (x + z) + (−z) = (y + z) + (−z)。</li>
+<li>用結合律重排括號，得 x + (z + (−z)) = y + (z + (−z))。</li>
+<li>因 z + (−z) = 0，得到 x + 0 = y + 0；用零的單位元性質得到 x = y。</li>
+</ol>
+<p>換一種運算時，不能只看符號相似就搬用證明。比如在非負整數用 max(x,z) 表示取較大者；max 有結合律和單位元 0，但 max(1,3) = max(2,3) = 3，卻有 1 ≠ 2。加法反元素提供的那一步不能用在這裡；若只假設結合律與單位元性質，消去律不一定成立。</p>
+<p class="source-note">公理方法與可用假設的原則參考 <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/4f569e604a18133ca025a28754fc1f09_ln1.pdf#page=3">MIT 6.042J Fall 2005，Week 1 §§3–3.2，頁 3–4</a>；整數算例與自查為本站自編。</p>
+<p id="axiomatic-dependencies-check"><strong>自查：</strong>「若 ax = ay，則 x = y」拿到整數上檢驗。當 a = 0 時請給一個反例；當 a = 3 時，已知「3u = 0 的唯一整數解是 u = 0」，請運用分配律證出 x = y，並說明哪一步用到這個已知，不可以直接把要證的結論當理由。</p>
+<details id="axiomatic-dependencies-answer"><summary>展開自查解答</summary><p>a = 0 時取 x = 1、y = 2，等式兩側都是 0，但 x 與 y 不相等。a = 3 時，由 3x = 3y 在兩側減去 3y，得 3x − 3y = 0；用分配律得 3(x − y) = 0。令 u = x − y，這一步之後才用「唯一整數解是 u = 0」，得到 x − y = 0，在兩側加 y 就得 x = y。</p></details>
+<p>以下只看一個問題：<strong>偶數和它的平方，哪個條件能推出另一個？</strong>每個整數恰為偶數 2k 或奇數 2k+1；k 是整數。這一節固定 P＝「n² 是偶數」，Q＝「n 是偶數」。先用直接法證 Q → P，再用逆否與反證這兩種寫法證明另一個方向 P → Q。</p><div class="proof-grid" data-compare-group><article data-compare-tone="first"><h3>直接證明（direct proof）</h3><p><strong>從要證明的那個方向的前提出發。</strong>此處證的是 Q → P，所以先假設 Q（n 是偶數）。令 n=2k，得 n²=4k²=2(2k²)。括號內仍為整數，因此結論成立。</p></article><article data-compare-tone="second"><h3>逆否證明（contraposition）</h3><p><strong>從 ¬Q 出發，推出 ¬P。</strong>現在要證明 P → Q。先假設 ¬Q（n 是奇數），目標是推出 ¬P（n² 不是偶數）。令 n=2k+1，得 n²=2(2k²+2k)+1，因此 n² 是奇數。逆否命題與原命題等價，所以原主張成立。</p></article></div><h3>反證法：暫時假設整個目標不成立</h3><p>若目標是 P → Q，它的否定不是單獨的 ¬Q，而是<strong>P ∧ ¬Q</strong>。要證明「n² 是偶數 → n 是偶數」，同時假設 n² 是偶數、n 是奇數。上面已推出奇數的平方仍是奇數；n² 不可能既是奇數又是偶數，因此這組假設不能同時成立，原主張得證。</p><p>兩者可共用一段代數：逆否只靠 ¬Q 推出 ¬P；反證暫用 P 與 ¬Q，再指出矛盾。證完的是 P → Q，不能把暫時假設的 P 或 ¬Q 當成既定事實。</p><p class="micro">觀念核對：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2010/38ca8d7baeedd6aa476010a0cbd041d0_MIT6_042JF10_chap02.pdf#page=5">MIT《Mathematics for Computer Science》§2.3–2.4</a>；<a href="https://www.cse.iitb.ac.in/~akg/courses/2021-logic/lec-04-formal.pdf#page=14">IIT Bombay CS228 第 4 講：蘊涵的引入規則</a>。</p><div class="exercise"><span class="tag">證明練習室</span><h3>這段推論錯在哪裡？</h3><p>主張：若 n² 可以被 4 整除，則 n 是偶數。</p><blockquote>「假設 n 是偶數。令 n=2k，則 n²=4k²，可以被 4 整除。因此主張成立。」</blockquote><form id="proofQuiz"><label><input type="radio" name="proof" value="algebra" required>代數展開算錯了。</label><label><input type="radio" name="proof" value="converse">它證明的是逆命題，不是題目要求的方向。</label><label><input type="radio" name="proof" value="valid">這是原主張的正確證明。</label><button class="primary">檢查判斷</button><p id="proofFeedback" role="status"></p></form><details><summary>看看如何修正證明</summary><p>如果 n 是奇數，n=2k+1，則 n²=4k(k+1)+1，除以 4 的餘數是 1，所以 n² 不可能被 4 整除。由逆否證明可知，若 n² 能被 4 整除，n 必為偶數。原先那段推論證明的是另一個方向；那個方向雖然正確，卻不足以單獨完成題目的證明。</p></details></div>
+<section id="contradiction-entire-claim" data-topic-terms="反證法|無理數|最簡分數|proof by contradiction">
+<h3>非條件句的反證：√2 是無理數</h3>
+<p>反證法不限於條件句。要證命題 <i>S</i>，先暫時假設 <i>S</i> 為假；如果從這個假設與已知條件推出不可能同時為真的兩句話，就排除了 <i>S</i> 為假的情況，得到 <i>S</i> 為真。只有當整個目標是 <i>P</i> → <i>Q</i> 時，否定才是 <i>P</i> ∧ ¬<i>Q</i>。如果目標是「某個數是無理數」，就從「這個數是有理數」開始。</p>
+<h4>原教材例：√2 是無理數</h4>
+<ol>
+<li><strong>假設相反。</strong>若 √2 是有理數，它就能寫成最簡分數 <i>a</i>/<i>b</i>，兩者都是整數，<i>b</i> ≥ 1，且沒有大於 1 的共同因數。能選最簡分數，是因為原來的分子、分母可以同除最大公因數。</li>
+<li><strong>從平方判斷分子。</strong>平方並乘以 <i>b</i>²，得 <i>a</i>² ＝ 2<i>b</i>²，所以 <i>a</i>² 是偶數。上一段已證奇數的平方仍是奇數，因此 <i>a</i> 必是偶數。</li>
+<li><strong>代回判斷分母。</strong>寫 <i>a</i> ＝ 2<i>k</i>，代入得 4<i>k</i>² ＝ 2<i>b</i>²，故 <i>b</i>² ＝ 2<i>k</i>²。用相同理由，<i>b</i> 也必是偶數。</li>
+<li><strong>指出矛盾。</strong>兩者同有因數 2，卻又被選為互質。矛盾出在有理數的假設，所以 √2 是無理數。如果一開始選的不是最簡分數，「分子與分母都偶」本身不矛盾。</li>
+</ol>
+<h4>何時直接證明更清楚？</h4>
+<p>原教材比較「兩個嚴格遞增的實函數，其和也嚴格遞增」。<strong>直接證明：</strong>任取實數 <i>x</i> &gt; <i>y</i>，兩個已知條件分別給出 <i>f</i>(<i>x</i>) &gt; <i>f</i>(<i>y</i>) 與 <i>g</i>(<i>x</i>) &gt; <i>g</i>(<i>y</i>)。兩個差都大於零，差的和也大於零，這就證得 <i>f</i>＋<i>g</i> 嚴格遞增。</p>
+<p><strong>若改用反證：</strong>先假設找得到一對 <i>x</i> &gt; <i>y</i>，使函數和在 <i>x</i> 的值不大於在 <i>y</i> 的值。對這一對點，前提仍使兩個差都為正，所以差的和也為正，和假設矛盾。反證也有效，但既然從前提已能直接推出任意一對點的比較，就不必先假設有反例。</p>
+<article class="practice-card" id="irrational-sqrt-three-check" data-reader-check>
+<h3 data-toc-omit>自查｜把 √2 換成 √3，哪一步不能沿用？</h3>
+<p>用反證法證明 √3 是無理數。先假設 √3＝<var>a</var>/<var>b</var>，其中 <var>a</var>、<var>b</var> 是互質整數，且 <var>b</var> ≥ 1。平方後，說明原本 √2 的證明在哪一步不能照搬；再檢查整數除以 3 的三種餘數，找出可以替代的判準，並指出最後的矛盾。</p>
+<details class="note" data-reading-details><summary>核對答案</summary><p>先假設 √3 是最簡分數 <i>a</i>/<i>b</i>，得到 <i>a</i>² ＝ 3<i>b</i>²。奇偶判準不再適用。整數除以 3 的餘數是 0、1、2，平方後的餘數依次為 0、1、1，所以平方可被 3 整除時，原整數也可被 3 整除。故 <i>a</i> ＝ 3<i>k</i>，代回化為 <i>b</i>² ＝ 3<i>k</i>²，再得 <i>b</i> 也是 3 的倍數。<strong>共同因數是 3</strong>，與最簡假設矛盾。</p></details>
+</article>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/284b2a98a400a3f3608fef9d1be01ebc_ln2.pdf#page=1">MIT 6.042J（2005 秋）Week 2 §§1.1–1.3，頁 1–2</a>。√2 與嚴格遞增取自該講義並重述，自查為本站延伸。</p>
+</section>
+<h3 id="equivalence-chain" data-topic-terms="等價鏈|充要條件鏈|chain of equivalences">等價鏈：每一步都要能倒著走</h3><p><strong>等價鏈</strong>把一個難直接證明的「若且唯若」拆成幾個較容易核對的等價。每對相鄰敘述都能雙向推出，就能由第一句走到最後一句，也能逆向走回。若其中一步只得到單向箭頭，整串便不能當成等價。</p><p>沿用前面已教的蘊涵：¬(P → Q) ≡ ¬(¬P ∨ Q) ≡ (¬¬P) ∧ ¬Q ≡ P ∧ ¬Q。三步依次使用蘊涵的真值、德摩根律與雙重否定。每一步都能倒著走，所以蘊涵為假恰等於前提真且結論假，也說明上面反證為何同時假設 P 與 ¬Q。</p><h3 id="proof-by-cases" data-topic-terms="分情況證明|分情形|proof by cases">分情況證明：先確認分得完，再證同一個結論</h3><p>先確認每個符合原本已知條件的對象，至少落在一種情況；情況可以重疊。再從每種情況各自推出同一個待證結論。</p><p>聯集 ∪ 表示至少屬於其中一個集合；交集 ∩ 表示同時屬於兩個集合。全集就是這裡允許 x 取值的範圍。</p><p>要證 A∩(B∪C)＝(A∩B)∪(A∩C)，任取全集中的 x。這裡只有兩種情況：x 在 A，或 x 不在 A。沒有第三種。兩種情況都要證明「x 在左邊，若且唯若 x 在右邊」：</p><ul><li><strong>x 不在 A：</strong>兩邊都沒有 x，成員資格相同。</li><li><strong>x 在 A：</strong>兩邊都只問 x 是否在 B 或 C，成員資格也相同。</li></ul><p>任取的 x 都能由其中一種情況得到同一結論，所以兩個集合相等。要看符號寫法，可回讀<a href="/principle-explorer-pages/logic/depth.html#derive">形式推導的分支規則</a>。</p><p class="micro">觀念核對：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/mit6_042js15_textbook.pdf#page=24">MIT《Mathematics for Computer Science》§1.7</a>。</p><article class="practice-card"><h3>自查｜分得完嗎？</h3><p>設 A＝{1,2}、B＝{2}，全集 U＝{1,2,3}。若只分「x∈A」和「x∈B」兩種情況，當已知 x∈U 或改成已知 x∈A∪B 時，各自有沒有漏？</p><details><summary>展開完整解答</summary><p>若已知 x∈U，會漏掉 3。若已知 x∈A∪B，依聯集定義一定落在至少一種情況；2 同時落在兩種，並不妨礙證明。覆蓋已知範圍之後，仍要在兩種情況各證出同一個結論。</p></details></article></section>
+<h3 id="proof-writing-reader" data-topic-terms="證明寫作|引理與證明結構|證明收尾">把證明寫成讀者能核對的推理</h3>
+<p>一串等式可以算對，卻還沒解釋結論。寫證明時先用一句話說明路線；第一次用到符號時說明它代表什麼；依依賴順序交代每個關鍵理由。最後把得到的事實接回原命題。有重複使用的事實，可以先證成引理；不要用「顯然」代替讀者沒看見的那一步。</p>
+<p><strong>例：</strong>證明每個奇整數的平方除以 8 都餘 1。只寫「n² − 1 = (2k + 1)² − 1 = 4k(k + 1)，所以顯然成立」不夠：k 從哪裡來？為什麼 4 乘一個整數就能保證是 8 的倍數？</p>
+<ol>
+<li><strong>說路線：</strong>直接證明 n² − 1 是 8 的倍數。</li>
+<li><strong>交代符號與關鍵理由：</strong>因 n 是奇整數，取整數 k 使 n = 2k + 1。展開得 n² − 1 = 4k(k + 1)。連續兩個整數 k 與 k + 1 裡有一個偶數，所以其積為偶數；若後續多次要用這個事實，可以把它先證成引理。</li>
+<li><strong>收回原命題：</strong>因此存在整數 t 使 k(k + 1) = 2t。代回得到 n² = 8t + 1，正是除以 8 餘 1。</li>
+</ol>
+<p class="source-note">證明寫作原則改寫自 <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/4f569e604a18133ca025a28754fc1f09_ln1.pdf#page=9">MIT 6.042J Fall 2005，Week 1 §6，頁 9–10</a>；算例與自查為本站自編。</p>
+<p id="proof-writing-reader-check"><strong>自查：</strong>有人要證「每個奇整數的平方除以 4 都餘 1」，只寫「(2j + 1)² − 1 = 4j(j + 1)，顯然成立」。請把這三個缺口補成短證明：j 如何引入？為何等式右側是 4 的倍數？這次要不要另外證 j(j + 1) 為偶數？最後寫出能直接讀出餘數的等式。</p>
+<details id="proof-writing-reader-answer"><summary>展開自查解答</summary><p>取任意奇整數 n，則有整數 j 使 n = 2j + 1。展開得 n² − 1 = 4j(j + 1)。因 j 和 j + 1 都是整數，t = j(j + 1) 是整數，故 n² = 4t + 1，除以 4 餘 1。只需積為整數，不需要證其為偶數；偶性是前面的除以 8 版本才需要的理由。</p></details>
+<section id="sources"><h2>來源與延伸閱讀</h2><p>MIT Week 1 §§4–5：直接、逆否與等價鏈；分情況與反證另核 <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/mit6_042js15_textbook.pdf#page=24">MIT 2015 版 §§1.7–1.8</a>。正文推導與自查整併自本站原課。 <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/4f569e604a18133ca025a28754fc1f09_ln1.pdf#page=8">Week 1 §5.2 等價鏈</a> · <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/pages/readings/">原講義目錄</a></p><p><a href="/principle-explorer-pages/logic/quantifiers/">上一篇：量詞與否定</a> · <a href="/principle-explorer-pages/mathematics/logic-proof/#article-directory">回文章目錄</a> · <a href="/principle-explorer-pages/logic/induction/">下一篇：數學歸納法</a></p></section></main><script type="module" src="/principle-explorer-pages/logic/app.mjs"></script><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

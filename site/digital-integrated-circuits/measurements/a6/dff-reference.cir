@@ -1,0 +1,35 @@
+Static master slave DFF timing test
+Vdd vdd 0 1.8
+.model PDEV PMOS (LEVEL=1 VTO=-.45 KP=55u LAMBDA=.04)
+.model NDEV NMOS (LEVEL=1 VTO=.45 KP=110u LAMBDA=.04)
+.temp 25
+.subckt inv in out vdd
+Mp out in vdd vdd PDEV W=2u L=.18u
+Mn out in 0 0 NDEV W=1u L=.18u
+.ends inv
+.subckt tg a b en enb vdd
+Mn a en b 0 NDEV W=1u L=.18u
+Mp a enb b vdd PDEV W=2u L=.18u
+.ends tg
+.subckt latch d q en enb vdd
+Xin d x en enb vdd tg
+Xi1 x xb vdd inv
+Xi2 xb loop vdd inv
+Xfb loop x enb en vdd tg
+Xi3 xb q vdd inv
+Cx x 0 3f
+Cxb xb 0 3f
+Cloop loop 0 3f
+Cq q 0 10f
+.ends latch
+Vd d 0 PWL(0 0 1.640n 0 1.660n 1.8)
+Vclk clk 0 PWL(0 0 1.990n 0 2.010n 1.8)
+Vm m 0 PWL(0 1.8 2.010n 1.8 2.030n 0)
+Vmb mb 0 PWL(0 0 2.010n 0 2.030n 1.8)
+Vs s 0 PWL(0 1.8 0.390n 1.8 0.410n 0 2.070n 0 2.090n 1.8)
+Vsb sb 0 PWL(0 0 0.390n 0 0.410n 1.8 2.070n 1.8 2.090n 0)
+Xm d qm m mb vdd latch
+Xs qm q s sb vdd latch
+.tran .5p 3n 0 .5p
+.save v(d) v(clk) v(qm) v(q)
+.end

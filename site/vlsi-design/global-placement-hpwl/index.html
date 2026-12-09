@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全域擺放與 HPWL：從腳位外框估算線長｜原理探索所</title>
+<meta name="description" content="擺放要把可移動元件放進允許的區域。輸入有元件尺寸、腳位偏移、網路端點與固定 I/O，輸出是各元件的座標。全域擺放先找整體位置，合法化再把元件移到可用的列與站點。兩階段都能算線長估計，但一組線長較短的座標可能仍有重疊。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="全域擺放|HPWL|Half perimeter wirelength">全域擺放與 HPWL：從腳位外框估算線長</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-design/previews/global-placement-hpwl.svg" width="520" height="140" alt="全域擺放與 HPWL：從腳位外框估算線長" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">擺放要把可移動元件放進允許的區域。輸入有元件尺寸、腳位偏移、網路端點與固定 I/O，輸出是各元件的座標。全域擺放先找整體位置，合法化再把元件移到可用的列與站點。兩階段都能算線長估計，但一組線長較短的座標可能仍有重疊。</p>
+<section id="pins"><h2>從同一張網表標出腳位</h2>
+<p>用擺放與繞線工作台的預設圖。座標以格為單位，元件視為單格，每個教學腳位取該格的座標。實際元件若有不同腳位偏移，須先把偏移換成絕對座標，再算每條網路的外框。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="從同一張網表標出腳位"><table data-reading-table="standard" aria-label="從同一張網表標出腳位">
+<thead>
+<tr>
+<th scope="col">端點</th>
+<th scope="col">(x,y)</th>
+<th scope="col">可移動？</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IN</td>
+<td>(0,3)</td>
+<td>固定</td>
+</tr>
+<tr>
+<td>A、B</td>
+<td>(2,2)</td>
+<td>可移動，初始重疊</td>
+</tr>
+<tr>
+<td>C</td>
+<td>(3,4)</td>
+<td>可移動</td>
+</tr>
+<tr>
+<td>D</td>
+<td>(7,3)</td>
+<td>可移動</td>
+</tr>
+<tr>
+<td>OUT1</td>
+<td>(9,1)</td>
+<td>固定</td>
+</tr>
+<tr>
+<td>OUT2</td>
+<td>(9,4)</td>
+<td>固定</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="hpwl"><h2>只算腳位外框</h2>
+<p>對一條網路找最左、最右、最低、最高的腳位。外框的半周長 HPWL 等於 (x_max−x_min)+(y_max−y_min)。兩個腳位時恰好等於曼哈頓距離。多腳位時仍只算一次外框，不能把每對腳位的距離都加起來。總 HPWL 是各網路的估計值相加，若指定權重則先乘各網路的權重。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="只算腳位外框"><table data-reading-table="standard" aria-label="只算腳位外框">
+<thead>
+<tr>
+<th scope="col">網路</th>
+<th style="text-align:right" scope="col">寬</th>
+<th style="text-align:right" scope="col">高</th>
+<th style="text-align:right" scope="col">HPWL</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>IN–A</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>A–D</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">6</td>
+</tr>
+<tr>
+<td>B–OUT1</td>
+<td style="text-align:right">7</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">8</td>
+</tr>
+<tr>
+<td>C–OUT2</td>
+<td style="text-align:right">6</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">6</td>
+</tr>
+</tbody>
+</table></div>
+<p>總值 23。A、B 疊在一起的事實要靠另一項合法性檢查發現。HPWL 也沒看 x=5 那一欄的阻擋位置。實際繞線可能要繞路，多條網路也可能一起擠到同一個通道。</p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>只把 B 從 (2,2) 移到 (2,1)，哪條網路的 HPWL 會改？</p><details><summary>看解答</summary><p>只有 B–OUT1，從 8 降為 7。新總值 22，A 與 B 的初始重疊也消除。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>L06《Placement 1》PDF 第 2–7、30、119–122 頁。例題位置與網路採擺放與繞線工作台的預設案例。</p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-design/sequence-pair-annealing/">上一篇</a> <a href="/principle-explorer-pages/vlsi-design/placement/">返回單元</a> <a href="/principle-explorer-pages/vlsi-design/placement-objectives-congestion/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

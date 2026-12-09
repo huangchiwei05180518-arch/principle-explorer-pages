@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>資源受限排程如何決定 C 在第幾拍執行｜原理探索所</title>
+<meta name="description" content="資源受限排程（resource-constrained scheduling）同時滿足兩件事。運算開始時，所有輸入都已準備好。同一拍占用某種資源的運算數，也不能超過可用的硬體數量。沿用三次加法 A=x+y、B=z+w、C=A+B，就能分別看出依賴和硬體容量各限制了哪一拍。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="列表排程|資源受限排程|HLS">資源受限排程如何決定 C 在第幾拍執行</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-design/previews/resource-constrained-scheduling.svg" width="520" height="140" alt="一顆加法器要三拍，兩顆只要兩拍。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">資源受限排程（resource-constrained scheduling）同時滿足兩件事。運算開始時，所有輸入都已準備好。同一拍占用某種資源的運算數，也不能超過可用的硬體數量。沿用三次加法 A=x+y、B=z+w、C=A+B，就能分別看出依賴和硬體容量各限制了哪一拍。</p>
+<section id="list-scheduling"><h2>每拍先查就緒，再分配加法器</h2>
+<p>列表排程（list scheduling）在每拍開始先找已就緒的運算。沒有前驅，或所有前驅都在先前拍末完成，才可列入就緒名單。扣除還在執行的運算占掉的資源，再按優先順序選出本拍能執行的項目。本例每次加法恰好一拍，A、B 同時就緒時先安排 A。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="課文對照表"><table data-reading-table="standard" aria-label="每拍先查就緒，再分配加法器">
+<thead>
+<tr>
+<th scope="col">配置</th>
+<th scope="col">第 1 拍</th>
+<th scope="col">第 2 拍</th>
+<th scope="col">第 3 拍</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1 顆加法器</td>
+<td>A，B 等資源</td>
+<td>B，C 等 B 寫回</td>
+<td>C</td>
+</tr>
+<tr>
+<td>2 顆加法器</td>
+<td>A、B 同時執行</td>
+<td>C</td>
+<td>已完成</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>1 顆</strong>時，B 在第 1 拍已就緒，唯一的加法器被 A 占用。第 2 拍輪到 B，直到第 2 拍末兩個部分和才都已寫回，C 因此從第 3 拍開始。</p>
+<figure data-reader-visual><svg width="400" height="192" data-lesson-diagram="" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 192" role="img" aria-label="1 adder, operation C, cycle 3"><defs><marker id="vlsi-scheduling-1-tip" viewBox="0 0 8 7" refX="7" refY="3.5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#6c8587"/></marker></defs><g font-family="Arial,sans-serif" fill="#203940"><text x="12" y="17" font-size="15" font-weight="bold">Dependencies and readiness</text><path d="M12 23H388" fill="none" stroke="#ccdbd2" stroke-width="1.5" /><path d="M154 43L249 55" fill="none" stroke="#065b53" stroke-width="1.5" marker-end="url(#vlsi-scheduling-1-tip)"/><path d="M154 75L249 67" fill="none" stroke="#065b53" stroke-width="1.5" marker-end="url(#vlsi-scheduling-1-tip)"/><g ><rect x="12" y="30" width="142" height="25" rx="3" fill="#fcf9f1" stroke="#6c8587" /><text x="83" y="47" font-size="14" text-anchor="middle" >A = x + y</text></g><g ><rect x="12" y="62" width="142" height="25" rx="3" fill="#fcf9f1" stroke="#6c8587" /><text x="83" y="79" font-size="14" text-anchor="middle" >B = z + w</text></g><g ><rect x="249" y="46" width="142" height="25" rx="3" fill="#d9eee5" stroke="#065b53" stroke-width="2.4"/><text x="320" y="63" font-size="14" text-anchor="middle" font-weight="bold">C = A + B</text></g><text x="12" y="106" font-size="15" >Ready: C</text><text x="141" y="106" font-size="15" >Continuing: —</text><text x="279" y="106" font-size="15" font-weight="bold">Start: C</text><text x="12" y="130" font-size="15" font-weight="bold">Resource timeline</text><path d="M12 136H388" fill="none" stroke="#ccdbd2" stroke-width="1.5" /><text x="137.16666666666666" y="153" font-size="13" text-anchor="middle" >Cycle 1</text><rect x="87" y="160" width="97.33333333333333" height="22" rx="3" fill="#d9eee5" stroke="#c2d2c9" /><text x="135.66666666666666" y="176" font-size="13" text-anchor="middle" >A</text><text x="237.49999999999997" y="153" font-size="13" text-anchor="middle" >Cycle 2</text><rect x="187.33333333333331" y="160" width="97.33333333333333" height="22" rx="3" fill="#d9eee5" stroke="#c2d2c9" /><text x="235.99999999999997" y="176" font-size="13" text-anchor="middle" >B</text><text x="337.8333333333333" y="153" font-size="13" text-anchor="middle" font-weight="bold">Cycle 3</text><rect x="287.66666666666663" y="160" width="97.33333333333333" height="22" rx="3" fill="#d9eee5" stroke="#065b53" stroke-width="2"/><text x="336.3333333333333" y="176" font-size="13" text-anchor="middle" font-weight="bold">C</text><text x="12" y="176" font-size="14" >ADD 1</text></g></svg><figcaption>一顆加法器依序執行 A、B、C，C 在第 3 拍高亮</figcaption></figure>
+<p><strong>2 顆</strong>時，A、B 都可在第 1 拍執行，C 在第 2 拍開始。第 1 拍有兩顆加法器也放不進 C，因為 C 的輸入還沒有產生。</p>
+<figure data-reader-visual><svg width="400" height="216" data-lesson-diagram="" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 216" role="img" aria-label="2 adders, operation C, cycle 2"><defs><marker id="vlsi-scheduling-2-tip" viewBox="0 0 8 7" refX="7" refY="3.5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#6c8587"/></marker></defs><g font-family="Arial,sans-serif" fill="#203940"><text x="12" y="17" font-size="15" font-weight="bold">Dependencies and readiness</text><path d="M12 23H388" fill="none" stroke="#ccdbd2" stroke-width="1.5" /><path d="M154 43L249 55" fill="none" stroke="#065b53" stroke-width="1.5" marker-end="url(#vlsi-scheduling-2-tip)"/><path d="M154 75L249 67" fill="none" stroke="#065b53" stroke-width="1.5" marker-end="url(#vlsi-scheduling-2-tip)"/><g ><rect x="12" y="30" width="142" height="25" rx="3" fill="#fcf9f1" stroke="#6c8587" /><text x="83" y="47" font-size="14" text-anchor="middle" >A = x + y</text></g><g ><rect x="12" y="62" width="142" height="25" rx="3" fill="#fcf9f1" stroke="#6c8587" /><text x="83" y="79" font-size="14" text-anchor="middle" >B = z + w</text></g><g ><rect x="249" y="46" width="142" height="25" rx="3" fill="#d9eee5" stroke="#065b53" stroke-width="2.4"/><text x="320" y="63" font-size="14" text-anchor="middle" font-weight="bold">C = A + B</text></g><text x="12" y="106" font-size="15" >Ready: C</text><text x="141" y="106" font-size="15" >Continuing: —</text><text x="279" y="106" font-size="15" font-weight="bold">Start: C</text><text x="12" y="130" font-size="15" font-weight="bold">Resource timeline</text><path d="M12 136H388" fill="none" stroke="#ccdbd2" stroke-width="1.5" /><text x="162.25" y="153" font-size="13" text-anchor="middle" >Cycle 1</text><rect x="87" y="160" width="147.5" height="22" rx="3" fill="#d9eee5" stroke="#c2d2c9" /><text x="160.75" y="176" font-size="13" text-anchor="middle" >A</text><rect x="87" y="184" width="147.5" height="22" rx="3" fill="#d9eee5" stroke="#c2d2c9" /><text x="160.75" y="200" font-size="13" text-anchor="middle" >B</text><text x="312.75" y="153" font-size="13" text-anchor="middle" font-weight="bold">Cycle 2</text><rect x="237.5" y="160" width="147.5" height="22" rx="3" fill="#d9eee5" stroke="#065b53" stroke-width="2"/><text x="311.25" y="176" font-size="13" text-anchor="middle" font-weight="bold">C</text><rect x="237.5" y="184" width="147.5" height="22" rx="3" fill="#eee9dc" stroke="#c2d2c9" /><text x="311.25" y="200" font-size="13" text-anchor="middle" >—</text><text x="12" y="176" font-size="14" >ADD 1</text><text x="12" y="200" font-size="14" >ADD 2</text></g></svg><figcaption>兩顆加法器第 1 拍並行，C 在第 2 拍高亮</figcaption></figure>
+</section>
+<section id="lower-bounds"><h2>這個排法為什麼已經最短</h2>
+<p>先用兩種下界檢查。依賴路徑 A→C 至少兩拍。另有三個一拍運算，每拍最多做 m 個，因此至少要 ⌈3/m⌉ 拍。兩個限制同時成立，取較大者。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="課文對照表"><table data-reading-table="standard" aria-label="這個排法為什麼已經最短">
+<thead>
+<tr>
+<th style="text-align:right" scope="col">加法器 m</th>
+<th style="text-align:right" scope="col">依賴下界</th>
+<th style="text-align:right" scope="col">容量下界</th>
+<th style="text-align:right" scope="col">合法排程</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">2 拍</td>
+<td style="text-align:right">3 拍</td>
+<td style="text-align:right">3 拍</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2 拍</td>
+<td style="text-align:right">2 拍</td>
+<td style="text-align:right">2 拍</td>
+</tr>
+</tbody>
+</table></div>
+<p>兩個配置都做到了自己的下界，所以可證明最短。若換成較大的圖，列表排程給的是一個合法候選，仍需另一個證據才能宣告最優。例如圖上有 A→C→D 三拍鏈，另有 B、E 各自獨立，資源有兩顆。若首拍先挑 B、E，鏈要等到第 2 拍才開始，總共四拍。第一拍先排 A、B，第二拍排 C、E，第三拍排 D，便能三拍完成。</p>
+</section>
+<section id="lecture-hu-scheduling-p22-p25"><h2>三個運算單元，這一拍先做誰？</h2>
+<p>有些運算雖然已經可以做，卻不急著做；有些運算一延後，後面一整串都得等。Hu 排程用「從這個運算到最後，最長還有幾個運算」排優先順序，本身也算一個。從尾端往回數：沒有後續運算的節點記 1；其他節點取後續高度的最大值，再加 1。起點、終點只是標記，不占拍數。</p>
+<p>每拍先找出已就緒的運算：沒有前驅，或前驅都在前幾拍完成。再按高度由高到低放進空位。同高度時可先放任一個；這份範例依圖上編號打破平手。講義此處把每個運算視為一拍、每個單元視為相同；不要把圖上的算式符號當成不同的實體資源。每個運算最多直接接到一個後續運算時，這些假設下可保證最少拍數。一般相依圖也可用這個優先規則，但不保證最短。</p>
+<figure><img src="/principle-explorer-pages/vlsi-design/figures/l11-p25-hu-schedule.svg" width="650" height="448" loading="lazy" decoding="async" alt="三個同型單元的 Hu 排程：第 1 拍做 1、2、6，第 2 拍做 3、7、8，第 3 拍做 4、9、10，第 4 拍做 5、11。"><figcaption>CS5140 L11〈Scheduling〉第 25 頁重製；排程規則見第 22–24 頁。圖上的高度包含該運算本身。</figcaption></figure>
+<p>第 1 拍，1、2 的高度都是 4，6 的高度是 3，三個位置先給它們。第 2 拍，3 已經就緒，高度是 3；7、8、10 的高度都是 2，但只剩兩個位置，所以圖中選 7、8。1 → 3 → 4 → 5 最少就要四拍；圖中剛好四拍做完，所以這組排法已經達到下限。</p>
+<p><a href="/principle-explorer-pages/courses/labs/u2-resource-scheduling/editor/?example=l11&amp;mode=hu&amp;units=3&amp;beat=1&amp;op=v6">開啟同一張相依圖，逐拍看就緒名單</a></p>
+<p>試做：第 2 拍讓 10 取代 8，第 3、4 拍各會做哪些運算？整體還是四拍嗎？</p>
+<details><summary>看答案</summary><p>第 3 拍做 4、8、11，第 4 拍做 5、9，仍是四拍。9 要等 8，10 提前則讓 11 提早；兩條支線的先後換了，但四拍的下限不變。</p></details>
+</section>
+
+<section id="multi-cycle"><h2>跨拍運算何時釋出資源</h2>
+<p>同類的 m 顆非管線化資源，每筆運算 i 從邊界 sᵢ 開始，連續占用 dᵢ 拍，也就是半開區間 [sᵢ,sᵢ+dᵢ)。排程器每拍都得扣掉仍在占用的資源。若總排程長度為 T 拍，m 顆資源合起來最多提供 mT 個「一顆資源用一拍」的格子。這類運算合計需要 Σdᵢ 個格子，所以 mT ≥ Σdᵢ，也就是 <strong>T ≥ ⌈Σdᵢ/m⌉</strong>。有多類資源就各自計算，再和最長依賴路徑的下界取最大值。當每筆只占一拍，便回到前面的運算數除以資源數。</p>
+<p>把獨立的 A、B 改成兩拍乘法，C 保留一拍加法。一顆非管線化乘法器至少需 ⌈(2+2)/1⌉=4 拍才能完成 A、B。C 必須等兩者都完成，還要再用一拍，因此至少共 5 拍。先用第 1、2 拍做 A，第 3、4 拍做 B，第 5 拍做 C，剛好達到下界。</p>
+<p>管線化乘法器則要查兩個數字。<strong>結果延遲</strong>是從啟動到輸出可用的拍數，用來排有依賴的 C。**啟動間隔（II）**是在同一顆資源上，兩次啟動最少要隔的拍數。若延遲為兩拍、II=1，A 在第 1 拍啟動，第 2 拍可一邊讓 A 走到後級，一邊讓 B 進前級。第 3 拍末 B 的結果可用，第 4 拍便可做 C。如果把兩拍的結果延遲直接算成整顆乘法器被獨占兩拍，就會錯誤排除第 2 拍啟動 B 的安排。</p>
+</section>
+<section id="lecture-list-r-p29"><h2>先定期限，再看這一拍資源夠不夠</h2>
+<p>前面固定有幾顆運算單元，問「最快幾拍做完？」現在倒過來：期限已定，問「為了不超時，這一拍哪些運算一定要做？現有資源夠不夠？」講義把這個版本叫資源最小化列表排程（LIST_R）。</p>
+<p>先從期限往回算每個運算的最晚開始拍（ALAP）。到了第 t 拍，只看已就緒、還沒開始的運算；它現在還能等幾拍，是 <strong>ALAP − t</strong>，不是一開始算的 ALAP − ASAP。例如某個運算第 1 拍就能做、最晚第 2 拍開始：第 1 拍還能等一拍，第 2 拍就不能再等。</p>
+<ol><li>按資源種類，先排所有「不能再等」的就緒運算。先扣掉仍被跨拍運算占用的非管線化單元。同類的空位不足，就補到這一拍需要的數量。</li><li>還有空位，才從同類其他就緒運算中按優先順序選。仍在等前驅完成的運算，不能因為快到期就提早執行。</li></ol>
+<p>例如 A、B 做完後才能做 C，另有獨立的 D。四個運算都要一拍、用同種單元。若限定第 2 拍末完成，A、B 最晚第 1 拍開始；C、D 最晚第 2 拍開始。第 1 拍如果只有一顆單元，就必須再補一顆來同時做 A、B；第 2 拍便能同時做 C、D。</p>
+<p>這個例子能證明兩顆就夠，因為第 1 拍至少要兩顆，而且兩顆排得完。一般來說，LIST_R 的結果不一定是最少資源。若期限短於最長依賴路徑，如要 A → C 在一拍內做完，加資源也沒有用。</p>
+<p>試做：改成只有 A → C 和獨立的 D，期限仍是兩拍，只有一顆單元。如果第 1 拍先做 D，會發生什麼事？要讓同一顆單元按時完成，期限至少要改成幾拍？</p>
+<details><summary>看解答</summary><p>A 最晚第 1 拍開始，第 1 拍先做 D 就讓 A 來不及。如果先做 A，第 2 拍 C、D 都到了最晚開始時間，還是擠不進同一顆單元。期限改成三拍，就能依序做 A、C、D，所以三拍是最少。</p></details>
+<p class="figure-note">主教材：台科 CS5140 L11〈Scheduling〉第 29 頁；可對照 <a href="https://si2.epfl.ch/demichel/publications/mcgraw/reductions/sch2.4.pdf#page=3">De Micheli 原文的 LIST_R</a>。本節的 A、B、C、D 為自製算例。</p>
+</section>
+
+<section id="lecture-force-directed-p30-p32">
+<h2>還沒選定每拍做什麼，先估哪一拍擠</h2>
+<p>期限同樣先訂好；這次不等到最晚開始拍，先看未固定的運算會集中在哪幾拍。力導向排程（force-directed scheduling）先算每個運算的可開始時窗，再把一個運算的 1 份權重平均分給所有可開始的拍次。同一拍把同類運算的份額加起來，就得到這類運算的估計負載。這是比較用的估計，不是已排定的運算數，也不是硬體數量。</p>
+<p>講義的運算都只占一拍。乘法 v6 可在第 1、2 拍開始，所以每拍算 1/2；乘法 v8 可在第 1、2、3 拍開始，所以每拍算 1/3。第 1 拍另有 v1、v2 各算 1，乘法負載合計 1 + 1 + 1/2 + 1/3 = 17/6。加法、減法、比較在另一組，分開算。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/vlsi-design/figures/l11-p32-force-load.svg" width="720" height="324" alt="第 1 至 4 拍：固定前乘法負載為 17/6、7/3、5/6、0，加減與比較為 1/3、1、2、5/3；將乘法 v6 固定在第 1 拍後，乘法負載改為 10/3、11/6、5/6、0。"><figcaption>虛線重製 CS5140 L11《Scheduling》第 32 頁的四拍負載。實線是同一模型固定 v6 在第 1 拍後的對照，不是講義原圖；加減與比較的兩條線重合。</figcaption></figure>
+<p>試固定某個運算時，還要重算前驅與後續的時窗。每一拍用「原本的負載 × 權重的變化」，把受到影響的運算分數加起來。把權重移到原本擁擠的拍次會加分，從那裏移開則會減分；選分數較低的候選，再更新時窗與負載，繼續比較下一輪。這是選擇排法的準則，不保證全域最優。</p>
+<p><a href="/principle-explorer-pages/courses/labs/u2-resource-scheduling/editor/?example=l11&amp;mode=force&amp;deadline=4&amp;op=v6&amp;beat=1&amp;view=load">開啟同一模型，切換 v6 的固定拍次</a>。工作台可比較一次固定前後的變化，不會自動排完整張圖。</p>
+<p>試做：若把 v6 固定在第 2 拍，原本可在第 2 或第 3 拍執行的直接後續 v7，現在只能在哪一拍做？兩者的權重一起移動後，前三拍的乘法負載變成多少？</p>
+<details><summary>核對時窗與負載</summary><p>v7 必須等 v6 做完，所以只能在第 3 拍。v6 將 1/2 從第 1 拍移到第 2 拍，v7 再把 1/2 從第 2 拍移到第 3 拍，第 2 拍的增減相抵。前三拍依序是 17/6 − 1/2 = 7/3、7/3、5/6 + 1/2 = 4/3。</p></details>
+</section>
+<section id="lecture-force-score-p33-p39">
+<h2>力導向排程：自身代價與連帶代價</h2>
+<p>把一個運算固定在某拍，不只會移動它自己的權重，也可能迫使前後的運算改時間。「力」就是把這兩種改動換成同一個分數，方便比較候選拍次。用的是<strong>固定前</strong>的同類負載作為權重；這不是已用的硬體數，也不是更新後的負載差。</p>
+<p>對每個時窗有變的運算，先算它在新、舊時窗各會遇到的平均原負載，再用新平均減舊平均。被固定的運算只剩一拍，因此新平均就是該拍的原負載。它的分數叫<strong>自身力</strong>；其他受牽動的前驅、後續運算各自照同一規則算，合稱<strong>連帶力</strong>。時窗沒變就不計。</p>
+<p class="formula">單一運算的分數 ＝ 新時窗的平均原負載 − 舊時窗的平均原負載</p>
+<p class="formula">總力 ＝ 自身力 ＋ 所有受影響運算的連帶力</p>
+<h3>把 v6 固定在第 2 拍，後續 v7 會被推到哪裡？</h3>
+<p>沿用前一節四拍案例。本例比較的 v6、v7 等運算各占一拍。乘法原負載依序為 17/6、7/3、5/6、0。v6 原可在第 1、2 拍開始，原平均 31/12。若固定在第 1 拍，自身力為 17/6 − 31/12 ＝ ＋1/4，後續 v7 仍可在第 2、3 拍開始，總力也是 ＋1/4。若固定在第 2 拍，自身力為 7/3 − 31/12 ＝ −1/4；v7 只能在第 3 拍，連帶力為 5/6 − (7/3 ＋ 5/6)/2 ＝ −3/4。總力 −1 比 ＋1/4 低，所以只比較 <em>v6 的這兩個候選拍次</em>時，第 2 拍較好。這不表示 v6 是全圖本輪首選。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/vlsi-design/figures/l11-force-v6-before.svg" width="650" height="448" alt="固定前，v6 指向 v7；v6 可在第 1 至 2 拍開始，v7 可在第 2 至 3 拍開始。"><figcaption>固定前。看圖中的 v6 → v7。節點放在最早開始的一列，節點旁的拍次範圍才是完整時窗。</figcaption></figure>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/vlsi-design/figures/l11-force-v6-after.svg" width="650" height="448" alt="固定 v6 在第 2 拍之後，沿相依箭頭可見 v7 只剩第 3 拍。"><figcaption>把 v6 固定在第 2 拍後，v7 只剩第 3 拍。其他尚有時窗的節點仍未排定。</figcaption></figure>
+<p><a href="/principle-explorer-pages/courses/labs/u2-resource-scheduling/editor/?example=l11&amp;mode=force&amp;deadline=4&amp;op=v6&amp;beat=2">重開 v6 的固定前後比較</a></p>
+<h3>連帶力也可以是正的</h3>
+<p>把 v8 固定在第 2 拍後，v9 的時窗從第 2–4 拍變成第 3–4 拍。用 v9 所屬的加減／比較組負載計算：第 2、3、4 拍原負載分別為 1、2、5/3，所以 v9 的連帶力是 (2 ＋ 5/3)/2 − (1 ＋ 2 ＋ 5/3)/3 ＝ ＋5/18。這不是 v8 的總力。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/vlsi-design/figures/l11-force-v8-before.svg" width="650" height="448" loading="lazy" alt="固定前 v8 指向 v9；v8 可在第 1–3 拍，v9 可在第 2–4 拍開始。"><figcaption>固定前，v9 原可在第 2 至 4 拍開始。</figcaption></figure>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/vlsi-design/figures/l11-force-v8-after.svg" width="650" height="448" loading="lazy" alt="v8 固定在第 2 拍之後，v9 只剩第 3–4 拍開始。"><figcaption>固定後，v9 移除第 2 拍，留下第 3 至 4 拍，仍未固定到某一拍。</figcaption></figure>
+<p><a href="/principle-explorer-pages/courses/labs/u2-resource-scheduling/editor/?example=l11&amp;mode=force&amp;deadline=4&amp;op=v8&amp;beat=2">重開 v8 的固定前後比較</a></p>
+<div id="check-lecture-force-score" data-reader-check>
+<h3>自查｜固定後續運算，前一個運算會跟著變嗎？</h3>
+<p>改成固定 v7 在第 2 拍。它原可在第 2–3 拍開始，而前驅 v6 原可在第 1–2 拍開始；兩個運算都占一拍。已知乘法原負載依序為 17/6、7/3、5/6、0。兩個分數各是多少？只計這兩個受影響的運算時，總力是多少？</p>
+<details><summary>核對前驅時窗與分數</summary><p>v7 自身力為 7/3 − (7/3 ＋ 5/6)/2 ＝ ＋3/4。v6 必須在第 2 拍前做完，只能在第 1 拍開始，連帶力為 17/6 − (17/6 ＋ 7/3)/2 ＝ ＋1/4。總力為 ＋1。</p></details>
+</div>
+<p>教材：CS5140，L11《Scheduling》，投影片 33–39。本文按第 36–38 頁的負載算式用精確分數算，不直接套第 37、39 頁的小數近似。</p>
+</section>
+
+<section id="lecture-force-repeat-p40-p41" class="level2">
+<h2>力導向排程：每輪選一組，再重算</h2>
+<p>上節只比較了 v6 的兩個開始拍。完整的力導向排程（FDS）要比較所有尚未排定的運算與各自可行的開始拍，選出本輪總力最低的一組。</p>
+<ol><li>保留已固定的開始拍，重算各運算的時窗、各拍權重及同類運算的估計負載。</li><li>逐一試算「運算＋開始拍」，用<strong>該輪同一份負載</strong>算自身力與前後運算的連帶力。試算不等於固定，不會改到另一組候選的計分基準。</li><li>只固定總力最低的一組，再重算下一輪。直到每個運算都有開始拍，才輸出整份排程。</li></ol>
+<p>和<a href="#list-scheduling">前面的串列排程</a>一樣，先用最早、最晚開始時間找可用時窗。差別在選擇順序：資源受限的串列排程逐拍從就緒清單挑；這裡先定期限，整張圖一起比，優先固定最能改善負載分布的一組，不必先排第 1 拍再到第 2 拍。</p>
+<p>沿用上節的四拍、每個運算占一拍的相依圖。第一輪的 21 組可行候選包含原本就只有一拍可選的運算。</p>
+<table><caption>第一輪總力最低的三組</caption><thead><tr><th scope="col">候選</th><th scope="col">總力</th></tr></thead><tbody><tr><td>v11 在第 2 拍</td><td>−4/3</td></tr><tr><td>v8 在第 3 拍</td><td>−19/18</td></tr><tr><td>v6 在第 2 拍</td><td>−1</td></tr></tbody></table>
+<p>先固定 v11 在第 2 拍，前驅 v10 便只能在第 1 拍開始。加減／比較組第 1 至 4 拍的估計負載從 1/3、1、2、5/3 變成 1、4/3、4/3、4/3；乘法組不變。</p>
+<p>第二輪重新比較後，最低分改成 v8 在第 3 拍；這組的分數已從 −19/18 變成 −7/6。試把 v8 放在第 3 拍，v9 的時窗就從第 2–4 拍縮到只剩第 4 拍。新一輪這幾拍的加減／比較負載都是 4/3，所以 v9 的平均負載沒變，連帶力從第一輪的 ＋1/9 變成 0；v8 自身力仍是 −7/6。不能拿上一輪的分數直接排下一輪。</p>
+<p><a href="/principle-explorer-pages/courses/labs/u2-resource-scheduling/editor/?example=l11&amp;mode=force&amp;deadline=4&amp;op=v11&amp;beat=2">在工作台重開第一輪的 v11 候選</a>。現有工具可以看單輪試算的前後時窗，但不能保留這次固定再接第二輪。上面的第二輪是依同一張相依圖重算的結果。</p>
+<aside class="callout"><p><strong>自查。</strong>保留第一輪的固定結果。第二輪若試 v8 在第 2 拍，v9 的時窗會從第 2–4 拍縮到第 3–4 拍。已知加減／比較組這三拍的負載都是 4/3，v8 的自身力是 +1/3。求 v9 的連帶力與這組候選的總力，並指出哪筆開始拍是上一輪固定的，這輪不可撤掉。</p>
+<details><summary>看解答</summary><p>v9 新、舊時窗的平均負載都是 4/3，連帶力為 0，總力是 +1/3。上一輪固定的是 v11 在第 2 拍。v10 只能在第 1 拍，是這個決定造成的限制，不是另一筆獨立固定的選擇。</p></details></aside>
+<p>教材：CS5140 L11《Scheduling》，投影片 40–41。講義給出的這版演算法時間複雜度是 O(n³)（n 為運算數）。FDS 用自身力與連帶力挑選候選，逐輪挑當下最低分並不保證整份排程的硬體用量最少。</p>
+</section>
+
+<section id="lecture-lp-and-milp-p42-p44" class="level2">
+<h2>線性規劃：先找可行範圍，再找最高分</h2>
+<p>排程可以問兩件不同的事：硬體面積或數量受限時，最少要幾拍？期限固定時，硬體成本最低是多少？力導向排程和常見的清單排程以優先順序找解，不保證最優；<a href="#lecture-hu-scheduling-p22-p25">Hu 法</a>有最優保證的，是前面說明過的相依結構與等長運算等特例。若把一般排程寫成整數線性規劃，精確求解方法能在模型限制下判定解是否最優。</p>
+<p>先看不用取整數的線性規劃（LP）。線性是指用固定係數乘各個變數後相加，不把變數互乘。下圖中 x、y 可取任何非負實數，還不代表排程。</p>
+<div class="formula" aria-label="三條限制與目標式">
+<p>限制：2x ＋ y ≤ 1000，3x ＋ 4y ≤ 2400，x − y ≤ 350。</p>
+<p>目標：讓 8x ＋ 5y 最大。</p></div>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/vlsi-design/figures/l11-p43-lp.svg" width="700" height="530" alt="三條限制在非負象限圈出五角可行區。較高目標值的虛線往右上平移，最後與可行區在 (320, 360) 相接。">
+<figcaption>依 L11 第 43 頁重製。綠底同時滿足三條限制；虛線上每一點的目標值相同。沿箭頭方向平移，直到最後還碰得到綠底的位置。</figcaption></figure>
+<p>最後碰到的角點是 (320, 360)。聯立 2x ＋ y ＝ 1000 與 3x ＋ 4y ＝ 2400 得到這個交點；它沒有超過第三條限制，因為 x − y ＝ −40。代入目標式，得 8×320 ＋ 5×360 ＝ 4360。這個有界多邊形只需比角點；若最高分的虛線貼著整條邊，該邊兩端也同樣是最佳解。</p>
+<p>整數線性規劃（ILP）仍用線性目標與限制，但決策變數只能取整數。若只有部分變數取整數、其餘仍可取實數，叫混合整數線性規劃（MILP）。例如用一個值表示「運算在第 2 拍開始」：0 是不在第 2 拍，1 是在第 2 拍；0.5 不是可執行的決定。</p>
+<p>兩者的求解難度也不同。若係數以有理數給定，線性規劃有演算法能在多項式時間內求解。加上整數限制後，一般混合整數線性規劃的可行性判定是 NP-hard；某些一般資源受限排程的判定版本則是 NP-complete。這些分類說的是整類問題最壞情形下的難度，不表示眼前這個小例題一定很難，也不和 Hu 法在特定條件下有效衝突。</p>
+<aside class="callout"><p><strong>自查。</strong>限制都不變，改成讓 10x ＋ y 最大。五個候選角點是 (0,0)、(350,0)、(450,100)、(320,360)、(0,600)。哪一點分數最高？最高分是多少？</p>
+<details><summary>核對新目標</summary><p>五點依序得 0、3500、4600、3560、600，所以答案是 (450,100)，最高分 4600。可行區沒變，是新目標讓最高分的角點改了。</p></details></aside>
+<p>教材：台科 CS5140 L11《Scheduling》，投影片 42–44。</p>
+</section>
+
+<section id="lecture-ilp-start-occupancy-p45-p49">
+<h2>整數排程：分清「開始拍」和「占用拍」</h2>
+<p>前面用<a href="#lecture-hu-scheduling-p22-p25">相依圖</a>看過運算的先後，再用最早、最晚開始拍找出時窗。現在把開始拍寫成整數線性規劃可用的決定：對運算 i 的每個候選開始拍 m，用二元變數 x<sub>i,m</sub> 表示。1 代表在第 m 拍開始，0 代表不在這一拍開始。時窗外的變數固定為 0，也可以不建立。</p>
+<p><strong>每個運算只有一個開始拍。</strong>例如講義四拍排程的 v6 可在第 1、2 拍開始，所以 x<sub>6,1</sub> ＋ x<sub>6,2</sub> ＝ 1。實際開始拍是 1·x<sub>6,1</sub> ＋ 2·x<sub>6,2</sub>。一般寫成 t<sub>i</sub> ＝ ∑<sub>m</sub> m·x<sub>i,m</sub>，因為只有選中的那一項留下。</p>
+<p><strong>開始不等於占用。</strong>從第 m 拍開始、同一資源連續占 d<sub>i</sub> 拍，就占第 m 到 m ＋ d<sub>i</sub> − 1 拍。要檢查第 ℓ 拍是否被占用，就找滿足 m ≤ ℓ ≤ m ＋ d<sub>i</sub> − 1 的開始拍，也就是從 ℓ − d<sub>i</sub> ＋ 1 到 ℓ。</p>
+<div class="formula"><p>第 ℓ 拍的占用指標 ＝ ∑<sub>m＝ℓ−dᵢ＋1</sub><sup>ℓ</sup> x<sub>i,m</sub></p></div>
+<p>因為每項運算只開始一次，這個和只能是 0 或 1。若 d<sub>i</sub>＝1，只剩 x<sub>i,ℓ</sub>；多拍運算可能早就開始了，到了這拍卻仍占著資源。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/vlsi-design/figures/l11-p48-occupancy.svg" width="561" height="292" alt="第 4 拍開始占第 4 到第 6 拍，第 5 拍開始占第 5 到第 7 拍，第 6 拍開始占第 6 到第 8 拍；三種排法皆占用第 6 拍。"><figcaption>依 L11 p.48 生成的理想排程示意。黃底對準第 6 拍。原圖標到第 6 拍；本站補出第 7、8 拍，以便看完三拍的占用區間。各欄是同一項運算的替代排法，不是三項運算同時執行。</figcaption></figure>
+<p>講義另用 v9 占三拍的例子問第 6 拍。若從第 4、5 或 6 拍開始，分別執行第 4–6、5–7 或 6–8 拍，都占到第 6 拍，因此指標為 x<sub>9,4</sub> ＋ x<sub>9,5</sub> ＋ x<sub>9,6</sub>。這個示意與前面的四拍案例分開。下一步才能把同類運算的占用指標加起來，檢查每拍的資源夠不夠。</p>
+<p><a href="/principle-explorer-pages/courses/labs/u2-resource-scheduling/editor/?view=occupancy&amp;first=4&amp;last=6&amp;duration=3&amp;sample=6">在排程工作台重開時序圖</a></p>
+<aside class="callout"><p><strong>自查。</strong>某運算連續占 4 拍，可在第 2–5 拍開始。列出判斷它是否占用第 7 拍的二元變數和。若它在第 3 拍開始，第 7 拍還在占用嗎？</p>
+<details><summary>核對占用拍</summary><p>可能占到第 7 拍的開始拍是 4–7，但第 6、7 拍在時窗外，所以只加 x<sub>i,4</sub> ＋ x<sub>i,5</sub>。若選第 3 拍，只占第 3、4、5、6 拍，第 7 拍的指標是 0。</p></details></aside>
+<p>教材：台科 CS5140 L11《Scheduling》，投影片 45–49。</p>
+</section>
+
+<section id="lecture-ilp-constraints-p50-p54">
+<h2>整數排程：相依、資源上限與最短完成時間</h2>
+<p>上一節用 0、1 記每個運算在哪一拍開始，再算它每拍是否占用資源。現在把這些變數放進同一套規則：每個運算只開始一次、前一步做完才能接著做、每拍的硬體也不能超用。</p>
+<h3 id="lecture-ilp-precedence-p50-p53">前一個做完，下一個才能開始</h3>
+<p>若相依圖上有 j → i，運算 j 從第 t<sub>j</sub> 拍開始、連續占 d<sub>j</sub> 拍，最後占到第 t<sub>j</sub> ＋ d<sub>j</sub> − 1 拍；i 最早能在下一拍開始。因此：</p>
+<p><code>tᵢ ≥ tⱼ + dⱼ</code></p>
+<p>前一節已要求每項運算的開始變數恰好有一個等於 1。把開始拍 t 改寫為「拍次 × 該拍的開始變數」的加總，這條限制就只含原本的二元變數，仍是線性的。</p>
+<p>四拍例沿用<a href="/principle-explorer-pages/vlsi-design/dfg-asap-alap/#lecture-hls-asap-source-example">同一相依圖的 ASAP 圖</a>和<a href="/principle-explorer-pages/vlsi-design/dfg-asap-alap/#lecture-hls-alap-source-example"> ALAP 圖</a>，不必替時窗外的拍次設變數。v6 可在第 1–2 拍開始，v7 可在第 2–3 拍開始。由於 v6 → v7，且 v6 占一拍：</p>
+<p><code>2x<sub>7,2</sub> ＋ 3x<sub>7,3</sub> ≥ x<sub>6,1</sub> ＋ 2x<sub>6,2</sub> ＋ 1</code></p>
+<p>兩個時窗都容許第 2 拍，但不代表兩個運算能同時選第 2 拍。</p>
+<h3 id="lecture-ilp-capacity-p50-p54">同一拍，把同類資源的占用數加起來</h3>
+<p>每一類資源在每一拍都有上限。把該類所有運算在這一拍的「占用指標」相加，總數不能超出上限。多拍運算在開始後仍會占資源，所以不能只數「這拍開始」的運算。</p>
+<div class="formula"><p>第 ℓ 拍，第 k 類資源：∑<sub>i:Tᵢ=k</sub> ∑<sub>m＝ℓ−dᵢ＋1</sub><sup>ℓ</sup> x<sub>i,m</sub> ≤ a<sub>k</sub></p></div><p>其中 T<sub>i</sub> 是運算 i 的資源類別，a<sub>k</sub> 是第 k 類可用單元數；時窗外的 x 視為 0。</p><p>四拍例中每個運算都只占一拍，乘法器上限為 2。第 2 拍的乘法限制是：</p>
+<p><code>x<sub>3,2</sub> ＋ x<sub>6,2</sub> ＋ x<sub>7,2</sub> ＋ x<sub>8,2</sub> ≤ 2</code></p>
+<table><caption>兩顆乘法器、兩個加減／比較單元的一組可行排程</caption><thead><tr><th scope="col">拍次</th><th scope="col">乘法</th><th scope="col">加減／比較</th></tr></thead><tbody><tr><th scope="row">1</th><td>v1、v2</td><td>v10</td></tr><tr><th scope="row">2</th><td>v3、v6</td><td>v11</td></tr><tr><th scope="row">3</th><td>v7、v8</td><td>v4</td></tr><tr><th scope="row">4</th><td>無</td><td>v5、v9</td></tr></tbody></table>
+<h3 id="lecture-ilp-virtual-sink-p50-p54">虛擬終點標記完成，不多占一拍</h3>
+<p>把各分支最後的運算都連到同一個虛擬終點。它不占硬體、耗時為 0，因此最小化終點開始拍 t<sub>n</sub>（也就是 ∑<sub>ℓ</sub> ℓ·x<sub>n,ℓ</sub>），就等於讓所有運算盡早完成。第 4 拍結束才完成最後一項，終點記在第 5 拍開始，但總執行時間仍是 4 拍。</p>
+<p>相依鏈 v1 → v3 → v4 → v5 至少要 4 拍；上表又確實排得出 4 拍。下界和可行排程相同，才知道 4 拍是最短，而不是看到一個可行解就判定最優。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/vlsi-design/figures/l11-p54-deadline-schedule.svg" alt="同一相依圖分四列；沿 v1、v3、v4、v5 可讀出四拍下界。"><figcaption>工作台依講義相依圖匯出的四拍可行排程，每列是一拍。虛擬終點只在公式中標記完成，不占圖中的硬體格。</figcaption></figure><p><a href="/principle-explorer-pages/courses/labs/u2-resource-scheduling/editor/?example=l11&amp;mode=ilp&amp;deadline=4&amp;alu=2&amp;mul=2&amp;op=v6&amp;view=vars">在工作台重開四拍可行解</a>。工作台按指定期限找排法，不是通用整數規劃求解器；到達搜尋上限不能判成「不可行」。</p>
+<aside class="callout" data-reader-check><p><strong>自查。</strong>同一個案例保留兩顆乘法器，但只給一個加減／比較單元。v4、v5、v9、v10、v11 各要用這類單元一拍。這樣還能在四拍內完成嗎？你的理由能不能順便證明五拍一定可行？</p><details><summary>核對可行性</summary><p>四拍不夠。五個運算需要 5 個單元拍，而一個單元在四拍最多供應 4 個。若放寬到五拍，只能說總占用量沒有超過容量；還要檢查相依關係和每拍上限，不能由總量直接判五拍一定可行。本例沿用上表，只把末端 v9 從第 4 拍移到第 5 拍；v8 仍在第 3 拍，五拍每拍最多用一個加減／比較單元，因此本例最少需要五拍。</p></details></aside>
+<p>教材：台科 CS5140 L11《Scheduling》，投影片 50–54。</p>
+</section>
+
+<section id="lecture-mr-lcs-p55">
+<h2>固定期限的最小資源成本排程（MR-LCS）</h2>
+<p>前一節先定好每種單元有幾個，再問最少幾拍。這裡交換問題：先定期限，再問要用多少硬體才最省。運算只開始一次、相依先後、逐拍占用這些規則都不變；第 k 類可用單元數 a<sub>k</sub> 從已知條件變成要決定的非負整數。</p>
+<p>若第 k 類一個單元的成本為 c<sub>k</sub>，加總各類單元的成本；不只比較顆數，因為不同類型可能一顆就差很多：</p>
+<div class="formula"><p>目標：最小化 ∑<sub>k</sub> c<sub>k</sub>a<sub>k</sub></p><p>期限：t<sub>終點</sub> ≤ λ ＋ 1</p></div>
+<p>從第 1 拍開始編號，要求 λ 拍內完成時，最後一項最晚在第 λ 拍結束。虛擬終點耗時為 0，記在下一拍的開始，並不多用一拍。</p>
+<p>沿用<a href="#lecture-ilp-constraints-p50-p54">前一節的四拍相依圖</a>。加減／比較共需要 5 個單元拍，乘法需要 6 個；同一類的作業量除以期限並向上取整，就得到該類至少要備多少單元。這只是下界：還要找到相依和容量都滿足的排法，才能確認下界可達。</p>
+<table><caption>同一張圖，改期限後需要的單元</caption><thead><tr><th scope="col">期限</th><th scope="col">加減／比較下界</th><th scope="col">乘法下界</th><th scope="col">驗證下界能排出</th></tr></thead><tbody><tr><th scope="row">四拍</th><td>2</td><td>2</td><td><a href="/principle-explorer-pages/courses/labs/u2-resource-scheduling/editor/?example=l11&amp;mode=ilp&amp;deadline=4&amp;alu=2&amp;mul=2&amp;op=v6&amp;view=vars">重開四拍排法</a></td></tr><tr><th scope="row">五拍</th><td>1</td><td>2</td><td><a href="/principle-explorer-pages/courses/labs/u2-resource-scheduling/editor/?example=l11&amp;mode=ilp&amp;deadline=5&amp;alu=1&amp;mul=2&amp;op=v6&amp;view=vars">重開五拍排法</a></td></tr></tbody></table>
+<p>這兩個期限都能讓各類下界同時成立，所以當兩種單元的成本都為正，各自就是最省的搭配。工作台只檢查給定的期限和配額，不會自動找最低成本；若搜尋超過上限，不能把未判定當成不可行。</p>
+<aside class="callout" data-reader-check><p><strong>自查。</strong>仍用上表的相依圖。若每個加減／比較單元成本 2，每顆乘法器成本 5，期限由四拍放寬到五拍，最低成本少多少？哪種資源仍不能縮成一個，為什麼？</p><details><summary>核對最低成本</summary><p>四拍成本 2×2＋2×5＝14；五拍可用 1×2＋2×5＝12，少 2。五拍內一個乘法器只供應 5 個單元拍，但需求 6；兩個仍是下限。下界和可行排法一起支持最低成本，而不是只靠下界估算。</p></details></aside>
+<p>教材：台科 CS5140 L11《Scheduling》，投影片 55；四拍、五拍的比較是沿用上一節相依圖的自編例。</p>
+</section>
+
+<section id="self-check" data-reader-check><h2>自我檢查</h2>
+<p><strong>題目</strong>　回到三個一拍加法，若規格要求兩拍內完成，至少要幾顆加法器？換成三顆後能壓成一拍嗎？</p>
+<details><summary>看解答</summary><p><strong>核對</strong>　一顆加法器兩拍最多做兩次加法，兩顆才夠。第三顆也不能讓 C 早於 A、B 的寫回，因此最少仍是兩拍。</p></details>
+</section>
+<section id="references"><h2>教材對照</h2><p>台科 CS5140，L11《Scheduling》PDF pp.5–9、13–14、21–32。表格和反例為自製，兩個排程圖由原理探索所 U2 工作台模型匯出。</p></section>
+<section id="lab"><h2>在工作台試一次</h2><p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=u2&amp;units=1&amp;op=C">以 C 比較 1 顆與 2 顆加法器</a> · <a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=u2&amp;preset=lecture">逐拍走講義的 11 個運算</a> · <a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=l11-running">重算講義 v9 的三拍占用</a></p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-design/dfg-asap-alap/">上一篇</a> <a href="/principle-explorer-pages/vlsi-design/scheduling-and-binding/">返回單元</a> <a href="/principle-explorer-pages/vlsi-design/resource-binding-datapath/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script><script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body></html>

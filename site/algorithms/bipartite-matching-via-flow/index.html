@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>二分圖最大匹配：把配對轉成最大流｜原理探索所</title><meta name="description" content="二分圖的邊只連不同側。匹配是選出一些邊，讓每個頂點最多出現一次。想讓配對數最多，可以把每個頂點都限制為最多通過 1 單位，再用最大流找出配對。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<link rel="stylesheet" href="/principle-explorer-pages/algorithms/graph-step-figure.css">
+<link rel="stylesheet" href="/principle-explorer-pages/algorithms/network-flow/flow-figures.css">
+</head><body>
+<a class="skip" href="#main">跳至本文內容</a>
+<header><a class="brand" href="/principle-explorer-pages/courses/">原理探索所</a><a href="/principle-explorer-pages/algorithms/units/network-flow/#article-directory">文章目錄</a></header>
+<main id="main" data-article-body tabindex="-1">
+<section class="hero">
+<div class="eyebrow">資工 / 演算法 / 網路流與最小割</div>
+<h1 data-search-alias="二分圖匹配|二分圖最大匹配|最大二分匹配|maximum bipartite matching|alternating path">二分圖最大匹配：把配對轉成最大流</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/lesson-previews/bipartite-matching-via-flow.svg" width="520" height="152" alt="把 A 改配到 Y，空出 X 給 B，配對從一組增加到兩組。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">二分圖的邊只連不同側。匹配是選出一些邊，讓每個頂點最多出現一次。想讓配對數最多，可以把每個頂點都限制為最多通過 1 單位，再用最大流找出配對。</p>
+</section>
+<section id="unit-capacities">
+<h2 data-topic-terms="二分圖匹配|最大匹配|max-cardinality matching|bipartite matching">每個人只配一次，讓容量來管</h2>
+<p>左邊是 A、B，右邊是 X、Y。允許 A–X、A–Y、B–X。若一開始把 A 配給 X，B 就沒有選擇。讓 A 改配 Y，X 留給 B，就能配得兩組。</p>
+<p>在原圖外加起點 S 與終點 T。S 指向每個左頂點，右頂點都指向 T。每條允許配對的邊從左指向右。全部容量設為 1，因此 A 最多從 S 收到一單位，X 也最多送一單位到 T。如果一單位沿 S→A→Y→T 流動，就對應配對 A–Y。</p>
+</section>
+<section id="matching-augmentation">
+<h2 data-topic-terms="交錯增廣路|交錯路|alternating augmenting path">沿交錯路重排已有的配對</h2>
+<p>假設目前只配 A–X。原邊 A→X 已送 1，所以殘餘圖有反向 X→A。路 S→B→X→A→Y→T 交錯經過新的配對邊和撤回的邊。沿它增廣一單位，便可由一組變成兩組。</p>
+<figure id="matching-augmentation-trace" class="algorithm-step-figure flow-step-figure" data-reader-visual data-step-figure data-step-workspace="sequential">
+<div class="algorithm-trace-graphic flow-frames">
+<img data-step-mark="1" src="/principle-explorer-pages/algorithms/lesson-visuals/matching-first.svg" width="640" height="234" alt="圖上只有 A 與 X 配對。B 還沒有配對。">
+<img data-step-mark="2" src="/principle-explorer-pages/algorithms/lesson-visuals/matching-residual.svg" width="640" height="234" alt="增廣路從 S 經 B、X、A、Y 到 T。虛線 X 到 A 撤回 A 到 X 的配對。">
+<img data-step-mark="3" src="/principle-explorer-pages/algorithms/lesson-visuals/matching-maximum.svg" width="640" height="234" alt="完成兩組配對，A 配 Y，B 配 X。">
+</div>
+<ol class="step-figure-panels">
+<li data-step-label="已有一組"><p data-step-summary>只配 A–X。B 唯一的選項 X 已用過。</p></li>
+<li data-step-label="撤回再配"><p data-step-summary>沿 S→B→X→A→Y→T。虛線 X→A 撤回 A–X。</p></li>
+<li data-step-label="完成兩組"><p data-step-summary>A 改配 Y，B 配 X。每個頂點都只配一次。</p></li>
+</ol>
+<figcaption>琥珀色標出當輪的增廣路，虛線表示撤回。青色是已送流的原邊。</figcaption>
+</figure>
+</section>
+<section id="matching-equivalence">
+<h2>為什麼最大流等於最大匹配？</h2>
+<p>先由匹配造流。每組配對沿 S、左端、右端、T 送 1。不同組不共用左端或右端，所以每條邊都符合容量，流值等於配對數。</p>
+<p>反過來，從整數流抽出中間層中流量為 1 的邊。左頂點最多從 S 收到 1，守恆確保它最多發出一條這樣的邊。右側由同樣理由最多收到一條。因此抽出的邊就是匹配，而且邊數等於流值。從零流以整數瓶頸更新，每一輪都保持整數，便能從最大流取出最大匹配。</p>
+<p>此目標是讓配對數最多。若多組配對各有不同收益，兩個組數相同的答案會有相同的流值。要比較總收益，需要另外把收益寫進目標。</p>
+<div id="check-matching-cut-certificate" data-reader-check>
+<h3>自查｜刪掉一個配對選項，怎麼證明剩下的答案已是最多？</h3>
+<p>左側只有 A、B，右側只有 X、Y。原本可配 A–X、A–Y、B–X；現在刪掉 A–Y，其他選項不變。依本篇規則加入 S 和 T，保留四個配對頂點，所有留下來的流網路原邊容量都是 1。</p>
+<p>先任選一組仍合法的配對，換成一條送 1 的路徑。接著用<a href="/principle-explorer-pages/algorithms/max-flow-min-cut/#reachable-cut">殘餘圖的可達集合</a>判斷還能不能增廣：列出從 S 可達的頂點、原流網路中跨出這個集合的邊及其總容量，並說明最多能配幾組。</p>
+<details><summary>核對配對與最小割</summary>
+<p>若先取 A–X，就沿 S→A→X→T 送 1。在殘餘圖中，S 還能走 S→B→X，再沿 X→A 撤回原來的 A→X；所以可達集合是 {S, A, B, X}。X→T 已滿，沒有任何配對邊連到 Y，故 T、Y 都不可達。</p>
+<p>原圖跨出這個集合的邊只有 X→T，割容量為 1；我們也確實送得出 1，所以最多只能配一組。若先取 B–X，交換上面 A、B 的角色即可，得到同一個最小割。</p>
+</details>
+</div>
+</section>
+
+<section id="matching-augmentation-cost">
+<h2>二分圖最大匹配要找幾次增廣路？</h2>
+<p>設左右兩側各有 <var>n</var><sub>L</sub>、<var>n</var><sub>R</sub> 個頂點，原二分圖有 <var>m</var> 條允許配對的邊。建成流網路後，再接 S 到每個左頂點、每個右頂點到 T，共有 <var>m</var>＋<var>n</var><sub>L</sub>＋<var>n</var><sub>R</sub> 條原邊。</p>
+<p>從零流開始，每條增廣路離開 S 的第一段有正整數殘餘容量，且原容量只有 1，所以瓶頸恰好是 1。每次成功增廣多得到一組配對。若最大匹配有 <var>F</var> 組，就正好成功 <var>F</var> 次；而 <var>F</var> 不超過兩側頂點數的較小者，因為一組配對要各占一個頂點。</p>
+<p>沿用前篇的 <a href="/principle-explorer-pages/algorithms/max-flow-min-cut/#ford-fulkerson-integer-termination">Ford–Fulkerson 成本</a>。用鄰接串列搜尋，一輪至多掃過與原邊數成比例的殘餘邊；把建圖與最後一次找不到路也算進去，時間上界為 <strong><var>O</var>((<var>m</var>＋<var>n</var><sub>L</sub>＋<var>n</var><sub>R</sub>＋1)(<var>F</var>＋1))</strong>。若兩側原本各有 <var>n</var> 點、<var>m</var>≥1，先剔除孤立頂點後，每側留下的頂點數都不超過 <var>m</var>，所以含前處理及取回配對可簡寫為 <var>O</var>(<var>mn</var>)。沒有配對邊時可直接回傳空匹配。下節用 BFS 選路，也適用這個匹配專用的上界；一般 Edmonds–Karp 網路沒有這裡的兩側人數限制，不能直接套用匹配的 <var>O</var>(<var>mn</var>)，仍可用前篇的通用 <var>O</var>(<var>VE</var><sup>2</sup>) 上界。</p>
+<div id="check-matching-augmentation-cost" data-reader-check>
+<h3>自查｜左右人數不等，要做幾輪？</h3>
+<p>左側有 4 個頂點，右側有 7 個頂點，有 10 條不重複的允許配對邊。保留所有頂點，依本節建單位容量流網路，從零流開始，沿找到的增廣路送滿瓶頸，直到找不到路才停止。已知最大匹配有 3 組。建圖後有幾條原邊？含最後一次失敗的搜尋，共找幾次路？若不知道最大匹配的大小，只用兩側人數，最多保證找幾次路？</p>
+<details><summary>核對原邊數、搜尋輪數與上界</summary><p>原邊有 10＋4＋7＝21 條。每次只增加一組配對，最大匹配有 3 組，所以有 3 次成功和 1 次失敗，共找 4 次路。若不知道最大匹配大小，最多只可能配滿較小的一側：至多成功 4 次，含最後失敗共至多 5 次。這個上限不等於實際就能配滿。</p></details>
+</div>
+<p class="figure-note">本節參考 <a href="https://www.cs.princeton.edu/courses/archive/spring18/cos423/lectures/07NetworkFlowII-2x2.pdf#page=3">Kevin Wayne，Princeton COS423，Network Flow II §7.5，PDF 第 3 頁的 Quiz 1</a>，並另設兩側大小不同的自查。講義的配對邊用無限容量；本篇改為 1，因為每個左頂點本來就最多只得到 1 單位流量。</p>
+</section>
+
+<section id="matching-python">
+<h2>用前一篇的 Python 程式取回配對</h2>
+<p>先為兩側頂點加上側別標籤，所以就算兩側各有一位叫 A，也會是不同頂點。用前一篇的 <code>edmonds_karp</code> 求流量，再從允許配對中挑出流量為 1 的邊。</p>
+<details><summary>展開完整程式</summary>
+<pre aria-label="建立單位容量流網路並取回匹配的 Python 範例" data-language="python"><code>from edmonds_karp import edmonds_karp
+
+
+def maximum_bipartite_matching(left, right, allowed):
+    left_nodes = {label: (&quot;left&quot;, label) for label in left}
+    right_nodes = {label: (&quot;right&quot;, label) for label in right}
+    allowed_pairs = tuple(dict.fromkeys(allowed))
+    source, sink = (&quot;terminal&quot;, &quot;source&quot;), (&quot;terminal&quot;, &quot;sink&quot;)
+    vertices = [source, *left_nodes.values(), *right_nodes.values(), sink]
+
+    capacities = {(source, u): 1 for u in left_nodes.values()}
+    capacities.update({(v, sink): 1 for v in right_nodes.values()})
+    for a, b in allowed_pairs:
+        if a not in left_nodes or b not in right_nodes:
+            raise ValueError(&quot;Each allowed pair must use a known left and right vertex.&quot;)
+        capacities[left_nodes[a], right_nodes[b]] = 1
+
+    _, flows, _ = edmonds_karp(vertices, capacities, source, sink)
+    return [(a, b) for a, b in allowed_pairs if flows[left_nodes[a], right_nodes[b]] == 1]
+
+
+if __name__ == &quot;__main__&quot;:
+    example = maximum_bipartite_matching((&quot;A&quot;, &quot;B&quot;), (&quot;X&quot;, &quot;Y&quot;), [(&quot;A&quot;, &quot;X&quot;), (&quot;A&quot;, &quot;Y&quot;), (&quot;B&quot;, &quot;X&quot;)])
+    print(example)
+</code></pre>
+</details>
+<p>將 <a href="/principle-explorer-pages/algorithms/bipartite-matching-via-flow/bipartite_matching.py" download>配對程式</a>和<a href="/principle-explorer-pages/algorithms/max-flow-min-cut/edmonds_karp.py" download>最大流程式</a>放在同一個資料夾。執行 <code>python bipartite_matching.py</code>，會得到 A–Y、B–X 兩組。</p>
+</section>
+<section id="sources">
+<h2>來源與回讀</h2>
+<p>最大匹配與單位容量流的雙向對應，參考 Kevin Wayne 的 <a href="https://www.cs.princeton.edu/courses/archive/spring18/cos423/lectures/07NetworkFlowII-2x2.pdf">Princeton Network Flow II §7.5</a>。四個配對頂點與逐步圖為本站自製。</p>
+<p><a href="/principle-explorer-pages/algorithms/max-flow-min-cut/#edmonds-karp">回讀 Edmonds–Karp</a> · <a href="/principle-explorer-pages/algorithms/edge-disjoint-paths/">下一篇：邊不相交路徑</a> · <a href="/principle-explorer-pages/algorithms/units/network-flow/#article-directory">回單元文章目錄</a></p>
+</section>
+
+</main>
+<script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

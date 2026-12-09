@@ -1,0 +1,25 @@
+.yield-page [hidden]{display:none!important}
+.yield-page .yield-plate{background:#fff;border:1px solid #bbcdc3;border-radius:.8rem;padding:clamp(.5rem,2vw,1.2rem)}
+.yield-page .yield-graph{max-inline-size:34rem;margin:auto;height:auto}
+.yield-page .yield-graph text{font:16px system-ui,sans-serif;fill:#25473f;font-variant-numeric:tabular-nums}
+.yield-page .yield-graph .yg-note{font-size:16px;font-weight:700;fill:#463376;paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round}
+.yg-grid{stroke:#d8e1dc;fill:none;stroke-width:1}
+.yg-tick,.yg-axis{stroke:#50665c;fill:none;stroke-width:1.5}
+.yg-a,.yg-b,.yg-return,.yg-return-halo{fill:none;stroke-linejoin:round}
+.yg-a{stroke:#076758;stroke-width:3.4}
+.yg-b{stroke:#9b4519;stroke-width:3.3;stroke-dasharray:8 5}
+.yg-ay{fill:#076758;stroke:white;stroke-width:1}
+.yg-by{fill:#9b4519;stroke:white;stroke-width:1}
+.yg-guide{fill:none;stroke:#55526a;stroke-width:1.8;stroke-dasharray:2 4}
+.yg-point,.yg-stop{fill:#fff;stroke:#392852;stroke-width:2.2}
+.yg-return-halo{stroke:#fff;stroke-width:5}
+.yg-return{stroke:#513581;stroke-width:2.9;stroke-dasharray:8 3 2 3}
+.yg-dir{fill:#37234b;stroke:white;stroke-width:.8}
+.yield-page .yg-key{display:flex;gap:.25rem 1rem;flex-wrap:wrap;font-size:.95rem;line-height:1.65;font-weight:650}
+.key-a{color:#076758}.key-b{color:#8e401a}
+.yield-page .yield-plate fieldset{border-top:1px solid #d2ddd5;margin:.8rem 0 0;padding:.4rem 0 0}
+.yield-page .yield-plate legend{padding:.3rem .45rem 0 0;font-weight:650}
+.yield-page .yield-plate label{display:inline-flex;align-items:center;min-height:44px;gap:.35rem;padding:0 .55rem 0 0;cursor:pointer}
+.yield-page .yield-plate input{width:1.15rem;height:1.15rem;accent-color:#175b50}
+.yield-page .yield-plate output{display:block;color:#2c4d42;font-variant-numeric:tabular-nums}
+.yield-page details[open] summary{margin-bottom:.5rem}

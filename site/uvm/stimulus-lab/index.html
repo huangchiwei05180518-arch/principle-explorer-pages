@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 02｜協調兩路序列，核對同拍進出｜原理探索所</title>
+<meta name="description" content="只追一個上升緣，先確認入口交給 driver 的回應，再找同拍交舊收新的證據。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+</head><body class="unit-index course-index sv-course" data-atlas-domain="domain-cs"><main class="unit-page sv-practice" data-hardware-family="uvm">
+<header class="unit-intro"><p><a href="/principle-explorer-pages/uvm/#unit-directory">UVM 驗證實務</a></p><h1>Lab 02｜協調兩路序列，核對同拍進出</h1><p class="unit-summary">只追一個上升緣，先確認入口交給 driver 的回應，再找同拍交舊收新的證據。</p></header>
+<aside class="lab-start-card" aria-labelledby="lab-start-title">
+<h2 id="lab-start-title">開始實作</h2>
+<p><strong>先備工具</strong> <span data-lab-tools>Linux 的 Bash、Verilator 5.048、C++ 編譯器、Make、UVM 2020.3.1</span></p>
+<p><strong>第一輪要看到</strong> <span data-lab-expected>分別執行 <code>SMOKE</code>、<code>REPLACE</code>。兩次都應看到 <code>COURSE_PASS</code>，再比較同拍進出的紀錄。</span></p>
+<nav class="hardware-quick-links" aria-label="開始實作">
+<a href="uvm-lab02-stimulus.zip" data-lab-bundle download>下載實作包（ZIP）</a>
+<a href="#compile" data-lab-command-link>第一組指令</a>
+<a href="#verify" data-lab-check-link>核對結果</a>
+<a href="/principle-explorer-pages/uvm/stimulus/#article-directory">回單元目錄</a>
+</nav>
+</aside>
+
+<section id="predict"><h2>先填預期，再跑測試</h2><p>格內先放 2，下游停止接收。請先寫下同一個上升緣輸出的值、剛入格的值，以及 scoreboard 此時剩下哪一筆。</p><details><summary>核對同拍的兩筆資料</summary><p>先送出舊的 2、再收新的 9。這個上升緣結束後，scoreboard 的待交佇列只剩 9。</p></details></section><section id="compile"><h2>準備環境與編譯指令</h2>
+<p>下載 <a href="/principle-explorer-pages/uvm/assets/buffer_uvm_course.sv" download>buffer_uvm_course.sv</a>。環境使用 Verilator 5.048、C++ 編譯器、Make 和 Accellera UVM 2020.3.1。若已從 <a href="/principle-explorer-pages/uvm/capstone/#setup">Lab 01</a> 取得同版 UVM，可直接讓 <code>uvm_src</code> 指到已有的 <code>src</code> 資料夾。</p>
+<details><summary>首次取得 UVM 2020.3.1</summary><pre data-language="bash" tabindex="0" aria-label="取得 UVM 參考實作"><code>git clone --depth 1 --branch 2020.3.1 https://github.com/accellera-official/uvm-core.git uvm-2020.3.1</code></pre></details>
+<p>下列命令在下載檔所在資料夾執行。若 UVM 放在其他位置，請調整第三行。<code>uvm_src</code> 要指到含 <code>uvm_pkg.sv</code> 的目錄。</p><pre data-language="bash" tabindex="0" aria-label="編譯緩衝器" data-lab-start><code>source_file=buffer_uvm_course.sv
+build_dir=obj_buffer
+uvm_src=&quot;$PWD/uvm-2020.3.1/src&quot;
+verilator --cc --main --exe --timing -Wno-fatal --top-module tb \
+  --output-groups 20 --Mdir &quot;$build_dir&quot; &quot;+incdir+$uvm_src&quot; \
+  +define+UVM_NO_DPI &quot;$uvm_src/uvm_pkg.sv&quot; &quot;$source_file&quot;
+make -C &quot;$build_dir&quot; -f Vtb.mk -j2 OPT_FAST=-O0 OPT_SLOW=-O0 OPT_GLOBAL=-O0</code></pre></section><section id="verify"><h2>比較一般交付與同拍更新</h2><pre data-language="bash" tabindex="0" aria-label="執行一般及同拍測試" data-lab-start><code>./obj_buffer/Vtb +CASE=SMOKE
+./obj_buffer/Vtb +CASE=REPLACE</code></pre>
+<div class="table-scroll"><table data-lab-results data-reading-table="standard" data-reading-rows="實作驗收對照表">
+<caption>實作驗收對照表</caption>
+<thead><tr><th scope="col">情境</th><th scope="col">應看到的證據</th><th scope="col">卡住時回讀</th></tr></thead><tbody>
+<tr><th scope="row">SMOKE</th><td><code>COURSE_PASS</code>，實收 2、交付 2、取消 0。<code>UVM_ERROR</code> 與 <code>UVM_FATAL</code> 均為 0。</td><td><a href="/principle-explorer-pages/uvm/coverage-regression/#logs">正常測試要核對哪些紀錄</a></td></tr>
+<tr><th scope="row">REPLACE</th><td>與 <code>SMOKE</code> 的通過條件相同，再確認 <code>COURSE_COVER</code> 的 <code>replace=1</code>，且 <code>COURSE_TRACE</code> 同拍交 2、收 9。</td><td><a href="/principle-explorer-pages/uvm/virtual-sequences/#coordinate">兩路序列怎麼排出同拍進出</a></td></tr>
+<tr><th scope="row">故障對照 · CORRUPT</th><td><code>DATA_MISMATCH</code> 指到第 5 個上升緣，預期 2 而實際交出 3。</td><td><a href="/principle-explorer-pages/uvm/scoreboard-reset/#debug">沿入口與出口定位第一次不符</a></td></tr>
+</tbody></table></div>
+<p>想確認測試能抓到資料錯誤，可跑本例提供的對照版本。查第一筆交易的預期值和實際值。</p><pre data-language="bash" tabindex="0" aria-label="執行資料錯誤對照"><code>./obj_buffer/Vtb +CASE=SMOKE +CORRUPT</code></pre><details><summary>核對故障訊息</summary><p><code>DATA_MISMATCH</code> 應指出第 5 個上升緣預期 2，卻收到 3。握手已發生，資料比對仍會找出錯誤。</p></details></section><section id="continue"><h2>接續重設與回歸</h2><p>保留這次 SMOKE 與 REPLACE 的結果。<a href="/principle-explorer-pages/uvm/verification/#article-directory">下一單元</a>會在這兩個情境之外，加上停等時發生重設的 CANCEL。到 <a href="/principle-explorer-pages/uvm/validation-lab/#starter">Lab 03</a> 時，沿用編譯工具並另下載重設起始檔，編譯到 <code>obj_reset</code>。</p></section><footer class="unit-footer"><a href="/principle-explorer-pages/uvm/stimulus/#article-directory">回到單元課文</a> · <a href="/principle-explorer-pages/uvm/#unit-directory">回 UVM 課程目錄</a></footer>
+</main><script defer src="/principle-explorer-pages/course-ui.js"></script><script defer src="/principle-explorer-pages/course-tools.js"></script><script defer src="/principle-explorer-pages/courses/code-blocks.js"></script></body></html>

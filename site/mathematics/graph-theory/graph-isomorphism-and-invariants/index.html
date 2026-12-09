@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>圖同構與結構不變量｜原理探索所</title><meta name="description" content="用頂點雙射認證圖同構，辨認同度數、同分量的兩圖還有何差異。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/graph-theory/">圖論</a> / <a href="/principle-explorer-pages/mathematics/graph-theory/degrees-and-structure/">度數與圖的結構</a></p>
+<h1>圖同構與結構不變量</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/graph-theory/covers/graph-isomorphism-and-invariants.svg" width="650" height="166" alt="只畫兩張圖各自的環。左邊是四環，右邊是三角形。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">兩張有限簡單無向圖<strong>同構</strong>，表示點名可以一一改換，並且每一對點的相鄰關係都保留。沿用離散數學的改名判準，這一篇處理度數和分量都相同時，還能用什麼分辨兩張圖。從圖 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math> 到圖 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math> 的同構是頂點的雙射 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>f</mi><annotation encoding="application/x-tex">f</annotation></semantics></math>，要求</p><p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mi>v</mi><mo>∈</mo><mi>E</mi><mo form="prefix" stretchy="false">(</mo><mi>G</mi><mo form="postfix" stretchy="false">)</mo><mspace width="1.0em"></mspace><mo>⇔</mo><mspace width="1.0em"></mspace><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo form="postfix" stretchy="false">)</mo><mi>f</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>∈</mo><mi>E</mi><mo form="prefix" stretchy="false">(</mo><mi>H</mi><mo form="postfix" stretchy="false">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">uv\in E(G)\quad\Longleftrightarrow\quad f(u)f(v)\in E(H).</annotation></semantics></math></p><p>左右相當，所以有邊與沒有邊都須對得上。圖上的長度、角度或交叉畫法，可以在改畫時改變。</p></header>
+<section id="isomorphism-bijection">
+<h2 data-topic-terms="圖同構的雙射">要證明同構，寫出點名的雙射</h2>
+<p>在校園圖 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math> 中，用以下六條邊：AB、AC、AE、BD、BF、CD。把 A–F 分別改名為 C、D、A、B、F、E，對應所得的邊是 CD、AC、CF、BD、DE、AB。若另一張圖的邊恰好是這六條，這張點名表就證明同構。</p>
+<p>怎麼知道不用逐一核無邊的配對？有限圖中的雙射也把無序點對一一對應。只要兩圖邊數相同，且每一條 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math> 的邊都送進 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math> 的邊集，那些像已用完 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math> 的邊，其餘點對就只能映到無邊。</p>
+
+</section>
+<section id="triangle-invariant">
+<h2 data-topic-terms="三角形不變量|triangle invariant">要排除同構，找一定會保留的量</h2>
+<p>若同構成立，頂點鄰居會一一對應，所以度數序列相同。連通分量也會對上，因為原有的每段路在改名後仍是一段路。任意三點如果兩兩有邊，就構成一個三角形，改名後也還是三角形。這些保留的量稱為<strong>不變量</strong>。</p>
+<p>將 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math> 和另一張六點圖 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math> 比較。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math> 的邊是 AB、AC、BC、AD、BE、DF。兩圖都連通，度數都是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">3,3,2,2,1,1</annotation></semantics></math>。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math> 的 A、B、C 構成三角形，而 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math> 的主環是 A–B–D–C–A，E 和 F 都只有一條邊，沒有三角形。這一項不同就足以排除同構。</p>
+<p>度數相同只能保留候選。小圖可先依度數限制配對，再逐步比對鄰接。若找到了保留所有邊的雙射，就能認證同構。若要只靠一項不變量排除，必須真的發現一項不同。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 158" role="img" aria-label="Connected graphs with the same degrees but different triangle counts" data-lesson-diagram>
+<text x="85" y="20" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">No triangle</text>
+<text x="255" y="20" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">One triangle</text>
+<polyline points="171.00,16.00 171.00,144.00" fill="none" stroke="#789386" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="37.00,62.00 110.00,62.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="37.00,62.00 37.00,123.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="37.00,62.00 15.00,41.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="110.00,62.00 110.00,123.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="110.00,62.00 133.00,41.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="37.00,123.00 110.00,123.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="37" cy="62" r="9" fill="#eff3e8"/>
+<circle cx="37" cy="62" r="9" fill="none" stroke="#234638"/>
+<text x="37" y="66" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">A</text>
+<circle cx="110" cy="62" r="9" fill="#eff3e8"/>
+<circle cx="110" cy="62" r="9" fill="none" stroke="#234638"/>
+<text x="110" y="66" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">B</text>
+<circle cx="37" cy="123" r="9" fill="#eff3e8"/>
+<circle cx="37" cy="123" r="9" fill="none" stroke="#234638"/>
+<text x="37" y="127" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">C</text>
+<circle cx="110" cy="123" r="9" fill="#eff3e8"/>
+<circle cx="110" cy="123" r="9" fill="none" stroke="#234638"/>
+<text x="110" y="127" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">D</text>
+<circle cx="15" cy="41" r="9" fill="#eff3e8"/>
+<circle cx="15" cy="41" r="9" fill="none" stroke="#234638"/>
+<text x="15" y="45" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">E</text>
+<circle cx="133" cy="41" r="9" fill="#eff3e8"/>
+<circle cx="133" cy="41" r="9" fill="none" stroke="#234638"/>
+<text x="133" y="45" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">F</text>
+<polyline points="223.00,103.00 280.00,103.00" fill="none" stroke="#a34b30" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="223.00,103.00 252.00,146.00" fill="none" stroke="#a34b30" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="280.00,103.00 252.00,146.00" fill="none" stroke="#a34b30" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="223.00,103.00 209.00,70.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="280.00,103.00 302.00,70.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="209.00,70.00 193.00,45.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="223" cy="103" r="9" fill="#eff3e8"/>
+<circle cx="223" cy="103" r="9" fill="none" stroke="#234638"/>
+<text x="223" y="107" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">A</text>
+<circle cx="280" cy="103" r="9" fill="#eff3e8"/>
+<circle cx="280" cy="103" r="9" fill="none" stroke="#234638"/>
+<text x="280" y="107" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">B</text>
+<circle cx="252" cy="146" r="9" fill="#eff3e8"/>
+<circle cx="252" cy="146" r="9" fill="none" stroke="#234638"/>
+<text x="252" y="150" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">C</text>
+<circle cx="209" cy="70" r="9" fill="#eff3e8"/>
+<circle cx="209" cy="70" r="9" fill="none" stroke="#234638"/>
+<text x="209" y="74" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">D</text>
+<circle cx="302" cy="70" r="9" fill="#eff3e8"/>
+<circle cx="302" cy="70" r="9" fill="none" stroke="#234638"/>
+<text x="302" y="74" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">E</text>
+<circle cx="193" cy="45" r="9" fill="#eff3e8"/>
+<circle cx="193" cy="45" r="9" fill="none" stroke="#234638"/>
+<text x="193" y="49" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">F</text>
+</svg><figcaption>兩張圖的度數序列相同，也都連通。右圖的 A、B、C 兩兩相鄰，左圖沒有任何三點兩兩相鄰。</figcaption></figure>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜相同度數的 A、B 可以對調嗎</h2>
+<p>沿用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>，只調換 A、B，其餘點都不動。這是不是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math> 到自己的同構？若同時也調換 C、D 及 E、F，結果如何？</p>
+<details class="note"><summary>核對答案</summary><p>第一次不是，因為 AC 會送成不存在的 BC。三組都調換後，AB 回到自己，AC 與 BD 互換，AE 與 BF 互換，CD 回到自己。邊集完全一樣，所以這次是同構。圖到自己的同構稱為自同構。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Chartrand–Zhang《A First Course in Graph Theory》§3.1，本地 PDF 第 75–81 頁。雙射定義、鄰接證法與三角形不變量依教材改寫。六點邊集、改名和自查為自編。<a href="/principle-explorer-pages/mathematics/graph-basics/#redraw">回讀離散數學的頂點改名</a></p><p><a href="/principle-explorer-pages/mathematics/graph-theory/degrees-and-structure/#article-directory">回單元文章目錄</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

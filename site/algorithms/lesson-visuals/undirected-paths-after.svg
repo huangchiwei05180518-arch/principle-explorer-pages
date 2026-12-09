@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="234" viewBox="0 0 640 234" font-family="system-ui, sans-serif">
+<title>Cancel both directions</title>
+<defs>
+<marker id="active" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#176b54"/></marker>
+<marker id="focus" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#985014"/></marker>
+</defs>
+<text x="320" y="27" text-anchor="middle" fill="#20352e" font-size="23" font-weight="650">Cancel both directions</text>
+<path d="M105.4 114.6 L292.7 71.3" fill="none" stroke="#176b54" stroke-width="4" stroke-linecap="round" marker-end="url(#active)"/>
+<path d="M105.3 125.6 L292.8 170.5" fill="none" stroke="#985014" stroke-width="4" stroke-linecap="round" marker-end="url(#focus)"/>
+<path d="M343.4 70.4 L530.7 113.7" fill="none" stroke="#176b54" stroke-width="4" stroke-linecap="round" marker-end="url(#active)"/>
+<path d="M343.3 171.4 L530.8 126.5" fill="none" stroke="#985014" stroke-width="4" stroke-linecap="round" marker-end="url(#focus)"/>
+<path d="M320 90 L320 152" fill="none" stroke="#b0bdb7" stroke-width="4" stroke-dasharray="7 6"/>
+<text x="355" y="127" fill="#20352e" font-size="20">Flow 0</text>
+<circle cx="82" cy="120" r="22" fill="#e0ece7" stroke="#506863" stroke-width="3"/>
+<text x="82" y="128" text-anchor="middle" fill="#20352e" font-size="25" font-weight="650">S</text>
+<circle cx="320" cy="65" r="22" fill="#e0ece7" stroke="#506863" stroke-width="3"/>
+<text x="320" y="73" text-anchor="middle" fill="#20352e" font-size="25" font-weight="650">A</text>
+<circle cx="320" cy="177" r="22" fill="#e0ece7" stroke="#506863" stroke-width="3"/>
+<text x="320" y="185" text-anchor="middle" fill="#20352e" font-size="25" font-weight="650">B</text>
+<circle cx="558" cy="120" r="22" fill="#e0ece7" stroke="#506863" stroke-width="3"/>
+<text x="558" y="128" text-anchor="middle" fill="#20352e" font-size="25" font-weight="650">T</text>
+</svg>

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ramsey 數與單色三角形｜原理探索所</title><meta name="description" content="在五點構造反例，對六點證全稱保證，再推一般 Ramsey 上界。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/graph-theory/">圖論</a> / <a href="/principle-explorer-pages/mathematics/graph-theory/ramsey-and-extremal-graphs/">Ramsey 與極值圖論</a></p>
+<h1>Ramsey 數與單色三角形</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/graph-theory/covers/ramsey-monochromatic-triangles.svg" width="650" height="166" alt="在五點構造反例，對六點證全稱保證，再推一般 Ramsey 上界。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead"><strong>Ramsey 數</strong>問的是：要有多少頂點，才肯定能在每一種染色中找到指定圖形？令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo form="prefix" stretchy="false">(</mo><mi>s</mi><mo>,</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">R(s,t)</annotation></semantics></math> 是這樣最小的頂點數：完全圖的每條邊無論怎麼染紅或藍，都會有全紅的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> 點完全圖，或全藍的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> 點完全圖。</p></header>
+<section id="six-point-pigeonhole">
+<h2 data-topic-terms="六點單色三角形">六點任選一點，就找到三條同色邊</h2>
+<p>在六點完全圖選一點 A。它有五條邊，至少三條同色。假設其中三條是紅邊，另一端分別為 B、C、D。如果 B、C、D 之間有任一條紅邊，這條邊與接回 A 的兩條紅邊組成紅三角形。如果沒有紅邊，B、C、D 之間的三條邊全藍，就組成藍三角形。</p>
+<p>若 A 的三條同色邊是藍，交換紅藍便得到同樣的結論。因此六點的所有紅藍染色都一定出現單色三角形，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo form="prefix" stretchy="false">(</mo><mn>3</mn><mo>,</mo><mn>3</mn><mo form="postfix" stretchy="false">)</mo><mo>≤</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">R(3,3)\le6</annotation></semantics></math>。</p>
+
+</section>
+<section id="five-point-counterexample">
+<h2 data-topic-terms="Ramsey 數|Ramsey number">五點可以同時避開兩色的三角形</h2>
+<p>把 0、1、2、3、4 排成一圈，將環上五條邊染紅，其餘染藍。紅邊沿順序 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">0,1,2,3,4,0</annotation></semantics></math> 連成五環。藍邊沿順序 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">0,2,4,1,3,0</annotation></semantics></math> 也恰好連成五環。兩個顏色各自只有五環的邊，所以沒有任何單色三角形。</p>
+<p>這是一個五點染色例外，說明頂點數至少要 6。和六點的全稱證明合起來，得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo form="prefix" stretchy="false">(</mo><mn>3</mn><mo>,</mo><mn>3</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">R(3,3)=6</annotation></semantics></math>。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 166" role="img" aria-label="The five red cycle edges and the five complementary blue cycle edges partition the complete graph on five vertices." data-lesson-diagram>
+<polyline points="86.00,32.00 134.50,67.24 115.98,124.26 56.02,124.26 37.50,67.24 86.00,32.00" fill="none" stroke="#a34b30" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="86.00" cy="32.00" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="86.0" y="35.8" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">0</text>
+<circle cx="134.50" cy="67.24" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="134.50388233105284" y="71.04013328687768" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">1</text>
+<circle cx="115.98" cy="124.26" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="115.97704786691614" y="128.05986671312232" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">2</text>
+<circle cx="56.02" cy="124.26" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="56.022952133083876" y="128.05986671312232" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">3</text>
+<circle cx="37.50" cy="67.24" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="37.496117668947164" y="71.04013328687769" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">4</text>
+<text x="86" y="155" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Red cycle</text>
+<polyline points="258.00,32.00 287.98,124.26 209.50,67.24 306.50,67.24 228.02,124.26 258.00,32.00" fill="none" stroke="#3c6485" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="258.00" cy="32.00" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="258.0" y="35.8" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">0</text>
+<circle cx="306.50" cy="67.24" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="306.5038823310528" y="71.04013328687768" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">1</text>
+<circle cx="287.98" cy="124.26" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="287.9770478669161" y="128.05986671312232" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">2</text>
+<circle cx="228.02" cy="124.26" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="228.0229521330839" y="128.05986671312232" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">3</text>
+<circle cx="209.50" cy="67.24" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="209.49611766894716" y="71.04013328687769" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">4</text>
+<text x="258" y="155" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Blue cycle</text>
+</svg><figcaption>同一組五點，紅色沿外圈、藍色跨一點連成另一個五環。十條邊恰好分給兩色。</figcaption></figure>
+</section>
+<section id="ramsey-upper-recurrence">
+<h2 data-topic-terms="Ramsey 上界遞迴">把分色證法推到兩種團大小</h2>
+<p>設 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>,</mo><mi>t</mi><mo>≥</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">s,t\ge3</annotation></semantics></math>，且已知 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mi>R</mi><mo form="prefix" stretchy="false">(</mo><mi>s</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>,</mo><mspace width="0.222em"></mspace><mi>b</mi><mo>=</mo><mi>R</mi><mo form="prefix" stretchy="false">(</mo><mi>s</mi><mo>,</mo><mi>t</mi><mo>−</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">a=R(s-1,t),\ b=R(s,t-1)</annotation></semantics></math> 有限。取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>+</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a+b</annotation></semantics></math> 個頂點，任選一點 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>。它有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>+</mo><mi>b</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">a+b-1</annotation></semantics></math> 條相接邊，紅鄰點至少 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> 個，或藍鄰點至少 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math> 個。否則兩種鄰點共至多 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mi>a</mi><mo>−</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mo form="prefix" stretchy="false">(</mo><mi>b</mi><mo>−</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(a-1)+(b-1)</annotation></semantics></math> 個，少了一個。</p>
+<p>若紅鄰點至少 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> 個，從中取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> 點。依 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo form="prefix" stretchy="false">(</mo><mi>s</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">R(s-1,t)</annotation></semantics></math> 的定義，要麼其中已有一個藍 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mi>t</mi></msub><annotation encoding="application/x-tex">K_t</annotation></semantics></math>，要麼找到紅 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mrow><mi>s</mi><mo>−</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">K_{s-1}</annotation></semantics></math>。後者加上 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>，所有新邊都是紅的，就成為紅 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mi>s</mi></msub><annotation encoding="application/x-tex">K_s</annotation></semantics></math>。藍鄰點的情況同理：找紅 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mi>s</mi></msub><annotation encoding="application/x-tex">K_s</annotation></semantics></math>，或者把藍 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">K_{t-1}</annotation></semantics></math> 接上 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>。因此</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo form="prefix" stretchy="false">(</mo><mi>s</mi><mo>,</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>≤</mo><mi>R</mi><mo form="prefix" stretchy="false">(</mo><mi>s</mi><mo>−</mo><mn>1</mn><mo>,</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mi>R</mi><mo form="prefix" stretchy="false">(</mo><mi>s</mi><mo>,</mo><mi>t</mi><mo>−</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+R(s,t)\le R(s-1,t)+R(s,t-1).
+</annotation></semantics></math></p>
+<p>邊界 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mo>,</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">R(2,t)=t</annotation></semantics></math>。在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> 點上，任一條紅邊就是紅 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mn>2</mn></msub><annotation encoding="application/x-tex">K_2</annotation></semantics></math>；沒有紅邊時整張圖為藍 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mi>t</mi></msub><annotation encoding="application/x-tex">K_t</annotation></semantics></math>。少於 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> 點時，全塗藍即可同時避開兩者。交換紅藍也得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo form="prefix" stretchy="false">(</mo><mi>s</mi><mo>,</mo><mn>2</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>s</mi></mrow><annotation encoding="application/x-tex">R(s,2)=s</annotation></semantics></math>。從這些邊界起步，遞迴一路提供有限上界。</p>
+</section>
+<section id="ramsey-three-four">
+<h2 data-topic-terms="Ramsey 九點精確值|R(3,4)">為什麼九點已經足夠？</h2>
+<p>一般遞迴給出十點上界。要證明精確值是九，須說明九點一定出現紅三角形或藍四點團，八點則能避開兩者。</p>
+<p><strong>九點足夠。</strong>假設九點的染色避開兩者。每點都有八條相接邊。若某點至少有四個紅鄰點，這些鄰點之間全是藍邊，否則會和原點構成紅三角形。於是已有藍四點團。若某點至多有兩個紅鄰點，它至少有六個藍鄰點。依前面所證，六點出現同色三角形。紅三角形已被排除，所以這個藍三角形可和原點組成藍四點團。每點的紅度數只剩 3 這一種可能，可是紅度數總和 9 × 3 是奇數。每條紅邊應在總和中算兩次，矛盾。</p>
+<p><strong>八點可避開。</strong>把 0 至 7 依序排在圓周。紅色連相鄰點和正相對的點，其餘邊皆為藍色。紅圓周沒有三角形，四條相對紅邊也互不共端，所以一個紅三角形至多含一條相對邊。但相對兩端沒有共同的圓周鄰點，因此紅三角形不存在。</p>
+<figure id="ramsey-eight-witness" data-reader-visual>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 211" role="img" aria-label="The red edges of the eight-point coloring form an eight-cycle plus four opposite pairs. Chords meet at the center without adding a vertex." data-lesson-diagram>
+<line x1="165.00" y1="21.00" x2="214.50" y2="41.50" stroke="#a34b30" stroke-width="2.4"/>
+<line x1="214.50" y1="41.50" x2="235.00" y2="91.00" stroke="#a34b30" stroke-width="2.4"/>
+<line x1="235.00" y1="91.00" x2="214.50" y2="140.50" stroke="#a34b30" stroke-width="2.4"/>
+<line x1="214.50" y1="140.50" x2="165.00" y2="161.00" stroke="#a34b30" stroke-width="2.4"/>
+<line x1="165.00" y1="161.00" x2="115.50" y2="140.50" stroke="#a34b30" stroke-width="2.4"/>
+<line x1="115.50" y1="140.50" x2="95.00" y2="91.00" stroke="#a34b30" stroke-width="2.4"/>
+<line x1="95.00" y1="91.00" x2="115.50" y2="41.50" stroke="#a34b30" stroke-width="2.4"/>
+<line x1="115.50" y1="41.50" x2="165.00" y2="21.00" stroke="#a34b30" stroke-width="2.4"/>
+<line x1="165.00" y1="21.00" x2="165.00" y2="161.00" stroke="#a34b30" stroke-width="2.4" stroke-dasharray="6 5"/>
+<line x1="214.50" y1="41.50" x2="115.50" y2="140.50" stroke="#a34b30" stroke-width="2.4" stroke-dasharray="6 5"/>
+<line x1="235.00" y1="91.00" x2="95.00" y2="91.00" stroke="#a34b30" stroke-width="2.4" stroke-dasharray="6 5"/>
+<line x1="214.50" y1="140.50" x2="115.50" y2="41.50" stroke="#a34b30" stroke-width="2.4" stroke-dasharray="6 5"/>
+<circle cx="165.00" cy="21.00" r="11" fill="#f8f5ec" stroke="#a34b30" stroke-width="2"/>
+<text x="165.00" y="26.00" fill="#234638" font-family="system-ui,sans-serif" text-anchor="middle" font-size="16">0</text>
+<circle cx="214.50" cy="41.50" r="11" fill="#f8f5ec" stroke="#a34b30" stroke-width="2"/>
+<text x="214.50" y="46.50" fill="#234638" font-family="system-ui,sans-serif" text-anchor="middle" font-size="16">1</text>
+<circle cx="235.00" cy="91.00" r="11" fill="#f8f5ec" stroke="#a34b30" stroke-width="2"/>
+<text x="235.00" y="96.00" fill="#234638" font-family="system-ui,sans-serif" text-anchor="middle" font-size="16">2</text>
+<circle cx="214.50" cy="140.50" r="11" fill="#f8f5ec" stroke="#a34b30" stroke-width="2"/>
+<text x="214.50" y="145.50" fill="#234638" font-family="system-ui,sans-serif" text-anchor="middle" font-size="16">3</text>
+<circle cx="165.00" cy="161.00" r="11" fill="#f8f5ec" stroke="#a34b30" stroke-width="2"/>
+<text x="165.00" y="166.00" fill="#234638" font-family="system-ui,sans-serif" text-anchor="middle" font-size="16">4</text>
+<circle cx="115.50" cy="140.50" r="11" fill="#f8f5ec" stroke="#a34b30" stroke-width="2"/>
+<text x="115.50" y="145.50" fill="#234638" font-family="system-ui,sans-serif" text-anchor="middle" font-size="16">5</text>
+<circle cx="95.00" cy="91.00" r="11" fill="#f8f5ec" stroke="#a34b30" stroke-width="2"/>
+<text x="95.00" y="96.00" fill="#234638" font-family="system-ui,sans-serif" text-anchor="middle" font-size="16">6</text>
+<circle cx="115.50" cy="41.50" r="11" fill="#f8f5ec" stroke="#a34b30" stroke-width="2"/>
+<text x="115.50" y="46.50" fill="#234638" font-family="system-ui,sans-serif" text-anchor="middle" font-size="16">7</text>
+<text x="165" y="196" fill="#234638" font-family="system-ui,sans-serif" text-anchor="middle" font-size="17">Red edges only</text>
+</svg>
+<figcaption>只畫紅邊。實線接圓周鄰點，虛線接相對頂點。沒有畫出的邊都是藍色，中心交會處沒有頂點。</figcaption></figure>
+<p>若四點形成藍團，它們在圓周上不能相鄰。四個間隔各至少兩步，且總共八步，只能全是兩步。因此這四點只能全偶數或全奇數，兩種選法都含相對的一對紅邊。八點足以避開兩者，九點則必出現其一，所以 <var>R</var>(3,4) = 9。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜紅三角形或藍四點團</h2>
+<p>用這一篇的遞迴，可用幾點保證出現紅 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mn>3</mn></msub><annotation encoding="application/x-tex">K_3</annotation></semantics></math> 或藍 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mn>4</mn></msub><annotation encoding="application/x-tex">K_4</annotation></semantics></math>？你證明的是什麼方向？</p>
+<p>九點的證明若找到一個紅度數為 2 的頂點，為何可直接使用六點結果？</p><details class="note"><summary>核對答案</summary><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo form="prefix" stretchy="false">(</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo form="postfix" stretchy="false">)</mo><mo>≤</mo><mi>R</mi><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mo>,</mo><mn>4</mn><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mi>R</mi><mo form="prefix" stretchy="false">(</mo><mn>3</mn><mo>,</mo><mn>3</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>4</mn><mo>+</mo><mn>6</mn><mo>=</mo><mn>10</mn></mrow><annotation encoding="application/x-tex">R(3,4)\le R(2,4)+R(3,3)=4+6=10</annotation></semantics></math>。10 是這個遞迴給出的保證，這一步沒有判定精確值。上節的度數奇偶證明另外給出九點上界，八點染色給出對應下界，合起來得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo form="prefix" stretchy="false">(</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">R(3,4)=9</annotation></semantics></math>。</p><p>其餘六條相接邊都是藍色。六個藍鄰點中若有紅三角形就已達目標，若有藍三角形，和原頂點合起來就是藍四點團。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Chartrand–Zhang《A First Course in Graph Theory》，Dover 2012 版 §11.1，本地 PDF 第 362–366 頁的二色定義、六點鴿籠、五環例外及 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mo>,</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">R(2,t)</annotation></semantics></math> 依教材整理。本文把分色論證推廣成一般遞迴。精確 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo form="prefix" stretchy="false">(</mo><mn>3</mn><mo>,</mo><mn>4</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">R(3,4)=9</annotation></semantics></math> 的證明依 PDF 第 366 頁例 11.5。八點圖與教材圖 11.3 的染色等價，重標後用圓周邊與相對邊呈現。<a href="/principle-explorer-pages/mathematics/combinatorics/first-moment-ramsey-bound/#first-moment-bound">回讀如何用隨機染色取得下界</a>。</p><p><a href="/principle-explorer-pages/mathematics/graph-theory/ramsey-and-extremal-graphs/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/graph-theory/mantel-triangle-free-graphs/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

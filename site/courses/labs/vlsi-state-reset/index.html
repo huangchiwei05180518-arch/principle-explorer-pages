@@ -1,0 +1,14 @@
+<!doctype html><html lang="zh-Hant">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同步 reset 逐拍檢查｜VLSI 實驗</title><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<style>#diagram svg{width:100%;max-width:478px;display:block;height:auto}.state-values{display:grid;gap:.6rem;grid-template-columns:repeat(auto-fit,minmax(min(100%,12rem),1fr))}.controls{display:flex;gap:.6rem;flex-wrap:wrap;align-items:baseline}dl{margin:0}dt{font-weight:700}dd{margin:0}button,select{font:inherit}</style></head>
+<body><main id="main" data-article-body>
+<p><a href="/principle-explorer-pages/vlsi-design/representations/#reset-sequence">回課文：同步重設的逐拍契約</a></p>
+<h1>只清輸出，哪一拍會出錯？</h1>
+<p>比較同一顆加法器的兩種重設寫法。每個選項表示一次上升緣；右邊的 Y 讀更新後的 sum_q。這是來源 RTL 的理想逐拍模型，不是 RTL 模擬或實體時序量測。</p>
+<div class="controls"><label for="mode">重設方式</label><select id="mode" disabled><option value="correct">正確：三個暫存器都清零</option><option value="sum-only">錯例：只清輸出</option></select><label for="edge">上升緣</label><select id="edge" disabled><option value="0">第 1 個</option><option value="1">第 2 個（重設）</option><option value="2">第 3 個（重設後）</option><option value="3">第 4 個</option></select></div>
+<p id="activeInput"></p>
+<div id="values" aria-live="polite" class="state-values"></div>
+<figure><div id="diagram"></div><figcaption>Q 的舊輸入值會送回下一狀態邏輯，外部 Y 只讀 sum_q。</figcaption></figure>
+<p><a id="svg-file" hidden>下載狀態圖 SVG</a> · <a id="trace-file" hidden>下載完整逐拍 JSON</a></p>
+</main><script type="module" src="./run.mjs"></script></body></html>

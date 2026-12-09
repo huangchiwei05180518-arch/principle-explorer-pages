@@ -1,0 +1,7 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NAND 輸入順序對照｜CMOS Lab</title>
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<style>main{max-width:860px;margin:auto;padding:16px}#results{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}.result{min-width:0;border:1px solid #cbd8d3;border-radius:8px;padding:12px}.result img,#topology img{display:block;width:100%;height:auto;max-width:360px;margin:auto}</style>
+<main><h1>NAND 輸入順序對照</h1><p>下拉串聯順序：Y → A 控制的 NMOS → X → B 控制的 NMOS → GND。每次只有一個輸入從 0 升到 1，另一個固定為 1。輸出負載均為 20 fF；兩組只差 X 是否外加 6.67 fF。</p>
+<button type="button" id="run">模擬四組波形</button><p id="out" role="status">尚未執行</p><div id="topology"></div><div id="results"></div></main>
+<script type="module" src="./run.mjs"></script></html>

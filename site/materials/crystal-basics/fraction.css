@@ -1,0 +1,6 @@
+#unitBasis .fraction-value {white-space:nowrap}
+#unitBasis .fraction-compare svg {display:block;box-sizing:border-box;width:100%;max-width:32rem;height:auto;margin:.4rem auto;padding:.35rem;border:1px solid #c7d2c8;border-radius:.45rem;background:#fafbf6}
+#unitBasis .fraction-compare figcaption {font-size:1rem;line-height:1.7}
+html body main #unitBasis > .fraction-experiment:not([open]) {max-inline-size:var(--article-measure,48rem)}
+#unitBasis .fraction-experiment > summary {min-height:44px;align-content:center;font-size:1rem}
+#unitBasis .fraction-experiment .lab {margin:.5rem 0 0}

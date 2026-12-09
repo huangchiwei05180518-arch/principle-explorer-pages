@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>原語已標準化，連線就採用它了嗎？｜原理探索所</title><meta name="description" content="查原語、協定與實際版本三層證據。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/post-quantum-standards/">後量子標準導讀</a></p>
+<h1>原語已標準化，連線就採用它了嗎？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/previews/post-quantum-hybrid-tls.svg" width="650" height="166" alt="查原語、協定與實際版本三層證據。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">讀到「支援後量子」，還需要知道這句是在說原語已定義、協定有整合方式，還是某個軟體確實提供並使用該功能。用 TLS 1.3 的混合金鑰交換，把三層證據比對一次。</p></header>
+<section id="hybrid-key-agreement">
+<h2 data-topic-terms="混合金鑰交換|hybrid key agreement">一個握手群組可以帶兩種共享材料</h2>
+<p>已發布的 Proposed Standard RFC 10024 定義 TLS 1.3 以傳統橢圓曲線金鑰交換搭配 ML-KEM 的混合群組。例如 X25519MLKEM768 組合 X25519 和 ML-KEM-768。兩種成分共同提供金鑰交換材料，按該群組的規則合併，再交給 TLS 的金鑰調度。</p>
+<p>這個混合群組用在握手的金鑰建立階段。後續仍要檢查用於服務認證的憑證、CertificateVerify 和 Finished 等資料。看到混合群組被選用，可以判斷用了哪種金鑰交換，無法從此推出憑證鏈由哪種簽章演算法驗證。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 133" role="img" aria-label="Algorithm / Protocol / Implementation" data-lesson-diagram>
+<rect x="12.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="60.0" y="40" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Algorithm</text>
+<text x="60.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">FIPS</text>
+<rect x="124.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="172.0" y="40" fill="#a34b30" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Protocol</text>
+<text x="172.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">TLS group</text>
+<rect x="236.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="284.0" y="40" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Implementation</text>
+<text x="284.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">Version + trace</text>
+</svg><figcaption>查原語、協定與實際版本三層證據。</figcaption></figure>
+</section>
+<section id="three-levels">
+<h2 data-topic-terms="RFC 10024">查三層，各需要什麼證據？</h2>
+<p>先查原語的標準和勘誤，再查協定是否定義該群組與欄位。最後查所用軟體版本和配置提供了什麼，實際握手又選了什麼。演算法存在、版本宣告支援、這次連線有所使用，是三項不同事實。離線閱讀可以驗前兩項規格，判定某次連線則還需要該次的可信紀錄。</p>
+<p>僅採用 ML-KEM 的 TLS 對接是另外一份文件。2026 年 11 月 30 日查閱時，<a href="https://datatracker.ietf.org/doc/draft-ietf-tls-mlkem/">IETF Datatracker 的 ML-KEM-only 案</a>仍為 Internet-Draft，已進 RFC Editor 編輯佇列。後續以該頁標示的出版狀態為準。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜讀到 X25519MLKEM768</h2>
+<p>如果公開紀錄確實標出 X25519MLKEM768，能判定服務憑證採 ML-DSA 嗎？要再看哪裡？</p>
+<details class="note"><summary>核對答案</summary><p>不能用群組名稱推論簽章。要檢查服務憑證和 CertificateVerify 的簽章欄位，以及憑證路徑的信任條件。群組名稱只回答此處的金鑰建立方式。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p><a href="https://www.rfc-editor.org/info/rfc10024/">RFC 10024</a> · <a href="https://www.rfc-editor.org/rfc/rfc9846.html">RFC 9846</a> · <a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203 與勘誤頁</a>。</p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/post-quantum-standards/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/pq-parameter-sets-and-lwe/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/tls-evidence-and-assumptions/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

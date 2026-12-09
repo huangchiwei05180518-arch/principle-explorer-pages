@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 739" role="img" aria-label="有時脈的雙軌 XOR：左 Q̅ 右 Q；上方兩顆預充 PMOS 和下方共用評估 NMOS 都受 φ 控制"><rect width="640" height="739" fill="#fffdf7"/><style>.wire,.channel,.gate-plate,.gate-bubble{stroke:#365e55;stroke-width:2.5;fill:none;stroke-linecap:round;stroke-linejoin:round}text{font:17px system-ui,sans-serif;fill:#253e42}.sub{font-size:14px;fill:#627277}</style><text x="320" y="27" text-anchor="middle">VDD</text><path class="wire" d="M152 39H488M152 39v30M488 39v30M152 101v64M488 101v64M152 143H103M488 143H537"/><g class="mos-device" data-device="MPL" data-type="p" data-state="off" transform="translate(152 85) scale(-1 1)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g><path class="wire" d="M204 85h14"/><text x="223" y="90" text-anchor="start">φ</text><g class="mos-device" data-device="MPR" data-type="p" data-state="off" transform="translate(488 85)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g><path class="wire" d="M436 85h-14"/><text x="417" y="90" text-anchor="end">φ</text><circle cx="152" cy="143" r="4" fill="#365e55"/><circle cx="488" cy="143" r="4" fill="#365e55"/><path class="wire" d="M103 131v24l-25 -12z"/><circle cx="73" cy="143" r="4" class="wire"/><path class="wire" d="M537 131v24l25 -12z"/><circle cx="567" cy="143" r="4" class="wire"/><path class="wire" d="M69 143H38M571 143h31"/><text x="152" y="134" text-anchor="middle">N_L</text><text x="488" y="134" text-anchor="middle">N_R</text><text x="22" y="128" >Q̅</text><text x="614" y="128" >Q</text><path class="wire" d="M152 166H263v24M488 166H377v24M152 166v24M488 166v24"/><path class="wire" d="M152 222V291M488 222V291"/><path class="wire" d="M263 222v11L450 274V291H488"/><path d="M377 222v11L190 274V291H152" stroke="#fffdf7" stroke-width="7" fill="none"/><path class="wire" d="M377 222v11L190 274V291H152"/><circle cx="152" cy="166" r="4" fill="#365e55"/><circle cx="488" cy="166" r="4" fill="#365e55"/><circle cx="152" cy="291" r="4" fill="#365e55"/><circle cx="488" cy="291" r="4" fill="#365e55"/><g class="mos-device" data-device="MNdll" data-type="n" data-state="off" transform="translate(152 206)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><path class="wire" d="M114 206h-14"/><text x="95" y="211" text-anchor="end">D</text><g class="mos-device" data-device="MNdrr" data-type="n" data-state="off" transform="translate(488 206) scale(-1 1)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><path class="wire" d="M526 206h14"/><text x="545" y="211" text-anchor="start">D</text><g class="mos-device" data-device="MNdlr" data-type="n" data-state="off" transform="translate(263 206) scale(-1 1)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><g class="mos-device" data-device="MNdrl" data-type="n" data-state="off" transform="translate(377 206)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><path class="wire" d="M301 206h38"/><circle cx="320" cy="206" r="4" fill="#365e55"/><text x="320" y="192" text-anchor="middle">D̅</text><path class="wire" d="M152 291H263v24M488 291H377v24M152 291v24M488 291v24"/><path class="wire" d="M152 347V416M488 347V416"/><path class="wire" d="M263 347v11L450 399V416H488"/><path d="M377 347v11L190 399V416H152" stroke="#fffdf7" stroke-width="7" fill="none"/><path class="wire" d="M377 347v11L190 399V416H152"/><circle cx="152" cy="291" r="4" fill="#365e55"/><circle cx="488" cy="291" r="4" fill="#365e55"/><circle cx="152" cy="416" r="4" fill="#365e55"/><circle cx="488" cy="416" r="4" fill="#365e55"/><g class="mos-device" data-device="MNcll" data-type="n" data-state="off" transform="translate(152 331)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><path class="wire" d="M114 331h-14"/><text x="95" y="336" text-anchor="end">C</text><g class="mos-device" data-device="MNcrr" data-type="n" data-state="off" transform="translate(488 331) scale(-1 1)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><path class="wire" d="M526 331h14"/><text x="545" y="336" text-anchor="start">C</text><g class="mos-device" data-device="MNclr" data-type="n" data-state="off" transform="translate(263 331) scale(-1 1)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><g class="mos-device" data-device="MNcrl" data-type="n" data-state="off" transform="translate(377 331)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><path class="wire" d="M301 331h38"/><circle cx="320" cy="331" r="4" fill="#365e55"/><text x="320" y="317" text-anchor="middle">C̅</text><path class="wire" d="M152 416H263v24M488 416H377v24M152 416v24M488 416v24"/><path class="wire" d="M152 472V541M488 472V541"/><path class="wire" d="M263 472v11L450 524V541H488"/><path d="M377 472v11L190 524V541H152" stroke="#fffdf7" stroke-width="7" fill="none"/><path class="wire" d="M377 472v11L190 524V541H152"/><circle cx="152" cy="416" r="4" fill="#365e55"/><circle cx="488" cy="416" r="4" fill="#365e55"/><circle cx="152" cy="541" r="4" fill="#365e55"/><circle cx="488" cy="541" r="4" fill="#365e55"/><g class="mos-device" data-device="MNbll" data-type="n" data-state="off" transform="translate(152 456)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><path class="wire" d="M114 456h-14"/><text x="95" y="461" text-anchor="end">B</text><g class="mos-device" data-device="MNbrr" data-type="n" data-state="off" transform="translate(488 456) scale(-1 1)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><path class="wire" d="M526 456h14"/><text x="545" y="461" text-anchor="start">B</text><g class="mos-device" data-device="MNblr" data-type="n" data-state="off" transform="translate(263 456) scale(-1 1)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><g class="mos-device" data-device="MNbrl" data-type="n" data-state="off" transform="translate(377 456)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><path class="wire" d="M301 456h38"/><circle cx="320" cy="456" r="4" fill="#365e55"/><text x="320" y="442" text-anchor="middle">B̅</text><path class="wire" d="M152 541v33M488 541v33M152 606v15M488 606v15"/><g class="mos-device" data-device="MNaL" data-type="n" data-state="off" transform="translate(152 590)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><path class="wire" d="M114 590h-14"/><text x="95" y="595" text-anchor="end">A</text><g class="mos-device" data-device="MNaR" data-type="n" data-state="off" transform="translate(488 590) scale(-1 1)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><path class="wire" d="M526 590h14"/><text x="545" y="595" text-anchor="start">A̅</text><path class="wire" d="M152 621H488M320 621v25M320 678v24"/><circle cx="320" cy="621" r="4" fill="#365e55"/><g class="mos-device" data-device="MNfoot" data-type="n" data-state="off" transform="translate(320 662) scale(-1 1)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><path class="wire" d="M358 662h14"/><text x="377" y="667" text-anchor="start">φ</text><path class="wire" d="M307 702h26m-21 6h16m-12 6h8"/></svg>

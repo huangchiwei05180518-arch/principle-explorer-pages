@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>March 記憶體測試：讀懂位址方向，找出第一個失敗操作｜原理探索所</title>
+<meta name="description" content="March 測試由有次序的元素組成。每個元素指定掃描位址的方向及一串操作。遇到一個位址要先做完該元素的所有操作，才移到下一個位址。↑ 是位址遞增，↓ 是遞減，↕ 表示本元素可用任一固定順序。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="March C−|MATS|Memory test|首錯">March 記憶體測試：讀懂位址方向，找出第一個失敗操作</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-test/previews/march-memory-testing.svg" width="520" height="140" alt="March 記憶體測試：讀懂位址方向，找出第一個失敗操作" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">March 測試由有次序的元素組成。每個元素指定掃描位址的方向及一串操作。遇到一個位址要先做完該元素的所有操作，才移到下一個位址。↑ 是位址遞增，↓ 是遞減，↕ 表示本元素可用任一固定順序。</p>
+<section id="march-elements"><h2>用元素長度算測試操作數</h2>
+<p>講義的 MATS 依序執行 ↕(w0)、↑(r0,w1)、↓(r1)。若 RAM 有 N 個位址，各元素分別執行 N、2N、N 次，合計 4N。最後的 r1 檢查前一個元素寫入的 1。它沒有安排已知 1 再轉回 0 的驗證，單看這個序列不能測完整的雙向轉換。</p>
+<p>March C− 依序用六個元素：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="用元素長度算測試操作數"><table data-reading-table="standard" aria-label="用元素長度算測試操作數">
+<thead>
+<tr>
+<th style="text-align:right" scope="col">元素</th>
+<th scope="col">方向</th>
+<th scope="col">同一位址的操作</th>
+<th style="text-align:right" scope="col">個數</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">1</td>
+<td>↕</td>
+<td>w0</td>
+<td style="text-align:right">N</td>
+</tr>
+<tr>
+<td style="text-align:right">2</td>
+<td>↑</td>
+<td>r0, w1</td>
+<td style="text-align:right">2N</td>
+</tr>
+<tr>
+<td style="text-align:right">3</td>
+<td>↑</td>
+<td>r1, w0</td>
+<td style="text-align:right">2N</td>
+</tr>
+<tr>
+<td style="text-align:right">4</td>
+<td>↓</td>
+<td>r0, w1</td>
+<td style="text-align:right">2N</td>
+</tr>
+<tr>
+<td style="text-align:right">5</td>
+<td>↓</td>
+<td>r1, w0</td>
+<td style="text-align:right">2N</td>
+</tr>
+<tr>
+<td style="text-align:right">6</td>
+<td>↕</td>
+<td>r0</td>
+<td style="text-align:right">N</td>
+</tr>
+</tbody>
+</table></div>
+<p>總共 10N 次，四格 RAM 就是 40 次。這個數字算的是讀寫操作。若 RAM 需要額外的啟用、等待或同步讀延遲，總時鐘數還要按介面再算。講義的故障覆蓋以單一、特定功能模型分析，不能從這 40 次操作推論實體 RAM 的所有缺陷都會被抓到。</p>
+</section>
+<section id="first-failure"><h2>在 40 次操作中定位第一次失敗</h2>
+<p>用上一課 A1 上升會反相 A2 的模型，任意方向的初始化元素固定採遞增。前 4 步寫完 0000。元素 2 的第 5、6 步在 A0 讀 0、寫 1。第 7 步 A1 讀 0。第 8 步 A1 從 0 翻成 1，A2 因耦合也變成 1。第 9 步讀 A2 時，預期仍為 0，實際卻是 1，故首次失敗。</p>
+<p>若把故障改成 A2 SA0，元素 2 讀 A2 的 0 不會出錯。該元素寫入 1 時，A2 仍是 0。元素 3 開始讀 1，直到第 17 步在 A2 才讀到錯值。兩種故障的首次失敗步不同，但一份診斷字典應保留每次讀取結果，讓其他故障也能一起比對。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 396 222" role="img" aria-label="第 9 次操作在 A2 讀到 1，預期為 0。" width="396" height="222" data-lesson-diagram=""><title>March C− · operation 9/40</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="12" y="24" font-size="18" font-weight="bold">March C− · operation 9/40</text><rect x="30" y="77" width="52" height="43" rx="2" fill="#f4f0e6" stroke="#547369"/><text x="56" y="107" text-anchor="middle" font-size="22" font-weight="bold">1</text><text x="56" y="67" text-anchor="middle" font-size="16">A0</text><rect x="124" y="77" width="52" height="43" rx="2" fill="#f4f0e6" stroke="#547369"/><text x="150" y="107" text-anchor="middle" font-size="22" font-weight="bold">1</text><text x="150" y="67" text-anchor="middle" font-size="16">A1</text><rect x="218" y="77" width="52" height="43" rx="2" fill="#f0d4c5" stroke="#547369"/><text x="244" y="107" text-anchor="middle" font-size="22" font-weight="bold">1</text><text x="244" y="67" text-anchor="middle" font-size="16">A2</text><rect x="312" y="77" width="52" height="43" rx="2" fill="#f4f0e6" stroke="#547369"/><text x="338" y="107" text-anchor="middle" font-size="22" font-weight="bold">0</text><text x="338" y="67" text-anchor="middle" font-size="16">A3</text><text x="14" y="148" font-size="18" font-weight="bold">r0 @ A2</text><text x="190" y="148" font-size="15">Expected 0 / Actual 1</text><path d="M13 164H381" fill="none" stroke="#ccd7cc" stroke-width="1.65"/><text x="14" y="186" font-size="16">Rising A1 inverts A2</text><text x="14" y="211" font-size="17" font-weight="bold" fill="#a24928">First failure: 9 at A2</text></g></svg><figcaption>第 9 次操作在 A2 讀到 1，預期為 0。</figcaption></figure>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-test&amp;lab=memory&amp;algorithm=march-c&amp;fault=rise&amp;step=9">在工作台重現這一步</a></p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>四格 RAM 用 March C− 比 MATS 多做多少操作？</p><details><summary>看解答</summary><p>24 次。兩種各做 40、16 次。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>李建模《VLSI Test》16.2 PDF 第 2 頁，16.3 第 2、4、11、13–14 頁。四格逐步結果沿用工作台模型。</p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-test/ram-fault-models/">上一篇</a> <a href="/principle-explorer-pages/vlsi-test/memory-test-and-mbist/">返回單元</a> <a href="/principle-explorer-pages/vlsi-test/mbist-controller-and-diagnostics/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

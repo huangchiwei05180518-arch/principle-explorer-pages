@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scan 測試時序：逐拍追蹤 Shift、Capture 和 Unload｜原理探索所</title>
+<meta name="description" content="Scan 測試有三個連續工作。Shift 載入組合 ATPG 所需的狀態，capture 讓功能邏輯行走一拍，unload 將捕捉結果移到 SO。讀波形時要先對齊 SE 與有效時脈邊緣，再分辨邊緣前送出的 SO 與邊緣後留下的 FF 狀態。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="Shift Capture Unload|Scan chain|測試週期">Scan 測試時序：逐拍追蹤 Shift、Capture 和 Unload</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-test/previews/scan-shift-capture-unload.svg" width="520" height="140" alt="Scan 測試時序：逐拍追蹤 Shift、Capture 和 Unload" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">Scan 測試有三個連續工作。Shift 載入組合 ATPG 所需的狀態，capture 讓功能邏輯行走一拍，unload 將捕捉結果移到 SO。讀波形時要先對齊 SE 與有效時脈邊緣，再分辨邊緣前送出的 SO 與邊緣後留下的 FF 狀態。</p>
+<section id="scan-timing"><h2>把同一個故障向量走到底</h2>
+<p>沿用 SI→Q₁→Q₂→SO 的兩級鏈。功能端 A=0 時，D₁=Q₂、D₂=Q₁。先送 SI=1、0，把 Q₁Q₂ 載為 01。切 SE=0 後打一拍，正常 Q₁Q₂ 擷取為 10。若第一級功能 D 腳支路 SA0，故障版本擷取為 00。這個故障只影響 SE=0 的功能輸入，移位路徑仍可用。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 396 268" role="img" aria-label="理想五拍時序。SO 的圓點在正緣之前取樣，Q 在正緣之後更新。最後一拍讀得正常 1、故障 0。" width="396" height="268" data-lesson-diagram=""><title>Five clock edges — ideal timing</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="12" y="16" font-size="16" font-weight="bold">Five clock edges · ideal timing</text><rect x="334" y="29" width="20" height="207" fill="#f0dfbe"/><path d="M104 33V235" fill="none" stroke="#aabcb2" stroke-width="1.65" stroke-dasharray="3 4"/><text x="104" y="31" text-anchor="middle" font-size="14">1</text><path d="M164 33V235" fill="none" stroke="#aabcb2" stroke-width="1.65" stroke-dasharray="3 4"/><text x="164" y="31" text-anchor="middle" font-size="14">2</text><path d="M224 33V235" fill="none" stroke="#aabcb2" stroke-width="1.65" stroke-dasharray="3 4"/><text x="224" y="31" text-anchor="middle" font-size="14">3</text><path d="M284 33V235" fill="none" stroke="#aabcb2" stroke-width="1.65" stroke-dasharray="3 4"/><text x="284" y="31" text-anchor="middle" font-size="14">4</text><path d="M344 33V235" fill="none" stroke="#aabcb2" stroke-width="1.65" stroke-dasharray="3 4"/><text x="344" y="31" text-anchor="middle" font-size="14">5</text><text x="12" y="63">CK</text><path d="M79 63H104v-15h12v15H164v-15h12v15H224v-15h12v15H284v-15h12v15H344v-15h12v15H378" fill="none" stroke="#4b6576" stroke-width="1.65"/><text x="12" y="91">SE</text><path d="M79 79H84" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M84 79H144" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M84 79V79" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M144 79H204" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M144 79V79" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M204 92H264" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M204 79V92" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M264 79H324" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M264 92V79" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M324 79H378" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M324 79V79" fill="none" stroke="#065e54" stroke-width="1.65"/><text x="12" y="118">SI</text><path d="M79 106H84" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M84 106H144" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M84 106V106" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M144 119H204" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M144 106V119" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M204 113H264" fill="none" stroke="#789089" stroke-width="1.65" stroke-dasharray="3 3"/><path d="M264 119H324" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M324 119H378" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M324 119V119" fill="none" stroke="#065e54" stroke-width="1.65"/><text x="12" y="145">Q1 good</text><path d="M79 140H104" fill="none" stroke="#789089" stroke-width="1.65" stroke-dasharray="3 3"/><path d="M104 133H164" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M164 146H224" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M164 133V146" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M224 133H284" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M224 146V133" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M284 146H344" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M284 133V146" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M344 146H378" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M344 146V146" fill="none" stroke="#065e54" stroke-width="1.65"/><text x="12" y="172">Q2 good</text><path d="M79 167H104" fill="none" stroke="#789089" stroke-width="1.65" stroke-dasharray="3 3"/><path d="M104 167H164" fill="none" stroke="#789089" stroke-width="1.65" stroke-dasharray="3 3"/><path d="M164 160H224" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M224 173H284" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M224 160V173" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M284 160H344" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M284 173V160" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M344 173H378" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M344 160V173" fill="none" stroke="#065e54" stroke-width="1.65"/><text x="12" y="199">SO good</text><path d="M79 194H104" fill="none" stroke="#789089" stroke-width="1.65" stroke-dasharray="3 3"/><path d="M104 194H164" fill="none" stroke="#789089" stroke-width="1.65" stroke-dasharray="3 3"/><path d="M164 187H224" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M224 200H284" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M224 187V200" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M284 187H344" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M284 200V187" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M344 200H378" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M344 187V200" fill="none" stroke="#065e54" stroke-width="1.65"/><circle cx="279" cy="200" r="2.7" fill="#a24928"/><circle cx="339" cy="187" r="2.7" fill="#a24928"/><text x="12" y="226">SO faulty</text><path d="M79 221H104" fill="none" stroke="#789089" stroke-width="1.65" stroke-dasharray="3 3"/><path d="M104 221H164" fill="none" stroke="#789089" stroke-width="1.65" stroke-dasharray="3 3"/><path d="M164 214H224" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M224 227H284" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M224 214V227" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M284 227H344" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M284 227V227" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M344 227H378" fill="none" stroke="#065e54" stroke-width="1.65"/><path d="M344 227V227" fill="none" stroke="#065e54" stroke-width="1.65"/><circle cx="279" cy="227" r="2.7" fill="#a24928"/><circle cx="339" cy="227" r="2.7" fill="#a24928"/><text x="12" y="258" font-size="14">SO samples: before edge · Q changes: after edge</text></g></svg><figcaption>理想五拍時序。SO 的圓點在正緣之前取樣，Q 在正緣之後更新。最後一拍讀得正常 1、故障 0。</figcaption></figure>
+<div class="table-scroll" tabindex="0" role="region" aria-label="把同一個故障向量走到底"><table data-reading-table="standard" aria-label="把同一個故障向量走到底">
+<thead>
+<tr>
+<th scope="col">階段</th>
+<th style="text-align:right" scope="col">SE</th>
+<th style="text-align:right" scope="col">SI</th>
+<th scope="col">邊緣後正常 Q₁Q₂</th>
+<th scope="col">邊緣後故障 Q₁Q₂</th>
+<th scope="col">邊緣前 SO 正常／故障</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>載入 1</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td>1X</td>
+<td>1X</td>
+<td>X／X</td>
+</tr>
+<tr>
+<td>載入 2</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+<td>01</td>
+<td>01</td>
+<td>X／X</td>
+</tr>
+<tr>
+<td>擷取</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">—</td>
+<td>10</td>
+<td>00</td>
+<td>不比較</td>
+</tr>
+<tr>
+<td>掃出 1</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+<td>01</td>
+<td>00</td>
+<td>0／0</td>
+</tr>
+<tr>
+<td>掃出 2</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+<td>00</td>
+<td>00</td>
+<td>1／0</td>
+</tr>
+</tbody>
+</table></div>
+<p>第二個掃出位元才區分故障，因為差異一開始在第 1 級。若把記錄拿反，會把故障定位到錯誤鏈位。真正的測試程式還要固定在哪個時刻比較 SO，以及哪些位元可遮罩。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 396 210" role="img" aria-label="第 2 次掃出時，正常值為 1、故障值為 0。" width="396" height="210" data-lesson-diagram=""><title>Shift out 2</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="12" y="24" font-size="19" font-weight="bold">Shift out 2 · SE=1</text><path d="M34 102H98m-7-4 7 4-7 4M158 102H234m-7-4 7 4-7 4M294 102H360m-7-4 7 4-7 4" fill="none" stroke="#065e54" stroke-width="1.65" style="stroke-width:2.25"/><path d="M128 61V78m-4-6 4 6 4-6M264 61V78m-4-6 4 6 4-6" fill="none" stroke="#a7b5ae" stroke-width="1.65" style="stroke-width:2.25"/><text x="32" y="83" text-anchor="middle" font-size="16">SI</text><text x="361" y="83" text-anchor="middle" font-size="16">SO</text><rect x="98" y="80" width="60" height="45" rx="3" stroke="#456960" fill="#e0efe8"/><rect x="234" y="80" width="60" height="45" rx="3" stroke="#456960" fill="#e0efe8"/><text x="128" y="107" text-anchor="middle" font-size="16">Q1</text><text x="264" y="107" text-anchor="middle" font-size="16">Q2</text><text x="32" y="129" text-anchor="middle" font-size="16">0</text><text x="361" y="129" text-anchor="middle" font-size="16">1/0</text><text x="13" y="160" font-size="16">Good</text><text x="13" y="193" font-size="16">Faulty</text><text x="128" y="160" text-anchor="middle" font-size="20">0</text><text x="264" y="160" text-anchor="middle" font-size="20">0</text><text x="128" y="193" text-anchor="middle" font-size="20">0</text><text x="264" y="193" text-anchor="middle" font-size="20">0</text></g></svg><figcaption>第 2 次掃出時，正常值為 1、故障值為 0。</figcaption></figure>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-test&amp;lab=scan&amp;mode=scan&amp;step=4">在工作台重現這一步</a></p>
+
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-test&amp;lab=scan&amp;step=4&amp;view=timing">在工作台重跑</a></p>
+</section>
+<section id="test-cycles"><h2>用鏈長算整批測試需要多少拍</h2>
+<p>假設所有鏈平行移位，最長鏈 L 決定每次移位區塊的時鐘數。P 組測試各擷取一拍，第一組載入需 L 拍；若中間每次卸載都可同時載入下一組，兩個相鄰擷取之間再用 L 拍；最後以 L 拍卸載。總計 L+P+(P−1)L+L=(P+1)L+P，不含初始化、SE 切換停等、比較器或多拍擷取。</p>
+<p>例如 L=2、P=3，需要 11 個時鐘。若只比較發生的擷取拍會低估占機時間。重排 scan FF 可以配合擺放減少實體長線，但必須把新鏈順序同步給測試向量產生器。鏈抽取與驗證要確認實際 SI→SO 順序及邊緣與模型一致。</p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>L=2、P=3 且載入卸載不能共用時鐘，需要幾拍？</p><details><summary>看解答</summary><p>15 拍。每組各載入 2、擷取 1、卸載 2，合計 3×5。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>李建模《VLSI Test》11.3 PDF 第 8 頁，11.7 第 2、21 頁，11.8 第 3 頁。逐拍向量與合併計數採本課兩級鏈。</p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-test/scan-flop-and-atpg/">上一篇</a> <a href="/principle-explorer-pages/vlsi-test/scan-and-boundary-scan/">返回單元</a> <a href="/principle-explorer-pages/vlsi-test/boundary-scan-and-tap/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

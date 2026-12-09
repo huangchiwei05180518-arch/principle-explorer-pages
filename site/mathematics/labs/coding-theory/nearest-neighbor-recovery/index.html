@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>最近的碼字一定是原本送出的嗎？｜原理探索所</title>
+  <meta name="description" content="改變翻轉位元，比較最近鄰唯一、平手與誤判的情形。">
+  <link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+  <link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+  <link rel="stylesheet" href="/principle-explorer-pages/mathematics/labs/lab.css">
+</head>
+<body class="unit-index" data-atlas-domain="domain-math">
+<main class="unit-page math-lab" id="main" data-math-lab="nearest-neighbor-recovery" data-math-lab-course="coding-theory" data-math-lab-unit="/principle-explorer-pages/mathematics/units/hamming-distance-and-error-control/">
+<header class="unit-intro">
+  <h1>最近的碼字一定是原本送出的嗎？</h1>
+
+</header>
+<section class="unit-section" id="experiment">
+  <h2 class="lab-accessible-heading">動手試</h2>
+  <p class="lab-first-action">第 4 位已翻。再翻第 1 位，看看最近的是哪一個碼字。</p>
+  <p data-lab-loading>正在載入實驗。</p>
+<noscript><p>開啟 JavaScript 即可操作。也可從頁尾回到課文。</p></noscript>
+<div class="lab-panel" data-lab-workspace hidden>
+  <div class="lab-visual" data-lab-visual></div>
+  <p class="lab-outcome" data-lab-outcome role="status" aria-atomic="true"></p>
+  <div class="lab-primary-control" data-lab-primary hidden></div>
+  <div class="lab-comparison" data-lab-comparison hidden>
+    <p>上一次<span data-lab-previous></span></p>
+  </div>
+  <div class="lab-more">
+    <details data-lab-custom><summary>調整其他條件</summary>
+      <div class="lab-presets" role="group" aria-label="切換實驗條件" data-lab-presets></div>
+      <div class="lab-controls" data-lab-settings></div>
+      <p><button type="button" data-lab-reset>重設</button></p>
+    </details>
+    <details data-lab-details><summary>為什麼會這樣？</summary>
+      <p data-lab-reason></p>
+      <div data-lab-output></div>
+    </details>
+  </div>
+</div>
+</section>
+<section class="unit-section lab-interpretation" id="interpretation">
+  <h2>看完圖，再想一想</h2>
+  <p>在「再翻第 1 位」的設定中，只驗碼本會報錯。為什麼最近鄰還是會輸出一個錯的碼字？</p>
+  <details><summary>看解釋</summary><p>收到 10010，這條字串不在碼本，所以成員檢查會報錯。它離 10110 只差一位，離原碼字 00000 差兩位。最近鄰因此輸出 10110。最小距離 3 保證偵測兩位錯誤，保證更正的範圍則是一位。</p></details>
+  <details><summary>回顧用到的觀念</summary>
+    <div class="lab-lead"><p>漢明距離就是兩串位元逐格比對後，有幾格不同。最近鄰解碼選差最少的碼字，平手時則列出所有候選。</p>
+<p>這四個碼字彼此至少差三位。只翻一位時，原碼字最近。多翻一位，最近的碼字就可能變了。</p></div>
+    <ol class="lab-instructions" start="2"><li>想找一次平手？改變翻轉的位置，盯著表裡最小的距離。</li></ol>
+  </details>
+</section>
+
+<section class="unit-section" id="references">
+  <h2>回到課文與教材</h2>
+  <ul class="lab-reading-links"><li><a href="/principle-explorer-pages/mathematics/coding-theory/hamming-distance-and-nearest-neighbor/#nearest-neighbor">回讀最近鄰解碼</a></li><li><a href="/principle-explorer-pages/mathematics/coding-theory/minimum-distance-and-error-guarantees/#correction">回讀最小距離與更正保證</a></li></ul>
+  <ul class="lab-reading-links"><li>例 1.5 的五位元碼本，以及定理 1.9、推論 1.10 的偵錯與更正界線。翻轉設定與比較表為本站編寫。 Raymond Hill，《A First Course in Coding Theory》第 1 章，印刷頁 3–8</li></ul>
+</section>
+<footer class="unit-footer lab-footer"><a class="unit-link" href="/principle-explorer-pages/mathematics/units/hamming-distance-and-error-control/#unit-labs">回對應單元</a><a class="unit-link" href="/principle-explorer-pages/mathematics/coding-theory/#math-labs">本課其他 Lab</a><a class="unit-link" href="/principle-explorer-pages/mathematics/labs/">六門數學 Lab</a></footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/mathematics/labs/lab.mjs" type="module"></script>
+</body></html>

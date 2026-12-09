@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>從 MOSFET 的尺寸估算寄生電容｜原理探索所</title>
+<meta name="description" content="對照剖面，分開估閘氧、重疊與接面電容。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>從 MOSFET 的尺寸估算寄生電容</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/mos-parasitic-cover.svg" width="520" height="152" alt="閘氧、重疊與接面三種電容。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">一顆反相器的輸出接了下一級，即使兩級之間的金屬線很短，輸出還是得搬動電荷。先在剖面上找出電容的位置，再看哪些電容會拖慢這一級。</p>
+<section id="同一顆-mosfet-上的三種電容" class="level2">
+<h2>同一顆 MOSFET 上的三種電容</h2>
+<ul>
+<li><strong>閘氧電容。</strong> 閘與通道隔著很薄的介電層。若只估幾何量級，可用每單位面積的閘氧電容 Cox 乘有效閘面積 W×L。從外部看進去，這份電容分配到源、汲和基體的比例會隨工作區改變。</li>
+<li><strong>重疊電容。</strong> 閘極的兩端與源、汲的延伸區重疊。用每單位寬度的重疊電容乘 W，估一個邊的電容。閘—汲之間有重疊，兩端電壓都在變時，要看兩端的相對電壓變化。</li>
+<li><strong>接面電容。</strong> 汲極的擴散區和基體之間有 PN 接面。取指定的反向偏壓，將底部面積和有效側壁周長分開乘各自的係數，再相加。反向偏壓改變時，係數也會變。</li>
+</ul>
+<figure>
+<img src="/principle-explorer-pages/digital-integrated-circuits/previews/mos-capacitance-regions.svg" alt="NMOS 剖面。閘極與通道間有閘氧，閘極邊緣與擴散區重疊，N+ 汲極底部與側壁和 P 型基板形成接面。" />
+<figcaption aria-hidden="true">NMOS 剖面。閘極與通道間有閘氧，閘極邊緣與擴散區重疊，N+ 汲極底部與側壁和 P 型基板形成接面。</figcaption>
+</figure>
+</section>
+<section id="用一顆-nmos-算一次" class="level2">
+<h2>用一顆 NMOS 算一次</h2>
+<p>取 W＝1 µm、L＝0.18 µm，假設 Cox＝8 fF/µm²、每邊重疊係數 0.24 fF/µm。以有效尺寸近似，閘面積 0.18 µm² 對應 1.44 fF，兩端各再有 0.24 fF。若把其他端點都固定，且通道這項可用 CoxWL 近似，閘端的幾何估量約為 1.92 fF。</p>
+<p>同一顆管子的汲極，另外假設有效底面積 0.25 µm²、有效側壁周長 1.40 µm。在指定偏壓下，取面積係數 0.70 fF/µm²、側壁係數 0.30 fF/µm，得到 0.25×0.70＋1.40×0.30＝0.595 fF。這一項是輸出端的汲極接面電容。上述數字是供手算的教學條件。</p>
+</section>
+<section id="沿反相器的輸出節點找負載" class="level2">
+<h2>沿反相器的輸出節點找負載</h2>
+<p>在這一級的 Y 端，先圈出自身 NMOS 和 PMOS 的汲極接面，再加上 Y 到下一級的連線和下一級輸入。若模擬的模型已開啟重疊或接面電容，同一項就不要再用外接電容加一次。量測負載變更造成的延遲時，也要記下模型裡已包含哪些寄生項。</p>
+<p><strong>自查</strong>　若縮短 Y 到後級的走線，同一顆反相器自己的汲極接面是否跟著變小？保持擴散區幾何與偏壓時，接面估值維持原值，先改變的是線路的寄生。</p>
+<p>教材對照為交大周世傑 A4.1 PDF 第 4–8 頁。</p>
+</section>
+
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/performance-estimation/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/rc-estimation/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

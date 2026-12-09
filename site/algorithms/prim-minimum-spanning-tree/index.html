@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Prim 演算法：用最輕跨割邊長出最小生成樹｜原理探索所</title>
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/algorithms/directed-graph-lessons.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head>
+<body><header><a href="/principle-explorer-pages/courses/">原理探索所</a> / 資工 / <a href="/principle-explorer-pages/algorithms/foundations/">演算法</a></header><main id="main" data-article-body>
+<h1 id="prim-title" data-search-alias="Prim|Prim's algorithm|最小生成樹|MST|最輕跨割邊|優先佇列">Prim 演算法：用最輕跨割邊長出最小生成樹</h1>
+<p>Prim 在連通、無向、帶權圖上，從任一點開始長出一棵最小生成樹。每步選的是一條從樹內接到樹外的最輕邊，不是從起點走到下一點的最短路。邊權可以為正、零或負。</p>
+<p>先備：<a href="/principle-explorer-pages/algorithms/minimum-spanning-tree/#cut">最小生成樹的割性質</a>、<a href="/principle-explorer-pages/algorithms/dijkstra-shortest-path/#keyed-priority-queue">可改鍵的最小優先佇列</a>。先用表格手算，不需要寫堆。</p>
+<section id="key-parent"><h2>用 key 與 parent 記住每個點最便宜的接法</h2>
+<p>令 <var>S</var> 為已入樹的頂點集合。對每個未入樹的 <var>v</var>，<code>key[v]</code> 是從 <var>S</var> 接到 <var>v</var> 的最小單邊權重，<code>parent[v]</code> 是那條邊在樹內的一端。如果還沒有這種邊，鍵值為 ∞、前驅留空。</p>
+<ol>
+<li>先把指定起點放入 <var>S</var>，不選任何邊；用起點的鄰邊初始化其餘頂點的 <code>key</code> 與 <code>parent</code>。</li>
+<li>從未入樹的頂點取出 <code>key</code> 最小的 <var>u</var>，接受 <code>parent[u]–u</code>，再把 <var>u</var> 放入 <var>S</var>。鍵值並列可擇一；若最小鍵值仍是 ∞，起點所在分量已找完，原圖不連通，不能得到全圖生成樹。</li>
+<li>只檢查 <var>u</var> 接往樹外的鄰邊。若邊 <var>u–v</var> 的權重小於 <code>key[v]</code>，把 <code>key[v]</code> 改為該邊權，<code>parent[v]</code> 改為 <var>u</var>；否則保留舊值。重複至所有頂點入樹。</li>
+</ol>
+<p><strong>別把鍵值加起來做更新：</strong>Prim 比較的是 <code>w(u,v)</code> 與 <code>key[v]</code>；Dijkstra 用 <code>d[u] + w(u,v)</code> 與 <code>d[v]</code> 比較。Kruskal 則在全圖按邊權排序，可以先取與目前起點無關的邊。</p>
+</section>
+<section id="prim-invariants"><h2>為什麼每次都能安全加邊？</h2>
+<ol>
+<li>每個樹外頂點的鍵值始終是從 <var>S</var> 接到它的最低邊權。加入 <var>u</var> 後，唯一新增的接法是從 <var>u</var> 出發的鄰邊，所以只比較這些邊就能維持定義。取出最小鍵值，等於取整個割最輕的跨割邊。</li>
+<li>已選邊始終能共同出現在某一棵最小生成樹。起初沒有已選邊；每輪已選邊都在 <var>S</var> 內，不跨過割。由割性質，新邊可以加入而仍保有這個性質。新邊只接入一個樹外頂點，不會成環；選滿 <var>V</var>−1 條邊時，這些邊本身就是一棵最小生成樹。</li>
+</ol>
+</section>
+<section id="prim-trace"><h2>四個點走一遍：鍵值會變，已選邊不回頭</h2>
+<figure><img src="prim-graph.svg" width="360" height="235" alt="無向邊 S–A 權重 4、S–B 權重 7、A–B 權重 2、A–C 權重 9、B–C 權重 1。"><figcaption>從 S 開始。以下每列的候選都在此步更新後記錄，寫成「鍵值（前驅）」。</figcaption></figure>
+<ul>
+<li><strong>只有 S：</strong>A 是 4（S），B 是 7（S），C 是 ∞（未找到接法）。B–C 雖是全圖最輕，兩端都在樹外。</li>
+<li><strong>取 A：</strong>加入 S–A。B 從 7（S）降到 2（A）；C 從 ∞ 降到 9（A）。若算從 S 出發的路徑，經 A 到 B 的候選距離是 4＋2＝6，不是 Prim 的鍵值 2。</li>
+<li><strong>取 B：</strong>加入 A–B。C 從 9（A）降到 1（B）。</li>
+<li><strong>取 C：</strong>加入 B–C，沒有其他頂點待更新。生成樹總權重為 4＋2＋1＝7。</li>
+</ul>
+</section>
+<section id="prim-cost"><h2>佇列只要能取最小與降低鍵值</h2>
+<p>用鄰接串列，每條無向邊至多從兩端各掃一次。從起點開始，樹外頂點各取最小一次，共 <var>V</var>−1 次；只有更便宜的接法才降鍵，最多 <var>O</var>(<var>E</var>) 次（含開始時由起點更新）。</p>
+<ul><li>用陣列：每次線性找最小鍵值，更新某頂點的鍵是常數時間，總計 <var>O</var>(<var>V</var>²＋<var>E</var>)。</li><li>用有頂點位置索引的二元最小堆：每個樹外頂點只留一筆。<code>EXTRACT-MIN</code> 取出最小並移除該筆，<code>DECREASE-KEY</code> 從索引找到 <var>v</var>、改鍵並把它向上調整；兩者都是 <var>O</var>(log <var>V</var>)。線性建堆後，總計 <var>O</var>((<var>V</var>＋<var>E</var>) log <var>V</var>)；連通圖可寫成 <var>O</var>(<var>E</var> log <var>V</var>)。</li></ul>
+<p>講義另比較 Fibonacci heap：降低鍵值的攤銷時間為常數，得到 <var>O</var>(<var>E</var>＋<var>V</var> log <var>V</var>)，不必實作也能先理解 Prim。</p>
+</section>
+<section id="check-prim" data-reader-check=""><h2>自查｜新鄰邊一定會改 parent 嗎？</h2>
+<p>一張連通無向圖只有 S、A、B、C 四個點，邊權是 S–A＝4、S–B＝7、A–B＝8、A–C＝9、B–C＝1。從 S 執行 Prim：列出選邊順序與總權重，並寫出 A 入樹後 B 的鍵值和前驅是否改變。</p>
+<details><summary>查看解答</summary><p>先選 S–A。A 入樹後，A–B（8）比 B 已有的接法 S–B（7）更重，所以 B 保留鍵值 7、前驅 S；此時 C 鍵值為 9、前驅 A。接著選 S–B，C 的鍵值改成 1、前驅 B，最後選 B–C。三條邊依序為 S–A、S–B、B–C，總權重 4＋7＋1＝12。</p></details>
+</section>
+<section id="sources"><h2>教材對照</h2><p><a href="https://ocw.mit.edu/courses/6-046j-design-and-analysis-of-algorithms-spring-2015/4a7fdddff3bc419c70bb470106a1663a_MIT6_046JS15_lec12.pdf#page=3">MIT 6.046J（2015 春）第 12 講，頁 3–4</a>：割性質、Prim 的鍵值與前驅、兩個不變量和各佇列成本。圖和自查是本站自編，程序以先放起點與原講義的起點優先取出等價。</p></section>
+<noscript><nav aria-label="課程導覽"><a href="/principle-explorer-pages/algorithms/kruskal-union-find/">Kruskal 與並查集</a> · <a href="/principle-explorer-pages/algorithms/units/minimum-spanning-trees/#article-directory">回單元目錄</a></nav></noscript></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

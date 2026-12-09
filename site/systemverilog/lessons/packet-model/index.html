@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>封包、約束繼承與快照｜原理探索所</title>
+<meta name="description" content="送往出口 1 的封包有兩拍資料，依序是 21、34。怎麼把目的埠、長度和資料一起保存，讓驅動器收到的仍是這一包？">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+<link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/packet-switch/course.css">
+</head>
+<body class="bond"><main class="bond-page sv-foundation sv-merged sv-packet" data-article-body>
+<header data-sv-next="把首部和資料送進交換器，找出第二拍資料在停等時留在哪裡。"><p class="eyebrow ui-eyebrow"><a href="/principle-explorer-pages/systemverilog/units/packet-switch/">驗證一進二出封包交換器</a></p>
+<h1 data-search-alias="Packet model 封包建模|constraint inheritance 約束繼承|交易快照|payload 封包首部">封包、約束繼承與快照</h1>
+<p class="lede">送往出口 1 的封包有兩拍資料，依序是 21、34。怎麼把目的埠、長度和資料一起保存，讓驅動器收到的仍是這一包？</p></header>
+<p class="sv-lesson-goal"><strong>這課要會</strong> 用父類和子類的約束產生合法封包，將它拆成逐拍字節，並保存可交接的快照。</p>
+
+<section id="packet-fields" data-sv-worked="看一包怎麼拆成三拍">
+<h2 data-topic-terms="封包格式|packet payload|封包首部">封包物件跟線上各要記什麼？</h2>
+<p>一個封包把目的埠、資料長度與資料放在一起。交換器每拍只能收一個 8 位元的字節，所以先送首部，接著按原順序送資料。首部的最高一位是 <code>dst</code>，選擇出口 0 或 1。其餘七位是 <code>len</code>，只數後面跟著的資料拍。這個專案允許 1 到 4 拍資料。</p>
+<figure class="packet-figure" aria-labelledby="wire-caption">
+<div class="packet-words">
+  <div class="packet-word packet-header-word"><strong>首部</strong><code>1000 0010</code><span>出口 1，長度 2</span></div>
+  <div class="packet-word"><strong>資料第 1 拍</strong><code>21</code></div>
+  <div class="packet-word"><strong>資料第 2 拍</strong><code>34</code></div>
+</div>
+<figcaption id="wire-caption">由左向右依次傳送。首部用二進位標出欄位，十進位值為 130。兩格資料以十進位顯示。首部後還要收滿兩個字節才算收到一包。</figcaption>
+</figure>
+<p>封包物件用 <code>payload</code> 陣列保存 21 和 34。首部的十進位是 <code>128 + 2 = 130</code>，其中最高位貢獻 128。解碼時讀回最高位與低七位，就還原出 <code>dst=1</code> 和 <code>len=2</code>。此時監看器知道還要等兩次資料交接。</p>
+</section>
+
+<section id="packet-inheritance">
+<h2 data-topic-terms="constraint inheritance|約束繼承|packet randomize">保留通用規格，再加上這一輪的條件</h2>
+<p>出口的測試條件可以不同，線上格式不能變。把長度 1 到 4、陣列元素數等於長度的規則寫在父類的 <code>wire_shape</code>，各出口的子類就能共用這份規格。<code>rand</code> 標出求解時可變的欄位。</p>
+<ul>
+<li><strong>不同名：兩個區塊都要滿足。</strong>子類用 <code>extends</code> 繼承父類的欄位和約束，再用 <code>port_one_long</code> 要求走出口 1、至少兩拍。合起來是 <code>dst=1</code>，長度只能是 2 到 4。</li>
+<li><strong>同名：取代父類的同名區塊。</strong>若子類也用 <code>wire_shape</code>，父類這段長度範圍和陣列大小規則就不再生效。因此這裡用不同名保留格式。</li>
+<li><strong>行內條件：只加在這一次求解。</strong>對子類物件呼叫 <code>p.randomize() with { len == 2; }</code>，<code>len=2</code> 符合兩個區塊，可成功回傳 <code>1</code>。若當次還要求 <code>dst == 0</code>，不能蓋過子類的 <code>dst == 1</code>，無解就回傳 <code>0</code>。</li>
+</ul>
+<pre tabindex="0" data-language="systemverilog" aria-label="封包的尺寸與出口約束"><code>class packet;
+  rand bit dst;
+  rand int unsigned len;
+  rand bit [7:0] payload[];
+  constraint wire_shape {
+    len inside {[1:4]};
+    payload.size() == len;
+  }
+endclass
+
+class long_port_one_packet extends packet;
+  constraint port_one_long {
+    dst == 1;
+    len &gt;= 2;
+  }
+endclass</code></pre>
+<p>求解失敗就不送新封包。主例求解成功後，把兩拍資料固定為 21、34，讓後三篇沿用同一份紀錄。</p>
+</section>
+
+<section id="packet-snapshot">
+<h2 data-topic-terms="packet snapshot|封包快照">把交給驅動器的欄位存下來</h2>
+<p><code>packet saved = p;</code> 會讓兩個參照指到同一個物件。若產生器稍後把 <code>p.payload[1]</code> 改成 99，驅動器透過 <code>saved</code> 也會讀到 99。實作用 <code>new()</code> 建立另一個封包，再複製目的埠、長度與資料陣列。這裡的陣列元素是八位元值，複製後可各自修改。</p>
+<pre tabindex="0" data-language="systemverilog" aria-label="複製封包的線上欄位"><code>function packet snapshot();
+  packet result = new();
+  result.dst = dst;
+  result.len = len;
+  result.payload = payload;
+  return result;
+endfunction</code></pre>
+<p>驅動器拿到快照後，按首部、21、34 的順序送出。接收端按首部的長度重組，收到 21 時還欠一拍，收到 34 才能交出完整物件。這就能用同一組欄位檢查拆開與重組是否一致。</p>
+</section>
+
+<section id="worked-check">
+<h2>自我檢查</h2>
+<p>第一包的快照已交給驅動器。若用同一個產生器物件再求解一次，把行內條件改成 <code>len == 2; dst == 0;</code>，這次會成功嗎？先前交出的快照仍會送往哪裡？</p>
+<details class="reading-check"><summary>核對推理</summary><p>求解回傳 0。<code>len=2</code> 合法，但行內條件要求 <code>dst=0</code>，子類同時要求 <code>dst=1</code>。既有快照保存的是獨立物件，仍帶著出口 1 與 21、34。</p></details>
+</section>
+
+<details data-reading-details><summary>選做實作｜求解、做快照並重組</summary>
+<section id="packet-model-run" data-sv-unit-practice data-toc-omit>
+<h3>重跑同一包的三項檢查</h3>
+<p>下載 <a href="/principle-explorer-pages/systemverilog/packet-switch/packet_switch.sv" download>交換器 RTL</a>和 <a href="/principle-explorer-pages/systemverilog/packet-switch/packet_switch_tb.sv" download>共用測試台</a>，把兩檔放在同一資料夾。使用支援 C++20 的編譯器、make，以及命令列可執行的 Z3。本例原用 Verilator 5.032，現行檔案已用 5.054 搭配 Z3 4.13.3 複驗。</p>
+<pre tabindex="0" aria-label="編譯封包交換器與共用測試台" data-language="bash"><code>verilator --binary --timing --assert -j 2 --top-module packet_switch_tb packet_switch.sv packet_switch_tb.sv</code></pre>
+<p>在 Verilator 5.032，這個繼承案例要先配好動態陣列，程式也會核對求解後的大小。先預測首部的十進位值，再從輸出找出兩次約束拒絕，最後比對原物件和快照的第二拍資料。</p>
+<pre tabindex="0" aria-label="執行封包物件檢查" data-language="bash"><code>./obj_dir/Vpacket_switch_tb +MODEL_ONLY</code></pre>
+<pre tabindex="0" aria-label="封包物件的預期結果" data-language="text"><code>MODEL dst=1 len=2 bytes=130,21,34
+CONFLICT dst=0 rejected
+CONFLICT len=5 rejected
+SNAPSHOT original=99 published=34
+MODEL_PASS round trip dst=1 len=2 payload=21,34</code></pre>
+<p>試著把 <code>snapshot()</code> 的函式內容改為 <code>return this;</code>，重新編譯。原物件改成 99 後，這個版本會報 <code>MODEL_FAIL published payload changed</code>。還原後應再次看到 <code>MODEL_PASS</code>。</p>
+</section>
+</details>
+
+<section id="resources"><h2>教材與參考</h2>
+<ul><li>Chris Spear、Greg Tumbush，《SystemVerilog for Verification》第 3 版。物件複製見 <a href="https://link.springer.com/chapter/10.1007/978-1-4614-0715-7_5">§5.15</a>，約束繼承見 <a href="https://link.springer.com/chapter/10.1007/978-1-4614-0715-7_6">§6.11.8</a>。</li><li>兩出口封包格式、數值與程式為本單元自製案例。</li></ul>
+</section>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body></html>

@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="152" viewBox="0 0 520 152" lang="en">
+<defs><marker id="green-tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#216954"/></marker><marker id="gold-tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#985014"/></marker></defs>
+<g font-family="system-ui, sans-serif" font-weight="650" text-anchor="middle">
+<text x="130" y="69" font-size="26" fill="#20352e">¬P → (Q ∧ R)</text><path d="M238 61h44m-11-10 11 10-11 10" fill="none" stroke="#20352e" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M390 28l-49 26m49-26 47 26m-96 0v31m96-31-26 31m26-31 26 31" fill="none" stroke="#216954" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><text x="390" y="24" font-size="22" fill="#20352e">→</text><text x="341" y="62" font-size="20" fill="#20352e">¬</text><text x="437" y="62" font-size="20" fill="#20352e">∧</text><text x="341" y="105" font-size="19" fill="#20352e">P</text><text x="411" y="105" font-size="19" fill="#20352e">Q</text><text x="463" y="105" font-size="19" fill="#20352e">R</text><text x="130" y="142" font-size="23" fill="#20352e">Formula</text><text x="390" y="142" font-size="23" fill="#20352e">Syntax tree</text>
+</g>
+</svg>

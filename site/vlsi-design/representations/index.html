@@ -1,0 +1,378 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同一顆加法器如何在設計流程中換表示｜原理探索所</title>
+<meta name="description" content="RTL（暫存器傳輸層）交代每一拍讀哪些值、算什麼、把結果寫到哪裡。邏輯網表交代元件及接線。實體表示再加上元件位置、腳位與導線。三層描述的對象相同，你能從每一層回答的問題卻不同。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="RTL|閘級網表|設計流程">同一顆加法器如何在設計流程中換表示</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-design/previews/representations.svg" width="520" height="140" alt="同一電路由 RTL 轉成網表，再進入實體版圖。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">RTL（暫存器傳輸層）交代每一拍讀哪些值、算什麼、把結果寫到哪裡。邏輯網表交代元件及接線。實體表示再加上元件位置、腳位與導線。三層描述的對象相同，你能從每一層回答的問題卻不同。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 229" role="img" aria-label="輸入暫存器、加法邏輯及輸出暫存器之間的取樣關係" width="560" height="229" data-lesson-diagram=""><title>Register boundary</title><g font-family="Arial,sans-serif" fill="#1d343a"><defs><marker id="register-boundary-course-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#31545b"/></marker></defs><text x="19" y="30" font-size="17">One register interval</text><rect x="24" y="86" width="119" height="56" rx="3" fill="#d7eee6" stroke="#49716d"/><text x="40" y="120" font-size="17">Input FFs</text><path d="M143 114H207" stroke="#31545b" stroke-width="2" fill="none" marker-end="url(#register-boundary-course-arrow)"/><rect x="207" y="86" width="139" height="56" rx="3" fill="#f8fcfa" stroke="#49716d"/><text x="223" y="120" font-size="17">4-bit adder</text><path d="M346 114H412" stroke="#31545b" stroke-width="2" fill="none" marker-end="url(#register-boundary-course-arrow)"/><rect x="412" y="86" width="120" height="56" rx="3" fill="#d7eee6" stroke="#49716d"/><text x="427" y="120" font-size="17">Output FFs</text><text x="30" y="173" font-size="17">Launch at k</text><text x="415" y="173" font-size="17">Capture at k + 1</text></g></svg><figcaption>輸入暫存器、加法邏輯及輸出暫存器之間的取樣關係</figcaption></figure>
+<section id="register-contract"><h2>先把加法器的契約寫清楚</h2>
+<p>這個電路每拍接受兩個無號 4 位元數 a、b，固定進位輸入 c₀=0，使用同一個上升緣時脈。邊緣 k 鎖存外部 a、b。邊緣 k+1 的輸出暫存器才鎖存這組輸入的完整 5 位元和。採同步高有效 reset，清除輸入與輸出暫存器。這個例子沒有停等或 valid，reset 後第一組實際輸入的結果在下一拍出現。</p>
+<pre data-language="systemverilog" aria-label="電路範例"><code class="language-systemverilog">logic [3:0] a_q, b_q;
+logic [4:0] sum_q;
+
+always_ff @(posedge clk) begin
+  if (rst) begin
+    a_q   &lt;= 4'b0000;
+    b_q   &lt;= 4'b0000;
+    sum_q &lt;= 5'b00000;
+  end else begin
+    a_q   &lt;= a;
+    b_q   &lt;= b;
+    sum_q &lt;= {1'b0, a_q} + {1'b0, b_q};
+  end
+end
+</code></pre>
+<p>同一邊緣上的非阻塞賦值使用更新前的右側值，因此 sum_q 使用上一拍鎖住的 a_q、b_q。零擴展也有作用。14+3=17，需保留 10001₂。若只把結果存成 4 位元，留下的是 0001₂。</p>
+</section>
+<section id="reset-sequence"><h2>同步重設：當拍是零，不代表清乾淨了</h2>
+<p>把上升緣前的暫存器記成舊狀態 Q＝(a_q, b_q, sum_q)，D 則是下一個上升緣要寫入的值。正常時 D＝(a, b, 舊 a_q＋舊 b_q)，和保留 5 位元；重設為 1 時 D＝(0, 0, 0)。上升緣到了，Q 才一起取樣 D。外部 Y 只讀更新後的 sum_q，不會提前讀 D。這是<strong>同步</strong>重設，所以沒有上升緣，不會立即改變 Q。</p>
+<figure id="register-state-feedback" data-reader-visual><img src="state-feedback.svg" width="355" height="222" alt="外部輸入與舊 a_q、b_q 進入下一狀態邏輯，形成 D；D 經上升緣成為 Q，只有 sum_q 送到外部 Y。"><figcaption>狀態依賴圖：箭頭說明讀寫來源，不表示實體繞線。<a href="/principle-explorer-pages/courses/labs/vlsi-state-reset/">切換正確與錯誤重設，逐拍查看 Q、D 與 Y</a>。</figcaption></figure>
+<p>只清 sum_q 的錯誤版也能在重設當拍顯示 0，但如果舊 a_q、b_q 沒清掉，重設解除後的第一拍就可能把重設前的和送出。</p>
+<div id="reset-sequence-check" data-reader-check><h3>自查｜哪一拍才看得出重設錯了？</h3>
+<p>初始 a_q、b_q、sum_q 都為 0。四個連續上升緣的 (rst, a, b) 依序是 (0, 15, 1)、(1, 7, 8)、(0, 2, 3)、(0, 4, 5)。請列出正確設計在四拍更新後看見的 sum_q。若同步重設只清 sum_q、輸入暫存器保持原值，最早在哪一拍與正確設計不同？</p>
+<details><summary>核對四拍與第一個差異</summary><p>正確輸出依序是 0、0、0、5。第 2 拍同時清零輸入與輸出；第 3 拍讀到舊輸入 (0, 0)。錯版在第 2 拍也輸出 0，卻保留 (15, 1)；第 3 拍算出 16，這一拍才看出差異。</p></details></div>
+<p>對照台科 CS5140 L01 第 49 頁的輸入、下一狀態與暫存器回授。此圖與四拍案例皆以本站的加法器重建，並非原講義圖。</p></section>
+<section id="abstraction-view-medium">
+<h2>換了描述角度，不一定換了抽象層</h2>
+<p>剛才的 RTL 從<strong>行為</strong>看同一顆加法器：每個上升緣更新哪些值。如果改成列出兩個 4 位元輸入暫存器、一個「兩個 4 位元輸入、5 位元輸出」的加法器方塊，以及一個 5 位元輸出暫存器和它們的接線，就是從<strong>結構</strong>看。加法方塊還沒拆成閘，所以兩份仍在暫存器與運算方塊這個抽象層。下一節拆成 XOR、AND、OR，才把結構細化到閘級；指定位置、腳位與繞線，則開始描述實體。</p>
+<p>判讀時分三問：看的是哪一級元件？內容是在描述行為、接法，還是實體位置？最後才問它用程式、圖或數學式表達。把同一份接線表畫成方塊圖，改的是<strong>表達媒介</strong>，不是抽象層或觀察角度。</p>
+<!-- Proposed insertion inside #abstraction-view-medium before its closing tag. Figure is a model taxonomy chart, never an ECAD export. -->
+<h3 id="adder-y-model" data-topic-terms="Y 圖|Y-chart|三種描述角度|抽象層">Y 圖：沿同一圈換觀點，沿同一軸換抽象層</h3>
+<p>用 Y 圖看同一顆加法器。三支軸分別是行為、結構與幾何；距中心的遠近代表抽象層，外圈較粗，內圈較細。同一圈的三個位置不是三個製作步驟，而是從不同角度描述同一層的設計。</p>
+<figure data-reader-visual>
+<img src="adder-y-model.svg" width="360" height="250" alt="Y 圖的三支軸是行為、結構、幾何，各與外圈和內圈相交。綠線在外圈從行為到結構，橘線沿結構軸從外圈到內圈。">
+<figcaption>原創兩圈示意，對照 CS5140 L02 頁 17–18 的 Y 圖讀法。這是抽象分類圖，不是教材原圖、接線圖或實際版圖。</figcaption>
+</figure>
+<ul>
+<li><strong>外圈，暫存器／運算方塊：</strong>行為是 <code>always_ff</code> 描述每個時脈上升緣的取樣與更新；結構是兩個 4 位元輸入暫存器、4＋4 位元輸入與 5 位元輸出的加法器、5 位元輸出暫存器。幾何會問這些方塊在粗略配置中放在哪裡；目前的 RTL 和接線描述都未提供這個位置。</li>
+<li><strong>內圈，閘與單元：</strong>行為可用和與進位的布林式描述；結構展開成 XOR、AND、OR 及進位接線；幾何則要有對應單元的位置、接腳或繞線。布林式與閘級接線本身仍不提供實際座標。</li>
+</ul>
+<p>把 <code>always_ff</code> 換成同級方塊接線，是沿外圈從行為移到結構；把加法方塊拆成閘，是留在結構軸、向內圈移。前後都必須保住原來「邊緣 k 取樣、k+1 讀回」的契約。若只是用圖重畫同一份接線，Y 圖中的圈與軸不變，換的是表達媒介。</p>
+<div data-reader-check id="check-adder-y-model">
+<h4>自查｜先細化，再換描述角度</h4>
+<p>從外圈的暫存器／加法方塊接法開始。第一步把加法方塊展開為 XOR、AND、OR 與進位線，不移動原有暫存器。第二步保留這份閘級接線，另提供各閘單元在版圖上的座標。分別寫出兩步在 Y 圖上從哪一圈、哪一軸移到哪裡。若只把第一步的同一份閘級網表重畫成圖，圈或軸會變嗎？</p>
+<details><summary>核對答案</summary><p>第一步從外圈結構沿結構軸走到內圈，抽象層細化；第二步在同一內圈由結構轉到幾何，新增的是實際位置資訊。若只是重畫網表，資料仍是同一份閘級接法，圈與軸都不變，只換媒介。</p></details>
+</div>
+</section>
+<section id="y-transformations"><h2>Y 圖的方向：合成、分析、生成與抽取</h2>
+<p><a href="#adder-y-model">前面的 Y 圖</a>用圈和軸標記描述的位置。要判斷一個操作，則看它<strong>拿哪一種描述當輸入、產出哪一種描述</strong>。例如，把已有元件位置和導線轉成可計算的線路電阻、電容，是從幾何資料往回抽取；不是再產生一次版圖，也還沒有得到時序分析的結論。</p>
+<div class="table-scroll"><table data-reading-table="standard">
+<caption>Y 圖上各種操作的方向</caption>
+<thead><tr><th scope="col">方向</th><th scope="col">操作與要產出的資料</th></tr></thead>
+<tbody>
+<tr><th scope="row">行為 → 結構</th><td><strong>合成：</strong>從要滿足的功能與取樣契約，產出元件與接線。</td></tr>
+<tr><th scope="row">結構 → 行為</th><td><strong>分析：</strong>給定元件與接線，推知它在指定輸入及時脈條件下會怎麼運作。</td></tr>
+<tr><th scope="row">結構 → 幾何</th><td><strong>生成：</strong>根據元件與網路，安排實體位置、接腳與連線。</td></tr>
+<tr><th scope="row">幾何 → 結構</th><td><strong>抽取：</strong>從幾何資料取得對應連接，或建立含導線寄生電阻、電容的電路模型。</td></tr>
+<tr><th scope="row">同一軸，外圈 ⇄ 內圈</th><td>向內是<strong>細化</strong>，補上較細的元件或運作資訊；向外是<strong>抽象</strong>，隱去細節、保留上層要使用的性質。</td></tr>
+<tr><th scope="row">結構 → 結構</th><td><strong>優化：</strong>改變接法或元件選擇來改善目標，仍要保留指定功能與介面契約。</td></tr>
+</tbody>
+</table></div>
+<p>同一顆加法器可以先從接線生成幾何配置，再由幾何抽取電路模型。抽取結果可供<a href="#timing">下一步時序檢查</a>使用；若不合限制，可以回頭改元件或接法，再生成與抽取。這不是每次只能往同一方向走的三階流程。只把同一份資料從程式碼重畫成圖，也不算任何一次跨域。</p>
+<div data-reader-check id="check-y-transformations"><h3>自查｜兩個往回看的動作一樣嗎？</h3>
+<p>同一顆加法器仍約定在邊緣 k 取樣、k+1 讀回。甲拿已繞線的幾何資料，建立一份包含導線電阻和電容的電路模型，尚未跑時序檢查。乙只拿一份閘級網表，根據元件規則推知哪一拍會讀到指定輸入的和，完全不用實體座標。兩人各做了哪一種轉換？請列出各自的起點域、終點域，並判斷甲的結果能不能直接證明時脈達標。</p>
+<details><summary>核對兩個方向</summary><p>甲是抽取，幾何 → 結構：輸出提供含寄生量的電路模型，還須用時序條件、元件延遲等做檢查，不能直接證明達標。乙是分析，結構 → 行為：由接線與元件規則推知取樣與輸出行為，不需要實體座標，也不是實際晶片的時序驗證。</p></details>
+</div>
+<p>教材對照：台科 CS5140 L02《Modeling》投影片 19〈Y-transformations〉。圖上的方向用上表重寫，沿用本站的加法器情境；不是實體版圖或工具執行結果。</p>
+</section>
+<section id="top-down-y-trace"><h2>由上而下：每細化一層，就回查這層的行為</h2>
+<p><a href="#y-transformations">Y 圖的方向</a>說的是一次轉換。<strong>由上而下設計</strong>則是把這些動作串起來：先用較粗的描述說清楚要做什麼，再決定如何接成結構；往內細化後，還要從細部結構推回它會怎麼運作，確認沒有把上一層的要求改掉。從外圈往內圈，不表示只能在每個域停一次。</p>
+<figure data-reader-visual style="margin-inline:0">
+<img src="adder-top-down.svg" width="360" height="312" style="display:block;width:100%;max-width:360px;height:auto;margin-inline:auto" alt="外圈由行為要求合成為方塊結構，再沿結構軸細化到內圈閘級；分析由內圈結構往回得到內圈行為。另可由內圈結構走向幾何生成，圖中沒有實際版圖。">
+<figcaption>同一顆加法器的抽象轉換：由粗到細，跨域不只一次。圖中的「幾何」只標後續工作，不是生成好的版圖或量測結果。</figcaption>
+</figure>
+<ol>
+<li><strong>外圈：</strong>把<a href="#register-contract">取樣契約</a>寫成「邊緣 k 鎖存兩個 4 位元無號輸入，k+1 讀回完整的 5 位元和」，再用兩個輸入暫存器、加法方塊和一個輸出暫存器表達同級結構。</li>
+<li><strong>往內細化，再分析：</strong>保留暫存器的連接與取樣位置，把加法方塊展開為<a href="#gate-carry">四級進位的閘級接法</a>。現在從閘與暫存器的規則回查行為：14 與 3 在邊緣 k 鎖存，k+1 應讀到 10001₂。只算對 17 不夠：還要在約定的邊緣交出結果。這一組是讀法示例，不是證明所有輸入與重設序列都等價。</li>
+<li><strong>需要時再走到幾何域：</strong>已有網表不等於已有單元座標或導線。擺置與繞線屬於生成；若要回答「實際跑不跑得動」，還要取得相應模型與限制，再做<a href="#timing">時序檢查</a>。前面的功能與拍數回查不會替代這一步。</li>
+</ol>
+<div id="check-top-down-y-trace" data-reader-check><h3>自查｜值對了，卻慢了一拍</h3>
+<p>同一顆加法器要求邊緣 k 鎖存輸入，k+1 讀回完整的 5 位元和。有人把方塊接法展成閘與暫存器接線，尚未安排單元位置。從這份較細的接線讀出：6 和 9 的和是 01111₂，但到 k+2 才出現在輸出。展開接法與回查輸出，分別在 Y 圖往哪個方向？是否保住原契約？此時還不用等哪一項實體工作，就能判斷這個版本不能直接替換？</p>
+<details><summary>核對方向與契約</summary><p>展開接法是在結構軸往內細化；用閘與暫存器接線推知結果出現的拍數，是內圈結構 → 行為的分析。6＋9 的確是 15，也就是 01111₂，但 k+2 比規定晚一拍，沒有保住契約。不用等擺置、繞線或實體時序分析即可判定這個接法不能直接替換；先修正結構，或另訂介面契約再驗。</p></details>
+</div>
+<p>教材對照：台科 CS5140 L02《Modeling》投影片 20〈Top-down Design〉的跨域與細化方向；圖與案例是本站用同一顆加法器重建的概念路線，不是原圖、接線圖或版圖。</p>
+</section>
+<section id="abstraction-levels"><h2>七種抽象層：先看手上的描述，再選工具</h2>
+<p><a href="#top-down-y-trace">上一節</a>說明設計可以一層一層細化。<strong>抽象層由模型明確交代的細節決定，不由檔案格式或軟體名稱決定。</strong>判斷一份資料時，先問它的基本單位是系統、功能方塊、暫存器、閘、電晶體，還是幾何圖形；再問它能回答什麼、還缺什麼。下表的工具可跨層使用，並非每層只能使用一種工具。</p>
+<div class="table-scroll"><table data-reading-table="standard" data-reading-rows="七種抽象層">
+<caption>由粗到細：每一層保留的資訊與常用工具</caption>
+<thead><tr><th scope="col">抽象層</th><th scope="col">描述什麼</th><th scope="col">用什麼處理或檢查</th></tr></thead>
+<tbody>
+<tr><th scope="row">系統</th><td>對外做什麼：指令、介面腳位的用途、輸入輸出何時有效。</td><td>流程圖、介面圖、高階語言模型。</td></tr>
+<tr><th scope="row">架構</th><td>整體有哪些功能單元，彼此怎麼分工、交換資料。</td><td>硬體描述語言、方塊圖；用初步平面規劃估計面積與時脈週期。</td></tr>
+<tr><th scope="row">暫存器傳輸（RTL）</th><td>每拍從哪些暫存器讀資料、經哪個運算單元、由什麼控制寫回。</td><td>綜合、模擬、驗證與測試分析，也可估計資源用量。</td></tr>
+<tr><th scope="row">功能模組</th><td>單一模組支援哪些基本運算、控制端怎麼選它們；不必列出每個邏輯閘。</td><td>模組庫與產生器、電路圖輸入與測試。</td></tr>
+<tr><th scope="row">邏輯</th><td>用布林函數、邏輯閘與接線說明位元如何得到。</td><td>邏輯綜合、電路圖輸入、邏輯模擬與驗證，也可用可程式邏輯陣列（PLA）工具。</td></tr>
+<tr><th scope="row">開關／電晶體</th><td>電晶體如何導通，以及電路的電壓、電流、電阻與電容效應。</td><td>電路分析；需要實體寄生時，由版圖抽取 R、C，再做時序檢查。</td></tr>
+<tr><th scope="row">版圖</th><td>元件和導線的幾何資料，例如形狀、位置、間距與製程層。</td><td>版圖編修、壓縮、擺置繞線、設計規則檢查（DRC）與從版圖抽取網表。</td></tr>
+</tbody>
+</table></div>
+<p>以同一顆加法器為例，說明整機把加法器分給哪個資料通路，是架構；列出邊緣 k 寫入哪兩個輸入暫存器、k+1 從加法方塊寫回哪個輸出暫存器，是 <a href="#register-contract">RTL</a>；只規格化加法方塊能做哪一種運算、控制腳怎麼選，是功能模組。把方塊展成<a href="#gate-carry">每一位的進位布林式</a>才是在描述邏輯。至於系統規格上的「哪個腳是輸入」，不是版圖中的「那個接腳在哪裡」。一份文件可以涵蓋多層，不必替整份文件硬選一層。</p>
+<div id="check-abstraction-levels" data-reader-check><h3>自查｜三份設計資料，各能回答什麼？</h3>
+<p>另一個設計包含可選功能的加法模組。甲列出它的選擇腳：0 傳遞輸入，1 做加法；沒寫整機分工、取樣邊緣或閘接法。乙列出同一設計的電晶體連線與電氣模型，能跑電壓模擬，但沒有導線幾何。丙列出導線所在的製程層、形狀與間距。請分別判斷三份資料最直接的抽象層。若要核對兩條線的最小間距，該拿哪份資料、用哪類工具？乙的電壓模擬能不能代替這項檢查？</p>
+<details><summary>核對三層與工具</summary><p>甲說明的是功能模組：它定義單一方塊的運算與控制，還沒有展開成閘。乙是開關／電晶體層，交代的是電氣模型。丙是版圖層。要核對導線最小間距，應用丙的版圖幾何和製程設計規則跑 DRC；乙沒有幾何資料，模擬算得出電壓也不能替代間距檢查。</p></details>
+</div>
+<p>教材對照：台科 CS5140 L02《Modeling》投影片 21〈Levels Revealed〉。本表保留教材「層級、描述、工具」的對照；案例為本站自編，不是工具執行結果。</p>
+</section>
+<section id="lecture-hdl-models">
+<h2>同一個半加器，為什麼 HDL 可以有兩種寫法？</h2>
+<p>硬體描述語言（HDL）可以描述資料怎麼流動、狀態怎麼變，以及邏輯怎麼運算。它不只有一種寫法。你可以列出用了哪些元件、彼此怎麼接，也可以只寫輸入與輸出應有的關係。<strong>結構式描述</strong>像列接線：用邏輯閘或子模組組出電路。<strong>行為式描述</strong>像先寫功能：在可綜合的範圍內，工具再選擇如何實作。這和<a href="#abstraction-view-medium">先前區分觀點與媒介</a>相接：兩者用了同一種 HDL，不代表用了同一個描述觀點。</p>
+<h3>往上抽象，能少寫哪些細節？</h3>
+<p>從電晶體、邏輯閘、RTL 到更高層行為，設計者一般可以較快完成同樣範圍的描述，但也較難光看描述就知道工具會選哪些元件、最後的面積或時序如何。講義的兩條曲線只畫方向，不是測量資料。圖中標出 RTL，是因為它保留了跨拍更新等實作線索，卻不用先列好每個邏輯閘，所以常用於數位電路設計。講義也列過 ABEL、ISP、Verilog、VHDL 作歷史例子；那不是目前工具支援清單。</p>
+<figure data-reader-visual style="margin-inline:0"><img src="hdl-abstraction.svg" width="675" height="266" style="display:block;width:100%;height:auto;max-width:675px" alt="從電晶體、邏輯閘、RTL 到行為描述，描述效率的曲線往上，具體實作的可預測性往下。RTL 被標出；沒有數值刻度。"><figcaption>排在右邊不代表做出來更快。這裡說的是描述效率與看得見多少實作細節。<a href="#abstraction-levels">回看各抽象層的例子</a>。</figcaption></figure>
+<h3>RTL 交代每拍要存什麼、怎麼更新</h3>
+<p>RTL（暫存器傳輸層）把三件事說清楚：<strong>暫存器</strong>保存哪些資料、<strong>組合邏輯</strong>做什麼運算、<strong>控制</strong>何時採用或保留結果。沿圖讀資料，由暫存器 1 經過一道組合邏輯到暫存器 2，再經過另一道到暫存器 3。下面是同一個 <code>clk</code> 接到三個暫存器，不是等上一個暫存器把時鐘傳下來。</p>
+<figure data-reader-visual style="margin-inline:0"><img src="rtl-register-chain.svg" width="675" height="247" style="display:block;width:100%;height:auto;max-width:675px" alt="三個暫存器由左至右排列，相鄰兩個之間各有一段組合邏輯；下方同一條 clk 分別接到三個暫存器。"><figcaption>原圖沒有指定正緣、負緣、重設或使能，不從沒有畫出的線推斷行為。可和<a href="#register-contract">前面的已註冊加法器</a>對照，或<a href="/principle-explorer-pages/courses/labs/vlsi-hdl-models/">重開並匯出這兩張圖</a>。</figcaption></figure>
+<h3>用四組輸入比較兩種半加器寫法</h3>
+<p>半加器只加一位元的 <code>a</code> 和 <code>b</code>，沒有進位輸入。下方兩欄使用同樣的輸入和輸出：左邊直接接 AND、XOR 閘，右邊用 <code>assign</code> 持續描述輸出關係。這兩段都沒有時鐘、也不會記住上一筆。講義 p.33 提到全加器，p.34 實際拿來比較的是這個半加器。</p>
+<table><caption>同一組埠的兩種描述（僅列模組內部）</caption><thead><tr><th>結構式：列出元件與接線</th><th>功能式：寫出輸出關係</th></tr></thead><tbody><tr><td><code>and gate_c(carry, a, b);</code><br><code>xor gate_s(sum, a, b);</code></td><td><code>assign carry = a &amp; b;</code><br><code>assign sum = a ^ b;</code></td></tr></tbody></table>
+<table><caption>兩種寫法對所有二值輸入的輸出</caption><thead><tr><th>a</th><th>b</th><th>carry</th><th>sum</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>0</td><td>1</td><td>0</td><td>1</td></tr><tr><td>1</td><td>0</td><td>0</td><td>1</td></tr><tr><td>1</td><td>1</td><td>1</td><td>0</td></tr></tbody></table>
+<p>四列都一致，所以功能相同；單憑這個表不能保證合成後的面積、時序或佈線也相同。</p>
+<div id="check-lecture-hdl-models" data-reader-check><h3>自查｜從寫法能看出有沒有暫存器嗎？</h3><p>半加器原本是 <code>a=1, b=0</code>，接著 <code>b</code> 變成 1。等組合邏輯穩定後，兩種寫法的 <code>carry</code> 與 <code>sum</code> 分別是多少？哪一種需要下一個時鐘才更新？如果要每拍留住結果，需要多描述什麼？</p>
+<details><summary>核對輸出和是否需要時鐘</summary><p>兩種皆從 <code>carry=0, sum=1</code> 變成 <code>carry=1, sum=0</code>，都不用等下一個時鐘。要每拍留住結果，必須另描述暫存器，以及在哪個時鐘事件把組合輸出存進去，不能只用這兩種組合描述。</p></details></div>
+<p>主教材：台科 CS5140《L02 Modeling》pp.28–34。圖為對原講義重新描繪，文字與真值表沒有宣稱跑過綜合或時序量測。</p>
+</section>
+<section id="waterfall-and-spiral">
+<h2>VLSI 設計流程：瀑布式與螺旋式</h2>
+<p>佈局組發現兩個模組離得太遠，估出來的時序開始不合規格。這個消息什麼時候會傳回硬體組？兩種流程都要驗證功能和時序，差別是各組何時交接，以及能不能把回饋帶回正在進行的工作。</p>
+<h3>瀑布式：一階做完，再交給下一階</h3>
+<p>先定規格、撰寫 RTL、驗證功能，再綜合、驗證時序、佈局布線，之後做原型與系統／軟體測試。講義用磚牆表示各階段的交接。圖上沒有安排往回走的路，不是說真實團隊完全不能返工，而是返工不在這張圖的正常路徑內。</p>
+<figure><img src="/principle-explorer-pages/courses/labs/vlsi-project-flows/waterfall-flow.svg" width="350" height="479" alt="由規格起，依序走過 RTL、功能驗證、綜合、時序驗證、佈局布線、原型與系統整合。"><figcaption>依台科 CS5140 L02 第 35 頁重畫。原圖所列的閘數、製程是當時的背景，不是今天的適用上限。</figcaption></figure>
+<h3>螺旋式：四組並行，收到回饋就修下一版</h3>
+<p>實體、時序、硬體與軟體在共同的系統設計與驗證下，各自往下做，但會在某些階段交換結果。例如實體組先提供初步的區塊位置，時序組就能用新資訊調整預估，硬體組也可提早檢查是否要改模組。同時，軟體組可以先做不受這次改動影響的原型測試。這套流程把初步佈局、擺置與繞線的資訊提早回饋給綜合，模組也可以一邊做驗證、一邊綜合。重跑、修正、再驗本來就在計畫裡，不是等到最後出錯才回頭。</p>
+<figure><img src="/principle-explorer-pages/courses/labs/vlsi-project-flows/spiral-soc-flow.svg" width="750" height="592" alt="時間往下，實體、時序、硬體、軟體四條工作線各自推進，在指定階段互相交換資訊，最後匯入實體綜合、最終佈局布線、投片。"><figcaption>依同講第 36 頁重畫。橫向箭頭是交換資料，不表示每兩個方框間都有先備關係；向下是時間方向，並不表示實際工期。<a href="/principle-explorer-pages/courses/labs/vlsi-project-flows/">重開兩種流程圖並匯出 SVG</a>。</figcaption></figure>
+<p>有合適的硬巨集（已有實體實作）或軟巨集（已有邏輯描述）就可重用，但仍要驗證這次設計的介面、面積和時序是否符合。各組並行不等於跳過驗證；最後仍要一起完成實體綜合、最終佈局布線，再送去投片。若想追合成裡面發生什麼，回看<a href="#library-mapping-flow">元件庫映射的流程</a>；這一節比較的是整個專案怎麼交接與回饋。</p>
+<div id="check-waterfall-and-spiral" data-reader-check><h3>自查｜佈局距離改了，誰該先收到消息？</h3><p>軟體正在測試原型時，實體組發現兩個硬體模組的連線會比原先估得長。若採螺旋式，實體組應先把資訊給哪一組？哪些軟體測試可以繼續？若只照第 35 頁的理想化瀑布圖，有沒有預先安排一條回程？</p><details><summary>核對各組如何接手</summary><p>先讓時序組依更新的實體資訊重估延遲，再看硬體要不要改模組或介面；必要時回給實體組重排。軟體可繼續測試不依賴這次變更的部分，依賴新時序或介面的功能要等修訂後重測。第 35 頁的瀑布圖只畫順向交接，沒有預先安排回程。</p></details></div>
+<p class="figure-note">主教材：台科 CS5140《L02 Modeling》第 35–38 頁。兩圖是流程示意，沒有量測執行工期或時序改善幅度。</p>
+</section>
+<section id="synthesis-levels-and-tasks"><h2>綜合的四類工作：這一步要決定什麼？</h2>
+<p><a href="#abstraction-levels">上一節</a>用模型揭露的細節判斷抽象層。這一節換個角度：當你把需求變成更具體的設計，正在替它決定什麼？以下是教材列出的四類工作，不是說每個流程都只會依序跑一遍。</p>
+<ul>
+<li><strong>系統層：</strong>把工作分給不同模組，決定哪些工作要放在一起（分群），以及模組之間如何傳資料（通訊綜合）。</li>
+<li><strong>高階綜合：</strong>在資源數量或時序限制下，決定運算在哪一拍執行（排程）、需要幾個加法器等資源（配置），以及每次運算由哪一個運算單元負責（綁定）。<a href="/principle-explorer-pages/vlsi-design/resource-binding-datapath/#resource-binding">同一張週期表也可能有不同的綁定</a>。</li>
+<li><strong>RTL 與邏輯：</strong>把上述決定做成資料路徑與控制器。資料路徑搬運和運算資料，控制器決定哪一拍選哪條路、寫哪個暫存器。再化簡或最佳化邏輯，將它<a href="#library-mapping-flow">映射到目標元件庫</a>。</li>
+<li><strong>實體層：</strong>依網表決定元件放在哪裡（擺置），以及網路實際走哪些線（繞線）。排程的「第幾拍」不是版圖上的「哪個位置」。</li>
+</ul>
+<div id="check-synthesis-levels" data-reader-check><h3>自查｜共用一顆加法器，分別做了哪些決定？</h3>
+<p>兩次加法都要執行，但只能共用一顆加法器，每次運算佔一拍，因此不能同拍執行。決定兩次加法各在哪一拍、決定只用一顆加法器、指定兩次運算都交給它，分別是哪三種工作？若接著設計每拍的選擇與寫入訊號，又是哪一層的工作？</p>
+<details><summary>核對工作分類</summary><p>各在哪一拍是排程；決定只用一顆是資源配置；指定兩次都用同一顆是資源綁定。設計每拍選哪條資料路、何時寫暫存器，屬於 RTL 的控制器設計，不是決定晶片上的幾何位置。</p></details>
+</div>
+<p>教材對照：台科 CS5140 L02《Modeling》投影片 22〈Synthesis Levels and Tasks〉。自查為教學分類例，沒有生成 RTL、網表或實體版圖。</p>
+</section>
+<section id="lecture-hls-compilation-flow">
+<h2>高階綜合的流程與運算樹改寫</h2>
+<p>同一個算式可以用不同順序完成。高階綜合（HLS）先找出哪些運算一定要等前一步，再依時間和硬體限制決定怎麼做。例如，工具可能有一顆加法器和一顆乘法器可用，但又被要求兩拍內交出結果。</p>
+<p>這份講義從 C、<a href="#lecture-hdl-models">Verilog／VHDL</a>、狀態圖或邏輯網路等描述開始，配合運算模組庫與限制，最後產生網表。<strong>前端</strong>辨識符號、解析語法並建立中間表示；<strong>行為最佳化</strong>可在保留結果的條件下改寫運算依賴；<strong>後端</strong>依序做架構綜合、邏輯綜合及元件庫綁定。<a href="#synthesis-levels-and-tasks">架構綜合</a>會安排何時做、分給哪種及哪個單元，形成控制和資料通路；<a href="#library-mapping-flow">元件庫映射</a>再把邏輯實現到可用元件。運算樹上的一個 ＋ 是一次運算，不等於已分到一顆硬體。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/courses/labs/vlsi-l11-compile/l11-hls-flow.svg" alt="詞法分析、語法分析建立中間表示；其上做行為最佳化，後端依序進行架構綜合、邏輯綜合與元件庫綁定。"><figcaption>CS5140《Scheduling》p.3 的編譯流程。行為最佳化修改中間表示，兩個名詞不是同一件事。</figcaption></figure>
+<p>比較 <code>(a + b×c) + d</code> 和 <code>(a+d) + (b×c)</code>。如果是精確、不溢位的整數運算，兩式結果相同。假設加、乘都各占一拍，有一顆加法器和一顆乘法器可同時用：原樹先算 <code>b×c</code>，再加 <code>a</code>，最後加 <code>d</code>，最少三拍；改寫後第一拍可並行算 <code>a+d</code> 與 <code>b×c</code>，第二拍相加。少一拍是這組資源與延遲假設下的結果，不表示每一拍的時間縮短；浮點運算也不能任意重排而假設捨入結果不變。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/courses/labs/vlsi-l11-compile/l11-tree-sample-1-step-2.svg" alt="原樹的乘法到內層加法、再到最外層加法，共三步；改寫後兩個下層運算可以同時做，再相加。"><figcaption>同一組輸入的兩棵運算樹，顯示到第 2 拍。原樹還差最後一次加法，改寫樹已算出結果。<a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=l11-tree&amp;sample=1&amp;beat=2">在工程工作區重開這個例子</a>。</figcaption></figure>
+<div id="check-lecture-hls-compilation-flow" data-reader-check><h3>自查｜只能用一顆共用單元，還能兩拍做完嗎？</h3><p>改寫後仍需算 <code>a+d</code>、<code>b×c</code>，再把兩個結果相加。假設共用單元每拍只能做一次加法或乘法，而且每個運算占一拍。最少要幾拍？請排出每拍要做的事，並說明為什麼不能兩拍做完。</p><details><summary>核對最少拍數</summary><p>最少三拍。例如第一拍算 <code>a+d</code>，第二拍算 <code>b×c</code>，第三拍合併。雖然前兩個運算不相依，卻只能輪流用同一顆單元；兩拍頂多完成兩次運算，這兩棵樹各需要三次。樹的依賴鏈只給一個下界，必須另檢查資源能不能讓運算真的並行。</p></details></div>
+<p class="figure-note">主教材：台科 CS5140《Scheduling》，檔名 L11_scheduling.pdf、投影片標 Lecture03，pp.2–3。流程和改寫形狀按原圖重製；拍數條件和自查為教學補充。</p>
+</section>
+<section id="lecture-hls-behavioral-optimization">
+<h2>行為最佳化：條件展開與迴圈展開</h2>
+<p><a href="#lecture-hls-compilation-flow">上一節的運算樹</a>用重新加括號來縮短依賴鏈。工具也會用其他方式縮減工作量。已知 <code>t=4</code>，後續可用 <code>4</code> 代替讀取 <code>t</code>（常數傳播）；若 <code>t=a</code>，且兩者在接下來使用之前都未改變，可用 <code>a</code> 代替 <code>t</code>（變數傳播）。重複的 <code>b*c</code> 若兩邊輸入和運算條件相同，只算一次即可（共同子式消除）；運算結果無人使用且沒有副作用時可移除（死碼消除）。也可以用較簡單的運算替代（降低運算強度）：以無號整數為例，位寬足夠且結果可表示時，<code>x*4</code> 等於向左移兩位。</p>
+<h3>條件展開：由選擇線決定哪一路輸出</h3>
+<p><code>if (C) x=A; else x=B;</code> 可改寫為 <code>x = C ? A : B</code>。圖中的二選一多工器（MUX）有兩個候選值與一條選擇線；C=1 時輸出 A，C=0 時輸出 B，兩路不會相加。若兩邊是彼此獨立、沒有額外影響的純運算，可以預先計算；若其中一路會寫入資料或做輸入輸出操作，就不能一律讓兩路都執行。硬體是否能同拍算出兩路，也要看資源和排程。</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:1rem">
+<figure data-reader-visual style="margin:0"><img src="/principle-explorer-pages/courses/labs/vlsi-l11-opt/l11-conditional-c0.svg" alt="A 從左上進入、B 從左下進入；選擇端 C=0 時，B 的路徑加深，右側輸出 X=B。"><figcaption><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=l11-tree&amp;example=mux&amp;select=0">重開 C=0</a>：X 接到 B。</figcaption></figure>
+<figure data-reader-visual style="margin:0"><img src="/principle-explorer-pages/courses/labs/vlsi-l11-opt/l11-conditional-c1.svg" alt="電路接線未變；當 C=1 時，上方的 A 路徑加深，右側輸出 X=A。"><figcaption><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=l11-tree&amp;example=mux&amp;select=1">重開 C=1</a>：X 接到 A。</figcaption></figure>
+</div>
+<h3>迴圈展開：寫成三份，不表示同時完成</h3>
+<p>固定跑三次的 <code>for (i=0; i&lt;3; i++) y[i]=a[i]+b[i];</code>，可直接改寫成三行：<code>y[0]=a[0]+b[0];</code>、<code>y[1]=a[1]+b[1];</code>、<code>y[2]=a[2]+b[2];</code>。若輸出陣列 y 與兩個輸入陣列都不重疊，三份工作沒有資料依賴；資源、讀寫頻寬都足夠時，才可能平行做。若每次都用上一次的結果，例如 <code>s=s+a[i]</code>，只把程式攤開，仍保留原先的依賴。</p>
+<div id="check-lecture-hls-behavioral-optimization" data-reader-check><h3>自查｜哪個條件限制並行？</h3><p>二選一 MUX 的兩個候選值是 A=8、B=13。當 C=0，輸出是多少？另有三次迴圈 <code>s=s+a[i]</code>，<code>s</code> 起初是 0。只把迴圈體展開成三份，不改括號與資料依賴，即使有三顆加法器，三次加法能不能同時開始？</p><details><summary>核對選路與依賴</summary><p>輸出 13，C=0 選 B。三次加法不能同時開始：第二次要等第一次算出的 <code>s</code>，第三次又要等第二次。限制是資料依賴，不是加法器的數量。</p></details></div>
+<p class="figure-note">主教材：台科 CS5140《Scheduling》（檔名 L11、投影片標 Lecture03）第 4 頁〈Behavioral Optimization〉。多工器由工作區依原圖重製；迴圈範例和自查為教學補充。</p>
+</section>
+<section id="lecture-hls-architectural-synthesis">
+<h2>架構綜合：在時間與面積之間選方案</h2>
+<p>架構綜合（architectural synthesis）把「得做哪些運算」變成「硬體在第幾拍做、由哪一顆單元做」。例如 <code>u=a+b</code>、<code>v=c+d</code>、<code>y=u+v</code>：前兩次加法可並行，最後一次要等 <code>u</code>、<code>v</code> 都完成。<a href="#lecture-hls-compilation-flow">資料流圖（DFG）</a>用節點表示運算，箭頭表示後項要用前項的結果；圖上的三個加號不代表電路一定需要三顆加法器。</p>
+<h3>先讀模組庫的兩個時間</h3>
+<p>工具從硬體資源庫選加法器或乘法器等運算單元。排程要分清<strong>執行延遲</strong>（開始到結果可用）和<strong>啟動間隔</strong>（同一顆單元兩次開始至少隔多久）。假設兩種乘法器延遲都為三拍：非管線式要等這筆完成才能接下一筆，啟動間隔是三拍；能每拍接新輸入的管線式，啟動間隔是一拍，但第一筆仍要等三拍才出結果。若下一筆要用第一筆結果，即使用管線式，也不能提早開始。</p>
+<p>講義的目標是同步、單相時鐘電路：以同一時鐘的同類有效邊緣劃分各拍，跨拍要留的中間值由暫存器保存，導線只負責在單元間傳送資料。排出方案時，既要滿足資料依賴和結果期限，也不能超出可用的單元；控制器再按拍選擇資料路徑及寫入暫存器。</p>
+<h3>先用限制淘汰，再按目標比較</h3>
+<p>在上面的三次加法中，假設每次一拍、輸入一開始就備妥、每顆加法器每拍只做一次，且讀寫足夠。一顆加法器要三拍；兩顆可先並行算 <code>u</code>、<code>v</code>，第二拍算 <code>y</code>。若時鐘週期相同，且只用加法器顆數估計面積，面積上限是兩顆時，兩種都可行，追求最快就選兩顆；若只要求三拍內做完，追求面積最小就選一顆。若規格改成一拍，兩種都不可行：最後一次加法仍要等前兩次。這是用拍數和顆數比較的教學模型，不是實際的延遲或晶片面積估算。</p>
+<div id="check-lecture-hls-architectural-synthesis" data-reader-check>
+<h3>自查｜何時值得換管線式單元？</h3>
+<p>三次互不相依的乘法，三組輸入一開始都備妥。資源庫可選甲：一顆非管線式乘法器，執行延遲二拍，啟動間隔二拍；乙：一顆管線式乘法器，執行延遲二拍，啟動間隔一拍。甲面積 1 單位，乙面積 2 單位。每種方案最多各用一顆，時鐘週期固定、讀寫足夠。從時刻 0 開始，兩方案各在何時取得第三個結果？面積不超過 2 時，哪種最快？若要用最少面積在時刻 6 前（含時刻 6）取得全部結果，選哪種？若改要求時刻 3 前（含時刻 3），有解嗎？</p>
+<details><summary>核對啟動間隔與設計取捨</summary><p>甲在時刻 0、2、4 啟動，結果在 2、4、6 出現；乙在 0、1、2 啟動，結果在 2、3、4 出現。面積上限 2 時，乙最快；時刻 6 的期限兩種都能滿足，甲面積較小；時刻 3 時兩者都無法交出第三個結果。乙較早做完這批工作，不是因為單筆延遲變短，而是它能更密集地接新輸入。</p></details>
+</div>
+<p class="figure-note">主教材：台科 CS5140《Scheduling》（檔名 L11_scheduling.pdf、投影片標 Lecture03）第 5 頁〈Architectural Synthesis〉。拍數、面積與自查為教學補充。</p>
+</section>
+<section id="lecture-hls-temporal-synthesis">
+<h2>時間域的綜合：同一張圖可以有兩種排程</h2>
+<p><a href="#lecture-hls-architectural-synthesis">架構綜合</a>要決定何時運算、也要決定由哪顆單元負責。<strong>排程</strong>是替每個運算指定一個開始拍；<strong>資源綁定</strong>是指定實際用哪顆單元。可以先排再綁、先綁再排，也可以一起決定；先綁定時，共用同一顆單元的工作可能就要錯開。知道第幾拍開始，還不等於知道使用哪一顆乘法器。</p>
+<p><strong>排程後的資料流圖（DFG）</strong>保留原有依賴，只替節點加上開始拍標記。下圖所示的例子把每個實際運算都當作一拍，下一拍才能用結果；不限制硬體數，要求四拍內完成。上下的 NOP 只標示開始與結束，不運算，也不占額外拍數。圖中的節點編號為本文借用工作台所加，便於比較同一個運算；原頁未指定運算數值或實際單元。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/courses/labs/vlsi-l11-temporal/l11-p6-asap.svg" alt="早排圖：v1、v2、v6、v8、v10 在第 1 拍；v3、v7、v9、v11 在第 2 拍；v4 在第 3 拍；v5 在第 4 拍。"><figcaption>左圖（最早排）：前置運算都結束就可以開始。<a href="/principle-explorer-pages/courses/labs/u2-resource-scheduling/editor/?example=l11&amp;op=v6">重開雙圖並匯出早排 SVG</a>。</figcaption></figure>
+<figure data-reader-visual><img src="/principle-explorer-pages/courses/labs/vlsi-l11-temporal/l11-p6-alap.svg" alt="晚排圖：v1、v2 在第 1 拍；v3、v6 在第 2 拍；v4、v7、v8、v10 在第 3 拍；v5、v9、v11 在第 4 拍。"><figcaption>右圖（最晚排）：從第四拍倒著安排，前一步仍須早於所有用到它的後續工作。<a href="/principle-explorer-pages/courses/labs/u2-resource-scheduling/editor/?example=l11&amp;op=v6">重開雙圖並匯出晚排 SVG</a>。</figcaption></figure>
+<p>跟著同一條依賴走：第 4 拍的減法 v5 要等 v4 和 v7，而 v7 又要等 v6。最早排時 v6→v7 在第 1→2 拍；最晚排時它們可挪到第 2→3 拍，v5 仍在第 4 拍。相反地，v1→v3→v4→v5 有四個依序運算，四拍期限下不能把鏈上的任何一步延後。<strong>拍數一樣，資源需求未必一樣</strong>：早排第 1 拍同時開始四次乘法，晚排第 1 拍只開始兩次。若實際乘法器數有限，還要驗每一拍；這兩圖本身沒有做資源綁定。</p>
+<div id="check-lecture-hls-temporal-synthesis" data-reader-check>
+<h3>自查｜末端比較能提早，匯合減法也能嗎？</h3>
+<p>同一張圖中，加法 v10 的結果只供比較 v11；v11 無其他前置運算，末端不再供其他運算。另一支的減法 v5 同時依賴 v4 和 v7，且 v1→v3→v4→v5 必須依序執行。假設各運算占一拍，下一拍可用結果，資源不限，仍須在第 4 拍做完。若限定 v10 在第 2 拍，v11 最早和最晚各可排第幾拍？若同時想把 v5 移到第 3 拍，能否做到？請指出卡住的依賴。</p>
+<details><summary>核對兩條路徑</summary><p>v11 必須等 v10 完成，所以最早第 3 拍；它沒有後續運算，最晚可在終點期限第 4 拍做完。v5 不能移到第 3 拍，因為 v1→v3→v4 已至少占第 1、2、3 拍；到第 4 拍才能用 v4 的結果。不共享硬體也不能消除這條依賴。</p></details>
+</div>
+<p class="figure-note">主教材：台科 CS5140《Scheduling》（檔名 L11_scheduling.pdf、投影片標 Lecture03）第 6 頁〈Synthesis in Temporal Domain〉。兩圖為原理探索所工程工作台的 L11 範例 SVG；題目條件為教學補充。</p>
+</section>
+<section id="lecture-hls-operation-types" class="level2">
+<h2>運算類型與資源綁定：哪一顆單元能做？</h2>
+<p>排程決定運算在哪一拍開始；資源綁定決定交給哪一顆實際單元。要綁定，先寫出每個運算節點的類型（例如加、減、乘），再查硬體資源庫：每種資源能做哪些運算，結果需幾拍才可用。</p>
+<p>講義用 T 表示運算與資源類型的對應。若每個運算只有一種指定資源類型，可寫成 <code>T: V → {1, …, n_res}</code>；<code>V</code> 是運算節點集合，<code>n_res</code> 是資源類型數。同一種資源可以支援幾種運算，例如 ALU 能加也能減；反過來，一個加法也可能既能交給專用加法器，又能交給支援加法的 ALU。遇到多種選項，先找出相容的類型，再決定要用哪一顆單元。</p>
+<p>例如一個加法可綁定到 <code>ADD1</code> 或 <code>ALU1</code>，但不能交給只支援乘法的 <code>MUL1</code>。若兩個運算要共用 <code>ALU1</code>，還要回查 <a href="#lecture-hls-temporal-synthesis">它們的開始拍</a>是否衝突，以及<a href="#lecture-hls-architectural-synthesis">單元的執行延遲與啟動間隔</a>。講義也以 DVFS（動態電壓與頻率調整）提醒，實作有時還有不同運作設定；比較時要依資源庫給的延遲與該設定的時鐘週期，不可把拍數直接當成實際時間。</p>
+<div id="check-lecture-hls-operation-types" data-reader-check><h3>自查｜兩個運算可以照排程同拍做嗎？</h3>
+<p>第 1 拍要同時開始互不相依的加法和減法。資源庫只有各一顆：<code>ADD1</code> 只能加，<code>ALU1</code> 可加可減，<code>MUL1</code> 只能乘。ADD1 與 ALU1 的相容操作都在一拍完成，每顆每拍最多開始一個運算。寫出一個可行的綁定；若拿走 <code>ADD1</code>，能否維持原排程？</p>
+<details><summary>核對相容性和同拍占用</summary><p>加法交給 <code>ADD1</code>、減法交給 <code>ALU1</code>。拿走 <code>ADD1</code> 後，兩個運算雖都與 <code>ALU1</code> 相容，但同一顆單元每拍只能開始一個運算，因此不能維持同拍排程。<code>MUL1</code> 不能替代。</p></details></div>
+<p class="figure-note">主教材：台科 CS5140《Scheduling》（L11_scheduling.pdf，投影片 Lecture03）第 7 頁〈Operation Types〉。單元命名、資源條件和自查為本站教學例，非合成實測。</p>
+</section>
+<section id="lecture-hls-spatial-synthesis" class="level2">
+<h2>空間域綜合：哪些運算能共用一顆硬體？</h2>
+<p><a href="#lecture-hls-temporal-synthesis">時間域</a>決定每個運算何時開始；空間域則決定交給哪一顆實際的單元。兩個運算即使都能用同一類硬體，也要再查<em>這一顆</em>在那一拍有沒有空。</p>
+<figure data-reader-visual style="margin-inline:0"><img src="lecture-hls-spatial-binding.svg" width="650" height="448" style="width:100%;max-width:760px;height:auto;display:block;margin-inline:auto" alt="最早排程圖保留 11 個實際運算、2 個 NOP 與 16 支相依箭頭。淡線與相同代號表示六組共用硬體。乘法器組：M1 含 v1、v3；M2 含 v2；M3 含 v6、v7；M4 含 v8。A1 含 v9、v4、v5；A2 含 v10、v11。"><figcaption>由<a href="/principle-explorer-pages/courses/labs/u2-resource-scheduling/editor/?example=l11&amp;mode=binding&amp;op=v9">同一份講義案例</a>匯出。箭頭表示資料相依；淡色、沒有箭頭的連線和相同代號表示共用硬體，不是電路接線。兩個 NOP 只標起點與終點，不分派硬體。</figcaption></figure>
+<p>原講義用一個群組連到多個頂點，這個群組可用<strong>超邊</strong>表示。這裡的超邊只說「這幾個運算共用一顆資源」，並不代表它們互傳資料。每個實際運算只分到一組，組與組沒有重疊。</p>
+<p>沿用原圖的 ASAP 拍次。A1 第 2 拍做 v9 加法、第 3 拍做 v4 減法、第 4 拍做 v5 減法。能共用的理由有兩個：<a href="#lecture-hls-operation-types">A1 支援兩種運算</a>，而且沒有兩項在同一拍占用 A1。A2 同理，但這組支援加法與比較。四組 M 則各使用一顆乘法器。這裡假設每項占一拍、每顆單元每拍只做一項；多拍或管線單元要再看<a href="#lecture-hls-architectural-synthesis">延遲與啟動間隔</a>，不能只比開始拍。</p>
+<div id="check-lecture-hls-spatial-synthesis" data-reader-check><h3>自查｜只改 v9 的拍次，原綁定還可用嗎？</h3>
+<p>保持圖上的分組和第 4 拍期限。v9 只依賴第 1 拍的 v8，沒有後續實際運算；v4、v5 分別在第 3、4 拍。三者共用 A1，每項占一拍，A1 每拍只能做一項。把 v9 從第 2 拍移到第 3 拍，資料相依是否仍成立？原來的綁定還可用嗎？</p>
+<details><summary>分開核對相依與資源占用</summary><p>相依仍成立：第 1 拍的 v8 已經完成，v9 第 3 拍仍拿得到資料。但第 3 拍 v4 已占用 A1，v9 也用 A1，所以原綁定不可行。若 v4、v5 和原分組都不改，v9 在第 2–4 拍之間只能留在第 2 拍。</p></details></div>
+<p class="figure-note">主教材：台科 CS5140《Scheduling》（L11_scheduling.pdf，Lecture03）第 8 頁〈Synthesis in Spatial Domain〉。資料相依及資源分組對照原圖；本站用代號與淡色連線重製分組，資源名稱是教學標記，不代表實際晶片規格。</p>
+</section>
+
+
+<section id="lecture-hls-scheduling-and-binding">
+<h2>排程與綁定：拍數少，不一定比較快</h2>
+<p>做架構綜合時，先分清三個問題：有幾顆硬體可用、每項運算在哪一拍開始、以及實際交給哪一顆。</p>
+<ul>
+<li><strong>資源上限 a<sub>k</sub>：</strong>第 <em>k</em> 類資源最多能用多少顆。例如乘法器上限是 3 顆，不是整張圖最多只能出現 3 次乘法。</li>
+<li><strong>排程 φ(v)：</strong>運算 <em>v</em> 的開始拍。<a href="#lecture-hls-temporal-synthesis">排程圖</a>用拍次標出各節點何時開始。</li>
+<li><strong>綁定 β(v)：</strong>運算 <em>v</em> 由哪一顆實際單元執行。<a href="#lecture-hls-spatial-synthesis">資源分組圖</a>把交給同一顆的運算分在同一組；一組就是這裡的一條超邊。</li>
+</ul>
+<p>沿用上一節的資源分組：φ(v<sub>3</sub>) = 2、β(v<sub>3</sub>) = M1。第 1 拍同時開始四項乘法。假如一顆乘法器同一拍只接一項，而上限改成 3 顆，原排程就不再可行。把兩個運算改成同一個資源名稱，並不能讓它們同拍都執行。</p>
+<h3>面積與延遲，分開看</h3>
+<p>只有在運算單元占了大部分面積時，顆數才適合當粗估。共用運算器可能需要更多暫存器、輸入多工器或匯流排來送資料，還有導線和控制器；若這些開銷夠大，少一顆運算器不一定省面積。</p>
+<p>排程圖以<strong>虛擬終點最早能開始的時刻</strong>記錄完成時間。把第 1 拍起點記為時刻 0，每拍長度先當作 1，最後一項運算在第 4 拍末完成，終點時刻就是 4。NOP 不做運算，也不另外占一拍。實際需要多少奈秒，還要看每拍多久；限制時鐘週期的可能是運算器，也可能是資料選路或控制路徑。</p>
+<div id="check-lecture-hls-scheduling-and-binding" data-reader-check>
+<h3>自查｜哪個設計真的比較快？</h3>
+<p>兩個方案的排程都滿足相依和資源限制。甲共用一顆加法器，3 拍完成，週期為 4 ns；乙有兩顆加法器，2 拍完成，週期為 7 ns。從第一拍起點算，兩者各幾 ns 才完成？哪個先完成？只知道加法器顆數，能判斷哪個總面積比較小嗎？</p>
+<details><summary>核對時間與面積</summary><p>甲要 3 × 4 = 12 ns，乙要 2 × 7 = 14 ns，因此甲先完成。不能從加法器顆數判定總面積；還不知道兩方案所需的暫存、選路、導線和控制成本。</p></details>
+</div>
+<p class="figure-note">主教材：台科 CS5140《Scheduling》（L11_scheduling.pdf，印 Lecture03）第 9 頁〈Scheduling and Binding〉。此處沿用第 8 頁案例說明記號；ns 數值為自編自查條件，非合成或量測結果。</p>
+</section>
+<section id="lecture-hls-architectural-optimization">
+<h2>架構最佳化：哪些設計值得留下？</h2>
+<p><a href="#lecture-hls-scheduling-and-binding">上一節</a>分清了排程 φ、綁定 β，以及面積與時間的估法。這一節比較不同可行方案：面積 A、完成所需拍數 λ、時鐘週期 τ 都可能是目標。先排除不符硬限制的方案，再比較剩下的方案。若週期固定，用拍數比較完成時間即可；若週期不同，少一拍不一定比較快，還要看 λ × τ。</p>
+<h3>兩項都不更差，至少一項更好</h3>
+<p>假設圖上兩個目標都越小越好。若方案甲在每項都不比乙差，且至少一項更好，就說甲<strong>支配</strong>乙。未被任何可行方案支配的點，合起來就是 Pareto 前緣。兩點各贏一項時，這個判準不替你選；要先知道更在意哪一項，或設定上限。</p>
+<figure data-reader-visual><img src="l11-p10-pareto-source-A.svg" width="528" height="477" style="display:block;width:100%;max-width:595px;height:auto;margin:auto" alt="橫軸 f2、縱軸 f1，越左和越下越好。A 比 B 靠左但比較高；C 在 A 和 B 的右上方；九個前緣方點由紅線依序相連。"><figcaption>第 10 頁的相對位置重建，由<a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=l11-pareto&amp;preset=source&amp;point=A">同一工程工作台案例</a>匯出。兩組投影線協助比高低，不按原圖配色。</figcaption></figure>
+<p>圖上 A 的 f₂ 較小，B 的 f₁ 較小，所以兩者互不支配。C 在兩者的右上方，兩項都更大，因此 A 和 B 都支配 C。圖中的前緣有九個方點；紅線只是把點依序連起。可用單元數或開始拍是離散的，取捨不一定成直線，也不一定連續；紅線上兩點之間不代表有額外的可行方案。原圖沒給單位，不可從座標讀出實際面積或奈秒。</p>
+<p>比較前必須先估每個方案的成本。若沒有另加限制，且成本主要由運算單元決定，教材把最低面積問題近似為找運算單元成本最低的綁定，把最少拍數問題化為找最小 λ 的排程。兩項各找各的目標，不代表同一方案能達到兩者；也不等於實體面積或時序已經量測。</p>
+<div id="check-lecture-hls-architectural-optimization" data-reader-check>
+<h3>自查｜同樣小，算不算支配？</h3>
+<p>固定同一個時鐘週期。三個可行方案的（面積估計，完成拍數）為甲（4，6）、乙（4，5）、丙（6，4），兩欄都越小越好。哪一個方案被支配？哪兩個留在前緣？若另外規定面積不超過 4、且要在 5 拍內完成，剩下哪個方案？</p>
+<details><summary>核對三個方案</summary><p>乙支配甲：面積相同，但少一拍。乙與丙互不支配，留下兩者。加上面積和拍數上限後，甲超拍、丙超面積，只剩乙。</p></details>
+</div>
+<p class="figure-note">主教材：台科 CS5140《Scheduling》（L11_scheduling.pdf，印 Lecture03）第 10 頁〈Architectural Optimization〉。圖用本站工程工作台依原頁相對位置重建；自查數值為教學例。</p>
+</section>
+<section id="lecture-hls-schedule-binding-feedback">
+<h2>排程與綁定如何互相影響</h2>
+<p><a href="#lecture-hls-scheduling-and-binding">排程</a>決定何時做，綁定決定由哪一顆單元做。兩個運算如果同一拍要開始，而一顆單元每拍只能接一個，就不能綁到同一顆。反過來，若先決定共用這顆單元，排程就得把它們錯開。可以先排程，也可以先綁定；做完另一項後，仍要一起檢查資源和時序。</p>
+<h3>沒有搶資源，不等於一拍來得及</h3>
+<p>共用單元常要在輸入前加多工器。沿著「來源暫存器 → 選路 → 運算器 → 目的暫存器」追一遍：時鐘邊緣過後，來源暫存器要等一段時間才輸出；資料再經過選路和運算，最後還要在下個時鐘邊緣前留出目的暫存器的建立時間。若把這些時間加起來就超過時鐘週期，即使每拍只安排一項工作，這條路徑也來不及。</p>
+<p>例如先忽略導線延遲和時鐘差異，假設來源暫存器輸出需 0.4 ns、運算需 1.4 ns、目的暫存器建立時間需 0.5 ns。有直連時共需 2.3 ns，符合 3.0 ns 的週期；若共用後加上 0.9 ns 的輸入選路，總共 3.2 ns，同樣的週期就不夠。單把這項運算挪到下一拍，但路徑及週期都沒改，仍需 3.2 ns。這是教學估算，不是靜態時序分析結果。</p>
+<p>因此，排程和綁定都會影響<a href="#lecture-hls-architectural-optimization">面積與延遲的取捨</a>：共用可減少運算器，卻可能多出選路或暫存；元件怎麼擺、導線怎麼走也會改變實際面積和延遲，不能只靠運算顆數或拍次斷定。若換綁定、加管線級或改時鐘週期，應重新檢查完整排程；不是改了哪一步就必然更快。</p>
+<div id="check-lecture-hls-schedule-binding-feedback" data-reader-check>
+<h3>自查｜排到不同拍，為什麼還是不行？</h3>
+<p>兩項互不相依的運算改綁到同一顆每拍只能做一項的單元，已排在相鄰兩拍。兩個運算都走同一條一拍路徑：來源暫存器輸出 0.3 ns、輸入選路 0.7 ns、運算 1.5 ns、目的暫存器建立時間 0.4 ns。週期 2.8 ns，忽略其他延遲。它們還會搶同一拍的單元嗎？路徑符合週期嗎？若只把後一項再移晚一拍，能修好這條路徑嗎？</p>
+<details><summary>核對占用與時序</summary><p>不搶同一拍；但路徑需要 0.3 + 0.7 + 1.5 + 0.4 = 2.9 ns，比 2.8 ns 多 0.1 ns。開始拍再往後挪，不會縮短這條沒改的路徑；要改路徑或週期，再檢查排程與綁定。</p></details>
+</div>
+<p class="figure-note">主教材：台科 CS5140《Scheduling》（L11_scheduling.pdf，印 Lecture03）第 11 頁〈Scheduling and Binding〉。暫存器輸出、選路、建立時間及奈秒數值為自編教學條件，非模擬或量測。</p>
+</section>
+<section id="lecture-hls-datapath-implementation">
+<h2>資料路徑：照著綁定決定接線與選路</h2>
+<p><a href="#lecture-hls-schedule-binding-feedback">上一節</a>說明排程和綁定如何互相限制。現在從一組已排好的運算往下做：每條相依箭頭告訴你結果要送給誰，綁定則告訴你兩端各是哪一顆單元。若下一拍才會用到結果，要安排暫存；若同一個輸入腳在不同拍要讀不同來源，就需要選路。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/vlsi-design/representations/l11-binding-p12-v7.svg" alt="原教材四拍、11 個運算、四組單元。v6 在第 2 拍用第二顆乘法器；其結果供第 3 拍在第一顆乘法器執行的 v7。"><figcaption>第 12 頁的排程與資源分組。<a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=l11-binding&amp;slide=12&amp;op=7">在工作台重開 v7</a>。</figcaption></figure>
+<p>例如第一顆乘法器第 1 拍做 v1，第 2 拍做 v3，第 3 拍做 v7。第 2 拍的 v3 需要第 1 拍產生的 v1 和 v2：一個結果來自同一顆乘法器，另一個來自第二顆。第 3 拍的 v7 則要讀第二顆乘法器在第 2 拍產生的 v6。先把結果保留到需要的拍，再找出每個輸入腳在哪一拍選哪一路；控制器依拍次切換多工器。原圖沒畫出外部輸入，因此不能只靠圖決定整個多工器有幾個輸入。</p>
+<p>改綁定會改變資料在哪些單元之間傳。改排程會改變讀、寫和切換的時間，可能也改變哪些值要同時暫存。把多種來源集中到同一顆單元，可能需要更多選路，也可能讓接線集中在同一區；是否真的擁塞，要等擺置與繞線檢查。資料相依箭頭不是實體導線的條數。</p>
+<div id="check-lecture-hls-datapath-implementation" data-reader-check>
+<h3>自查｜沿兩條相依查第 4 拍的輸入</h3>
+<p>第 3 拍，第一顆乘法器執行 v7，減法單元執行 v4。第 4 拍仍由該減法單元執行 v5，且 v5 需要 v4 與 v7 的結果。若兩個值都在第 3 拍末寫入暫存器，v5 會從哪兩個單元先前產生的結果取值？哪一個依賴是跨運算單元？</p>
+<details><summary>核對結果來源</summary><p>v4 的結果來自減法單元自己上一拍的輸出，v7 的結果來自第一顆乘法器。兩個值都先保存，再供 v5 使用；跨運算單元的是 v7 → v5。v4 → v5 雖然不跨運算單元，仍須讓前一拍的結果在這一拍可用。</p></details>
+</div>
+<p class="figure-note">主教材：台科 CS5140《Scheduling》（L11_scheduling.pdf，印 Lecture03）第 12 頁〈How Is the Datapath Implemented?〉。本節追的是圖上資料相依，不是綜合後的接腳或實體繞線結果。</p>
+</section>
+<section id="lecture-hls-operation-scheduling">
+<h2>運算排程：從相依圖算出開始時間與延遲</h2>
+<p><a href="#lecture-hls-datapath-implementation">上一節</a>從已排好的運算出發，決定值要送去哪裡。往前一步，<strong>運算排程</strong>要決定每個運算何時開始，讓使用結果的運算不會跑在結果準備好之前。</p>
+<p>排程要讀三份資料：運算及其先後依賴形成的圖 G(V,E)、每個運算的延遲，以及時脈週期 τ。講義用 dᵢ 表示運算延遲；若 dᵢ &gt; τ，就不能當成一拍內完成。下文用 kᵢ 表示模型給定的<strong>運算拍數</strong>，與以 ns 表示的延遲區分。這裏只看拍首開始、拍末結果可用的模型；實際拍數要看硬體與時序條件。</p>
+<p>排程 φ 把每個運算 vᵢ 對應到開始邊界 tᵢ。若 vⱼ 要使用 vᵢ 的結果，就不得早於 tᵢ+kᵢ 開始。如同<a href="/principle-explorer-pages/vlsi-design/dfg-asap-alap/#clock-boundaries">前面用過的時脈邊界</a>，t=0 是第 1 拍開頭；講義以 t₀ 表示整筆運算起點、tₙ 表示整筆結果可用的終點，總延遲為 <strong>λ=tₙ−t₀</strong>。若 t 以拍數記，λ 的單位也是拍；換算時間再乘 τ。最後一個運算的<strong>開始</strong>不等於整筆結果的<strong>完成</strong>。</p>
+<p>排程會影響延遲，也會影響硬體用量：獨立運算可用更多單元同時做，或讓較少單元輪流做；資料相依本身不能靠多買一顆單元消除。<a href="/principle-explorer-pages/vlsi-design/dfg-asap-alap/#asap">平面、無資源或期限上限的排程</a>先看單層圖上哪些運算最早能開始；<a href="/principle-explorer-pages/vlsi-design/dfg-asap-alap/#alap">有期限時</a>先問能否在指定邊界完成；<a href="/principle-explorer-pages/vlsi-design/resource-constrained-scheduling/#list-scheduling">有資源上限時</a>先問現有單元能把運算排多快。階層式排程則保留大區塊及其內部運算兩層，例如先看外層何時能啟動區塊、再看區塊內的各步何時能完成；有沒有期限或資源上限，是另一個問題。</p>
+<div id="check-lecture-hls-operation-scheduling" data-reader-check>
+<h3>自查｜起點不是零，末節點也不是開始就完成</h3>
+<p>一筆運算從邊界 2 開始，時脈週期是 4 ns。A 用兩拍，B 要等 A 的結果再開始，且只用一拍。兩者都不插等待。寫出 A、B 的開始邊界、結果完成邊界，以及這筆運算的總延遲（拍數與 ns）。</p>
+<details><summary>核對排程與延遲</summary><p>A 在邊界 2 開始、邊界 4 完成；B 在邊界 4 開始、邊界 5 完成。整筆從邊界 2 到 5，延遲是 5−2=3 拍，也就是 12 ns。</p></details>
+</div>
+<p class="figure-note">主教材：台科 CS5140《Scheduling》（L11_scheduling.pdf，印 Lecture03）第 13 頁〈Operation Scheduling〉；自查為自製，頁面沒有原教材圖。</p>
+</section>
+<section id="gate-carry"><h2>加號在閘級怎麼接</h2>
+<p>一種實作是串接四級全加器。對第 i 位令 pᵢ=aᵢ⊕bᵢ、gᵢ=aᵢbᵢ。和位元 sᵢ=pᵢ⊕cᵢ，進位 cᵢ₊₁=gᵢ∨(pᵢcᵢ)。當 aᵢ、bᵢ 都是 1，gᵢ 直接產生進位。恰有一個為 1 時，pᵢ 讓舊進位穿過。兩者都為 0 時，這位把進位清成 0。最後的 c₄ 是 5 位元和的最高位。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 229" role="img" aria-label="四級全加器共用同一進位鏈，各級輸出一個和位元" width="560" height="229" data-lesson-diagram=""><title>Ripple carry netlist</title><g font-family="Arial,sans-serif" fill="#1d343a"><defs><marker id="ripple-carry-course-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#31545b"/></marker></defs><text x="17" y="28" font-size="17">Ripple carry</text><text x="17" y="123" font-size="17">c0</text><path d="M33 118H59" stroke="#31545b" stroke-width="2" fill="none" marker-end="url(#ripple-carry-course-arrow)"/><rect x="59" y="94" width="72" height="48" rx="3" fill="#d7eee6" stroke="#49716d"/><text x="73" y="124" font-size="17">FA 0</text><path d="M94 65V94" stroke="#31545b" stroke-width="2" fill="none" marker-end="url(#ripple-carry-course-arrow)"/><text x="67" y="57" font-size="17">a0, b0</text><path d="M94 142V189" stroke="#31545b" stroke-width="2" fill="none" marker-end="url(#ripple-carry-course-arrow)"/><text x="87" y="209" font-size="17">s0</text><path d="M131 118H179" stroke="#31545b" stroke-width="2" fill="none" marker-end="url(#ripple-carry-course-arrow)"/><rect x="179" y="94" width="72" height="48" rx="3" fill="#d7eee6" stroke="#49716d"/><text x="193" y="124" font-size="17">FA 1</text><path d="M214 65V94" stroke="#31545b" stroke-width="2" fill="none" marker-end="url(#ripple-carry-course-arrow)"/><text x="187" y="57" font-size="17">a1, b1</text><path d="M214 142V189" stroke="#31545b" stroke-width="2" fill="none" marker-end="url(#ripple-carry-course-arrow)"/><text x="207" y="209" font-size="17">s1</text><path d="M251 118H299" stroke="#31545b" stroke-width="2" fill="none" marker-end="url(#ripple-carry-course-arrow)"/><rect x="299" y="94" width="72" height="48" rx="3" fill="#d7eee6" stroke="#49716d"/><text x="313" y="124" font-size="17">FA 2</text><path d="M334 65V94" stroke="#31545b" stroke-width="2" fill="none" marker-end="url(#ripple-carry-course-arrow)"/><text x="307" y="57" font-size="17">a2, b2</text><path d="M334 142V189" stroke="#31545b" stroke-width="2" fill="none" marker-end="url(#ripple-carry-course-arrow)"/><text x="327" y="209" font-size="17">s2</text><path d="M371 118H419" stroke="#31545b" stroke-width="2" fill="none" marker-end="url(#ripple-carry-course-arrow)"/><rect x="419" y="94" width="72" height="48" rx="3" fill="#d7eee6" stroke="#49716d"/><text x="433" y="124" font-size="17">FA 3</text><path d="M454 65V94" stroke="#31545b" stroke-width="2" fill="none" marker-end="url(#ripple-carry-course-arrow)"/><text x="427" y="57" font-size="17">a3, b3</text><path d="M454 142V189" stroke="#31545b" stroke-width="2" fill="none" marker-end="url(#ripple-carry-course-arrow)"/><text x="447" y="209" font-size="17">s3</text><path d="M491 118H523" stroke="#31545b" stroke-width="2" fill="none" marker-end="url(#ripple-carry-course-arrow)"/><text x="530" y="123" font-size="17">c4</text></g></svg><figcaption>四級全加器共用同一進位鏈，各級輸出一個和位元</figcaption></figure>
+<p>以 a=1110₂、b=0011₂ 為例，從低位往高位得到 s₀～s₃ 分別為 1、0、0、0，c₁～c₄ 分別為 0、1、1、1。組合後 c₄s₃s₂s₁s₀=10001₂。工具可用其他加法結構，功能檢查仍比同一組 256 種輸入，以及相同的邊緣契約。若改多一級暫存器，必須另外比對輸出延遲。</p>
+</section>
+<section id="library-mapping-flow"><h2>元件庫在哪一步影響設計？</h2>
+<p><a href="#gate-carry">上一節的進位</a> (c) 在這裡簡記為 <code>y = g OR (p AND c)</code>。從這個邏輯式到能製作的電路，要分清三步：</p>
+<ol>
+<li><strong>邏輯改寫：</strong>先決定怎麼組合布林運算，不指定廠商的元件。例如先算 <code>t = p AND c</code>，再算 <code>y = g OR t</code>；這只決定邏輯和接線，不決定使用哪一顆實體元件。</li>
+<li><strong>元件庫映射：</strong>拿目標庫實際提供的元件實現接線。如果庫中有非反相的 AO21（先把兩個輸入做 AND，再和第三個輸入做 OR），它可直接把 <code>p</code>、<code>c</code> 接到 AND 端，把 <code>g</code> 接到 OR 端。如果庫中只有 AND2 和 OR2，就把 AND2 的輸出 <code>t</code> 接到 OR2 的一端，<code>g</code> 接另一端。兩者布林功能相同；單元數不直接等於延遲。</li>
+<li><strong>依元件與實體條件優化：</strong>綜合時先按元件庫的延遲與驅動資料，以及估計負載，決定是否換較強的元件或加非反相緩衝器。這會保留布林功能，但可能改變延遲、面積與功耗。佈局繞線後，再用抽取的線路電阻與電容重驗時序，必要時回頭調整。</li>
+</ol>
+<p>這些是設計流程中不同的工作，不是行為、結構、實體三種描述的另一套名字。這裡比較的是邏輯接法和目標庫選擇，不是某套元件庫的實測結果。</p>
+<div id="library-mapping-check" data-reader-check><h3>自查｜換庫後，哪一層不變？</h3>
+<p>原先把進位 <code>y = g OR (p AND c)</code> 映射成一顆 AO21。新庫沒有 AO21，但有 AOI21 和反相器。AOI21 的輸出是 <code>NOT (g OR (p AND c))</code>。若只換成 AOI21，當 <code>g=0、p=1、c=1</code> 時輸出是多少？如何接才保留原功能？舊庫的時序結論能沿用嗎？</p>
+<details><summary>看解答</summary><p>原進位是 <code>0 OR (1 AND 1) = 1</code>，單用 AOI21 會輸出 0。把 AOI21 的輸出接到反相器，就會抵銷反相；對所有輸入都恢復原布林式。但映射已變成兩個元件，須用新元件與負載重驗時序，不能沿用原路徑的延遲結論。</p></details></div>
+</section>
+<section id="timing"><h2>何時知道電路跑得動</h2>
+<p>完成<a href="#library-mapping-flow">元件庫映射</a>後，佈局時要決定元件位置，繞線才決定各網路實際走哪裡。此時可抽取導線的電阻與電容，回到靜態時序分析，分別核對 setup 與 hold。功能等價只能說結果和時序契約的邏輯層級一致。版圖仍要通過連通性、實體規則和目標時脈的檢查。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 229" role="img" aria-label="元件分布在不同列上，兩條折線表示實體連線" width="560" height="229" data-lesson-diagram=""><title>Placement and connections</title><g font-family="Arial,sans-serif" fill="#1d343a"><defs><marker id="physical-flow-course-arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#31545b"/></marker></defs><text x="17" y="30" font-size="17">Physical implementation</text><rect x="45" y="56" width="470" height="145" rx="3" fill="#f8fcfa" stroke="#49716d"/><path d="M45 103H515 M45 151H515" stroke="#31545b" stroke-width="2" fill="none" stroke-dasharray="4 5"/><rect x="69" y="69" width="86" height="30" rx="3" fill="#d7eee6" stroke="#49716d"/><text x="79" y="90" font-size="15">Input FFs</text><rect x="233" y="113" width="83" height="31" rx="3" fill="#f8fcfa" stroke="#49716d"/><text x="245" y="134" font-size="15">FA cells</text><rect x="390" y="160" width="105" height="30" rx="3" fill="#d7eee6" stroke="#49716d"/><text x="400" y="181" font-size="15">Output FFs</text><path d="M155 84H193V129H233" stroke="#31545b" stroke-width="2" fill="none" marker-end="url(#physical-flow-course-arrow)"/><path d="M316 128H350V175H390" stroke="#31545b" stroke-width="2" fill="none" marker-end="url(#physical-flow-course-arrow)"/></g></svg><figcaption>元件分布在不同列上，兩條折線表示實體連線</figcaption></figure>
+<p>以同時脈、忽略時脈偏差與不確定度的簡例，假設 max clock-to-Q=0.08 ns、組合路徑連線含閘延遲=0.62 ns、setup=0.10 ns。週期 0.90 ns 時，setup slack=0.90−0.08−0.62−0.10=+0.10 ns。hold 要另外用早到角落與最短資料路徑核對。即使 RTL 和網表的結果相同，繞線若讓原本最大路徑多 0.15 ns，這條 setup 路徑便會變成 −0.05 ns。</p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2>
+<p><strong>題目</strong>　兩個實作的真值表一致。第二個多插入一級暫存器，最長組合路徑縮短。它可以直接替換嗎？</p>
+<details><summary>看解答</summary><p><strong>核對</strong>　先依契約記下「邊緣 k 的輸入在 k+1 讀回」。若新增暫存器使結果延到 k+2，直接替換會使下游拿到前一筆。若要採用，必須同步修改介面或重做暫存器配置後驗證。路徑縮短也只是一項時序證據，仍需對整個設計的 setup 與 hold 做檢查。</p></details>
+</section>
+<section id="representation-axes-check" data-reader-check>
+<h2>自查｜只把接線表改畫成圖，改了哪一件事？</h2>
+<p>另一份 Verilog 只例化上述四個方塊並列出連線，不展開加法器，也沒有座標。它和原本的 always_ff 寫法相比，描述角度有沒有變？抽象層有沒有變？若只把這份 Verilog 改畫成相同的方塊接線圖，又改了哪一項？能不能從圖上知道晶片上的元件位置？</p>
+<details><summary>核對三種區別</summary><p>描述角度由行為轉成結構；兩份都沒有拆到閘級，抽象層仍是暫存器與運算方塊。把結構程式畫成同樣的接線圖，只換表達媒介。圖中沒有任何實體位置或座標，所以不能從它推得晶片上的擺放位置。</p></details>
+</section>
+<section id="implementation-styles"><h2>同一顆加法器的四種實作方式</h2>
+<p>前面的<a href="#register-contract">輸入與取樣契約</a>不變：兩個 4 位元無號輸入在邊緣 k 鎖存，完整 5 位元和在 k+1 讀回。無論用下列哪種硬體，14 + 3 都應在 k+1 讀到 10001₂。差別不是算式，也不是畫法，而是設計者能決定哪些硬體，哪些早已由元件庫或晶片固定。</p>
+<dl>
+<dt><strong>全客製（full custom）</strong></dt><dd>可設計電晶體尺寸與實體版圖。例如可為加法器的進位路徑調整電晶體，但調完仍需用實體資料驗證，不是改了就一定更快。</dd>
+<dt><strong>標準元件（standard cell）</strong></dt><dd>從已設計好的邏輯閘與正反器挑元件，在列中擺放並規劃互連。可換元件或接法，但不能隨意拖動庫元件裡的一顆電晶體。前面<a href="#gate-carry">拆成閘</a>和<a href="#timing">映射到目標元件庫</a>的例子就是這一路。</dd>
+<dt><strong>閘陣列（gate array）</strong></dt><dd>底層電晶體陣列預先做好，再用製程中的客製互連把它們組成需要的功能。底層陣列不能任意重排；成品的互連也不是上電後改設定就能換。</dd>
+<dt><strong>FPGA</strong></dt><dd>邏輯與互連資源已在晶片內；載入設定來選擇使用方式。這個加法器可映射到可程式邏輯、裝置支援的進位資源和暫存器，不必重做晶片互連層。</dd>
+</dl>
+<p>下面把同一個設計拆成兩個讀圖任務：先追 A0 在抽象配置中的換層，再比較內部第二位進位 C2 的接法。標準元件圖上的灰色電源軌交叉不等於接通，只在標示通孔處換層。</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:12px">
+<figure id="full-custom-a0" data-reader-visual style="margin:0"><img src="vlsi-full-custom.svg" width="356" height="226" style="width:100%;height:auto" alt="全客製示意：PAD A0 接到輸入暫存器 D。鎖存後，暫存器 Q 沿 M1 經通孔進入 M2，再接到加法方塊。"><figcaption>全客製：接合墊先到暫存器 D；鎖存後才從 Q 出發，沿 M1 經通孔換到 M2，接到加法方塊。</figcaption></figure>
+<figure id="standard-cell-a0" data-reader-visual style="margin:0"><img src="vlsi-standard-cell.svg" width="356" height="226" style="width:100%;height:auto" alt="標準元件：固定高度的元件排在兩列，A0 從暫存器經直通元件與兩個通孔到加法元件。"><figcaption>標準元件：各列是固定高度的元件與電源軌。從暫存器 Q 經第一個通孔到 M2，經直通元件後再回到 M1。</figcaption></figure>
+<figure id="gate-array-c2" data-reader-visual style="margin:0"><img src="vlsi-gate-array.svg" width="356" height="244" style="width:100%;height:auto" alt="傳統閘陣列只製作 R2 到 C2 的金屬線，L2 未連。C2 驅動 S2 與 H2，輸出為二進位 10001。"><figcaption>傳統閘陣列：這個製造版本只做 R2 到 C2 的金屬線；另一條不存在。</figcaption></figure>
+<figure id="fpga-c2" data-reader-visual style="margin:0"><img src="vlsi-fpga.svg" width="356" height="244" style="width:100%;height:auto" alt="FPGA 內 R2 及 L2 的路徑都已預製，但目前只啟用 R2 到 C2 的路徑，L2 為停用虛線。"><figcaption>FPGA：兩條路都已預製；此設定選 R2，停用 L2。改設定時才換啟用的路。</figcaption></figure>
+</div>
+<p><a href="/principle-explorer-pages/courses/labs/vlsi-implementation/">切換兩種進位接法，重看圖並匯出模型</a>。這是抽象教學模型。它只驗組合加法核心和示意連線，不驗證實體版圖、位元串流、時序或暫存器取樣；前面的 k+1 仍是整體設計的要求。</p>
+<p>選實作方式可先問「客製從哪一層開始，何時還能更改？」再比較同一功能要求下的面積、時序與成本。面積與速度不是只看類別就能決定：需要指定製程或器件、工具與約束，並用可比較的面積口徑和時序報告。這裡只判斷實作自由度，不替任何一種方式宣告速度名次。</p></section>
+<p>主教材：台科 CS5140 L01《Introduction》pp.35–42；以上用本站的同一個加法器，改編 pp.37–40 的四種圖解讀法，不是講義原圖。</p>
+<section id="implementation-styles-check" data-reader-check><h2>自我檢查：出廠後才要換實作</h2>
+<p>第一版加法器會把進位依序傳過四級。第二版改用並行算進位的方式；兩版仍須在同一個 k+1 邊緣輸出正確 5 位元結果。現在硬體已交到使用者手上，不換晶片、不送回工廠。假設 FPGA 支援重新載入設定，且資源足夠。只比較講義所說的傳統閘陣列與 FPGA：哪個有機會在現場換成第二種接法？另一個為什麼不行？更換後能否不看報告，就保證目標時脈一定達成？</p>
+<details><summary>看解答</summary><p>FPGA 有機會：可重載設定，重新選用晶片內既有的邏輯與路徑；傳統閘陣列的客製互連已在製造時定型，不能現場重接。兩版輸出值與拍數相同，不等於訊號能在時脈邊緣前到達。仍要在同一器件與約束下看實作的時序報告，並確認功能及取樣契約都沒改。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>台科 CS5140，L01《Introduction》PDF p.50（綜合流程與元件庫相依性）；L02《Modeling》PDF pp.10–18，區分抽象層、描述角度與表達媒介。RTL、圖、時序數值與三軸自查均為自製教學例。</p><p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=l11-tree">看 HLS 如何重排運算樹</a></p></section>
+<nav aria-label="課程導覽"> <a href="/principle-explorer-pages/vlsi-design/design-flow/">返回單元</a> <a href="/principle-explorer-pages/vlsi-design/hypergraph/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script><script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body></html>

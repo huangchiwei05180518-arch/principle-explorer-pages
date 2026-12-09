@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>條件期望與全期望定律｜原理探索所</title>
+<meta name="description" content="先按條件重新分配機率，再用公平骰說明條件期望與全期望；延伸比較和的線性性及獨立乘積。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/random-variables/style.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main">
+<header><p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/discrete-math/">離散數學</a> / <a href="/principle-explorer-pages/mathematics/units/probability/">機率入門</a></p>
+<h1 data-search-alias="條件平均怎麼算？|已知第一關等多久，第二關平均要等多久？">條件期望與全期望定律</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/lesson-conditional-expectation.svg" width="640" height="262" alt="兩組的比重是四分之一和四分之三，組內平均為二和六。依比重相加得到整體平均五。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">條件期望是先限定已知資訊，再用該條件下的機率算平均。條件相同時，和的平均仍可拆開；變數獨立時，乘積的期望可以拆開。把各組條件平均依原比重合起來，就會回到整體平均。</p>
+<p class="conditional-meta">先備：會把<a href="/principle-explorer-pages/mathematics/conditional-probability/#formula">條件機率</a>當成縮小後重新分配的機率，會算<a href="/principle-explorer-pages/mathematics/expectation/#weighted">離散隨機變數的期望</a>。正文約 9–12 分鐘，手算與練習另計。本篇只處理有限個可能結果、機率已知的情形。</p></header>
+<section id="decks"><h2 tabindex="-1" data-topic-terms="聯合分布|邊際分布|聯合機率質量函數|joint distribution|marginal distribution|joint PMF">聯合分布與邊際分布</h2>
+<p>對同一次試驗的兩個離散隨機變數 <i>X</i>、<i>Y</i>，<strong>聯合分布</strong>記錄每一對取值同時出現的機率 <i>P</i>(<i>X</i> = <i>x</i>, <i>Y</i> = <i>y</i>)。把每個 <i>x</i> 排成一列、每個 <i>y</i> 排成一欄，格子裡就是這個聯合機率。</p>
+<p>只看 <i>X</i> 時，把該列的格子加起來：各格的 <i>Y</i> 值不同，事件互不重疊。各列的總和給出 <i>X</i> 的<strong>邊際分布</strong>；把各欄分別加總則是 <i>Y</i> 的邊際分布。邊際分布看不到 <i>X</i> 與 <i>Y</i> 原來怎麼配對。</p>
+</section>
+<section id="joint-marginal-slices"><h2 tabindex="-1" data-topic-terms="離散聯合機率表|三變數邊際分布|邊際化|marginalization">聯合表怎麼讀？固定要看的值，其餘相加</h2>
+<h3>教材例｜同時、只看一個、兩者相等</h3>
+<p>延續上節，用 MIT 講義的表練習三種讀法。這張圖依講義把 <i>x</i> 放在橫向（欄）、<i>y</i> 放在縱向（列），與上節的文字示意相反。先看標籤，再決定沿哪個方向加。</p>
+<div class="table-wrap"><table style="width:100%;min-width:0;text-align:center;font-variant-numeric:tabular-nums"><caption>聯合表：每格數字除以 20 才是機率。<strong>粗體</strong>是兩值相等的格子；原圖空白記作 0。</caption>
+<thead><tr><th scope="col"><i>y</i>＼<i>x</i></th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th></tr></thead>
+<tbody>
+<tr><th scope="row">4</th><td>1</td><td>2</td><td>2</td><td><strong>0</strong></td></tr>
+<tr><th scope="row">3</th><td>2</td><td>4</td><td><strong>1</strong></td><td>2</td></tr>
+<tr><th scope="row">2</th><td>0</td><td><strong>1</strong></td><td>3</td><td>1</td></tr>
+<tr><th scope="row">1</th><td><strong>0</strong></td><td>1</td><td>0</td><td>0</td></tr>
+</tbody></table></div>
+<ul>
+<li><strong>兩者的值都指定：</strong><i>P</i>(<i>X</i>＝1，<i>Y</i>＝3) 只讀 <i>x</i>＝1 這一欄和 <i>y</i>＝3 這一列交會的一格，得到 2/20。</li>
+<li><strong>只指定其中一值：</strong>固定 <i>x</i>＝4，四個 <i>y</i> 都可以，所以 <i>P</i>(<i>X</i>＝4)＝(0＋2＋1＋0)/20＝3/20。固定 <i>y</i>＝2 時則橫向加，<i>P</i>(<i>Y</i>＝2)＝(0＋1＋3＋1)/20＝5/20。</li>
+<li><strong>兩者相等：</strong>同時發生的可能值組只有 (1,1)、(2,2)、(3,3)、(4,4)，互不重疊，所以 <i>P</i>(<i>X</i>＝<i>Y</i>)＝(0＋1＋1＋0)/20＝2/20。只知道各自的邊際分布，找不回這四格原來的機率。</li>
+</ul>
+<p>由上到下四列的分子和是 5、9、5、1，共 20，所以全表機率加起來是 1。</p>
+<h3>多一個變數｜把同一個位置跨層相加</h3>
+<p>若同一次試驗還記下離散變數 <i>Z</i>，<i>p</i><sub><i>X,Y,Z</i></sub>(<i>x,y,z</i>) 是三個指定值同時出現的機率。所有格子非負，每次結果恰落在一個三元組，所以全表機率之和為 1。若只問 <i>X</i>＝<i>x</i>、<i>Y</i>＝<i>y</i>，<i>Z</i> 的各個值互斥，而且合在一起剛好是所問事件：</p>
+<p><i>p</i><sub><i>X,Y</i></sub>(<i>x,y</i>)＝Σ<sub><i>z</i></sub> <i>p</i><sub><i>X,Y,Z</i></sub>(<i>x,y,z</i>)。</p>
+<p>若只問 <i>X</i>＝<i>x</i>，就連 <i>Y</i> 也加掉：<i>p</i><sub><i>X</i></sub>(<i>x</i>)＝Σ<sub><i>y</i></sub> Σ<sub><i>z</i></sub> <i>p</i><sub><i>X,Y,Z</i></sub>(<i>x,y,z</i>)。這裡不需要獨立，也不用除以任何機率。</p>
+<div class="table-wrap"><table style="width:100%;min-width:0;text-align:center;font-variant-numeric:tabular-nums"><caption>自編層表：每格數字除以 10 才是機率。同一橫列表示相同的 (<i>x</i>, <i>y</i>)。</caption>
+<thead><tr><th scope="col">(<i>x</i>, <i>y</i>)</th><th scope="col"><i>z</i>＝0</th><th scope="col"><i>z</i>＝1</th></tr></thead>
+<tbody><tr><th scope="row">(0, 0)</th><td>1</td><td>1</td></tr>
+<tr><th scope="row">(0, 1)</th><td>2</td><td>0</td></tr>
+<tr><th scope="row">(1, 0)</th><td>0</td><td>2</td></tr>
+<tr><th scope="row">(1, 1)</th><td>1</td><td>3</td></tr></tbody></table></div>
+<p><strong>走一遍：</strong>(0,0) 這對值不管在哪層都算，故 <i>p</i><sub><i>X,Y</i></sub>(0,0)＝(1＋1)/10＝2/10。再把 (0,1) 那列的 (2＋0)/10 加進來，就得到 <i>p</i><sub><i>X</i></sub>(0)＝4/10。</p>
+<p>若改成已知 <i>Z</i>＝<i>z</i>，就不加其他欄：指定的格子機率除以該欄所有格子的機率總和 <i>P</i>(<i>Z</i>＝<i>z</i>)；分母必須大於 0。</p>
+<div class="lesson-check"><p><strong>自查｜沒看 <i>Z</i>，不是已知 <i>Z</i>。</strong>只用上方層表，求 (1) <i>P</i>(<i>X</i>＝1，<i>Y</i>＝1)、(2) <i>P</i>(<i>Y</i>＝1)、(3) <i>P</i>(<i>X</i>＝1，<i>Y</i>＝1｜<i>Z</i>＝1)。第 (3) 題的分母是多少？如果改成已知 <i>Z</i>＝2 呢？</p>
+<details class="note probability-answer"><summary>看解答</summary><ol>
+<li>兩層同一列相加：(1＋3)/10＝4/10。</li>
+<li>保留 <i>y</i>＝1 的兩列，每列都加兩層：(2＋0＋1＋3)/10＝6/10。</li>
+<li>只留 <i>z</i>＝1 那一欄，分母是整欄的機率 (1＋0＋2＋3)/10＝6/10，所以 (3/10)÷(6/10)＝1/2。若 <i>Z</i>＝2，分母為 0，無法用這種方式定義條件機率。邊際化是把各層相加；條件化是只留一層再除以該層比重。</li>
+</ol></details></div>
+<p class="source-note">教材對照：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/d0e30522ad95534a22dcc40192964bf5_MITRES_6_012S18_L06.pdf#page=14">MIT RES.6-012 第 6 講 PDF 第 14–15 頁</a>與<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/3cbffffb5a1c32d0154035140763389f_7nu97OYx4X4.pdf">L06.7 講課逐字稿</a>。第一張表按講義數值重排為網頁表格；第二張表是示範講義三變數公式的自編例子。</p>
+</section>
+<section id="renormalize"><h2 tabindex="-1" data-topic-terms="條件分布|重新正規化|conditional distribution">條件分布：保留符合條件的結果，再調整總機率</h2>
+<p>若已知事件 <i>A</i> 成立，先排除不在 <i>A</i> 的結果。在其餘結果中，事件 <i>B</i> 的機率是 <i>P</i>(<i>A</i> ∩ <i>B</i>) 除以 <i>P</i>(<i>A</i>)。分母必須大於 0。這個除法把保留範圍的機率總和調回 1，不是把每個保留結果都改成等機率。</p>
+<p>若條件是 <i>X</i> = <i>x</i>，就只讀聯合表的第 <i>x</i> 列。每格機率除以這列的總機率，就得到 <i>Y</i> 的條件分布。列總和為零時，這個條件下的分布不能用此法定義。</p>
+</section>
+<section id="conditional-pmf-slice"><h2 tabindex="-1" data-topic-terms="條件機率質量函數|條件PMF|conditional PMF|聯合分布乘法法則">條件 PMF：固定一列，再把機率加回 1</h2>
+<p>給定離散變數 <var>Y</var> 的值 <var>y</var>，要找的是 <var>X</var> 在這個條件下的<strong>整套</strong>機率。若 <var>p</var><sub><var>Y</var></sub>(<var>y</var>) &gt; 0，由條件機率的定義得到：</p>
+<div class="eq form-lines"><p><var>p</var><sub><var>X</var>∣<var>Y</var></sub>(<var>x</var>∣<var>y</var>)＝P(<var>X</var>＝<var>x</var> ∣ <var>Y</var>＝<var>y</var>)</p><p>＝<var>p</var><sub><var>X,Y</var></sub>(<var>x,y</var>) ÷ <var>p</var><sub><var>Y</var></sub>(<var>y</var>)。</p></div>
+<p>右邊先固定 <var>y</var>，只讓 <var>x</var> 改變。分子加起來正是分母，因此條件 PMF 的總和是 1；分母為 0 時不能除，也不把這一整組填成 0。</p>
+<h3>教材例｜已知 <var>Y</var>＝2，<var>X</var> 的分布是什麼？</h3>
+<p>沿用<a href="#joint-marginal-slices">上面的 MIT 聯合表</a>。它把 <var>y</var> 排在縱向；<var>y</var>＝2 是標著 2 的橫列。這一列從 <var>x</var>＝1 到 4 的機率分子為 0、1、3、1，分母都是 20。整列加起來是 5/20。把每項各除以 5/20：</p>
+<div class="table-wrap"><table style="width:100%;min-width:0;text-align:center;font-variant-numeric:tabular-nums">
+<caption>固定 <var>y</var>＝2 後，保留原先比例 0：1：3：1。</caption>
+<thead><tr><th scope="col"><var>x</var></th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th></tr></thead>
+<tbody><tr><th scope="row">聯合機率</th><td>0</td><td>1/20</td><td>3/20</td><td>1/20</td></tr>
+<tr><th scope="row">條件機率</th><td>0</td><td>1/5</td><td>3/5</td><td>1/5</td></tr></tbody></table></div>
+<figure class="conditional-diagram">
+<svg role="img" aria-labelledby="conditional-y2-bars-title" viewBox="0 0 340 135" width="340" height="135" style="width:100%;max-width:340px;height:auto;display:block;margin:auto">
+<title id="conditional-y2-bars-title">給定 Y 等於 2 時，X 等於 1、2、3、4 的條件機率依序為 0、1/5、3/5、1/5</title>
+<g stroke="currentColor" stroke-width="1"><path d="M40 15v86h280"/><path d="M36 77h4M36 29h4"/></g>
+<g fill="#20735e"><rect x="142" y="77" width="16" height="24"/><rect x="207" y="29" width="16" height="72"/><rect x="272" y="77" width="16" height="24"/></g>
+<g fill="currentColor" text-anchor="middle" font-size="13"><text x="23" y="81">1/5</text><text x="23" y="34">3/5</text><text x="85" y="119">1</text><text x="150" y="119">2</text><text x="215" y="119">3</text><text x="280" y="119">4</text><text x="328" y="119">x</text></g>
+<circle cx="85" cy="101" r="3" fill="#20735e"/>
+</svg>
+<figcaption>最高柱在 <var>x</var>＝3；重新加權不改變原列中各格的比例，也不會讓不可能的格子變成可能。</figcaption>
+</figure>
+<h3>反過來：用條件分布和各列比重拼回聯合表</h3>
+<p>把上一個式子乘回分母，得到 <var>p</var><sub><var>X,Y</var></sub>(<var>x,y</var>)＝<var>p</var><sub><var>Y</var></sub>(<var>y</var>) · <var>p</var><sub><var>X</var>∣<var>Y</var></sub>(<var>x</var>∣<var>y</var>)。例如 <var>x</var>＝3、<var>y</var>＝2 的聯合格是 (5/20)×(3/5)＝3/20。也可先固定 <var>x</var>，用 <var>p</var><sub><var>X</var></sub>(<var>x</var>) · <var>p</var><sub><var>Y</var>∣<var>X</var></sub>(<var>y</var>∣<var>x</var>)，結果是同一格，但兩種條件機率不一定相等。</p>
+<p>因此，知道每個 <var>y</var> 的比重和所有正比重列的條件 PMF，便能還原整張聯合表：每一列直接乘回它的比重；比重為 0 的列只能全為 0，毋須為它定義條件 PMF。乘回後各列總和就是原比重，整表也必然加總為 1。</p>
+<div class="lesson-check"><p><strong>自查｜換列，然後掉轉條件。</strong>下表是同一張 MIT 表的必要資料。先求已知 <var>Y</var>＝3 時，<var>X</var>＝1、2、3、4 的四個條件機率。再用 <var>Y</var>＝3 這列比重把 <var>X</var>＝4 那一格乘回聯合機率。最後求 P(<var>Y</var>＝3 ∣ <var>X</var>＝4)：跟 P(<var>X</var>＝4 ∣ <var>Y</var>＝3) 相等嗎？</p>
+<div class="table-wrap"><table style="width:100%;min-width:0;text-align:center;font-variant-numeric:tabular-nums"><caption>每一項分母都是 20；條件不同，選取的切片也不同。</caption><thead><tr><th scope="col">切片</th><th scope="col">格子的分子</th><th scope="col">次序</th></tr></thead><tbody><tr><th scope="row"><var>y</var>＝3</th><td>2、4、1、2</td><td><var>x</var>＝1 到 4</td></tr><tr><th scope="row"><var>x</var>＝4</th><td>0、1、2、0</td><td><var>y</var>＝1 到 4</td></tr></tbody></table></div>
+<details class="note probability-answer"><summary>看解答</summary><p><var>Y</var>＝3 的比重是 (2＋4＋1＋2)/20＝9/20；條件分布依序是 2/9、4/9、1/9、2/9。乘回 <var>x</var>＝4 那格：(9/20)×(2/9)＝2/20。反過來固定 <var>X</var>＝4，分母變成 (0＋1＋2＋0)/20＝3/20，所以 P(<var>Y</var>＝3 ∣ <var>X</var>＝4)＝(2/20)÷(3/20)＝2/3，不等於 2/9。</p></details></div>
+<p class="source-note">教材對照：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/54f2745a7a810faffdf3845dc63b0934_MITRES_6_012S18_L07.pdf#page=2">MIT RES.6-012 第 7 講，PDF 第 2 頁</a>與<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/c602b3326c65d8dec59155406ac1e6d2_T_Q3M_HV94w.pdf">L07.2 講課逐字稿</a>。柱圖依講課算得的條件機率重畫；自查改用同表另一切片。</p>
+</section>
+<section id="conditional-pmf-chain"><h2 tabindex="-1" data-topic-terms="三變數條件分布|條件機率質量函數|乘法法則|chain rule">三個變數的條件分布與乘法法則</h2>
+<p>條件符號右邊寫的是<strong>已經固定的值</strong>，左邊寫的是<strong>還要查機率的值</strong>。對同一次試驗的離散變數 <var>X</var>、<var>Y</var>、<var>Z</var>，把上節「聯合格除以條件的比重」用在兩種問題：</p>
+<ul>
+<li>已知 <var>Y</var>＝<var>y</var>、<var>Z</var>＝<var>z</var>，查 <var>X</var>：<var>p</var><sub><var>X</var>∣<var>Y,Z</var></sub>(<var>x</var>∣<var>y,z</var>)＝<var>p</var><sub><var>X,Y,Z</var></sub>(<var>x,y,z</var>) ÷ <var>p</var><sub><var>Y,Z</var></sub>(<var>y,z</var>)。分母是 <var>x</var> 可自由變動時的機率總和；這套分布對 <var>x</var> 加總為 1。</li>
+<li>只知 <var>Z</var>＝<var>z</var>，一起查 <var>X</var>、<var>Y</var>：<var>p</var><sub><var>X,Y</var>∣<var>Z</var></sub>(<var>x,y</var>∣<var>z</var>)＝<var>p</var><sub><var>X,Y,Z</var></sub>(<var>x,y,z</var>) ÷ <var>p</var><sub><var>Z</var></sub>(<var>z</var>)。分母是 <var>x</var>、<var>y</var> 都可變動時的總和；這次要對所有 (<var>x,y</var>) 加總才是 1。</li>
+</ul>
+<p>兩個比值的分子相同，問題不同的是分母；兩者都只在各自分母大於 0 時定義。如果固定的值出現過，但要求的聯合格機率是 0，這時條件機率才是 0。</p>
+<h3>沿指定次序，把一格聯合機率拆成三個因子</h3>
+<p>要求三個值同時出現，先固定 <var>X</var>，再加上 <var>Y</var>，最後加上 <var>Z</var>。當 <var>p</var><sub><var>X,Y</var></sub>(<var>x,y</var>) &gt; 0 時，<var>p</var><sub><var>X</var></sub>(<var>x</var>) 也為正，所以下列兩個條件分布都有定義：</p>
+<div class="eq form-lines">
+<p><var>p</var><sub><var>X,Y,Z</var></sub>(<var>x,y,z</var>)＝<var>p</var><sub><var>X,Y</var></sub>(<var>x,y</var>) · <var>p</var><sub><var>Z</var>∣<var>X,Y</var></sub>(<var>z</var>∣<var>x,y</var>)</p>
+<p>＝<var>p</var><sub><var>X</var></sub>(<var>x</var>) · <var>p</var><sub><var>Y</var>∣<var>X</var></sub>(<var>y</var>∣<var>x</var>) · <var>p</var><sub><var>Z</var>∣<var>X,Y</var></sub>(<var>z</var>∣<var>x,y</var>)。</p>
+</div>
+<p>第一行把最後一步的條件比值乘回分母；第二行再把前兩個值的聯合機率拆開。最後一步要保留前面<strong>兩個</strong>值，不能只保留最近的 <var>Y</var>。若某個前綴的聯合機率已是 0，往後縮小範圍仍是 0，直接停，不寫「0 乘未定義」。計算次序也可以改，例如先固定 <var>Z</var>；只要每一步的條件都對應已固定的值，就會得到同一格，並不表示實驗有這個時間順序。</p>
+<h3>算一遍｜同一個聯合格，三種不同分母</h3>
+<p>沿用<a href="#joint-marginal-slices">三變數的分層表</a>，每格分母為 10。為了比較，把需要重讀的格子放在這裡：</p>
+<div class="table-wrap"><table style="width:100%;min-width:0;text-align:center;font-variant-numeric:tabular-nums">
+<caption>每個數字除以 10 即為該三元組的聯合機率。</caption><thead><tr><th scope="col">(<var>x,y</var>)</th><th scope="col"><var>z</var>＝0</th><th scope="col"><var>z</var>＝1</th></tr></thead>
+<tbody><tr><th scope="row">(0, 0)</th><td>1</td><td>1</td></tr><tr><th scope="row">(0, 1)</th><td>2</td><td>0</td></tr><tr><th scope="row">(1, 0)</th><td>0</td><td>2</td></tr><tr><th scope="row">(1, 1)</th><td>1</td><td>3</td></tr></tbody></table></div>
+<p>目標格 (1,1,1) 原機率為 3/10。已知 <var>Y</var>＝1、<var>Z</var>＝1，只看第二欄中 <var>y</var>＝1 的兩格，分母是 (0＋3)/10，所以 <var>X</var>＝1 的機率是 1。若只知 <var>Z</var>＝1，分母是第二欄 (1＋0＋2＋3)/10；這時一起問 <var>X</var>＝1、<var>Y</var>＝1，機率是 3/6＝1/2。</p>
+<ol>
+<li>先固定 <var>X</var>＝1：保留後兩橫列的兩層，共 6/10。</li>
+<li>再固定 <var>Y</var>＝1：剩最後一橫列的兩層，共 4/10。這一步的條件機率是 (4/10) ÷ (6/10)＝4/6。</li>
+<li>最後固定 <var>Z</var>＝1：只剩目標格 3/10。這一步的條件機率是 (3/10) ÷ (4/10)＝3/4。</li>
+</ol>
+<p>乘起來是 (6/10)×(4/6)×(3/4)＝3/10。若最後一步漏掉 <var>X</var>，誤用 P(<var>Z</var>＝1∣<var>Y</var>＝1)＝3/6，乘積會變成 2/10，不是目標格。</p>
+<div class="lesson-check"><p><strong>自查｜換一格，也換起點。</strong>用上表求 (<var>x,y,z</var>)＝(0,1,0) 的聯合機率，次序改成先固定 <var>Z</var>、再固定 <var>Y</var>、最後固定 <var>X</var>；寫出每個因子與乘積。再比較 P(<var>X</var>＝0∣<var>Y</var>＝1，<var>Z</var>＝1) 和 P(<var>X</var>＝0∣<var>Y</var>＝1，<var>Z</var>＝2)：哪個是 0，哪個不能用比值定義？</p>
+<details class="note probability-answer"><summary>看解答</summary><p><var>Z</var>＝0 這欄加總是 4/10；再限 <var>Y</var>＝1 留下 3/10，所以第二個因子是 3/4；最後限 <var>X</var>＝0 留下 2/10，第三個因子是 2/3。三個因子相乘為 (4/10)×(3/4)×(2/3)＝2/10。<var>Y</var>＝1、<var>Z</var>＝1 的分母為 3/10，分子是 0，因此第一個條件機率為 0；<var>Z</var>＝2 不在取值範圍內，第二個分母為 0，不能用比值定義。</p></details></div>
+<p class="source-note">教材對照：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/54f2745a7a810faffdf3845dc63b0934_MITRES_6_012S18_L07.pdf#page=3">MIT RES.6-012 第 7 講，PDF 第 3 頁</a>及<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/c602b3326c65d8dec59155406ac1e6d2_T_Q3M_HV94w.pdf">L07.2 講課逐字稿末段</a>。教材本頁給記號與乘法等式；分層表與逐步算例為本站自編。</p>
+</section>
+<section id="conditional-mean"><h2 tabindex="-1" data-topic-terms="條件期望|條件平均|conditional expectation|conditional mean">條件期望：用條件分布重新算平均</h2>
+<p>已知 <i>A</i> 且 <i>P</i>(<i>A</i>) &gt; 0，條件期望 <i>E</i>[<i>Z</i> | <i>A</i>] 就是用<strong>條件機率</strong>對 <i>Z</i> 的取值加權。直線右邊是已知的事件，左邊是要平均的量；<i>P</i>(<i>A</i>) = 0 時不能把平均填成 0。</p>
+<p class="eq"><i>E</i>[<i>Z</i> | <i>A</i>] = ∑<sub><i>z</i></sub> <i>z</i> · <i>P</i>(<i>Z</i> = <i>z</i> | <i>A</i>)。</p>
+<p><strong>短例｜公平骰。</strong>令 <i>D</i> 為骰出的點數。只知 <i>D</i> ≥ 4 時，1、2、3 不再可能；4、5、6 的原機率都是 1/6，除以保留範圍的機率 1/2，各為 1/3。因此條件平均是 (4＋5＋6)/3 = <strong>5</strong>。</p>
+<h3 id="conditional-linearity" tabindex="-1" data-topic-terms="條件期望線性性|linearity of conditional expectation">固定同一個條件，平均仍能相加</h3>
+<p>在同一條件 <i>A</i> 下，固定常數 <i>a</i>、<i>b</i>，可以先分別平均再相加：</p>
+<div class="reader-math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>E</mi><mo>[</mo><mi>a</mi><mi>U</mi><mo>+</mo><mi>b</mi><mi>V</mi><mo>∣</mo><mi>A</mi><mo>]</mo><mo>=</mo></mrow></math><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>a</mi><mi>E</mi><mo>[</mo><mi>U</mi><mo>∣</mo><mi>A</mi><mo>]</mo><mo>+</mo><mi>b</mi><mi>E</mi><mo>[</mo><mi>V</mi><mo>∣</mo><mi>A</mi><mo>]</mo></mrow></math></div>
+<p>理由跟一般期望相同：在 <i>A</i> 裡的每個結果，把 <i>aU</i> 和 <i>bV</i> 乘上<strong>同一份條件機率</strong>，再把兩項分開加總；不必假設 <i>U</i>、<i>V</i> 獨立，也不能把兩項改成各用不同條件。</p>
+
+</section>
+<section id="conditional-function-mean"><h2 tabindex="-1" data-topic-terms="函數的條件期望|條件期望值法則|conditional expected value rule">函數的條件期望：用同一列機率對變換後的值加權</h2>
+<p>固定離散變數 <var>Y</var>＝<var>y</var> 且 P(<var>Y</var>＝<var>y</var>) &gt; 0，<var>p</var><sub><var>X</var>∣<var>Y</var></sub>(<var>x</var>∣<var>y</var>) 是這一列的條件 PMF。令 <var>W</var>＝<var>g</var>(<var>X</var>)。要算 <var>W</var> 的條件平均，先對每個可能的 <var>x</var> 算 <var>g</var>(<var>x</var>)，再用同一列的條件機率加權，不能先把 <var>X</var> 平均掉再套 <var>g</var>。</p>
+<p>理由與<a href="/principle-explorer-pages/mathematics/expectation/#transformed-expectation">一般的期望值法則</a>相同：把送到同一個 <var>w</var> 的 <var>x</var> 合在一起。它們互不重疊，條件機率可相加；把每組的 <var>w</var> 再換回各自的 <var>g</var>(<var>x</var>)，每一格剛好算一次：</p>
+<div class="eq form-lines">
+<p>E[W ∣ Y＝y]＝∑<sub>w</sub> w · P(W＝w ∣ Y＝y)</p>
+<p>＝∑<sub>w</sub> w · (∑<sub>x：g(x)＝w</sub> p<sub>X∣Y</sub>(x∣y))</p>
+<p>＝∑<sub>x</sub> g(x) · p<sub>X∣Y</sub>(x∣y)。</p>
+</div>
+<p>取 <var>g</var>(<var>x</var>)＝<var>x</var> 便回到 <var>E</var>[<var>X</var> ∣ <var>Y</var>＝<var>y</var>]。有限取值可以直接這樣分組；若有可數無限多個值，要求有限期望時，須確認同一列的 ∑<sub><var>x</var></sub> |<var>g</var>(<var>x</var>)| <var>p</var><sub><var>X</var>∣<var>Y</var></sub>(<var>x</var>∣<var>y</var>) 有限。若條件機率的分母是 0，第一步就不能做。</p>
+<h3>算一遍｜均值正好是 3，離 3 的平方差平均還是 0 嗎？</h3>
+<p>沿用<a href="#conditional-pmf-slice">講義聯合表的 <var>Y</var>＝2 那列</a>。只比較該條件下的結果，令 <var>W</var>＝(<var>X</var>−3)²。</p>
+<div class="table-wrap"><table style="width:100%;min-width:0;text-align:center;font-variant-numeric:tabular-nums"><caption>固定 <var>Y</var>＝2。每一欄的平方差用這一欄的條件機率加權。</caption>
+<thead><tr><th scope="col"><var>x</var></th><th scope="col">1</th><th scope="col">2</th><th scope="col">3</th><th scope="col">4</th></tr></thead>
+<tbody><tr><th scope="row">條件機率</th><td>0</td><td>1/5</td><td>3/5</td><td>1/5</td></tr>
+<tr><th scope="row">平方差</th><td>4</td><td>1</td><td>0</td><td>1</td></tr></tbody></table></div>
+<p><strong>先求變換後的分布：</strong><var>x</var>＝2 和 4 都送到 1，機率合起來是 2/5；<var>x</var>＝3 送到 0，機率是 3/5；送到 4 的機率為 0。因此條件平均是 0×3/5＋1×2/5＝2/5。</p>
+<p><strong>若只問平均：</strong>不必先合併，直接算 4×0＋1×1/5＋0×3/5＋1×1/5＝2/5。對照 <var>X</var> 自己的條件平均：(2＋3×3＋4)/5＝3。先取這個平均，再平方，會得到 (3−3)²＝0；這麼做把原本在 3 兩側的差異抵銷掉了。</p>
+<div class="lesson-check"><p><strong>自查｜換一列，也換衡量差距的方式。</strong>在原聯合表中，<var>Y</var>＝4 這列對應 <var>X</var>＝1、2、3、4 的聯合機率是 1/20、2/20、2/20、0。令 <var>V</var>＝|<var>X</var>−2|。求已知 <var>Y</var>＝4 時 <var>V</var> 的完整條件分布與條件平均；再比較先求 <var>X</var> 的條件平均後才取它到 2 的距離，會不會一樣。</p>
+<details class="note probability-answer"><summary>看解答</summary><p>整列機率是 5/20，除回去後四格依序為 1/5、2/5、2/5、0；四格的 <var>V</var> 依序為 1、0、1、2。故 <var>V</var> 的條件機率在 0、1、2 依序是 2/5、3/5、0，條件平均是 3/5。相對地，<var>X</var> 的條件平均是 (1＋2×2＋3×2)/5＝11/5，取它到 2 的距離僅 1/5，不等於 3/5。</p></details></div>
+<p class="source-note">教材對照：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/54f2745a7a810faffdf3845dc63b0934_MITRES_6_012S18_L07.pdf#page=4">MIT RES.6-012 第 7 講，PDF 第 4 頁</a>與<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/e388ebb33145cb06b7dd5b5ffad98a38_vJAG4EzSQZA.pdf">L07.3 逐字稿開頭</a>。兩題沿用講義第 2 頁的原始聯合表；變換函數與題目為本站自編。</p>
+</section>
+<section id="total-expectation"><h2 tabindex="-1" data-topic-terms="全期望定律|全期望公式|全期望法則|迭代期望|law of total expectation|law of iterated expectations">全期望定律：把各組平均依原比重合起來</h2>
+<p>把所有結果分成互不重疊、合起來完整的幾組 <i>A</i><sub><i>j</i></sub>。算出每組的條件平均，再用這組原本出現的機率加權，就能還原整體平均。只加總正機率的組。</p>
+<p class="eq"><i>E</i>[<i>Z</i>] = ∑<sub><i>j</i></sub> <i>P</i>(<i>A</i><sub><i>j</i></sub>) · <i>E</i>[<i>Z</i> | <i>A</i><sub><i>j</i></sub>]。</p>
+<p><strong>為什麼？</strong>每個結果恰好屬於一組。組內平均時，每個結果的原機率先除以組的機率；合回全體時，再乘回同一個組機率。兩步抵銷，每個結果恰好以原機率計入。因此組平均不能隨意等權相加，除非組機率恰好相等。</p>
+<p><strong>從全機率推到全期望。</strong>固定任一個取值 <i>x</i>。事件 {<i>X</i>＝<i>x</i>} 可能橫跨好幾組，但在每組的部分互不重疊。先用全機率合回這一個取值的機率，再乘以 <i>x</i>，對所有 <i>x</i> 求和：</p>
+<div class="eq"><p>p<sub>X</sub>(x)＝∑<sub>j</sub> P(A<sub>j</sub>) p<sub>X∣A<sub>j</sub></sub>(x)</p><p>E[X]＝∑<sub>x</sub> x · p<sub>X</sub>(x)</p><p>＝∑<sub>j</sub> P(A<sub>j</sub>) [∑<sub>x</sub> x · p<sub>X∣A<sub>j</sub></sub>(x)]。</p></div>
+<p>因為是有限加總，可以先按組相加；組機率不隨 <i>x</i> 改變，所以移到內層總和外。方括號就是那一組的條件平均。若分組重疊，交集會算兩次；若遺漏了正機率的一組，則不能還原全體。</p>
+<figure data-reader-visual style="margin:1rem 0"><svg viewBox="0 0 306 124" width="306" height="124" role="img" aria-label="樣本空間分成互不重疊的三格 A1、A2、A3；固定取值事件的橢圓跨越三格。" data-lesson-diagram style="max-width:100%;height:auto" font-family="system-ui,sans-serif">
+<rect x="15" y="20" width="276" height="80" rx="8" fill="#f4f8f7" stroke="#607b76"/>
+<ellipse cx="152" cy="69" rx="91" ry="23" fill="#d0e9df" stroke="#18705d" stroke-width="2"/>
+<path d="M107 20 V100 M199 20 V100" stroke="#607b76" stroke-dasharray="4 3" fill="none"/>
+<g text-anchor="middle" font-size="14" fill="#244337"><text x="61" y="38">A₁</text><text x="153" y="38">A₂</text><text x="245" y="38">A₃</text><text x="153" y="74">{X＝x}</text><text x="153" y="120">樣本空間（面積不代表機率）</text></g></svg>
+<figcaption>同一個事件 {X＝x} 被分成三塊。只取 A₁ 裏的那一塊，是 P(A₁) 乘以 A₁ 內看到 x 的條件機率；另外兩塊同理。</figcaption></figure>
+<p><strong>沿用同一顆骰子。</strong>分成 1–3 和 4–6，組平均分別是 2、5，兩組各占 1/2。合回去是 2 × 1/2＋5 × 1/2 = <strong>3.5</strong>。</p>
+<p>只在聯合表的正機率列計算 <i>Y</i> 的平均。還沒看到 <i>X</i> 時，不知道會查到哪一列。查到的平均會隨 <i>X</i> 改變，這個量寫成 <i>E</i>[<i>Y</i> | <i>X</i>]。再按各列原本的機率加權，就得到 <i>E</i>[<i>Y</i>]。</p>
+<h3 id="weighted-groups" tabindex="-1">教材例｜兩組各有三個取值，為什麼不能各算一半？</h3>
+<p>離散變數 X 取 0、1、2 時，原機率各為 1/9；取 6、7、8 時，各為 2/9；其餘取值機率為 0。令 A₁ 為前一組，A₂ 為後一組。兩組各有三個值，但機率總和不同：</p>
+<figure data-reader-visual style="margin:1rem 0"><svg viewBox="0 0 306 159" width="306" height="159" role="img" aria-label="同一水平刻度從 0 到 8，第一組 0、1、2 柱高各九分之一，第二組 6、7、8 柱高各九分之二，3、4、5 為零。" data-lesson-diagram style="max-width:100%;height:auto" font-family="system-ui,sans-serif">
+<path d="M44 23 V107 H269 M44 77 H263 M44 47 H263" fill="none" stroke="#9bb0b0"/>
+<g fill="#18705d"><path d="M48 107 V77 H62 V107 Z M73 107 V77 H87 V107 Z M98 107 V77 H112 V107 Z"/></g>
+<g fill="#644e8e"><path d="M198 107 V47 H212 V107 Z M223 107 V47 H237 V107 Z M248 107 V47 H262 V107 Z"/></g>
+<path d="M48 130 v5 H112 v-5 M198 130 v5 H262 v-5" stroke="#607b76" fill="none"/>
+<g text-anchor="middle" font-size="13" fill="#244337"><text x="26" y="81">1/9</text><text x="26" y="51">2/9</text><text x="30" y="111">0</text><text x="55" y="124">0</text><text x="80" y="124">1</text><text x="105" y="124">2</text><text x="130" y="124">3</text><text x="155" y="124">4</text><text x="180" y="124">5</text><text x="205" y="124">6</text><text x="230" y="124">7</text><text x="255" y="124">8</text><text x="280" y="124">x</text><text x="80" y="152">A₁：1/3</text><text x="230" y="152">A₂：2/3</text><text x="52" y="17">pₓ(x)</text></g></svg>
+<figcaption>用原 PMF 的柱高相加才得到組權重：前組 3×1/9＝1/3，後組 3×2/9＝2/3。沒有柱子的 3、4、5 機率為 0。</figcaption></figure>
+<p>在 A₁ 裏，每個值的條件機率是 (1/9)/(1/3)＝1/3，故組平均是 (0＋1＋2)/3＝1。在 A₂ 裏，每個值的條件機率是 (2/9)/(2/3)＝1/3，故組平均是 (6＋7＋8)/3＝7。合回原模型：</p>
+<div class="eq"><p>E[X]＝(1/3)×1＋(2/3)×7＝<strong>5</strong>。</p><p>直接驗算：(0＋1＋2)/9＋2(6＋7＋8)/9＝45/9＝5。</p></div>
+<p>把兩組平均各乘 1/2 會算出 4。錯的不是組內平均，而是把原本較常發生的 A₂ 當成跟 A₁ 一樣常見。</p>
+<div class="lesson-check"><p><strong>自查｜改成跨原本兩組分組。</strong>保留圖中的原機率，改成 B₁＝{X 是偶數}、B₂＝{X 是奇數}。求兩組機率與條件平均，再用全期望還原 E[X]。</p><details class="note probability-answer"><summary>看解答</summary><p>B₁ 包含 0、2、6、8，機率和為 6/9＝2/3；取值乘上原機率的分子是 (0＋2＋12＋16)/9＝30/9，所以組平均為 <strong>5</strong>。B₂ 包含 1、7，機率和 3/9＝1/3；其組平均是 [(1＋14)/9]/(3/9)＝<strong>5</strong>。這一組切法兩邊恰有相同平均，但機率仍不同；合回 2/3×5＋1/3×5＝5。</p></details></div>
+<p class="source-note">教材對照：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/d0e30522ad95534a22dcc40192964bf5_MITRES_6_012S18_L06.pdf#page=8">MIT RES.6-012 第 6 講，PDF 第 8–10 頁</a>及<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/db6c596edbb7c0412e5b1aa9461ac127_GnEyIawrWBg.pdf#page=1">L06.5 講解逐字稿</a>。分區圖和 PMF 依教材重繪，奇偶分組自查為本站編寫。</p>
+</section>
+<section id="conditional-expectation-random-variable">
+<h2 data-topic-terms="條件期望作為隨機變數|迭代期望|conditional expectation as a random variable">條件期望本身也有分布：先做一張平均值查表</h2>
+<p>固定 <var>Y=y</var> 時，條件平均 <var>g(y)=E[X|Y=y]</var> 是一個數；把現在還不知道的隨機讀值 <var>Y</var> 代回同一張表，得到的 <strong><var>M=g(Y)=E[X|Y]</var></strong> 則是隨機變數。就像先定義 <var>h(y)=y²</var>，再代入隨機的 <var>Y</var> 得到 <var>h(Y)</var> 一樣：每次只輸出一個值，但不同次可能不同。</p>
+<p>在離散模型，先對每個正機率的 <var>y</var> 算 <var>g(y)=Σ<sub>x</sub>x p<sub>X|Y</sub>(x|y)</var>。要的是 <var>M</var> 的分布時，依 <var>Y</var> 的<strong>原本機率</strong>將各列送到 <var>g(y)</var>；如果多個條件平均一樣，就把那些列的機率合起來。若 <var>Y</var> 是連續的，仍可算 <var>P(M≤m)=P(g(Y)≤m)</var>；在有條件密度的地方，先用積分而不是加總求 <var>g(y)</var>。</p>
+<p>若 <var>E[|X|]&lt;∞</var>，再把 <var>M</var> 平均一次，會得到原本的期待值：<var>E[M]=E[E[X|Y]]=E[X]</var>。離散情形是 <var>Σ<sub>y</sub> p<sub>Y</sub>(y)g(y)</var>，也就是前面的全期望；<a href="/principle-explorer-pages/mathematics/joint-density-and-convolution/#continuous-total-expectation">連續情形</a>則以 <var>f<sub>Y</sub>(y)dy</var> 加權。這條等式只保證<strong>平均</strong>相同，並沒有說 <var>M</var> 和 <var>X</var> 的分布相同。</p>
+<h3>算一遍｜三個條件，卻只有兩種條件平均</h3>
+<p>令 <var>Y</var> 取 <var>A、B、C</var>；原機率依序為 <var>1/4、1/2、1/4</var>。在 <var>A</var> 組，<var>X</var> 等機率取 0 或 4，平均 2；在 <var>B</var> 組，<var>X</var> 固定為 6；在 <var>C</var> 組，<var>X</var> 等機率取 1 或 3，平均也是 2。</p>
+<figure class="lesson-figure">
+<svg viewBox="0 0 304 161" width="304" height="161" style="max-width:100%;height:auto" role="img" aria-labelledby="conditional-rv-title conditional-rv-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="conditional-rv-title">條件列的機率搬到各自平均值</title><desc id="conditional-rv-desc">左列由上到下是 A、C、B，原機率依次為四分之一、四分之一、二分之一。A 與 C 指向右方的平均 2；B 指向平均 6。</desc>
+<defs><marker id="cond-rv-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4L0 8Z" fill="#334155"/></marker></defs>
+<g fill="#eff6ff" stroke="#1e40af" stroke-width="1.3"><rect x="10" y="22" width="75" height="30" rx="5"/><rect x="10" y="67" width="75" height="30" rx="5"/><rect x="10" y="112" width="75" height="30" rx="5"/></g>
+<g fill="#dbeafe" stroke="#1e40af" stroke-width="1.3"><rect x="208" y="43" width="86" height="38" rx="5"/><rect x="208" y="88" width="86" height="38" rx="5"/></g>
+<g fill="none" stroke="#334155" stroke-width="1.8" marker-end="url(#cond-rv-arrow)"><path d="M85 37L208 58"/><path d="M85 82H118L161 68H208"/><path d="M85 127H122L161 107H208" stroke-dasharray="4 3"/></g>
+<g fill="#172554" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle"><text x="47" y="42">A：1/4</text><text x="47" y="87">C：1/4</text><text x="47" y="132">B：1/2</text><text x="251" y="66">g(Y) = 2</text><text x="251" y="111">g(Y) = 6</text></g>
+</svg>
+<figcaption>箭頭搬的是每一組出現的機率，不是把這組的所有原始取值都改成同一個實際結果。兩條實線到 2，因此 <var>M=2</var> 的機率是兩組權重之和。</figcaption>
+</figure>
+<p>因此 <var>P(M=2)=1/4+1/4=1/2</var>，<var>P(M=6)=1/2</var>，所以 <var>E[M]=(2+6)/2=4</var>。直接算 <var>X</var> 也得 <var>0/8+4/8+6/2+1/8+3/8=4</var>。但 <var>X</var> 根本不會等於 2，<var>M</var> 卻有一半機率等於 2：它描述的是「看了哪一組之後的預測平均」，不是組裡某次真實的結果。</p>
+<div class="lesson-check">
+<h3>自查｜三列平均如何合成新分布？</h3>
+<p><var>Y</var> 的三個值 <var>R、S、T</var> 機率依序為 <var>1/6、1/2、1/3</var>。若 <var>Y=R</var>，<var>X</var> 等機率取 0 或 6；若 <var>Y=S</var>，<var>X</var> 固定為 1；若 <var>Y=T</var>，<var>X</var> 等機率取 2 或 4。請算三個條件平均，再求 <var>M=E[X|Y]</var> 的完整分布和 <var>E[M]</var>。<var>M</var> 有沒有可能取到 <var>X</var> 不會取到的值？</p>
+<details><summary>看解答</summary>
+<p><var>g(R)=3、g(S)=1、g(T)=3</var>。所以 <var>P(M=3)=1/6+1/3=1/2</var>，<var>P(M=1)=1/2</var>，其他值機率為 0；<var>E[M]=3/2+1/2=2</var>。原 <var>X</var> 只可能是 0、6、1、2、4，不會等於 3，但 <var>M</var> 可以等於 3。</p>
+</details>
+</div>
+<p class="source-note">教材：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/550ab785d778dc218dd7f50c310b9f97_MITRES_6_012S18_L13.pdf#page=2">MIT RES.6-012，第 13 講，第 2–3 頁</a>及 <a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/b343ddecdd393da2822aecd2608eb5f0_MITRES_6_012S18_L13AS.pdf#page=2">第 2–3 頁註記版</a>。保留「定義函數再代入隨機值」的教學次序，例題、查表圖及自查為自編。</p>
+</section>
+<section id="stick-breaking-conditional-mean">
+<h2 data-topic-terms="折棒條件平均的分布|迭代期望折棒|stick breaking conditional mean">再看折棒：隨機的是預測值，不只是第二個折點</h2>
+<p>這裡用第 13 講的符號：<var>Y</var> 是<strong>第一</strong>個折點，<var>X</var> 是<strong>第二</strong>個折點，和前面<a href="/principle-explorer-pages/mathematics/joint-density-and-convolution/#stick-breaking">第 10 講的折棒例</a>交換了字母，過程沒有改變。一根長 <var>ℓ&gt;0</var> 的棒，先在全長均勻選 <var>Y</var>，再只在左段均勻選 <var>X</var>。兩者都是從棒左端量的位置。</p>
+<p>若已知 <var>Y=y</var>，<var>X</var> 在 <var>(0,y)</var> 均勻，平均是左段中點 <var>g(y)=y/2</var>。但還沒看到第一折點前，中點本身在變，所以 <strong><var>M=E[X|Y]=Y/2</var></strong>。第一折點在 <var>(0,ℓ)</var> 均勻，乘以 <var>1/2</var> 把每一段等比例縮短，故 <var>M</var> 在 <var>(0,ℓ/2)</var> 均勻。</p>
+<figure class="lesson-figure">
+<svg viewBox="0 0 306 218" width="306" height="218" style="max-width:100%;height:auto" role="img" aria-labelledby="stick-mean-title stick-mean-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="stick-mean-title">第一折點與條件中點的兩個位置尺度</title><desc id="stick-mean-desc">圖上固定一個 y。第一列畫整根棒，左端到 y 是給定條件後 X 的可取範圍，y/2 是這段中點。下兩列用同樣的位置尺度比較 Y 與其一半 M 的支撐，顯示 Y 從零到全長，M 從零到半長。</desc>
+<g fill="none" stroke-linecap="round"><path d="M55 55H264" stroke="#64748b" stroke-width="4"/><path d="M55 55H214" stroke="#1e40af" stroke-width="5"/>
+<path d="M55 130H264M55 185H264" stroke="#64748b" stroke-width="1.5"/><path d="M55 130H264M55 185H159.5" stroke="#1e40af" stroke-width="4"/><path d="M159.5 119V196M264 45V197" stroke="#64748b" stroke-width="1.1" stroke-dasharray="3 3"/><path d="M55 47V63M214 47V63" stroke="#334155" stroke-width="1.6"/></g>
+<circle cx="134.5" cy="55" r="4" fill="#172554"/>
+<g fill="#172554" font-family="system-ui,sans-serif" font-size="14">
+<text x="55" y="25">固定第一折點 y：第二折點只在藍段</text><text x="48" y="82">0</text><text x="120" y="82">y/2</text><text x="211" y="82">y</text><text x="260" y="82">ℓ</text>
+<text x="25" y="134">Y</text><text x="25" y="189">M</text><text x="49" y="209">0</text><text x="149" y="209">ℓ/2</text><text x="260" y="209">ℓ</text>
+</g></svg>
+<figcaption>上圖固定某一個 <var>y</var>，黑點是這次的條件平均。下圖固定整體模型：讓 <var>Y</var> 在全棒變動，所有可能的中點只佔左半棒。線條畫的是位置範圍，不是密度高度。</figcaption>
+</figure>
+<p>也可用門檻核對整個分布。對 <var>0≤m≤ℓ/2</var>，<var>P(M≤m)=P(Y≤2m)=2m/ℓ</var>；低於 0 時累積機率為 0，高於 <var>ℓ/2</var> 時為 1。這正是密度 <var>2/ℓ</var> 的均勻分布。其平均是左半棒的中點 <var>ℓ/4</var>，故 <var>E[X]=E[M]=ℓ/4</var>。但兩個分布不同：<var>M</var> 不會超過 <var>ℓ/2</var>，若第一折點在 <var>3ℓ/4</var> 右邊，第二折點卻仍有正機率落在 <var>ℓ/2</var> 右邊。</p>
+<div class="lesson-check">
+<h3>自查｜第二次改在右段折</h3>
+<p>棒長 8，第一折點 <var>Y</var> 仍在全長均勻。給定 <var>Y=y</var>，第二折點 <var>X</var> 改在右段 <var>(y,8)</var> 均勻，兩個位置都從左端量。求 <var>E[X|Y=y]</var>、隨機變數 <var>M=E[X|Y]</var> 的分布（包括範圍）、<var>P(M&gt;7)</var> 與 <var>E[X]</var>。</p>
+<details><summary>看解答</summary>
+<p>右段的中點是 <var>(y+8)/2</var>，所以 <var>M=Y/2+4</var>，在 <var>(4,8)</var> 均勻（密度 <var>1/4</var>，外面為 0）。<var>M&gt;7</var> 等價於 <var>Y&gt;6</var>，機率 <var>(8−6)/8=1/4</var>。最後 <var>E[X]=E[M]=(4+8)/2=6</var>。</p>
+</details>
+</div>
+<p class="source-note">教材：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/550ab785d778dc218dd7f50c310b9f97_MITRES_6_012S18_L13.pdf#page=4">MIT RES.6-012，第 13 講，第 4 頁</a>、<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/48a768c89b4fe8b45dd5c15ff2921caa_LVfIS8pBI6Y.pdf">L13.4 折棒逐字稿</a>。保留原折棒模型及中點；補畫預測中點的支撐與分布，自查為自編。</p>
+</section>
+<section id="forecast-revisions">
+<h2 data-topic-terms="預測修正|迭代期望|forecast revisions">有新資訊就更新預測；事前平均會怎麼變？</h2>
+<p>沿用講義的情境，令 <var>X</var> 為二月實際銷量。年初還不知道一月底的訊號 <var>Y</var>，以模型的平均 <var>E[X]</var> 當初始預測；一月底看到 <var>Y=y</var> 後，改用 <var>E[X|Y=y]</var>。事後只採用觀察到的那一列，但<strong>年初</strong>仍要按每個訊號的原機率，來平均所有可能的新預測。</p>
+<figure class="lesson-figure">
+<svg viewBox="0 0 306 120" width="306" height="120" style="max-width:100%;height:auto" role="img" aria-labelledby="forecast-time-title forecast-time-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="forecast-time-title">二月銷量預測的三個時間點</title><desc id="forecast-time-desc">從左到右是年初、月底、二月。年初使用初始預測；一月底觀察訊號後採用條件平均；二月才知道實際結果。</desc>
+<path d="M34 55H274l-8-6m8 6-8 6" fill="none" stroke="#334155" stroke-width="2"/>
+<g fill="#1e40af"><circle cx="42" cy="55" r="4"/><circle cx="151" cy="55" r="4"/><circle cx="256" cy="55" r="4"/></g>
+<g fill="#172554" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">
+<text x="42" y="37">年初</text><text x="151" y="37">一月底</text><text x="256" y="37">二月結算</text>
+<text x="42" y="84">尚無訊號</text><text x="151" y="84">看到 Y = y</text><text x="256" y="84">得知 X</text>
+<text x="42" y="105">E[X]</text><text x="151" y="105">E[X | Y = y]</text><text x="256" y="105">實際銷量</text>
+</g></svg>
+<figcaption>更新的是對同一個二月結果的預測。站在年初，月底的預測仍是隨機變數 <var>E[X|Y]</var>；它不是到二月就必定實現的銷量。</figcaption>
+</figure>
+<p>令修正量 <var>D=E[X|Y]−E[X]</var>。由迭代期望 <var>E[E[X|Y]]=E[X]</var>，所以 <var>E[D]=0</var>。這不表示每次都不修正，也不表示上修和下修的機率相等；它只說按模型的可能情況、權重與改動幅度一起算，兩個方向恰好抵銷。</p>
+<h3>算一遍｜上修比較少，但每次改得比較多</h3>
+<p>假設一月底收到強訊號的機率為 <var>1/4</var>，此時二月銷量的條件平均是 120 件；弱訊號的機率為 <var>3/4</var>，條件平均是 80 件。年初預測是 <var>(1/4)·120+(3/4)·80=90</var> 件。強訊號將預測上修 30 件，弱訊號下修 10 件；平均修正 <var>(1/4)·30+(3/4)·(−10)=0</var>。少數的大幅上修，抵銷較常見的小幅下修。</p>
+<div class="lesson-check">
+<h3>自查｜從原預測反推另一個訊號的預測</h3>
+<p>年初預測是 72 件。月底收到高訊號的機率為 <var>1/5</var>，此時會把預測改成 100 件；其餘都是低訊號。假設這些預測都由同一模型的條件平均算出，請求低訊號下的新預測、上修機率、兩種修正量，並核對平均修正。</p>
+<details><summary>看解答</summary>
+<p>若低訊號的預測是 <var>m</var>，全期望給 <var>72=(1/5)·100+(4/5)m</var>，所以 <var>m=65</var>。上修只在收到高訊號時發生，機率 <var>1/5</var>；高訊號上修 <var>100−72=28</var>，低訊號下修 <var>65−72=−7</var>。其加權平均是 <var>(1/5)·28+(4/5)·(−7)=0</var>。</p>
+</details>
+</div>
+<p class="source-note">教材：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/550ab785d778dc218dd7f50c310b9f97_MITRES_6_012S18_L13.pdf#page=5">MIT RES.6-012，第 13 講，第 5 頁</a>、<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/18f815af6512d527ac87378d11bfc9e4_-T34yGp4T7A.pdf">L13.5 預測修正逐字稿</a>。原預測時間線重繪，數值與自查為自編。不只一次更新的情況，可在<a href="/principle-explorer-pages/mathematics/stochastic-processes/lessons/martingales-and-conditional-expectation/#conditional-prediction">隨機過程的條件預測</a>接著讀。</p>
+</section>
+<section id="conditional-variance-random-variable">
+<h2 data-topic-terms="條件變異數作為隨機變數|條件變異數的分布|conditional variance as a random variable">還不知道條件時，組內變異數也有自己的分布</h2>
+<p>固定 <var>Y=y</var> 時，<var>v(y)=Var(X|Y=y)</var> 是一個數。它是在該條件下，對 <var>X</var> 減去該組自己的平均 <var>E[X|Y=y]</var> 後，取平方再平均。若 <var>Y</var> 尚未觀察，把隨機的 <var>Y</var> 代回同一函數，就得到 <strong><var>V=v(Y)=Var(X|Y)</var></strong>。<var>V</var> 描述不同條件下剩餘的不確定程度，不是 <var>X</var> 的整體變異數。</p>
+<h3>教材例｜左段越長，第二折點越分散</h3>
+<p>沿用<a href="#stick-breaking-conditional-mean">第 13 講的折棒</a>：<var>Y</var> 在 <var>(0,ℓ)</var> 均勻，給定 <var>Y=y</var>，<var>X</var> 在 <var>(0,y)</var> 均勻。這條件下的平均是 <var>y/2</var>。利用<a href="/principle-explorer-pages/mathematics/statistics/density-and-cumulative-distribution/#uniform-density-variance">連續均勻分布的變異數</a>，寬度為 <var>y</var>，所以 <var>v(y)=y²/12</var>，未看第一折點前就是 <var>V=Y²/12</var>。</p>
+<p><strong>求 <var>V</var> 的分布。</strong>因 <var>Y</var> 非負，<var>V≤t</var> 等價於 <var>Y≤√(12t)</var>（<var>t≥0</var>）。所以 <var>F<sub>V</sub>(t)</var> 在 <var>t&lt;0</var> 為 0，在 <var>0≤t≤ℓ²/12</var> 為 <var>√(12t)/ℓ</var>，在 <var>t&gt;ℓ²/12</var> 為 1。微分得 <var>f<sub>V</sub>(t)=√3/(ℓ√t)</var>（<var>0&lt;t&lt;ℓ²/12</var>），區間外取 0。舉例，<var>P(V≤ℓ²/48)=P(Y≤ℓ/2)=1/2</var>：一半的第一折點落在前半段，對應的<strong>變異數</strong>卻都落在最大值的前四分之一。</p>
+<p><strong>再算平均。</strong>用 <var>Y</var> 的均勻分布直接平均，<var>E[V]=∫<sub>0</sub><sup>ℓ</sup>(y²/12)(1/ℓ)dy=ℓ²/36</var>。這只是平均的組內波動。<a href="/principle-explorer-pages/mathematics/total-variance/">全變異數定律</a>還要加上條件平均本身的波動：<var>Var(X)=E[V]+Var(E[X|Y])</var>。在本例 <var>E[X|Y]=Y/2</var>，所以第二項為 <var>ℓ²/48</var>，總變異數才是 <var>7ℓ²/144</var>，不等於 <var>E[V]</var>。</p>
+<div class="lesson-check">
+<h3>自查｜限制第一次折的位置，再在右段取點</h3>
+<p>棒長 6；第一折點 <var>Y</var> 在 <var>(0,4)</var> 均勻，兩個折點都從左端量。給定 <var>Y=y</var>，第二折點 <var>X</var> 在 <var>(y,6)</var> 均勻。請先求 <var>v(y)=Var(X|Y=y)</var>，列出 <var>V=v(Y)</var> 的範圍與完整 CDF，再求 <var>P(V≤3/4)</var>。注意這一次區間寬度是隨 <var>y</var> 變大還是變小。</p>
+<details><summary>看解答</summary>
+<p>右段寬 <var>6−y</var>，所以 <var>v(y)=(6−y)²/12</var>，<var>V</var> 的範圍是從 <var>2²/12=1/3</var> 到 <var>6²/12=3</var>。固定門檻 <var>1/3≤t≤3</var>，<var>V≤t</var> 等價於 <var>6−Y≤√(12t)</var>，即 <var>Y≥6−√(12t)</var>。因此中段 CDF 是 <var>[4−(6−√(12t))]/4=(√(12t)−2)/4</var>；低於 <var>1/3</var> 時為 0，高於 3 時為 1。代 <var>t=3/4</var> 得 <var>P(V≤3/4)=P(Y≥3)=1/4</var>。</p>
+</details>
+</div>
+<p class="source-note">教材：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/550ab785d778dc218dd7f50c310b9f97_MITRES_6_012S18_L13.pdf#page=6">MIT RES.6-012，第 13 講，第 6 頁</a>及 <a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/3d9eb4cffc575c81702dfae5504e6321_X04gTpC7wAs.pdf">L13.6 條件變異數逐字稿</a>。沿用原來的條件均勻模型，補算其支撐、分布和平均；自查為自編。</p>
+</section>
+<section id="countable-total-expectation"><h2 tabindex="-1" data-topic-terms="可數條件全期望|絕對可積|全機率|countable total expectation">條件有無限多種時，還能用全期望嗎？</h2>
+<p>可以，但要分清要合回的是<strong>機率</strong>還是<strong>有正負的平均</strong>。若離散變數 <var>Y</var> 有可數多個可能值，每個事件 {<var>Y</var>＝<var>y</var>} 算一組，仍只加正機率的組。對固定 <var>x</var>，全機率照樣成立：</p>
+<p class="eq"><var>p</var><sub><var>X</var></sub>(<var>x</var>)＝∑<sub><var>y</var></sub> <var>p</var><sub><var>Y</var></sub>(<var>y</var>) · <var>p</var><sub><var>X</var>∣<var>Y</var></sub>(<var>x</var>∣<var>y</var>)。</p>
+<p>各組在事件 {<var>X</var>＝<var>x</var>} 內互不重疊、合起來又完整，所以上式只是在相加互斥事件的非負機率。反之，要在可數個組別間交換有正負的加總，先確認 <var>E</var>[|<var>X</var>|] &lt; ∞。因為把每項取絕對值後，加總恰是：</p>
+<div class="eq form-lines">
+<p>∑<sub>x,y</sub> |x| p<sub>X,Y</sub>(x,y)＝∑<sub>x</sub> |x| p<sub>X</sub>(x)＝E[|X|]。</p>
+<p>E[X]＝∑<sub>x</sub> ∑<sub>y</sub> x p<sub>X,Y</sub>(x,y)</p>
+<p>＝∑<sub>y</sub> p<sub>Y</sub>(y) [∑<sub>x</sub> x p<sub>X∣Y</sub>(x∣y)]</p>
+<p>＝∑<sub>y</sub> p<sub>Y</sub>(y) E[X ∣ Y＝y]。</p>
+</div>
+<p>第一行的非負加總不會互相抵銷；它有限時，後面帶正負號的和才允許按另一個次序重排。每個正機率組的條件絕對平均也必有限，否則那一組乘回正權重，就足以讓總絕對平均無限大。</p>
+<h3>算一遍｜等待多久，決定得失有多大</h3>
+<p>獨立擲公平幣，<var>Y</var> 是第一次正面出現的擲數，所以 <var>p</var><sub><var>Y</var></sub>(<var>k</var>)＝2<sup>−<var>k</var></sup>（<var>k</var>＝1、2、…），<var>E</var>[<var>Y</var>]＝2，見<a href="/principle-explorer-pages/mathematics/geometric-waiting/#geometric-mean-first-trial">幾何等待的平均</a>。再獨立決定得失：以 1/4 機率得 <var>Y</var>、以 3/4 機率失 <var>Y</var>。令 <var>X</var> 為帶正負的得分。固定 <var>Y</var>＝<var>k</var> 時：</p>
+<div class="table-wrap"><table style="width:100%;min-width:0;text-align:center;font-variant-numeric:tabular-nums"><caption>對每個正整數 <var>k</var>，組內只有兩種結果；組權重是 2<sup>−<var>k</var></sup>。</caption>
+<thead><tr><th scope="col">得分</th><th scope="col">條件機率</th><th scope="col">聯合機率</th></tr></thead><tbody>
+<tr><th scope="row">＋<var>k</var></th><td>1/4</td><td>2<sup>−<var>k</var></sup>/4</td></tr>
+<tr><th scope="row">−<var>k</var></th><td>3/4</td><td>3 · 2<sup>−<var>k</var></sup>/4</td></tr>
+</tbody></table></div>
+<p>每個正負得分 ±<var>k</var> 只來自 <var>Y</var>＝<var>k</var> 這組；其邊際機率就是表末欄，其餘得分機率為 0。又因 |<var>X</var>|＝<var>Y</var>，故絕對平均確實是 2，沒有靠正負抵銷來通過條件。</p>
+<p>各組平均為 <var>k</var>×1/4−<var>k</var>×3/4＝−<var>k</var>/2。依原組權重合回去是 −(1/2)∑<sub><var>k</var>≥1</sub> <var>k</var>·2<sup>−<var>k</var></sup>＝−1。也能直接用邊際重算：正得分的貢獻是 (1/4)×2＝1/2，負得分的貢獻是 −(3/4)×2＝−3/2，相加仍是 −1。</p>
+<p><strong>界線：</strong>若改成在同一個 <var>Y</var> 下以各一半的機率拿到 ＋2<sup><var>Y</var></sup> 或 −2<sup><var>Y</var></sup>，每一組的平均都是 0。但每組的絕對值乘回權重都等於 2<sup><var>k</var></sup>·2<sup>−<var>k</var></sup>＝1，無限個 1 的和發散。正負兩邊各自的絕對貢獻也都發散，整體平均沒有定義，不能寫成 0。</p>
+<div class="lesson-check"><p><strong>自查｜同一段等待，改變得分。</strong>保留 P(<var>Y</var>＝<var>k</var>)＝2<sup>−<var>k</var></sup>、<var>k</var>＝1、2、… 且 <var>E</var>[<var>Y</var>]＝2。現在給定 <var>Y</var>＝<var>k</var> 時，以 1/4 機率得 ＋2<var>k</var>，以 3/4 機率得 −<var>k</var>。若新得分記成 <var>V</var>，求 P(<var>V</var>＝4)、<var>E</var>[|<var>V</var>|] 和 <var>E</var>[<var>V</var>]。哪個量用來確認可以重排帶正負的和？</p>
+<details class="note probability-answer"><summary>看解答</summary><p>得 ＋4 只會出自 <var>Y</var>＝2 的正分支，機率 2<sup>−2</sup>×1/4＝1/16。給定 <var>Y</var>＝<var>k</var> 時，絕對值平均是 2<var>k</var>/4＋3<var>k</var>/4＝5<var>k</var>/4，而帶正負的平均是 2<var>k</var>/4−3<var>k</var>/4＝−<var>k</var>/4。絕對值可先用非負項加總，得到 <var>E</var>[|<var>V</var>|]＝(5/4)×2＝5/2。有了這個有限值，才放心重排帶正負的和，得 <var>E</var>[<var>V</var>]＝−(1/4)×2＝−1/2。</p></details></div>
+<p class="source-note">教材對照：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/54f2745a7a810faffdf3845dc63b0934_MITRES_6_012S18_L07.pdf#page=5">MIT RES.6-012 第 7 講，PDF 第 5 頁</a>與<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/e388ebb33145cb06b7dd5b5ffad98a38_vJAG4EzSQZA.pdf#page=2">L07.3 逐字稿後半</a>。可數分組與有限絕對平均的條件來自講義；得分表、反例與自查為本站自編。</p>
+</section>
+<section id="conditional-pmf-independence"><h2 tabindex="-1" data-topic-terms="隨機變數的條件獨立|離散聯合分布|conditional independence">條件獨立：在同一個條件內比較聯合與邊際</h2>
+<p>兩個離散變數獨立，是指對<strong>每一對</strong>取值都有 <var>p</var><sub><var>X,Y</var></sub>(<var>x,y</var>)＝<var>p</var><sub><var>X</var></sub>(<var>x</var>) · <var>p</var><sub><var>Y</var></sub>(<var>y</var>)。等價地，只要 <var>p</var><sub><var>Y</var></sub>(<var>y</var>) &gt; 0，給定這個 <var>Y</var> 值後，<var>X</var> 的<strong>整套</strong>分布不變：把乘積式除以 <var>p</var><sub><var>Y</var></sub>(<var>y</var>) 就得到這個判準；反過來乘回便恢復乘積式。若 <var>p</var><sub><var>Y</var></sub>(<var>y</var>)＝0，聯合列全為 0，無須定義那列的條件分布。</p>
+<p>給定事件 <var>A</var> 且 P(<var>A</var>) &gt; 0 時，<strong>條件獨立</strong>是在新的範圍內做同一件事，聯合機率與兩個邊際都要以同一個 <var>A</var> 為條件：</p>
+<p class="eq">P(X＝x，Y＝y ∣ A)＝P(X＝x ∣ A) · P(Y＝y ∣ A)，對所有 (x,y)。</p>
+<p>找出一格不相等就能否定；一格相等卻不能證明。為了不把不同的判斷混在一起：變數 <var>X</var> 和事件 <var>B</var> 獨立，也要對每個 <var>x</var> 比較 P(<var>X</var>＝<var>x</var>，<var>B</var>) 和 P(<var>X</var>＝<var>x</var>)P(<var>B</var>)，不是只挑一個值。若要檢查三個變數相互獨立，需檢查每個三元組的聯合機率是否為三個邊際機率的乘積，不能只核對<a href="/principle-explorer-pages/mathematics/probability/joint-and-pairwise-independence/">兩兩獨立</a>。</p>
+<h3>教材例｜原本不獨立，為什麼篩選後卻獨立？</h3>
+<p>回到<a href="#joint-marginal-slices">同一張講義聯合表</a>。<var>X</var>＝1 的整欄機率為 (0＋0＋2＋1)/20＝3/20；得知 <var>Y</var>＝1（該列機率為 1/20）後，<var>X</var>＝1 的條件機率卻為 0。知道 <var>Y</var> 改變了 <var>X</var> 的分布，因此原本不獨立。</p>
+<p>現在改為只知 <var>A</var>＝{<var>X</var> ≤ 2 且 <var>Y</var> ≥ 3}。保留原表左上四格，分子依序是 1、2、2、4。這個範圍的原機率是 9/20；各格原機率除以 9/20，相當於把原來的分母 20 換成 9：</p>
+<div class="table-wrap"><table style="width:100%;min-width:0;text-align:center;font-variant-numeric:tabular-nums"><caption>左上四格重新正規化後的條件聯合表；邊上的加總也都以 <var>A</var> 為條件。</caption>
+<thead><tr><th scope="col"><var>y</var>＼<var>x</var></th><th scope="col">1</th><th scope="col">2</th><th scope="col">列和</th></tr></thead>
+<tbody><tr><th scope="row">4</th><td>1/9</td><td>2/9</td><td>1/3</td></tr><tr><th scope="row">3</th><td>2/9</td><td>4/9</td><td>2/3</td></tr></tbody>
+<tfoot><tr><th scope="row">欄和</th><td>1/3</td><td>2/3</td><td>1</td></tr></tfoot></table></div>
+<p>第一列的邊際乘積為 (1/3)(1/3)＝1/9、(1/3)(2/3)＝2/9；第二列為 (2/3)(1/3)＝2/9、(2/3)(2/3)＝4/9。四格都相等。表外的格至少有一個值已被排除，聯合機率和對應的邊際乘積同為 0。因此 <var>X</var>、<var>Y</var> 在 <var>A</var> 下條件獨立。</p>
+<div class="lesson-check"><p><strong>自查｜同樣是矩形，多保留一列呢？</strong>改成只知道 <var>B</var>＝{<var>X</var> ≤ 2 且 <var>Y</var> ≥ 2}。原表在這個範圍的數值如下，每項仍要除以 20。求 P(<var>B</var>)，再檢查 <var>x</var>＝1、<var>y</var>＝2 那一格的條件聯合機率是否等於兩個條件邊際的乘積。這足以判斷 <var>X</var>、<var>Y</var> 在 <var>B</var> 下是否獨立嗎？</p>
+<div class="table-wrap"><table style="width:100%;min-width:0;text-align:center;font-variant-numeric:tabular-nums"><caption>待重新正規化的六格，只列原機率的分子。</caption><thead><tr><th scope="col"><var>y</var>＼<var>x</var></th><th scope="col">1</th><th scope="col">2</th></tr></thead><tbody><tr><th scope="row">4</th><td>1</td><td>2</td></tr><tr><th scope="row">3</th><td>2</td><td>4</td></tr><tr><th scope="row">2</th><td>0</td><td>1</td></tr></tbody></table></div>
+<details class="note probability-answer"><summary>看解答</summary><p>六格加起來是 10/20＝1/2。重新正規化後，P(<var>X</var>＝1 ∣ <var>B</var>)＝(1＋2＋0)/10＝3/10；P(<var>Y</var>＝2 ∣ <var>B</var>)＝(0＋1)/10＝1/10。兩者相乘是 3/100，但對應的聯合格為 0；一格不相等就足以判定在 <var>B</var> 下不獨立。選到矩形並不保證範圍內的機率會分解。</p></details></div>
+<p class="source-note">教材對照：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/54f2745a7a810faffdf3845dc63b0934_MITRES_6_012S18_L07.pdf#page=6">MIT RES.6-012 第 7 講，PDF 第 6–7 頁</a>、<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/73158dd82f9942b05e0e0ce57411d0ee_F6H50Hbulbk.pdf">L07.4</a>及<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/ee34eaa6e2a4bb6eae3a393003a93c51_JsEvwRGa1JA.pdf">L07.5 逐字稿</a>。保留教材四格、座標與比重；自查依同表另選六格。</p>
+</section>
+<section id="independent-products"><h2 tabindex="-1" data-topic-terms="獨立變數的乘積|乘積的期望|expectation of independent products">乘積的期望：有獨立性時才有拆開的保證</h2>
+<p>加法不需要獨立性。乘法不一樣：若有限取值的 <i>X</i>、<i>Y</i> 獨立，才有一般保證可以把乘積的期望拆成兩個期望的乘積。</p>
+<div class="reader-math-scroll"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>E</mi><mo>[</mo><mi>X</mi><mi>Y</mi><mo>]</mo><mo>=</mo><mi>E</mi><mo>[</mo><mi>X</mi><mo>]</mo><mi>E</mi><mo>[</mo><mi>Y</mi><mo>]</mo></mrow></math></div>
+<p>按 <i>X</i> 的值分組。對有正機率的 <i>X</i> = <i>x</i> 這列，乘積是常數 <i>x</i> 乘 <i>Y</i>。獨立性使這一列的 <i>Y</i> 分布與原來相同，故這列的乘積平均是 <i>x</i> · <i>E</i>[<i>Y</i>]。再用全期望按列合回去，固定的 <i>E</i>[<i>Y</i>] 提到加總外，留下來的就是 <i>E</i>[<i>X</i>]。</p>
+<p>三個以上各有有限取值的變數，若<strong>相互獨立</strong>，聯合機率可以寫成各自機率的乘積，多重加總也跟著拆成各變數的加總，所以同樣能分開求期望。只有<strong>兩兩獨立</strong>不夠。反過來，某一對變數的乘積等式碰巧成立，也不能推出它們獨立；可回看<a href="/principle-explorer-pages/mathematics/covariance/#independence">共變異數的反例</a>。</p>
+<div class="lesson-check"><p><strong>自查。</strong>取兩個獨立公平位元 <i>U</i>、<i>V</i>，令 <i>W</i> 在兩者不同時為 1，否則為 0。三對是否都獨立？<i>E</i>[<i>UVW</i>] 與各自期望的乘積一樣嗎？</p><details class="note probability-answer"><summary>看解答</summary><p>給定任一位元，另一位元依然等機率為 0 或 1，所以 <i>W</i> 仍等機率為 0 或 1；三者兩兩獨立。可是三者不可能同時是 1，故 <i>E</i>[<i>UVW</i>] = 0，而三個平均相乘是 1/8。</p></details></div>
+</section>
+<section id="independent-function-products"><h2 tabindex="-1" data-topic-terms="獨立變數的函數|獨立性在變換後保留|functions of independent random variables">各自變換後，兩個獨立變數仍獨立嗎？</h2>
+<p>若 <var>X</var> 與 <var>Y</var> 獨立，且 <var>U</var>＝<var>g</var>(<var>X</var>) 只用 <var>X</var>、<var>V</var>＝<var>h</var>(<var>Y</var>) 只用 <var>Y</var>，那麼 <var>U</var> 與 <var>V</var> 仍獨立。函數不必一對一：例如平方會把 −2 和 2 都送到 4，照樣能用這個規則。</p>
+<p>固定任意一對輸出 (<var>u,v</var>)。聯合事件恰好由能送到 <var>u</var> 的所有 <var>x</var>，和能送到 <var>v</var> 的所有 <var>y</var> 配成，這些取值對互斥。由原本的獨立性，每個取值對的機率可拆成乘積：</p>
+<div class="eq form-lines">
+<p>P(U＝u，V＝v)＝∑<sub>x：g(x)＝u</sub> ∑<sub>y：h(y)＝v</sub> p<sub>X</sub>(x)p<sub>Y</sub>(y)</p>
+<p>＝[∑<sub>x：g(x)＝u</sub> p<sub>X</sub>(x)] [∑<sub>y：h(y)＝v</sub> p<sub>Y</sub>(y)]</p>
+<p>＝P(U＝u) P(V＝v)。</p>
+</div>
+<p>兩個方括號分別收集輸出 <var>u</var>、<var>v</var> 的原值，不用重建每個組合。對有限取值，套前節的乘積平均，便得到 <var>E</var>[<var>g</var>(<var>X</var>)<var>h</var>(<var>Y</var>)]＝<var>E</var>[<var>g</var>(<var>X</var>)] · <var>E</var>[<var>h</var>(<var>Y</var>)]。若可數無限取值且要求有限期望，需要兩個變換的絕對平均都有限；由獨立性，乘積的絕對平均就是兩者絕對平均的乘積，也有限。</p>
+<h3>走一遍｜一個讀值平方，另一個只看大小</h3>
+<p>兩個獨立儀表分別回報 <var>X</var> 和 <var>Y</var>。<var>X</var> 依序以 1/8、1/2、3/8 的機率取 −2、0、2；<var>Y</var> 依序以 1/4、1/4、1/2 的機率取 −1、0、1。令 <var>U</var>＝<var>X</var>²、<var>V</var>＝|<var>Y</var>|。</p>
+<p><var>U</var>＝4 要把 <var>X</var>＝−2、2 的機率相加，得 1/2；剩下的 1/2 給 <var>U</var>＝0。<var>V</var>＝1 則合併 <var>Y</var>＝−1、1，得 3/4；<var>V</var>＝0 是 1/4。將兩邊的機率相乘，就能填完整張變換後的表：</p>
+<div class="table-wrap"><table style="width:100%;min-width:0;text-align:center;font-variant-numeric:tabular-nums"><caption>變換後的聯合 PMF；同一列和欄各取一個邊際值相乘。</caption>
+<thead><tr><th scope="col"><var>v</var>＼<var>u</var></th><th scope="col">0</th><th scope="col">4</th><th scope="col">列和</th></tr></thead>
+<tbody><tr><th scope="row">0</th><td>1/8</td><td>1/8</td><td>1/4</td></tr><tr><th scope="row">1</th><td>3/8</td><td>3/8</td><td>3/4</td></tr></tbody>
+<tfoot><tr><th scope="row">欄和</th><td>1/2</td><td>1/2</td><td>1</td></tr></tfoot></table></div>
+<p><var>E</var>[<var>U</var>]＝4×1/2＝2，<var>E</var>[<var>V</var>]＝1×3/4＝3/4，故 <var>E</var>[<var>UV</var>]＝3/2。直接讀聯合表也一樣：只有 (4,1) 使乘積不為 0，所以平均是 4×3/8＝3/2。</p>
+<p><strong>界線：</strong>若兩個新值共用同一個輸入，便不能用這個推論。例如把 <var>V</var> 改成「<var>X</var> 不是 0 就記 1」，則 <var>U</var>＝4 和 <var>V</var>＝1 一定同時發生，聯合機率是 1/2，不是各自 1/2 相乘的 1/4。</p>
+<div class="lesson-check"><p><strong>自查｜換掉變換方式。</strong>沿用兩個儀表的獨立性：<var>X</var> 依序以 1/8、1/2、3/8 的機率取 −2、0、2；<var>Y</var> 依序以 1/4、1/4、1/2 的機率取 −1、0、1。把新值改成 <var>A</var>＝|<var>X</var>＋2|、<var>B</var>＝1（若 <var>Y</var> &gt; 0），其他情況 <var>B</var>＝0。求 P(<var>A</var>＝4，<var>B</var>＝1) 與 <var>E</var>[<var>AB</var>]，並說明能分開算的理由。</p>
+<details class="note probability-answer"><summary>看解答</summary><p><var>A</var>＝4 只來自 <var>X</var>＝2（機率 3/8），而 <var>B</var>＝1 只來自 <var>Y</var>＝1（機率 1/2）。兩個變換各用獨立的輸入，所以聯合機率是 3/16。<var>E</var>[<var>A</var>]＝0×1/8＋2×1/2＋4×3/8＝5/2，<var>E</var>[<var>B</var>]＝1/2，故 <var>E</var>[<var>AB</var>]＝5/4。</p></details></div>
+<p class="source-note">教材對照：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/54f2745a7a810faffdf3845dc63b0934_MITRES_6_012S18_L07.pdf#page=8">MIT RES.6-012 第 7 講，PDF 第 8 頁</a>與<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/resources/independence-expectations/">L07.6 獨立性與期望</a>。不同輸入各自變換的性質來自講義；儀表的數值和驗算為本站自編。</p>
+</section>
+<section id="practice"><h2 tabindex="-1" data-topic-terms="全期望自查">自查：改成不等機率的分組</h2>
+<article class="conditional-practice" data-prose-estimate="exclude"><p>還是這顆公平骰。改分成「只出了 6」和「出了 1–5」，兩組機率各是多少？先算組平均，再還原整體平均。本頁不儲存答案。</p>
+<details class="note probability-answer"><summary>核對組平均與權重</summary><p>第一組的平均是 6，機率 1/6；第二組內的 1–5 等機率，平均為 3，原組機率 5/6。合回去得 6 × 1/6＋3 × 5/6 = <strong>3.5</strong>。若直接算 (6＋3)/2，等於把機率不同的兩組視為一樣常見。</p></details></article>
+</section>
+<section id="reading"><h2 tabindex="-1">回讀與數學依據</h2>
+<p>回讀：先找條件的分母，再決定要平均哪個量。若問題改問「超過某個值的機率」，要回到事件機率，平均本身不會給出答案。</p>
+<details class="note probability-answer"><summary>選讀｜共變異數相同，條件平均仍可不同</summary><p>自編的掃票、寄物路線卡：每副各 8 張等機率的卡，格子是張數。只為比較相同的邊際分布如何對應不同的聯合分布。</p>
+<figure class="probability-figure conditional-table"><table data-reading-table="standard"><caption>圖一｜甲、乙每副各八張：格內是符合列與欄的卡張數</caption>
+<colgroup span="1"></colgroup><colgroup span="2"></colgroup><colgroup span="2"></colgroup>
+<thead><tr><th scope="col" rowspan="2">掃票 <i>X</i><br>（秒）</th><th scope="colgroup" colspan="2">甲：寄物 <i>Y</i></th><th scope="colgroup" colspan="2">乙：寄物 <i>Y</i></th></tr><tr><th scope="col">10 秒</th><th scope="col">30 秒</th><th scope="col">10 秒</th><th scope="col">30 秒</th></tr></thead>
+<tbody><tr data-scan="10"><th scope="row">10</th><td>0</td><td>2</td><td>1</td><td>1</td></tr><tr class="conditional-known" data-scan="20"><th scope="row">20<br><span>已知</span></th><td>4</td><td>0</td><td>2</td><td>2</td></tr><tr data-scan="30"><th scope="row">30</th><td>0</td><td>2</td><td>1</td><td>1</td></tr></tbody></table>
+<figcaption>每副牌各有 8 張等機率的卡。已知掃票等 20 秒時，只讀標有「已知」的中間列；甲、乙都各剩 4 張。若只關心一關，就把另一關的可能結果加起來。</figcaption></figure><p>兩副牌的寄物邊際平均都是 20 秒、共變異數都為 0。但只看掃票 20 秒這列，甲的寄物平均是 10 秒，乙仍是 20 秒。乙每一列都各半，甲不是，故甲不能用零共變異數推成獨立。</p></details>
+<details class="note probability-answer"><summary>教材來源與案例說明</summary><ul><li><a href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/9866bcafa1403ea4163ec3c6b31a53c0_MIT6_041SCF13_L06.pdf#page=2">MIT 6.041SC，第 6 講（PDF，第 2 頁）</a>，聯合分布的格子、邊際加總、條件分母與期望的加權。</li><li><a href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/9a8b47aba47d109d8a68115aad3282bb_MIT6_041SCF13_quiz02_revi.pdf">MIT 6.041SC，第二次小考複習講義（PDF，第 13 頁）</a>，有限分組的條件分布與全期望公式。</li><li><a href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/P7a4bjE6Crk_transcript.pdf">MIT 6.041SC，第 12 講逐字稿（PDF）</a>，如何把條件期望看成觀察值的函數，再對它取期望。</li><li><a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/6ad0342f836f80c219470870db432c18_ln14.pdf#page=6">MIT 6.042J Week 14 §§3–4，條件期望與獨立乘積（PDF 第 6–9 頁）</a>，對應固定條件的線性、有限分組與乘積拆解。</li></ul><p>公平骰條件平均改寫自 Week 14 例 3.2；沿用骰子說明全期望為本站延伸。選讀路線卡為本站自編，不是實測資料。</p></details>
+<nav class="probability-nav" aria-label="機率入門篇目導覽"><a href="/principle-explorer-pages/mathematics/correlation/">上一篇：皮爾森相關係數</a><a href="/principle-explorer-pages/mathematics/tail-probability/">下一篇：全機率定律與尾端機率</a><a href="/principle-explorer-pages/mathematics/units/probability/#article-directory">回文章目錄</a><a href="/principle-explorer-pages/mathematics/units/counting/#extension">回到有限計數延伸入口</a></nav>
+</section></main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

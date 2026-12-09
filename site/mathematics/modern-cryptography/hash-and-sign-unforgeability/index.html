@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hash-and-sign：先雜湊再簽，兩層各要保證什麼？｜原理探索所</title><meta name="description" content="區分一般與強不可偽造，再把長訊息的安全條件拆成兩層。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/signatures-and-trust/">數位簽章與公鑰信任</a></p>
+<h1>Hash-and-sign：先雜湊再簽，兩層各要保證什麼？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/covers/hash-and-sign-unforgeability.svg" width="650" height="166" alt="區分一般與強不可偽造，再把長訊息的安全條件拆成兩層。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead"><strong>Hash-and-sign</strong>先以公開摘要函數處理長訊息，再讓既有簽章方案簽固定長度的摘要。驗證也先從訊息重算摘要。要理解這個組合，得分清簽章安全模型和摘要函數各保護哪一步。</p></header>
+<section id="signature-security-games">
+<h2 data-topic-terms="EUF-CMA|強不可偽造|strong unforgeability">一般和強不可偽造，檢查的成功條件不同</h2>
+<p>兩個模型都允許取得選定訊息的合法簽章，並根據先前回傳結果調整查詢。對任一有效率的對手，安全性要求成功機率可忽略。一般形式要求不能為從未請簽的新訊息給出有效簽章。強形式還要求不能為先前請簽過的訊息給出另一個從未回傳過的有效簽章。兩者都不把原樣重送舊的訊息與簽章算成新配對。</p>
+<p>若一個訊息容許多個有效簽章，驗證成功單獨看不出它是不是先前回傳的那一個。判斷模型時需回到曾請簽的訊息及實際回傳過的配對。</p>
+
+</section>
+<section id="hash-and-sign-cases">
+<h2 data-topic-terms="hash-and-sign|先雜湊再簽">長訊息與固定長度摘要的分工</h2>
+<p>令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math> 是公開的摘要函數，其輸出屬於基礎方案的訊息域。簽署和驗證沿用同一個公開雜湊設定。對訊息 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>，用基礎方案簽 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo form="prefix" stretchy="false">(</mo><mi>m</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">H(m)</annotation></semantics></math>。驗證者收到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math>，同樣算 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo form="prefix" stretchy="false">(</mo><mi>m</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">H(m)</annotation></semantics></math>，再用基礎方案驗證該摘要的簽章。雙方對同一訊息得到相同摘要，正確性因此接到基礎方案。</p>
+<p>討論一般不可偽造時，假設基礎簽章對選定訊息仍具一般不可偽造性，且摘要函數具碰撞抗性。為新訊息得到有效簽章會落在兩種情況：</p>
+<ol type="1">
+<li>新訊息的摘要與先前某個請簽訊息的摘要一樣。兩個訊息不同，這對訊息構成碰撞。</li>
+<li>新訊息的摘要和所有請簽訊息的摘要都不同。這個有效簽章就通過了基礎方案對一個從未請簽摘要的驗證。</li>
+</ol>
+<p>第一種由摘要的碰撞抗性處理。第二種把每次請簽轉成基礎方案的摘要簽章查詢，由基礎方案的不可偽造性處理。教材的目標碰撞抗性版本在訊息確定後，每次獨立且均勻抽取公開的雜湊索引，簽下索引與摘要的配對，並附上索引供驗證。若最多請簽 Q 次，教材的定理 13.2 在安全界中以 Q 乘上目標碰撞抗性那一項。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 138" role="img" aria-label="A valid signature on a new message implies either a hash collision if its digest was seen before, or a forgery against the base signature scheme if the digest is new." data-lesson-diagram>
+<text x="172" y="24" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Valid signature on a new message</text>
+<polyline points="172.00,36.00 90.00,66.00" fill="none" stroke="#789386" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="172.00,36.00 254.00,66.00" fill="none" stroke="#789386" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="90" y="87" fill="#2c7261" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">A digest seen before</text>
+<text x="254" y="87" fill="#a34b30" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">A new digest</text>
+<text x="90" y="122" fill="#2c7261" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Hash collision</text>
+<text x="254" y="122" fill="#a34b30" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Base signature forgery</text>
+</svg><figcaption>新訊息若撞出舊摘要，問題在雜湊。摘要全新時，則回到基礎簽章的安全條件。</figcaption></figure>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜同一份公告，另一個有效簽章</h2>
+<p>已為公告 A 請簽並收到簽章 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mn>1</mn></msub><annotation encoding="application/x-tex">\sigma_1</annotation></semantics></math>。若另有不同的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>σ</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\sigma_2</annotation></semantics></math> 也能驗過公告 A，而且從未回傳過，哪一種模型會把它算成成功？</p>
+<details class="note"><summary>核對答案</summary><p>強形式會。這個訊息早已請簽，所以一般形式的「訊息全新」條件沒有滿足。強形式檢查整個訊息與簽章配對是否新出現。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Boneh–Shoup 同書 §13.1–13.2，本地 PDF 第 544–550 頁。本文以碰撞抗性說明兩個情況，對照教材 §13.2 的目標碰撞抗性版本。<a href="/principle-explorer-pages/mathematics/modern-cryptography/signatures-and-public-verification/#signature-interface">回讀簽章介面</a>或<a href="/principle-explorer-pages/mathematics/modern-cryptography/hashes-and-message-authentication/#hash-properties">雜湊碰撞</a>。</p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/signatures-and-trust/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/schnorr-signature-verification-equation/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/signature-algorithm-families/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<title>Remove the prime-power jumps</title>
+<rect width="640" height="262" fill="#edf4ef"/>
+<path d="M74 212H594 M74 41V212" fill="none" stroke="#48645a" stroke-width="2"/>
+<path d="M74 200H594 M74 145H594 M74 90H594" fill="none" stroke="#c5d5ce" stroke-width="2"/>
+<path d="M90 145H218 M218 108.3H381 M381 53.3H585" fill="none" stroke="#195a55" stroke-width="4"/>
+<path d="M218 108.3V145 M381 53.3V108.3" fill="none" stroke="#71968a" stroke-width="2" stroke-dasharray="4 4"/>
+<path d="M90 200H585" fill="none" stroke="#9f5526" stroke-width="4"/>
+<circle cx="218" cy="126.7" r="6" fill="#195a55"/><circle cx="381" cy="80.8" r="6" fill="#195a55"/>
+<g fill="#48645a" font-size="23">
+<text x="60" y="207" text-anchor="end">4</text><text x="60" y="151" text-anchor="end">4.5</text><text x="60" y="97" text-anchor="end">5</text>
+<text x="218" y="241" text-anchor="middle">8</text><text x="381" y="241" text-anchor="middle">9</text><text x="574" y="241">x</text>
+</g>
+<g font-size="24" font-weight="640">
+<text x="499" y="47" fill="#195a55">J₀</text>
+<text x="499" y="191" fill="#733d1a">π₀</text>
+</g>
+</svg>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FinFET 的低漏電與高速選項怎麼取捨？｜原理探索所</title>
+<meta name="description" content="FinFET 的低漏電與高速選項怎麼取捨？">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>FinFET 的低漏電與高速選項怎麼取捨？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/finfet-device-current-tradeoffs-cover.svg" width="520" height="152" alt="以低漏電 NMOS 為基準，高速 NMOS 的導通電流為 1.21 倍，關閉漏電為 10 倍。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">鰭片數決定幾何寬度，元件選項還會改變同一寬度下的電流。這一課用 A8 講義的 Microwind 模型表，比較低漏電 LL 和高速 HS。先固定通道寬度，再分別看看導通時推得多用力、關閉後漏多少。</p>
+<section id="compare-ion-ioff"><h2>同一寬度，導通電流增加多少？</h2>
+<p>表中的數字都以 1 µm 等效通道寬度正規化。I<sub>on</sub> 的單位是 mA/µm，I<sub>off</sub> 則是 nA/µm。對 PMOS 取電流的大小，才能直接比較。講義表 5 將 I<sub>on</sub> 欄標成在 0.6 V 下的資料，並另列核心供應電壓 0.65 V。</p>
+<div class="table-scroll"><table data-reading-table="standard"><caption>Microwind 教學模型的 LL 與 HS 元件</caption><thead><tr><th scope="col">元件／指標</th><th scope="col">LL</th><th scope="col">HS</th></tr></thead><tbody><tr><th scope="row"><span style="white-space:nowrap">NMOS</span> I<sub>on</sub></th><td><span style="white-space:nowrap">1.4 mA/µm</span></td><td><span style="white-space:nowrap">1.7 mA/µm</span></td></tr><tr><th scope="row"><span style="white-space:nowrap">PMOS</span> I<sub>on</sub></th><td><span style="white-space:nowrap">1.3 mA/µm</span></td><td><span style="white-space:nowrap">1.6 mA/µm</span></td></tr><tr><th scope="row"><span style="white-space:nowrap">NMOS</span> I<sub>off</sub></th><td><span style="white-space:nowrap">1 nA/µm</span></td><td><span style="white-space:nowrap">10 nA/µm</span></td></tr><tr><th scope="row"><span style="white-space:nowrap">PMOS</span> I<sub>off</sub></th><td><span style="white-space:nowrap">1 nA/µm</span></td><td><span style="white-space:nowrap">10 nA/µm</span></td></tr></tbody></table></div>
+<p>以 NMOS 為例，HS 的導通電流約為 LL 的 1.7÷1.4＝1.21 倍，漏電則是 10 倍。HS 接近講義的低臨界電壓選項，LL 接近常規臨界電壓選項。這組數字反映兩種元件的取捨，尚不能直接換成電路延遲。反相器的充放電時間還受負載、輸出電壓變化及沿途電流影響。</p>
+<p>切換過程中，V<sub>GS</sub> 與 V<sub>DS</sub> 會改變，電流也跟著變。講義用兩個偏壓點的電流 I<sub>high</sub> 和 I<sub>low</sub> 取平均，得到估算延遲用的有效電流 I<sub>eff</sub>。</p>
+</section><section id="subthreshold-reading"><h2>看對數電流圖時，一格代表什麼？</h2>
+<p>比較漏電時要看閘極電壓很低的區域。若縱軸是 log₁₀|I<sub>D</sub>|，電流放大十倍只移動一個 decade。次臨界擺幅可用 <span class="math-inline">SS＝ΔV<sub>G</sub> ÷ Δlog₁₀|I<sub>D</sub>|</span> 計算，兩點要取在同一偏壓條件下的次臨界區。講義的低漏電範例約為 70 mV/decade，表示該段電流約每增 70 mV 變成十倍。</p>
+<p><strong>自查</strong>　若只知道 HS 的 I<sub>on</sub> 高 21%，能不能說用它做反相器就快 21%？還要知道兩個元件的負載和整段輸出的充放電電流。這個比值只對應表中條件。</p>
+<p>資料採 A8 指定的 Étienne Sicard《Introducing 7-nm FinFET technology in Microwind》，PDF 第 8 頁表 5、第 10–12 頁的 I/V 及次臨界說明。講義的數字屬該教學模型。這篇整理原表與計算比例，電性曲線沒有在站內重跑。</p></section><nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/process-layout/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/finfet-ring-oscillator/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

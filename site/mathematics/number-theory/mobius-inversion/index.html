@@ -1,0 +1,20 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>莫比烏斯反演：從因數加總找回原值｜原理探索所</title><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head><body><a class="skip" href="#main">跳至本文內容</a><header><a class="brand" href="/principle-explorer-pages/courses/">原理探索所</a><a href="/principle-explorer-pages/mathematics/units/divisibility/#article-directory">文章目錄</a></header>
+<main data-article-body id="main"><section class="hero"><div class="eyebrow">數論 / 整除與最大公因數 / 選讀</div><h1 data-search-alias="Möbius inversion|Mobius inversion|莫氏反演">莫比烏斯反演：從因數加總找回原值</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/number-theory-mobius-inversion-cover.svg" width="640" height="262" alt="由 F(12)、F(6)、F(4)、F(2) 分別取正、負、負、正，可抵消其他因數的貢獻並留下 f(12)。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">如果 F(n) 存的是 f 在 n 的所有正因數上的總和，莫比烏斯反演用一組正負權重抵消其他項，只留下 f(n)。以下 n 是正整數，d∣n 表示正整數 d 整除 n。</p></section>
+<section id="weights"><h2 data-topic-terms="莫比烏斯函數|莫比烏斯權重|squarefree">只用不同質因數決定權重</h2>
+<p>莫比烏斯函數記作 μ。令 μ(1)＝1；若有質數 p 使 p²∣n，令 μ(n)＝0；其餘 n 若有 r 個不同質因數，令 μ(n)＝(−1)ʳ。只看 <a href="/principle-explorer-pages/mathematics/number-theory/fundamental-theorem-of-arithmetic/#divisor-count-sum">質因數分解</a>，就能決定權重。</p>
+<h3 id="cancellation" data-topic-terms="莫比烏斯因數和|相反符號配對">為什麼因數和只有 n＝1 時留下 1？</h3>
+<p>把 μ(d) 對 n 的正因數 d 加總。含質數平方因數的 d 貢獻 0，其餘每個 d 恰好對應一個從不同質因數中選出的子集。當 n&gt;1，固定其中一個質因數 p，把沒選 p 的各子集分別配給多選 p 的子集。每一對選取數差 1，符號相反，而且所有項都配完，所以總和為 0。若 n＝1，只有因數 1，和為 1。</p></section>
+<section id="inversion"><h2 data-topic-terms="有限反演|莫比烏斯反演公式|有限雙重求和換序">換個加總順序，只留下 f(n)</h2>
+<p>設 F(n) 是 f(e) 對所有 e∣n 的總和。考察下式，每個 d 都是 n 的正因數：</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mrow><mi>d</mi><mo>∣</mo><mi>n</mi></mrow></munder><mi>μ</mi><mo>(</mo><mi>d</mi><mo>)</mo><mi>F</mi><mo>(</mo><mi>n</mi><mo>/</mo><mi>d</mi><mo>)</mo></mrow><annotation encoding="application/x-tex">\sum_{d\mid n}\mu(d)F(n/d)</annotation></semantics></math>
+<p>展開 F(n/d)，f(e) 出現的條件是 e∣n/d，等同於 de∣n。改成先固定 e，外層就跑遍 n 的正因數；對每個 e，符合 de∣n 的 d 恰是 n/e 的正因數。因此 f(e) 的權重是這些 μ(d) 的和。</p>
+<p>當 e≠n，n/e&gt;1，權重是 0；當 e＝n，n/e＝1，權重是 1。所以上式就是 f(n)。這就是反演公式。每個 n 只有有限個因數，改變加總順序不需要收斂條件。</p></section>
+<section id="totient-check"><h2>用反演核對歐拉函數</h2>
+<p>歐拉函數 φ(n) 數出 1 到 n 裡與 n 互質的數。原先已證明，<a href="/principle-explorer-pages/mathematics/number-theory/primitive-root-existence/#existence">φ 在 n 的各正因數上的值加總是 n</a>。令 f＝φ、F(k)＝k，反演便把 φ(n) 寫成各 μ(d)·n/d 的總和。當 n＝p²（p 是質數），只有 1、p、p² 三個因數；權重依序是 1、−1、0，所以 φ(p²)＝p²−p。</p>
+<details><summary>自查：n＝1 要另外套一條公式嗎？</summary><p>不用。只有 d＝1，所以反演和只剩 μ(1)F(1)＝F(1)＝f(1)。</p></details></section>
+<section id="sources"><h2>來源與回讀</h2><p><a href="https://math.gordon.edu/ntic/ntic.pdf#page=426">Crisman《Number Theory: In Context and Interactive》</a>（2024-06-26，印頁 403–407）：Def 23.1.1、Prop 23.1.4–.5 與 Thm 23.2.1／§23.2.2。因數和的消去在本站用正負子集配對，原書以展開證明；φ 的因數和見原書 Fact 9.5.4 和 Ex 23.2.4，代入反演及質數平方核對為本站補寫。</p><p><a href="/principle-explorer-pages/mathematics/units/divisibility/#extension">回整除單元選讀</a> · <a href="/principle-explorer-pages/mathematics/number-theory/totient/#totient">回讀：歐拉函數</a></p></section></main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

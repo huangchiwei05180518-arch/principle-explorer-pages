@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 01｜跑通第一個設計｜原理探索所</title>
+<meta name="description" content="先跑通模擬，從波形找到輸入改變和暫存器更新的時點。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+<link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/modules-and-waves/">
+<script src="/principle-explorer-pages/systemverilog/legacy-reading.js" defer></script>
+</head>
+<body class="bond"><main class="bond-page sv-foundation sv-practice">
+<header><p class="eyebrow ui-eyebrow"><a href="/principle-explorer-pages/systemverilog/units/first-design/">讀懂第一個設計</a></p>
+<h1>Lab 01｜跑通第一個設計</h1>
+<p class="lede">暫存器像一格記憶：輸入可以先變，裡面存的值要等時脈上升緣才更新。先寫更新邏輯，再用測試台核對三個時間點。</p>
+<nav class="hardware-quick-links sv-lab-actions" aria-label="開始實作">
+<a href="sv-lab01-first-run.zip" data-lab-bundle download>下載實作包（ZIP）</a>
+<a href="#run-commands" data-lab-command-link>模擬指令</a>
+<a href="#check" data-lab-check-link>核對結果</a>
+</nav>
+
+<p class="key-note">實作已併入課文。<a data-reading-destination data-keep-unmapped-fragments href="/principle-explorer-pages/systemverilog/lessons/modules-and-waves/#register-practice">前往課文的選做實作</a>。</p>
+</header>
+<section id="exercise" data-moved-to="/principle-explorer-pages/systemverilog/lessons/modules-and-waves/#register-practice"><h2>完成四位元暫存器</h2>
+<p>沿用課文開頭的四條訊號。<code>d</code> 是要存入的值，<code>q</code> 是目前存的值。請在 TODO 寫出更新邏輯。卡住時，可以<a href="/principle-explorer-pages/systemverilog/lessons/modules-and-waves/#write-register">回課文對照波形與程式</a>。</p>
+<ul>
+<li>每次 <code>clk</code> 從 0 變成 1 時，讀取 <code>rst</code>。</li>
+<li>若 <code>rst</code> 為 1，將 <code>q</code> 清成 0。否則把當下的 <code>d</code> 存入 <code>q</code>。</li>
+<li>兩個上升緣之間，<code>q</code> 保持原值。</li>
+</ul>
+<pre tabindex="0" aria-label="暫存器程式骨架" data-language="systemverilog"><code>module register4(input logic clk, rst, input logic [3:0] d,
+                 output logic [3:0] q);
+  // TODO: Implement the register update logic from the Lab specification.
+endmodule</code></pre>
+<p>先想哪個事件要觸發這段程式，再想重設和正常存值各要寫什麼。寫好後，可以用<a href="#execute">練習版的模擬指令</a>核對。</p>
+<details><summary>看解答</summary>
+<pre tabindex="0" aria-label="暫存器更新邏輯解答" data-language="systemverilog"><code>  always_ff @(posedge clk) begin
+    if (rst) q &lt;= 4'd0;
+    else     q &lt;= d;
+  end</code></pre>
+<p><code>posedge clk</code> 指定上升緣，<code>if (rst)</code> 在這個時點判斷是否清零，所以這是同步重設。10 ns 更新 <code>d</code> 時 <code>q</code> 仍是 0。15 ns 的上升緣過後，<code>q</code> 才變成 9。</p>
+</details>
+</section>
+
+<section id="execute" data-moved-to="/principle-explorer-pages/systemverilog/lessons/modules-and-waves/#register-commands" aria-labelledby="lab-start-title" data-toc-omit>
+<div id="run-commands" data-moved-to="/principle-explorer-pages/systemverilog/lessons/modules-and-waves/#register-commands">
+<h2 id="lab-start-title" data-moved-to="/principle-explorer-pages/systemverilog/lessons/modules-and-waves/#register-commands">執行暫存器測試</h2>
+<p><strong>先備工具</strong> <span data-lab-tools>Icarus Verilog 12.0（<code>iverilog</code> 與 <code>vvp</code>）</span></p>
+<p>兩個版本共用同一份測試台。下載後，在裝有 Icarus Verilog 的終端機切到檔案所在的資料夾。選一個版本執行，兩個版本的波形都會寫入 <code>first_register.vcd</code>。</p>
+<p><a href="first_register_exercise.sv" download>下載練習版 first_register_exercise.sv</a>，寫完 TODO 再執行。</p>
+<pre tabindex="0" aria-label="編譯並執行練習版" data-lab-start data-language="bash"><code>iverilog -g2012 -s tb -o first.vvp first_register_exercise.sv
+vvp first.vvp</code></pre>
+<details id="run-answer" data-moved-to="/principle-explorer-pages/systemverilog/lessons/modules-and-waves/#register-answer" data-reading-details><summary>執行完整解答版</summary>
+<p><a href="first_register.sv" download>下載完整解答版 first_register.sv</a>，可直接執行。</p>
+<pre tabindex="0" aria-label="編譯並執行完整解答版" data-lab-start data-language="bash"><code>iverilog -g2012 -s tb -o first.vvp first_register.sv
+vvp first.vvp</code></pre>
+</details>
+<p><strong>第一輪要看到</strong> <span data-lab-expected>補完練習版或直接跑完整解答版後，應看到 <code>PASS: input changed at 10 ns; register updated at 15 ns</code>，並產生 <code>first_register.vcd</code>。</span></p>
+<p>第一行編譯，第二行執行模擬。若找不到 <code>iverilog</code>，先確認目前環境有裝 Icarus Verilog；若找不到 <code>.sv</code>，先確認終端機所在的資料夾。</p>
+</div>
+</section>
+
+<section id="predict" data-moved-to="/principle-explorer-pages/systemverilog/lessons/modules-and-waves/#worked-check"><h2>用三個時間點核對</h2>
+<p>先沿<a href="/principle-explorer-pages/systemverilog/lessons/modules-and-waves/#worked-check">課文的時脈、重設和資料波形</a>預測結果。想想 10 ns 時 <code>d</code> 已變成 9，<code>q</code> 會是多少？</p>
+<p>有波形檢視器時，開啟 <code>first_register.vcd</code> 並加入 <code>clk</code>、<code>rst</code>、<code>d</code>、<code>q</code>。每次把游標放在指定時間的變化完成後，沿同一條垂直線讀各訊號。也可以直接對照下表。</p>
+<div class="table-scroll"><table data-reading-table="standard" data-reading-rows="暫存器的三個時間點">
+<caption>正常版在三個時間點應看到的結果</caption>
+<thead><tr><th scope="col">時間</th><th scope="col">發生的事</th><th scope="col">重設 rst</th><th scope="col">輸入 d</th><th scope="col">輸出 q</th></tr></thead>
+<tbody>
+<tr><th scope="row">5 ns</th><td>上升緣，重設仍有效</td><td>1</td><td>3</td><td>0</td></tr>
+<tr><th scope="row">10 ns</th><td>下降緣，解除重設並改輸入</td><td>0</td><td>9</td><td>0</td></tr>
+<tr><th scope="row">15 ns</th><td>上升緣，暫存器存入 9</td><td>0</td><td>9</td><td>9</td></tr>
+</tbody></table></div>
+<p><strong>做到這裡：</strong>能指出 <code>d</code> 在 10 ns 先變，<code>q</code> 在 15 ns 才更新。</p>
+</section>
+<section id="check" data-moved-to="/principle-explorer-pages/systemverilog/lessons/modules-and-waves/#register-result"><h2>完成條件</h2>
+<div class="table-scroll"><table data-lab-results data-reading-table="standard" data-reading-rows="實作驗收對照表">
+<caption>暫存器驗收</caption>
+<colgroup><col style="width:4rem"><col><col style="width:5rem"></colgroup>
+<thead><tr><th scope="col">檢查</th><th scope="col">應看到的證據</th><th scope="col">回讀</th></tr></thead><tbody>
+<tr><th scope="row">模擬</th><td>印出 <code>PASS: input changed at 10 ns; register updated at 15 ns</code>，並產生 <code>first_register.vcd</code>。</td><td><a href="/principle-explorer-pages/systemverilog/lessons/modules-and-waves/#write-register">暫存器更新</a></td></tr>
+<tr><th scope="row">波形</th><td>10 ns 輸入變成 9 時，<code>q</code> 仍為 0。直到 15 ns 的上升緣才變成 9。</td><td><a href="/principle-explorer-pages/systemverilog/lessons/modules-and-waves/#worked-check">對照波形</a></td></tr>
+</tbody></table></div>
+<details id="input-12" data-moved-to="/principle-explorer-pages/systemverilog/lessons/modules-and-waves/#register-input-12" data-reading-details><summary>加做｜把輸入改成 12</summary>
+<ol>
+<li>打開 <code>first_register.sv</code>，把 10 ns 送出的輸入改成 <code>d = 4'd12;</code>。</li>
+<li>把測試台檢查的 <code>if (q !== 4'd9)</code> 裡的預期值改為 <code>4'd12</code>。先預測哪一刻輸出會更新，再用<a href="#run-answer">完整解答版的指令</a>重跑。</li>
+</ol>
+<p>通過訊息仍然只寫時間。看新版波形，10 ns 的 <code>q</code> 應為 0，15 ns 的上升緣後應為 12。</p>
+</details>
+</section>
+<details id="reference-examples" data-moved-to="/principle-explorer-pages/systemverilog/lessons/modules-and-waves/#register-practice" data-reading-details data-sv-resource-group><summary>課文範例程式（按需查閱）</summary>
+<details id="rtl-first-step-files" data-moved-to="/principle-explorer-pages/systemverilog/lessons/modules-and-waves/#rtl-first-step-files" data-reading-details>
+<summary>從 Verilog 到 SystemVerilog：logic、always_comb 與 always_ff</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/rtl-first-step/mux_register_compare.sv" download>下載 mux_register_compare.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>iverilog -g2012 -s tb -o mux_register_compare.vvp mux_register_compare.sv
+vvp mux_register_compare.vvp</code></pre>
+</details>
+<details id="module-hierarchy-files" data-moved-to="/principle-explorer-pages/systemverilog/lessons/modules-and-waves/#module-hierarchy-files" data-reading-details>
+<summary>模組階層與參數：換一條接線，哪個輸出會變？</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+
+<p>兩顆暫存器同時寫入輸入 <code>8'hA3</code>。先猜如果四位元實例改接高四位，<code>lo</code> 和 <code>full</code> 各會存下什麼。</p>
+<p><a href="/principle-explorer-pages/systemverilog/module-hierarchy/parameterized_slices.sv" download>下載 parameterized_slices.sv</a> 並跑原版。再只把 <code>low_bits</code> 的 <code>.d(data[3:0])</code> 改為 <code>.d(data[7:4])</code>，保留測試台的預期值並重跑。</p>
+<pre tabindex="0" aria-label="編譯並比對兩顆暫存器" data-language="bash"><code>iverilog -g2012 -s tb -o lesson.vvp parameterized_slices.sv
+vvp lesson.vvp</code></pre>
+<details><summary>核對哪個實例受影響</summary>
+<p>原版印出 <code>lo=3 full=a3</code> 並通過。改接後出現 <code>lo=a full=a3 expected 3 a3</code>。兩顆實例共用模組定義，各有自己的接線，只有 <code>low_bits</code> 的輸出改變。</p>
+</details>
+</details>
+<details id="testbench-structure-files" data-moved-to="/principle-explorer-pages/systemverilog/lessons/modules-and-waves/#testbench-structure-files" data-reading-details>
+<summary>測試台結構｜DUT、測試程式與頂層接線</summary>
+<p>模擬工具 <strong>Verilator 5.048</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/testbench-structure/wired_counter.sv" download>下載 wired_counter.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>verilator --binary --timing --assert --top-module tb wired_counter.sv
+./obj_dir/Vtb
+
+verilator --binary --timing --assert --top-module tb --Mdir obj_fault -DIGNORE_EN wired_counter.sv
+./obj_fault/Vtb</code></pre>
+</details>
+<details id="simulation-time-files" data-moved-to="/principle-explorer-pages/systemverilog/lessons/modules-and-waves/#simulation-time-files" data-reading-details>
+<summary>模擬時間與波形｜從延遲算到觸發時刻</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/simulation-time/pulse_timeline.sv" download>下載 pulse_timeline.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>iverilog -g2012 -s tb -o coarse.vvp pulse_timeline.sv
+vvp coarse.vvp
+
+iverilog -g2012 -s tb -DFINE_PRECISION -o fine.vvp pulse_timeline.sv
+vvp fine.vvp</code></pre>
+</details>
+</details>
+<p><a href="/principle-explorer-pages/systemverilog/units/first-design/#article-directory">回單元目錄</a></p>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body></html>

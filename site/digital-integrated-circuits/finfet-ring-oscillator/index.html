@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>三段環形振盪器如何量出每級延遲？｜原理探索所</title>
+<meta name="description" content="三段環形振盪器如何量出每級延遲？">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>三段環形振盪器如何量出每級延遲？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/finfet-ring-oscillator-cover.svg" width="520" height="152" alt="三個反相器形成回授環，從 S3 波形的相鄰同向交越量週期。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">把三個反相器首尾相連，最後一個輸出的變化會回到第一級。每經一級就翻轉一次，繞完三段回到原位置時會得到相反的電位，所以要再繞一輪才回到同一種邊緣。從波形量一個週期，就能反推每級的平均延遲。</p>
+<section id="ring-and-load"><h2>FO3 的三個負載，只有一個在回授路徑上</h2>
+<p>沿 S1 走到第二級、S2 走到第三級、再從 S3 回到第一級。FO1 時，每個輸出只接回授環上的下一級。FO3 再接兩個相同反相器的閘極。兩個負載反相器的輸出各自到此為止，沒有回到環內，但它們的輸入電容要由對應節點一起充放電。</p>
+<figure><img src="/principle-explorer-pages/digital-integrated-circuits/previews/a8-ring-fo3-wires.svg" width="415" height="232" alt="三段反相器的回授環。每一節點另接兩個反相器閘極，它們的輸出開路。"><figcaption>三個回授節點都能沿線追到下一級。每個 S 節點的兩條負載路最後是空心端點，不會送回環內。</figcaption></figure>
+</section>
+<section id="read-period"><h2>從五個上升交越量四個週期</h2>
+<p>在站內使用 1.8 V、Level 1 MOS 教學電路重跑相同拓撲。每個反相器輸入加 5 fF，輸出加 3 fF；這些是明列的集中負載。等振盪進入穩定區段後，在 S3 找最後五次 0.9 V 上升交越。每次交越以相鄰樣點線性插值，相鄰交越相減可得四個週期，再取平均。</p>
+<figure><img src="/principle-explorer-pages/digital-integrated-circuits/previews/a8-ring-fo3-wave.svg" width="416" height="218" alt="S3 的 ngspice 波形。五個點標 0.9 V 的上升交越，FO3 平均週期 316.28 ps。"><figcaption>橘點都是同一節點、同一閾值、同一方向的交越。頭尾兩點涵蓋四個完整週期。</figcaption></figure>
+<p>若每級具有相同的負載與延遲，完整一圈的上升加下降共經過三次 t<sub>PHL</sub> 與三次 t<sub>PLH</sub>。所以 <span class="math-inline">T＝3(t<sub>PHL</sub>＋t<sub>PLH</sub>)＝6t<sub>pd,avg</sub></span>。這個算式給平均值，單獨的上升與下降延遲仍須逐邊量。</p>
+<div class="table-scroll"><table data-reading-table="standard"><caption>站內三段教學電路的週期與平均級延遲</caption><thead><tr><th scope="col">條件</th><th scope="col">週期</th><th scope="col">頻率</th><th scope="col">平均每級</th></tr></thead><tbody><tr><th scope="row">FO1</th><td>140.57 ps</td><td>7.11 GHz</td><td>23.43 ps</td></tr><tr><th scope="row">FO3</th><td>316.28 ps</td><td>3.16 GHz</td><td>52.71 ps</td></tr></tbody></table></div>
+<p><a href="/principle-explorer-pages/courses/labs/cmos/?experiment=finfet-ring&amp;fanout=3">重開 FO3 接線與波形</a>，再切 FO1。兩組波形用同一時間範圍，可以直接比較上升交越的距離。<a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-A8-ring-fo1-fo3.zip" download>下載原始 CSV、網表與同源圖</a>。</p>
+</section>
+<section id="read-source-conditions"><h2>教材的 7 nm 結果要連同模型條件一起讀</h2>
+<p>原講義的 Figure 25 用三段、FO3、每個元件兩鰭。Figure 26 比較 14 nm 與 7 nm 參考模型，使用的標稱供應電壓分別為 0.85 V 與 0.65 V。跨節點結果同時改了模型與供應電壓。站內實驗則固定自己的模型與供應電壓，只增減負載。</p>
+<p>講義第 20–21 頁的 PVT 範例同時改門檻電壓、遷移率、供電與溫度。讀約 100 GHz 和 250 GHz 時要把它們視為角落設定的結果。這組條件無法單從公開表格重新建立原 FinFET 模型，因此沒有把它們當作站內波形。圖中回授、分支及量週期的方法對照 A8 PDF 第 19–21 頁 Figure 25–26、Table 8。</p>
+<p><strong>自查</strong>　用相鄰上升與下降交越的間隔除以六會有什麼問題？這只跨一個高電位區間。要先從同方向的交越求整個週期，再算每級平均。</p>
+</section><nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/process-layout/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/finfet-sram-layout/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

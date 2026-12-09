@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<title>Three steps from 000 to 111 flip one bit each. Each intermediate word is one step from its nearer endpoint.</title>
+<defs>
+<marker id="tip0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#7ae0c9" stroke-width="2"/></marker>
+<marker id="tip1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#f8ca8a" stroke-width="2"/></marker>
+<marker id="tip2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#ff9988" stroke-width="2"/></marker>
+</defs>
+<rect x="0.00" y="0.00" width="640.00" height="262.00" fill="#10202b" stroke="none" stroke-width="2"/>
+<path d="M126.00 129.00L199.00 129.00" fill="none" stroke="#34505b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="162.00" y="107.00" text-anchor="middle" font-size="23" fill="#acc2c8" font-weight="620">1 bit</text>
+<circle cx="84.00" cy="129.00" r="37" fill="#1e5050" stroke="#7ae0c9" stroke-width="2"/>
+<text x="84.00" y="138.00" text-anchor="middle" font-size="26" fill="#f1f5eb" font-weight="620">000</text>
+<path d="M283.00 129.00L356.00 129.00" fill="none" stroke="#34505b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="319.00" y="107.00" text-anchor="middle" font-size="23" fill="#acc2c8" font-weight="620">1 bit</text>
+<circle cx="241.00" cy="129.00" r="37" fill="#1e5050" stroke="#7ae0c9" stroke-width="2"/>
+<text x="241.00" y="138.00" text-anchor="middle" font-size="26" fill="#f1f5eb" font-weight="620">001</text>
+<path d="M440.00 129.00L513.00 129.00" fill="none" stroke="#34505b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="476.00" y="107.00" text-anchor="middle" font-size="23" fill="#acc2c8" font-weight="620">1 bit</text>
+<circle cx="398.00" cy="129.00" r="37" fill="#574432" stroke="#f8ca8a" stroke-width="2"/>
+<text x="398.00" y="138.00" text-anchor="middle" font-size="26" fill="#f1f5eb" font-weight="620">011</text>
+<circle cx="555.00" cy="129.00" r="37" fill="#574432" stroke="#f8ca8a" stroke-width="2"/>
+<text x="555.00" y="138.00" text-anchor="middle" font-size="26" fill="#f1f5eb" font-weight="620">111</text>
+<path d="M83.00 199.00L241.00 199.00" fill="none" stroke="#7ae0c9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M398.00 199.00L555.00 199.00" fill="none" stroke="#f8ca8a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="162.00" y="231.00" text-anchor="middle" font-size="24" fill="#7ae0c9" font-weight="620">≤1 from 000</text>
+<text x="478.00" y="231.00" text-anchor="middle" font-size="24" fill="#f8ca8a" font-weight="620">≤1 from 111</text>
+</svg>

@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>兩級動態閘直接串接，為什麼會提早放電｜原理探索所</title>
+<meta name="description" content="比較兩級動態閘直接串接和加級間反相器的時序。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>兩級動態閘直接串接，為什麼會提早放電</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/domino-cascade-cover.svg" width="520" height="152" alt="兩級動態閘之間加入一個反相器。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">第一級動態節點 D1 和第二級動態節點 D2 都在預充時拉高。若把 D1 直接接到第二級的下拉閘極，評估一開始，第二級會先看到上一拍預充留下的高電位。即使正確的輸入資訊還沒抵達，第二級也可能已經放電。</p>
+<figure>
+<img src="/principle-explorer-pages/digital-integrated-circuits/previews/domino-cascade-path.svg" alt="上方由第一級動態節點 D1 直接驅動下級。下方先把 D1 反相，改由 O1 驅動。" />
+<figcaption aria-hidden="true">上方由第一級動態節點 D1 直接驅動下級。下方先把 D1 反相，改由 O1 驅動。</figcaption>
+</figure>
+<section id="a5-fig927-fixed-input">
+<h2>A 固定為 1，第二級為什麼仍會放錯？</h2>
+<p>講義圖 9.27 的 A 一開始就維持高電位，不是等到評估開始才變高。兩級使用同一個時鐘 φ，第一級輸出 X 直接接到第二級的下拉閘極；Y 是第二級輸出。照穩定的邏輯結果看，A 為高會使 X 變低，Y 應該保持高。問題出在 X 變低以前。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/digital-integrated-circuits/domino-cascade/domino-fig927-fixed-circuit.native.svg" alt="兩級動態閘由同一時鐘控制；第一級的 X 直接接到第二級資料 NMOS 閘極，A 全程維持高。"><figcaption>圖 9.27 同一接法重製。X、Y 分別對應本篇其餘段落的 D1、D2。</figcaption></figure>
+<ol>
+<li><strong>預充（φ 低）。</strong>A 雖然已高，底部的時鐘管仍關著，X、Y 都能被充高。</li>
+<li><strong>剛進評估（φ 轉高）。</strong>兩級的預充關閉、底部開關打開。第一級開始把 X 拉低；但 X 還沒有立刻降下來，第二級暫時看見高電位，Y 已開始放電。</li>
+<li><strong>再往後。</strong>X 降低後，第二級下拉也關上；預充管仍關閉，Y 不會在這一輪被拉回去。到下一次 φ 轉低，兩級才重新預充。</li>
+</ol>
+<figure data-reader-visual><img src="/principle-explorer-pages/digital-integrated-circuits/domino-cascade/domino-fig927-fixed.native.svg" alt="A 始終維持高；φ 轉高時 X 與 Y 下沉，Y 實際低於應維持的高電位虛線；下一次預充時 X、Y 都恢復。"><figcaption>虛線是理想上 Y 應維持的高電位，不是量測曲線。示意模型中，1.055 ns 的 X 約 1.53 V、Y 約 0.93 V；4.8 ns 的 Y 仍僅約 0.07 V；下一次預充時兩點回到約 1.8 V。時間與電壓是示意重跑，不是原講義的量測值。</figcaption></figure>
+<p><a href="/principle-explorer-pages/courses/labs/cmos/?experiment=domino&amp;a5Case=domino-fig927-fixed">以圖 9.27 的固定 A 案例重跑並匯出</a>。下一節的級間反相器是另一種接法；後面的延遲輸入則是另一個示範，不是這張原圖的條件。</p>
+<div id="check-a5-fig927-fixed-input" data-reader-check="">
+<h3>自查｜如果第二級等 X 夠低才開始評估？</h3>
+<p>A 仍固定為 1。假設第一級照原本的時刻評估，第二級則保持在預充，直到 X 已低到足以關閉第二級的資料 NMOS，才切到評估；用理想開關判斷，忽略漏電與耦合。Y 會像共用同一個時鐘時那樣誤放電嗎？為什麼？</p>
+<details><summary>核對第二級開始時的接地路徑</summary><p>不會。第二級還在預充時，Y 先被充高，底部開關也沒打開。等第二級開始評估時，底部開關雖然打開，但 X 已經低，控制的資料 NMOS 關閉，Y 沒有完整的接地路徑。這個判斷只用題設的理想條件，不能代替實際時序驗證。</p></details>
+</div>
+<p class="figure-note">主教材：周世傑《A5 組合電路》，印刷頁 5-9（PDF 第 9 頁），圖 9.27；自查為自製。</p>
+</section>
+<section id="把預充的高電位轉成下級的低電位" class="level2">
+<h2>把預充的高電位轉成下級的低電位</h2>
+<p>在 D1 後加一顆反相器，輸出記為 O1，再用 O1 驅動第二級。預充時 D1 高、O1 低，第二級下拉路徑關閉。在理想操作且第一級輸入符合單調條件時，評估中的 D1 只可能保持高，或因第一級下拉而由高變低。對應的 O1 只可能保持低，或由低變高。這個只朝一個方向變化的條件，讓下級不用擔心已放電後又收到「不該放電」的訊號。</p>
+</section>
+<section id="a5-fig928-domino-and">
+<h2>兩級 Domino AND 讓第二級等到有效輸入</h2>
+<p>圖 9.28 把每級都畫完整：第一級的 A、B 要同時導通，才會把動態節點 W 拉低；第一顆反相器把 W 的下降變成 X 的上升。第二級用 X、C 串聯，動態節點 Y 的下降再經第二顆反相器，變成 Z 的上升。兩級共用 φ。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/digital-integrated-circuits/domino-cascade/domino-fig928-abc-high-circuit.native.svg" alt="共用 φ 的兩級 Domino；第一級 A 和 B 串聯，W 接反相取得 X；第二級 X 和 C 串聯，Y 接反相取得 Z。"><figcaption>圖 9.28(a)、(c) 的接線和等效關係。只有在正常評估完成後才讀成 X＝A·B、Z＝X·C；預充時不把它當成一直有效的 CMOS AND。</figcaption></figure>
+<p>當 φ 低，W、Y 先充高，所以 X、Z 都低。當 φ 高且 A、B、C 都維持高，W 先降，X 才升；等 X 升高，Y 才能降，最後 Z 才升。下一次預充會把 W、Y 拉回高位，X、Z 回到低位。若 C 在評估前就維持低，第一級仍照常動作，但第二級下拉路徑不通，Z 不會升高。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/digital-integrated-circuits/domino-cascade/domino-fig928-abc-high.native.svg" alt="φ 控制預充與評估；全高案例在評估時依序 W 下降、X 上升、Y 下降、Z 上升，下一次預充時回到原位。"><figcaption>圖 9.28(b) 的四個訊號。曲線為示意 SPICE 重跑，時刻和元件尺寸不是原講義量測；兩顆反相器標成偏重上升輸出的設計意圖，不保證每種負載都更快。</figcaption></figure>
+<p><a href="/principle-explorer-pages/courses/labs/cmos/?experiment=domino&amp;a5Case=domino-fig928-abc-high">重開 A、B、C 都高的波形</a>，或<a href="/principle-explorer-pages/courses/labs/cmos/?experiment=domino&amp;a5Case=domino-fig928-c-low">只把 C 切成低</a>，比較評估結束時的 X 與 Z。</p>
+<div id="check-a5-fig928-domino-and" data-reader-check="">
+<h3>自查｜C 明明是高，Z 為什麼不會升？</h3>
+<p>改成 A＝1、B＝0、C＝1，三個輸入從預充前到評估結束都維持不變。使用上圖的接線，忽略漏電與耦合。評估結束時 W、X、Y、Z 分別為高或低？哪個接點使第二級無法放電？</p>
+<details><summary>核對四個節點</summary><p>W 高、X 低、Y 高、Z 低。B 的下拉管不通，W 保持高，經第一顆反相器後 X 保持低。雖然 C 為高，第二級由 X 控制的資料管仍然關閉，Y 不能放電，第二顆反相器的 Z 因此維持低。</p></details>
+</div>
+<p>這類 Domino 閘的資料輸入多只接 NMOS，所以不必同時驅動一個互補 PMOS。若沒有 keeper，理想評估期預充管關閉，下拉不用和上拉爭電流。另一方面，每級要用反相器把動態節點的下降變成下一級能用的上升，還要讓 φ 驅動預充管和圖 9.28 的底部開關。這種直接串接依賴非反相級間邏輯；大扇出時，反相器也能作為緩衝。比較成同樣的 AND 功能時，以該圖那種帶底部開關的單級作例，N 個輸入的 Domino 共 N＋4 顆電晶體，靜態 NAND 再接反相器則是 2N＋2 顆；N＝2 時都是六顆。這是接法的數量比較，不是速度或功耗保證。</p>
+<p class="figure-note">主教材：周世傑《A5 CMOS Circuit and Logic Design》，印刷頁 5-10（PDF 第 10 頁），圖 9.28(a)–(c)；自查為自製。</p>
+</section>
+<section id="a5-fig929-compound-domino">
+<h2>複合 Domino 選擇器：分兩組找出被選的資料</h2>
+<p>圖 9.29 要從 D0 到 D7 中選一筆。它把八條下拉支路分成兩組，每組四條；一條支路要同時有選擇訊號 S 與資料 D 為高，才會導通。這一圖沒有前例的時鐘下拉管：φ 控制的是兩組的預充管，不會在預充時另外替下拉網路切斷接地。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/digital-integrated-circuits/domino-cascade/domino-fig929-mux-circuit.native.svg" alt="兩組各四條串聯支路分別接到 W0、W1，由共用 φ 預充；W0 與 W1 接到靜態 NAND，輸出 Y。"><figcaption>圖 9.29 的接線。末級原圖用輸入帶反相泡泡的 OR 畫法；它和以 W0、W1 為輸入的 NAND 等效。原圖的 H 表示末級偏重輸出上升（HI-skew）。</figcaption></figure>
+<p>預充時要避免任何 S、D 同時讓一路導通；示例讓資料都先維持低，再在 φ 轉高後送入要讀的值。W0、W1 預充為高，Y 為低。進入評估後，只要第 0 至 3 路有一條導通，W0 就往低；第 4 至 7 路同樣控制 W1。只要有一個 W 被拉低，末級 NAND 就讓 Y 變高。</p>
+<p>因此評估成立後，Y 是每項 <code>Sᵢ·Dᵢ</code> 的 OR。<strong>只有恰好一個 S 為高</strong>，結果才是選取對應的 D。若同時選兩路，電路算的是兩筆資料的 OR，不能當成一般多工器選中其中一筆。把支路拆開可減少單一動態節點掛著的支路接點，但是否較快仍取決於負載、尺寸與末級閘。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/digital-integrated-circuits/domino-cascade/domino-fig929-mux.native.svg" alt="示意模擬：只選 S2 且 D2 在評估期為高，W0 下沉，W1 保持高，輸出 Y 升高。"><figcaption>同一例的示意波形。輸入時刻、電壓和尺寸不是講義量測；資料在有效觀察期間只會保持低或由低變高。先讀值，再把資料清低，最後才回到預充。</figcaption></figure>
+<p>在工作台比較<a href="/principle-explorer-pages/courses/labs/cmos/compound-domino/?case=one">選 D2＝1</a>、<a href="/principle-explorer-pages/courses/labs/cmos/compound-domino/?case=zero">選 D6＝0</a>，或<a href="/principle-explorer-pages/courses/labs/cmos/compound-domino/?case=multi">兩路同時選取</a>。</p>
+<div id="check-a5-fig929-compound-domino" data-reader-check="">
+<h3>自查｜沒被選的資料是 1，能改變結果嗎？</h3>
+<p>預充已完成，現在是評估期。只有 S5 為高，D5 一直為低；未被選的 D1 在評估時升高，其餘資料為低。忽略漏電和耦合。此時 W0、W1、Y 分別維持什麼電位？指出 D1 那條支路不能放電的原因。</p>
+<details><summary>核對選擇訊號與三個節點</summary><p>W0、W1 都維持高，Y 維持低。D1 雖然為高，但與它串聯的 S1 為低，沒有接地路徑；被選的第 5 路又因 D5 低而不通。因此兩組都不放電。</p></details>
+</div>
+<p class="figure-note">主教材：周世傑《A5 CMOS Circuit and Logic Design》，印刷頁 5-11（PDF 第 11 頁），圖 9.29；自查為自製。</p>
+</section>
+<section id="a5-fig846-np-domino">
+<h2>NP Domino：讓 N 型和 P 型動態閘交替接</h2>
+<p>前面看過的 <a href="#把預充的高電位轉成下級的低電位">Domino</a> 會在 N 型動態閘後加反相器，使下一級收到只往上升的訊號。另一種接法是交替使用 N 型、P 型動態閘：第一級往下降，正好能打開第二級的 PMOS；第二級往上升，又能打開第三級的 NMOS。這樣，交替級之間可以直接使用動態節點，不必每級都插入一個反相器。</p>
+<h3>先準備，再讓訊號傳下去</h3>
+<p>在原圖 8.46(a)，時脈 φ＝0 先把三個動態節點依序準備成 1、0、1。第一級高電位讓下一級的 PMOS 截止；第二級低電位讓第三級的 NMOS 截止。進入 φ＝1 評估後，若輸入讓第一級放電，第二級才可能充電，第三級才可能放電，實際變化還要看各級其餘輸入。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/digital-integrated-circuits/domino-cascade/a5-846a-simplified.svg" alt="X1 直接控制 P 級，X2 直接控制下一個 N 級；第一、三級受 φ 控制，中間級受反相時脈控制。"><figcaption>圖 8.46(a) 的相位與連接。模擬用一顆電晶體代表各級邏輯網路，不用此圖比較速度。</figcaption></figure>
+<h3 id="np-domino-parallel-p">P 型動態閘：兩條並聯的上拉路徑</h3>
+<p>圖 8.46(b) 是一個具體的 P 級。準備時，下方 NMOS 把 Y 拉低。評估時，上方 PMOS 接通供電；A 或 B 只要有一個為低，就有一條路徑可把 Y 拉高。A、B 都高，兩條路都不通，Y 在本例仍是低。評估穩定後，輸入 00、01、10、11 的 Y 依序為 1、1、1、0。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/digital-integrated-circuits/domino-cascade/a5-846b-parallel-p.svg" alt="上方時脈 PMOS 與下方預放電 NMOS 共用反相時脈；A、B 控制兩條並聯的 PMOS。"><figcaption>圖 8.46(b)：反相時脈控制供電及預放電，A、B 各控制一條並聯的資料支路。</figcaption></figure>
+<h3 id="np-domino-branch-inverters">反相器只加在同型分支</h3>
+<p>圖 8.46(c) 的 N → P → N 主線仍直接相接。要將第一個 N 級的結果送往另一個 N 級，或將 P 級結果送往另一個 P 級，才另外取反相後的訊號。同一個動態節點原來通往相反型級的分支仍然保留。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/digital-integrated-circuits/domino-cascade/a5-846c-branch-inverters.svg" alt="兩顆反相器只接向其他同型級的支路，不插在中央 N、P、N 主線。"><figcaption>圖 8.46(c)：用分支圖區分原訊號和反相訊號。中央三個方框代表各級，不另重繪內部電晶體。</figcaption></figure>
+<h3 id="np-domino-replay">在同一例中看變化</h3>
+<p>講義假設評估期間外部輸入穩定。這裡的示例刻意在評估期讓輸入 A 上升，觀察允許的變化方向，再讓 A 回低，觀察本例的暫留。短脈衝能否傳過去，仍取決於脈寬、負載及剩餘的評估時間；不把示例當成所有電路的保證。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/digital-integrated-circuits/domino-cascade/trigger-wave.svg" alt="由上到下是兩條互補時脈、A 與 X1、X2、X3。受觸發後三個節點由 101 變成 010，回到準備相時復位。"><figcaption>從同一簡化模型匯出的示意波形；電壓、尺寸與時間不是講義量測。</figcaption></figure>
+<p><a href="/principle-explorer-pages/courses/labs/cmos/np-domino-phase/?case=trigger">重開三段波形</a>，或看<a href="/principle-explorer-pages/courses/labs/cmos/np-domino-phase/variants.html?variant=B01">P 型並聯與分支的取樣</a>。</p>
+
+<div id="check-a5-fig846-np-domino" data-reader-check>
+<h3>自查｜下一級為什麼沒有一開始就導通？</h3>
+<p>以第一級 N 型、第二級 P 型、第三級 N 型為例。若第一級是高、第二級是低，先指出前兩條跨級訊號各令下級輸入電晶體導通還是截止。評估時第一級若由高變低，第二級那顆受控電晶體的狀態如何改變？</p>
+<details><summary>核對跨級觸發</summary><p>第一級的高電位令第二級的 PMOS 截止；第二級的低電位令第三級的 NMOS 截止。第一級改為低電位時，前一顆 PMOS 轉為導通，但第二級能否充電仍取決於其餘接線和評估條件。</p></details>
+</div>
+<p class="figure-note">主教材：周世傑《A5 CMOS circuit and logic design》，印刷頁 5-13 §5.2.2，圖 8.46。</p>
+</section>
+<section id="a5-q-reset-p514">
+<h2>Q 為什麼要在下一輪評估前把節點 ② 清掉？</h2>
+<p>上一輪留在內部節點的電荷，會影響下一輪，即使沒有新的充電路徑。第 5-14 頁的接法，在節點 ② 和地之間多放一顆受時脈控制的 NMOS，講義稱它為 Q。<strong>這張圖使用 φ＝1 準備、φ＝0 評估</strong>，不要直接沿用前面圖 8.46(a) 的相位標法。講義把三個輸入寫成反相訊號，兩輪評估依序是 Ā、B̄、C̄ᵢ＝001、111；模型用開關保留這兩輪的導通情形。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/digital-integrated-circuits/domino-cascade/q-reset-circuit.native.svg" width="754" height="239" alt="局部模型：M1 控制 ② 與 ③ 是否相連。準備時新增的 Q 將 ② 接地，原有支路將 ③ 接地。" /><figcaption>黑綠色的 ③ 接地支路在兩個版本都存在；只有橘色的 ② 支路 Q 是新增的。原圖的 M1 是由左級輸出控制的 PMOS；這裏用理想開關表示它何時導通，沒有重建整個加法器。</figcaption></figure>
+<ol>
+<li><strong>第一輪評估：</strong>② 充高，M1 沒把 ② 與 ③ 接在一起，③ 仍低。</li>
+<li><strong>第二輪準備：</strong>③ 被清為低；沒有 Q 時，② 沒有新的放電路徑，可能保留上一輪的電荷。有 Q 時，φ 為高，Q 把 ② 先放到地。</li>
+<li><strong>第二輪評估：</strong>φ 轉低，Q 截止。若 M1 接通，沒有 Q 的 ② 將一部分電荷分給 ③，因此 ② 下降、③ 上升；有 Q 時，兩點原本都低，便沒有同一種殘留電荷可推高 ③。</li>
+</ol>
+<figure data-reader-visual><img src="/principle-explorer-pages/digital-integrated-circuits/domino-cascade/q-reset-wave.native.svg" width="754" height="325" alt="兩輪比較。無 Q 時，節點 ② 在第二輪準備仍高；M1 接通後兩點到中間電位。有 Q 時，第二輪準備會先清掉 ②，兩點在第二輪評估維持接近低電位。" /><figcaption>同一組教學模型的 ngspice 波形，只改有無 Q。中間電位取決於電容、開關和負載，不能用這張圖判定原電路的邏輯門檻或速度。</figcaption></figure>
+<p>這不是 <a href="/principle-explorer-pages/digital-integrated-circuits/dynamic-charge-sharing/#a5-fig834-enhanced-keeper">keeper 在評估時補電</a>。Q 做的是<strong>先清掉</strong>特定內部節點殘留的電荷，到了評估時就退出；不表示所有電荷分享都被消除。可在<a href="/principle-explorer-pages/courses/labs/cmos/np-domino-phase/q-reset.html">雙週期工作區</a>重跑同樣條件、匯出波形與網表。</p>
+<div id="check-a5-q-reset-p514" data-reader-check>
+<h3>自查｜若 M1 在第二輪沒有導通？</h3>
+<p>只看圖中的局部模型，拿掉 Q，並讓 M1 在第二輪評估始終截止。當時 ② 仍有上一輪留下的電荷，③ 會因此升高嗎？若換回有 Q，哪個節點在第二輪準備時就已經不同？</p>
+<details><summary>核對兩個節點</summary><p>③ 不會因這條路徑升高。M1 截止，②、③ 沒接起來，② 的殘留無法傳到 ③。換回有 Q 時，② 在第二輪準備就被拉低；③ 原本已由自己的準備路徑拉低。</p></details>
+</div>
+<p class="figure-note">主教材：周世傑《A5 CMOS Circuit and Logic Design》，印刷頁 5-14 §5.2.2。局部模型、取樣與自查為教學重建，不是原講義實測。</p>
+</section>
+
+<section id="modl-shared-carry">
+<h2>同一條進位網路，可以讀出四個輸出嗎？</h2>
+<p>前面用一個動態節點接反相器，讀出一個 Domino 閘的結果。現在要同時求四個進位 C₁～C₄。若各畫一組電路，算 C₄ 的網路會重做低位的工作。多輸出 Domino 邏輯（MODL）把重複的放電支路接成一條共用網路，在四個位置各接一個反相器讀出進位。</p>
+<p>第 i 級先由該位的兩個輸入 aᵢ、bᵢ 算出兩個控制訊號：<b>gᵢ = aᵢ AND bᵢ</b>，表示這一級自己產生進位；<b>pᵢ = aᵢ XOR bᵢ</b>，表示這一級把前面的進位傳下去。C₀ 是整顆加法器的輸入進位。</p>
+<p><b>Cᵢ = gᵢ OR (pᵢ AND Cᵢ₋₁)</b></p>
+<p>這裏按圖的輸出將級數從 1 開始。講義公式把最低位的輸入編為 0，因此寫成 Cᵢ₊₁ = gᵢ OR (pᵢ AND Cᵢ)，意思相同。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/digital-integrated-circuits/domino-cascade/modl-standalone-c4.svg" alt="獨立 C4 前綴只有 n4 接預充和輸出反相器"><figcaption>圖 8.44(a) 的 C₄ 前綴。C₁～C₄ 各有自己一組，這裏只畫最長的一組；其餘可在操作頁切換。</figcaption></figure>
+<figure data-reader-visual><img src="/principle-explorer-pages/digital-integrated-circuits/domino-cascade/modl-shared.svg" alt="共用網路的 n1 至 n4 各自預充並反相輸出，底部只用一顆評估開關"><figcaption>圖 8.44(b) 的共用網路。同一條放電網路，四個動態節點 n₁～n₄ 各有自己的預充 PMOS 和輸出反相器。兩圖皆以 A=11、B=1、C₀=0 的評估狀態比較；紅線標出能通到地的放電路徑。</figcaption></figure>
+<p>這一張原圖（與上一張圖的相位標法不同）的 <b>φ=0 是預充</b>，接地路徑斷開，n₁～n₄ 充成 1；<b>φ=1 是評估</b>，預充斷開，具備接地路徑的 nᵢ 才降成 0。因為後面反相，<b>nᵢ 放電，代表 Cᵢ 變成 1</b>。</p>
+<p>每個有獨立輸出的動態節點都先充高。評估時若接到另一個已預充的節點，比接到原先電位較低的節點更不容易因<a href="/principle-explorer-pages/digital-integrated-circuits/dynamic-charge-sharing/">電荷分享</a>而掉電壓。這只降低風險，不代表每個內部節點都已預充；本頁的理想開關模型也不計算這種電壓變化。</p>
+<p>為什麼共用後不會讓高位拖低前一級？看第 2 級：若 n₂ 想沿 g₂ 接地，又想透過 p₂ 把 n₁ 一起放電，g₂ 與 p₂ 必須同時導通。但 g₂=1 代表兩個輸入都為 1，此時 XOR 算出的 p₂=0；反向的路就斷了。這是合法輸入下的保護，不是這條線只能朝一個方向導電。</p>
+<p><a href="/principle-explorer-pages/courses/labs/cmos/modl-carry/?a=11&amp;b=1&amp;c=0&amp;phase=1&amp;branch=shared">重開同一接線，切換預充與評估</a>。操作頁每次都從完整預充開始，以固定輸入比較評估結果。這是理想開關模型，不模擬評估途中切換輸入，也不提供延遲、電壓或寄生效應的量測。</p>
+<div id="check-modl-shared-carry" data-reader-check>
+<h3>自查｜哪一級會誤放電？</h3>
+<p>令 A=B=0、C₀=0，φ=1。正常時 C₁ 應是多少？若刻意讓 p₂=g₂=1，共用網路與獨立 C₁ 網路的 C₁ 會相同嗎？請指出共用網路中可能的放電路徑。</p>
+<details><summary>核對 C₁ 和放電路徑</summary><p>正常時 C₁=0。強制後，n₁ 可經 p₂ 到 n₂，再經 g₂ 與評估開關接地；共用網路的 n₁ 變 0，因此 C₁=1。獨立 C₁ 網路沒有這兩顆第 2 級開關，C₁ 仍為 0。</p></details></div>
+<p>教材：周世傑《A5 CMOS Circuit and Logic Design》，§5.2.3，第 5-15 頁 Fig. 8.44(a)、(b)。</p>
+</section>
+<section id="把第一級輸入延到-2-ns" class="level2">
+<h2>把第一級輸入延到 2 ns</h2>
+<p>固定相同的時鐘及輸出負載。時鐘從 1 ns 開始上升，輸入 A 在 2 ns 才開始上升。於 A 上升前的 1.8 ns 與評估結束前的 4.8 ns，分別觀察第二級的動態節點 D2。</p>
+<div class="table-scroll"><table data-reading-table="standard" aria-label="不同級聯接法與輸入下的動態節點 D2 電壓">
+<caption>三種接法與輸入下，第二級節點 D2 的取樣值</caption>
+<thead>
+<tr>
+<th>接法／輸入</th>
+<th style="text-align: right;">1.8 ns 的 D2</th>
+<th style="text-align: right;">4.8 ns 的 D2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>直接串接，A 在 2 ns 上升</td>
+<td style="text-align: right;">接近 0 V</td>
+<td style="text-align: right;">接近 0 V</td>
+</tr>
+<tr>
+<td>加級間反相器，A 在 2 ns 上升</td>
+<td style="text-align: right;">約 1.8 V</td>
+<td style="text-align: right;">接近 0 V</td>
+</tr>
+<tr>
+<td>加級間反相器，A 一直為低</td>
+<td style="text-align: right;">約 1.8 V</td>
+<td style="text-align: right;">約 1.8 V</td>
+</tr>
+</tbody>
+</table></div>
+<p>第一列在 A 還是低電位時就把 D2 拉低。評估期間的預充 PMOS 已關，後續即使 D1 降低、關閉第二級下拉，也不會把已失去的電荷補回來。加級間反相器的一組則等到 A 真正上升後，D2 才放電。這是兩級同相時鐘的單調性示範，實際設計還要考慮時鐘斜率、漏電、電荷分享與 keeper 競爭。</p>
+<figure>
+<img src="/principle-explorer-pages/digital-integrated-circuits/previews/domino-cascade-waveforms.svg" alt="直接串接約在 1 ns 後過早放電，插入反相器的電路等待 2 ns 後的輸入。" />
+<figcaption aria-hidden="true">直接串接約在 1 ns 後過早放電，插入反相器的電路等待 2 ns 後的輸入。</figcaption>
+</figure>
+<p><strong>自查</strong>　只看 4.8 ns 會不會找出直接串接的問題？兩種接法最後可能同為低電位，必須看 A 上升前的 D2 或直接比較事件順序。</p>
+<p>可在 CMOS 電路實驗平台切換條件、查看波形並下載本次網表。<a href="/principle-explorer-pages/courses/labs/cmos/?experiment=domino">開啟實驗</a></p>
+<p>教材對照為交大周世傑 A5 PDF 第 9–12 頁。</p>
+</section>
+
+<p><a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-U4-a5-spice.zip" download>下載十組 SPICE 網表、原始資料和量測結果</a>。</p>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/combinational-cmos/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/transmission-gate-mux/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>有分支的路徑如何反推閘尺寸｜原理探索所</title>
+<meta name="description" content="用固定的入口與末端負載反推中間兩級尺寸。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>有分支的路徑如何反推閘尺寸</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/branched-gate-sizing-cover.svg" width="520" height="152" alt="三級主路徑在第一級後另外驅動一條支路。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">上一課算過整條路徑的 effort。這次從終端 96 fF 往前推，決定一顆 NAND2 和一顆反相器各要給前級多大的輸入負載。</p>
+<section id="先鎖住路徑和入口" class="level2">
+<h2>先鎖住路徑和入口</h2>
+<p>沿主路徑依序是反相器、NAND2、反相器。第一級的輸入電容固定 3 fF。第一級輸出同時驅動兩個尺寸相同的 NAND2 輸入，各為 x fF，只有一個在主路上。最後一級反相器的輸入是 y fF，輸出接 96 fF。支路的 NAND2 尺寸和主路一起改，所以這例第一級的分支努力維持 2。</p>
+<figure>
+<img src="/principle-explorer-pages/digital-integrated-circuits/previews/branched-path.svg" alt="第一級反相器同時接兩顆 NAND2 的各一個輸入，主路經另一級反相器到 96 fF 終端。" />
+<figcaption aria-hidden="true">第一級反相器同時接兩顆 NAND2 的各一個輸入，主路經另一級反相器到 96 fF 終端。</figcaption>
+</figure>
+<p>以寬度比估 g。反相器的 NMOS、PMOS 寬度取 1、2，輸入寬度合計 3。NAND2 的下拉有兩顆串聯，近似各取寬度 2，單顆 PMOS 維持寬度 2，於是每個輸入的寬度合計 4，g≈4/3。取反相器寄生延遲 p≈1、NAND2 p≈2。</p>
+</section>
+<section id="從最後一級往回推" class="level2">
+<h2>從最後一級往回推</h2>
+<p>G＝4/3、B＝2、H＝96/3＝32，因此 F＝85.33。三級 effort 的乘積固定，把每級設為 f＝F^(1/3)≈4.40，可以讓 effort 延遲總和最低。</p>
+<ol type="1">
+<li>最後一級直接看 96 fF，1×96/y＝f，得到 y≈21.81 fF。</li>
+<li>NAND2 驅動 y，(4/3)×y/x＝f，得到 x≈6.60 fF。</li>
+<li>第一級看到兩個 x。代回 1×(2x/3)≈4.40，確認符合入口 3 fF。</li>
+</ol>
+</section>
+<section id="把尺寸放回同一份教學模型" class="level2">
+<h2>把尺寸放回同一份教學模型</h2>
+<p>在 ngspice 裡保留相同的輸入邊緣和 96 fF 末端負載。NAND2 一個輸入固定高電位，主路量另一個輸入到輸出。兩種尺寸都使用 Level 1 教學模型，輸入和輸出寄生用顯式電容，支路用等值電容表示。比較輸入上升到輸出下降的 0.9 V 交越時間。</p>
+<div class="table-scroll"><table data-reading-table="standard" aria-label="各種閘尺寸方案的邏輯努力延遲與 ngspice 結果">
+<thead>
+<tr>
+<th>方案</th>
+<th>x、y</th>
+<th style="text-align: right;">邏輯努力延遲</th>
+<th style="text-align: right;">ngspice</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>單位閘</td>
+<td>4、3 fF</td>
+<td style="text-align: right;">39.67</td>
+<td style="text-align: right;">218.94 ps</td>
+</tr>
+<tr>
+<td>等 effort</td>
+<td>6.60、21.81 fF</td>
+<td style="text-align: right;">17.21</td>
+<td style="text-align: right;">133.38 ps</td>
+</tr>
+</tbody>
+</table></div>
+<figure>
+<img src="/principle-explorer-pages/digital-integrated-circuits/previews/sizing-waveforms.svg" alt="相同的輸入邊緣下，等 effort 方案的輸出先下降並穿越 0.9 V。" />
+<figcaption aria-hidden="true">相同的輸入邊緣下，等 effort 方案的輸出先下降並穿越 0.9 V。</figcaption>
+</figure>
+<p>等 effort 在這兩個方案中較快。正規化延遲和 ps 分別來自兩個模型，數值比例也不同。若支路改成固定 4 fF，分支努力會跟 x 一起改，就不能先把 B 鎖成 2。若閘尺寸離散或線路負載大，手算後還要比較可用的相鄰尺寸與實際時序。</p>
+<p>可在 CMOS 電路實驗平台切換條件，直接用 ngspice 重跑。<a href="/principle-explorer-pages/courses/labs/cmos/?experiment=sizing">開啟實驗</a></p>
+<p>教材對照為交大周世傑 A4.2 PDF 第 7–9、14–19 頁，以及 <a href="https://pages.hmc.edu/harris/research/le4up.pdf">David Harris 的 Logical Effort 講義</a>。</p>
+</section>
+<p><a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-U3-a4-spice.zip" download>下載五組網表、暫態 CSV 與量測結果</a>。</p>
+
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/performance-estimation/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/combinational-cmos/">下一單元：組合電路</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

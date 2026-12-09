@@ -1,0 +1,10 @@
+import {drawing,inspect} from './model.mjs';
+const by=id=>document.getElementById(id),holder=by('tree-ui'),form=by('tree-form'),boxes=[...form.querySelectorAll('[name="drop"]')],radios=[...form.querySelectorAll('[name="forecast"]')],svg=by('tree-map'),key=by('map-key'),guide=by('guide'),verify=by('evidence'),out=by('outcome');
+const picked=()=>boxes.filter(x=>x.checked).map(x=>x.value);
+let phase='choose',guess='';
+function draw(){const cut=picked();svg.innerHTML=drawing(cut,phase);key.textContent=phase==='choose'?'菱形是待停用的邊；目前選 '+cut.length+' 段：'+(cut.join('、')||'未選')+'。施工前仍全部開放。':'叉號虛線已停用：'+cut.join('、')+'。留下：'+inspect(cut).open.join('、')+'。';}
+function resetProof(clearGuess){phase='choose';guess='';if(clearGuess)radios.forEach(x=>x.checked=false);guide.textContent='';out.textContent='';verify.hidden=true;verify.removeAttribute('aria-disabled');draw();}
+boxes.forEach(box=>box.addEventListener('change',()=>resetProof(true)));radios.forEach(r=>r.addEventListener('change',()=>resetProof(false)));
+form.addEventListener('submit',event=>{event.preventDefault();const removed=picked(),val=radios.find(x=>x.checked)?.value;if(removed.length!==2){guide.textContent='目前選了 '+removed.length+' 段，這份方案要恰好選兩段。';(removed.length>2?boxes.find(x=>x.checked):boxes.find(x=>!x.checked)).focus();return;}if(!val){guide.textContent='請先預測五個地點是否全部互通。';radios[0].focus();return;}phase='cut';guess=val;draw();out.textContent='';guide.textContent='已停用兩段。沿著剩餘的實線，試著圈出從 A 還能到達的所有地點，再核對。';verify.hidden=false;verify.removeAttribute('aria-disabled');verify.focus();});
+verify.addEventListener('click',()=>{if(phase!=='cut')return;phase='proof';draw();verify.setAttribute('aria-disabled','true');guide.textContent='';const m=inspect(picked()),fmt=g=>'{'+g.join('、')+'}';out.textContent=((guess==='yes')===m.connected?'預測正確。':'這次要修正預測。')+(m.tree?'五點同在一個分量，四條開放邊沒有迴路。這正是下節要定義的生成樹；雙線示範其中 A 到 E 的唯一路徑 '+m.walk.join(' → ')+'。':'五點分成 '+m.parts.map(fmt).join(' 與 ')+'。圓點和方點之間沒有開放邊，雙線標出的 '+m.cycle.join(' → ')+' 還是一個迴路；四條邊並未構成生成樹。');});
+by('restart').addEventListener('click',()=>{form.reset();resetProof(true);boxes[0].focus();});resetProof(true);holder.hidden=false;

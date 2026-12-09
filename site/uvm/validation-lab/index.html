@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 03｜收斂三情境回歸與驗證 RAL 鏡像｜原理探索所</title>
+<meta name="description" content="把正常交付、同拍進出、重設取消合成一份驗證結果，再觀察小型暫存器的實際讀寫和模型鏡像。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+</head><body class="unit-index course-index sv-course" data-atlas-domain="domain-cs"><main class="unit-page sv-practice" data-hardware-family="uvm">
+<header class="unit-intro"><p><a href="/principle-explorer-pages/uvm/#unit-directory">UVM 驗證實務</a></p><h1>Lab 03｜收斂三情境回歸與驗證 RAL 鏡像</h1><p class="unit-summary">把正常交付、同拍進出、重設取消合成一份驗證結果，再觀察小型暫存器的實際讀寫和模型鏡像。</p></header>
+<aside class="lab-start-card" aria-labelledby="lab-start-title">
+<h2 id="lab-start-title">開始實作</h2>
+<p><strong>先備工具</strong> <span data-lab-tools>Linux 的 Bash、Verilator 5.048、C++ 編譯器、Make、UVM 2020.3.1，回歸腳本另需 Python 3</span></p>
+<p><strong>第一輪要看到</strong> <span data-lab-expected>起始檔的 <code>CANCEL</code> 刻意報 <code>RESET_TODO</code>。依教材補上重設分支，再驗收三個回歸情境。</span></p>
+<nav class="hardware-quick-links" aria-label="開始實作">
+<a href="uvm-lab03-validation.zip" data-lab-bundle download>下載實作包（ZIP）</a>
+<a href="#starter" data-lab-command-link>第一組指令</a>
+<a href="#deliver" data-lab-check-link>核對結果</a>
+<a href="/principle-explorer-pages/uvm/verification/#article-directory">回單元目錄</a>
+</nav>
+</aside>
+
+<section class="lab-evidence-guide" aria-labelledby="lab-evidence-title">
+<h2 id="lab-evidence-title">結課要留下的三份證據</h2>
+<ol>
+<li><strong>三個情境通過</strong><p>保留修正後的起始檔和三份紀錄，確認 <code>PLAN: 3/3 named bins</code>。若 <code>CANCEL</code> 仍失敗，先核對重設是否把待交的 2 記為取消。</p><a href="#run-regression">執行三個回歸情境</a> · <a href="#reset-debug">看重設提示</a></li>
+<li><strong>故障版被測試抓到</strong><p>保留第 5 個上升緣的 <code>DATA_MISMATCH</code>。先對照入口收下的 2 與出口送出的 3。</p><a href="#run-corrupt">執行故障對照</a> · <a href="/principle-explorer-pages/uvm/coverage-regression/#logs">回讀如何定位第一個錯誤</a></li>
+<li><strong>正常版與故障版的 RAL 紀錄</strong><p>正常版出現 <code>COURSE_RAL_PASS</code>，切斷 predictor 連線後報 <code>MIRROR</code>。若鏡像沒更新，先看 <code>COURSE_BUS</code> 是否真的寫入。</p><a href="#run-ral">執行兩個 RAL 版本</a> · <a href="/principle-explorer-pages/uvm/register-model/#readback">回讀鏡像的更新路徑</a></li>
+</ol>
+</section>
+
+<section id="regression"><h2>先預測每筆會交付還是取消</h2>
+<p>入口先收下 2，下游停等時遇到同步重設。解除重設後，入口收下 9，最後下游收到 9。請先在紙上各記一列，預測兩筆資料的去向，以及測試結束時待交佇列的內容。</p>
+<h3 id="starter">補完 scoreboard 的重設分支</h3>
+<p>下載<a href="/principle-explorer-pages/uvm/assets/buffer_uvm_reset_starter.sv" download>起始檔 buffer_uvm_reset_starter.sv</a>和<a href="/principle-explorer-pages/uvm/assets/run_buffer_regression.py" download>回歸腳本 run_buffer_regression.py</a>，放在同一資料夾。沿用 <a href="/principle-explorer-pages/uvm/stimulus-lab/#compile">Lab 02 的 Verilator 5.048、C++ 編譯器、Make 和 UVM 2020.3.1</a>。回歸腳本需要 Python 3。以下在 Linux 的下載資料夾執行，模擬頂層為 <code>tb</code>，輸出放在 <code>obj_reset</code>。</p>
+<pre data-language="bash" tabindex="0" aria-label="編譯 Lab 03 起始檔" data-lab-start><code>uvm_src="$PWD/uvm-2020.3.1/src"
+verilator --cc --main --exe --timing -Wno-fatal --top-module tb \
+  --output-groups 20 --Mdir obj_reset "+incdir+$uvm_src" \
+  +define+UVM_NO_DPI "$uvm_src/uvm_pkg.sv" buffer_uvm_reset_starter.sv
+make -C obj_reset -f Vtb.mk -j2 OPT_FAST=-O0 OPT_SLOW=-O0 OPT_GLOBAL=-O0</code></pre>
+<pre tabindex="0" aria-label="重現待完成的重設分支" data-lab-start data-language="bash"><code>./obj_reset/Vtb +CASE=CANCEL</code></pre>
+<p>有待交資料遇到重設時，起始檔會停在 <code>RESET_TODO</code>。打開 <code>buffer_checker::write</code> 的 <code>if (t.reset)</code> 分支，用你的清帳程式取代標記下的 <code>if</code> 和 <code>uvm_fatal</code> 兩行。保留已有的觀測訊息、覆蓋記錄及最後的 <code>return</code>。</p>
+<details data-reading-details><summary>提示：重設上升緣要處理哪些狀態？</summary><p id="reset-debug"><code>expected</code> 保存尚未交付的資料，<code>cancelled</code> 累計整次測試取消的筆數。想一想佇列清空前要先讀哪個數字，以及下一拍還應不應檢查重設前的停等資料。</p></details>
+<p>存檔後，重跑上方的編譯指令區塊，再執行下面的回歸。首行應成功，第二行刻意注入錯誤，請在第一行跑完後分開執行。腳本會在 <code>uvm-course-logs</code> 留下三份正常紀錄。</p>
+<h3 id="run-regression" tabindex="-1">執行三個正常回歸情境</h3>
+<pre data-language="bash" tabindex="0" aria-label="執行三個正常回歸情境"><code>python3 run_buffer_regression.py ./obj_reset/Vtb</code></pre>
+<h3 id="run-corrupt" tabindex="-1">用故障版確認會抓到錯誤</h3>
+<pre data-language="bash" tabindex="0" aria-label="驗證能抓到資料錯誤"><code>./obj_reset/Vtb +CASE=SMOKE +CORRUPT</code></pre>
+<details><summary>核對三個情境與第一個故障</summary><table class="course-data-table" data-reading-table="standard"><caption>三個回歸情境的交易筆數</caption>
+<thead><tr><th scope="col">情境</th><th scope="col">實收</th><th scope="col">交付</th><th scope="col">取消</th><th scope="col">待交</th></tr></thead><tbody>
+<tr><th scope="row"><code>SMOKE</code></th><td>2</td><td>2</td><td>0</td><td>0</td></tr>
+<tr><th scope="row"><code>REPLACE</code></th><td>2</td><td>2</td><td>0</td><td>0</td></tr>
+<tr class="course-table-focus"><th scope="row"><code>CANCEL</code></th><td>2</td><td>1</td><td>1</td><td>0</td></tr>
+</tbody></table>
+<p>三份紀錄各自通過且 <code>UVM_ERROR</code>、<code>UVM_FATAL</code> 都是 0，回歸才可顯示 <code>PLAN: 3/3 named bins</code>。另跑的故障版應在第 5 個上升緣首次報 <code>DATA_MISMATCH</code>，入口曾收 2，出口卻交出 3。可對照<a href="/principle-explorer-pages/uvm/coverage-regression/#plan">驗證計畫表</a>。</p></details>
+<details><summary>查看一種清帳寫法</summary><pre tabindex="0" aria-label="重設清帳參考寫法" data-language="systemverilog"><code>cancelled += expected.size();
+expected.delete();
+waiting = 0;</code></pre><p>先將欠交筆數計入取消，再清空佇列。清除 <code>waiting</code> 後，下一拍會重新取樣。即使 <code>held_data</code> 還留著舊值，也只有新一輪停等才會用它檢查持穩。</p></details></section><section id="ral"><h2>把「想寫進去」和「硬體實際寫入」分開</h2>
+<p>下載 <a href="/principle-explorer-pages/uvm/assets/buffer_register_model.sv" download>buffer_register_model.sv</a>。使用同樣的工具環境，但將輸出留在另一個資料夾。<code>CTRL</code> 是可寫的控制位元，<code>STATUS</code> 是只讀的硬體狀態。先預測 <code>set(1)</code>、<code>update()</code> 和另一個序列直接寫入 0 時，硬體與鏡像各是多少。</p>
+<pre data-language="bash" tabindex="0" aria-label="編譯暫存器模型"><code>source_file=buffer_register_model.sv
+build_dir=obj_ral
+uvm_src=&quot;$PWD/uvm-2020.3.1/src&quot;
+verilator --cc --main --exe --timing -Wno-fatal --top-module tb \
+  --output-groups 20 --Mdir &quot;$build_dir&quot; &quot;+incdir+$uvm_src&quot; \
+  +define+UVM_NO_DPI &quot;$uvm_src/uvm_pkg.sv&quot; &quot;$source_file&quot;
+make -C &quot;$build_dir&quot; -f Vtb.mk -j2 OPT_FAST=-O0 OPT_SLOW=-O0 OPT_GLOBAL=-O0</code></pre>
+<h3 id="run-ral" tabindex="-1">執行暫存器正常版與故障對照</h3>
+<pre data-language="bash" tabindex="0" aria-label="執行暫存器正常版與故障對照"><code>./obj_ral/Vtb
+./obj_ral/Vtb +NO_PREDICT</code></pre>
+<p>先找 <code>COURSE_BUS</code> 的讀寫位址與實際資料。第二行模擬 monitor 沒接 predictor。當實際匯流排寫入發生時，盯住鏡像值是否跟著改。</p>
+<details><summary>核對兩種結果</summary><p>正常時，<code>COURSE_RAL_PASS</code> 伴隨 STATUS 先讀到 0、再讀到 1。未接 predictor 的對照應報 <code>MIRROR</code>，指出預期收到 CTRL=1 的預測，但鏡像沒有更新。</p></details></section><section id="deliver"><h2>結課驗收需要三份證據</h2><p>最後用這三項證據交代測試結果，並沿 adapter、匯流排、monitor 和 predictor 解釋一次鏡像更新。</p>
+<div class="table-scroll"><table data-lab-results data-reading-table="standard" data-reading-rows="實作驗收對照表">
+<caption>實作驗收對照表</caption>
+<thead><tr><th scope="col">情境</th><th scope="col">應看到的證據</th><th scope="col">卡住時回讀</th></tr></thead><tbody>
+<tr><th scope="row">三個回歸情境</th><td>保留補完的起始檔與三份通過紀錄。<code>PLAN: 3/3 named bins</code>，<code>CANCEL</code> 實收 2、交付 1、取消 1、待交 0。</td><td><a href="/principle-explorer-pages/uvm/scoreboard-reset/#reset">重設當下怎麼處理舊帳</a></td></tr>
+<tr><th scope="row">故障對照 · CORRUPT</th><td>第 5 個上升緣首次報 <code>DATA_MISMATCH</code>。核對入口收到的 2 與出口交出的 3。</td><td><a href="/principle-explorer-pages/uvm/coverage-regression/#logs">從回歸紀錄定位第一個錯誤</a></td></tr>
+<tr><th scope="row">RAL · 正常與故障</th><td>正常版顯示 <code>COURSE_RAL_PASS</code>，<code>STATUS</code> 先讀到 0 再讀到 1。切斷 monitor 到 predictor 的路徑後，對照版報 <code>MIRROR</code>。</td><td><a href="/principle-explorer-pages/uvm/register-model/#readback">沿匯流排觀測追到鏡像更新</a></td></tr>
+</tbody></table></div></section><footer class="unit-footer"><a href="/principle-explorer-pages/uvm/verification/#article-directory">回到單元課文</a> · <a href="/principle-explorer-pages/uvm/#unit-directory">回 UVM 課程目錄</a></footer>
+</main><script defer src="/principle-explorer-pages/course-ui.js"></script><script defer src="/principle-explorer-pages/course-tools.js"></script><script defer src="/principle-explorer-pages/courses/code-blocks.js"></script></body></html>

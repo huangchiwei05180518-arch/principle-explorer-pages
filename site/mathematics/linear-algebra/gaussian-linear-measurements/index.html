@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>加上先驗的線性量測｜原理探索所</title><meta name="description" content="比較後驗均值、加權正則化及先驗放寬時的 WLS。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/linear-algebra/">線性代數</a> / <a href="/principle-explorer-pages/mathematics/units/covariance-and-data-geometry-unit/">共變異矩陣與資料降維</a> / 選修第 6 篇</p>
+<h1>加上先驗的線性量測</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/linear-gaussian-linear-measurements.svg" width="650" height="185" alt="沿用正文：先驗均值 1、先驗變異 4、雜訊變異 4，讀到 5 時後驗均值是 3。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">感測器讀到的資料常常混著誤差。前兩篇用一筆讀值更新一個未知量，這篇把它推廣成多筆資料：有的儀器量同一個方向，有的只看得到兩個量的和。有先驗時，估計同時看觀測殘差和「離原先的中心有多遠」。</p></header>
+<section id="measurement-covariances">
+<h2 data-topic-terms="線性高斯量測|linear Gaussian measurements">由量測模型算出需要的三塊共變異</h2>
+<p>令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mi>A</mi><mi>X</mi><mo>+</mo><mi>W</mi></mrow><annotation encoding="application/x-tex">Y=AX+W</annotation></semantics></math>。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+的先驗是高斯，均值為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>X</mi></msub><annotation encoding="application/x-tex">\mu_X</annotation></semantics></math>、共變異為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Σ</mi><mi>X</mi></msub><annotation encoding="application/x-tex">\Sigma_X</annotation></semantics></math>。雜訊
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>
+是獨立的零均值高斯向量，共變異為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Σ</mi><mi>W</mi></msub><annotation encoding="application/x-tex">\Sigma_W</annotation></semantics></math>。本篇假設兩塊共變異都正定，所以都有通常的密度，且
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>,</mo><mi>Y</mi></mrow><annotation encoding="application/x-tex">X,Y</annotation></semantics></math>
+的聯合共變異也正定。</p>
+<p>觀測的均值為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><msub><mi>μ</mi><mi>X</mi></msub></mrow><annotation encoding="application/x-tex">A\mu_X</annotation></semantics></math>。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>X</mi></mrow><annotation encoding="application/x-tex">AX</annotation></semantics></math>
+與
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>
+的共變異可相加，得到
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi mathvariant="normal">Σ</mi><mi>Y</mi></msub><mo>=</mo><mi>A</mi><msub><mi mathvariant="normal">Σ</mi><mi>X</mi></msub><msup><mi>A</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mo>+</mo><msub><mi mathvariant="normal">Σ</mi><mi>W</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\Sigma_Y=A\Sigma_X A^\mathsf{T}+\Sigma_W.
+</annotation></semantics></math>
+由獨立性，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+和
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>W</mi><annotation encoding="application/x-tex">W</annotation></semantics></math>
+的交叉共變異為零，所以
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>,</mo><mi>Y</mi></mrow><annotation encoding="application/x-tex">X,Y</annotation></semantics></math>
+的交叉共變異為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>C</mi><mo>=</mo><msub><mi mathvariant="normal">Σ</mi><mi>X</mi></msub><msup><mi>A</mi><mi mathvariant="sans-serif">𝖳</mi></msup></mrow><annotation encoding="application/x-tex">C=\Sigma_XA^\mathsf{T}</annotation></semantics></math>。將兩者代入條件高斯公式，令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>K</mi><mo>=</mo><mi>C</mi><msubsup><mi mathvariant="normal">Σ</mi><mi>Y</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup></mrow><annotation encoding="application/x-tex">K=C\Sigma_Y^{-1}</annotation></semantics></math>，即可讀出
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo form="prefix" stretchy="false">(</mo><mi>y</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msub><mi>μ</mi><mi>X</mi></msub><mo>+</mo><mi>K</mi><mo form="prefix" stretchy="false">(</mo><mi>y</mi><mo>−</mo><mi>A</mi><msub><mi>μ</mi><mi>X</mi></msub><mo form="postfix" stretchy="false">)</mo><mo>,</mo><mspace width="2.0em"></mspace><mi>T</mi><mo>=</mo><msub><mi mathvariant="normal">Σ</mi><mi>X</mi></msub><mo>−</mo><mi>K</mi><msup><mi>C</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+m(y)=\mu_X+K(y-A\mu_X),\qquad T=\Sigma_X-KC^\mathsf{T}.
+</annotation></semantics></math>
+第一式用觀測殘差更新先驗中心。第二式是後驗共變異，描述同一組儀器留下的不確定性。這兩式所需的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Σ</mi><mi>Y</mi></msub><annotation encoding="application/x-tex">\Sigma_Y</annotation></semantics></math>
+由
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi mathvariant="normal">Σ</mi><mi>W</mi></msub><annotation encoding="application/x-tex">\Sigma_W</annotation></semantics></math>
+的正定性保證可逆。</p>
+</section>
+<section id="weighted-regularization">
+<h2 data-topic-terms="高斯先驗|Gaussian prior">同一個估計，也是一道加權正則化問題</h2>
+<p>把觀測密度乘上先驗密度。固定
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math>
+時，負對數中與
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+有關的部分，乘以 2 後會得到兩項：觀測殘差
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>x</mi><mo>−</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">Ax-y</annotation></semantics></math>
+用
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi mathvariant="normal">Σ</mi><mi>W</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><annotation encoding="application/x-tex">\Sigma_W^{-1}</annotation></semantics></math>
+加權，先驗偏差
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>−</mo><msub><mi>μ</mi><mi>X</mi></msub></mrow><annotation encoding="application/x-tex">x-\mu_X</annotation></semantics></math>
+用
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi mathvariant="normal">Σ</mi><mi>X</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><annotation encoding="application/x-tex">\Sigma_X^{-1}</annotation></semantics></math>
+加權。寫成平方長度，就是
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo form="prefix" stretchy="false">(</mo><mi>x</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msubsup><mrow><mo form="prefix" stretchy="true">‖</mo><mi>A</mi><mi>x</mi><mo>−</mo><mi>y</mi><mo form="postfix" stretchy="true">‖</mo></mrow><msubsup><mi mathvariant="normal">Σ</mi><mi>W</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mn>2</mn></msubsup><mo>+</mo><msubsup><mrow><mo form="prefix" stretchy="true">‖</mo><mi>x</mi><mo>−</mo><msub><mi>μ</mi><mi>X</mi></msub><mo form="postfix" stretchy="true">‖</mo></mrow><msubsup><mi mathvariant="normal">Σ</mi><mi>X</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mn>2</mn></msubsup><mo>,</mo></mrow><annotation encoding="application/x-tex">
+J(x)=\lVert Ax-y\rVert^2_{\Sigma_W^{-1}}+\lVert x-\mu_X\rVert^2_{\Sigma_X^{-1}},
+</annotation></semantics></math> 其中
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mrow><mo form="prefix" stretchy="true">‖</mo><mi>z</mi><mo form="postfix" stretchy="true">‖</mo></mrow><mi>M</mi><mn>2</mn></msubsup><mo>=</mo><msup><mi>z</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>M</mi><mi>z</mi></mrow><annotation encoding="application/x-tex">\lVert z\rVert_M^2=z^\mathsf{T}Mz</annotation></semantics></math>。在這個高斯模型，後驗密度的峰值與均值同一點，因此最小化
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>J</mi><annotation encoding="application/x-tex">J</annotation></semantics></math>
+也得到 MMSE 估計。一般分布的密度峰值和均值可以不同。</p>
+<p>令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mo>=</mo><msup><mi>A</mi><mi mathvariant="sans-serif">𝖳</mi></msup><msubsup><mi mathvariant="normal">Σ</mi><mi>W</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mi>A</mi></mrow><annotation encoding="application/x-tex">G=A^\mathsf{T}\Sigma_W^{-1}A</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><msup><mi>A</mi><mi mathvariant="sans-serif">𝖳</mi></msup><msubsup><mi mathvariant="normal">Σ</mi><mi>W</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup><mi>y</mi></mrow><annotation encoding="application/x-tex">d=A^\mathsf{T}\Sigma_W^{-1}y</annotation></semantics></math>
+及
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><msubsup><mi mathvariant="normal">Σ</mi><mi>X</mi><mrow><mi>−</mi><mn>1</mn></mrow></msubsup></mrow><annotation encoding="application/x-tex">P=\Sigma_X^{-1}</annotation></semantics></math>。常態方程便是
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mi>G</mi><mo>+</mo><mi>P</mi><mo form="postfix" stretchy="false">)</mo><mi>x</mi><mo>=</mo><mi>d</mi><mo>+</mo><mi>P</mi><msub><mi>μ</mi><mi>X</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">
+(G+P)x=d+P\mu_X .
+</annotation></semantics></math>
+如果觀測雜訊各方向等變異，先驗也各方向等變異，兩項都可換成普通平方長度。乘掉觀測項前的共同常數後，可見正則化權重等於雜訊變異除以先驗變異，中心是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>μ</mi><mi>X</mi></msub><annotation encoding="application/x-tex">\mu_X</annotation></semantics></math>。</p>
+</section>
+<section id="wls-limit">
+<h2 data-topic-terms="加權最小平方|weighted least squares">先驗放寬時，何時回到 WLS？</h2>
+<p>把先驗共變異改成
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mi>τ</mi><mn>2</mn></msup><msub><mi>C</mi><mn>0</mn></msub></mrow><annotation encoding="application/x-tex">\tau^2 C_0</annotation></semantics></math>，其中
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mn>0</mn></msub><annotation encoding="application/x-tex">C_0</annotation></semantics></math>
+固定正定，先驗中心也固定。令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>τ</mi><annotation encoding="application/x-tex">\tau</annotation></semantics></math>
+越來越大，公式裡的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><msup><mi>τ</mi><mrow><mi>−</mi><mn>2</mn></mrow></msup><msubsup><mi>C</mi><mn>0</mn><mrow><mi>−</mi><mn>1</mn></mrow></msubsup></mrow><annotation encoding="application/x-tex">P=\tau^{-2}C_0^{-1}</annotation></semantics></math>
+趨近零。如果
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+滿欄秩，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>
+正定，取極限就得到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>G</mi><mi>x</mi><mo>=</mo><mi>d</mi></mrow><annotation encoding="application/x-tex">Gx=d</annotation></semantics></math>
+的唯一解，也就是加權最小平方（WLS）。若
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+欠欄秩，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>
+必然奇異，WLS 有多個解，這個唯一解的極限論證不適用。</p>
+<p>沿用
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>∼</mo><mi>N</mi><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>,</mo><mn>4</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">X\sim N(1,4)</annotation></semantics></math>、雜訊變異
+4 和
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mo>=</mo><mn>5</mn></mrow><annotation encoding="application/x-tex">y=5</annotation></semantics></math>。此時兩項權重相等，中心取
+1 和 5 的平均為 3，後驗變異為 2。先驗變異趨近無限時，估計趨近直接讀值
+5，後驗變異趨近儀器的雜訊變異
+4。此處是固定模型參數後取極限，可以用純量式直接核對。</p>
+<figure id="reader-visual" data-reader-visual>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 185" role="img" aria-label="沿用正文：先驗均值 1、先驗變異 4、雜訊變異 4，讀到 5 時後驗均值是 3。" data-lesson-diagram>
+<polyline points="47.00,102.00 288.00,102.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="165" y="162" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Estimate</text>
+<circle cx="48" cy="102" r="5" fill="#2c7261"/>
+<text x="48" y="67" fill="#2c7261" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">1</text>
+<text x="48" y="84" fill="#2c7261" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Prior mean</text>
+<circle cx="166" cy="102" r="5" fill="#a34b30"/>
+<text x="166" y="125" fill="#a34b30" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">3</text>
+<text x="166" y="141" fill="#a34b30" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Posterior mean</text>
+<circle cx="284" cy="102" r="5" fill="#2c7261"/>
+<text x="284" y="67" fill="#2c7261" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">5</text>
+<text x="284" y="84" fill="#2c7261" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Observation</text>
+</svg>
+<figcaption>沿用正文：先驗均值 1、先驗變異 4、雜訊變異 4，讀到 5 時後驗均值是 3。</figcaption>
+</figure>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜同一次讀值，換成較吵的儀器</h2>
+<p>保留先驗變異 4，把雜訊變異改為 12，讀值仍是
+5。用加權代價和前篇的條件高斯公式各算一次後驗均值。</p>
+<details class="note"><summary>核對答案</summary><p>觀測項權重是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>12</mn></mrow><annotation encoding="application/x-tex">1/12</annotation></semantics></math>，先驗項是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math>，所以
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+的常態方程為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mi>/</mi><mn>12</mn><mo>+</mo><mn>1</mn><mi>/</mi><mn>4</mn><mo form="postfix" stretchy="false">)</mo><mi>x</mi><mo>=</mo><mn>5</mn><mi>/</mi><mn>12</mn><mo>+</mo><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">(1/12+1/4)x=5/12+1/4</annotation></semantics></math>，解得
+2。用另一條路，增益為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mi>/</mi><mo form="prefix" stretchy="false">(</mo><mn>4</mn><mo>+</mo><mn>12</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">4/(4+12)=1/4</annotation></semantics></math>，從先驗中心
+1 加上四分之一的觀測差 4，也得到 2。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Stanford EE263，2026 夏季，第 23 講
+pp.2–11、16–17、20–22。WLS 極限由本文的常態方程推得。 <a href="https://ee263.stanford.edu/lectures/26q3/original/23_linear_model.pdf#page=2">Stanford EE263 講義</a></p>
+<p><a href="/principle-explorer-pages/mathematics/linear-algebra/mmse-conditional-expectation/">回讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/units/covariance-and-data-geometry-unit/">回單元目錄</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

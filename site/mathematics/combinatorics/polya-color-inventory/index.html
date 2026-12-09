@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pólya 計數：指定用色量與反射｜原理探索所</title><meta name="description" content="數指定色量的花樣，並比較旋轉和翻面能合併多少種排法。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/combinatorics/">組合數學</a> / <a href="/principle-explorer-pages/mathematics/combinatorics/rotation-equivalence/">旋轉等價與 Burnside 引理</a></p>
+<h1>Pólya 計數：指定用色量與反射</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/combinatorics/covers/polya-color-inventory.svg" width="650" height="166" alt="數指定色量的花樣，並比較旋轉和翻面能合併多少種排法。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead"><strong>Pólya 計數</strong>讓每個循環記下它會用掉幾顆同色珠。循環長 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>，全塗白便用掉 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 顆白珠，全塗黑便用掉 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 顆黑珠。把這個選擇換進循環指標後，指定色量的答案就是對應的係數。</p></header>
+<section id="cycle-color-weights">
+<h2 data-topic-terms="著色生成函數">循環長度決定用掉多少顆珠</h2>
+<p>只記黑珠數。長度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 的一個循環能選白色或黑色，對應 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>+</mo><msup><mi>x</mi><mi>j</mi></msup></mrow><annotation encoding="application/x-tex">1+x^j</annotation></semantics></math>。不同循環各做一次選擇，直接把這些因子相乘。以六珠旋轉為例，轉兩格給兩個三循環，所以固定著色的計數式是</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>+</mo><msup><mi>x</mi><mn>3</mn></msup><msup><mo form="postfix" stretchy="false">)</mo><mn>2</mn></msup><mo>=</mo><mn>1</mn><mo>+</mo><mn>2</mn><msup><mi>x</mi><mn>3</mn></msup><mo>+</mo><msup><mi>x</mi><mn>6</mn></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+(1+x^3)^2=1+2x^3+x^6.
+</annotation></semantics></math></p>
+<p>中間的 2 表示可以任選其中一個三循環塗黑，恰好用掉三顆黑珠。轉三格則有三個二循環，黑珠數只能是偶數。</p>
+
+</section>
+<section id="three-black-beads">
+<h2 data-topic-terms="恰好三顆黑珠">恰好三顆黑珠，轉一轉有四種花樣</h2>
+<p>先算每種旋轉固定了多少種恰好三黑的著色。完全不轉時從六個位置選三個，得到 20。轉一格或五格時必須六顆同色，貢獻 0。轉兩格或四格各貢獻 2。轉三格貢獻 0。旋轉不改變黑珠數，所以 Burnside 的平均可只在這 20 種著色上計算。</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>6</mn></mfrac></mstyle><mo form="prefix" stretchy="false">(</mo><mn>20</mn><mo>+</mo><mn>0</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>0</mn><mo>+</mo><mn>2</mn><mo>+</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>4</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\tfrac16(20+0+2+0+2+0)=4.
+</annotation></semantics></math></p>
+<p>同樣的運算也可先在上一篇的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Z</mi><msub><mi>C</mi><mn>6</mn></msub></msub><annotation encoding="application/x-tex">Z_{C_6}</annotation></semantics></math> 代入 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>z</mi><mi>j</mi></msub><mo>=</mo><mn>1</mn><mo>+</mo><msup><mi>x</mi><mi>j</mi></msup></mrow><annotation encoding="application/x-tex">z_j=1+x^j</annotation></semantics></math>，最後再取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>x</mi><mn>3</mn></msup><annotation encoding="application/x-tex">x^3</annotation></semantics></math> 的係數。</p>
+</section>
+<section id="reflection-axes">
+<h2 data-topic-terms="對稱軸與反射著色">允許翻面，反射也要算進平均</h2>
+<p>六個位置有兩種反射軸，各三條。穿過對角珠位的反射會留下兩個單點，另外四個位置成兩對，計數式為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>x</mi><msup><mo form="postfix" stretchy="false">)</mo><mn>2</mn></msup><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>+</mo><msup><mi>x</mi><mn>2</mn></msup><msup><mo form="postfix" stretchy="false">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">(1+x)^2(1+x^2)^2</annotation></semantics></math>。要湊出三顆黑珠，就要選一個單點和一對珠，各有兩種選法，因此每條軸固定 4 種著色。</p>
+<p>穿過對邊中點的反射把全部六個位置配成三對。每對同色時黑珠只會成雙增加，因此這類軸固定 0 種恰好三黑的著色。現在平均的對稱有十二個，答案是</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>12</mn></mfrac></mstyle><mo form="prefix" stretchy="false">(</mo><mn>20</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>3</mn><mo>⋅</mo><mn>4</mn><mo>+</mo><mn>3</mn><mo>⋅</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>3</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\tfrac1{12}(20+4+3\cdot4+3\cdot0)=3.
+</annotation></semantics></math></p>
+<p>群的選擇取決於題目怎麼定義同一個花樣。如果只允許旋轉，兩個互為鏡像的花樣可能各算一種。允許翻面時，這一對會併成一種。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 175" role="img" aria-label="A reflection through opposite beads fixes two positions; reflection through opposite gaps pairs every position" data-lesson-diagram>
+<polyline points="87.00,31.00 132.03,57.00 132.03,109.00 87.00,135.00 41.97,109.00 41.97,57.00 87.00,31.00" fill="none" stroke="#789386" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M87 20 V146" fill="none" stroke="#789386" stroke-dasharray="3 3" stroke-width="1.2"/>
+<polyline points="132.03,57.00 41.97,57.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="132.03,109.00 41.97,109.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="87.00" cy="31.00" r="9" fill="#eff3e8" stroke="#a34b30" stroke-width="1.5"/>
+<text x="87.0" y="34.7" fill="#234638" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">0</text>
+<circle cx="132.03" cy="57.00" r="9" fill="#eff3e8" stroke="#2c7261" stroke-width="1.5"/>
+<text x="132.0333209967908" y="60.7" fill="#234638" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">1</text>
+<circle cx="132.03" cy="109.00" r="9" fill="#eff3e8" stroke="#2c7261" stroke-width="1.5"/>
+<text x="132.03332099679082" y="112.7" fill="#234638" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">2</text>
+<circle cx="87.00" cy="135.00" r="9" fill="#eff3e8" stroke="#a34b30" stroke-width="1.5"/>
+<text x="87.0" y="138.7" fill="#234638" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">3</text>
+<circle cx="41.97" cy="109.00" r="9" fill="#eff3e8" stroke="#2c7261" stroke-width="1.5"/>
+<text x="41.9666790032092" y="112.70000000000002" fill="#234638" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">4</text>
+<circle cx="41.97" cy="57.00" r="9" fill="#eff3e8" stroke="#2c7261" stroke-width="1.5"/>
+<text x="41.966679003209194" y="60.699999999999996" fill="#234638" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">5</text>
+<text x="87" y="163" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Through beads</text>
+<polyline points="283.00,37.97 309.00,83.00 283.00,128.03 231.00,128.03 205.00,83.00 231.00,37.97 283.00,37.97" fill="none" stroke="#789386" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M257 20 V146" fill="none" stroke="#789386" stroke-dasharray="3 3" stroke-width="1.2"/>
+<polyline points="283.00,37.97 231.00,37.97" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="309.00,83.00 205.00,83.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="283.00,128.03 231.00,128.03" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="283.00" cy="37.97" r="9" fill="#eff3e8" stroke="#2c7261" stroke-width="1.5"/>
+<text x="283.0" y="41.66667900320919" fill="#234638" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">0</text>
+<circle cx="309.00" cy="83.00" r="9" fill="#eff3e8" stroke="#2c7261" stroke-width="1.5"/>
+<text x="309.0" y="86.7" fill="#234638" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">1</text>
+<circle cx="283.00" cy="128.03" r="9" fill="#eff3e8" stroke="#2c7261" stroke-width="1.5"/>
+<text x="283.0" y="131.73332099679078" fill="#234638" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">2</text>
+<circle cx="231.00" cy="128.03" r="9" fill="#eff3e8" stroke="#2c7261" stroke-width="1.5"/>
+<text x="231.0" y="131.7333209967908" fill="#234638" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">3</text>
+<circle cx="205.00" cy="83.00" r="9" fill="#eff3e8" stroke="#2c7261" stroke-width="1.5"/>
+<text x="205.0" y="86.70000000000003" fill="#234638" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">4</text>
+<circle cx="231.00" cy="37.97" r="9" fill="#eff3e8" stroke="#2c7261" stroke-width="1.5"/>
+<text x="231.00000000000003" y="41.66667900320918" fill="#234638" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">5</text>
+<text x="257" y="163" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Through gaps</text>
+</svg><figcaption>虛線是反射軸。左邊有兩顆珠留在軸上。右邊所有珠都和軸另一側的珠換位。</figcaption></figure>
+</section>
+<section id="color-inventory">
+<h2 data-topic-terms="Pólya 計數|Polya enumeration">多一種顏色，就多記一個變數</h2>
+<p>若顏色各用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mi>q</mi></msub></mrow><annotation encoding="application/x-tex">x_1,\ldots,x_q</annotation></semantics></math> 記錄，長度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 的循環可塗成任一色，因子改成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mi>q</mi></msubsup><msubsup><mi>x</mi><mi>i</mi><mi>j</mi></msubsup></mrow><annotation encoding="application/x-tex">\sum_{i=1}^q x_i^j</annotation></semantics></math>。每個對稱的乘積負責數它固定的各種色量，再把乘積平均。同一組色量在所有允許的對稱下都保持不變，所以平均後的係數數的是花樣。</p>
+<p>這個替換把不同循環的選色當成獨立決定。若要求相鄰珠異色，轉兩格的兩個三循環就不能同色。自由二色本有四種固定著色，加上限制只剩兩種。此時仍可用 Burnside 平均，但要對每個對稱另外數符合相鄰限制的固定著色。</p>
+</section>
+<section id="reflection-parity">
+<h2 data-topic-terms="奇偶珠數的反射|反射固定點|二面體反射">珠數的奇偶，決定反射留下幾個單點</h2>
+<p>把 <var>n</var> 顆珠依序標為 0 至 <var>n</var> − 1，<var>n</var> 至少為 3。每個翻面的對應都可以寫成「位置 <var>i</var> 送到 <var>a</var> − <var>i</var>（模 <var>n</var>）」。<var>a</var> 是位置 0 被送到的位置，選不同 <var>a</var> 就得到不同反射。翻兩次回到原位，所以只有長度 1 和 2 的循環。要找長度 1 的位置，只要解 2<var>i</var> ≡ <var>a</var>（模 <var>n</var>）。</p>
+<ul>
+<li><var>n</var> 是奇數時，2 在模 <var>n</var> 下有乘法逆元，所以每次反射都恰留一個單點，其餘珠位成對。</li>
+<li><var>n</var> 是偶數時，<var>a</var> 為奇數就無解，珠位全成對。<var>a</var> 為偶數時，等式除以 2 後變成模 <var>n</var>/2，換回原本的 <var>n</var> 個位置就有兩個相隔半圈的解。兩類反射各有 <var>n</var>/2 次。</li>
+</ul>
+<p>例如五珠要恰好兩顆黑珠。每次反射都留一個單點、兩個二循環。黑珠只能選在其中一對，因此每次反射固定 2 種。五種旋轉中只有不動可固定恰好兩黑，有 10 種。允許翻面後，平均為 (10 + 5 × 2)/10 = 2 類。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜三色各用兩顆</h2>
+<p>仍用六個位置。紅、綠、藍各用兩顆，只允許旋轉有幾種花樣？再允許翻面呢？</p>
+<p>五珠仍允許翻面，若改為恰好一顆黑珠，每次反射固定幾種？總共有幾類？</p>
+<details class="note"><summary>核對答案</summary><p>不動時有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi>!</mi><mi>/</mi><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mi>!</mi><mn>2</mn><mi>!</mi><mn>2</mn><mi>!</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>90</mn></mrow><annotation encoding="application/x-tex">6!/(2!2!2!)=90</annotation></semantics></math> 種。轉一、二、四、五格都出現長度至少 3 的循環，這些循環無法放進每色兩顆的限制。轉三格有三對，可各選一種不同的顏色，固定 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>!</mi><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">3!=6</annotation></semantics></math> 種。旋轉平均為 16。穿過對邊中點的反射也有三對，各固定 6 種。穿過對角珠位的反射要讓兩個單點同色，先選單點的顏色，再排列另外兩對的顏色，也是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>⋅</mo><mn>2</mn><mo>=</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">3\cdot2=6</annotation></semantics></math>。加入六次反射後，平均為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>90</mn><mo>+</mo><mn>6</mn><mo>+</mo><mn>6</mn><mo>⋅</mo><mn>6</mn><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mn>12</mn><mo>=</mo><mn>11</mn></mrow><annotation encoding="application/x-tex">(90+6+6\cdot6)/12=11</annotation></semantics></math>。</p><p>唯一的黑珠必須在反射留下的單點，每次反射固定 1 種。不動固定 5 種，其餘旋轉固定 0 種，加上五次反射後得到 (5 + 5 × 1)/10 = 1 類。</p></details>
+</section>
+<section id="cube-face-color-inventory">
+<h2 data-topic-terms="立方體面著色|立方體旋轉|cube face colorings">改成立方體：三色各塗兩面，有幾種？</h2>
+<p>只允許把立方體在空中旋轉，不把鏡像算作同型。六個面是這次的六個位置；面可以標成上、下、前、後、左、右。先看旋轉如何移動這六個面，再從面循環計算上色方式，不能沿用平面六珠的轉法。</p>
+<p>非恆等旋轉的軸由對面的面心、體對角頂點或對邊的中點決定。立方體有 6 個面、8 個頂點、12 條邊，分別配成 3、4、6 條軸。下表用 1⁶ 表示六個長度 1 的循環；1²2² 則是兩個單點與兩個對換。</p>
+<figure data-reader-visual>
+<table><caption>24 種空間旋轉如何置換六個面</caption><thead><tr><th scope="col">旋轉</th><th scope="col">種數</th><th scope="col">面循環</th><th scope="col">三色各二的固定數（每種轉法）</th></tr></thead><tbody>
+<tr><th scope="row">不動</th><td>1</td><td>1⁶</td><td>90</td></tr>
+<tr><th scope="row">面心軸轉 ±90°</th><td>3 × 2</td><td>1²4</td><td>0</td></tr>
+<tr><th scope="row">面心軸轉 180°</th><td>3</td><td>1²2²</td><td>6</td></tr>
+<tr><th scope="row">頂點軸轉 ±120°</th><td>4 × 2</td><td>3²</td><td>0</td></tr>
+<tr><th scope="row">邊中點軸轉 180°</th><td>6</td><td>2³</td><td>6</td></tr>
+</tbody></table>
+<figcaption>例如繞上下面心轉 180°，上、下不動，前↔後、左↔右。繞一對相對邊的中點轉半圈，與這兩條邊各相連的兩面分別交換，剩餘兩面也交換。</figcaption>
+</figure>
+<p>不動有 6!/(2!2!2!)=90 種分配。四環或三環會強制同色超過兩面，故兩列都給零。兩個單點加兩組對換時，單點必同色，選單點顏色有 3 種，剩下兩色分給兩組對換有 2 種。三組對換時，三色各派一組，所以也有 3!=6 種。</p>
+<p>因此三色各二的等價類有 (90+3×6+6×6)/24=6 類。若不限制色量，每條循環各有 3 種顏色，按五列平均得到 (3⁶+6×3³+3×3⁴+8×3²+6×3³)/24=57 類。這兩個數是同一組面循環分別做「取指定係數」與「不分色量加總」。</p>
+<h3>自查｜兩面黑、四面白</h3>
+<p>用表中的五種面循環求等價類數。再問：不算公式，兩個黑面可以按哪兩種位置關係分類？</p>
+<details class="note"><summary>核對答案</summary><p>五列每種轉法的固定數依次為 15、1、3、0、3：四環情況只有兩個單點能塗黑；面心半圈可取兩個單點或任一對換。平均是 (15+6+9+0+18)/24=2。黑面只可能相鄰或相對；空間旋轉可在各類內互相變換，但不能把相鄰變成相對。</p></details>
+</section>
+<section id="grid-blank-inventory">
+<h2 data-topic-terms="井字棋盤循環指標|Pólya 棋盤|空格生成函數">三乘三棋盤：空格也要算進循環</h2>
+<p>位置從六個立方體面換成九個棋盤格；允許棋盤旋轉與鏡射，但不交換 X、O 的身分。這裏數的是格子配置，不問誰先下、何時連線或能否由實戰到達。</p>
+<figure data-reader-visual>
+<svg viewBox="0 0 210 174" role="img" aria-labelledby="grid-blank-title" style="display:block;width:min(100%,16rem);margin:auto"><title id="grid-blank-title">棋盤九格由左至右、自上而下編為一至九；5 在中央</title>
+<path d="M27 11h156v150H27z M79 11v150 M131 11v150 M27 61h156 M27 111h156" fill="none" stroke="currentColor" stroke-width="2"/>
+<g fill="currentColor" text-anchor="middle" font-family="system-ui,sans-serif" font-size="19"><text x="53" y="43">1</text><text x="105" y="43">2</text><text x="157" y="43">3</text><text x="53" y="93">4</text><text x="105" y="93">5</text><text x="157" y="93">6</text><text x="53" y="143">7</text><text x="105" y="143">8</text><text x="157" y="143">9</text></g></svg>
+<figcaption>對應教材圖 15.16。順時針轉 90° 時，角格走 1→3→9→7→1，邊中格走 2→6→8→4→2，中心 5 不動。</figcaption>
+</figure>
+<p>以 a<sub>j</sub> 表示一條長度 j 的循環。不轉的 9 格都不動；兩種四分之一圈各是中心加兩條四循環。半圈把兩組四循環各拆成兩對，所以有中心加四對。四種鏡射各固定軸上的 3 格，另 6 格兩兩交換。</p>
+<p>循環指標為 (a₁⁹+2a₁a₄²+a₁a₂⁴+4a₁³a₂³)/8。長度 j 的循環，可整圈留白、寫 X 或寫 O，因此代入 a<sub>j</sub>=1+x<sup>j</sup>+o<sup>j</sup>。空格用 1，因為它不增加兩個次數，但仍是第三種選擇，不能直接刪去。不分色量時，每條循環有三種選擇，共 (3⁹+2×3³+3⁵+4×3⁶)/8=2,862 類。</p>
+<h3>算到底｜恰好三個 X、三個 O</h3>
+<p>剩餘三格必留白。不轉有 9!/(3!3!3!)=1,680 種。四分之一圈不行，因為每條四循環都需四格同類；半圈也不行，因為 X、O、空格的數量都是奇數，需要三個單點，但半圈只留中心一個。</p>
+<p>每種鏡射恰有三個單點，三類要各佔一個；有 3! 種分配。剩下三組對換，也由三類各佔一組，有 3! 種。所以每種鏡射固定 36 種，平均 (1,680+4×36)/8=228 類。</p>
+<h3>自查｜只寫一個 X，不寫 O</h3>
+<details class="note"><summary>核對答案</summary><p>單一 X 必放在不動的格子。不轉可選 9 格，三種非恆等旋轉各只能選中心，四種鏡射各可選軸上 3 格，平均 (9+3+12)/8=3 類。幾何上就是角格、邊中格、中央，旋轉或鏡射無法在三類之間互換。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>棋盤例依 <a href="https://appliedcombinatorics.org/book-pdf/app-comb-2017.pdf#page=336">Keller–Trotter 2017 §15.6 第 11 題 (b)–(e)、圖 15.16（印 312／PDF 336）</a>，依原格號重繪，單一 X 自查為本站補充。原題 (a) 要逐一列出八種置換；本段只示範 90° 並按循環類型計數。原題 (f) 的回合數條件不在本段範圍。</p><p>立方體題改編自 <a href="https://appliedcombinatorics.org/book-pdf/app-comb-2017.pdf#page=337">Keller–Trotter 2017 §15.6 第 12 題（印刷頁 313，PDF 337）</a>；旋轉分類表與兩色自查為本站整理。</p><p>Keller–Trotter《Applied Combinatorics》2017 版 §§15.1–15.2、15.4，本地 PDF 第 318–320、325–327 頁上半。循環代換與取係數依教材整理，奇偶反射的模算術推導、六珠與五珠色量和自查為本站自編。<a href="/principle-explorer-pages/mathematics/combinatorics/binary-strings-generating-function/">回讀普通生成函數的係數</a>。</p><p><a href="/principle-explorer-pages/mathematics/combinatorics/rotation-equivalence/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/combinatorics/cycle-index-and-fixed-colorings/">讀上一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

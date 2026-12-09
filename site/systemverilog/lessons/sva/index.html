@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SVA 斷言與時序規格｜原理探索所</title>
+<meta name="description" content="規格說等待中的資料不能換。要把它寫成斷言，先標出觸發條件、要檢查的拍次，以及重設時怎麼處理。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+<link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<style>
+
+.sv-assert figure{margin:1rem 0;display:flex;flex-direction:column}.sv-assert figure>.figure-actions{order:2;align-self:flex-end;margin:.45rem 0 0}.sv-assert .stalls{display:block;width:100%;height:auto;max-width:30rem;margin-inline:auto;background:#f4f8f4;border-radius:.4rem}.sv-assert .stalls text{font:15px system-ui,sans-serif;fill:#18382e}.sv-assert .stalls .key{font-weight:700}.sv-assert .stalls .wait{fill:#ebf3ed;stroke:#37725a;stroke-width:1.5}.sv-assert .stalls .take{fill:#e4edf6;stroke:#385f82;stroke-width:1.5}.sv-assert .stalls .hint{fill:#315c50}.sv-assert .stalls .trace{fill:none;stroke:#416b5a;stroke-width:1.6}.sv-assert figcaption,.sv-assert caption{font-size:.96rem;line-height:1.62;color:#3d584d;text-align:left}.sv-assert figcaption{margin-top:.45rem}.sv-assert caption{padding-bottom:.5rem}.sv-assert .key-note{background:#edf5ee;border-left:3px solid #286652;padding:.64rem .8rem}.sv-assert .assert-table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}.sv-assert .assert-table :is(td,th){padding:.39rem .4rem;border-bottom:1px solid #cad8cf;vertical-align:top;text-align:left}.sv-assert .assert-table :is(th[scope=row],th[scope=col]){white-space:nowrap}.sv-assert code{overflow-wrap:anywhere}.sv-assert pre{padding:.68rem .8rem;border:1px solid #c4d4cc;border-radius:.4rem;background:#f1f5f2;white-space:pre;overflow:auto;font-size:.9rem;line-height:1.5}.sv-assert pre code{overflow-wrap:normal}.sv-assert .output{white-space:pre-wrap;overflow-wrap:anywhere}.sv-assert .output code{overflow-wrap:anywhere}.sv-assert details{margin:.7rem 0}.sv-assert summary{font-weight:650;cursor:pointer}.sv-assert :is(pre,summary):focus-visible{outline:3px solid #92541e;outline-offset:2px}.sv-assert .scope{border-left:2px solid #a9bbac;padding-left:.8rem}@media(max-width:34rem){.sv-assert .assert-table :is(td,th){padding:.34rem .22rem;font-size:.875rem;line-height:1.44}}
+
+</style></head>
+<body class="bond"><main class="bond-page sv-foundation sv-merged" data-article-body>
+<header data-sv-next="即使所有斷言通過，也要查哪些規格情境從沒發生，並補上一個定向測試。"><p class="eyebrow ui-eyebrow"><a href="/principle-explorer-pages/systemverilog/units/data-flow/">驗證跨拍的資料流</a></p>
+<h1 data-search-alias="SystemVerilog SVA 立即斷言 並行斷言 immediate assertion concurrent assertion sequence property assert property implication|SystemVerilog SVA sampled value $sampled $past $rose $fell $stable $changed previous cycle NBA 上一拍 斷言 取樣 歷史值|SystemVerilog SVA assertion range cycle delay request reply ## sequence 延遲範圍 回覆 期限 時限 拍次|SystemVerilog assertions SVA concurrent assertion assert property cover property disable iff stable 空泛通過 等待 持穩">SVA 斷言與時序規格</h1>
+<p class="lede">規格說等待中的資料不能換。要把它寫成斷言，先標出觸發條件、要檢查的拍次，以及重設時怎麼處理。</p></header>
+<p class="sv-lesson-goal"><strong>這課要會</strong> 能寫出單拍與跨拍的檢查，解讀樣本、回覆期限和停用條件。</p>
+<section id="topic-1"><h2>從立即檢查走到跨拍規則</h2>
+<p>單格緩衝器的出口用 <code>out_valid</code> 表示有資料，下游用 <code>out_ready</code> 表示可收。在未重設的上升緣，兩者皆為 1 才交接。如果這拍有資料但下游不收，下一個上升緣仍須提出同一筆資料。</p>
+<div class="sv-foundation">
+<section id="assertion-basics-immediate" data-toc-omit=""><h3 data-topic-terms="立即斷言|immediate assertion">執行到這一行時，就能判斷</h3>
+<p>測試程式已讀到這一拍的 <code>out_valid</code> 和 <code>out_data</code>。若規格要求有效資料的位元都已知，當場便能檢查。<code>$isunknown</code> 在資料含有 <code>X</code> 或 <code>Z</code> 時回傳真。</p>
+<pre tabindex="0" aria-label="立即斷言，檢查有效資料的位元" data-language="systemverilog"><code>if (out_valid)
+  assert (!$isunknown(out_data))
+    else $fatal(1, "Unknown output data");</code></pre>
+<p>立即斷言在程序執行到這行時求值。若要等到下一拍才有答案，就要指定取樣的時脈邊緣。</p>
+</section>
+<section id="assertion-basics-sequence" data-toc-omit=""><h3 data-topic-terms="非重疊蘊含|non-overlapped implication|sequence|property|assert property">用 <code>|=&gt;</code> 檢查下一拍</h3>
+<p>SystemVerilog Assertions（SVA）的並行斷言用 <code>assert property</code> 指定要持續檢查的規則。先只查有效位元。這拍有資料但下游不收，下一拍仍必須有效。</p>
+<pre tabindex="0" aria-label="檢查下游停等後的有效位元" data-language="systemverilog"><code>assert property (@(posedge clk)
+  (out_valid &amp;&amp; !out_ready) |=&gt; out_valid
+);</code></pre>
+<ul>
+<li><code>@(posedge clk)</code> 指定每個上升緣取樣。</li>
+<li><code>out_valid &amp;&amp; !out_ready</code> 成立時，為本拍啟動一次檢查。先前啟動的檢查照自己的拍次完成。</li>
+<li>左、右皆為單拍條件時，非重疊蘊含 <code>|=&gt;</code> 把右側的 <code>out_valid</code> 放在下一個取樣拍檢查。</li>
+</ul>
+<details id="assertion-next-edge-run" data-reading-details>
+<summary>選做實作｜看下一拍缺少回覆</summary>
+<section id="assertion-next-edge-run-exercise" data-sv-unit-practice data-toc-omit>
+<p>這份小程式先檢查陣列索引，再用時脈檢查下一拍有沒有回覆。 <a href="/principle-explorer-pages/systemverilog/assertion-basics/assertion_timing.sv" download>下載 assertion_timing.sv</a>。</p>
+<pre tabindex="0" aria-label="選做實作｜看下一拍缺少回覆" data-language="bash"><code>verilator --binary --timing --assert --top-module tb --Mdir obj_next_edge assertion_timing.sv
+./obj_next_edge/Vtb
+./obj_next_edge/Vtb +NO_REPLY</code></pre>
+<p>正常版顯示 <code>PASS</code>。加上 <code>+NO_REPLY</code>，15 ns 取到請求，25 ns 仍沒有回覆，斷言會報 <code>SVA_FAIL</code>。</p>
+</section>
+</details>
+</section>
+<section id="assertion-basics-timing" data-toc-omit=""><h3>45 ns 遇到停等，何時檢查有效位元？</h3>
+<p>45 ns 的上升緣，出口有資料 2、下游仍不收，於是啟動檢查。時脈週期是 10 ns。若 55 ns 的 <code>out_valid=1</code>，這條規則便滿足。接著還要檢查 55 ns 提出的資料是否仍是 2。</p>
+<details data-reading-details><summary>把規則取名為 sequence 與 property</summary>
+<p><code>sequence</code> 描述一個或多個取樣位置的條件。這裡的 <code>output_valid</code> 只包含一個取樣點。<code>property</code> 再把時脈、等待條件和下一拍的要求組成有名字的規則。</p>
+<pre tabindex="0" aria-label="替等待後下一拍有效的規則命名" data-language="systemverilog"><code>sequence output_valid;
+  out_valid;
+endsequence
+
+property valid_after_stall;
+  @(posedge clk) (out_valid &amp;&amp; !out_ready) |=&gt; output_valid;
+endproperty
+
+assert property (valid_after_stall);</code></pre>
+<p>執行這段具名寫法需要支援 <code>sequence</code> 宣告的模擬器。要重跑同一個停等案例，可用<a href="#stall-hold-run">本篇的緩衝器實作</a>。</p>
+</details>
+</section>
+</div>
+</section>
+<section id="topic-4"><h2>在 Ready/Valid 上檢查持穩</h2>
+<p>沿用等待中的資料 2，把有效位元、資料持穩和重設例外寫在同一條規則。</p>
+<div class="sv-assert">
+<section id="stall-assertion-assertion" data-sv-worked="看兩拍的持穩判定" data-toc-omit=""><h3>把「這拍等，下拍持穩」寫成斷言</h3>
+<p>在下一拍的條件加上 <code>$stable(out_data)</code>，要求兩次相鄰上升緣取到的資料相同。下游若在第二拍恢復接收，仍要先接走原本的資料。</p>
+<ul>
+<li>左邊的 <code>out_valid &amp;&amp; !out_ready</code>：此拍有資料，卻沒交付。</li>
+<li>用前面學過的 <a href="#assertion-basics-sequence"><code>|=&gt;</code></a> 把這拍的等待接到下一個取樣上升緣的持穩檢查。</li>
+<li>右邊的 <code>out_valid &amp;&amp; $stable(out_data)</code>：下一拍仍有效，而且 <a href="/principle-explorer-pages/systemverilog/lessons/sva/#sampled-values-changes"><code>$stable</code></a> 在本拍和前一拍的取樣值相同時為真。它不要求下一拍的 <code>out_ready</code> 仍為 0。</li>
+</ul>
+<p>以下 <code>disable iff (rst)</code> 非同步停用斷言。重設拉高時，已開始的檢查也能取消。在<a href="#stall-reset-pulse-check">兩個上升緣間的短脈波</a>範例，Verilator 5.054 實測會取消等待中的檢查。5.048 的舊驗收曾在 35 ns 報錯。雙通道量測 Lab 使用另一組重設刺激與驗收結果。</p>
+<pre tabindex="0" aria-label="時脈上升緣等待後下一拍仍須有效且穩定的斷言" data-language="systemverilog"><code>a_hold: assert property (
+  @(posedge clk) disable iff (rst)
+  (out_valid &amp;&amp; !out_ready)
+    |=&gt; (out_valid &amp;&amp; $stable(out_data))
+) else $fatal(1, "SVA FAIL: stalled output not held");</code></pre>
+<p>普通訊號在上升緣所在模擬時刻的 <strong>Preponed 區</strong>取樣。斷言稍後在 <strong>Observed 區</strong>用保存的樣本判定。先看 55 ns 交接當下交的是哪一筆，再看格子後來存了哪一筆。</p>
+<div class="table-scroll"><table data-reading-table="standard">
+<caption>緩衝器格內原有十進位 2，兩拍都未重設。表中的「樣本」是上升緣更新前的值。</caption>
+<thead><tr><th scope="col">上升緣</th><th scope="col">出口樣本</th><th scope="col">該拍的動作</th></tr></thead>
+<tbody>
+<tr><th scope="row">45 ns</th><td><code>valid=1</code>、<code>ready=0</code>、資料 2</td><td>出口等待，啟動下一拍的持穩檢查。</td></tr>
+<tr><th scope="row">55 ns</th><td><code>valid=1</code>、<code>ready=1</code>、資料仍是 2</td><td>交付舊的 2，入口同拍收下 9，緣後才改存 9。</td></tr>
+</tbody>
+</table></div>
+<p>55 ns 的 <code>$stable(out_data)</code> 拿兩次取樣的 2 比對，所以通過。緩衝器在同一個 55 ns 稍後藉由非阻塞賦值（NBA）寫入 9。只把 <code>|=&gt;</code> 換成 <code>|-&gt;</code> 時，這條單拍觸發的規則會在 45 ns 就檢查右側，漏掉應追到 55 ns 的轉折。</p>
+<p class="scope"><code>$stable</code> 只比較相鄰兩個取樣值，不證明兩次取樣間完全沒有毛刺，也不證明資料不含 X；若規格需要，應另加檢查。這條斷言也不要求下游最終一定開放。</p>
+<div class="sv-inline-exercise" id="stall-short-check">
+<p><strong>隨堂練習｜恢復就緒時能換資料嗎？</strong> 第 3 拍資料 2 有效但未交付。第 4 拍接收端就緒，卻在上升緣取到 9。持穩斷言在哪一拍報錯？</p>
+<details><summary>核對持穩判定</summary>
+<p>第 3 拍觸發 <code>|=&gt;</code> 右側的檢查。第 4 拍就緒時可以交付，但取樣值仍必須是 2。取到 9 會讓 <code>$stable(out_data)</code> 在第 4 拍判為假。</p>
+</details>
+<details data-reading-details><summary>選做實作｜驗證緩衝器的停等斷言</summary>
+<section id="stall-hold-run" class="sv-inline-exercise-run" data-sv-unit-practice><h4>用同一份緩衝器驗證斷言</h4>
+<p>下載已通過 13 拍驗收的<a href="/principle-explorer-pages/systemverilog/elastic-buffer/elastic_buffer_scoreboard.sv" download>完成檔 elastic_buffer_scoreboard.sv</a>。用 <code>ENABLE_SVA</code> 啟用原檔的 <code>a_hold_output</code>。它沿用同一份緩衝器、刺激與比對器，另核對相鄰兩拍的出口是否持穩。</p>
+<p>這組刺激在第 3、4 拍都停等。正常時兩拍都看到 2。加上 <code>+STALL_FAULT</code> 後，測試台只把第 4 拍觀察到的出口值換成 9。用 Verilator 執行，再核對報錯時點。</p>
+<pre tabindex="0" aria-label="用 Verilator 比對正常與停等故障" data-language="bash"><code>verilator --binary --timing --assert --top-module tb +define+ENABLE_SVA elastic_buffer_scoreboard.sv
+./obj_dir/Vtb
+./obj_dir/Vtb +STALL_FAULT</code></pre>
+<div class="table-scroll"><table data-reading-table="standard">
+<caption>實測驗收，Verilator 5.032。</caption>
+<thead><tr><th scope="col">執行方式</th><th scope="col">應看到的結果</th></tr></thead>
+<tbody>
+<tr><th scope="row">正常版</th><td><code>PASS: 13 edges, 5 accepted, 4 delivered, 1 reset drop</code></td></tr>
+<tr><th scope="row"><code>+STALL_FAULT</code></th><td>第 4 拍（45 ns）由 <code>a_hold_output</code> 報 <code>SVA FAIL: stalled output changed</code>。</td></tr>
+</tbody></table></div>
+<p>第 11 篇的<a href="/principle-explorer-pages/systemverilog/lessons/functional-coverage/#coverage-closure-run">選做實作</a>會用同一份程式再補四拍，檢查等待中的資料是否遇過重設。</p>
+</section>
+</details>
+</div>
+<details data-reading-details><summary>選讀｜屬性覆蓋</summary>
+<section id="stall-assertion-coverage"><h3>用屬性覆蓋追蹤等待接著持穩</h3>
+<p>如果整個測試從未在上升緣遇到 <code>out_valid=1</code>、<code>out_ready=0</code>，斷言就沒被要求比較下一拍。沒有錯誤不代表這個分支已驗過。要問「這種情境有沒有發生？」，可以另寫 <code>cover property</code>。</p>
+<p>我們要看到的不只是單一等待的上升緣，還要真的走到下一拍並看到值不變。<code>##1</code> 在這個序列表示「隔一個採樣上升緣」；兩邊的條件都實際符合才記一次。這裡直接覆蓋序列，而不是把一條可能因左邊不成立而空泛通過的蘊涵拿去當證據。</p>
+<pre tabindex="0" aria-label="覆蓋一次等待接著下一拍持穩" data-language="systemverilog"><code>c_stall_to_hold: cover property (
+  @(posedge clk) disable iff (rst)
+  (out_valid &amp;&amp; !out_ready)
+    ##1 (out_valid &amp;&amp; $stable(out_data))
+) cover_hits++;</code></pre>
+<p>回到原 13 拍，可手算第 3→4、4→5、10→11 拍三組配對。預設範例中的三次停等是刺激計數，與屬性覆蓋結果有不同的取樣條件。</p></section>
+</details>
+</section>
+<details data-reading-details><summary>選讀：重設停用怎麼影響尚未完成的檢查</summary><section id="stall-assertion-reset" data-toc-omit=""><h3>斷言的停用，不等於 DUT 的同步重設</h3>
+<p>本例在下降緣送 <code>rst</code>，且使它在上升緣取樣與求值時都穩定。同步 DUT 在 <code>clk</code> 上升緣遇到 <code>rst=1</code> 才清空；斷言的 <code>disable iff (rst)</code> 預設看<strong>當前、未取樣</strong>的重設。若重設在一次已開始的檢查尚未完成時變成 1，這次檢查被停用，不算通過也不算失敗。</p>
+<p>想像一次短重設脈波落在兩個上升緣之間：同步 DUT 可能根本沒取到它，但以 <code>disable iff (rst)</code> 管理的檢查仍可被取消。這是規則上的差異，不是下方範例另外送了這個短脈波。若介面只允許看到取樣的重設才取消，不能直接把上述寫法當成同一件事。</p>
+<div class="sv-inline-exercise" id="stall-reset-pulse-check">
+<p><strong>隨堂練習｜兩個上升緣之間的重設</strong> 25 ns 取到等待中的資料 2，下一個上升緣是 35 ns。<code>rst</code> 只在 27 到 30 ns 為 1。假設本次只看這筆已啟動的持穩檢查，而 35 ns 取到有效的資料 9。同步 DUT 有沒有執行重設？這筆使用 <code>disable iff (rst)</code> 的檢查會如何結束？</p>
+<details><summary>核對 DUT 與斷言的判定</summary><p>兩個上升緣都沒有取到 <code>rst=1</code>，同步 DUT 沒執行重設。斷言則在 27 ns 停用當時還在等待的檢查。那筆檢查已取消，所以 35 ns 的 9 不會讓它報錯。若規格要求在這次短脈波之後仍查持穩，就要把這種刺激納入斷言的驗收。</p><p><strong>工具實測</strong> Verilator 5.054 用三組刺激比較同一條斷言。同步重設的次數按上升緣取到的 <code>rst</code> 計。</p>
+<table data-reading-table="standard">
+<caption>35 ns 的持穩檢查與同步重設</caption>
+<thead><tr><th scope="col">刺激</th><th scope="col">同步重設</th><th scope="col">持穩檢查</th></tr></thead>
+<tbody>
+<tr><th scope="row">不送重設</th><td>0 次</td><td>35 ns 報錯</td></tr>
+<tr><th scope="row">27–30 ns 短脈波</th><td>0 次</td><td>取消</td></tr>
+<tr><th scope="row">重設維持到 35 ns</th><td>1 次</td><td>取消</td></tr>
+</tbody>
+</table>
+<p>在 5.048 的既有驗收中，短脈波案例曾在 35 ns 報持穩失敗。執行 Lab 中的同步重設練習時，沿用下降緣開始、持續到下一個上升緣的刺激。</p></details>
+<details id="short-reset-tool-run" data-reading-details>
+<summary>選做實作｜重跑三種重設刺激</summary>
+<section id="short-reset-tool-run-practice" data-sv-unit-practice data-toc-omit>
+<p><a href="/principle-explorer-pages/systemverilog/lessons/sva/short_reset_sva.sv" download>下載 short_reset_sva.sv</a>。編譯後分別執行三行。第一組在 35 ns 報錯，其餘兩組各在結束時印出同步重設次數。</p>
+<pre tabindex="0" aria-label="編譯並核對三種重設刺激" data-language="bash"><code>verilator --binary --timing --assert --top-module tb --Mdir obj_short_reset short_reset_sva.sv
+./obj_short_reset/Vtb
+./obj_short_reset/Vtb +SHORT
+./obj_short_reset/Vtb +EDGE</code></pre>
+</section>
+</details>
+
+</div>
+</section>
+</details></div>
+</section>
+<section id="topic-3"><h2>把單一拍次變成一個合法區間</h2>
+<p>先在表上圈出允許時點，再寫蘊含與延遲範圍。</p>
+<div class="sv-foundation">
+<section id="assertion-window-window" data-sv-worked="看回覆期限例題" data-toc-omit=""><h3 data-topic-terms="##[1:2]|延遲範圍">先在表上圈出有資格的回覆</h3>
+<p>以第 1 拍提出請求為例。規格允許第 2 拍或第 3 拍任一拍看到回覆。第 1 拍的同拍回覆和第 4 拍的回覆都不在範圍內。</p>
+<table data-reading-table="standard"><caption>同一筆請求可能遇到的三種回覆</caption><thead><tr><th scope="col">回覆所在拍</th><th scope="col">這次檢查的結果</th></tr></thead><tbody>
+<tr><th scope="row">第 2 拍</th><td>第一個機會就有回覆，通過。</td></tr>
+<tr><th scope="row">第 3 拍</th><td>第 2 拍先繼續等，第 3 拍有回覆，通過。</td></tr>
+<tr><th scope="row">只有第 1 拍（同拍）</th><td>兩個允許的拍次都沒回覆，在第 3 拍失敗。</td></tr>
+</tbody></table>
+</section>
+<section id="assertion-window-syntax" data-toc-omit=""><h3 data-topic-terms="overlapped|重疊蘊含|回覆時限">從 <code>|-&gt;</code> 的起點計算回覆期限</h3>
+<p>換成兩拍期限時，先用口語讀一次：請求那拍是起點，<strong>只接受下一拍或再下一拍</strong>。右側先由蘊含符號決定從哪個拍點開始數，再讀 <code>##[1:2]</code>。</p><pre tabindex="0" aria-label="請求後一拍或兩拍必須有回覆" data-language="systemverilog"><code>a_reply_window: assert property (
+  @(posedge clk) disable iff (rst)
+  req |-&gt; ##[1:2] reply
+);</code></pre>
+<p>重疊蘊含（overlapped implication）<code>|-&gt;</code> 讓右側起點對齊左側序列匹配的最後一拍；此處左側只有一拍，就是 <code>req=1</code> 那拍。右側的 <code>##[1:2]</code> 再往後數 1 或 2 個取樣上升緣，任一位置的 <code>reply</code> 為真就夠。把兩者拆開讀，就知道為何請求那拍沒有直接被右側接受。</p>
+<p>若只把 <code>|-&gt;</code> 改成 <code>|=&gt;</code>，右側起點先往後移一拍，再數 1 或 2 拍。允許的回覆就會變成請求後第 2 或第 3 拍。要確認這類差一拍的錯誤，可先用最早應通過的案例測試。</p>
+
+</section>
+<section id="assertion-window-transaction" data-toc-omit=""><h3>哪一些規格要交給交易比對？</h3>
+<p>若第 1 拍和第 2 拍各有一筆請求，這條斷言會各自開一個等待區間。第 3 拍的一個回覆同時落在兩個區間，因而可能讓兩次都通過。</p>
+<table data-reading-table="standard"><caption>從左到右讀取樣拍次，第 3 拍是兩個等待區間重疊的位置。</caption>
+<thead><tr><th scope="col">請求</th><th scope="col">第 2 拍</th><th scope="col">第 3 拍</th><th scope="col">第 4 拍</th></tr></thead>
+<tbody><tr><th scope="row">第 1 拍提出</th><td>可回覆</td><td><strong>看到回覆</strong></td><td>超出範圍</td></tr>
+<tr><th scope="row">第 2 拍提出</th><td>請求起點</td><td><strong>看到同一個回覆</strong></td><td>可回覆</td></tr></tbody></table>
+<p>如果協定要求「一筆請求恰好消耗一筆回覆」，需要以計數器、佇列或帶編號的交易紀錄追蹤配對。這一條 SVA 的用途是判斷每個時間窗口是否見過回覆。若待測刺激從未讓 <code>req</code> 成立，也要另外確認測試是否真的走到了這個情境。</p>
+<details id="assertion-window-run" data-reading-details>
+<summary>選做實作｜比較同拍、期限內與重疊請求</summary>
+<section id="assertion-window-run-exercise" data-sv-unit-practice data-toc-omit>
+<p>依序比較請求後第兩拍、後一拍、只有同拍、完全無回覆和兩筆重疊請求。 <a href="/principle-explorer-pages/systemverilog/assertion-window/reply_window.sv" download>下載 reply_window.sv</a>。</p>
+<pre tabindex="0" aria-label="選做實作｜比較同拍、期限內與重疊請求" data-language="bash"><code>verilator --binary --timing --assert --top-module tb --Mdir obj_reply reply_window.sv
+./obj_reply/Vtb
+./obj_reply/Vtb +ON_FIRST
+./obj_reply/Vtb +EARLY_ONLY
+./obj_reply/Vtb +NO_REPLY
+./obj_reply/Vtb +DOUBLE_REQ</code></pre>
+<p>只有同拍或完全沒回覆會報 <code>REPLY_WINDOW_FAIL</code>。<code>+DOUBLE_REQ</code> 時第 1、2 拍有請求，第 3 拍只出現一個回覆，仍能讓兩個時間窗口都通過。</p>
+</section>
+</details>
+</section>
+</div>
+</section>
+<section id="worked-check"><h2>手算與自我檢查</h2>
+<div class="sv-transfer"><p><strong>唯一的回覆延後一拍會怎樣？</strong> 仍在第 1、2 拍各提出一筆請求，現在只有第 4 拍出現回覆。以 <code>req |-&gt; ##[1:2] reply</code> 為準，寫出兩筆各自允許的回覆拍次，判斷哪筆通過、哪筆在哪一拍失敗。</p>
+<details><summary>核對推理與第一個排錯點</summary><p>第 1 筆只能在第 2 或第 3 拍收到回覆，第 3 拍已到期限，因此在那一拍失敗。第 2 筆的範圍是第 3 或第 4 拍，第 4 拍的回覆讓它通過。兩筆檢查各有自己的期限。</p></details></div>
+</section>
+<details data-reading-details><summary>選讀｜取樣函式與有效歷史</summary>
+<section id="topic-2"><h2>先分清這一拍實際取到了什麼</h2>
+<p>若要直接回看上一拍，可展開取樣函式與有效歷史的寫法。</p>
+<div class="sv-foundation">
+<section id="sampled-values-samples" data-toc-omit=""><h3 data-topic-terms="SVA|取樣值|上一拍">先把斷言和波形放在同一條時間軸</h3>
+<p>範例把兩位元的 <code>bus</code> 在下降緣放好，再讓暫存器在上升緣用 <code>q &lt;= bus;</code> 更新。一般訊號在並行斷言的取樣點取得的是本次更新前的值。到同一個上升緣稍後，非阻塞賦值才更新 <code>q</code>。所以斷言樣本和選做實作在上升緣後 1 ns 印出的值有時會不同。</p>
+<table class="course-data-table" data-reading-table="standard"><caption>比較每個上升緣的取樣值與暫存器更新結果</caption>
+<thead><tr><th scope="col">上升緣</th><th scope="col"><code class="course-table-signal">bus</code>取樣</th><th scope="col"><code class="course-table-signal">q</code>取樣</th><th scope="col"><code class="course-table-signal">q</code>更新後</th></tr></thead><tbody>
+<tr><th scope="row">5 ns</th><td><code>00</code></td><td>重設略過</td><td><code>00</code></td></tr>
+<tr><th scope="row">15 ns</th><td><code>00</code></td><td><code>00</code></td><td><code>00</code></td></tr>
+<tr class="course-table-focus"><th scope="row">25 ns</th><td><code>10</code></td><td><code>00</code></td><td><code>10</code></td></tr>
+<tr><th scope="row">35 ns</th><td><code>11</code></td><td><code>10</code></td><td><code>11</code></td></tr>
+</tbody></table>
+<p>5 ns 時重設有效。以 25 ns 為例，<code>$past(bus)</code> 取的是 15 ns 的 <code>00</code>，恰好等於斷言在 25 ns 取到的 <code>q</code>。35 ns 時再用同樣方法，核對 25 ns 的 <code>bus=10</code>。</p>
+</section>
+<section id="sampled-values-history" data-toc-omit=""><h3 data-topic-terms="$past|$sampled|history_valid">先有可用的歷史，才開始比較</h3>
+<p>在這條規則的 <code>@(posedge clk)</code> 下，<code>$past(bus)</code> 是上一次上升緣取的值。剛開始可能沒有足夠的歷史，這時會使用預設取樣值。即使有上一拍，也要先確認它符合本條規格。例如重設那拍的輸入不該當成一次有效寫入。</p>
+<pre tabindex="0" aria-label="有上一拍有效資料時才比較暫存器輸出" data-language="systemverilog"><code>a_previous_input: assert property (
+  @(posedge clk) disable iff (rst)
+  history_valid |-&gt; q == $past(bus)
+) else $fatal(1, "HISTORY_FAIL: q sampled as %b", $sampled(q));</code></pre>
+<p>本例重設清掉 <code>history_valid</code>，第一個非重設上升緣才把它設為 1。斷言在那一拍仍讀到旗標 0。從第二個非重設上升緣起，才會比較本拍的 <code>q</code> 和上一拍的輸入。失敗訊息用 <code>$sampled(q)</code> 印出斷言實際比到的值，方便對上拍次表。</p>
+
+<details id="assertion-history-run" data-reading-details>
+<summary>選做實作｜核對上一拍與這拍印出的值</summary>
+<section id="assertion-history-run-exercise" data-sv-unit-practice data-toc-omit>
+<p>對照每拍印出的 <code>q_after_edge</code>，再看斷言在上升緣取到的舊值。 <a href="/principle-explorer-pages/systemverilog/sampled-values/sampled_history.sv" download>下載 sampled_history.sv</a>。</p>
+<pre tabindex="0" aria-label="選做實作｜核對上一拍與這拍印出的值" data-language="bash"><code>verilator --binary --timing --assert --top-module tb --Mdir obj_history sampled_history.sv
+./obj_history/Vtb
+./obj_history/Vtb +BAD_Q</code></pre>
+<p>正常版顯示 <code>PASS</code>。加上 <code>+BAD_Q</code> 後，暫存器固定寫入 <code>00</code>，前一拍的輸入為 <code>10</code> 時，斷言會報 <code>HISTORY_FAIL</code>。</p>
+</section>
+</details>
+</section>
+<details data-reading-details><summary>選讀：比較 $rose、$fell 與整組資料的變化</summary><section id="sampled-values-changes" data-toc-omit=""><h3 data-topic-terms="$rose|$fell|$changed|$stable">把最低位的邊緣和整組資料的變化分開</h3>
+<table data-reading-table="standard"><caption>比較兩個已知取樣值</caption><thead><tr><th scope="col">bus 前拍 → 本拍</th><th scope="col">判讀</th></tr></thead><tbody>
+<tr><th scope="row"><code>00 → 10</code></th><td>整組改變，最低位保持 0。<code>$changed(bus)</code> 為真，<code>$rose(bus)</code> 為假。</td></tr>
+<tr><th scope="row"><code>10 → 11</code></th><td>最低位從 0 變 1。<code>$rose(bus)</code> 為真。</td></tr>
+<tr><th scope="row"><code>11 → 01</code></th><td>整組改變，最低位保持 1。<code>$fell(bus)</code> 為假，<code>$fell(bus[1])</code> 為真。</td></tr>
+<tr><th scope="row"><code>01 → 01</code></th><td>兩拍的整組值相同。<code>$stable(bus)</code> 為真。</td></tr>
+</tbody></table>
+<p><code>$rose</code> 和 <code>$fell</code> 在多位元參數上只看最低位。若你關心第 1 位，寫 <code>$rose(bus[1])</code>。若關心任一位置有變動，寫 <code>$changed(bus)</code>。表格只用 0 和 1，四態情況也要依規格決定要不要另驗未知值。<code>$stable</code> 比對兩次樣本；若資料在中間變了又恢復，樣本仍可能相同。</p>
+</section>
+</details></div>
+</section>
+</details>
+<details id="bind-practice" data-reading-details><summary>選做實作｜用 bind 驗證雙通道量測</summary>
+<section id="practice" data-toc-omit data-sv-unit-practice><h3 data-topic-terms="bind|斷言模組|SVA checker">讓兩個控制器用同一組斷言</h3>
+<p>兩個通道各有一個量測控制器。A 的接收端還沒就緒，控制器卻提早把結果有效訊號拉低。用同一份斷言模組檢查兩個通道，再從報錯追到出問題的通道和拍次。</p>
+<nav class="hardware-quick-links" aria-label="用 bind 驗證量測控制器">
+<a href="/principle-explorer-pages/systemverilog/labs/ready-valid/measurement-bind/sv-lab03-measurement-bind.zip" data-lab-bundle download>下載實作包（ZIP）</a>
+<a href="#measure-commands" data-lab-command-link>模擬指令</a>
+<a href="#measure-check" data-lab-check-link>核對結果</a>
+</nav>
+<section id="measure-spec"><h4>先讀一趟量測如何完成</h4>
+<p>這個自編案例只模擬時序控制。從等待 <code>IDLE</code> 收到 <code>start</code> 後，進入擷取 <code>CAPTURE</code>，再進入回報 <code>REPORT</code>。回報時 <code>result_valid=1</code>，必須等上升緣取樣到 <code>result_ready=1</code> 才能回到等待。低有效重設 <code>rst_n=0</code> 在上升緣把控制器帶回 <code>IDLE</code>。</p>
+<div class="table-scroll"><table data-reading-table="standard">
+<caption>合法狀態碼與輸出</caption>
+<colgroup><col style="width:7rem"><col style="width:4rem"><col></colgroup>
+<thead><tr><th scope="col">階段</th><th scope="col">碼</th><th scope="col">輸出</th></tr></thead><tbody>
+<tr><th scope="row"><code>IDLE</code></th><td><code>001</code></td><td>等待啟動，兩個輸出為 0。</td></tr>
+<tr><th scope="row"><code>CAPTURE</code></th><td><code>010</code></td><td><code>sample_en=1</code>，通知擷取。</td></tr>
+<tr><th scope="row"><code>REPORT</code></th><td><code>100</code></td><td><code>result_valid=1</code>，等待交付。</td></tr>
+</tbody></table></div>
+<p>每個合法狀態碼恰有一個位元為 1，稱為 one-hot。假設 <code>CAPTURE</code> 被寫成 <code>011</code>，<code>sample_en</code> 仍然是 1。此時檢查外部擷取訊號會看到預期的值，檢查內部的 <code>phase</code> 則能抓到編碼錯誤。</p>
+</section>
+
+<section id="measure-exercise"><h4>接上 checker，再補一條停等斷言</h4>
+<p>打開 <code>measurement_rules_exercise.sv</code>。測試台已建立兩個 <code>measurement_ctrl</code> 實例，命名為 <code>probe_a</code> 和 <code>probe_b</code>。</p>
+<ol>
+<li>練習檔的 <code>bind</code> 已指定控制器模組與 checker。將 <code>.phase('0)</code> 改接到控制器內的 <code>phase</code>，讓 one-hot 斷言能看見真正的狀態。</li>
+<li>新增 <code>a_wait_holds_valid</code>。若某個上升緣取樣到 <code>result_valid=1</code>、<code>result_ready=0</code>，下一個上升緣仍須取樣到 <code>result_valid=1</code>，即使接收端在這一拍已就緒。</li>
+<li>用低有效重設停用這兩條規則。失敗訊息加上 <code>%m</code>，讓模擬器印出 checker 的階層路徑。</li>
+</ol>
+<details class="reading-check"><summary>提示｜bind 指定的三個名稱</summary>
+<p><code>bind measurement_ctrl measurement_rules rules (...);</code> 依序指定目標模組型別、要接上的 checker 模組，以及 checker 的實例名稱。<code>.phase(phase)</code> 左邊是 checker 的埠，括號裡是在每個目標實例內找到的同名訊號。用型別綁定會同時接上 A、B；故障訊息末端會有對應的 <code>probe_a.rules</code> 或 <code>probe_b.rules</code>。</p>
+</details>
+<details class="reading-check"><summary>提示｜下一拍要讀什麼</summary>
+<p>先找出停等當拍的兩個條件，再用 <code>|=&gt;</code> 指定下一次取樣。即使下一拍可以交付，該拍仍需要看見有效值。</p>
+</details>
+<details class="reading-check"><summary>解答｜比較 bind 接線與 SVA</summary>
+<pre tabindex="0" aria-label="停等有效位元的斷言解答" data-language="systemverilog"><code>a_wait_holds_valid: assert property (
+  @(posedge clk) disable iff (!rst_n)
+    (result_valid &amp;&amp; !result_ready) |=&gt; result_valid
+) else $fatal(1, "WAIT_HOLDS_VALID %m at %0t: sampled valid=%b",
+              $time, $sampled(result_valid));</code></pre>
+<p><code>$sampled</code> 讓失敗訊息印出斷言用來判斷的值。完整接線與 one-hot 規則可查實作包內的 <code>measurement_rules.sv</code>。</p>
+</details>
+</section>
+
+<section id="measure-commands"><h4>編譯並重現兩種故障</h4>
+<p>需要 <span data-lab-tools>Verilator 5.048、支援 C++20 的編譯器與 Make</span>。在解壓縮的資料夾執行。<code>--assert</code> 啟用斷言，<code>--trace</code> 啟用 VCD 波形。每組指令編譯一份 checker，模擬頂層都是 <code>measurement_tb</code>。本 Lab 在下降緣驅動重設並維持到下一個上升緣，請按本節的正常版與兩種故障結果驗收。</p>
+<details><summary>逐一下載原始碼</summary>
+<ul>
+<li><a href="/principle-explorer-pages/systemverilog/labs/ready-valid/measurement-bind/measurement_ctrl.sv" download>量測控制器 measurement_ctrl.sv</a></li>
+<li><a href="/principle-explorer-pages/systemverilog/labs/ready-valid/measurement-bind/measurement_rules_exercise.sv" download>練習版 measurement_rules_exercise.sv</a></li>
+<li><a href="/principle-explorer-pages/systemverilog/labs/ready-valid/measurement-bind/measurement_rules.sv" download>解答版 measurement_rules.sv</a></li>
+<li><a href="/principle-explorer-pages/systemverilog/labs/ready-valid/measurement-bind/measurement_tb.sv" download>共用測試台 measurement_tb.sv</a></li>
+</ul>
+</details>
+<h3>先跑練習版</h3>
+<pre tabindex="0" aria-label="編譯並執行練習版 checker" data-lab-start data-language="bash"><code>verilator --binary --timing --assert --trace -j 2 --top-module measurement_tb --Mdir obj_exercise measurement_ctrl.sv measurement_rules_exercise.sv measurement_tb.sv
+./obj_exercise/Vmeasurement_tb +TRACE=exercise.vcd</code></pre>
+<p>原始練習檔把 <code>phase</code> 接到常數 0，會在重設解除後的第一個上升緣（15 ns）報 <code>PHASE_ONEHOT</code>。改接並補完第二條斷言後，正常測試應通過。</p>
+<details data-reading-details><summary>執行解答與兩種故障版</summary>
+<h3>用解答版建立基準</h3>
+<pre tabindex="0" aria-label="編譯並執行解答版 checker" data-lab-step="解答版｜兩個通道正常交付" data-language="bash"><code>verilator --binary --timing --assert --trace -j 2 --top-module measurement_tb --Mdir obj_normal measurement_ctrl.sv measurement_rules.sv measurement_tb.sv
+./obj_normal/Vmeasurement_tb +TRACE=normal.vcd</code></pre>
+<p>正常版最後印出 <code data-lab-expected>PASS: A delivered once after two waits; B delivered once</code>。</p>
+<h3>只讓 A 出現非法狀態碼</h3>
+<pre tabindex="0" aria-label="執行非法狀態碼的故障版" data-lab-step="故障版｜非法狀態碼" data-language="bash"><code>verilator --binary --timing --assert --trace -j 2 --top-module measurement_tb -DMEASURE_BAD_ENCODING --Mdir obj_encoding measurement_ctrl.sv measurement_rules.sv measurement_tb.sv
+./obj_encoding/Vmeasurement_tb +TRACE=encoding.vcd</code></pre>
+<h3>只讓 A 在停等時提早撤回</h3>
+<pre tabindex="0" aria-label="執行停等提早撤回的故障版" data-lab-step="故障版｜停等時撤回結果" data-language="bash"><code>verilator --binary --timing --assert --trace -j 2 --top-module measurement_tb -DMEASURE_DROP_ON_STALL --Mdir obj_stall measurement_ctrl.sv measurement_rules.sv measurement_tb.sv
+./obj_stall/Vmeasurement_tb +TRACE=stall.vcd</code></pre>
+<p>要驗證自己的 checker 是否能抓到這兩種故障，將以上兩組編譯指令的 <code>measurement_rules.sv</code> 換成完成的 <code>measurement_rules_exercise.sv</code> 再執行。</p>
+</details>
+</section>
+
+<section id="measure-check"><h4>從報錯找出第一次違規</h4>
+<p>波形中展開 <code>measurement_tb</code> 的 <code>probe_a</code>，追蹤 <code>phase</code>、<code>result_valid</code> 與 <code>result_ready</code>。控制器在上升緣後才寫入新狀態，斷言用的是該緣更新前的取樣值。比如 25 ns 的上升緣，正常版先取樣到 <code>010</code>，接著才寫入 <code>100</code>。</p>
+<p>終端機每列也會印出上升緣取樣的值。<code>A=0/1/0</code> 依序表示擷取為 0、結果有效為 1、接收端就緒為 0。B 的接收端固定就緒，因此只列擷取與結果有效。</p>
+<div class="table-scroll"><table data-lab-results data-reading-table="standard">
+<caption>正常及兩種故障的驗收證據</caption>
+<colgroup><col style="width:4.4rem"><col><col style="width:4.2rem"></colgroup>
+<thead><tr><th scope="col">情境</th><th scope="col">應看到的證據</th><th scope="col">回讀</th></tr></thead><tbody>
+<tr><th scope="row">正常</th><td>A 在 35、45 ns 等待，55 ns 交付。B 在 65 ns 交付。</td><td><a href="/principle-explorer-pages/systemverilog/lessons/ready-valid-buffer/#ready-valid-wave">握手</a></td></tr>
+<tr><th scope="row">編碼錯</th><td>A 在 15 ns 更新成 <code>011</code>。25 ns 由 <code>probe_a.rules</code> 回報 <code>PHASE_ONEHOT</code>。</td><td><a href="/principle-explorer-pages/systemverilog/lessons/sequential-fsm/#fsm-encoding-check-encoding">狀態編碼</a></td></tr>
+<tr><th scope="row">提早撤回</th><td>A 在 35 ns 取樣到停等，隨後錯誤撤回有效位。45 ns 由 <code>probe_a.rules</code> 回報 <code>WAIT_HOLDS_VALID</code>。</td><td><a href="/principle-explorer-pages/systemverilog/lessons/sva/#stall-assertion-assertion">跨拍持穩</a></td></tr>
+</tbody></table></div>
+<p>兩種故障都應以斷言失敗停止。若程式只在最後印出 <code>EXPECTED_TRANSFERS</code>，回頭檢查斷言是否已接到 DUT、已啟用並涵蓋該情境。<code>$onehot</code> 在本題用於檢查 0／1 編碼。要驗證四態模擬中的 X／Z，可另用支援四態的工具與未知值檢查。</p>
+<p>工具說明見 <a href="https://verilator.org/guide/latest/languages.html#bind">Verilator 的 bind 支援</a>。</p>
+</section>
+</section>
+</details>
+<section id="resources"><h2>教材與參考</h2>
+<ul><li><a href="https://standards.ieee.org/ieee/1800/7743/">IEEE 1800-2023</a></li><li><a href="https://link.springer.com/book/10.1007/978-1-4614-0715-7">SystemVerilog for Verification 第 3 版</a></li><li><a href="https://fpga.mit.edu/6205/_static/F25/documentation/1800-2017.pdf">IEEE 1800-2017，§16.12.7</a>：蘊含的取樣起點。</li></ul>
+</section>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body></html>

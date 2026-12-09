@@ -1,0 +1,18 @@
+.thermal [hidden]{display:none!important}
+.thermal .bench{padding:clamp(.85rem,3vw,1.45rem);background:#fff}
+.thermal .bench label,.thermal legend{font-weight:650}
+.thermal .bench button,.thermal .bench select{max-width:100%;font-size:1rem;line-height:1.4}
+.thermal .specimens{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin:1rem 0}
+.thermal .specimens>div{display:grid;gap:.3rem;padding:.7rem .85rem;border:1px solid #aabfb3;border-radius:.65rem;background:#f0f5ee}
+.thermal .specimens>div+div{background:#f8f1e8;border-color:#cbb69c}
+.thermal .specimens strong{font-size:1.33rem;font-variant-numeric:tabular-nums}
+.thermal .specimens span{font-size:.96rem;line-height:1.5}
+.thermal .row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.35rem .7rem;max-width:34rem;margin:.55rem 0}
+.thermal .row select{min-width:8rem}
+.thermal .bench button[type=submit]{margin-top:.3rem;background:#205b4d;color:white;border-color:#205b4d;font-weight:650}
+.thermal figure{max-width:31rem;margin:1rem auto}.thermal svg text{fill:#24493d;font:14px system-ui,sans-serif}
+.thermal .feedback,.thermal #feedback:not(:empty){border-left:3px solid #34725c;background:#eaf3ec;padding:.65rem .8rem;margin:.8rem 0}
+.thermal #feedback:empty{display:none}
+.thermal table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}.thermal caption{text-align:left;font-weight:650}
+.thermal th,.thermal td{padding:.35rem;border-bottom:1px solid #b7c6bd;text-align:left}
+@media(max-width:480px){.thermal .specimens>div{padding:.5rem}.thermal .specimens span{font-size:.91rem}.thermal figure svg text{font-size:15px}.thermal .row{display:grid;grid-template-columns:1fr}.thermal .row select{width:100%}}

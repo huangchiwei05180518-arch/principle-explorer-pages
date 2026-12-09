@@ -1,0 +1,56 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>應力集中、裂紋與斷裂韌性｜原理探索所</title>
+<meta name="description" content="比較兩個左右一樣寬的孔，看為什麼平均應力會漏掉尖端，再用兩份試驗報告分辨拉伸韌性與預裂試片的平面應變斷裂韌性。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="../bonding/bond.css"><link rel="stylesheet" href="notch-crack.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head>
+<body class="bond"><main class="bond-page notch" data-article-body>
+<header><p class="eyebrow"><a href="./">材料性質與選材</a> / 第六篇</p>
+<h1 data-search-alias="圓孔、尖缺口與裂紋：同樣的拉力，差別在哪裡？">應力集中、裂紋與斷裂韌性</h1>
+<p class="lede">兩片一樣寬厚的金屬板，中央各有一個通孔。甲是圓孔；乙的孔跟甲一樣寬，卻矮了許多，挖掉的金屬反而比較少。現在把兩片板往上下拉，拉力一樣大。你會猜哪一片的孔邊承受較高的拉應力？</p>
+<p><a href="fatigue-cycles.html#crack">上一篇</a>看見裂紋可能在反覆受力中長大。這一篇先把循環計數器擱在一邊，只在同一時刻比較兩片板。先找負載集中在哪裡，再問：如果那裡已經有一條裂紋，該看哪一份試驗報告？</p></header>
+<section id="holes"><h2>先找孔的左右端，再看那裡有多尖</h2>
+<p>下圖是板中心的正面示意，不是測量照片。兩板用相同金屬，假設材質均勻、各方向的彈性相同。兩板的厚度與外部尺寸相同，孔都貫穿板厚。孔比整塊板小很多；圖只截取孔附近，把遠處均勻的上下拉伸用箭頭標出。先比較兩個孔端部的彎曲形狀，再打開對齊線核對：在穿過孔中心的水平截面，哪片剩下的金屬總寬比較小？</p>
+<figure class="nc-figure nc-two"><label class="nc-control"><input type="checkbox" id="nc-guide" aria-controls="nc-guides nc-guide-key"><span>標出左右孔端的位置</span></label>
+<svg viewBox="0 0 320 172" role="img" aria-labelledby="nc-two-title nc-two-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="nc-two-title">相同左右跨度的圓孔和扁橢圓孔</title><desc id="nc-two-desc">甲、乙並列。上、下箭頭均向外拉，兩孔左右跨度相同，甲是圓形，乙的上下高度較小。啟用對齊線時，虛線標出各孔左右兩端。</desc>
+<g class="nc-panel"><rect x="8" y="42" width="142" height="91" rx="3"/><rect x="170" y="42" width="142" height="91" rx="3"/></g>
+<g class="nc-force"><path d="M79 40V17m-5 7l5 -7 5 7M79 136v20m-5 -7l5 7 5 -7 M241 40V17m-5 7l5 -7 5 7M241 136v20m-5 -7l5 7 5 -7"/></g>
+<g class="nc-hole"><ellipse id="nc-round" cx="79" cy="88" rx="29" ry="29"/><ellipse id="nc-flat" cx="241" cy="88" rx="29" ry="8"/></g>
+<g class="nc-mark" id="nc-guides"><path d="M50 47v80 M108 47v80 M212 47v80 M270 47v80"/><g class="nc-pin"><circle cx="50" cy="88" r="3.3"/><circle cx="108" cy="88" r="3.3"/><circle cx="212" cy="88" r="3.3"/><circle cx="270" cy="88" r="3.3"/></g></g>
+<g class="nc-letter"><text x="15" y="66">甲</text><text x="177" y="66">乙</text></g>
+</svg><figcaption>正面看：兩片的孔都是空白，金屬是淺色。畫框是局部視野，不代表整板邊界。<span class="nc-key" id="nc-guide-key">虛線各通過一個孔端；每組兩條虛線的間距相等。</span></figcaption></figure>
+<details><summary>核對：剩下的寬度一樣，為什麼孔邊不同？</summary>
+<p>同一水平截面上，兩板都扣掉相同的孔寬，因此剩下的金屬截面積相同。相同拉力除以這個面積，得到的<strong>淨截面平均應力</strong>也相同。若改用遠離孔處的完整截面積作分母，兩板的<strong>遠處名目應力</strong>同樣相等。這兩種平均各有不同分母，卻都沒告訴我們某一點的應力。</p>
+<p>孔內不能傳遞拉力，孔旁的金屬得分擔它。在這個寬板、上下受拉的<strong>線彈性模型</strong>裡，沿孔邊的拉應力在左右端最高；乙的端部轉得更急，這裡的應力峰值比甲更高。這種局部高於名目值的現象稱為<strong>應力集中</strong>。決定這次排序的是孔端的形狀及受力方向，不是挖去的金屬總量。</p></details>
+<p>線彈性的意思是，在比較的範圍內，材料的應力與應變成正比，卸載能回復。這裡沒有算到局部降伏以後的變形，也沒有算哪片板會在多大拉力下斷。若把拉力方向轉過去，圖中的「左右端」也不再是原來那個受力問題。</p></section>
+<section id="tip"><h2>圓底缺口和裂紋不是同一種尖端</h2>
+<p>把一片板的側邊放大。<strong>缺口</strong>是輪廓的一處凹入；若底部有圓角，它的端部仍有可量的半徑。<strong>裂紋</strong>則是原本連在一起的材料已經分離成兩個面。兩者可以同時存在：一道很細的裂紋可以從一個圓底缺口前方伸出去。</p>
+<p>沿圖中兩個已分開的面往前看，直到白縫停止，便找到裂紋的尖端。</p>
+<figure class="nc-figure"><svg viewBox="0 0 320 145" role="img" aria-labelledby="nc-tip-title nc-tip-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="nc-tip-title">一條從側面圓底缺口向右延伸的裂紋</title><desc id="nc-tip-desc">左側凹槽的末端以圓弧收束，標記一指向圓弧；一道極窄的白縫再向右延伸至標記二。上下拉力會使裂紋兩面張開。</desc>
+<path class="nc-panel" d="M18 17H302V129H18V91H119A18 18 0 0 0 137 73A18 18 0 0 0 119 55H18Z"/>
+<path class="nc-slit" d="M135.5 68.5 Q167 70.4 213 73 Q167 75.6 135.5 77.5"/>
+<g class="nc-line"><path d="M110 36L126 53 M229 103L214 76"/></g>
+<g class="nc-badge"><circle cx="105" cy="31" r="12"/><circle cx="236" cy="110" r="12"/></g><g class="nc-label" text-anchor="middle"><text x="105" y="37">1</text><text x="236" y="116">2</text></g></svg>
+<figcaption>同一塊板的側邊局部，上下受拉。白色細縫為方便辨認而加寬；線寬不是實際裂紋寬度。</figcaption></figure>
+<details open><summary>圖中位置對照</summary><p>① 是原來的缺口圓弧，② 才是目前的<strong>裂紋尖端</strong>。裂紋如果向右擴展，新分開的是 ② 前方本來相連的金屬；不是整個缺口一起平移。若只有 ① 而沒有細縫，就不應直接把缺口深度當成這段裂紋的長度。</p></details>
+<p>對有限圓角，可以比較彈性模型裡的「局部峰值 ÷ 名目應力」，這是沒有單位的應力集中係數。若改把裂紋理想化為數學上完全尖銳的端點，模型在端點給不出有限的峰值。那不是說金屬真的承受無限大應力，而是最靠近尖端處可能發生局部塑性變形等現象，不能把線彈性模型一路用到那一點。</p></section>
+<section id="two-tests"><h2>同樣寫「韌性」，報告回答的是哪個問題？</h2>
+<p>回到這片已有裂紋的板。你問的是一次逐漸加重的拉伸，會怎樣把裂紋面<strong>張開</strong>。在線彈性近似適用時，可以比較尖端附近一小片區域的應力場有多強，而不去求端點那個失去意義的峰值。描述這個張開型應力場強弱的量叫<strong>應力強度因子 K<sub>I</sub></strong>。它會隨載重、裂紋大小和幾何改變。對照之下，平面應變斷裂韌性 K<sub>Ic</sub> 是符合線彈性、張開型與平面應變試驗條件時，對應裂紋達到失穩門檻的材料臨界值。兩者都用 MPa·√m 表示。</p>
+<dl class="nc-records"><dt>報告一｜無預裂試片，慢慢拉到斷</dt><dd>把<a href="tensile-toughness.html#area">工程應力–應變曲線的面積</a>累計到斷裂，得到每單位<strong>原始體積</strong>的拉伸功，常用 <strong>MJ/m³</strong>。這是拉伸韌性。即使其中有很多塑性變形功，這份量測也沒有交代一條既有裂紋在何時失穩。</dd>
+<dt>報告二｜試片原本就有尖裂紋，逐漸張開</dt><dd>在標準試驗中，用符合要求的預裂試片與載重紀錄，判定裂紋開始失穩時的臨界量。尖端塑性區相對小、試片厚度足以限制厚度方向的變形，而且符合其他有效性條件時，才可報作 K<sub>Ic</sub>。</dd></dl>
+<p>拉伸韌性著眼於整個標距段累計做了多少功；K<sub>Ic</sub> 著眼於已存在的尖裂紋在特定條件下的斷裂抗力。兩個試驗的起點、觀察範圍與單位都不同，不能把一個數字換算成另一個。如果塑性變形範圍大到不符合上述條件，不代表材料沒有斷裂韌性，只代表不能用這一次量測宣稱得到有效的 K<sub>Ic</sub>。</p>
+<h3 id="crack-threshold">已有裂紋時，怎麼判斷這次載重？</h3>
+<p>考慮由拉力張開的裂紋。裂尖的塑性區要遠小於裂紋長度、板厚及裂尖前方仍相連的距離，才適合用線彈性模型。若裂尖也符合平面應變條件，可將這次載重的應力強度因子 K<sub>I</sub> 和有效的斷裂韌性 K<sub>Ic</sub> 比較。</p><p class="equation">K<sub>I</sub> = Yσ√(πa)</p>
+<p>σ 是模型所用的名目拉應力；無單位的 Y 由裂紋幾何和載入方式決定。中央貫穿裂紋的總長是 2a，式中代半長 a。板邊裂紋要用邊緣到裂尖的長度及該幾何的 Y。當 K<sub>I</sub> 達到 K<sub>Ic</sub>，已有的裂紋達到失穩門檻。低於門檻時，仍可能有疲勞裂紋成長。</p>
+<p>自查：假想寬厚板有總長 8 mm 的中央貫穿裂紋。若名目拉應力為 100 MPa，Y = 1，上述條件均符合，且 K<sub>Ic</sub> = 12 MPa·√m，這次到達門檻了嗎？</p><details><summary>核對裂紋長度與計算</summary><p>代入半長 0.004 m，得到 11.21 MPa·√m，低於 12。若錯代總長 0.008 m，會算成 15.85 MPa·√m，得出相反判斷。</p></details><p>延伸核對：Callister 與 Rethwisch，<cite>Materials Science and Engineering: An Introduction</cite>（澳洲與紐西蘭第 10 版）§8.5，頁 218–221。</p></section>
+<section id="practice"><h2>換你選報告：為什麼兩份排名可以相反？</h2>
+<p>兩種虛構合金丙、丁各有兩張報告。同一類試驗內，試片幾何、取樣方向、溫度與載入方式均相同；第二張報告都已通過平面應變有效性檢查。</p>
+<dl class="nc-ledger"><dt>無預裂試片的拉伸韌性</dt><dd>丙：18 MJ/m³　丁：12 MJ/m³</dd><dt>預裂試片的 K<sub>Ic</sub></dt><dd>丙：40 MPa·√m　丁：55 MPa·√m</dd></dl>
+<p>若問「每單位原體積，誰被慢慢拉斷時吸收的功較多？」與「同條件下，誰抵抗張開型尖裂紋斷裂的臨界值較高？」你會圈同一個答案嗎？如果改問「有裂紋的零件來回受力多少次會斷」，還能只靠這兩張表回答嗎？</p>
+<details><summary>提示：替每個問題圈起它需要的單位</summary><p>每單位體積的功應讀 MJ/m³；預裂試片的臨界應力強度因子應讀 MPa·√m。兩張報告都沒有以「循環數」為軸。</p></details>
+<details><summary>核對完整判讀</summary><p>第一問選<strong>丙</strong>，因為 18 &gt; 12；第二問選<strong>丁</strong>，因為 55 &gt; 40。比較必須在同一行內進行。不能說「55 比 18 大，所以丁在所有情形都更韌」，也不能用兩種材料的拉伸韌性排出它們的 K<sub>Ic</sub>。</p><p>第三問沒有足夠資料。反覆載重時，裂紋可能在每一回的最大 K<sub>I</sub> 仍低於 K<sub>Ic</sub> 時逐漸成長。這兩張一次加載的報告都沒有提供起始裂紋、循環載重歷程或相應的裂紋成長資料。<a href="fatigue-cycles.html#stress-life">上一篇的 S–N 圖</a>也只適用於它所設定的試片條件，不能把光滑試片的圈數直接搬給已有裂紋的零件。</p></details></section>
+<section id="sources"><h2>回看孔邊與裂尖的證據</h2>
+<p>想看第一個判斷的理論根據，可讀 MIT David Roylance 的<a href="https://ocw.mit.edu/courses/3-11-mechanics-of-materials-fall-1999/2ed676922db750766161cdd004b2270a_MIT3_11F99_airy.pdf">〈Closed-Form Solutions〉式 33–34</a>，比較大板橢圓孔的軸長與端部曲率；<a href="https://ocw.mit.edu/courses/3-11-mechanics-of-materials-fall-1999/e5bca953e1dbd0cd0376f0f77033dc0d_MIT3_11F99_frac.pdf">〈Introduction to Fracture Mechanics〉的圖 6</a>則區別了張開和剪切等不同裂紋受力方式。<a href="https://store.astm.org/standards/e399">ASTM E399 的公開適用範圍與意義</a>說明什麼情況才可以報 K<sub>Ic</sub>，也特別區別循環載重。本文圖形與練習資料均為教學自製，不能作為零件允許載重或使用壽命。</p>
+<noscript><p><a href="creep-relaxation.html">下一篇：潛變與應力鬆弛</a></p><p><a href="four-records.html">第三至六篇延伸練習：選材實作：拉伸、疲勞與斷裂試驗判讀</a></p></noscript>
+<p><a href="fatigue-cycles.html">上一篇：金屬疲勞與 S–N 曲線</a><br><a href="./">回到材料性質與選材</a></p></section></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

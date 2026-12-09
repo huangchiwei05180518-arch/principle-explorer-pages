@@ -1,0 +1,36 @@
+.gt-figure {
+  margin-block: 1rem 1.35rem;
+}
+
+.gt-figure svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 24rem;
+  margin-inline: auto;
+}
+
+.gt-panels {
+  display: grid;
+  gap: .6rem 1rem;
+}
+
+.gt-figure figcaption {
+  padding-block: .5rem 0;
+}
+
+.gt-course-preview {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.gt-nowrap {
+  white-space: nowrap;
+}
+
+@media (min-width: 37rem) {
+  .gt-panels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

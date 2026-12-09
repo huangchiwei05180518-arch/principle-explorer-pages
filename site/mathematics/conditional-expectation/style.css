@@ -1,0 +1,10 @@
+main .conditional-meta{color:#486154;font-size:.94rem}
+.conditional-table :is(th,td){font-variant-numeric:tabular-nums;line-height:1.5}
+.conditional-table th[scope="colgroup"]:last-child,.conditional-table tbody tr[data-scan] td:nth-child(4),.conditional-table thead tr:nth-child(2) th:nth-child(3){border-inline-start:2px solid #789988}
+.conditional-table tbody tr.conditional-known :is(th,td){background:#f1ecdc;border-block:2px solid #a88853}
+.conditional-table tbody tr.conditional-known th span{display:inline-block;color:#56451d;font-weight:700}
+.conditional-table tfoot{background:#edf4eb;font-weight:700}
+.conditional-steps p{margin:.35rem 0}
+.conditional-practice{border-block-start:1px solid #bdcdbf;padding-block-start:.2rem}
+.conditional-practice details{box-sizing:border-box;width:100%;margin:.65rem 0}
+@media(max-width:420px){.conditional-table :is(th,td){padding-inline:.24rem;word-break:normal}}

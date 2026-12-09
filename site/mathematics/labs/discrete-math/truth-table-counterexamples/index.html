@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>真值表與等價反例｜原理探索所</title>
+  <meta name="description" content="改變命題的寫法與真值指派，找出推翻等價的一列。">
+  <link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+  <link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+  <link rel="stylesheet" href="/principle-explorer-pages/mathematics/labs/lab.css">
+</head>
+<body class="unit-index" data-atlas-domain="domain-math">
+<main class="unit-page math-lab" id="main" data-math-lab="truth-table-counterexamples" data-math-lab-course="discrete-math" data-math-lab-unit="/principle-explorer-pages/mathematics/logic-proof/">
+<header class="unit-intro">
+  <h1>真值表與等價反例</h1>
+
+</header>
+<section class="unit-section" id="experiment">
+  <h2 class="lab-accessible-heading">動手試</h2>
+  <p class="lab-first-action">按「只把 q 改成假」，看哪一式先變成假。</p>
+  <p data-lab-loading>正在載入實驗。</p>
+<noscript><p>開啟 JavaScript 即可操作。也可從頁尾回到課文。</p></noscript>
+<div class="lab-panel" data-lab-workspace hidden>
+  <div class="lab-visual" data-lab-visual></div>
+  <p class="lab-outcome" data-lab-outcome role="status" aria-atomic="true"></p>
+  <div class="lab-primary-control" data-lab-primary hidden></div>
+  <div class="lab-comparison" data-lab-comparison hidden>
+    <p>上一次<span data-lab-previous></span></p>
+  </div>
+  <div class="lab-more">
+    <details data-lab-custom><summary>調整其他條件</summary>
+      <div class="lab-presets" role="group" aria-label="切換實驗條件" data-lab-presets></div>
+      <div class="lab-controls" data-lab-settings></div>
+      <p><button type="button" data-lab-reset>重設</button></p>
+    </details>
+    <details data-lab-details><summary>為什麼會這樣？</summary>
+      <p data-lab-reason></p>
+      <div data-lab-output></div>
+    </details>
+  </div>
+</div>
+</section>
+<section class="unit-section lab-interpretation" id="interpretation">
+  <h2>看完圖，再想一想</h2>
+  <p>你找到一列兩式都為假。這一列能證明等價、推翻等價，還是要繼續檢查？</p>
+  <details><summary>看解釋</summary><p>要繼續檢查。這一列的兩式同為假，所以結果相同。四列都相同才證明等價，任一列出現相異真值就足以推翻等價。</p></details>
+  <details><summary>回顧用到的觀念</summary>
+    <div class="lab-lead"><p>同一組 p、q 代進兩式，哪怕只有一列一真一假，兩式就不等價。四列結果都一樣，才叫等價。</p>
+<p>p → q 只在 p 真、q 假時為假。若換成含 ¬、∧、∨ 的式子，三個符號依序讀作「取反」、「且」、「至少一邊為真」。</p></div>
+    <ol class="lab-instructions" start="2"><li>換成逆否命題，再看同一列。原來的反例還在嗎？</li></ol>
+  </details>
+</section>
+
+<section class="unit-section" id="references">
+  <h2>回到課文與教材</h2>
+  <ul class="lab-reading-links"><li><a href="/principle-explorer-pages/logic/propositions/#l2">回讀條件句與反例</a></li><li><a href="/principle-explorer-pages/logic/depth.html#entail">回讀逐列檢查與反例</a></li></ul>
+  <ul class="lab-reading-links"><li>採用定義 1.3.5 的逐列判準與定理 1.3.6 的逆否等價。參數控制與比較步驟為本站編寫。 <a href="https://discrete.openmathbooks.org/dmoi4/sec_logic-rules.html">Oscar Levin《Discrete Mathematics: An Open Introduction》第 4 版 §1.3.3</a></li></ul>
+</section>
+<footer class="unit-footer lab-footer"><a class="unit-link" href="/principle-explorer-pages/mathematics/logic-proof/#unit-labs">回對應單元</a><a class="unit-link" href="/principle-explorer-pages/mathematics/discrete-math/#math-labs">本課其他 Lab</a><a class="unit-link" href="/principle-explorer-pages/mathematics/labs/">六門數學 Lab</a></footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/mathematics/labs/lab.mjs" type="module"></script>
+</body></html>

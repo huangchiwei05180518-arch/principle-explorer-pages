@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>擺放與繞線工作台</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header><small>原理探索所 ／ VLSI 設計自動化</small><h1>擺放與繞線工作台</h1><nav class="lab-links" aria-label="課程與實驗"><a href="../placement-legalization/">返回課文</a><a href="/principle-explorer-pages/courses/labs/circuit/?tool=cad&amp;example=placement-grid">教材例步進</a></nav></header>
+<main>
+  <section class="bench" aria-label="實驗操作">
+    <div id="board" aria-label="晶片格線"></div>
+    <div class="tools">
+      <div class="row">
+        <label class="sr" for="mode">編輯模式</label><select id="mode"><option value="move">移動元件</option><option value="block">切換障礙</option></select>
+        <label class="sr" for="cell">元件</label><select id="cell"></select>
+        <label class="sr" for="capacity">每邊容量</label><select id="capacity"><option value="1">容量 1</option><option value="2">容量 2</option><option value="3">容量 3</option></select>
+      </div>
+      <div class="row"><button id="legal" class="primary">合法化</button><button id="route">開始繞線</button><button id="reset">還原</button></div>
+      <div class="row step"><button id="prev">上一步</button><span id="step">編輯中</span><button id="next">下一步</button></div>
+      <p id="note" role="status"></p>
+      <div class="metrics" id="metrics"></div>
+    </div>
+  </section>
+  <section class="export" aria-label="匯出教材圖">
+    <button id="single">匯出當步 SVG</button><button id="compare" disabled>匯出前後對照</button>
+  </section>
+</main>
+<script type="module" src="app.mjs"></script>
+</body>
+</html>

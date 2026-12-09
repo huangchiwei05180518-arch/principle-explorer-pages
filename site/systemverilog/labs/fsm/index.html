@@ -1,0 +1,434 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lab 02｜實作並驗證狀態機｜原理探索所</title>
+<meta name="description" content="把三狀態規格翻成 RTL，並用一組測試抓到提早輸出的錯。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+<link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://gpt-course-crystal-lab.nchuee.chatgpt.site/systemverilog/lessons/directed-sampling/">
+<script src="/principle-explorer-pages/systemverilog/legacy-reading.js" defer></script>
+</head>
+<body class="bond"><main class="bond-page sv-foundation sv-practice">
+<header><p class="eyebrow ui-eyebrow"><a href="/principle-explorer-pages/systemverilog/units/rtl/">用 SystemVerilog 寫 RTL</a></p>
+<h1>Lab 02｜實作並驗證狀態機</h1>
+<p class="lede">把三狀態規格翻成程式。先用六筆案例核對下一狀態，再用同一個控制器找出 <code>busy</code> 提早變動的時點。</p>
+<p><strong>操作估時約 25–40 分鐘</strong>（以已備妥 Icarus Verilog 為前提）。</p>
+<nav class="hardware-quick-links sv-lab-actions" aria-label="開始實作">
+<a href="sv-lab02-fsm.zip" data-lab-bundle download>下載實作包（ZIP）</a>
+<a href="#fsm-commands" data-lab-command-link>模擬指令</a>
+<a href="#check" data-lab-check-link>核對結果</a>
+</nav>
+
+<p class="key-note">實作已併入課文。<a data-reading-destination data-keep-unmapped-fragments href="/principle-explorer-pages/systemverilog/lessons/directed-sampling/#controller-fault-run">前往課文的選做實作</a>。</p>
+</header>
+<section id="predict" data-moved-to="/principle-explorer-pages/systemverilog/lessons/combinational/#controller-logic-run"><h2>步驟 1｜完成下一狀態邏輯</h2>
+<p><code>state</code> 是控制器目前記住的狀態，<code>next_state</code> 是依規格算出的下一站。請在 TODO 處寫完整的組合邏輯。狀態暫存器已寫好，會在上升緣載入 <code>next_state</code>，重設時回到 <code>IDLE</code>。</p>
+<figure id="controller-blocks" data-moved-to="/principle-explorer-pages/systemverilog/lessons/sequential-fsm/#state-machine-implementation" data-reader-visual>
+<svg viewBox="0 0 360 295" role="img" aria-labelledby="fsm-block-title fsm-block-desc" style="display:block;width:100%;max-width:32rem;height:auto" xmlns="http://www.w3.org/2000/svg">
+<title id="fsm-block-title">控制器的三個方塊</title><desc id="fsm-block-desc">start 與目前狀態送入下一狀態邏輯。下一狀態、時脈與重設接到狀態暫存器。暫存器的目前狀態回到下一狀態邏輯，並送至輸出邏輯產生 busy 和 done。</desc>
+<defs><marker id="fsm-block-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="#294e42"/></marker></defs>
+<g fill="#edf4ee" stroke="#294e42">
+<rect x="112" y="16" width="144" height="44" rx="7"/><rect x="112" y="105" width="144" height="44" rx="7"/><rect x="112" y="193" width="144" height="44" rx="7"/>
+</g>
+<g fill="none" stroke="#294e42" stroke-width="2" marker-end="url(#fsm-block-arrow)">
+<path d="M45 38h65"/><path d="M184 60v43"/><path d="M45 127h65"/><path d="M184 149v42"/><path d="M184 168h108V38h-34"/><path d="M184 237v32"/>
+</g>
+<g fill="#183d34" font-size="16" font-family="system-ui" text-anchor="middle">
+<text x="184" y="44">下一狀態邏輯</text><text x="184" y="133">狀態暫存器</text><text x="184" y="221">輸出邏輯</text>
+<text x="69" y="28">start</text><text x="54" y="117">clk、rst</text>
+<text x="239" y="88">next_state</text><text x="219" y="185">state</text><text x="320" y="94">state</text>
+<text x="184" y="288">busy、done</text>
+</g></svg>
+<figcaption>從左上角的 <code>start</code> 開始。上方算出 <code>next_state</code>，中間等上升緣才更新 <code>state</code>，下方依目前狀態決定輸出。</figcaption>
+</figure>
+<h3>沿著轉移圖讀規格</h3>
+<figure id="controller-transitions" data-moved-to="/principle-explorer-pages/systemverilog/lessons/combinational/#controller-next-state" data-reader-visual><svg viewbox="0 0 460 182" role="img" aria-labelledby="lab-fsm-transition-title lab-fsm-transition-desc" style="display:block;width:100%;max-width:31rem;height:auto">
+<title id="lab-fsm-transition-title">三狀態控制器</title><desc id="lab-fsm-transition-desc">IDLE 在 start 為 1 時到 WORK。WORK 無條件到 REPORT，REPORT 無條件回 IDLE。IDLE 等待期間會保持。</desc>
+<defs><marker id="lab-fsm-transition-arrow" markerwidth="8" markerheight="8" refx="7" refy="4" orient="auto"><path d="M0 0l8 4-8 4z" fill="#294e42"></path></marker></defs>
+<g fill="#edf4ee" stroke="#294e42"><rect x="18" y="59" width="101" height="41" rx="9"></rect><rect x="176" y="59" width="101" height="41" rx="9"></rect><rect x="333" y="59" width="109" height="41" rx="9"></rect></g>
+<g fill="none" stroke="#294e42" stroke-width="2" marker-end="url(#lab-fsm-transition-arrow)"><path d="M119 80h55"></path><path d="M277 80h54"></path><path d="M388 100v35H68v-33"></path><path d="M48 59C38 27 95 27 91 57"></path></g>
+<g font-size="17" font-family="system-ui" fill="#183d34" text-anchor="middle"><text x="69" y="85">IDLE</text><text x="227" y="85">WORK</text><text x="388" y="85">REPORT</text><text x="67" y="26">start=0</text><text x="147" y="61" font-size="13">start=1</text><text x="305" y="61" font-size="13">每拍</text><text x="234" y="160" font-size="15">下一拍回到等待</text></g>
+</svg><figcaption>從 <code>IDLE</code> 沿 <code>start=1</code> 走到 <code>WORK</code>，再各過一個上升緣到 <code>REPORT</code>、回到 <code>IDLE</code>。圖中的轉移都假設 <code>rst=0</code>。若在上升緣取樣到 <code>rst=1</code>，則優先回 <code>IDLE</code>。</figcaption></figure>
+<div class="table-scroll"><table data-reading-table="standard" data-reading-rows="狀態轉移規格">
+<caption>用目前狀態和 <code>start</code> 決定下一個狀態</caption>
+<thead><tr><th scope="col">目前狀態</th><th scope="col">條件</th><th scope="col">下一狀態</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>IDLE</code>（等待）</th><td><code>start=0</code></td><td><code>IDLE</code></td></tr>
+<tr><th scope="row"><code>IDLE</code>（等待）</th><td><code>start=1</code></td><td><code>WORK</code></td></tr>
+<tr><th scope="row"><code>WORK</code>（工作）</th><td>任一 <code>start</code></td><td><code>REPORT</code></td></tr>
+<tr><th scope="row"><code>REPORT</code>（回報）</th><td>任一 <code>start</code></td><td><code>IDLE</code></td></tr>
+<tr><th scope="row">其他編碼</th><td>任一 <code>start</code></td><td><code>IDLE</code></td></tr>
+</tbody></table></div>
+<h3>先讀已寫好的程式</h3>
+<p><strong>狀態名稱。</strong> 這三個名稱對應轉移圖的三格，也各自代表一個兩位元編碼。</p>
+<pre tabindex="0" aria-label="三個具名狀態" data-language="systemverilog"><code>  typedef enum logic [1:0] {
+    IDLE   = 2'b00,
+    WORK   = 2'b01,
+    REPORT = 2'b10
+  } state_t;</code></pre>
+<p><strong>狀態暫存器。</strong> 這段只在上升緣執行。重設優先，否則把算好的下一狀態存進 <code>state</code>。</p>
+<pre tabindex="0" aria-label="上升緣存入下一狀態" data-language="systemverilog"><code>  always_ff @(posedge clk) begin
+    if (rst) state &lt;= IDLE;
+    else     state &lt;= next_state;
+  end</code></pre>
+<p><strong>輸出邏輯。</strong> 正常版的 <code>EARLY_BUSY=0</code>，所以 <code>busy</code> 看目前狀態是否為 <code>WORK</code>。<code>done</code> 在目前狀態為 <code>REPORT</code> 時拉高。</p>
+<pre tabindex="0" aria-label="busy 和 done 的輸出判斷" data-language="systemverilog"><code>  assign busy = EARLY_BUSY ? (next_state == WORK) : (state == WORK);
+  assign done = (state == REPORT);</code></pre>
+<h3>換你寫下一狀態邏輯</h3>
+<pre tabindex="0" aria-label="下一狀態程式骨架" data-language="systemverilog"><code>module controller_next_state (
+  input  controller_pkg::state_t state,
+  input  logic start,
+  output controller_pkg::state_t next_state
+);
+  import controller_pkg::*;
+
+  // TODO: Implement the complete next-state combinational logic.
+endmodule</code></pre>
+<p>試著用 <code>always_comb</code> 和 <code>case</code> 把表格翻成程式。先自查 <code>IDLE</code> 且 <code>start=0</code> 時會寫入什麼，以及每一種狀態是否都給了 <code>next_state</code> 一個值。寫好後，用<a href="#execute">六筆轉移的測試</a>核對。</p>
+<details><summary>看解答</summary>
+<pre tabindex="0" aria-label="下一狀態邏輯解答" data-language="systemverilog"><code>  always_comb begin
+    next_state = state;
+    case (state)
+      IDLE:   if (start) next_state = WORK;
+      WORK:   next_state = REPORT;
+      REPORT: next_state = IDLE;
+      default: next_state = IDLE;
+    endcase
+  end</code></pre>
+<p>先把 <code>next_state</code> 設為 <code>state</code>，所以 <code>IDLE</code> 且 <code>start=0</code> 時會維持原狀態。<code>WORK</code> 與 <code>REPORT</code> 各自覆寫這個預設值，其他編碼則由 <code>default</code> 導回 <code>IDLE</code>。例如 <code>start</code> 拉高後，組合邏輯會先算出 <code>WORK</code>，目前狀態要等到上升緣才更新。</p>
+</details>
+<p>想回顧規格與驗證方法，可參考<a href="/principle-explorer-pages/systemverilog/lessons/combinational/#controller-next-state">課文的轉移表</a>、<a href="/principle-explorer-pages/systemverilog/lessons/sequential-fsm/#controller-by-edge">狀態與輸出</a>和<a href="/principle-explorer-pages/systemverilog/lessons/directed-sampling/#controller-directed">定向測試的五筆預期</a>。</p>
+</section>
+
+<section id="execute" data-moved-to="/principle-explorer-pages/systemverilog/lessons/combinational/#controller-logic-run" aria-labelledby="run-combinational" data-toc-omit>
+<div id="fsm-commands" data-moved-to="/principle-explorer-pages/systemverilog/lessons/combinational/#controller-logic-run">
+<h3 id="run-combinational" data-moved-to="/principle-explorer-pages/systemverilog/lessons/combinational/#controller-logic-run">核對六筆狀態轉移</h3>
+<p><span data-lab-tools>Icarus Verilog 12.0（<code>iverilog</code> 與 <code>vvp</code>）</span></p>
+<p><a href="/principle-explorer-pages/systemverilog/controller/controller_rtl_exercise.sv" download>練習版 RTL</a> · <a href="/principle-explorer-pages/systemverilog/controller/controller_rtl.sv" download>完整解答版 RTL</a> · <a href="/principle-explorer-pages/systemverilog/controller/controller_logic_tb.sv" download>共用測試台</a></p>
+<p>解壓下載包或把個別檔案放在同一個資料夾。補完練習版，在該資料夾執行：</p>
+<pre tabindex="0" aria-label="編譯並執行六筆轉移" data-lab-start data-language="bash"><code>iverilog -g2012 -s controller_logic_tb -o logic.vvp controller_rtl_exercise.sv controller_logic_tb.sv
+vvp logic.vvp</code></pre>
+</div>
+<p>要跑完整解答版，把第一行的 <code>controller_rtl_exercise.sv</code> 換成 <code>controller_rtl.sv</code>。</p>
+<p>看到 <code>PASS: six controller transitions</code>，就到下一步查 <code>busy</code> 在上升緣前後的值。</p>
+</section>
+
+<section id="start-waveform" data-moved-to="/principle-explorer-pages/systemverilog/lessons/directed-sampling/#controller-directed"><h2>步驟 2｜抓到提早變動的 busy</h2>
+<p>測試台在 10 ns 送出 <code>start=1</code>，下一個上升緣是 15 ns。跟著正常版波形，先寫下 11 ns 和 16 ns 預期讀到的 <code>{busy, done}</code>。再推一次故障版，假設 <code>busy</code> 改由 <code>next_state</code> 決定，會在哪一筆最先偏離規格？</p>
+<figure id="controller-start-wave" data-moved-to="/principle-explorer-pages/systemverilog/lessons/directed-sampling/#controller-directed" data-reader-visual>
+<svg viewBox="0 0 360 214" role="img" aria-labelledby="fsm-start-title fsm-start-desc" style="display:block;width:100%;max-width:34rem;height:auto" xmlns="http://www.w3.org/2000/svg">
+<title id="fsm-start-title">start 拉高到 busy 更新</title><desc id="fsm-start-desc">10 ns 時 start 拉高，next_state 變 WORK。11 ns 檢查 busy 為 0。15 ns 上升緣後 state 變 WORK、next_state 變 REPORT，16 ns 檢查 busy 為 1。</desc>
+<path d="M128 26v159 M154 26v159 M258 26v159 M284 26v159" stroke="#7c8d87" fill="none" stroke-dasharray="4 3"/>
+<g fill="#183d34" font-family="system-ui" font-size="13">
+<text x="4" y="52">clk</text><text x="4" y="81">start</text><text x="4" y="113" font-size="11">next_state</text><text x="4" y="146">state</text><text x="4" y="176">busy</text>
+</g>
+<g stroke="#294e42" stroke-width="2" fill="none">
+<path d="M76 39H128V54H258V39H336"/>
+<path d="M76 83H128V68H336"/>
+<path d="M76 99H336V121H76Z M128 99v22 M258 99v22"/>
+<path d="M76 132H336V154H76Z M258 132v22"/>
+<path d="M76 180H258V165H336"/>
+</g>
+<g fill="#183d34" font-size="14" font-family="system-ui" text-anchor="middle">
+<text x="102" y="115">IDLE</text><text x="193" y="115">WORK</text><text x="297" y="115">REPORT</text>
+<text x="167" y="148">IDLE</text><text x="297" y="148">WORK</text>
+<text x="128" y="205">10</text><text x="154" y="205">11</text><text x="258" y="205">15</text><text x="284" y="205">16</text><text x="333" y="205">ns</text>
+</g></svg>
+<figcaption>正常版定向測試的 8–18 ns。先沿 10 ns 虛線讀 <code>start</code> 和 <code>next_state</code>；再沿 15 ns 虛線看 <code>state</code> 與 <code>busy</code> 更新。</figcaption>
+</figure>
+<div class="table-scroll"><table data-reading-table="standard" data-reading-rows="啟動的四個時點">
+<caption>輸入改變、上升緣更新與測試台取樣</caption>
+<thead><tr><th scope="col">時間</th><th scope="col">看到的變化</th></tr></thead>
+<tbody>
+<tr><th scope="row">10 ns</th><td>解除重設，送 <code>start=1</code>，<code>next_state</code> 算出 <code>WORK</code>。</td></tr>
+<tr><th scope="row">11 ns</th><td>測試台檢查 <code>busy=0</code>，這時 <code>state</code> 還是 <code>IDLE</code>。</td></tr>
+<tr><th scope="row">15 ns</th><td>上升緣後 <code>state</code> 存成 <code>WORK</code>，<code>busy</code> 拉高，組合邏輯接著算出 <code>REPORT</code>。</td></tr>
+<tr><th scope="row">16 ns</th><td>測試台再次取樣，確認 <code>busy=1</code>。</td></tr>
+</tbody></table></div>
+<h3 id="run-directed" data-moved-to="/principle-explorer-pages/systemverilog/lessons/directed-sampling/#controller-fault-run" data-topic-terms="定向測試|directed test">定向測試 · 核對上升緣前後</h3>
+<p><a href="/principle-explorer-pages/systemverilog/controller/controller_directed_tb.sv" download>下載定向測試台</a>。下面用步驟 1 的完整解答版。要驗證自己寫的 RTL，把兩行編譯指令裡的 <code>controller_rtl.sv</code> 換成 <code>controller_rtl_exercise.sv</code>。</p>
+<pre tabindex="0" aria-label="執行正常與提前拉高的定向測試" data-lab-step="步驟 2｜比較正常輸出與提前拉高" data-language="bash"><code>iverilog -g2012 -s controller_directed_tb -o directed.vvp controller_rtl.sv controller_directed_tb.sv
+vvp directed.vvp
+iverilog -g2012 -s controller_directed_tb -Pcontroller_directed_tb.EARLY_BUSY=1 -o early.vvp controller_rtl.sv controller_directed_tb.sv
+vvp early.vvp</code></pre>
+<p>開啟 <code>controller-normal.vcd</code> 和 <code>controller-early-busy.vcd</code>，對照 11 ns 的 <code>busy</code>。故障版在 11 ns 以失敗結束，16 ns 的讀值用正常版核對。</p>
+<details class="reading-check"><summary>核對兩個取樣時點</summary><p>正常版在 11 ns 讀到 <code>00</code>，在 16 ns 讀到 <code>10</code>。故障版在 11 ns 已讀到 <code>10</code>。此時 <code>next_state</code> 已算成 <code>WORK</code>，<code>state</code> 要等到 15 ns 的上升緣才更新。</p></details>
+</section>
+
+<section id="check" data-moved-to="/principle-explorer-pages/systemverilog/lessons/directed-sampling/#controller-fault-result"><h2>完成條件</h2>
+<div class="table-scroll"><table data-lab-results data-reading-table="standard">
+<caption>組合轉移與定向測試的結果</caption>
+<thead><tr><th scope="col">情境</th><th scope="col">應看到的輸出</th><th scope="col">卡住時回讀</th></tr></thead>
+<tbody>
+<tr><th scope="row">步驟 1｜六筆轉移</th><td><code data-lab-expected>PASS: six controller transitions</code></td><td><a href="/principle-explorer-pages/systemverilog/lessons/combinational/#controller-next-state">轉移規格</a></td></tr>
+<tr><th scope="row">步驟 2｜正常輸出</th><td><code>PASS: five directed checks</code></td><td><a href="/principle-explorer-pages/systemverilog/lessons/sequential-fsm/#controller-by-edge">上升緣前後的狀態</a></td></tr>
+<tr><th scope="row">步驟 2｜提前拉高</th><td>11 ns 出現 <code>before start edge: expected 00, got 10</code></td><td><a href="/principle-explorer-pages/systemverilog/lessons/directed-sampling/#controller-directed">上升緣前的取樣</a></td></tr>
+</tbody>
+</table></div>
+</section>
+<p><a href="/principle-explorer-pages/systemverilog/units/rtl/#article-directory">回單元目錄</a></p>
+<details id="lesson-practice" data-moved-to="/principle-explorer-pages/systemverilog/lessons/combinational/#alu-practice" data-lab-supplement data-reading-details data-sv-resource-group><summary>課文配套練習（選做）</summary>
+<details id="alu-practice" data-moved-to="/principle-explorer-pages/systemverilog/lessons/combinational/#alu-practice" data-reading-details><summary>8 位元 ALU 練習</summary>
+<p>兩個量測通道讀到 200 和 100，平均值 150 放得進 8 位元，但中間的和是 300。寫一個 8 位元算術邏輯單元（ALU），處理這兩筆量測，並在指定的時脈更新輸出。</p>
+<nav class="hardware-quick-links" aria-label="8 位元 ALU 練習">
+<a href="alu/sv-lab02-alu.zip" data-lab-bundle download>下載實作包（ZIP）</a>
+<a href="#alu-commands" data-lab-command-link>模擬指令</a>
+<a href="#alu-check" data-lab-check-link>核對結果</a>
+</nav>
+<section id="alu-spec" data-moved-to="/principle-explorer-pages/systemverilog/lessons/combinational/#alu-spec"><h2>先讀指令與輸出規格</h2>
+<p><code>instruction</code> 有三個欄位。<code>opcode</code> 決定運算，<code>a</code>、<code>b</code> 都是 0 到 255 的 8 位元無號值。除了第二筆量測，<code>b</code> 也可按指令表示門檻或遮罩。<code>response</code> 的低 8 位是 <code>result</code>，最高位是狀態旗標 <code>clipped</code>。</p>
+<div class="table-scroll"><table data-reading-table="standard">
+<caption>依 opcode 計算要存入的值</caption>
+<colgroup><col style="width:4.5rem"><col></colgroup>
+<thead><tr><th scope="col">opcode</th><th scope="col">計算規格</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>AVG</code></th><td>算兩筆平均值，小數部分捨去。</td></tr>
+<tr><th scope="row"><code>DELTA</code></th><td>用較大的量測值減去較小的，得到兩通道相差多少。</td></tr>
+<tr><th scope="row"><code>MIN</code></th><td>取較小的量測值。</td></tr>
+<tr><th scope="row"><code>MAX</code></th><td>取較大的量測值。</td></tr>
+<tr><th scope="row"><code>AT_LEAST</code></th><td><code>b</code> 是門檻。<code>a</code> 達到或超過門檻時輸出 1，其餘輸出 0。</td></tr>
+<tr><th scope="row"><code>MASK</code></th><td><code>b</code> 是遮罩。逐位做 AND，保留 <code>b</code> 為 1 的位置。</td></tr>
+<tr><th scope="row"><code>SAT_ADD</code></th><td>合計兩筆量測，超過 255 就輸出 255 並標記 <code>clipped=1</code>。</td></tr>
+<tr><th scope="row"><code>GAIN2</code></th><td>將 <code>a</code> 放大兩倍，超過 255 就輸出 255 並標記 <code>clipped=1</code>。</td></tr>
+</tbody>
+</table></div>
+<p>飽和運算在數值超過可表示範圍時停在上限。例如 <code>250 + 10</code> 的輸出為 <code>result=255</code>、<code>clipped=1</code>。<code>250 + 5</code> 恰好等於上限，輸出也是 255，但 <code>clipped=0</code>。只有 <code>SAT_ADD</code> 和 <code>GAIN2</code> 在超過上限時設旗標，其餘情況皆為 0。</p>
+<p>一般運作時，<code>response</code> 等到時脈上升緣才存入這次運算的結果。在任意時刻將 <code>rst_n</code> 拉低，輸出便清為 0，這就是低有效非同步重設。解除重設後，等下一個上升緣再存結果。</p>
+</section>
+
+<section id="alu-exercise" data-moved-to="/principle-explorer-pages/systemverilog/lessons/combinational/#alu-practice"><h2>完成運算與輸出</h2>
+<p>解壓縮後，打開 <code>alu8_exercise.sv</code>。先讀 <code>alu8_pkg.sv</code> 的指令與結果型別，再移除練習檔中將輸出接到 0 的佔位程式，依規格完成電路。測試台使用既有的埠名稱與型別。</p>
+<ol>
+<li>先算每種指令要輸出的數值和旗標。哪些運算的中間值可能超過 255？</li>
+<li>問自己兩個時點各應讀到什麼。輸入剛改完時，輸出仍要保存上一筆。到了上升緣，輸出才更新。</li>
+<li>重設在兩個上升緣之間拉低時，觀察輸出何時清零。</li>
+</ol>
+<details class="reading-check"><summary>提示｜如何決定哪一段需要時脈</summary>
+<p>先用 <code>always_comb</code> 與 <code>case</code> 依指令算出候選結果，再用 <code>always_ff</code> 把它保存到輸出。算平均值時，先問相加的中間值最多會有多大，再決定位寬。</p>
+</details>
+<details class="reading-check"><summary>解答｜核對運算位寬與暫存</summary>
+<p>兩個 8 位元無號值相加最多是 <code>255 + 255 = 510</code>。先把兩個運算元各補成 9 位相加，<code>200 + 100</code> 才能保留 300。接著取 <code>sum[8:1]</code>，相當於除以 2 後捨去小數，得到 150。<code>SAT_ADD</code> 則用同一個 9 位元的和來判斷是否已超過上限。</p>
+<p>輸出暫存器等上升緣才使用 <code>next_bits</code>。重設下降緣也會觸發該暫存器，因此在兩個時脈上升緣之間仍可清零。</p>
+<pre tabindex="0" aria-label="ALU 輸出暫存器解答" data-language="systemverilog"><code>always_ff @(posedge clk or negedge rst_n) begin
+  if (!rst_n) response &lt;= '0;
+  else        response &lt;= next_bits;
+end</code></pre>
+<p>完整程式見實作包內的 <code>alu8.sv</code>。</p>
+</details>
+<details><summary>先備回讀</summary>
+<ul>
+<li><a href="/principle-explorer-pages/systemverilog/lessons/numbers-and-operators/#rtl-expressions-carry">位寬、進位與結果截位</a></li>
+<li><a href="/principle-explorer-pages/systemverilog/lessons/arrays-and-types/#packed-records-record-layout">為輸入與輸出的欄位取名</a></li>
+<li><a href="/principle-explorer-pages/systemverilog/lessons/routines-and-scope/#packages-order">先編譯 package，再編引用它的檔案</a></li>
+<li><a href="/principle-explorer-pages/systemverilog/lessons/combinational/#topic-1">先列規格，再寫完整分支</a></li>
+<li><a href="/principle-explorer-pages/systemverilog/lessons/sequential-fsm/#clocked-assignments-assignments">上升緣如何存入新值</a></li>
+</ul>
+</details>
+</section>
+
+<section id="alu-commands" data-moved-to="/principle-explorer-pages/systemverilog/lessons/combinational/#alu-commands"><h2>編譯與比較波形</h2>
+<p>先備工具是 <span data-lab-tools>Icarus Verilog 12.0（<code>iverilog</code> 與 <code>vvp</code>）</span>。在解壓縮的資料夾執行，模擬頂層是 <code>alu8_tb</code>。每組指令只會編譯一個 ALU 版本。</p>
+<details><summary>逐一下載原始碼</summary>
+<ul>
+<li><a href="alu/alu8_pkg.sv" download>指令與結果型別 alu8_pkg.sv</a></li>
+<li><a href="alu/alu8_exercise.sv" download>練習檔 alu8_exercise.sv</a></li>
+<li><a href="alu/alu8.sv" download>完整解答 alu8.sv</a></li>
+<li><a href="alu/alu8_tb.sv" download>測試台 alu8_tb.sv</a></li>
+</ul>
+</details>
+<h3>跑你完成的版本</h3>
+<pre tabindex="0" aria-label="編譯並執行 ALU 練習" data-lab-start data-language="bash"><code>iverilog -g2012 -s alu8_tb -o alu-exercise.vvp alu8_pkg.sv alu8_exercise.sv alu8_tb.sv
+vvp alu-exercise.vvp</code></pre>
+<p>原始練習檔在 16 ns 回報 <code>after edge AVG at 16 ns: expected 096, got 000</code>。完成後應通過 16 筆，並產生 <code>alu8.vcd</code>。</p>
+<details data-reading-details><summary>執行解答與位寬故障版</summary>
+<h3>跑完整解答</h3>
+<pre tabindex="0" aria-label="編譯並執行 ALU 解答" data-lab-step="完整解答版" data-language="bash"><code>iverilog -g2012 -s alu8_tb -o alu.vvp alu8_pkg.sv alu8.sv alu8_tb.sv
+vvp alu.vvp</code></pre>
+<p>正常結束時會印出 <code data-lab-expected>PASS: 8 opcodes, 16 vectors, clocked output and asynchronous reset</code>。</p>
+<h3>重現平均值算錯</h3>
+<p>故障版先把和截成 8 位，300 只剩 44，再除以 2 得到 22。用同一份測試比對第一次算錯的結果。</p>
+<pre tabindex="0" aria-label="編譯並執行平均值位寬故障" data-lab-step="故障版｜平均前先截位" data-language="bash"><code>iverilog -g2012 -DALU_NARROW_AVERAGE -s alu8_tb -o alu-narrow.vvp alu8_pkg.sv alu8.sv alu8_tb.sv
+vvp alu-narrow.vvp</code></pre>
+<p>故障版在 16 ns 停止，波形寫到 <code>alu8-narrow.vcd</code>。波形檢視器可加入 <code>clk</code>、<code>rst_n</code>、<code>instruction</code> 與 <code>response</code>。以十六進位讀取 <code>response</code> 時，<code>096</code> 表示旗標為 0、結果為十進位 150，<code>016</code> 表示旗標為 0、結果為十進位 22。</p>
+</details>
+</section>
+
+<section id="alu-check" data-moved-to="/principle-explorer-pages/systemverilog/lessons/combinational/#alu-check"><h2>核對輸出何時改變</h2>
+<p>10 ns 送入第一筆平均指令，原有輸出是重設後的 <code>000</code>。先從波形找出 15 ns 的上升緣，再比較緣前與緣後取樣。</p>
+<div class="table-scroll"><table data-lab-results data-reading-table="standard">
+<caption>正常、重設與故障的驗收證據</caption>
+<colgroup><col style="width:3.25rem"><col><col style="width:4.25rem"></colgroup>
+<thead><tr><th scope="col">情境</th><th scope="col">應看到的證據</th><th scope="col">回讀</th></tr></thead>
+<tbody>
+<tr><th scope="row">正常</th><td>11 ns 仍是 <code>000</code>，16 ns 讀到 <code>096</code>，整輪 16 筆通過。</td><td><a href="/principle-explorer-pages/systemverilog/lessons/sequential-fsm/#clocked-assignments-observe">取樣時點</a></td></tr>
+<tr><th scope="row">重設</th><td>171 ns 仍是 <code>0fe</code>。172 ns 拉低 <code>rst_n</code>，173 ns 已清零，下一個上升緣在 175 ns。</td><td><a href="/principle-explorer-pages/systemverilog/lessons/directed-sampling/#sampling-nba">讀時間線</a></td></tr>
+<tr><th scope="row">故障</th><td>11 ns 仍是 <code>000</code>，16 ns 回報 <code>expected 096, got 016</code>。</td><td><a href="/principle-explorer-pages/systemverilog/lessons/numbers-and-operators/#rtl-expressions-carry">運算位寬</a></td></tr>
+</tbody></table></div>
+</section>
+</details>
+<details id="more-fsm" data-moved-to="/principle-explorer-pages/systemverilog/lessons/sequential-fsm/#run-fsm" data-reading-details data-sv-resource-group><summary>FSM 波形與定向測試</summary>
+<section aria-labelledby="extra-simulation"><h2 id="extra-simulation" data-moved-to="/principle-explorer-pages/systemverilog/lessons/sequential-fsm/#run-fsm">上升緣與提早輸出的對照</h2>
+<p>執行下面的測試台之前，先下載<a href="/principle-explorer-pages/systemverilog/controller/controller_rtl.sv" download>完整解答版 controller_rtl.sv</a>。</p>
+<h3 id="run-fsm" data-moved-to="/principle-explorer-pages/systemverilog/lessons/sequential-fsm/#run-fsm">FSM · 四個上升緣</h3>
+<p>下載 <a href="/principle-explorer-pages/systemverilog/controller/controller_fsm_tb.sv" download>controller_fsm_tb.sv</a>。此範例的測試台直接觀察 <code>dut.state</code>，也核對兩個輸出埠。</p>
+<pre tabindex="0" aria-label="狀態機範例指令" data-language="bash"><code>iverilog -g2012 -s controller_fsm_tb -o fsm.vvp controller_rtl.sv controller_fsm_tb.sv
+vvp fsm.vvp</code></pre>
+<p>預期狀態為 <code>IDLE、WORK、REPORT、IDLE</code>，<code>{busy, done}</code> 為 <code>00、10、01、00</code>，最後印出 <code>PASS: IDLE -&gt; WORK -&gt; REPORT -&gt; IDLE</code>。</p>
+</section>
+<section id="directed-wave-and-reset" data-moved-to="/principle-explorer-pages/systemverilog/lessons/directed-sampling/#directed-wave-and-reset"><h2>加做：用完整波形核對定向測試</h2>
+<p>需要回顧如何先在一個上升緣判斷新舊值時，可<a href="/principle-explorer-pages/systemverilog/lessons/directed-sampling/#directed-test-timing">回到取樣課的小圖</a>。以下五筆波形用於核對完整測試。</p>
+<p>用原本的 <a href="/principle-explorer-pages/systemverilog/directed-test/reg_directed.sv" download>reg_directed.sv</a> 先確認五筆通過。本程式只輸出檢查結果，下圖依規格與測試資料繪製。</p>
+<pre data-language="bash" aria-label="編譯與執行暫存器定向測試"><code>iverilog -g2012 -s tb -o directed.vvp reg_directed.sv
+vvp directed.vvp</code></pre><details data-reading-details><summary>展開完整波形，核對五個檢查點</summary><figure><p class="wave-label"><span>上方數字＝送輸入（ns）</span><span>下方第一排＝上升緣</span><span>圓點與最下排＝檢查；圖中 A、F 分別是十進位 10、15</span></p><div class="wave-grid"><div><h3>前 3 筆｜0–38 ns</h3><svg class="wave" viewbox="0 0 366 284" role="img" aria-labelledby="directed-test-wave-a-heading directed-test-wave-a-alt" xmlns="http://www.w3.org/2000/svg" data-start="0" data-end="38"><title id="directed-test-wave-a-heading">前三筆的輸入、時脈與輸出波形</title><desc id="directed-test-wave-a-alt">最初 q 未知。10 ns 送重設、15 ns 上升緣把 q 清成零，16 ns 檢查零。20 ns 送寫入 10，25 ns q 成為十進位 10（圖上的 A），26 ns 檢查 10。30 ns 停止寫入並送 d 為 3，35 ns q 保留 10，36 ns 檢查 10。</desc><path class="guide-base" d="M48 227H354"></path><text class="ns" x="6" y="18">ns</text><g class="mark drive" data-time="10"><path d="M 129.47 32 V 227"></path><text x="129.47" y="18" text-anchor="middle">10</text></g><g class="mark drive" data-time="20"><path d="M 208.95 32 V 227"></path><text x="208.95" y="18" text-anchor="middle">20</text></g><g class="mark drive" data-time="30"><path d="M 288.42 32 V 227"></path><text x="288.42" y="18" text-anchor="middle">30</text></g><g class="mark edge" data-time="5"><path d="M 89.74 32 V 227"></path><text x="89.74" y="246" text-anchor="middle">5</text></g><g class="mark edge" data-time="15"><path d="M 169.21 32 V 227"></path><text x="169.21" y="246" text-anchor="middle">15</text></g><g class="mark edge" data-time="25"><path d="M 248.68 32 V 227"></path><text x="248.68" y="246" text-anchor="middle">25</text></g><g class="mark edge" data-time="35"><path d="M 328.16 32 V 227"></path><text x="328.16" y="246" text-anchor="middle">35</text></g><g class="mark sample" data-time="16" data-expected="0"><path d="M 177.16 32 V 227"></path><text x="177.16" y="267" text-anchor="middle">16</text><circle cx="177.16" cy="221" r="3.9"></circle></g><g class="mark sample" data-time="26" data-expected="A"><path d="M 256.63 32 V 227"></path><text x="256.63" y="267" text-anchor="middle">26</text><circle cx="256.63" cy="221" r="3.9"></circle></g><g class="mark sample" data-time="36" data-expected="A"><path d="M 336.11 32 V 227"></path><text x="336.11" y="267" text-anchor="middle">36</text><circle cx="336.11" cy="221" r="3.9"></circle></g><text class="sig" x="6" y="60">clk</text><path class="trace sig-clk" d="M 50 65 H 89.74 V 45 H 129.47 V 65 H 169.21 V 45 H 208.95 V 65 H 248.68 V 45 H 288.42 V 65 H 328.16 V 45 H 352"></path><text class="sig" x="6" y="98">rst</text><path class="trace sig-rst" d="M 50 103 H 129.47 V 83 H 208.95 V 103 H 352"></path><text class="sig" x="6" y="136">en</text><path class="trace sig-en" d="M 50 141 H 208.95 V 121 H 288.42 V 141 H 352"></path><text class="sig" x="6" y="174">d</text><g data-signal="d" data-start="0" data-end="20" data-value="0"><path class="bus sig-d" d="M 50 169 L 55 159 H 203.95 L 208.95 169 L 203.95 179 H 55 Z"></path><rect aria-hidden="true" class="val-bg" x="120.5" y="161.0" width="18" height="16" rx="2"></rect><text class="val" text-anchor="middle" x="129.5" y="174">0</text></g><g data-signal="d" data-start="20" data-end="30" data-value="A"><path class="bus sig-d" d="M 208.95 169 L 213.95 159 H 283.42 L 288.42 169 L 283.42 179 H 213.95 Z"></path><rect aria-hidden="true" class="val-bg" x="239.7" y="161.0" width="18" height="16" rx="2"></rect><text class="val" text-anchor="middle" x="248.7" y="174">A</text></g><g data-signal="d" data-start="30" data-end="38" data-value="3"><path class="bus sig-d" d="M 288.42 169 L 293.42 159 H 347 L 352 169 L 347 179 H 293.42 Z"></path><rect aria-hidden="true" class="val-bg" x="311.2" y="161.0" width="18" height="16" rx="2"></rect><text class="val" text-anchor="middle" x="320.2" y="174">3</text></g><text class="sig" x="6" y="212">q</text><g data-signal="q" data-start="0" data-end="15" data-value="X"><path class="bus sig-q unknown" d="M 50 207 L 55 197 H 164.21 L 169.21 207 L 164.21 217 H 55 Z"></path><rect aria-hidden="true" class="val-bg" x="100.6" y="199.0" width="18" height="16" rx="2"></rect><text class="val" text-anchor="middle" x="109.6" y="212">X</text></g><g data-signal="q" data-start="15" data-end="25" data-value="0"><path class="bus sig-q" d="M 169.21 207 L 174.21 197 H 243.68 L 248.68 207 L 243.68 217 H 174.21 Z"></path><rect aria-hidden="true" class="val-bg" x="199.9" y="199.0" width="18" height="16" rx="2"></rect><text class="val" text-anchor="middle" x="208.9" y="212">0</text></g><g data-signal="q" data-start="25" data-end="38" data-value="A"><path class="bus sig-q" d="M 248.68 207 L 253.68 197 H 347 L 352 207 L 347 217 H 253.68 Z"></path><rect aria-hidden="true" class="val-bg" x="291.3" y="199.0" width="18" height="16" rx="2"></rect><text class="val" text-anchor="middle" x="300.3" y="212">A</text></g></svg></div><div><h3>最後 2 筆｜36–58 ns</h3><svg class="wave" viewbox="0 0 366 284" role="img" aria-labelledby="directed-test-wave-b-heading directed-test-wave-b-alt" xmlns="http://www.w3.org/2000/svg" data-start="36" data-end="58"><title id="directed-test-wave-b-heading">後兩筆的輸入、時脈與輸出波形</title><desc id="directed-test-wave-b-alt">40 ns 同時送 rst 和 en，d 為十進位 15（圖上的 F）；45 ns 重設優先，46 ns 檢查 q 為零。50 ns 解除重設並送 d 為 5，55 ns q 成為 5，56 ns 檢查 5。</desc><path class="guide-base" d="M48 227H354"></path><text class="ns" x="6" y="18">ns</text><g class="mark drive" data-time="40"><path d="M 104.91 32 V 227"></path><text x="104.91" y="18" text-anchor="middle">40</text></g><g class="mark drive" data-time="50"><path d="M 242.18 32 V 227"></path><text x="242.18" y="18" text-anchor="middle">50</text></g><g class="mark edge" data-time="45"><path d="M 173.55 32 V 227"></path><text x="173.55" y="246" text-anchor="middle">45</text></g><g class="mark edge" data-time="55"><path d="M 310.82 32 V 227"></path><text x="310.82" y="246" text-anchor="middle">55</text></g><g class="mark sample" data-time="46" data-expected="0"><path d="M 187.27 32 V 227"></path><text x="187.27" y="267" text-anchor="middle">46</text><circle cx="187.27" cy="221" r="3.9"></circle></g><g class="mark sample" data-time="56" data-expected="5"><path d="M 324.55 32 V 227"></path><text x="324.55" y="267" text-anchor="middle">56</text><circle cx="324.55" cy="221" r="3.9"></circle></g><text class="sig" x="6" y="60">clk</text><path class="trace sig-clk" d="M 50 45 H 104.91 V 65 H 173.55 V 45 H 242.18 V 65 H 310.82 V 45 H 352"></path><text class="sig" x="6" y="98">rst</text><path class="trace sig-rst" d="M 50 103 H 104.91 V 83 H 242.18 V 103 H 352"></path><text class="sig" x="6" y="136">en</text><path class="trace sig-en" d="M 50 141 H 104.91 V 121 H 352"></path><text class="sig" x="6" y="174">d</text><g data-signal="d" data-start="36" data-end="40" data-value="3"><path class="bus sig-d" d="M 50 169 L 55 159 H 99.91 L 104.91 169 L 99.91 179 H 55 Z"></path><rect aria-hidden="true" class="val-bg" x="68.5" y="161.0" width="18" height="16" rx="2"></rect><text class="val" text-anchor="middle" x="77.5" y="174">3</text></g><g data-signal="d" data-start="40" data-end="50" data-value="F"><path class="bus sig-d" d="M 104.91 169 L 109.91 159 H 237.18 L 242.18 169 L 237.18 179 H 109.91 Z"></path><rect aria-hidden="true" class="val-bg" x="164.5" y="161.0" width="18" height="16" rx="2"></rect><text class="val" text-anchor="middle" x="173.5" y="174">F</text></g><g data-signal="d" data-start="50" data-end="58" data-value="5"><path class="bus sig-d" d="M 242.18 169 L 247.18 159 H 347 L 352 169 L 347 179 H 247.18 Z"></path><rect aria-hidden="true" class="val-bg" x="288.1" y="161.0" width="18" height="16" rx="2"></rect><text class="val" text-anchor="middle" x="297.1" y="174">5</text></g><text class="sig" x="6" y="212">q</text><g data-signal="q" data-start="36" data-end="45" data-value="A"><path class="bus sig-q" d="M 50 207 L 55 197 H 168.55 L 173.55 207 L 168.55 217 H 55 Z"></path><rect aria-hidden="true" class="val-bg" x="102.8" y="199.0" width="18" height="16" rx="2"></rect><text class="val" text-anchor="middle" x="111.8" y="212">A</text></g><g data-signal="q" data-start="45" data-end="55" data-value="0"><path class="bus sig-q" d="M 173.55 207 L 178.55 197 H 305.82 L 310.82 207 L 305.82 217 H 178.55 Z"></path><rect aria-hidden="true" class="val-bg" x="233.2" y="199.0" width="18" height="16" rx="2"></rect><text class="val" text-anchor="middle" x="242.2" y="212">0</text></g><g data-signal="q" data-start="55" data-end="58" data-value="5"><path class="bus sig-q" d="M 310.82 207 L 315.82 197 H 347 L 352 207 L 347 217 H 315.82 Z"></path><rect aria-hidden="true" class="val-bg" x="322.4" y="199.0" width="18" height="16" rx="2"></rect><text class="val" text-anchor="middle" x="331.4" y="212">5</text></g></svg></div></div><figcaption>兩圖都以 ns 標示時間，在 36–38 ns 有一小段重疊。橫軸縮放不同，請對照刻度，不要直接比較兩圖的線段長度。X 表示未初始化：5 ns 雖有上升緣，沒有檢查。沿五個圓點往上讀 <code>q</code>，依序為 0、A、A、0、5。波形是按本篇規格與原始範例繪製，不是模擬器擷取的圖。</figcaption></figure></details>
+<details class="reset-check"><summary>選做：在 41 ns 多看一次，抓到太早清零</summary>
+<p>第四筆在 40 ns 拉高重設。按規格，<code>q</code> 在 41 ns 仍要是 10，直到 45 ns 才能清零。在原版 <code>run_case</code> 中，把這段放在 <code>d = data;</code>（最後一個輸入已送出）之後、原有的 <code>@(posedge clk);</code> 之前：</p>
+<pre tabindex="0" aria-label="加入第四筆的 41 ns 檢查" data-language="systemverilog"><code>if (name == "reset-over-en") begin
+  #1;
+  if (q !== 4'hA)
+    $fatal(1, "FAIL reset before clk: expected=a got=%h (time %0t)", q, $time);
+end</code></pre>
+<p>這段只對第四筆生效。它不再送值，只在 41 ns 多讀一次；接著照原本的程式等 45 ns 上升緣，到 46 ns 檢查 <code>q</code> 為 0。若電路在重設上升的 40 ns 就清零，41 ns 會報「預期 10、讀到 0」。</p>
+<p>請在正本的副本加入檢查；這不是新的測試案例，所以成功時仍會顯示五筆。</p>
+<p><strong>預期的對照：</strong>誤做成非同步重設的版本可能通過原五筆；加上本段後，41 ns 應報預期 10、讀到 0。正確的同步版本應通過新增檢查和原五筆。</p>
+</details>
+</section>
+</details>
+<details id="more-unknown" data-moved-to="/principle-explorer-pages/systemverilog/lessons/routines-and-scope/#compare-unknown" data-reading-details data-sv-resource-group><summary>四態比較練習</summary>
+<section id="compare-unknown" data-moved-to="/principle-explorer-pages/systemverilog/lessons/routines-and-scope/#compare-unknown"><h2>比較 != 與 !==</h2><p>下載<a href="/principle-explorer-pages/systemverilog/function-task/sample_routines.sv" download>樣本檢查程式</a>。做兩份副本，兩份都把第 0 個輸入改為 <code>8'bx010_0110</code>，保留預期 10。一份使用 <code>!==</code>，另一份只把這行改成 <code>!=</code>。</p>
+<pre data-language="bash" aria-label="編譯與執行函式與工作範例"><code>iverilog -g2012 -s tb -o sample.vvp sample_routines.sv
+vvp sample.vvp</code></pre><p>兩份都用上述指令。若把副本另存為不同檔名，請替換指令中的檔名。分別執行後對照第一筆結果。在四態模擬中，<code>!==</code> 會報預期 10、讀到未知；<code>!=</code> 會得到 X，這個 <code>if</code> 不會執行報錯。<a href="/principle-explorer-pages/systemverilog/lessons/routines-and-scope/#function-task-xcheck">回看四態比較的原理</a>。</p></section>
+</details>
+</details>
+<details id="reference-examples" data-moved-to="/principle-explorer-pages/systemverilog/lessons/combinational/#controller-logic-run" data-lab-supplement data-reading-details data-sv-resource-group><summary>課文範例程式（按需查閱）</summary>
+<details id="width-four-state-files" data-moved-to="/principle-explorer-pages/systemverilog/lessons/numbers-and-operators/#width-four-state-files" data-reading-details>
+<summary>位寬、正負號與四態值</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/width-four-state/width_four_state.sv" download>下載 width_four_state.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>iverilog -g2012 -s tb -o lesson.vvp width_four_state.sv
+vvp lesson.vvp</code></pre>
+</details>
+<details id="rtl-expressions-files" data-moved-to="/principle-explorer-pages/systemverilog/lessons/numbers-and-operators/#rtl-expressions-files" data-reading-details>
+<summary>RTL 運算式：進位、正負號與位元運算</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/rtl-expressions/rtl_expressions.sv" download>下載 rtl_expressions.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>iverilog -g2012 -s tb -o lesson.vvp rtl_expressions.sv
+vvp lesson.vvp</code></pre>
+</details>
+<details id="packed-unpacked-files" data-moved-to="/principle-explorer-pages/systemverilog/lessons/arrays-and-types/#packed-unpacked-files" data-reading-details>
+<summary>打包向量與非打包陣列：一筆八位元，還是八筆樣本？</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/packed-unpacked/sample_index.sv" download>下載 sample_index.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>iverilog -g2012 -s tb -o lesson.vvp sample_index.sv
+vvp lesson.vvp</code></pre>
+</details>
+<details id="named-types-files" data-moved-to="/principle-explorer-pages/systemverilog/lessons/arrays-and-types/#named-types-files" data-reading-details>
+<summary>列舉型別：外部輸入 11 會在哪裡被處理？</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+
+<p>預測同一組位元 <code>2'b11</code> 走過解碼器會得到什麼。若把它直接賦值給 <code>enum</code> 變數，會在哪一步失敗？</p>
+<p><a href="/principle-explorer-pages/systemverilog/named-types/command_types.sv" download>下載 command_types.sv</a>。先執行正常版，再用 <code>-DBYPASS_ENUM</code> 開啟直接賦值那一行。</p>
+<pre tabindex="0" aria-label="執行正常解碼並檢查直接賦值的編譯結果" data-language="bash"><code>iverilog -g2012 -s tb -o command.vvp command_types.sv
+vvp command.vvp
+
+iverilog -g2012 -s tb -DBYPASS_ENUM -o bad.vvp command_types.sv</code></pre>
+<details><summary>核對解碼輸出與編譯結果</summary>
+<p>正常版印出 <code>raw=11 command=00</code>。<code>case</code> 的 <code>default</code> 將未定義的輸入解成 <code>HOLD</code>。開啟直接賦值後，Icarus 在編譯時回報 <code>explicit cast</code>，因為給列舉變數的右側是位元值。</p>
+</details>
+</details>
+<details id="packed-records-files" data-moved-to="/principle-explorer-pages/systemverilog/lessons/arrays-and-types/#packed-records-files" data-reading-details>
+<summary>打包結構與聯集｜struct packed 與 union packed</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/packed-records/reading_record.sv" download>下載 reading_record.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>iverilog -g2012 -s tb -o record.vvp reading_record.sv
+vvp record.vvp
+
+iverilog -g2012 -s tb -DSWAP_FIELDS -o swapped.vvp reading_record.sv
+vvp swapped.vvp</code></pre>
+</details>
+<details id="function-task-files" data-moved-to="/principle-explorer-pages/systemverilog/lessons/routines-and-scope/#function-task-files" data-reading-details>
+<summary>從 function 到 task：把樣本運算和檢查分開</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/function-task/sample_routines.sv" download>下載 sample_routines.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>iverilog -g2012 -s tb -o lesson.vvp sample_routines.sv
+vvp lesson.vvp</code></pre>
+</details>
+<details id="scope-lifetime-files" data-moved-to="/principle-explorer-pages/systemverilog/lessons/routines-and-scope/#scope-lifetime-files" data-reading-details>
+<summary>名稱範圍與變數存續期｜static 與 automatic</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/scope-lifetime/call_lifetime.sv" download>下載 call_lifetime.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>iverilog -g2012 -s tb -o lifetime.vvp call_lifetime.sv
+vvp lifetime.vvp
+
+iverilog -g2012 -s tb -DSTATIC_CAPTURE -o shared.vvp call_lifetime.sv
+vvp shared.vvp</code></pre>
+</details>
+<details id="packages-files" data-moved-to="/principle-explorer-pages/systemverilog/lessons/routines-and-scope/#packages-files" data-reading-details>
+<summary>套件與名稱範圍｜package、import 與 ::</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/packages/alarm_pkg.sv" download>下載 alarm_pkg.sv</a></li><li><a href="/principle-explorer-pages/systemverilog/packages/alarm_check.sv" download>下載 alarm_check.sv</a></li><li><a href="/principle-explorer-pages/systemverilog/packages/alarm_tb.sv" download>下載 alarm_tb.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>iverilog -g2012 -s tb -o alarm.vvp alarm_pkg.sv alarm_check.sv alarm_tb.sv
+vvp alarm.vvp
+
+iverilog -g2012 -s tb -o bad.vvp alarm_check.sv alarm_tb.sv alarm_pkg.sv</code></pre>
+</details>
+<details id="combinational-decisions-files" data-moved-to="/principle-explorer-pages/systemverilog/lessons/combinational/#combinational-decisions-files" data-reading-details>
+<summary>組合邏輯：從規格表寫出完整的優先判斷</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/combinational-decisions/priority_grant.sv" download>下載 priority_grant.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>iverilog -g2012 -s tb -o normal.vvp priority_grant.sv
+vvp normal.vvp
+
+iverilog -g2012 -s tb -DMISSING_DEFAULT -o fault.vvp priority_grant.sv
+vvp fault.vvp</code></pre>
+</details>
+<details id="decision-qualifiers-files" data-moved-to="/principle-explorer-pages/systemverilog/lessons/combinational/#decision-qualifiers-files" data-reading-details>
+<summary>分支判斷｜unique、unique0 與 priority</summary>
+<p>模擬工具 <strong>Verilator 5.048</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/decision-qualifiers/decision_contract.sv" download>下載 decision_contract.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>verilator --binary --timing --assert --top-module tb -Wno-CASEINCOMPLETE -Wno-CASEOVERLAP decision_contract.sv
+./obj_dir/Vtb
+./obj_dir/Vtb +UNIQUE_NONE
+./obj_dir/Vtb +UNIQUE_BOTH
+./obj_dir/Vtb +PRIORITY_NONE
+./obj_dir/Vtb +OPTIONAL_BOTH</code></pre>
+</details>
+<details id="clocked-assignments-files" data-moved-to="/principle-explorer-pages/systemverilog/lessons/sequential-fsm/#clocked-assignments-files" data-reading-details>
+<summary>時序邏輯：阻塞與非阻塞賦值</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/clocked-assignments/two_registers.sv" download>下載 two_registers.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>iverilog -g2012 -s tb -o normal.vvp two_registers.sv
+vvp normal.vvp
+
+iverilog -g2012 -s tb -DBLOCKING_WRITES -o fault.vvp two_registers.sv
+vvp fault.vvp</code></pre>
+</details>
+<details id="state-machine-files" data-moved-to="/principle-explorer-pages/systemverilog/lessons/sequential-fsm/#state-machine-files" data-reading-details>
+<summary>有限狀態機：從規格、狀態圖到波形</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/state-machine/two_step_controller.sv" download>下載 two_step_controller.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>iverilog -g2012 -s tb -o lesson.vvp two_step_controller.sv
+vvp lesson.vvp</code></pre>
+</details>
+<details id="fsm-encoding-files" data-moved-to="/principle-explorer-pages/systemverilog/lessons/sequential-fsm/#fsm-encoding-files" data-reading-details>
+<summary>狀態機編碼與檢查｜二進位到 one-hot</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/fsm-encoding/controller_encoding.sv" download>下載 controller_encoding.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>iverilog -g2012 -s tb -o binary.vvp controller_encoding.sv
+vvp binary.vvp
+
+iverilog -g2012 -s tb -DONE_HOT -o onehot.vvp controller_encoding.sv
+vvp onehot.vvp
+
+iverilog -g2012 -s tb -DONE_HOT -DBAD_WORK_CODE -o bad.vvp controller_encoding.sv
+vvp bad.vvp</code></pre>
+</details>
+<details id="directed-test-files" data-moved-to="/principle-explorer-pages/systemverilog/lessons/directed-sampling/#directed-test-files" data-reading-details>
+<summary>自動判定的定向測試：從 DUT 規格到 testbench</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/directed-test/reg_directed.sv" download>下載 reg_directed.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>iverilog -g2012 -s tb -o lesson.vvp reg_directed.sv
+vvp lesson.vvp</code></pre>
+</details>
+<details id="sampling-files" data-moved-to="/principle-explorer-pages/systemverilog/lessons/directed-sampling/#sampling-files" data-reading-details>
+<summary>時序取樣：同一個上升緣的舊值與新值</summary>
+<p>模擬工具 <strong>Icarus Verilog 12.0</strong></p>
+<ul><li><a href="/principle-explorer-pages/systemverilog/sampling/reg_sampling.sv" download>下載 reg_sampling.sv</a></li></ul><pre tabindex="0" aria-label="實作指令" data-language="bash"><code>iverilog -g2012 -s tb -o lesson.vvp reg_sampling.sv
+vvp lesson.vvp</code></pre>
+</details>
+</details>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body></html>

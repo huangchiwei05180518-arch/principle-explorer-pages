@@ -1,0 +1,109 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>狄利克雷卷積：把因數加總還原｜原理探索所</title><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head><body><a class="skip" href="#main">跳至本文內容</a><header><a class="brand" href="/principle-explorer-pages/courses/">原理探索所</a><a href="/principle-explorer-pages/mathematics/units/divisibility/#article-directory">文章目錄</a></header>
+<main data-article-body id="main"><section class="hero"><div class="eyebrow">數論 / 整除與最大公因數 / 選讀</div><h1 data-search-alias="Dirichlet convolution|Dirichlet product|狄利克雷乘積">狄利克雷卷積：把因數加總還原</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/number-theory-dirichlet-convolution-cover.svg" width="640" height="262" alt="用 6 的四個正因數排出乘積固定的配對，上列是 d，下列是 6 除以 d。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">狄利克雷卷積把兩個數值函數，依「乘積固定」的正整數因數配對相乘再加總。用它能把「加總所有因數上的值」和「從總和還原原值」寫成一對互逆操作。</p></section>
+<section id="definition"><h2 data-topic-terms="狄利克雷乘積|因數配對">把乘積固定為 n</h2><p>若 f、g 定義在正整數上，令 d 跑過 n 的所有正因數：</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>(</mo><mi>f</mi><mo>⋆</mo><mi>g</mi><mo>)</mo><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>d</mi><mo>∣</mo><mi>n</mi></mrow></munder><mi>f</mi><mo>(</mo><mi>d</mi><mo>)</mo><mi>g</mi><mo>(</mo><mi>n</mi><mo>/</mo><mi>d</mi><mo>)</mo></mrow><annotation encoding="application/x-tex">(f\star g)(n)=\sum_{d\mid n}f(d)g(n/d)</annotation></semantics></math>
+<p>兩個輸入的乘積 d·(n/d) 固定為 n。這和<a href="/principle-explorer-pages/mathematics/generating-functions/#product">生成函數裡索引相加的卷積</a>不同：這裡是乘起來固定，不是加起來固定。</p></section>
+<section id="identity"><h2 data-topic-terms="卷積單位元|狄利克雷單位元|有限卷積結合律">單位元不是常數 1</h2><p>令 I(1)＝1、I(n)＝0（n&gt;1）。在 (f⋆I)(n) 的和裡，只有 n/d＝1 能留下，所以 f⋆I＝f。把 d 換成 n/d 就交換兩個因數，得 f⋆g＝g⋆f，因此 I⋆f 也是 f。反觀常數函數 u(n)＝1：f⋆u 會加總 f 的每個因數值，不是把 f 原樣留下。</p>
+<p>卷積也可以換括號。展開 (f⋆g)⋆h 在 n 的和，每項是 f(a)g(b)h(c)，其中 a、b、c 都是正整數，且 abc＝n。展開 f⋆(g⋆h) 仍得到同一批有順序的三元組，各算一次。因為和是有限的，換分組不改答案。</p></section>
+<section id="inverse"><h2 data-topic-terms="莫比烏斯函數互逆|狄利克雷卷積逆元|因數加總逆運算">先加總，再用 μ 還原</h2><p>在 u⋆μ 的和裡，u 每項都是 1，結果就是 <a href="/principle-explorer-pages/mathematics/number-theory/mobius-inversion/#cancellation">μ 的因數和</a>。這個和在 n＝1 等於 1，其餘 n 等於 0，所以 u⋆μ＝I。若 F＝f⋆u，利用結合律，便有 F⋆μ＝f⋆(u⋆μ)＝f⋆I＝f。這不是把每個函數值取倒數，而是用卷積還原。</p>
+<p><strong>反過來也成立。</strong> 如果已知 f＝F⋆μ，把兩邊再與 u 卷積，得 f⋆u＝(F⋆μ)⋆u＝F⋆(μ⋆u)＝F⋆I＝F。所以「F 等於 f 的因數和」與「f 是 F 的莫比烏斯反演」是等價的，不只是一個方向的公式。</p>
+<p>沿用歐拉函數：令 N(n)＝n。φ 的因數和是 N，也就是 φ⋆u＝N；因此反過來做 N⋆μ 就還原 φ。</p>
+<details><summary>自查：u⋆u 是單位元嗎？</summary><p>不是。每個正因數配對都貢獻 1，因此 (u⋆u)(n) 是 n 的正因數個數；例如 n＝2 有兩項，不是 I(2)＝0。</p><p>若想加總許多個 n 的因數個數，可以用<a href="/principle-explorer-pages/mathematics/sums-growth/#divisor-hyperbola">雙曲線分區</a>把這批乘積配對一起算。</p></details></section>
+<section id="prime-indicator-inversion">
+<h2 data-topic-terms="相異質因數|不同質因數|質數指示函數|omega(n)|prime indicator|ω⋆μ">從質因數個數還原質數</h2>
+<p>12＝2²×3。有兩種質因數，所以 ω(12)＝2。次方只表示同一個質數出現幾次。也約定 ω(1)＝0。</p>
+<p>令 P(n) 在 n 是質數時等於 1，其餘情況等於 0。把 n 的正因數都代入 P，只有質數因數各貢獻 1。因此 ω＝P⋆u。用上一節的反演，就能從 ω 還原 P。</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo>=</mo><mi>ω</mi><mo>⋆</mo><mi>μ</mi></mrow><annotation encoding="application/x-tex">P=\omega\star\mu</annotation></semantics></math>
+<p>以 12 為例。μ(4) 和 μ(12) 都是 0，因為 4、12 都是 2² 的倍數。μ 那一側剩下 1、2、3、6，另一側的 ω 依序取 12、6、4、2。</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>−</mo><mn>2</mn><mo>−</mo><mn>1</mn><mo>+</mo><mn>1</mn><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">2-2-1+1=0</annotation></semantics></math>
+<p>若 n 是質數 p，只有 1、p 兩個因數，反演得到 ω(p)−ω(1)＝1。</p>
+<details><summary>自查　9 只有一種質因數，反演後是 1 嗎？</summary><p>因數是 1、3、9。μ(9)＝0，其餘兩項是 ω(9)−ω(3)＝1−1＝0，正好對應 9 是合數。</p></details>
+</section>
+<section id="invertibility"><h2 data-topic-terms="卷積可逆判準|一般卷積逆元|卷積逆元遞推">能否求逆，只看 f(1)</h2>
+<p><strong>對取實數值的算術函數，卷積逆元存在，若且唯若 f(1)≠0。</strong> 所謂逆元，是找另一個函數 g 使 f⋆g＝I，不是把 f 的每一項取倒數。</p>
+<p>在 n＝1，卷積只剩 f(1)g(1)＝1。因此 f(1) 必須非零，且 g(1) 只能是 1/f(1)。對 n&gt;1，抽出 d＝1 的項 f(1)g(n)，其餘的 d&gt;1 都使 n/d&lt;n，所需的 g 值已在先前算出。要讓這一項卷積等於 I(n)＝0，唯一選擇是：</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><mo>−</mo><mfrac><mrow><munder><mo>∑</mo><mrow><mi>d</mi><mo>∣</mo><mi>n</mi><mo>,</mo><mi>d</mi><mo>&gt;</mo><mn>1</mn></mrow></munder><mi>f</mi><mo>(</mo><mi>d</mi><mo>)</mo><mi>g</mi><mo>(</mo><mi>n</mi><mo>/</mo><mi>d</mi><mo>)</mo></mrow><mrow><mi>f</mi><mo>(</mo><mn>1</mn><mo>)</mo></mrow></mfrac></mrow><annotation encoding="application/x-tex">g(n)=-\frac{\sum_{d\mid n,\ d&gt;1}f(d)g(n/d)}{f(1)}</annotation></semantics></math>
+<p>從 n＝1 依序往上，每步都能算出且只有一個答案，逐項保證 f⋆g＝I。交換律也給 g⋆f＝I。上一節 u 與 μ 互逆就是特例。</p>
+<p>若 f、g 都必須取<strong>整數值</strong>，條件改為 f(1)＝±1。這是因為 g(1) 要是整數，而其餘步驟只除以 ±1 時會保留整數。若允許 g 取實數，即使 f 是整數值，也只需 f(1) 非零。</p>
+<details><summary>自查：f(2)＝0 會卡住遞推嗎？</summary><p>不會。例如 f(1)＝2，仍有實數值逆元：g(1)＝1/2，g(2)＝0。每次要除的是 f(1)，不是 f(2)。</p></details>
+</section>
+<section id="multiplicativity"><h2 data-topic-terms="卷積乘法性|乘法函數|互質因數拆解|multiplicative functions">為什麼卷積保留乘法性</h2>
+<p>若算術函數 f 滿足 f(1)＝1，且在 m、n 互質時有 f(mn)＝f(m)f(n)，就稱 f 為<strong>乘法函數</strong>。兩個乘法函數 g、h 的卷積 g⋆h 仍是乘法函數。關鍵是：互質時，mn 的每個因數可以唯一拆成來自 m 與 n 的兩部分。</p>
+<p>設 gcd(m,n)＝1。mn 的每種質因數只會出現在 m 或 n 其中之一，所以任一 d∣mn 都唯一寫成 d＝ab（a∣m、b∣n）。反過來，每一對這樣的 a、b 都給一個 d。與 d 配對的另一個因數是 mn/d＝(m/a)(n/b)。</p>
+<p>a、b 互質，m/a、n/b 也互質，因此卷積中的每一項 g(d)h(mn/d) 可寫成 g(a)h(m/a) 乘上 g(b)h(n/b)。a、b 可以各自在 m、n 的正因數間選取，有限雙和就拆成兩個和的乘積：</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo>(</mo><mi>g</mi><mo>⋆</mo><mi>h</mi><mo>)</mo><mo>(</mo><mi>m</mi><mi>n</mi><mo>)</mo><mo>=</mo><mo>(</mo><munder><mo>∑</mo><mrow><mi>a</mi><mo>∣</mo><mi>m</mi></mrow></munder><mi>g</mi><mo>(</mo><mi>a</mi><mo>)</mo><mi>h</mi><mo>(</mo><mi>m</mi><mo>/</mo><mi>a</mi><mo>)</mo><mo>)</mo><mo>·</mo><mo>(</mo><munder><mo>∑</mo><mrow><mi>b</mi><mo>∣</mo><mi>n</mi></mrow></munder><mi>g</mi><mo>(</mo><mi>b</mi><mo>)</mo><mi>h</mi><mo>(</mo><mi>n</mi><mo>/</mo><mi>b</mi><mo>)</mo><mo>)</mo></mrow><annotation encoding="application/x-tex">(g\star h)(mn)=(\sum_{a\mid m}g(a)h(m/a))(\sum_{b\mid n}g(b)h(n/b))</annotation></semantics></math>
+<p>右邊兩個和依定義是 (g⋆h)(m) 與 (g⋆h)(n)，所以卷積值滿足互質時的乘法。又因為 1 只有一個正因數，(g⋆h)(1)＝g(1)h(1)＝1，兩個條件都成立。</p>
+<p><strong>互質不能省掉。</strong> m＝n＝2 時，因數 2 既是 1×2，也是 2×1，分拆不唯一。即使兩個函數都是常數 1，其卷積 u⋆u 數的是正因數個數，(u⋆u)(4)＝3，卻不等於 (u⋆u)(2)²＝4。</p>
+<details><summary>自查：p²q 應該怎麼拆？</summary><p>已知 g、h 都是乘法函數，p、q 是不同質數。要把 (g⋆h)(p²q) 拆成兩個卷積值，應選 p 和 pq，還是 p² 和 q？</p><p><strong>解答：</strong>選 p² 和 q，因為兩者互質，結果是 (g⋆h)(p²)·(g⋆h)(q)。p 和 pq 共用質因數 p，不能用乘法性拆。</p></details>
+</section>
+<section id="inverse-multiplicativity"><h2 data-topic-terms="卷積逆的乘法性|卷積逆元質數冪|multiplicative Dirichlet inverse">卷積逆元也保留乘法性</h2><p>進階。已是乘法函數時，還能證明它在卷積下的逆元有同樣性質。</p><details><summary>展開逆元仍是乘法函數的證明</summary>
+<p><strong>乘法函數 f 的狄利克雷卷積逆元 g 仍是乘法函數。</strong> 因為 f(1)＝1，逆元一定存在。證法是把逆元在各質數冪上的值乘開，再驗證所得函數仍是原來的逆元。</p>
+<ol><li><strong>只在各質數冪上取值，再乘開。</strong> 在 p<sup>k</sup> 上，卷積只用到 1、p、…、p<sup>k</sup>，所以可在這一串上求得 g(p<sup>k</sup>)。另定義 r(1)＝1；對任意 n&gt;1，把 n 分解為不同質數的冪，再把 g 在這些冪上的值相乘，作為 r(n)。互質的兩個輸入不共用質因數，照這個定義，r 是乘法函數。</li>
+<li><strong>確認乘開後仍是逆元。</strong> f 與 r 都是乘法函數，所以前一節告訴我們 f⋆r 也有乘法性。在 p<sup>k</sup> 的因數和中，r 用到的值都與 g 相同，因此 (f⋆r)(p<sup>k</sup>)＝(f⋆g)(p<sup>k</sup>)＝0（k≥1）。任一 n&gt;1 都能拆成互質的質數冪，於是 (f⋆r)(n)＝0；而 (f⋆r)(1)＝1。因此 f⋆r＝I。逆元只有一個，故 r＝g，這就證明了 g 的乘法性。</li></ol>
+<p>只能依不同質數的冪來拆，不能假設 g(p²)＝g(p)²。若只知道 f(1)≠0，可以求逆，但不能靠這個條件斷定逆元有乘法性。</p>
+<details><summary>自查：怎麼用質數冪求 g(12)？</summary><p>已知 f 有乘法性，逆元 g(12) 有保證等於 g(4)·g(3)，還是 g(2)²·g(3)？</p><p><strong>解答：</strong>有保證的是 g(4)·g(3)，因為 4 和 3 互質。乘法性並不允許把 4＝2×2 拆成兩個 g(2)。</p></details>
+</details></section>
+<section id="divisor-sum-multiplicativity">
+<h2 data-topic-terms="因數加總的乘法性|莫比烏斯反演的乘法性|乘法性雙向|divisor sum multiplicativity">因數加總前後，乘法性會變嗎？</h2>
+<p>設 f 是 g 的因數和，也就是 f＝g⋆u。<a href="#inverse">莫比烏斯反演</a>讓我們反過來寫成 g＝f⋆μ，所以兩個方向都是和一個固定的函數做卷積。</p>
+<ul>
+<li>若 g 有乘法性，常數函數 u 也有乘法性。由<a href="#multiplicativity">卷積保留乘法性</a>，f＝g⋆u 有乘法性。</li>
+<li>若 f 有乘法性，μ 是 u 的卷積逆元，因此也有乘法性，這是<a href="#inverse-multiplicativity">逆元保留乘法性</a>套在 u 上。再用卷積保留乘法性，g＝f⋆μ 有乘法性。</li>
+</ul>
+<p>因此 f 和 g 的乘法性一定一致。前面的 φ⋆u＝N 就是一例。N(n)＝n 有乘法性，因此由反演得到的 φ 也有乘法性。</p>
+</section>
+<section id="convolution-units"><h2 data-topic-terms="卷積單位群|可逆算術函數成群|Dirichlet convolution group">哪些算術函數在卷積下成群？</h2><p>進階。要用 Möbius 反演，可以先讀單位元與求逆條件，再到<a href="/principle-explorer-pages/mathematics/number-theory/mobius-inversion/">反演正文</a>。</p><details><summary>展開卷積交換群的證明</summary>
+<p><strong>實數值算術函數中，所有 f(1)≠0 的函數，在狄利克雷卷積下構成交換群。</strong> <a href="/principle-explorer-pages/mathematics/number-theory/finite-groups-and-element-order/#group-axioms">群</a>要求運算封閉、可換括號、有單位元，而且每個成員的逆元也在集合內。它不要求成員數有限。</p>
+<ul>
+<li><strong>封閉：</strong>在 1 處的卷積只有一項，(f⋆g)(1)＝f(1)g(1)≠0。因此卷積後仍留在集合內。</li>
+<li><strong>結合與單位：</strong>卷積已知可以換括號，單位元是 I，不是常數 u。I(1)＝1，所以 I 本身也在集合內。</li>
+<li><strong>逆元：</strong>每個成員都有卷積逆元，而且逆元在 1 處的值為 1/f(1)≠0，也在同一個集合內。</li>
+</ul>
+<p>卷積可以交換順序，因此這是交換群。群成員不必是乘法函數。若把 f(1)＝0 的函數也納入，運算仍能換括號、仍有單位，但不再是群：這種 f 和任何 g 卷積，在 1 處的值仍是 0，不可能等於 I(1)＝1。</p>
+<details><summary>自查：f(1)＝2 能不能進這個群？</summary><p>可以；2 非零。它的逆元也在群裡，因為逆元在 1 處的值是 1/2。這不表示 f 是乘法函數：本站採用的乘法性還要求 f(1)＝1。</p></details></details></section>
+<section id="identity-totient-inverses">
+<h2 data-topic-terms="自然數函數的卷積逆元|歐拉函數的卷積逆元|totient Dirichlet inverse|identity function Dirichlet inverse">怎麼求 N 與 φ 的卷積逆元？</h2>
+<p>令 N(n)＝n，φ 是歐拉函數。兩者在 1 的值都是 1，所以逆元在 1 的值也都是 1。用<a href="#invertibility">前面的遞推</a>在 n＝2 試一次：卷積要等於 0，故 N 的逆元值為 −N(2)＝−2，φ 的逆元值為 −φ(2)＝−1。從質數 2 就能看見兩者不同。</p>
+<h3>先把 N 抵消</h3>
+<p>試著把 μ 的每項乘上原來的索引，令 G<sub>N</sub>(n)＝nμ(n)。在卷積裡，每一組正因數都滿足 d·(n/d)＝n，所以整個和都可以提出 n，剩下 μ 的因數和。</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mtable columnalign="right left" columnspacing="0.3em"><mtr><mtd><mrow><mo>(</mo><mi>N</mi><mo>⋆</mo><msub><mi>G</mi><mi>N</mi></msub><mo>)</mo><mo>(</mo><mi>n</mi><mo>)</mo></mrow></mtd><mtd><mrow><mo>=</mo><mi>n</mi><munder><mo>∑</mo><mrow><mi>d</mi><mo>∣</mo><mi>n</mi></mrow></munder><mi>μ</mi><mo>(</mo><mi>d</mi><mo>)</mo></mrow></mtd></mtr><mtr><mtd></mtd><mtd><mrow><mo>=</mo><mi>n</mi><mi>I</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><mi>I</mi><mo>(</mo><mi>n</mi><mo>)</mo></mrow></mtd></mtr></mtable><annotation encoding="application/x-tex">(N\star G_N)(n)=n\sum_{d\mid n}\mu(d)=nI(n)=I(n)</annotation></semantics></math>
+<p>最後一步用到 I 只在 n＝1 取 1。這就證明 G<sub>N</sub> 是 N 的卷積逆元。</p>
+<h3>再把 φ 接到同一個式子</h3>
+<p><a href="#inverse">因數加總已經給出 φ⋆u＝N</a>。把 N 換回去，得到 φ⋆(u⋆G<sub>N</sub>)＝I。因此 φ 的卷積逆元 G<sub>φ</sub> 就是把 G<sub>N</sub> 做一次因數加總。</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>G</mi><mi>φ</mi></msub><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>d</mi><mo>∣</mo><mi>n</mi></mrow></munder><mi>d</mi><mi>μ</mi><mo>(</mo><mi>d</mi><mo>)</mo><mo>=</mo><munder><mo>∏</mo><mrow><mi>p</mi><mo>∣</mo><mi>n</mi></mrow></munder><mo>(</mo><mn>1</mn><mo>−</mo><mi>p</mi><mo>)</mo></mrow><annotation encoding="application/x-tex">G_{\varphi}(n)=\sum_{d\mid n}d\mu(d)=\prod_{p\mid n}(1-p)</annotation></semantics></math>
+<p>乘積只跑過 n 的不同質因數 p。展開時選 1 就跳過 p，選 −p 就把 p 放進因數。每一種選法對應一個沒有質數平方因數的 d，貢獻正是 dμ(d)。其他因數在和裡貢獻 0。n＝1 時沒有質因數可選，空乘積等於 1。</p>
+<div class="table-scroll"><table data-reading-table="standard">
+<caption>同一個 n 代入兩個卷積逆元</caption>
+<thead><tr><th scope="col">n</th><th scope="col">N 的逆元</th><th scope="col">φ 的逆元</th></tr></thead>
+<tbody>
+<tr><th scope="row">1</th><td>1</td><td>1</td></tr>
+<tr><th scope="row">2</th><td>−2</td><td>−1</td></tr>
+<tr><th scope="row">4</th><td>0</td><td>−1</td></tr>
+<tr><th scope="row">6</th><td>6</td><td>2</td></tr>
+</tbody></table></div>
+<details><summary>自查　12 和 6 的 φ 卷積逆元值相同嗎？</summary><p>相同，因為兩者都有 2、3 這兩個不同質因數，乘積都是 (1−2)(1−3)＝2。N 的卷積逆元則從 6 變為 0，因為 μ(12)＝0。</p></details>
+</section>
+<section id="liouville-inverse">
+<h2 data-topic-terms="劉維爾函數|Liouville function|Liouville Dirichlet inverse|平方自由指示函數|λ⋆|lambda(n)">哪個函數能抵消 λ？</h2>
+<p>ω 數質因數的種類。劉維爾函數 λ 則連重複的次數一起算。把所有質因數的指數相加，總數為偶數時 λ(n)＝1，為奇數時 λ(n)＝−1。這樣 λ(1)＝1，而 12＝2×2×3 的總數是 3，所以 λ(12)＝−1。</p>
+<p>從質數冪猜逆元。λ 在 1、p、p²、p³ 依序是 1、−1、1、−1。在卷積的另一側放 1、1、0、0、⋯，計算 pᵏ（k≥1）時，就只用到 1 和 p 兩個因數。留下的 λ(pᵏ) 與 λ(pᵏ⁻¹) 一正一負，和等於 0。這串 1、1、0、0、⋯ 正是 |μ| 在質數冪上的值。</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>⋆</mo><mrow><mo>|</mo><mi>μ</mi><mo>|</mo></mrow><mo>=</mo><mi>I</mi></mrow><annotation encoding="application/x-tex">\lambda\star|\mu|=I</annotation></semantics></math>
+<p>λ 的指數總數在互質相乘時會相加，所以符號相乘。|μ(n)| 在 n 含有質數平方因數時是 0，其餘情況是 1。對兩個互質整數，乘積有質數平方因數，恰好發生在其中至少一個已含質數平方因數時，所以 |μ| 也有乘法性。由<a href="#multiplicativity">卷積保留乘法性</a>，所有 n&gt;1 只要逐個質數冪相乘，就得到 0。在 n＝1，卷積等於 λ(1)|μ(1)|＝1。因此 |μ| 是 λ 的卷積逆元。</p>
+<details><summary>自查　λ 和 |μ| 在 12 的哪些項沒有被略掉？</summary><p>按 |μ| 那一側列因數，只有 1、2、3、6 留下。另一側的 λ 依序取 12、6、4、2，四項相加是 −1＋1＋1−1＝0。</p></details>
+</section>
+<section id="alternating-sign-inversion">
+<h2 data-topic-terms="正負交替函數的反演|奇偶交替的莫比烏斯反演|alternating sign Möbius inversion|μ⋆D">正負交替，反演後留下哪兩項？</h2>
+<p>令 D(n)＝(−1)ⁿ⁻¹，所以奇數給 1，偶數給 −1。記 H＝μ⋆D。按定義先算 H(1)＝1，再算 H(2)＝D(2)−D(1)＝−2。</p>
+<p>這兩個值已經能重建整串正負號。試著把其餘位置都設為 0，再做一次因數加總。每個 n 都有因數 1，所以一定得到 1。只有偶數 n 才有因數 2，這時還要加 −2。其餘因數的貢獻都是 0。</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>H</mi><mo>(</mo><mi>n</mi><mo>)</mo><mo>=</mo><mrow><mo stretchy="true">{</mo><mtable columnalign="left left"><mtr><mtd><mn>1</mn></mtd><mtd><mi>n</mi><mo>=</mo><mn>1</mn></mtd></mtr><mtr><mtd><mrow><mo>−</mo><mn>2</mn></mrow></mtd><mtd><mi>n</mi><mo>=</mo><mn>2</mn></mtd></mtr><mtr><mtd><mn>0</mn></mtd><mtd><mi>n</mi><mo>&gt;</mo><mn>2</mn></mtd></mtr></mtable></mrow></mrow><annotation encoding="application/x-tex">H(n)=\begin{cases}1&amp;n=1\\-2&amp;n=2\\0&amp;n&gt;2\end{cases}</annotation></semantics></math>
+<p>用這三種取值做因數加總，奇數得 1、偶數得 1−2＝−1，恰好是 D。由<a href="#inverse">兩個方向的莫比烏斯反演</a>可知，這就確定了 H 的所有值。</p>
+<details><summary>自查　直接用卷積算 H(4)，哪兩項抵消？</summary><p>因數是 1、2、4。μ(4)＝0，剩下 D(4)−D(2)＝−1−(−1)＝0。D(1)＝1，而互質的兩數最多一個是偶數。兩數都奇時，D(mn)＝1。遇到一奇一偶，D(mn)＝−1。兩種情況都等於 D(m)D(n)，所以 D 有乘法性。由<a href="#divisor-sum-multiplicativity">因數加總與反演的雙向結論</a>，H 也有乘法性。這條規則只適用於互質輸入，不能用 H(2)² 算 H(4)。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2>
+<p>ω 和劉維爾函數的定義見 <a href="https://math.gordon.edu/ntic/ntic/section-new-funcs.html">Crisman §23.3.2（Defs 23.3.3–4）</a>。上面兩個結論分別對應 <a href="https://math.gordon.edu/ntic/ntic/exercises-new-functions.html">§23.5 第 7 題與第 6 題</a>。 同一題組的第 4、5 題依序求 N 與 φ 的卷積逆元，本站補出通式的驗證。 因數和的乘法性與奇偶交替的反演對應同一題組的第 3、11 題。</p>
+<p><a href="https://math.gordon.edu/ntic/ntic.pdf#page=430">Crisman《Number Theory: In Context and Interactive》</a>（2024-06-26，印頁 407–409）：§23.2.1、Def 23.3.1、Fact 23.3.2。結合律另見 <a href="https://math.gordon.edu/ntic/ntic.pdf#page=434">§23.4.1 Thm 23.4.2</a>（印頁 411），本站把提示展開成兩種括號對應同一批三因數的完整理由；一般可逆判準見 <a href="https://math.gordon.edu/ntic/ntic.pdf#page=434">§23.4.2 Thm 23.4.3、Cor 23.4.4</a>（印頁 411–412）；整數值的限制為本站補充。卷積保留乘法性見 <a href="https://math.gordon.edu/ntic/ntic.pdf#page=435">§23.4.3 Prop 23.4.10</a>（印頁 412）；本站採 f(1)＝1 的慣例，並展開原書留作練習的證明。逆元的乘法性見 <a href="https://math.gordon.edu/ntic/ntic.pdf#page=435">§23.4.3 Prop 23.4.11</a>（印頁 412–414）；原書以歸納證明，本站改用質數冪延拓與逆元唯一性。雙向反演見 <a href="https://math.gordon.edu/ntic/ntic.pdf#page=435">§23.4.3 Facts 23.4.8–9</a>（印頁 412）。交換群另見 <a href="https://math.gordon.edu/ntic/ntic.pdf#page=435">§23.4.2 Cor 23.4.6</a>（印頁 412），本站逐一核對群條件。不涉及無窮 Dirichlet 級數。</p><p><a href="/principle-explorer-pages/mathematics/number-theory/mobius-inversion/#inversion">回讀：莫比烏斯反演</a> · <a href="/principle-explorer-pages/mathematics/units/divisibility/#extension">回整除單元選讀</a></p></section></main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

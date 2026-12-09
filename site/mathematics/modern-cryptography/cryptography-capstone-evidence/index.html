@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一次公開測試，驗到了哪一層？｜原理探索所</title><meta name="description" content="重跑一次公開向量，說明它實際證明了什麼。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/capstone/">綜合驗收</a></p>
+<h1>一次公開測試，驗到了哪一層？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/previews/cryptography-capstone-evidence.svg" width="650" height="166" alt="重跑一次公開向量，說明它實際證明了什麼。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">前一篇用 TLS 1.3 公開紀錄定位協定流程。這次從本課已讀過的公開向量選一筆，驗函式庫對指定輸入的結果，再把這個結果的界線寫回證據表。</p></header>
+<section id="reproducible-check">
+<h2 data-topic-terms="已知答案|known answer test">交一筆他人可以重跑的紀錄</h2>
+<p>沿用 <a href="https://www.rfc-editor.org/rfc/rfc8439.html#section-2.8.2">RFC 8439 §2.8.2 的公開測試向量</a>。向量提供一組輸入和已知答案。本次離線測試用同一份公開資料，包括 32 位元組金鑰、12 位元組 nonce、12 位元組 AAD 及 114 位元組明文。一次完成驗證再返回結果的介面是 <code>ChaCha20Poly1305</code>。環境是 CPython 3.11.2、<code>cryptography</code> 46.0.7，軟體密碼提供者為該套件使用的 OpenSSL 3.5.6。</p>
+<p>正常加密後，把密文和驗證標籤分開與 RFC 的欄位逐位元組比對。正常解密直接使用 RFC 的密文和標籤，再比對完整明文。兩筆拒絕案例是本站自編的離線驗收，沿用 RFC 資料，每次只變動指定欄位。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 184" role="img" aria-label="Four cases from one public test fixture. Two match and two reject without returning plaintext." data-lesson-diagram>
+<text x="172" y="23" fill="#234638" font-family="system-ui,sans-serif" font-size="17" text-anchor="middle">One published test fixture</text>
+<polyline points="22.00,41.00 22.00,168.00" fill="none" stroke="#2c7261" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="22" cy="54" r="4" fill="#2c7261"/>
+<text x="97" y="59" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">Known answer</text>
+<text x="249" y="59" fill="#2c7261" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">Ciphertext + tag match</text>
+<circle cx="22" cy="89" r="4" fill="#2c7261"/>
+<text x="97" y="94" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">Valid decryption</text>
+<text x="249" y="94" fill="#2c7261" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">Plaintext matches</text>
+<circle cx="22" cy="124" r="4" fill="#a34b30"/>
+<text x="97" y="129" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">Invalid tag</text>
+<text x="249" y="129" fill="#a34b30" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">Rejected, no plaintext</text>
+<circle cx="22" cy="159" r="4" fill="#a34b30"/>
+<text x="97" y="164" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">Invalid AAD</text>
+<text x="249" y="164" fill="#a34b30" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">Rejected, no plaintext</text>
+</svg><figcaption>四筆測試共用同一份公開向量。前兩筆比對輸出，後兩筆分別驗證標籤與 AAD 不符時的返回行為。</figcaption></figure>
+<div class="table-scroll"><table aria-label="RFC 8439 已知答案與離線拒絕測試結果" data-reading-table="standard">
+<thead><tr><th scope="col">案例</th><th scope="col">預期</th><th scope="col">實測</th></tr></thead>
+<tbody>
+<tr><th scope="row">已知答案</th><td>密文 114 B，標籤 16 B，逐位元組符合向量</td><td>全數相符</td></tr>
+<tr><th scope="row">正常還原</th><td>原密文及標籤，還原 114 B 明文</td><td>完整相符</td></tr>
+<tr><th scope="row">標籤不符</th><td>只翻標籤第一個位元組的最低位元，應拒絕</td><td><code>InvalidTag</code>，無明文返回</td></tr>
+<tr><th scope="row">AAD 不符</th><td>只翻 AAD 第一個位元組的最低位元，應拒絕</td><td><code>InvalidTag</code>，無明文返回</td></tr>
+</tbody></table></div>
+<p>這四筆結果支持此函式庫和版本在上述輸入下的正確性及返回行為。CAVP 的正式演算法驗證要走 NIST 指定程序。這裡的自行比對結果只屬於課堂證據。測試向量和前一篇的 RFC 8448 公開 TLS 跡線分開引用，因為它們是不同來源的資料。</p>
+</section>
+<section id="evidence-boundaries">
+<h2 data-topic-terms="驗收紀錄|測試範圍">把公開測試、紀錄欄位和長期秘密分開</h2>
+<p>公開向量的資料由原規格取得。交作業時，用來源章號與案例 ID 指向原始資料，表格寫欄位長度、軟體版本、預期與實測狀態。這是本站的驗收格式。實際服務的明文與金鑰不寫入日誌。長期私鑰或共享秘密依金鑰管理政策存放，與公開測試資料分開。</p>
+<p>本次已查 one-shot 呼叫成功與拒絕時的返回值。要知道整個上傳服務是否在失敗時也沒有交付資料或留下明文日誌，還要查應用層的錯誤路徑與日誌。串流介面、硬體的行為及正式合規結果均須分別查證，可用各自的介面測試紀錄、驗收報告或驗證資料補證。RFC 8448 §3 是一條普通 1-RTT 握手的公開跡線，0-RTT 與後量子協商在紀錄上都標「未展示」。</p>
+</section>
+<section id="choose-protection-by-requirement">
+<h2 data-topic-terms="密碼工具選擇|保護需求">同一研習網站，四項需求各驗什麼</h2>
+<p>設想同一個研習網站要收作業、送管理訊息、發布公告，還要讓兩端先建立共享材料。先問由誰檢查、哪部分可見、需要哪種金鑰，再決定用什麼。</p>
+<dl>
+<dt><strong>私下交作業｜AEAD</strong></dt><dd>兩端已有共享金鑰，送出時遵守該方案的 nonce 條件。以本文的 ChaCha20-Poly1305 為例，同一把金鑰下加密 nonce 必須各不相同。AEAD 保護作業明文的保密性與完整性，也驗證 AAD。AAD 仍可看見，重播由協定狀態判斷。</dd>
+<dt><strong>管理小組驗證可見訊息｜MAC</strong></dt><dd>持有共享金鑰的管理成員能驗證內容完整性和持鑰者認證。訊息保持可見。多人共享同一把金鑰時，單靠 MAC 無法辨認是哪位成員產生標籤。</dd>
+<dt><strong>發布公告給所有學生查驗｜數位簽章</strong></dt><dd>發佈者用私鑰簽，學生用已可信地連到發佈者的公鑰驗。公開驗簽可核對內容與來源金鑰。公告是否仍適用，還要核對時間及使用情境。</dd>
+<dt><strong>先讓兩端建立共享材料｜KEM</strong></dt><dd>發送端需要接收方的封裝公鑰，接收方以對應私鑰解封。共享材料供後續的對稱保護使用，資料本身另用 AEAD。身分和金鑰確認由協定提供，錯誤輸出按所用 KEM 規格判斷。</dd>
+</dl>
+<h3>提交時逐項對照四項證據</h3>
+<ol>
+<li><strong>需求判讀</strong>。說明哪個工具支持需求、誰應擁有哪把金鑰、哪些資料可見，並寫出至少一項界線。</li>
+<li><strong>規格與實作</strong>。記錄規格版次、段落、函式庫、版本與軟體或硬體提供者。握手跡線和公開向量分列來源。</li>
+<li><strong>正常與拒絕</strong>。選一個介面，從同一筆已選公開向量出發。列出正常與合理拒絕案例各自的預期和觀察，並按實際介面的契約解讀返回結果。</li>
+<li><strong>未測界線</strong>。至少列兩項目前證據未涵蓋的結論，並寫出各自需要的補證。例如用服務送收紀錄測應用層拒絕行為，用適用的驗證文件查正式合規。</li>
+</ol>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜HKDF 成功，能下哪個結論？</h2>
+<p>若 HKDF 的公開向量輸出完全一致，能說已確認網站身分、協定可防重播，或所有輸入都符合規格嗎？</p>
+<p>管理訊息原本只供共享金鑰的小組查驗，現在要讓每位學生驗證，且學生手上只有可公開信任的驗證資料。應保留原本的 MAC，還是換成哪個工具？</p>
+<details class="note"><summary>核對答案</summary><p>三者皆不能。結果支持所測的一組資料、函式庫版本和參數確實符合該向量。網站身分和重播各有協定層證據。對其他輸入需再安排適當的測試或檢查實作與規格。</p><p>改採數位簽章。學生只需可確認屬於發布者的驗證公鑰。MAC 的驗證者也要持有共享秘密，無法維持這裡的公開驗證條件。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p><a href="https://www.rfc-editor.org/rfc/rfc5869.html#appendix-A.1">RFC 5869 Appendix A.1</a> · <a href="https://www.rfc-editor.org/rfc/rfc8439.html#section-2.8.2">RFC 8439 §2.8.2</a> · <a href="https://www.rfc-editor.org/rfc/rfc8032.html#section-7.1">RFC 8032 §7.1</a>。Boneh–Shoup v0.6 §9.3、本地 PDF 381–382 對照 AEAD 拒絕介面。正式驗證與保護秘密資料分別參考 <a href="https://csrc.nist.gov/faq">NIST CAVP FAQ</a>、<a href="https://csrc.nist.gov/pubs/sp/800/57/pt1/r5/final">NIST SP 800-57 Part 1 Rev. 5 §§6、6.1、6.2.2.3</a>。案例表與四項評分是本站自編。</p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/capstone/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/tls-evidence-and-assumptions/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/one-way-functions-and-reductions/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

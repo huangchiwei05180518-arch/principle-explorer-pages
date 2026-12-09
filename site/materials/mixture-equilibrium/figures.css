@@ -1,0 +1,13 @@
+:root {
+  --material-ink: #20352e;
+  --material-axis: #596b61;
+  --material-energy: #216954;
+  --material-phase: #345f83;
+  --material-mix: #985014;
+}
+
+#free-energy-plot > svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}

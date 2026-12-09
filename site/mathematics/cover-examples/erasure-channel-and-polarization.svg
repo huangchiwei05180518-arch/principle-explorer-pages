@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<title>A binary erasure channel preserves each input with probability 1 − ε and replaces it with an erasure with probability ε.</title>
+<defs><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#7ce2cb" stroke-width="2"/></marker><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#ff9b80" stroke-width="2"/></marker><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#f9cc8b" stroke-width="2"/></marker></defs>
+<rect x="0" y="0" width="640" height="262" fill="#10202b"/>
+<text x="116.00" y="52.00" text-anchor="middle" font-size="27" font-weight="625" fill="#acbfc6">Input</text>
+<text x="524.00" y="52.00" text-anchor="middle" font-size="27" font-weight="625" fill="#acbfc6">Output</text>
+<path d="M149.00 96.00L491.00 96.00" fill="none" stroke="#7ce2cb" stroke-width="4" stroke-linecap="round" marker-end="url(#a0)"/>
+<path d="M149.00 214.00L491.00 214.00" fill="none" stroke="#7ce2cb" stroke-width="4" stroke-linecap="round" marker-end="url(#a0)"/>
+<path d="M149.00 103.00L491.00 150.00" fill="none" stroke="#f9cc8b" stroke-width="3" stroke-linecap="round" marker-end="url(#a2)" stroke-dasharray="7 7"/>
+<path d="M149.00 208.00L491.00 160.00" fill="none" stroke="#f9cc8b" stroke-width="3" stroke-linecap="round" marker-end="url(#a2)" stroke-dasharray="7 7"/>
+<text x="116.00" y="105.00" text-anchor="middle" font-size="36" font-weight="625" fill="#f1f5e9">0</text>
+<text x="116.00" y="224.00" text-anchor="middle" font-size="36" font-weight="625" fill="#f1f5e9">1</text>
+<text x="525.00" y="105.00" text-anchor="middle" font-size="36" font-weight="625" fill="#f1f5e9">0</text>
+<text x="525.00" y="163.00" text-anchor="middle" font-size="36" font-weight="625" fill="#f9cc8b">?</text>
+<text x="525.00" y="224.00" text-anchor="middle" font-size="36" font-weight="625" fill="#f1f5e9">1</text>
+<text x="298.00" y="84.00" text-anchor="middle" font-size="24" font-weight="625" fill="#7ce2cb">1−ε</text>
+<text x="298.00" y="248.00" text-anchor="middle" font-size="24" font-weight="625" fill="#7ce2cb">1−ε</text>
+<text x="327.00" y="117.00" text-anchor="middle" font-size="22" font-weight="625" fill="#f9cc8b">ε</text>
+<text x="327.00" y="198.00" text-anchor="middle" font-size="22" font-weight="625" fill="#f9cc8b">ε</text>
+</svg>

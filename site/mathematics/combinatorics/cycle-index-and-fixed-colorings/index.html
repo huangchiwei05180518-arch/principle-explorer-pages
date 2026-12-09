@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>循環指標：用置換循環數固定著色｜原理探索所</title><meta name="description" content="把旋轉拆成置換循環，從循環指標求六珠的不同著色。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/combinatorics/">組合數學</a> / <a href="/principle-explorer-pages/mathematics/combinatorics/rotation-equivalence/">旋轉等價與 Burnside 引理</a></p>
+<h1>循環指標：用置換循環數固定著色</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/combinatorics/covers/cycle-index-and-fixed-colorings.svg" width="650" height="166" alt="把旋轉拆成置換循環，從循環指標求六珠的不同著色。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead"><strong>循環指標</strong>把每個對稱拆成幾個置換循環，再把循環的長度記成單項式。被某個對稱固定的著色，必須讓每個循環上的位置同色。於是從對稱的循環出發，就能算固定著色數，再用 Burnside 的平均得到不同花樣的數量。</p></header>
+<section id="rotation-cycles">
+<h2 data-topic-terms="旋轉的置換循環">位置跟著旋轉，顏色沿循環相等</h2>
+<p>把六個珠位依順時針標成 0 到 5，這些號碼標在原本的位置上。轉兩格後，原先在 0 的珠移到 2，2 移到 4，4 移回 0。另三個位置也形成一圈，所以這個置換有兩個循環 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mspace width="0.167em"></mspace><mn>2</mn><mspace width="0.167em"></mspace><mn>4</mn><mo form="postfix" stretchy="false">)</mo><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mspace width="0.167em"></mspace><mn>3</mn><mspace width="0.167em"></mspace><mn>5</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(0\,2\,4)(1\,3\,5)</annotation></semantics></math>。</p>
+<p>如果這次旋轉後各位置的顏色都和原來相同，位置 0 和位置 2 就要同色，位置 2 和位置 4 也要同色。反過來，每個循環各塗成一種顏色，旋轉後一定看起來一樣。兩個循環可以選同色，也可以各選不同色。若有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math> 種顏色，轉兩格固定 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>q</mi><mn>2</mn></msup><annotation encoding="application/x-tex">q^2</annotation></semantics></math> 種著色。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 172" role="img" aria-label="Turning two positions splits the six beads into cycles 0, 2, 4 and 1, 3, 5" data-lesson-diagram>
+<polyline points="87.00,31.00 132.03,57.00 132.03,109.00 87.00,135.00 41.97,109.00 41.97,57.00 87.00,31.00" fill="none" stroke="#789386" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="92.50,40.53 126.03,98.61" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="120.44,94.91 126.03,98.61 125.63,91.91" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="121.03,109.00 53.97,109.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="59.97,106.00 53.97,109.00 59.97,112.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="47.47,99.47 81.00,41.39" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="80.60,48.09 81.00,41.39 75.40,45.09" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="87.00" cy="31.00" r="9" fill="#eff3e8" stroke="#2c7261" stroke-width="1.5"/>
+<text x="87.0" y="34.7" fill="#234638" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">0</text>
+<circle cx="132.03" cy="57.00" r="9" fill="#eff3e8" stroke="#789386" stroke-width="1.5"/>
+<text x="132.0333209967908" y="60.7" fill="#234638" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">1</text>
+<circle cx="132.03" cy="109.00" r="9" fill="#eff3e8" stroke="#2c7261" stroke-width="1.5"/>
+<text x="132.03332099679082" y="112.7" fill="#234638" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">2</text>
+<circle cx="87.00" cy="135.00" r="9" fill="#eff3e8" stroke="#789386" stroke-width="1.5"/>
+<text x="87.0" y="138.7" fill="#234638" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">3</text>
+<circle cx="41.97" cy="109.00" r="9" fill="#eff3e8" stroke="#2c7261" stroke-width="1.5"/>
+<text x="41.9666790032092" y="112.70000000000002" fill="#234638" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">4</text>
+<circle cx="41.97" cy="57.00" r="9" fill="#eff3e8" stroke="#789386" stroke-width="1.5"/>
+<text x="41.966679003209194" y="60.699999999999996" fill="#234638" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">5</text>
+<text x="87" y="160" fill="#2c7261" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">0 → 2 → 4 → 0</text>
+<polyline points="257.00,31.00 302.03,57.00 302.03,109.00 257.00,135.00 211.97,109.00 211.97,57.00 257.00,31.00" fill="none" stroke="#789386" stroke-width="0.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="296.53,66.53 263.00,124.61" fill="none" stroke="#a34b30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="263.40,117.91 263.00,124.61 268.60,120.91" fill="none" stroke="#a34b30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="251.50,125.47 217.97,67.39" fill="none" stroke="#a34b30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="223.56,71.09 217.97,67.39 218.37,74.09" fill="none" stroke="#a34b30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="222.97,57.00 290.03,57.00" fill="none" stroke="#a34b30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="284.03,60.00 290.03,57.00 284.03,54.00" fill="none" stroke="#a34b30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="257.00" cy="31.00" r="9" fill="#eff3e8" stroke="#789386" stroke-width="1.5"/>
+<text x="257.0" y="34.7" fill="#234638" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">0</text>
+<circle cx="302.03" cy="57.00" r="9" fill="#eff3e8" stroke="#a34b30" stroke-width="1.5"/>
+<text x="302.0333209967908" y="60.7" fill="#234638" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">1</text>
+<circle cx="302.03" cy="109.00" r="9" fill="#eff3e8" stroke="#789386" stroke-width="1.5"/>
+<text x="302.0333209967908" y="112.7" fill="#234638" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">2</text>
+<circle cx="257.00" cy="135.00" r="9" fill="#eff3e8" stroke="#a34b30" stroke-width="1.5"/>
+<text x="257.0" y="138.7" fill="#234638" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">3</text>
+<circle cx="211.97" cy="109.00" r="9" fill="#eff3e8" stroke="#789386" stroke-width="1.5"/>
+<text x="211.9666790032092" y="112.70000000000002" fill="#234638" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">4</text>
+<circle cx="211.97" cy="57.00" r="9" fill="#eff3e8" stroke="#a34b30" stroke-width="1.5"/>
+<text x="211.9666790032092" y="60.699999999999996" fill="#234638" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">5</text>
+<text x="257" y="160" fill="#a34b30" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">1 → 3 → 5 → 1</text>
+</svg><figcaption>每次順時針移兩格。沿箭頭追到起點，六個位置正好分成兩個三循環。</figcaption></figure>
+</section>
+<section id="cycle-index">
+<h2 data-topic-terms="循環指標|cycle index">各長度的循環分開記</h2>
+<p>用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>j</mi></msub><annotation encoding="application/x-tex">z_j</annotation></semantics></math> 記一個長度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 的循環。有兩個長度 3 的循環，就記成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>z</mi><mn>3</mn><mn>2</mn></msubsup><annotation encoding="application/x-tex">z_3^2</annotation></semantics></math>；完全不轉時每個位置各成一個長度 1 的循環，記成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>z</mi><mn>1</mn><mn>6</mn></msubsup><annotation encoding="application/x-tex">z_1^6</annotation></semantics></math>。</p>
+<div class="table-scroll"><table aria-label="把旋轉拆成置換循環，從循環指標求六珠的不同著色。" data-reading-table="standard">
+<thead>
+<tr>
+<th scope="col">轉幾格</th>
+<th scope="col">循環長度</th>
+<th scope="col">單項式</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">0</th>
+<td>六個 1</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>z</mi><mn>1</mn><mn>6</mn></msubsup><annotation encoding="application/x-tex">z_1^6</annotation></semantics></math></td>
+</tr>
+<tr>
+<th scope="row">1 或 5</th>
+<td>一個 6</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mn>6</mn></msub><annotation encoding="application/x-tex">z_6</annotation></semantics></math></td>
+</tr>
+<tr>
+<th scope="row">2 或 4</th>
+<td>兩個 3</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>z</mi><mn>3</mn><mn>2</mn></msubsup><annotation encoding="application/x-tex">z_3^2</annotation></semantics></math></td>
+</tr>
+<tr>
+<th scope="row">3</th>
+<td>三個 2</td>
+<td><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>z</mi><mn>2</mn><mn>3</mn></msubsup><annotation encoding="application/x-tex">z_2^3</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+<p>把允許的六個旋轉各算一次，再取平均。令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mn>6</mn></msub><annotation encoding="application/x-tex">C_6</annotation></semantics></math> 表示六種旋轉，得到</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>Z</mi><msub><mi>C</mi><mn>6</mn></msub></msub><mo>=</mo><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>6</mn></mfrac></mstyle><mo form="prefix" stretchy="false">(</mo><msubsup><mi>z</mi><mn>1</mn><mn>6</mn></msubsup><mo>+</mo><mn>2</mn><msub><mi>z</mi><mn>6</mn></msub><mo>+</mo><mn>2</mn><msubsup><mi>z</mi><mn>3</mn><mn>2</mn></msubsup><mo>+</mo><msubsup><mi>z</mi><mn>2</mn><mn>3</mn></msubsup><mo form="postfix" stretchy="false">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+Z_{C_6}=\tfrac16(z_1^6+2z_6+2z_3^2+z_2^3).
+</annotation></semantics></math></p>
+<p>轉 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 格時，重複 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 次就共前進 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mi>k</mi></mrow><annotation encoding="application/x-tex">jk</annotation></semantics></math> 格。第一次回到原位，等於找到使 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mi>k</mi></mrow><annotation encoding="application/x-tex">jk</annotation></semantics></math> 為 6 的倍數的最小正整數 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math>，也就是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>6</mn><mi>/</mi><mrow><mi mathvariant="normal">gcd</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mn>6</mn><mo>,</mo><mi>k</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">6/\gcd(6,k)</annotation></semantics></math>。因此六個位置會分成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">gcd</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mn>6</mn><mo>,</mo><mi>k</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\gcd(6,k)</annotation></semantics></math> 個同長循環，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k=0</annotation></semantics></math> 也適用。</p>
+</section>
+<section id="fixed-coloring-average">
+<h2 data-topic-terms="固定著色數">代入顏色數，就是 Burnside 平均</h2>
+<p>對一個有限位置集合上的置換群 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>，每個對稱只重排位置，色名固定。令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>c</mi><mi>j</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>g</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">c_j(g)</annotation></semantics></math> 表示對稱 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> 中長度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 的循環數。每個循環各選一色，因此 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>g</mi><annotation encoding="application/x-tex">g</annotation></semantics></math> 固定 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>q</mi><mrow><msub><mo>∑</mo><mi>j</mi></msub><msub><mi>c</mi><mi>j</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>g</mi><mo form="postfix" stretchy="false">)</mo></mrow></msup><annotation encoding="application/x-tex">q^{\sum_j c_j(g)}</annotation></semantics></math> 種著色。把所有對稱的單項式 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∏</mo><mi>j</mi></msub><msubsup><mi>z</mi><mi>j</mi><mrow><msub><mi>c</mi><mi>j</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>g</mi><mo form="postfix" stretchy="false">)</mo></mrow></msubsup></mrow><annotation encoding="application/x-tex">\prod_j z_j^{c_j(g)}</annotation></semantics></math> 取平均，就是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>Z</mi><mi>G</mi></msub><annotation encoding="application/x-tex">Z_G</annotation></semantics></math>。把每個 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>z</mi><mi>j</mi></msub><annotation encoding="application/x-tex">z_j</annotation></semantics></math> 都換成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>，就得到 Burnside 的固定著色數平均。</p>
+<p>六個珠位用兩色，先讓每個位置自由選色，再把能靠旋轉互相得到的排法視為一樣。代 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">q=2</annotation></semantics></math> 得</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>6</mn></mfrac></mstyle><mo form="prefix" stretchy="false">(</mo><mn>64</mn><mo>+</mo><mn>4</mn><mo>+</mo><mn>8</mn><mo>+</mo><mn>8</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>14</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\tfrac16(64+4+8+8)=14.
+</annotation></semantics></math></p>
+<p>這裡沒有指定兩色要各用幾顆。若要限制黑珠數，下一篇會讓長度不同的循環各帶一個不同的冪次。</p>
+</section>
+<section id="rotation-divisor-sum">
+<h2 data-topic-terms="旋轉循環指標通式|歐拉函數算旋轉|旋轉除數和">珠數變大時，按循環長度合併轉法</h2>
+<p>把珠數換成 <var>n</var>。轉 <var>k</var> 格時，循環長度是 <var>d</var> = <var>n</var>/gcd(<var>n</var>, <var>k</var>)，所以有 <var>n</var>/<var>d</var> 個這樣的循環。固定一個 <var>n</var> 的正除數 <var>d</var>，這類轉法可寫成 <var>k</var> = (<var>n</var>/<var>d</var>)<var>t</var>，其中 0 ≤ <var>t</var> &lt; <var>d</var>，且 gcd(<var>t</var>, <var>d</var>) = 1。符合的 <var>t</var> 有 φ(<var>d</var>) 個，這就是歐拉函數。在 <var>d</var> = 1 時，唯一的 <var>t</var> = 0 對應不動，故 φ(1) = 1。</p>
+<p>因此旋轉循環指標中，長度 <var>d</var> 的那一項是 φ(<var>d</var>) 乘上 <var>z</var><sub><var>d</var></sub> 的 <var>n</var>/<var>d</var> 次方，再把各項加起除以 <var>n</var>。若有 <var>q</var> 色可自由用，每個循環有 <var>q</var> 種選擇。旋轉等價類數就等於：</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mn>1</mn><mi>n</mi></mfrac><munder><mo>∑</mo><mrow><mi>d</mi><mo>∣</mo><mi>n</mi></mrow></munder><mi>φ</mi><mo>(</mo><mi>d</mi><mo>)</mo><msup><mi>q</mi><mrow><mi>n</mi><mo>/</mo><mi>d</mi></mrow></msup></math>
+<p>六珠的除數是 1、2、3、6，轉法數依序為 1、1、2、2，正好回到上面的四項。兩色自由用時，仍得到 14 類。若指定各色用量，保留原來的循環指標，下一篇會依循環長度代入色量因子。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜轉三格會固定哪些著色？</h2>
+<p>只看轉三格。兩色自由選時共有多少種著色保持原樣？哪幾對珠位一定同色？</p>
+<p>五珠各可自由選兩色，只允許旋轉時有幾種花樣？先找除數和各自的轉法數。</p>
+<details class="note"><summary>核對答案</summary><p>置換為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mspace width="0.167em"></mspace><mn>3</mn><mo form="postfix" stretchy="false">)</mo><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mspace width="0.167em"></mspace><mn>4</mn><mo form="postfix" stretchy="false">)</mo><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mspace width="0.167em"></mspace><mn>5</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(0\,3)(1\,4)(2\,5)</annotation></semantics></math>。每對珠可任選一色，共 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mn>3</mn></msup><mo>=</mo><mn>8</mn></mrow><annotation encoding="application/x-tex">2^3=8</annotation></semantics></math> 種固定著色，正好是循環指標中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>z</mi><mn>2</mn><mn>3</mn></msubsup><annotation encoding="application/x-tex">z_2^3</annotation></semantics></math> 這一項代入 2 的結果。</p><p>除數為 1、5。長度 1 對應不動，貢獻 2⁵ = 32。長度 5 對應四種非零旋轉，每種只固定兩個全同色花樣。平均得到 (32 + 4 × 2)/5 = 8。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Keller–Trotter《Applied Combinatorics》2017 版 §§15.2–15.4，本地 PDF 第 319–325 頁。置換循環、固定著色與指標依教材整理，除數分組的推導、六珠與五珠算例為本站自編。<a href="/principle-explorer-pages/mathematics/combinatorics/rotation-orbits-and-burnside/#burnside-count">回讀 Burnside 的固定點平均</a>。</p><p><a href="/principle-explorer-pages/mathematics/combinatorics/rotation-equivalence/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/combinatorics/rotation-orbits-and-burnside/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/combinatorics/polya-color-inventory/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

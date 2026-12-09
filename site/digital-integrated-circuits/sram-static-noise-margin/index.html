@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>6T SRAM 靜態雜訊容限：怎麼從蝴蝶圖量出 SNM？｜原理探索所</title>
+<meta name="description" content="從半單元的直流轉移曲線量出保持與讀取時的 SRAM 靜態雜訊容限。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>6T SRAM 靜態雜訊容限：怎麼從蝴蝶圖量出 SNM？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/sram-static-noise-margin-cover.svg" width="520" height="152" alt="兩個同形的空槽代表蝴蝶圖的兩瓣，方形大小表示不同偏壓下能容納的擾動。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">讀取時 Q 抬高，是因為浮接的位線在一段有限的時間內和單元交換電荷。若干擾持續存在，教材會用靜態雜訊容限（static noise margin，SNM）來衡量回授能承受多大的擾動。這裡的「靜態」指固定的電壓擾動，量測結果以伏特表示。</p>
+<section id="把兩個反相器畫到同一張座標圖" class="level2">
+<h2>把兩個反相器畫到同一張座標圖</h2>
+<p>沿用前篇的對稱 6T 單元。先暫時切開交叉回授，在單邊以電壓源掃反相器輸入，從 0 掃到 1.8 V，每 1 mV 記錄一次輸出。兩邊對稱，只需掃一份半單元。一邊的輸出是 QB，畫成 QB 對 Q 的曲線；對側的輸出是 Q，把相同的輸入、輸出座標互換，得到鏡射曲線。</p>
+<p>兩條曲線的交點表示沒有切開時兩顆反相器互相接回去、都能滿足彼此的電壓。左上與右下對應可儲存的兩個狀態，中間則是容易離開的平衡點。把正方形放進每一側曲線之間，直到再放大就會穿過邊界，讀出最大正方形的邊長。若兩瓣大小不同，取較小的邊長，因為兩個資料方向都要保得住。</p>
+</section>
+<section id="一樣的尺寸保持和讀取有不同的邊界" class="level2">
+<h2>一樣的尺寸，保持和讀取有不同的邊界</h2>
+<p>在保持（hold）測試，WL = 0，存取管關閉。在讀取（read）測試，WL = 1.8 V，兩條位線由理想電壓源固定在預充值 1.8 V。第二組是在維持讀取偏壓的 DC 條件下量 SNM，與前篇關預充後讓位線隨時間下降的暫態條件不同。</p>
+<figure>
+<img src="/principle-explorer-pages/digital-integrated-circuits/previews/sram-snm-hold.svg" alt="WL 關閉的蝴蝶圖。兩片葉內的最大正方形邊長約 642 mV。" />
+<figcaption aria-hidden="true">WL 關閉的蝴蝶圖。兩片葉內的最大正方形邊長約 642 mV。</figcaption>
+</figure>
+<figure>
+<img src="/principle-explorer-pages/digital-integrated-circuits/previews/sram-snm-read.svg" alt="WL 開啟、位線固定高電位的蝴蝶圖。存取管為 1 µm 時，最大正方形邊長縮為約 307 mV。" />
+<figcaption aria-hidden="true">WL 開啟、位線固定高電位的蝴蝶圖。存取管為 1 µm 時，最大正方形邊長縮為約 307 mV。</figcaption>
+</figure>
+<div class="table-scroll"><table data-reading-table="standard"><caption>三種寬度的讀取靜態雜訊容限</caption>
+<thead>
+<tr>
+<th style="text-align: right;">存取寬度</th>
+<th style="text-align: right;">本模型的讀取 SNM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">0.55 µm</td>
+<td style="text-align: right;">405 mV</td>
+</tr>
+<tr>
+<td style="text-align: right;">1.00 µm</td>
+<td style="text-align: right;">307 mV</td>
+</tr>
+<tr>
+<td style="text-align: right;">1.60 µm</td>
+<td style="text-align: right;">219 mV</td>
+</tr>
+</tbody>
+</table></div>
+<p>在本例，1.00 µm 的保持 SNM 是 642 mV，讀取只有 307 mV。讀取時，固定為高的位線經存取管抬高原本的低端，兩片可放方形的空間縮小。加寬存取管，這個效應在表中更明顯。前篇仍可能讀取成功，因為那是有限時間的暫態，而且位線電壓會變化。</p>
+</section>
+<section id="讀數怎麼重算" class="level2">
+<h2>讀數怎麼重算？</h2>
+<p>每個候選方形先選左邊界 x。右下瓣的上下邊界都往下走，因此左下角要在下曲線之上、右上角要在上曲線之下。這兩個角一旦放得進去，左右間所有位置也會符合兩條邊界。設上邊界在橫座標 z 的電壓為 u(z)，方形左下角是 (x, y)，邊長是 s。把 y 放在下邊界可騰出最多空間。此時只需檢查右上角的條件 <strong>y + s ≤ u(x + s)</strong>。增大 s 會把右上角推得更高、更右，而上邊界會往下走。用二分搜尋找出讓條件仍成立的最大 s，再走遍每個 1 mV 取樣的左邊界 x。圖中的另一瓣由對稱性鏡射。輸出取到整數 mV；這是該網格和線性插值的估算。</p>
+<p><strong>自查</strong>　為什麼 307 mV 不能直接用 1.8 V 減去前篇的 0.252 V 得到？0.252 V 是一條暫態波形的峰值。307 mV 來自兩條 DC 曲線在讀取偏壓下共同限制的正方形，反映的是以固定擾動改變回授平衡的條件。</p>
+<p>兩張圖都由同一個 CMOS Lab 匯出。先在 <a href="/principle-explorer-pages/courses/labs/cmos/?experiment=sram&amp;operation=snm&amp;wa=1&amp;snmView=hold">保持條件</a> 看方形，接著用 <a href="/principle-explorer-pages/courses/labs/cmos/?experiment=sram&amp;operation=snm&amp;wa=1">讀取條件</a> 比較縮小多少。再改存取管寬度，讀出另外兩個尺寸的結果。</p>
+<p><a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-U8-sram-snm.zip">下載兩種偏壓的 SPICE 網表、各寬度的原始掃描與最大方形重算腳本</a>。教材對照為周世傑 NCTU DIC B4 講義第 4–5 頁。方形定義可對照 <a href="https://doi.org/10.1109/JSSC.1987.1052809">Seevinck、List 與 Lohstroh 的論文</a>。</p>
+</section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/sram-read-write-sizing/">上一篇</a> <a href="/principle-explorer-pages/digital-integrated-circuits/sram/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/sram-8t-read-port/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

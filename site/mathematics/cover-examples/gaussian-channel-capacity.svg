@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<title>Capacity rises with the signal-to-noise ratio. At a ratio of 3 it is 1 bit per real channel use.</title>
+<defs>
+<marker id="tip0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#7ae0c9" stroke-width="2"/></marker>
+<marker id="tip1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#f8ca8a" stroke-width="2"/></marker>
+<marker id="tip2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#ff9988" stroke-width="2"/></marker>
+</defs>
+<rect x="0.00" y="0.00" width="640.00" height="262.00" fill="#10202b" stroke="none" stroke-width="2"/>
+<path d="M87.00 219.00L570.00 219.00" fill="none" stroke="#acc2c8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M87.00 219.00L87.00 39.00" fill="none" stroke="#acc2c8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="89.00" y="30.00" text-anchor="middle" font-size="22" fill="#acc2c8" font-weight="620">Capacity</text>
+<text x="544.00" y="250.00" text-anchor="middle" font-size="23" fill="#acc2c8" font-weight="620">P/N</text>
+<path d="M87.00 219.00 L92.30 212.74 L97.60 207.03 L102.90 201.78 L108.20 196.91 L113.50 192.38 L118.80 188.15 L124.10 184.17 L129.40 180.42 L134.70 176.87 L140.00 173.50 L145.30 170.30 L150.60 167.24 L155.90 164.33 L161.20 161.53 L166.50 158.85 L171.80 156.28 L177.10 153.80 L182.40 151.41 L187.70 149.11 L193.00 146.88 L198.30 144.73 L203.60 142.65 L208.90 140.63 L214.20 138.67 L219.50 136.77 L224.80 134.92 L230.10 133.12 L235.40 131.37 L240.70 129.66 L246.00 128.00 L251.30 126.38 L256.60 124.80 L261.90 123.25 L267.20 121.74 L272.50 120.27 L277.80 118.83 L283.10 117.41 L288.40 116.03 L293.70 114.68 L299.00 113.35 L304.30 112.05 L309.60 110.78 L314.90 109.53 L320.20 108.30 L325.50 107.10 L330.80 105.91 L336.10 104.75 L341.40 103.61 L346.70 102.49 L352.00 101.38 L357.30 100.30 L362.60 99.23 L367.90 98.18 L373.20 97.15 L378.50 96.13 L383.80 95.13 L389.10 94.14 L394.40 93.17 L399.70 92.21 L405.00 91.27 L410.30 90.33 L415.60 89.42 L420.90 88.51 L426.20 87.62 L431.50 86.74 L436.80 85.87 L442.10 85.01 L447.40 84.16 L452.70 83.33 L458.00 82.50 L463.30 81.68 L468.60 80.88 L473.90 80.08 L479.20 79.30 L484.50 78.52 L489.80 77.75 L495.10 76.99 L500.40 76.24 L505.70 75.50 L511.00 74.77 L516.30 74.04 L521.60 73.33 L526.90 72.62 L532.20 71.91 L537.50 71.22 L542.80 70.53 L548.10 69.85 L553.40 69.18 L558.70 68.51 L564.00 67.85" fill="none" stroke="#7ae0c9" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M246.00 128.00L246.00 219.00" fill="none" stroke="#acc2c8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5"/>
+<circle cx="246.00" cy="128.00" r="6" fill="#f8ca8a" stroke="none" stroke-width="2"/>
+<text x="246.00" y="247.00" text-anchor="middle" font-size="23" fill="#acc2c8" font-weight="620">3</text>
+<text x="276.00" y="125.00" text-anchor="middle" font-size="24" fill="#f8ca8a" font-weight="620">1 bit</text>
+</svg>

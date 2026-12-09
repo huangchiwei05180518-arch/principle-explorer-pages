@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一條樣本路徑，某一刻的許多結果｜原理探索所</title>
+<meta name="description" content="固定一列看步進，再換成固定一欄，理解樣本路徑與時點分布。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot">
+<main data-article-body id="main">
+<header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/stochastic-processes/">隨機過程</a> / <a href="/principle-explorer-pages/mathematics/stochastic-processes/time-dependence/">樣本路徑與時間依賴</a></p>
+<h1>一條樣本路徑，某一刻的許多結果</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/stochastic-processes/covers/sample-paths.svg" width="650" height="160" alt="固定一列看步進，再換成固定一欄，理解樣本路徑與時點分布。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">樣本路徑是同一次觀察中，隨時間排好的一串結果。開始監看網路入口時，每格記
+1 或 0，表示有沒有收到封包。一次觀察可能得到
+0010，意思是第三格到達，其他三格沒有。重做觀察，可能得到不同的序列。</p>
+</header>
+<section id="sample-path">
+<h2 data-topic-terms="樣本路徑|sample path">橫著看是一條路徑</h2>
+<p>先定一個可手算的模型。每次試驗在四格中等機率選一格，讓一個封包在被選中的格子到達。令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ω</mi><annotation encoding="application/x-tex">\omega</annotation></semantics></math>
+記所選的格號。第
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+格的隨機變數是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mi>t</mi></msub><annotation encoding="application/x-tex">X_t</annotation></semantics></math>，當且僅當
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>ω</mi><mo>=</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">\omega=t</annotation></semantics></math>
+時取 1。</p>
+<figure id="reader-visual" data-reader-visual>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 318 164" role="img" aria-label="四種等機率結果依序是 1000、0100、0010、0001。第三列固定一個可能結果，第三欄固定同一時點，再讀四個可能結果。" data-lesson-diagram>
+<text x="128" y="24" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">1</text>
+<text x="177" y="24" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">2</text>
+<text x="226" y="24" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">3</text>
+<text x="275" y="24" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">4</text>
+<text x="56" y="56" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Outcome 1</text>
+<text x="128" y="56" fill="#a34b30" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">1</text>
+<text x="177" y="56" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">0</text>
+<rect x="210" y="39" width="32" height="24" fill="#fae6d4" stroke="#789386"/>
+<text x="226" y="56" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">0</text>
+<text x="275" y="56" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">0</text>
+<text x="56" y="87" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Outcome 2</text>
+<text x="128" y="87" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">0</text>
+<text x="177" y="87" fill="#a34b30" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">1</text>
+<rect x="210" y="70" width="32" height="24" fill="#fae6d4" stroke="#789386"/>
+<text x="226" y="87" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">0</text>
+<text x="275" y="87" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">0</text>
+<text x="56" y="118" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Outcome 3</text>
+<rect x="112" y="101" width="32" height="24" fill="#e5eddd" stroke="#789386"/>
+<text x="128" y="118" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">0</text>
+<rect x="161" y="101" width="32" height="24" fill="#e5eddd" stroke="#789386"/>
+<text x="177" y="118" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">0</text>
+<rect x="210" y="101" width="32" height="24" fill="#fae6d4" stroke="#789386"/>
+<text x="226" y="118" fill="#a34b30" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">1</text>
+<rect x="259" y="101" width="32" height="24" fill="#e5eddd" stroke="#789386"/>
+<text x="275" y="118" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">0</text>
+<text x="56" y="149" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Outcome 4</text>
+<text x="128" y="149" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">0</text>
+<text x="177" y="149" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">0</text>
+<rect x="210" y="132" width="32" height="24" fill="#fae6d4" stroke="#789386"/>
+<text x="226" y="149" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">0</text>
+<text x="275" y="149" fill="#a34b30" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">1</text>
+</svg>
+<figcaption>四種等機率結果依序是 1000、0100、0010、0001。第三列固定一個可能結果，第三欄固定同一時點，再讀四個可能結果。</figcaption>
+</figure>
+<p>選到第 3 格，就固定了同一列 0010。讓時間
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+從 1 走到 4，讀出的這列叫一條<strong>樣本路徑</strong>。用
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>t</mi></msub><mo form="prefix" stretchy="false">(</mo><mi>ω</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">X_t(\omega)</annotation></semantics></math>
+書寫時，固定的是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>ω</mi><annotation encoding="application/x-tex">\omega</annotation></semantics></math>，變動的是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>。</p>
+</section>
+<section id="fixed-time">
+<h2 data-topic-terms="隨機過程|stochastic process">直著看是某一刻的分布</h2>
+<p>若固定第 3 格，讀的就是第三欄。這欄有一個 1 和三個 0，每列機率都是
+1/4，故
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>X</mi><mn>3</mn></msub><mo>=</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">P(X_3=1)=1/4</annotation></semantics></math>。單看任何一欄，都能得到相同的機率。沿時間排好的一整組隨機變數
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">{</mo><msub><mi>X</mi><mi>t</mi></msub><mo form="postfix" stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">\{X_t\}</annotation></semantics></math>
+就是這個模型的<strong>隨機過程</strong>。</p>
+<p>時間索引和狀態各有自己的範圍。這張表的時間是離散的 1 到 4，狀態是 0
+或
+1。如果改用碼表記接收封包的秒數，可以用連續時間，同時讓狀態仍然是計數的整數。判斷一個模型的時間尺度，先看下標能取什麼。</p>
+</section>
+<section id="joint-time">
+<h2 data-topic-terms="有限維分布|finite-dimensional distribution">兩欄一起才知道前後的關係</h2>
+<p>看第 1 格與第 2 格時，要把同一列的兩格配成一對。四列分別得到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>,</mo><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mo>,</mo><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo><mo>,</mo><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>,</mo><mn>0</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(1,0),(0,1),(0,0),(0,0)</annotation></semantics></math>，所以前兩格都到達的機率為
+0。若兩格獨立，才會用
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math>
+乘
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math>
+得
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>16</mn></mrow><annotation encoding="application/x-tex">1/16</annotation></semantics></math>。這裡每一欄的分布一樣，但兩欄有共同約束。</p>
+<p>對二元過程，固定
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>t</mi><mn>1</mn></msub><mo>&lt;</mo><mi>⋯</mi><mo>&lt;</mo><msub><mi>t</mi><mi>m</mi></msub></mrow><annotation encoding="application/x-tex">t_1&lt;\cdots&lt;t_m</annotation></semantics></math>，列出所有
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>x</mi><mi>m</mi></msub></mrow><annotation encoding="application/x-tex">x_1,\ldots,x_m</annotation></semantics></math>
+取 0 或 1 時的聯合機率：
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>X</mi><msub><mi>t</mi><mn>1</mn></msub></msub><mo>=</mo><msub><mi>x</mi><mn>1</mn></msub><mo>,</mo><mi>…</mi><mo>,</mo><msub><mi>X</mi><msub><mi>t</mi><mi>m</mi></msub></msub><mo>=</mo><msub><mi>x</mi><mi>m</mi></msub><mo form="postfix" stretchy="false">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+P(X_{t_1}=x_1,\ldots,X_{t_m}=x_m).
+</annotation></semantics></math>
+這組機率就是這些時點的有限維分布。表格中只把同一列的選定欄位組在一起，相同配對的列再合計機率。</p>
+</section>
+<section id="finite-dimensional-consistency">
+<h2 data-topic-terms="有限維分布一致性|聯合累積分布|邊際化">兩張分布表能不能出自同一個過程？</h2>
+<p>同一個過程可以用兩個時點的聯合分布，也可以只用一個時點的分布來看。<strong>把聯合分布裡不再關心的那一欄加總掉，必須得到同一時點原來的分布。</strong>這叫一致性。兩張表各自加總為 1，還不能保證它們描述的是同一個過程。</p>
+<h3>用門檻描述聯合分布，不需要假設有密度</h3>
+<p>若狀態不只 0 和 1，就不一定能列每種取值的機率。以兩個時點 <i>s</i>、<i>t</i> 為例，聯合累積分布 <i>F</i><sub><i>s,t</i></sub>(<i>a,b</i>) 是「<i>X</i><sub><i>s</i></sub> ≤ <i>a</i> 且 <i>X</i><sub><i>t</i></sub> ≤ <i>b</i>」的機率。一維累積分布 <i>F</i><sub><i>s</i></sub>(<i>a</i>) 則只保留第一個門檻。</p>
+<p>固定 <i>a</i>，把 <i>b</i> 往正無窮推。事件會愈來愈大，最後涵蓋所有滿足 <i>X</i><sub><i>s</i></sub> ≤ <i>a</i> 的結果，因為每個有限實數 <i>X</i><sub><i>t</i></sub> 終究會被納入。由機率對遞增事件的連續性，<i>F</i><sub><i>s,t</i></sub>(<i>a,b</i>) 的極限就是 <i>F</i><sub><i>s</i></sub>(<i>a</i>)。這就是講義寫的 <i>F</i><sub><i>s,t</i></sub>(<i>a</i>, ∞)；∞ 表示不再限制第二欄，不是把它固定在某個值。</p>
+<p>若那兩個時點的確有<strong>聯合密度</strong>，則改用積分：固定第一欄的取值 <i>x</i>，把 <i>f</i><sub><i>s,t</i></sub>(<i>x,y</i>) 對第二欄的 <i>y</i> 從 −∞ 積到 ∞，得到第一欄的邊際密度。若沒有聯合密度，例如前面的四格模型，便用累積分布或把第二欄所有取值的機率加起來。</p>
+<h3>算例｜從第 1、3 格的配對還原第 1 格</h3>
+<p>沿用前文：一個封包等機率落在四格之一。選到第 2 或 4 格時，第 1、3 格都沒有封包；選到第 1 格或第 3 格時，只有那一格為 1。</p>
+<table data-reading-table="standard"><caption>第 1、3 格的聯合機率</caption><thead><tr><th scope="col">第 1 格</th><th scope="col">第 3 格為 0</th><th scope="col">第 3 格為 1</th><th scope="col">第 1 格機率</th></tr></thead><tbody><tr><th scope="row">0</th><td>1/2</td><td>1/4</td><td>3/4</td></tr><tr><th scope="row">1</th><td>1/4</td><td>0</td><td>1/4</td></tr></tbody></table>
+<p>「第 1 格為 0」可由「第 3 格為 0」或「第 3 格為 1」兩個不重疊的情況組成，故是 1/2＋1/4＝3/4，跟直接從四格讀機率一樣。用門檻說，<i>F</i><sub>1,3</sub>(0,0) 只取兩格都為 0，值是 1/2；把第 3 格的門檻提高至 1 後，便不再限制第 3 格，得到 <i>F</i><sub>1,3</sub>(0,1)＝<i>F</i><sub>1</sub>(0)＝3/4。這是在加總，不是在已知第 3 格為 0 的條件下重算。</p>
+<div id="finite-dimensional-consistency-check">
+<p><strong>自查｜總和是 1，還可能不是同一個過程嗎？</strong></p>
+<p>仍是每次一個封包、等機率落在四格之一。假設有人提議下面這張表作為同一個模型的第 2、4 格聯合分布。</p>
+<table data-reading-table="standard"><caption>提議中的第 2、4 格聯合機率</caption><thead><tr><th scope="col">第 2 格</th><th scope="col">第 4 格為 0</th><th scope="col">第 4 格為 1</th></tr></thead><tbody><tr><th scope="row">0</th><td>1/2</td><td>1/8</td></tr><tr><th scope="row">1</th><td>3/8</td><td>0</td></tr></tbody></table>
+<p>用這張表分別求第 2 格為 1、第 4 格為 1 的機率，再與原本四格模型比較。可不可以用它當作同一過程的聯合分布？請指出理由。</p>
+<details class="note"><summary>查看解答</summary><p>第 2 格為 1 的機率是 3/8＋0＝3/8；第 4 格為 1 的機率是 1/8＋0＝1/8。原模型是四格等機率，兩者都應為 1/4。提議的表雖然非負、總和也是 1，而且兩格同時為 1 的機率同樣是 0，但<strong>兩個時點的邊際都對不上</strong>，所以不能拿它描述原過程。</p></details>
+</div>
+<p>教材對照：<a href="https://video.ocw.nycu.edu.tw/pub/spr052/Handout/random9s16.pdf#page=32">陽明交大陳伯寧《隨機過程》§9-1，講義 9-31／PDF 第 32 頁</a>。講義也把相同的一致性條件用在更高階的聯合分布；此處證明兩時點情形，算例和自查沿用本站四格模型，不將檢查通過當作任意多張表必能拼成整個過程的證明。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜換成第 2 格和第 4 格</h2>
+<p>寫出
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><msub><mi>X</mi><mn>2</mn></msub><mo>,</mo><msub><mi>X</mi><mn>4</mn></msub><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(X_2,X_4)</annotation></semantics></math>
+四種配對的機率。如果已知第 2 格是 0，第 4 格有封包的機率是多少？</p>
+<details class="note"><summary>核對答案</summary><p>兩格同時為 1 的機率是 0。兩種一格為 1 的配對各是
+1/4，兩格同時為 0 是 1/2。知道第 2 格是 0 後，剩格號 1、3、4
+三個等機率的選擇，所以第 4 格為 1 的機率是 1/3。</p></details>
+</section>
+
+<footer>
+<h2>來源與回讀</h2>
+<p>陳伯寧《隨機過程》講義 Chapter 9 §9.1，Hajek《Random
+Processes for
+Engineers》§4.1。四格表為本站自編。若想複習配對再加總，回讀〈條件期望與全期望定律〉的聯合與邊際分布。 <a href="https://ocw.nycu.edu.tw/?p=62855&post_type=course_page">陽明交大隨機過程</a></p>
+<p><a href="/principle-explorer-pages/mathematics/conditional-expectation/#decks">聯合與邊際分布</a></p>
+<p><a href="/principle-explorer-pages/mathematics/stochastic-processes/lessons/same-marginals-different-paths/">讀下一篇</a> · <a href="/principle-explorer-pages/mathematics/stochastic-processes/time-dependence/">回單元目錄</a></p>
+</footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

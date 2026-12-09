@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 160" role="img" aria-label="A timeline marks elapsed time and the next second of waiting">
+<rect width="650" height="160" fill="#142a30"/>
+<path d="M94 87H555" stroke="#a3b5ad" stroke-width="2"/><path d="M555 87l-10-7v14z" fill="#a3b5ad"/>
+<path d="M142 87H314" stroke="#a3b5ad" stroke-width="5"/><path d="M314 87H486" stroke="#7cdbbd" stroke-width="5"/>
+<path d="M142 76v22m172-24v26m172-24v22" stroke="#e8f0e7" stroke-width="2"/>
+<g fill="#e8f0e7" font-size="18" font-family="system-ui,sans-serif" text-anchor="middle">
+<text x="228" y="56">Already waited</text><text x="400" y="56" fill="#7cdbbd">Still waiting</text>
+<text x="142" y="123">0</text><text x="314" y="123">1 s</text><text x="486" y="123">2 s</text>
+</g>
+</svg>

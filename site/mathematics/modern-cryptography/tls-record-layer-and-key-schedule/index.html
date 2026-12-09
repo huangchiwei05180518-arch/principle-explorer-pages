@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TLS 1.3 記錄層與金鑰調度：逐字稿、金鑰與記錄各做什麼｜原理探索所</title><meta name="description" content="沿 Finished 和 HTTP 回應，比較握手逐字稿、金鑰調度與記錄保護。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/tls-handshake-and-keys/">TLS 1.3 與金鑰生命週期</a></p>
+<h1>TLS 1.3 記錄層與金鑰調度：逐字稿、金鑰與記錄各做什麼</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/covers/tls-record-layer-and-key-schedule.svg" width="650" height="166" alt="沿 Finished 和 HTTP 回應，比較握手逐字稿、金鑰調度與記錄保護。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">TLS 的握手協定產生並驗證握手訊息。金鑰調度把共享材料和逐字稿摘要接到 HKDF，衍生各階段、各方向的祕密。記錄層再用相應的寫入金鑰，把握手資料、警示或應用資料分裝成記錄。給記錄層一段 Finished 訊息，它會保護握手資料。給它一段 HTTP 回應，它才會保護應用資料。</p></header>
+<section id="transcript-and-traffic-secrets">
+<h2 data-topic-terms="TLS 金鑰調度|逐字稿">階段與方向決定用哪份流量祕密</h2>
+<p>沿用前一篇未要求重試的伺服器憑證握手。逐字稿依規格收錄握手訊息，開頭的 ClientHello 和 ServerHello 用明文記錄承載，仍算在正常握手的逐字稿內。下文的寫入金鑰用於受保護階段。逐字稿雜湊不包含每筆記錄的標頭、填充、密文或應用資料。即使記錄層把同一握手訊息拆成多筆，握手層重組後納入逐字稿的仍是同一份握手訊息。</p>
+<p>金鑰調度先用 HKDF-Extract 形成階段祕密，再用標籤和相應的逐字稿摘要衍生流量祕密。以完整的臨時金鑰交換為例，以 ServerHello 為止的摘要用於握手流量祕密，含伺服器 Finished 的摘要則用於初始應用流量祕密。每個階段再把用戶端和伺服器端分開。這就是同一條連線會有兩個方向、各自多組金鑰的原因。</p>
+
+</section>
+<section id="record-protection-and-inner-type">
+<h2 data-topic-terms="TLS 記錄層|record protection">一筆受保護的記錄如何裝入內容</h2>
+<p>發送端用該方向、該階段的流量祕密衍生寫入金鑰與 IV。記錄明文裝入內容、真正的內容型別和選用的零填充。AEAD 使用寫入金鑰和由 IV、記錄序號得到的 nonce，並把外層標頭當成附加驗證資料。接收端先驗證再交付內容。</p>
+<p>TLS 1.3 受保護記錄的外層型別固定填 application_data，真正的型別在驗證解密後才可讀。這樣，同樣的外層型別可以包著伺服器 Finished，也可以包著 HTTP 回應。要判斷它是握手還是應用資料，需要結合握手階段及驗證後的內層型別。</p>
+
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 174" role="img" aria-label="Server Finished uses the handshake key, HTTP uses the application key, and both have the same outer type." data-lesson-diagram>
+<text x="172" y="24" fill="#234638" font-family="system-ui,sans-serif" font-size="17" text-anchor="middle">Same server, two protected records</text>
+<text x="88" y="54" fill="#234638" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">Finished</text>
+<polyline points="88.00,63.00 88.00,78.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="88" y="98" fill="#2c7261" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">Handshake key</text>
+<polyline points="19.00,109.00 157.00,109.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="88" y="130" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">Handshake</text>
+<text x="256" y="54" fill="#234638" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">HTTP response</text>
+<polyline points="256.00,63.00 256.00,78.00" fill="none" stroke="#a34b30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="256" y="98" fill="#a34b30" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">Application key</text>
+<polyline points="187.00,109.00 325.00,109.00" fill="none" stroke="#a34b30" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="256" y="130" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">Application data</text>
+<text x="172" y="158" fill="#2c7261" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">Outer type: application_data for both</text>
+</svg><figcaption>外層型別相同。真正內容在內層，使用的寫入金鑰取決於方向和階段。</figcaption></figure>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜兩筆記錄外層型別一樣</h2>
+<p>同一個伺服器先用一筆記錄送 Finished，再用一筆記錄送第一段 HTTP 回應。兩筆的外層型別一樣。HTTP 回應會進入握手逐字稿嗎？兩筆使用同一把寫入金鑰嗎？</p>
+<details class="note"><summary>核對答案</summary><p>HTTP 回應屬應用資料，不進入握手逐字稿。兩筆都是從伺服器送往用戶端，但 Finished 使用伺服器握手寫入金鑰，HTTP 回應使用伺服器應用寫入金鑰。方向相同，階段不同。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Boneh–Shoup《A Graduate Course in Applied Cryptography》v0.6 §9.8，本地 PDF 第 399–402 頁，用於記錄層與安全通道的關係。資料格式、AEAD 和金鑰調度以 <a href="https://www.rfc-editor.org/rfc/rfc9846.html#section-5">RFC 9846 §§4.1、5、7</a> 為準。Finished／HTTP 對照為自編。</p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/tls-handshake-and-keys/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/tls-handshake-and-authentication/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/tls-key-lifecycle-and-early-data/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

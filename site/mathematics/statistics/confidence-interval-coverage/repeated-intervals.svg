@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="520" height="242" viewBox="0 0 520 242" role="img" aria-labelledby="title desc">
+ <title id="title">固定真值與隨抽樣改變的區間</title>
+ <desc id="desc">四個同寬區間的位置不同，第一、第二及第四個涵蓋真值，第三個沒有；示意圖不代表覆蓋率。</desc>
+ <rect x="1" y="1" width="518" height="240" rx="15" fill="#f7fafb" stroke="#c8d7dc"/>
+ <g font-family="system-ui,sans-serif" fill="#173247">
+  <text x="267" y="27" text-anchor="middle" font-size="19">固定的真值 μ</text>
+  <path d="M267 36V218" stroke="#885331" stroke-width="2" stroke-dasharray="5 4"/>
+  <g font-size="17"><text x="27" y="67">第 1 次</text><text x="27" y="112">第 2 次</text><text x="27" y="157">第 3 次</text><text x="27" y="202">第 4 次</text></g>
+  <path d="M197 61H323M197 54V68 M323 54V68 M232 106H358M232 99V113 M358 99V113 M158 196H284 M158 189V203 M284 189V203" fill="none" stroke="#176d62" stroke-width="3"/>
+  <path d="M303 151H429 M303 144V158 M429 144V158" fill="none" stroke="#9b4d27" stroke-width="3"/>
+  <g font-size="17"><text x="439" y="67">涵蓋</text><text x="439" y="112">涵蓋</text><text x="439" y="157" fill="#794023">未涵蓋</text><text x="439" y="202">涵蓋</text></g>
+ </g>
+</svg>

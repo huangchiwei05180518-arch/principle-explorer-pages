@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>狀態機：可達性、不變量與終止｜原理探索所</title>
+<meta name="description" content="由狀態、轉移和執行推導可達性、不變量、部分正確性與終止。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head>
+<body class="reading-width-pilot"><a class="skip" href="#main">跳至正文</a><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/discrete-math/#unit-list">離散數學</a> / <a href="/principle-explorer-pages/mathematics/units/state-machines/">狀態機與正確性</a></p>
+<h1 data-search-alias="狀態機與正確性|State Machines|可達性與終止">狀態機：可達性、不變量與終止</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/lesson-state-machines.svg" width="640" height="262" alt="狀態圖雖可沿兩種路線前進，但每支箭頭都讓剩餘工作數嚴格下降，最後到達停止狀態。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">同一個起點若允許多種下一步，追蹤一條執行只能說明「可以這樣走」，不能證明「每種走法都正確」。本篇要學的是：從規則證明哪些狀態不可能出現，以及所有走法是否都會停。</p>
+<aside>先備：認得集合、二元關係及數學歸納法。需要時可先回看<a href="/principle-explorer-pages/logic/#l6">數學歸納法</a>；不用先讀演算法或數論。</aside></header>
+<nav aria-label="本篇目錄"><a href="#state">狀態與執行</a> · <a href="#invariant">可達性與不變量</a> · <a href="#termination">部分正確性與終止</a> · <a href="#practice">自我檢查</a> · <a href="#check">結課驗收</a></nav>
+<section id="state"><h2 tabindex="-1" data-topic-terms="狀態機|執行|可達性">1. 狀態、轉移與執行</h2>
+<p><strong>狀態</strong>記錄判斷下一步所需的資訊。指定一個狀態集合 S、起始狀態 (s₀ ∈ S)，以及轉移關係 →：s → t 表示從 s 一步可以到 t。把狀態畫成點、轉移畫成有向邊，就是狀態機的圖。狀態不一定只有有限個，同一狀態也可以有多個合法後繼。</p>
+<p>左右兩格一開始分別有 4 枚和 0 枚代幣，記成 (4,0)。每步可從左格移 1 枚或 2 枚到右格，所以第一步可以到 (3,1)，也可以到 (2,2)。兩格的代幣數記錄當下的狀態；移動規則決定下一步有哪些選擇。</p>
+<p>一條<strong>執行</strong>是從起點出發、每一對相鄰狀態皆符合轉移規則的序列，可以有限或無限。狀態在執行中可以重複。有限執行可以只是完整執行的前綴。完整執行要麼無限延續，要麼有限且最後狀態沒有合法後繼；後一種才是停機。若有一條有限執行到達 t，就說 t <strong>可達</strong>。起始狀態用零步即可到達。</p>
+<p>用 (a,b) 記錄兩格代幣數，兩個數都是非負整數。左格至少有 d 枚才能移出 d 枚，轉移規則因此寫成：</p>
+<p>(<var>a</var>, <var>b</var>) → (<var>a</var> − <var>d</var>, <var>b</var> + <var>d</var>)，其中 <var>d</var> ∈ {1, 2} 且 <var>d</var> ≤ <var>a</var>。</p>
+<p>(4,0) → (2,2) → (0,4) 是一條合法執行。從這條走法還無法斷定所有走法都會到 (0,4)。</p>
+<h3 id="absorbing-counter" data-topic-terms="吸收狀態|終止狀態|溢位計數器">到了溢位狀態，就一定停機了嗎？</h3>
+<p><strong>不能離開目前的狀態</strong>和<strong>沒有下一步</strong>不同。如果某狀態的唯一合法後繼是它自己，就可以一直走同一個自環；這裡稱它為吸收狀態。若完全沒有合法後繼，才是終止狀態。</p>
+<p>例如，將 MIT 講義的有界計數器縮成三個數字。從 0 開始，每次轉移都算一步；只允許 0→1、1→2、2→溢位，以及溢位→溢位。</p>
+<figure class="map">
+<svg data-lesson-diagram viewBox="0 0 330 122" role="img" aria-labelledby="bounded-counter-title" style="width:100%;max-width:24rem;height:auto">
+<title id="bounded-counter-title">從 0 開始，依序到 1、2、溢位；溢位有一條回到自己的箭頭。</title>
+<defs><marker id="bounded-counter-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#315568"/></marker></defs>
+<g fill="none" stroke="#315568" stroke-width="2"><circle cx="31" cy="73" r="20"/><circle cx="31" cy="73" r="16"/><circle cx="107" cy="73" r="20"/><circle cx="183" cy="73" r="20"/><rect x="238" y="53" width="72" height="40" rx="12"/></g>
+<g fill="none" stroke="#315568" stroke-width="2" marker-end="url(#bounded-counter-arrow)"><path d="M51 73H85"/><path d="M127 73H161"/><path d="M203 73H236"/><path d="M259 52C242 13 305 13 289 52"/></g>
+<g fill="#18323f" font-family="system-ui,sans-serif" text-anchor="middle" font-size="17"><text x="31" y="79">0</text><text x="107" y="79">1</text><text x="183" y="79">2</text><text x="274" y="79">溢位</text></g>
+</svg><figcaption>雙圈標起點；溢位上方的箭頭表示還能走一步，只是下一個狀態仍是溢位。</figcaption>
+</figure>
+<p><strong>逐步判讀：</strong>第 1、2 步到 1 和 2，第 3 步到溢位。此時走過的序列只是有限前綴，因為第 4 步仍可以沿自環走到溢位。繼續下去，就有一條無限執行。若只刪自環，第 3 步仍會到溢位，但再也沒有第 4 步，這次才是停機。</p>
+<p><strong>自查｜只換掉自環會怎樣？</strong>仍從 0 開始，保留圖中的三條前進箭頭。移除溢位的自環，改成一條「溢位→1」，而且不增加其他箭頭。請寫出前六步後所在的狀態（不含第零步），再判斷溢位是否吸收、是否終止，以及這臺機器能否產生無限執行。</p>
+<details class="note"><summary>展開解答</summary><p>六步後的各個狀態依序為 1、2、溢位、1、2、溢位。溢位的唯一後繼是 1，所以不是吸收狀態；有合法後繼，所以也不是終止狀態。前三步進入 1→2→溢位→1 的三步循環，可以一直執行下去。</p></details>
+<p>教材依據：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/9ecca71877aba37f609292c8ff94d44e_ln7.pdf#page=1">MIT 6.042J Fall 2005，Week 7 §1.2，例 1.1 與圖 1（印刷／PDF 第 1 頁）</a>。教材從 0 數到 99；本站保留溢位自環、把計數縮到 2，並自編刪換自環的比較。</p>
+<h3 id="jug-state-graph" data-topic-terms="水壺量水|水壺狀態機|可達狀態證據|water jug">水壺量水：一步能去哪裡，不等於從起點走得到</h3>
+<p>用容量 5 和 3 公升的壺量水，記狀態為 (<i>b</i>, <i>s</i>)，依序是大壺和小壺的水量。狀態集合容許 0 ≤ <i>b</i> ≤ 5、0 ≤ <i>s</i> ≤ 3 的實數，這樣不會一開始就假定所有水量都是整數。實際從雙壺空的 (0,0) 出發，且不靠刻度任意停倒，只能使用以下六種操作：</p>
+<ul>
+<li>加滿大壺或小壺：(<i>b</i>,<i>s</i>) 分別變成 (5,<i>s</i>) 或 (<i>b</i>,3)。</li>
+<li>倒空大壺或小壺：分別變成 (0,<i>s</i>) 或 (<i>b</i>,0)。</li>
+<li>大壺倒入小壺：搬移 <i>t</i>＝min(<i>b</i>, 3−<i>s</i>) 公升，得到 (<i>b</i>−<i>t</i>, <i>s</i>＋<i>t</i>)。移動量取「大壺現有水量」和「小壺剩餘容量」中較小的值，因此一定在大壺空或小壺滿時停。</li>
+<li>小壺倒入大壺：搬移 <i>t</i>＝min(<i>s</i>, 5−<i>b</i>) 公升，得到 (<i>b</i>＋<i>t</i>, <i>s</i>−<i>t</i>)。</li>
+</ul>
+<p>上述只把水量確實改變的操作記成轉移；例如從空壺倒不出水，不能為此加一條自環。每次有變化的操作完成後，至少有一壺空或滿。由於起點也滿足這項性質，所以兩壺都沒有空、也沒有滿的狀態，雖可寫在狀態集合中，卻不能從 (0,0) 到達。另一方面，要證明「可以量出 4 公升」，只要展示一條合法走法，就不必枚舉整張圖。</p>
+<table><caption>只畫出通往 (4,3) 的一條路；每列都是一個合法步驟</caption><thead><tr><th scope="col">步</th><th scope="col">操作</th><th scope="col">大、小壺水量</th></tr></thead><tbody>
+<tr><th scope="row">0</th><td>雙壺原本是空的</td><td>(0,0)</td></tr>
+<tr><th scope="row">1</th><td>加滿大壺</td><td>(5,0)</td></tr>
+<tr><th scope="row">2</th><td>大倒小，移 3</td><td>(2,3)</td></tr>
+<tr><th scope="row">3</th><td>倒空小壺</td><td>(2,0)</td></tr>
+<tr><th scope="row">4</th><td>大倒小，移 2</td><td>(0,2)</td></tr>
+<tr><th scope="row">5</th><td>加滿大壺</td><td>(5,2)</td></tr>
+<tr><th scope="row">6</th><td>大倒小，小壺只剩 1 公升空間</td><td>(4,3)</td></tr>
+</tbody></table>
+<p><strong>自查｜有後繼，表示可達嗎？</strong>仍是容量 5 和 3 公升，從 (0,0) 出發且只能按上面的規則操作。先不管 (2,1) 能不能從起點到達，從這個狀態列出<strong>大倒小</strong>與<strong>小倒大</strong>兩種轉移各會得到什麼；再判斷 (2,1) 本身是否可達，說明有合法後繼為什麼不足以證明可達。</p>
+<details class="note"><summary>展開解答</summary><p>大倒小可移 min(2, 3−1)＝2，得到 (0,3)；小倒大可移 min(1, 5−2)＝1，得到 (3,0)。但 (2,1) 的兩壺都不空也不滿，不是起點，也不可能是任一步的結果。能從 (2,1) 出去，只說明有出邊，不表示有一條從指定起點進入它的路。</p></details>
+<p>教材依據：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/9ecca71877aba37f609292c8ff94d44e_ln7.pdf#page=2">MIT 6.042J Fall 2005，Week 7 §§1.2–1.3，例 1.3（印刷／PDF 第 2 頁）</a>：水壺模型與目標 (4,3) 依講義；轉移改寫成較小值公式，並補出逐步路徑、最後一步的限制與自查。</p>
+</section>
+<section id="invariant"><h2 tabindex="-1" data-topic-terms="不變量|可達狀態|歸納證明">2. 不變量：從一步推到所有可達狀態</h2>
+<p>要排除某個狀態，可以找出一個起點滿足、每一步都保留，但目標狀態不滿足的性質。用 P(s) 表示狀態 s 是否具有這個性質。依教材的用法，若每個合法轉移 s → t 都有「P(s) 成立則 P(t) 成立」，便稱 P 為<strong>不變量</strong>；還要另外檢查 P(s₀) 成立，才能推論所有可達狀態都滿足 P。</p>
+<p><strong>為什麼？</strong>對走過的步數做數學歸納。零步時只有 s₀，已知 P(s₀) 成立。假設任意一條走了 k 步的執行，其最後狀態都滿足 P。任取一條走了 k+1 步的執行，前 k 步的最後狀態滿足 P，而第 k+1 步是合法轉移，所以新狀態也滿足 P。這個論證涵蓋每個分岔，而不只是一條示範路徑。</p>
+<p>代幣例中，起點滿足 a+b=4；轉移前後的總數相同，因為 (a−d)+(b+d)=a+b。所以所有可達狀態的總數都是 4，(0,3) 不可達。反過來，只知道某狀態滿足一個不變量，一般不能斷言它可達；要證明可達，可直接給一條合法執行。</p>
+<h3 id="jug-multiple-invariant" data-topic-terms="量水不變量|共同因數不變量|water jug invariant">改成 9 與 3 公升，為什麼量不到 4？</h3>
+<p>沿用<a href="#jug-state-graph">水壺量水的六種操作</a>，把大壺改成 9 公升，小壺仍為 3 公升，雙壺從空開始。「至少有一壺空或滿」仍成立，卻不能排除 (4,0)，因為小壺已空。要排除 4，得找一個更強的性質：<strong>兩壺水量都是 3 的整數倍</strong>。</p>
+<p>起點 (0,0) 滿足這個性質。若轉移前兩壺水量都是 3 的倍數，逐類查操作：</p>
+<ul>
+<li><strong>加滿或倒空：</strong>只把其中一壺改成 9、3 或 0，另一壺保持原值，兩個結果仍都是 3 的倍數。</li>
+<li><strong>一壺倒入另一壺：</strong>被倒入的壺，其容量減去現有水量，仍是 3 的倍數。搬移量取「倒出壺的現有水量」和「倒入壺的剩餘容量」的較小值，因此搬移量也是 3 的倍數。不論哪個方向，一壺減去它、另一壺加上它，性質都不變。</li>
+</ul>
+<p>由不變量定理，所有可達狀態都滿足這個性質，4 卻不是 3 的倍數，所以任一壺都量不到 4 公升。反過來，若要<strong>證明量得到</strong>，則直接展示路徑。例如加滿大壺得 (9,0)，倒入小壺，搬移 min(9,3)＝3，得 (6,3)，所以大壺能量出 6 公升。</p>
+<p>這個論證也可以用其他共同因數：若兩個壺的容量都是正整數 <i>d</i> 的倍數，仍從雙壺空的起點出發，只用原來的規則，那麼兩壺水量在每一步都會是 <i>d</i> 的倍數。這給的是<strong>可達的必要條件</strong>。要證明特定水量可達，不能只說它通過整除檢查，還須給出合法路徑或其他可達性證明。</p>
+<p><strong>自查｜分辨「不可達」與「有路可達」。</strong>用容量 10 與 6 公升的兩壺，按同樣的加滿、倒空、互倒的規則（倒到來源空<strong>或</strong>接收壺滿就停止），從 (0,0) 開始，大壺在前。先找一個共同因數當作不變量，判斷 (5,0) 是否可達；再寫一條實際走法，讓大壺量出 4 公升。</p>
+<details class="note"><summary>展開解答</summary><p>10 和 6 都是 2 的倍數，所以兩壺的水量一直為偶數；(5,0) 不可達，雖然小壺是空的。先加滿大壺得到 (10,0)，再向空的小壺倒 6 公升，得到 (4,6)。此時大壺確實有 4 公升。</p></details>
+<p>教材依據：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/9ecca71877aba37f609292c8ff94d44e_ln7.pdf#page=3">MIT 6.042J Fall 2005，Week 7 §2.1（印刷／PDF 第 3 頁）</a>。講義使用加侖；本站保留 9／3 容量和目標 4 的數值與比例，改用公升表述，並補齊所有操作的證明、一般共同因數與自查。</p>
+<h3 id="diagonal-robot-invariant" data-topic-terms="機器人走方格|奇偶不變量|加強不變量|diagonal robot">找不到路還不是證明：斜走機器人的奇偶性</h3>
+<p>機器人從 (0,0) 出發。每次必須同時往左右一格、往上下一格，所以從 (<i>x</i>,<i>y</i>) 一步可到 (<i>x</i>±1,<i>y</i>±1)，兩個正負號各自選擇。問題是：能到 (1,0) 嗎？</p>
+<p><strong>先試一句很像答案、其實不是不變量的話：</strong>「目前不在 (1,0)。」(2,1) 的確不是 (1,0)，卻能合法斜走一步到 (1,0)，因此這句話沒有通過「每個合法轉移都保留」的檢查。這個反例只推翻候選條件，並沒有指出機器人能從 (0,0) 到 (2,1)。</p>
+<figure class="map">
+<svg data-lesson-diagram viewBox="0 0 280 178" role="img" aria-labelledby="diag-robot-title" style="width:100%;max-width:21rem;height:auto">
+<title id="diag-robot-title">(0,0) 可斜走到 (1,1)，再到 (2,2)。虛線 (2,1) 到 (1,0) 也是一個合法轉移，但不在起點這條走法上。</title>
+<defs><marker id="diag-robot-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#315568"/></marker></defs>
+<g fill="none" stroke="#aebfc9" stroke-width="1"><path d="M37 31H236M37 77H236M37 123H236M58 20V141M126 20V141M194 20V141"/></g>
+<g fill="none" stroke="#315568" stroke-width="2.5" marker-end="url(#diag-robot-arrow)"><path d="M65 118L119 82"/><path d="M133 72L187 36"/><path d="M187 82L133 118" stroke-dasharray="6 4"/></g>
+<g fill="#315568"><circle cx="58" cy="123" r="4"/><circle cx="126" cy="77" r="4"/><circle cx="194" cy="31" r="4"/></g>
+<g fill="#fff" stroke="#315568" stroke-width="2"><circle cx="194" cy="77" r="4"/><circle cx="126" cy="123" r="4"/></g>
+<g fill="#18323f" font-family="system-ui,sans-serif" font-size="14"><text x="35" y="154">(0,0)</text><text x="91" y="62">(1,1)</text><text x="200" y="34">(2,2)</text><text x="200" y="81">(2,1)</text><text x="117" y="154">(1,0)</text></g>
+</svg><figcaption>實線是一條從起點出發的走法；虛線是用來檢查候選條件的另一條合法轉移，接不上這條走法。</figcaption>
+</figure>
+<p><strong>改看座標和的奇偶性。</strong>起點的座標和是 0，為偶數。一步同時修改兩個座標，座標和只可能增加 2、不變或減少 2，所以若一步之前是偶數，之後仍是偶數。由不變量定理，所有可達點的座標和都是偶數，而 (1,0) 的和是 1，因此不可達。(2,1) 的和是 3，也不可達。這個論證排除了所有可能走法，不只是圖中的一條。</p>
+<p><strong>自查｜起點換掉後，哪些點可達？</strong>步法不變，改從 (1,0) 出發。用奇偶性判斷能否到 (0,0)；再給出一條合法走法到 (4,3)，並解釋為何這題仍要寫路徑，不能只看座標和。</p>
+<details class="note"><summary>展開解答</summary><p>新起點的座標和是 1，每次只改變 −2、0 或＋2，所以一直為奇數；(0,0) 的和是偶數，不能到。沿 (1,0)→(2,1)→(3,2)→(4,3)，每步兩個座標都加一，因此 (4,3) 可達。奇偶性在此證明的是「不符者一定不能到」；這條路徑才直接證明指定點能到。</p></details>
+<p>教材依據：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/9ecca71877aba37f609292c8ff94d44e_ln7.pdf#page=3">MIT 6.042J Fall 2005，Week 7 §2.2，Theorem 2.3 與 Corollary 2.4（印刷／PDF 第 3–4 頁）</a>。保留教材的原起點、反例與結論；示意圖和換起點的自查為本站自編。</p>
+<h3 id="weighted-grid-invariant" data-topic-terms="加權不變量|模數不變量|格點整除障礙">步長不一樣時，怎麼找出新的不變量？</h3>
+<p>前一題加起兩個座標，剛好能保留奇偶。改成從 (0,0) 出發，只准走 (2,−1)、(−2,1)、(1,3)、(−1,−3) 這四種位移，<i>x</i>＋<i>y</i> 會被 (2,−1) 改變 1，奇偶就不再適用。要判斷 (1,1) 能不能到，可以改看<strong>加權後的餘數</strong>。</p>
+<ol>
+<li><strong>先讓一種位移不改變加權值。</strong>想要 <i>ax</i>＋<i>by</i> 在走 (1,3) 時不變，就令 <i>a</i>＋3<i>b</i>＝0。取 <i>a</i>＝3、<i>b</i>＝−1，得到 <i>W</i>＝3<i>x</i>−<i>y</i>。反向的 (−1,−3) 也不改變它。</li>
+<li><strong>再用另一種位移決定模數。</strong>走 (2,−1) 會讓 <i>W</i> 增加 3×2−(−1)＝7；反方向讓它減少 7。因此每一步只把 <i>W</i> 改變 0、7 或 −7，<i>W</i> 除以 7 的非負餘數不變。</li>
+<li><strong>回到起點與目標。</strong>(0,0) 的 <i>W</i>＝0，所以所有可達點的 <i>W</i> 都能被 7 整除。(1,1) 的 <i>W</i>＝2，因而不可達。</li>
+</ol>
+<p><strong>正向核對：</strong>(3,2) 的 <i>W</i>＝7，通過整除檢查。它確實可達，但證據是合法走法 (0,0)→(2,−1)→(3,2)，不是只看餘數。這樣找出的不變量先用來排除，沒有另證之前不把它當成雙向判準。</p>
+<p><strong>自查｜換一種位移後，重新找權重與模數。</strong>從 (0,0) 出發，只准走 (2,−1)、(−2,1)、(1,2)、(−1,−2)，不再准走 (1,3)。先選一個加權值，使它在走 (1,2) 時不變；再算走 (2,−1) 時的變化，利用它找出模數。用你的結果判斷 (2,1) 是否可達，最後給一條到 (3,1) 的合法走法。</p>
+<details class="note"><summary>展開解答</summary><p>取 <i>W</i>＝2<i>x</i>−<i>y</i>。走 (1,2) 時改變 2−2＝0；走 (2,−1) 時改變 4＋1＝5；反向則分別是 0、−5。因此從 (0,0) 出發，每一步後的 <i>W</i> 都是 5 的倍數。(2,1) 的 <i>W</i>＝3，不可達。到 (3,1) 可走 (0,0)→(2,−1)→(3,1)。</p></details>
+<p>教材依據：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/9ecca71877aba37f609292c8ff94d44e_ln7.pdf#page=4">MIT 6.042J Fall 2005，Week 7 §2.2，Problem 2（印刷／PDF 第 4 頁）</a>。四種位移與目標取自教材，權重選法、正向核對和改題為本站補充。</p>
+</section>
+<section id="termination"><h2 tabindex="-1" data-topic-terms="終止量|部分正確性|停機|良基序|字典序">3. 停下來時是對的，不等於一定會停</h2>
+<p><strong>部分正確性</strong>：如果執行停下來，結果必須符合規格。<strong>終止</strong>：不存在從 s₀ 出發的無限合法執行。把兩者合起來，才能保證每次完整執行都會停在符合規格的結果。</p>
+<p>代幣例中，只要 a &gt; 0，就可移動 1 枚； a = 0 才沒有合法下一步。故若停機，必有 a = 0，再由 a+b=4 得 b = 4。這證明了部分正確性。</p>
+<p>再選一個<strong>終止量</strong>：一個在所有可達狀態取非負整數、每個合法步驟都使它嚴格下降的值。這裡選左格代幣數 a。每步至少減 1，從 4 開始就不可能超過 4 步，而走不下去才算完成。重點是「每個合法步驟都下降」和「值是非負整數」；只說值下有界還不夠，例如正實數 (1,½, ¼, …) 可以一直變小。</p>
+<p><strong>必定終止，不代表有共同步數上限。</strong> 保留每步可移 1 或 2 枚的規則，改從左格有 <var>n</var> 枚、右格空的起點開始。每步至少移一枚，所以從這個起點出發，任何完整執行至多走 <var>n</var> 步；若每步都選移一枚，就恰走 <var>n</var> 步。換個起點可以超過任何預先給定的步數上限，卻沒有一次執行能走無限步。對非負整數做歸納，只能涵蓋每個有限的 <var>n</var>，不能把無窮大當成下一個 <var>n</var>。</p>
+<p><strong>終止量也可以用良基序。</strong> 如果一個順序不容許無限長的嚴格下降鏈，就稱為<strong>良基序</strong>。只要每一次合法轉移都使終止量在這個順序下嚴格下降，執行就一定會停：假如能一直走下去，沿途的終止量就會形成一條無限下降鏈。</p>
+<p>例如，對兩個非負整數 <var>a</var>、<var>b</var>，<strong>字典序</strong>先比 <var>a</var>，只有 <var>a</var> 相同才比 <var>b</var>。每步若在字典序下降，<var>a</var> 只可能保持或變小，且變小的次數有限；如果執行還能繼續無限步，那麼從 <var>a</var> 最後固定時起，<var>b</var> 就得一直嚴格下降，矛盾。因此，當 <var>a</var> 變小，<var>b</var> 即使可重設成任意非負整數，終止的保證仍成立。</p>
+<details><summary>選讀：同一個起點也可能沒有共同步數上限</summary><p>前面的代幣例要<strong>換起點</strong>才看得出沒有共同上限；字典序可以處理<strong>同一個起點</strong>也沒有共同上限的規則。設兩個計數器從 (1, 0) 開始，第一步可選任意非負整數 <var>b</var> 並轉到 (0, <var>b</var>)；之後每步把 <var>b</var> 減 1，到零就停。每條執行恰有 <var>b</var> + 1 步，次數都有限，卻可以任意大。若能用一個非負整數作終止量，它在起點的值就會給共同上限，所以這組規則不能用那種終止量證明。</p></details>
+<h3 id="derived-variable-monotonicity" data-topic-terms="衍生變數|弱遞減|嚴格遞減|derived variable">衍生變數：只不增加，為什麼還不能保證停機？</h3>
+<p><strong>衍生變數</strong>是根據整個狀態 <i>s</i> 算出的值 <i>f</i>(<i>s</i>)，不一定是機器原本儲存的一格。若每次合法轉移 <i>s</i>→<i>t</i> 都有 <i>f</i>(<i>t</i>) ≤ <i>f</i>(<i>s</i>)，就叫<strong>弱遞減</strong>，允許相等；若每次都用嚴格小於，才叫<strong>嚴格遞減</strong>。弱遞增與嚴格遞增的方向相反，也要區分能不能相等。若值域是偏序，≤ 換成該偏序的比較；兩個值不可比較時，不能宣稱有下降。</p>
+<p><strong>上限從哪來？</strong>如果 <i>f</i> 取非負整數而且每一步嚴格下降，從初始值 <i>K</i> 出發，走 <i>j</i> 步後至多剩 <i>K</i>−<i>j</i>：每一步至少少 1，從第零步逐次扣即可。因為剩下的值不能低於 0，任一執行最多有 <i>K</i> 步。弱遞減不夠，因為可以一直走值相同的轉移。</p>
+<p><strong>例：把還沒處理的階段也算進去。</strong>用 (<i>n</i>,<i>p</i>) 表示有 <i>n</i> 件未完成工作（包含處理中的那件），<i>p</i>＝0 指尚未開始這件，<i>p</i>＝1 指這件正在處理。只有兩條規則：<i>n</i>＞0 時，開始使 (<i>n</i>,0)→(<i>n</i>,1)；做完使 (<i>n</i>,1)→(<i>n</i>−1,0)。<i>n</i>＝0 時只允許狀態 (0,0)，沒有下一步。</p>
+<ul>
+<li>只看 <i>n</i>：開始時不變，做完才 −1，因此弱遞減。</li>
+<li>改算 <i>f</i>(<i>n</i>,<i>p</i>)＝2<i>n</i>−<i>p</i>：開始時 2<i>n</i>→2<i>n</i>−1；做完時 2<i>n</i>−1→2<i>n</i>−2。兩種都減 1，且每個狀態的值非負。它在數「還有幾個階段沒走」。</li>
+</ul>
+<p>從 (2,0) 出發，狀態依序是 (2,0)、(2,1)、(1,0)、(1,1)、(0,0)，而 <i>f</i> 依次是 4、3、2、1、0，恰走 4 步。若不限制起點的 <i>n</i>，可以做出任意長的有限執行。這表示<strong>不存在最長的有限執行</strong>，而不是表示存在一條無限執行。</p>
+<p><strong>自查｜允許重試，哪個下降論證失效？</strong>保留原規則，從 (1,0) 開始；只新增「處理中可退回尚未開始，不完成工作」：(<i>n</i>,1)→(<i>n</i>,0)。計算退回時 <i>n</i> 與 <i>f</i> 各怎麼變，判斷這兩個值是否仍弱遞減，並舉一條會永遠走下去的執行或說明為什麼沒有。</p>
+<details class="note"><summary>展開解答</summary><p>退回時 <i>n</i> 不變，依然弱遞減；<i>f</i> 從 2<i>n</i>−1 升成 2<i>n</i>，連弱遞減都不是。可不斷重複 (1,0)→(1,1)→(1,0)→⋯，<i>n</i> 一直是 1，<i>f</i> 則在 2 和 1 間交替；這條無限執行證明「每一條執行都會停」已不成立。</p></details>
+<p>教材依據：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/9ecca71877aba37f609292c8ff94d44e_ln7.pdf#page=8">MIT 6.042J Fall 2005，Week 7 §4，定理 4.2、定義 4.4（印刷／PDF 第 8–9 頁）</a>。有限卻沒有最長的區分也見 <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/3970d2f43a5ae8231f81083d813a48a3_infinity.pdf#page=1">同週補讀〈Fallacies with Infinity〉第 1 頁</a>；工作階段例與自查為本站自編。</p>
+<h3 id="euclid-state-proof" data-topic-terms="輾轉相除的狀態機|停機正確性|Euclidean algorithm state machine">輾轉相除怎麼分開證明「算對」和「會停」？</h3>
+<p>把輾轉相除寫成狀態機。輸入 <i>a</i>、<i>b</i> 是非負整數，不能同時為零；起點是 (<i>a</i>,<i>b</i>)。當目前狀態 (<i>x</i>,<i>y</i>) 的 <i>y</i>＞0 時，唯一的一步是 (<i>x</i>,<i>y</i>)→(<i>y</i>,<i>r</i>)，其中 <i>r</i> 是 <i>x</i> 除以 <i>y</i> 的餘數，0 ≤ <i>r</i>＜<i>y</i>。<i>y</i>＝0 時沒有下一步，規則是回傳<strong>第一格</strong> <i>x</i>。</p>
+<ol>
+<li><strong>如果停下來，為何算對？</strong>保持兩件事：兩格不會同時為零，且兩格的最大公因數始終等於 gcd(<i>a</i>,<i>b</i>)。起點滿足兩件事。合法轉移後第一格是原本大於 0 的 <i>y</i>；又由 <i>r</i>＝<i>x</i>−<i>qy</i>、<i>x</i>＝<i>qy</i>＋<i>r</i>，共同因數在兩方向都保留。因此停在 (<i>x</i>,0) 時 <i>x</i>＞0，又 gcd(<i>x</i>,0)＝<i>x</i>，回傳的是原輸入的最大公因數。</li>
+<li><strong>為何一定停？</strong>改看<strong>第二格</strong>，而不是最大公因數。每次轉移都令第二格從 <i>y</i> 變成較小的非負整數 <i>r</i>，所以從初始第二格 <i>b</i> 出發，最多走 <i>b</i> 步。規則只在第二格為零時沒有下一步，因此完整執行必停在那裡。最大公因數一直不變，不能拿來當嚴格下降的終止量。</li>
+</ol>
+<p><strong>走一遍：</strong>(42,30)→(30,12)→(12,6)→(6,0)。第二格依次是 30、12、6、0；每步都更小。停下時從第一格讀得 6，不是從第二格讀出 0。若輸入原本就是 (0,9)，則先走一步到 (9,0)；若輸入 (9,0)，起點就是終止狀態，直接回傳 9。想再看整除關係的細節，可以回讀<a href="/principle-explorer-pages/mathematics/number-theory/gcd/#same-set">共同因數為什麼不變</a>。</p>
+<p><strong>自查｜改了回傳欄位，哪個證明還成立？</strong>仍用上述轉移和停機條件，從 (48,18) 出發。列出直到停機為止的狀態，指出哪一格可以證明終止。假設程式只改成停下時回傳第二格，其餘不變：對這組輸入，「一定會停」與「停下時回傳正確最大公因數」各自還成立嗎？</p>
+<details class="note"><summary>展開解答</summary><p>(48,18)→(18,12)→(12,6)→(6,0)，第二格 18→12→6→0 嚴格下降。只改回傳欄位不會改變轉移或停機，所以一定會停；但這時回傳 0，真正的最大公因數是 6，因此部分正確性不再成立。</p></details>
+<p>教材依據：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/9ecca71877aba37f609292c8ff94d44e_ln7.pdf#page=5">MIT 6.042J Fall 2005，Week 7 §§3.1–3.2（印刷／PDF 第 5–6 頁）</a>。保留講義的不變量及下降量，數值走法與回傳欄位自查為本站自編。</p>
+<h3 id="extended-euclid-registers" data-topic-terms="擴展歐幾里得狀態機|同步指定|貝祖係數暫存器">擴展輾轉相除：為什麼六格要同時更新？</h3>
+<p>固定輸入 <i>a</i>≥0、<i>b</i>＞0，都是整數。狀態 (<i>X</i>,<i>Y</i>,<i>U</i>,<i>V</i>,<i>S</i>,<i>T</i>) 不只記兩個當前數，還記它們以原輸入表示的係數：<i>X</i>＝<i>Ua</i>＋<i>Vb</i>，<i>Y</i>＝<i>Sa</i>＋<i>Tb</i>。所以起點是 (<i>a</i>,<i>b</i>,1,0,0,1)。這是正向跟著餘數一起更新，不必等到最後再<a href="/principle-explorer-pages/mathematics/number-theory/bezout/#bezout-two-way-table">沿除法表回代</a>。</p>
+<p>這個版本在 <i>Y</i> 整除 <i>X</i> 時<strong>不再更新</strong>，直接輸出 <i>Y</i> 與它的係數 (<i>S</i>,<i>T</i>)。否則先用舊 <i>X</i>、<i>Y</i> 求商 <i>q</i>，再寫出新六格：</p>
+<p>(<i>X</i>',<i>Y</i>',<i>U</i>',<i>V</i>',<i>S</i>',<i>T</i>')＝(<i>Y</i>, <i>X</i>−<i>qY</i>, <i>S</i>, <i>T</i>, <i>U</i>−<i>qS</i>, <i>V</i>−<i>qT</i>)。</p>
+<p>右邊<strong>全部讀舊值</strong>，算完才一起寫入。這樣 <i>U</i>'<i>a</i>＋<i>V</i>'<i>b</i>＝<i>Sa</i>＋<i>Tb</i>＝<i>Y</i>＝<i>X</i>'；而 <i>S</i>'<i>a</i>＋<i>T</i>'<i>b</i>＝(<i>Ua</i>＋<i>Vb</i>)−<i>q</i>(<i>Sa</i>＋<i>Tb</i>)＝<i>X</i>−<i>qY</i>＝<i>Y</i>'。兩個係數等式都保留；只改寫係數的順序卻先蓋掉舊值，就不能用這個證明。</p>
+<p>每次有更新，新的 <i>Y</i> 都是<strong>正而較小</strong>的餘數：餘數為零的情況已被停機條件攔下，所以一定會停，且 <i>Y</i> 保持大於 0。公因數仍由上一節的餘數規則保留；當 <i>Y</i> 整除 <i>X</i>，就有 gcd(<i>a</i>,<i>b</i>)＝gcd(<i>X</i>,<i>Y</i>)＝<i>Y</i>＝<i>Sa</i>＋<i>Tb</i>。這和上一節「到第二格是 0 才停，讀第一格」不同。</p>
+<table><caption>以 35 與 12 為原輸入，從左到右看數值和係數</caption><thead><tr><th scope="col">階段</th><th scope="col">值 (<i>X</i>,<i>Y</i>)</th><th scope="col">第一格係數</th><th scope="col">第二格係數</th></tr></thead><tbody>
+<tr><th scope="row">起點</th><td>(35,12)</td><td>(1,0)</td><td>(0,1)</td></tr>
+<tr><th scope="row"><i>q</i>＝2</th><td>(12,11)</td><td>(0,1)</td><td>(1,−2)</td></tr>
+<tr><th scope="row"><i>q</i>＝1</th><td>(11,1)</td><td>(1,−2)</td><td>(−1,3)</td></tr>
+</tbody></table>
+<p>最後 1 整除 11，回傳第二格和係數 (−1,3)。核對：−35＋3×12＝1。</p>
+<p><strong>自查｜先寫入，會壞在哪一格？</strong>以 (<i>a</i>,<i>b</i>)＝(33,12) 開始。寫出第一次正確更新的第二格數值和係數，再寫出最終輸出。如果第一次更新時數值與商照舊算，但先把 <i>U</i>←<i>S</i>、<i>V</i>←<i>T</i> 寫進去，接著才用已覆寫的 <i>U</i>、<i>V</i> 計算 <i>U</i>−<i>qS</i>、<i>V</i>−<i>qT</i>，係數會錯成什麼？請用原輸入核對它不能表示新的第二格。</p>
+<details class="note"><summary>展開解答</summary><p>第一次商是 2，第二格是 9、係數 (1,−2)，因為 33−2×12＝9。下一次商是 1，值變成 (9,3)，第二格係數是 (−1,3)。3 整除 9，輸出 3 與 (−1,3)，核對 −33＋36＝3。若先覆寫成 <i>U</i>＝0、<i>V</i>＝1，則算出 (0−2×0,1−2×1)＝(0,−1)，只會表示 −12，不是 9。數值格即使正確，係數不變量也已失敗。</p></details>
+<p>教材依據：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/9ecca71877aba37f609292c8ff94d44e_ln7.pdf#page=7">MIT 6.042J Fall 2005，Week 7 §3.3（印刷／PDF 第 7–8 頁）</a>。同時指定、提早一輪停機與係數等式依講義；數字例和覆寫自查為本站自編。</p>
+</section>
+<section id="practice"><h2 tabindex="-1">自我檢查</h2>
+<p>若新增一條規則：「左格仍有代幣時，可以原地等待一步」，原來的部分正確性和終止結論，哪些仍成立？請分別說出理由。</p>
+<details class="note">
+<summary>查看解答</summary>
+<p>部分正確性不變。等待不改變總數，也沒有讓 a &gt; 0 的狀態變成停機狀態，所以每個能到達的停機狀態仍是 (0,4)。但不再保證終止：從起點一直等待就是一條無限執行。原來的終止量 a 在等待時不下降，正好指出原證明在哪一步失效。</p>
+</details>
+</section>
+<section id="check"><h2 tabindex="-1">結課驗收</h2>
+<p>從 (0,0) 開始。狀態 (x,y) 都是非負整數；只有 x &lt; 3 時可走一步，下一步可到 (x+1,y) 或 (x+1,y+2)。規格：停機時 x = 3，且 y 是偶數。</p>
+<ol><li>判斷 (2,2) 是否可達；若可達，寫一條合法執行。</li><li>判斷 (2,3) 是否可達；用一條對兩種轉移都保持的性質說明。</li><li>若停機，必定符合規格嗎？指出哪個條件保證 x = 3，哪個性質保證 y 是偶數。</li><li>是否每一種完整執行都會停？找出非負整數終止量，並說最遲幾步停。</li></ol>
+<details class="note"><summary>核對四項判準</summary><ol><li>(2,2) 可達，例如 (0,0) → (1,2) → (2,2)。</li><li>(2,3) 不可達：起始 y = 0，兩種轉移分別加 0 或 2，因此保持偶數。</li><li>必定符合。x &lt; 3 時有後繼，不能停；從 0 開始只在 x &lt; 3 時加 1，故不會越過 3。可達停機狀態必有 x = 3 且 y 是偶數。</li><li>是。各可達狀態都有 0 ≤ x ≤ 3，故 3 − x 是非負整數；每步恰減 1。三步後停機，前兩步都還能走。</li></ol></details></section>
+<section id="sources"><h2 tabindex="-1">教材與銜接</h2>
+<p><a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/9ecca71877aba37f609292c8ff94d44e_ln7.pdf">MIT 6.042J（Fall 2005）Week 7：State Machines: Invariants and Termination</a>：§§1.1、1.3、2、3.1 是主線；§4 定理 4.2 用於非負整數終止量，定義 4.4 說明如何在偏序下談下降。良基序判準、字典序推導和該節的雙計數器例為本站延伸。<a href="#absorbing-counter">有界計數器</a>改編自 §1.2 例 1.1 與圖 1；<a href="#jug-state-graph">水壺量水</a>依 §§1.2–1.3 例 1.3；代幣例與等待自查為本站自編。<a href="#euclid-state-proof">輾轉相除的狀態機證明</a>依 §3.2；<a href="#extended-euclid-registers">擴展算法的同步指定與停機</a>依 §3.3；回代取係數另見數論。</p>
+<p><a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/3970d2f43a5ae8231f81083d813a48a3_infinity.pdf#page=1">David Shin，〈Fallacies with Infinity〉第 1 頁</a>（MIT 6.042J Week 7 補讀）：用於區分任意長的有限執行與無限執行；代幣仍沿用本站例子。</p>
+<p><a href="/principle-explorer-pages/algorithms/correctness/#search-proof">演算法正確性與時間複雜度</a> 已教如何為特定迴圈選檢查點和不變量；本篇把證明放到容許分岔的狀態轉移上。</p>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/mathematics/units/state-machines/">回狀態機與正確性單元目錄</a></nav></section></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

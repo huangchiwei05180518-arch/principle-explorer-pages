@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>怎麼在擬合與解的大小之間取捨？｜原理探索所</title><meta name="description" content="在同一張圖上看殘差和解的平方長度如何取捨，並用堆疊導出常態方程。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/linear-algebra/">線性代數</a> / <a href="/principle-explorer-pages/mathematics/units/svd-applications-unit/">SVD 幾何、低秩近似與偽逆</a> / 選修第 3 篇</p>
+<h1>怎麼在擬合與解的大小之間取捨？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/linear-regularized-least-squares.svg" width="650" height="185" alt="在同一張圖上看殘差和解的平方長度如何取捨，並用堆疊導出常態方程。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">兩個感測器讀到 4 和
+1。若第一個把真值放大兩倍，第二個照原值讀出，恰好符合這兩筆資料的解就是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(2,1)</annotation></semantics></math>。如果同時希望推回去的量不要太大，就可以容許讀值有一些誤差。正則化最小平方把「允許多大的誤差」變成一個可調的取捨。</p></header>
+<section id="tradeoff">
+<h2 data-topic-terms="正則化|regularization|ridge regression">讓殘差和解的大小各佔一欄</h2>
+<p>給定資料矩陣
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+與讀值
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>，令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>J</mi><mn>1</mn></msub><mo>=</mo><msup><mrow><mo form="prefix" stretchy="true">‖</mo><mi>A</mi><mi>x</mi><mo>−</mo><mi>b</mi><mo form="postfix" stretchy="true">‖</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">J_1=\lVert Ax-b\rVert^2</annotation></semantics></math>
+記錄擬合誤差，令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>J</mi><mn>2</mn></msub><mo>=</mo><msup><mrow><mo form="prefix" stretchy="true">‖</mo><mi>x</mi><mo form="postfix" stretchy="true">‖</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">J_2=\lVert x\rVert^2</annotation></semantics></math>
+記錄解的平方長度。選擇權重
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>≥</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda\ge0</annotation></semantics></math>，讓
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>J</mi><mn>1</mn></msub><mo>+</mo><mi>λ</mi><msub><mi>J</mi><mn>2</mn></msub></mrow><annotation encoding="application/x-tex">J_1+\lambda J_2</annotation></semantics></math>
+儘量小。當
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda=0</annotation></semantics></math>，只比較殘差。權重加大後，同等程度的解長度會占更高代價。</p>
+<p>用
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mo>=</mo><mrow><mi mathvariant="normal">diag</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">A=\operatorname{diag}(2,1)</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mn>4</mn><mo>,</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">b=(4,1)</annotation></semantics></math>
+當例子。把每個解畫成橫軸
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>J</mi><mn>2</mn></msub><annotation encoding="application/x-tex">J_2</annotation></semantics></math>、縱軸
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>J</mi><mn>1</mn></msub><annotation encoding="application/x-tex">J_1</annotation></semantics></math>
+的一點。這裡兩軸是兩個目標的數值，與未知量
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+的座標不同。沿著下方的邊界比較，往左會得到較短的解，代價是縱向的誤差增加。固定權重下，總代價相同的點排成斜率為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>λ</mi></mrow><annotation encoding="application/x-tex">-\lambda</annotation></semantics></math>
+的直線，讓這條線由左下方向內移，碰到的第一個可達點就是該權重的最優取捨。</p>
+</section>
+<section id="stacked-least-squares">
+<h2 data-topic-terms="堆疊最小平方|regularized least squares">堆疊成同一個最小平方</h2>
+<p>在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>A</mi><mi>x</mi><mo>−</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">Ax-b</annotation></semantics></math>
+的下面接一塊
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mi>λ</mi></msqrt><mspace width="0.167em"></mspace><mi>x</mi></mrow><annotation encoding="application/x-tex">\sqrt{\lambda}\,x</annotation></semantics></math>。堆疊向量的平方長度，等於兩塊平方長度相加，第二塊恰好是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><msup><mrow><mo form="prefix" stretchy="true">‖</mo><mi>x</mi><mo form="postfix" stretchy="true">‖</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\lambda\lVert x\rVert^2</annotation></semantics></math>。因此把
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+向下接
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msqrt><mi>λ</mi></msqrt><mi>I</mi></mrow><annotation encoding="application/x-tex">\sqrt{\lambda}I</annotation></semantics></math>，把
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+向下接同樣高度的零，就能把兩個目標寫成一個普通最小平方。堆疊時用平方根，是因為算代價時會再平方一次。</p>
+<p>將堆疊後的矩陣代入原來的常態方程，得到
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><msup><mi>A</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>A</mi><mo>+</mo><mi>λ</mi><mi>I</mi><mo form="postfix" stretchy="false">)</mo><msub><mi>x</mi><mi>λ</mi></msub><mo>=</mo><msup><mi>A</mi><mi mathvariant="sans-serif">𝖳</mi></msup><mi>b</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+(A^\mathsf{T}A+\lambda I)x_\lambda=A^\mathsf{T}b.
+</annotation></semantics></math> 對任意非零向量
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>，用
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+做左、右二次型會得到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mrow><mo form="prefix" stretchy="true">‖</mo><mi>A</mi><mi>z</mi><mo form="postfix" stretchy="true">‖</mo></mrow><mn>2</mn></msup><mo>+</mo><mi>λ</mi><msup><mrow><mo form="prefix" stretchy="true">‖</mo><mi>z</mi><mo form="postfix" stretchy="true">‖</mo></mrow><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">\lVert Az\rVert^2+\lambda\lVert z\rVert^2</annotation></semantics></math>。只要
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda&gt;0</annotation></semantics></math>，第二項嚴格大於零，所以係數矩陣正定。即使
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+有零方向，正則化後仍有唯一解。若
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\lambda=0</annotation></semantics></math>，最小平方解唯一當且僅當
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+滿欄秩。計算時可以直接解這個線性系統，或解堆疊後的最小平方。</p>
+</section>
+<section id="three-weights">
+<h2>三個權重，同一張取捨圖</h2>
+<p>在這個對角例子，兩個方程可各自解開。第一座標為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mi>/</mi><mo form="prefix" stretchy="false">(</mo><mn>4</mn><mo>+</mo><mi>λ</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">8/(4+\lambda)</annotation></semantics></math>，第二座標為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>+</mo><mi>λ</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">1/(1+\lambda)</annotation></semantics></math>。把解代回兩個目標，就得到：</p>
+<table data-reading-table="standard"><caption>三個權重的解與目標值</caption>
+<thead>
+<tr>
+<th scope="col">權重</th>
+<th scope="col">解</th>
+<th scope="col" style="text-align: right;">解的平方長度
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>J</mi><mn>2</mn></msub><annotation encoding="application/x-tex">J_2</annotation></semantics></math></th>
+<th scope="col" style="text-align: right;">殘差平方和
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>J</mi><mn>1</mn></msub><annotation encoding="application/x-tex">J_1</annotation></semantics></math></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">0</th>
+<td>(2, 1)</td>
+<td style="text-align: right;">5</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<th scope="row">1</th>
+<td>(8/5, 1/2)</td>
+<td style="text-align: right;">281/100</td>
+<td style="text-align: right;">89/100</td>
+</tr>
+<tr>
+<th scope="row">4</th>
+<td>(1, 1/5)</td>
+<td style="text-align: right;">26/25</td>
+<td style="text-align: right;">116/25</td>
+</tr>
+</tbody>
+</table>
+<p>沿三點看，解確實變短，殘差卻變大。這個方向也能由最優性推出。設
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>λ</mi><mi>a</mi></msub><mo>&lt;</mo><msub><mi>λ</mi><mi>b</mi></msub></mrow><annotation encoding="application/x-tex">\lambda_a&lt;\lambda_b</annotation></semantics></math>，把兩個解分別代進對方的目標函數，兩條最優性不等式相加後得到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>J</mi><mn>2</mn></msub><mo form="prefix" stretchy="false">(</mo><msub><mi>x</mi><mi>b</mi></msub><mo form="postfix" stretchy="false">)</mo><mo>≤</mo><msub><mi>J</mi><mn>2</mn></msub><mo form="prefix" stretchy="false">(</mo><msub><mi>x</mi><mi>a</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">J_2(x_b)\le J_2(x_a)</annotation></semantics></math>，再代回原本較小權重的不等式便有
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>J</mi><mn>1</mn></msub><mo form="prefix" stretchy="false">(</mo><msub><mi>x</mi><mi>a</mi></msub><mo form="postfix" stretchy="false">)</mo><mo>≤</mo><msub><mi>J</mi><mn>1</mn></msub><mo form="prefix" stretchy="false">(</mo><msub><mi>x</mi><mi>b</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">J_1(x_a)\le J_1(x_b)</annotation></semantics></math>。一般情形可以相等，例如本來兩個目標就能一起達到最小。</p>
+<figure id="reader-visual" data-reader-visual>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 185" role="img" aria-label="權重為 0、1、4 時，解的平方長度依序變小，殘差平方和依序變大。" data-lesson-diagram>
+<polyline points="46.00,22.00 46.00,140.00 304.00,140.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="178" y="171" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Solution size squared</text>
+<text x="80" y="18" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Residual squared</text>
+<polyline points="276.00,140.00 182.96,135.60 141.13,128.68 116.58,121.78 100.61,115.46 89.57,109.83 81.59,104.84 75.62,100.43 71.05,96.53 67.46,93.06 64.59,89.95 62.27,87.17 60.35,84.66 58.75,82.38 57.41,80.32 56.27,78.43 55.29,76.70 54.45,75.11 53.71,73.64 53.07,72.29 52.50,71.03 52.00,69.86 51.56,68.77 51.16,67.75 50.81,66.80 50.49,65.90 50.20,65.06 49.93,64.27 49.70,63.52 49.48,62.81 49.28,62.14 49.10,61.51 48.93,60.91 48.78,60.33 48.63,59.79 48.50,59.27 48.38,58.78 48.27,58.31 48.16,57.86 48.06,57.42 47.97,57.01 47.89,56.62 47.81,56.24 47.73,55.87 47.66,55.52 47.59,55.18 47.53,54.86 47.47,54.55 47.42,54.25 47.36,53.96 47.31,53.68 47.27,53.40 47.22,53.14 47.18,52.89 47.14,52.65 47.10,52.41 47.07,52.18 47.03,51.96 47.00,51.74 46.97,51.54 46.94,51.33 46.91,51.14 46.88,50.95 46.86,50.76 46.83,50.58 46.81,50.41 46.79,50.24 46.76,50.07 46.74,49.91 46.72,49.75 46.70,49.60 46.68,49.45 46.67,49.31 46.65,49.17 46.63,49.03 46.62,48.89 46.60,48.76 46.59,48.63 46.57,48.51 46.56,48.39 46.55,48.27" fill="none" stroke="#2c7261" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="276.0" cy="140.0" r="4" fill="#a34b30"/>
+<text x="279.0" y="129.0" fill="#a34b30" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">λ = 0</text>
+<circle cx="175.26000000000002" cy="134.66" r="4" fill="#a34b30"/>
+<text x="175.26000000000002" y="122.66" fill="#a34b30" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">λ = 1</text>
+<circle cx="93.84" cy="112.16" r="4" fill="#a34b30"/>
+<text x="105.84" y="102.16" fill="#a34b30" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">λ = 4</text>
+</svg>
+<figcaption>權重為 0、1、4 時，解的平方長度依序變小，殘差平方和依序變大。</figcaption>
+</figure>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜第二個感測器失去反應</h2>
+<p>把
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>A</mi><annotation encoding="application/x-tex">A</annotation></semantics></math>
+的第二個對角元素改成 0，保留
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mn>4</mn><mo>,</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">b=(4,1)</annotation></semantics></math>。用
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>λ</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">\lambda=1</annotation></semantics></math>
+寫出解，並找出哪一筆資料無論怎麼調整未知量都無法吻合。</p>
+<details class="note"><summary>核對答案</summary><p>常態方程的對角為 5、1，右側為 (8,0)，所以解是
+(8/5,0)。第二個預測永遠為 0，卻還有一筆讀值 1。這個分量的殘差在任意
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+下都相同。較大的權重可以縮小解，無法替讀不到的方向補上資料。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Stanford EE263，2026 夏季，第 11 講
+pp.2–9。例子的兩個增益與觀測值為本站自編。 <a href="https://ee263.stanford.edu/lectures/26q3/original/11_multiobjective.pdf#page=2">Stanford EE263 講義</a></p>
+<p><a href="/principle-explorer-pages/mathematics/linear-algebra/pseudoinverse-and-minimum-norm/">回讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/linear-algebra/regularization-singular-directions/">讀下一篇</a> · <a href="/principle-explorer-pages/mathematics/units/svd-applications-unit/">回單元目錄</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

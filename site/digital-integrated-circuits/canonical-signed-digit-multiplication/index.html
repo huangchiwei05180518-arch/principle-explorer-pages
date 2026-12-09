@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>固定係數乘法如何用 CSD 少做一次加減？｜原理探索所</title>
+<meta name="description" content="從最低位遞推帶符號數字，再把 87 × 13 拆成固定移位加減。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>固定係數乘法如何用 CSD 少做一次加減？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/canonical-signed-digit-multiplication-cover.svg" width="520" height="152" alt="八個位權格子中，四格保留帶符號的非零項。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">係數在設計時就固定，可以先把它拆成幾個二的冪。資料進來後，只要把同一個數左移到不同欄，再相加或相減。帶符號數字允許 −1，碰到一串相鄰的 1，常能用較少的項表示。</p>
+<section id="non-adjacent-digits"><h2>最低位怎麼選 −1 或 ＋1？</h2>
+<p>設還沒處理的非負整數是 r。r 為偶數，最低位填 0；r 為奇數，若除以 4 餘 1 就填 ＋1，若餘 3 就填 −1。記下 d 後，把 <span class="math-inline">(r−d)/2</span> 當成下一輪的 r。原來的值等於 d 加上下一輪的兩倍，所以每輪都保留原值。</p>
+<p>奇數時選 d 讓 r−d 能被 4 整除，下一輪就一定是偶數。這就是非零位之後必然隔一個 0 的原因。若原係數為負，先編絕對值，再把每個位的符號反過來。這種正規帶符號數字（CSD）的低位決定高位所需的進位，適合在固定係數已知時先完成編碼。</p></section>
+<section id="coefficient-example"><h2>用四個位權重建係數 87</h2>
+<p>一開始 87 除以 4 餘 3，所以最低位是 −1，留下 44。繼續做，得到 <span class="math-inline">87＝2<sup>7</sup>−2<sup>5</sup>−2<sup>3</sup>−2<sup>0</sup></span>。普通二進位 1010111₂ 有五個非零位，這裡只留下四個。把每項都乘 13，就得到 1664−416−104−13＝1131。固定移位通常可以用接線，實際的面積和延遲仍取決於加減器怎麼排。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 405 226" role="img" aria-label="Signed powers of two and the resulting shift and add terms"><title>Signed powers of two and the resulting shift and add terms</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="12" y="22" font-weight="700">Signed digits for 87</text><text x="364" y="51" text-anchor="middle">2⁰</text><rect x="349" y="60" width="30" height="33" fill="#dceee8" stroke="#087366"/><text x="364" y="82" text-anchor="middle">−1</text><text x="321" y="51" text-anchor="middle">2¹</text><rect x="306" y="60" width="30" height="33" fill="#f9f6ee" stroke="#b8cbc1"/><text x="321" y="82" text-anchor="middle">0</text><text x="278" y="51" text-anchor="middle">2²</text><rect x="263" y="60" width="30" height="33" fill="#f9f6ee" stroke="#b8cbc1"/><text x="278" y="82" text-anchor="middle">0</text><text x="235" y="51" text-anchor="middle">2³</text><rect x="220" y="60" width="30" height="33" fill="#dceee8" stroke="#087366"/><text x="235" y="82" text-anchor="middle">−1</text><text x="192" y="51" text-anchor="middle">2⁴</text><rect x="177" y="60" width="30" height="33" fill="#f9f6ee" stroke="#b8cbc1"/><text x="192" y="82" text-anchor="middle">0</text><text x="149" y="51" text-anchor="middle">2⁵</text><rect x="134" y="60" width="30" height="33" fill="#dceee8" stroke="#087366"/><text x="149" y="82" text-anchor="middle">−1</text><text x="106" y="51" text-anchor="middle">2⁶</text><rect x="91" y="60" width="30" height="33" fill="#f9f6ee" stroke="#b8cbc1"/><text x="106" y="82" text-anchor="middle">0</text><text x="63" y="51" text-anchor="middle">2⁷</text><rect x="48" y="60" width="30" height="33" fill="#dceee8" stroke="#087366"/><text x="63" y="82" text-anchor="middle">+1</text><path d="M13 108H394" fill="none" stroke="#b8cbc1" stroke-width="1.65" /><text x="12" y="130" font-weight="700">Weighted sum</text><text x="12" y="152" >−1 −8 −32 +128 = 87</text><text x="12" y="184" font-weight="700">Scale each term by 13</text><text x="12" y="207" >−13 −104 −416 +1664 = 1131</text></g></svg><figcaption>同一列位權既能重建係數，也能展開 87 × 13 的移位加減。<a href="/principle-explorer-pages/courses/labs/workspace/?course=digital-ic&amp;lab=b5&amp;mode=fixed&amp;method=csd&amp;example=book">重開固定係數 87</a>。</figcaption></figure>
+<p><strong>自查</strong>　四位元的 1100₂，為什麼切換解讀後需要不同的 CSD 位數？當成無號 12 時，改成 16−4，需要第 4 位；當成四位元二補數時是 −4，只要第 2 位的 −1。固定係數的運算範圍要在接線前決定。</p></section>
+<p><a href="/principle-explorer-pages/digital-integrated-circuits/measurements/DIC-B5-fixed-examples.zip" download>下載圖解、運算資料和可重跑模型</a>。非相鄰位、位數邊界與 87 的例子對照周世傑 NCTU DIC B5 講義第 16 頁。</p>
+<section id="fixed-point-truncation" class="level2">
+<h2>小數係數相同，為什麼移位順序會改變答案？</h2>
+<p>把係數換成 5/32，也就是 2<sup>−3</sup>＋2<sup>−5</sup>。以下用八位元無號整數 <em>x</em>，輸出只留整數，<code>&gt;&gt;</code> 表示右移並捨去低位。可以先分別算 <code>(x &gt;&gt; 3) + (x &gt;&gt; 5)</code>，也可以提出共同因子，改成 <code>(x + (x &gt;&gt; 2)) &gt;&gt; 3</code>。兩個式子在保留全部小數時相等，接到截位的電路上卻可能得到不同整數。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/c-fixed-point-multiplier.svg" width="400" height="236" loading="lazy" alt="x 等於 7。上方分別右移三位和五位，都得到 0。下方保留 x，與右移兩位得 1 相加成 8，再右移三位得 1。"><figcaption>x＝7 時，分開截位得 0，先分組則得到 1。精確值為 35/32。</figcaption></figure>
+<p>令 <em>x</em>＝4<em>q</em>＋<em>r</em>，其中 <em>r</em> 為 0 到 3。先分組時，加法器算的是整數 <em>x</em>＋<em>q</em>。完整的分組值在最後除以 8 前，會比它多 <em>r</em>/4，少於 1。從整數 <em>x</em>＋<em>q</em> 加上少於 1 的量，不會跨到下一個 8 的倍數，所以兩者除以 8 並取整數的結果相同。分組版因此等於 ⌊5<em>x</em>/32⌋。分開截位則可能丟掉兩個餘數合成的進位。把兩項拆成整數與小數後，兩種結果的差就是兩個小數相加再向下取整。每個小數都小於 1，所以差值只能是 0 或 1。</p>
+<p>先決定位寬，再拉線。<em>x</em>＝255 時，分組加法器要容納 255＋63＝318，至少需要 9 位。若改為先形成完整的整數分子 5<em>x</em> 再右移，需要容納 1275，也就是 11 位。</p>
+</section>
+<section id="fir-truncation" class="level2">
+<h2>兩抽頭 FIR 可以把截位移到最後嗎？</h2>
+<p>兩抽頭有限脈衝響應濾波器（FIR）把這一拍和上一拍的樣本各乘一個固定係數，再相加。在圖上，<code>z⁻¹</code> 是保存上一拍輸入的暫存器。這裡用 5/32 和 3/32，有共同分母 32，故能先把兩個分子相加，再右移五位。兩個抽頭的分子加總最多是 (5＋3)×255＝2040，11 位無號累加器即可容納。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/c-fixed-point-fir.svg" width="400" height="202" loading="lazy" alt="本拍輸入 7 乘 5 得 35，上一拍輸入 10 乘 3 得 30。分子相加成 65，右移五位得 2；分開右移後相加只得 1。"><figcaption>本拍 7、上拍 10。兩個抽頭各自截位是 1＋0，保留餘數一起加是 65/32，最後截位得到 2。</figcaption></figure>
+<p>如果有多個非負抽頭，每個都先捨去小數，最後和完整求和後才截位相比，差值就是各抽頭被捨去的小數加起來所跨過的整數格數。N 個抽頭各捨去不到 1，差值最多是 N−1。保留低位能把這些進位留下來，但也會加寬資料路徑。本例比較無號截位，有號資料、捨入至最近值與飽和另有規則。</p>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=digital-ic&amp;lab=c-fixed-point&amp;x=7&amp;previous=10">在站內 Lab 改本拍與上拍輸入</a> · <a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-C-fixed-point.zip" download>下載三組接線及重開設定</a>。常數乘法和運算重排對照周世傑 C 講義 PDF 第 81–82 頁，兩抽頭例改寫自第 78–79 頁的抽頭接法。</p>
+</section>
+
+<section id="transposed-fir" class="level2">
+<h2>把暫存器搬到部分和路徑，為什麼輸出一樣？</h2>
+<p>把前面的兩抽頭加成三抽頭，係數用 5/32、3/32、2/32。令 <em>G</em>[<em>n</em>] 為截位前的整數分子，則 <em>G</em>[<em>n</em>]＝5<em>x</em>[<em>n</em>]＋3<em>x</em>[<em>n</em>−1]＋2<em>x</em>[<em>n</em>−2]。直接式的兩級延遲存的是原始輸入，拿當前和前兩拍的樣本各乘一個係數，再合成分子。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/c-transposed-fir-direct.svg" width="400" height="229" loading="lazy" alt="直接式先用兩個延遲暫存器取得前兩拍樣本；第三拍 10、7、0 各乘 5、3、2，經兩個加法器得到分子 71。"><figcaption>直接式的第三拍。暫存器送出 7 和 0，本拍輸入 10 也進入運算。兩個加法器合成 50＋21＋0＝71。</figcaption></figure>
+<p>轉置式把同一個 <em>x</em>[<em>n</em>] 送到三個乘法支路。用 <em>S</em><sub>1</sub>[<em>n</em>] 和 <em>S</em><sub>2</sub>[<em>n</em>] 表示本拍更新前讀到的暫存值，先用它們算輸出和下一拍的暫存值，再讓兩個暫存器一起更新。</p>
+<ul>
+<li><em>G</em>[<em>n</em>]＝5<em>x</em>[<em>n</em>]＋<em>S</em><sub>1</sub>[<em>n</em>]</li>
+<li><em>S</em><sub>1</sub>[<em>n</em>＋1]＝3<em>x</em>[<em>n</em>]＋<em>S</em><sub>2</sub>[<em>n</em>]</li>
+<li><em>S</em><sub>2</sub>[<em>n</em>＋1]＝2<em>x</em>[<em>n</em>]</li>
+</ul>
+<p>把下兩式往前移一拍，再代回第一式。此時 <em>S</em><sub>1</sub>[<em>n</em>] 就是 3<em>x</em>[<em>n</em>−1]＋2<em>x</em>[<em>n</em>−2]，和直接式保留的兩項一致。把暫存器和第一拍以前的輸入樣本都設為零，兩式也都在輸出右移五位，每拍的分子和截位結果相同。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/c-transposed-fir-transposed.svg" width="400" height="229" loading="lazy" alt="轉置式第三拍把 10 送到乘 2、3、5 支路。舊 S2 是 14，與 30 相加後寫入下一拍 S1；舊 S1 是 21，與當前乘積 50 相加得到分子 71。"><figcaption>轉置式的第三拍。輸出用舊的 S₁＝21，得到 71。下一拍才會用到新寫入的 S₁＝44 和 S₂＝20。</figcaption></figure>
+<p>沿圖上一路走到底，這個以兩顆二輸入加法器串接的直接式，最長組合路徑可跨乘法和兩次加法；轉置式把加法隔在暫存器兩側，每段最多跨一次乘法和一次加法。代價是暫存器換成較寬的資料。八位元無號樣本用 16 位存前兩拍即可，轉置式的 S₂ 和 S₁ 最大分別為 510、1275，需要 9＋11＝20 位。兩式最後的分子最大為 2550，需要 12 位。實際週期還要看加法器架構、輸入廣播的扇出、暫存器與線路延遲。</p>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=digital-ic&amp;lab=c-transposed-fir&amp;pattern=samples&amp;beat=3">在站內實驗逐拍比對</a>。把輸入換成 32 後歸零，兩式會依序輸出 5、3、2、0，剛好驗出每個抽頭的順序。<a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-C-transposed-fir.zip" download>下載接線和重開資料</a>。教材對照周世傑 C 講義 PDF 第 79–80 頁；圖中的三抽頭係數是本站為逐拍驗算選用的例子。</p>
+</section>
+
+<section id="fir-shared-subexpression" class="level2">
+<h2>同一段移位加減可以共用嗎？</h2>
+<p>講義第 84 頁的轉置式 FIR 有兩組係數。第一組是 2<sup>−1</sup>−2<sup>−3</sup>＝3/8，第二組是 2<sup>−5</sup>−2<sup>−7</sup>＝3/128。第二組正好是第一組的 1/16，因此可以共用一次加減。下圖取講義兩個抽頭間的片段，保留一拍延遲，令左側沒有更早抽頭的輸入。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/c-fir-sharing-expanded.svg" width="400" height="212" loading="lazy" alt="分開運算的接線。左兩顆 CSA 分別輸入正 64x 和負 16x，經一拍延遲後送右兩顆 CSA，再加入正 4x 和負 x，最後由 CPA 合成分子。"><figcaption>把每項對齊到分母 128。兩個移位項各進一顆進位儲存加法器（CSA），每條紫線代表 S 和已對齊位權的 C 兩列，左端兩列都是零。圖中的 z⁻¹ 讓兩列一起延遲一拍。最右的進位傳播加法器（CPA）才把兩列合成一個數。</figcaption></figure>
+<p>分開運算時，第一組用 64<em>x</em>−16<em>x</em>＝48<em>x</em>，第二組用 4<em>x</em>−<em>x</em>＝3<em>x</em>。先共用 <em>T</em>＝3<em>x</em>，第一組就能用 <code>T &lt;&lt; 4</code>，第二組直接用 <em>T</em>。圖中暫存器仍然在兩組之間，所以輸出分子都是 48<em>x</em>[<em>n</em>−1]＋3<em>x</em>[<em>n</em>]，兩種接法最後才右移 7 位。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/measurements/c-fir-sharing-shared.svg" width="400" height="258" loading="lazy" alt="共用接線先讓 CPA 加 x 和 2x 形成 T。左支路將 T 左移四位再送 CSA，右支路直接將 T 送後級 CSA。兩級中間仍保留 S、C 暫存器。"><figcaption>只算一次 T，再接到兩個抽頭。本拍輸入 32、上一拍 7 時，舊暫存值代表 336，本拍再加 96，分子同為 432。</figcaption></figure>
+<p>這兩組原本各用兩顆 CSA，改接後用兩顆 CSA 加一顆共用的 CPA。右端把 S、C 合成輸出的 CPA 兩版都有。少一個加減區塊，但共用的 CPA 現在位於 CSA 之前，會多一段進位傳播，還要帶動兩個抽頭。是否真的省面積、能否達到原時鐘，要看各級位寬、元件庫和負載後再量。</p>
+<p>共用前先確認截位點沒搬錯。只看第二組，<em>x</em>＝32 時，若先分開截位，<code>(32 &gt;&gt; 5) − (32 &gt;&gt; 7)</code> 得 1。若先做第一組的整數結果 16−4＝12，再右移 4 位則得 0。完整的第二組是 96/128，最後才截位也得 0。先把項對齊再運算，才能保留兩種結構的等價關係。Lab 用八位元無號輸入，最大分子 51×255＝13005，由 14 位保留；負項用同位寬二補數送入 CSA。讀圖中的暫存值時，先把兩列相加再對 2<sup>14</sup> 取餘。以預設的分開接法為例，兩列是 15952 和 768，相加超過 14 位，取餘後才得到 336。</p>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=digital-ic&amp;lab=c-fir-sharing&amp;x=32&amp;previous=7">在站內比對接線、分子與提前截位</a> · <a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-C-fir-sharing.zip" download>下載三組接線及重開資料</a>。參考周世傑 C 講義 PDF 第 83–84 頁。</p>
+</section>
+
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/booth-partial-product-datapath/">上一篇</a> <a href="/principle-explorer-pages/digital-integrated-circuits/arithmetic-datapath/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/modular-rom-multiplication/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

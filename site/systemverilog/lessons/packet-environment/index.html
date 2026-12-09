@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>驗證環境與測試收尾｜原理探索所</title>
+<meta name="description" content="驅動器已送完，出口 1 的監看器卻還等著封包最後一拍。測試台要確認什麼，才能放心結束？">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+<link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/packet-switch/course.css">
+</head>
+<body class="bond"><main class="bond-page sv-foundation sv-merged sv-packet" data-article-body>
+<header data-sv-next="到 UVM 追蹤最後一筆交易經過分析埠與比對器的三個時點。"><p class="eyebrow ui-eyebrow"><a href="/principle-explorer-pages/systemverilog/units/packet-switch/">驗證一進二出封包交換器</a></p>
+<h1 data-search-alias="packet environment 驗證環境|end of test 測試收尾|drain timeout 排空逾時|漏送封包">驗證環境與測試收尾</h1>
+<p class="lede">驅動器已送完，出口 1 的監看器卻還等著封包最後一拍。測試台要確認什麼，才能放心結束？</p>
+<p>若把交接信箱改成有限容量，請先看<a href="/principle-explorer-pages/systemverilog/lessons/concurrent-handoff/#bounded-mailbox">滿箱時的等待條件</a>，再分別確認取件、介面握手及比對完成。</p>
+</header>
+<p class="sv-lesson-goal"><strong>這課要會</strong> 接起可執行的驗證環境，用接受、比對與待交紀錄判斷何時結束，並從逾時報告定位缺少的交接。</p>
+
+<section id="packet-environment">
+<h2 data-topic-terms="packet environment|封包驗證環境|封包測試台分工">把元件接起來，指定各自的工作</h2>
+<p>驗證環境（environment）把 generator、driver、monitor 和 scoreboard 接起來。主例用一個入口、兩個出口的交換器。封包先送首部 130，指定出口 1 及兩拍資料，後面是 21、34。一次字節交接要在上升緣同時看到 <code>valid=1</code> 和 <code>ready=1</code>。</p>
+<p>頂層先建立三條實體介面並重設交換器。產生器把封包快照放進測試台的信箱，驅動器在下降緣提出下一個字節。入口監看器收滿一包才入帳，出口監看器各自組完一包才交給比對器。比對器核對目的埠、長度與資料，通過後將該包從預期佇列取走。</p>
+<p>產生器先排好刺激和結束標記。<code>fork</code> 讓驅動、安排出口 1 停等、監看與排空三項工作並行；<code>join</code> 等三項都結束才印整輪結果。驅動器送完並不代表可以收尾，監看程序還要確認沒有未組完或待核對的封包。</p>
+<pre tabindex="0" data-language="systemverilog" aria-label="驗證環境的並行工作"><code>generator.run(seed, sweep_lengths);
+fork
+  driver.run();
+  stall_output1_once();
+  observe_and_drain(trace);
+join</code></pre>
+</section>
+
+<section id="packet-drain" data-sv-worked="追最後一拍到比對完成">
+<h2 data-topic-terms="封包排空|packet drain|end of test|封包測試收尾">沿著三份紀錄決定何時結束</h2>
+<p>入口在 T3 收齊 21、34。出口 1 在 T4 停等時，已收到的只有首部和 21，因此封包仍列在待交佇列。T5 接走 34，出口重組完整後，才可以核對和核銷這一包。</p>
+<div class="table-scroll"><table data-reading-table="standard">
+<caption>從提出封包到比對完成，時點以重設解除後的上升緣編號。</caption>
+<thead><tr><th scope="col">紀錄</th><th scope="col">何時增加</th><th scope="col">主例的時點</th></tr></thead>
+<tbody>
+<tr><th scope="row">計畫 <code>planned</code></th><td>產生器把一包放進信箱。</td><td>T1 之前</td></tr>
+<tr><th scope="row">接受 <code>accepted</code></th><td>入口監看器收到最後一拍，完成重組。</td><td>T3</td></tr>
+<tr><th scope="row">相符 <code>matched</code></th><td>出口重組完成，且出口與各欄位都核對正確。</td><td>T5</td></tr>
+</tbody>
+</table></div>
+<p>收尾時，驅動器要完成所有輸入。計畫、接受和相符的封包數要一致。兩個預期佇列都要清空，三個監看器的重組狀態也都要回到空閒。三條連線的 <code>valid</code> 連續兩拍都是 0，才回報通過。正常版最後一包在 T8 核對完，T9、T10 保持閒置。</p>
+<p><code>ENV_PASS</code> 確認入口實收的封包正確送達。這裡的 <code>planned</code> 只記總包數，出口比對以入口實收的欄位為準。如果驅動器先把計畫中的 34 送成 35，交換器照樣送出 35，出口仍會比對相符。要抓到這一類錯誤，可以在入口另核對原定的封包，做法見<a href="/principle-explorer-pages/systemverilog/lessons/interface-testbench/#verification-roles-compare">第 15 篇的入口計畫比對</a>。</p>
+</section>
+
+<section id="packet-timeout">
+<h2 data-topic-terms="DRAIN_TIMEOUT|封包漏送|封包逾時">等不到最後一拍時要留下什麼證據？</h2>
+<p><code>+FAULT=drop</code> 把出口 1 最後一個字節 34 的 <code>valid</code> 在監看端遮成 0。T5 時 DUT 仍完成交接，監看器卻沒記到 34，因此只留首部和 21。出口 0 的驗收封包仍能核對成功。此時看總數會知道還欠一包，對照兩個佇列就知道欠在出口 1。監看器另報 <code>payload=1/2</code>，表示承諾的兩拍資料只收了一拍。</p>
+<p>兩包基準的逾時門檻是重設解除後第 24 拍。到上限仍欠資料，就印出驅動是否完成、接受與相符筆數，以及各監看器的重組進度，再以 <code>DRAIN_TIMEOUT</code> 結束。這個上限按刺激長度和停等安排設定。</p>
+</section>
+
+<section id="worked-check"><h2>自我檢查</h2>
+<p>逾時時看到 <code>accepted=2 matched=1</code>，而且 <code>pending0=0 pending1=1</code>。出口 1 顯示 <code>payload=1/2</code>。先查哪一條連線的哪一次交接？</p>
+<details class="reading-check"><summary>核對推理</summary><p>先查出口 1 的第二拍資料 34。入口已完成兩包，未核銷的預期在出口 1。該監看器只有一拍資料，回查 T5 上升緣，比對 DUT 的握手訊號與監看器讀到的快照。</p></details>
+</section>
+
+<details data-reading-details><summary>選做實作｜跑正常版與三種故障</summary>
+<section id="packet-environment-run" data-sv-unit-practice data-toc-omit>
+<h3>從同一份測試台取得驗收紀錄</h3>
+<p>下載 <a href="/principle-explorer-pages/systemverilog/packet-switch/packet_switch.sv" download>交換器 RTL</a>和 <a href="/principle-explorer-pages/systemverilog/packet-switch/packet_switch_tb.sv" download>共用測試台</a>，把兩檔放在同一資料夾。使用支援 C++20 的編譯器、make，以及命令列可執行的 Z3。本例原用 Verilator 5.032，現行檔案已用 5.054 搭配 Z3 4.13.3 複驗。</p>
+<pre tabindex="0" aria-label="編譯封包交換器與共用測試台" data-language="bash"><code>verilator --binary --timing --assert -j 2 --top-module packet_switch_tb packet_switch.sv packet_switch_tb.sv</code></pre>
+<p>分別執行以下四行。第一行應通過。其餘三行各自模擬一種故障，應以非零狀態結束。</p>
+<pre tabindex="0" aria-label="執行正常版及三種故障版" data-language="bash"><code>./obj_dir/Vpacket_switch_tb +TRACE
+./obj_dir/Vpacket_switch_tb +FAULT=wrong_port
+./obj_dir/Vpacket_switch_tb +FAULT=corrupt
+./obj_dir/Vpacket_switch_tb +FAULT=drop</code></pre>
+<div class="table-scroll" role="region" tabindex="0" aria-label="四種執行結果">
+<table data-reading-table="standard" data-reading-rows="封包測試驗收">
+<caption>比對訊息與定位線索。封包及資料值為十進位。</caption>
+<thead><tr><th scope="col">情況</th><th scope="col">應看到的結果</th></tr></thead>
+<tbody>
+<tr><th scope="row">正常</th><td><code>ENV_PASS accepted=2 matched=2 port0=1 port1=1 pending=0</code></td></tr>
+<tr><th scope="row">走錯出口</th><td><code>ROUTE_FAIL tick=4 port=0 expected_port=1</code></td></tr>
+<tr><th scope="row">出口資料變更</th><td><code>DATA_FAIL tick=5 port=1 byte=2 expected=34 actual=35</code></td></tr>
+<tr><th scope="row">監看端漏記一拍</th><td><code>DRAIN_TIMEOUT tick=24 pending0=0 pending1=1</code>，出口 1 的重組進度為 <code>payload=1/2</code>。</td></tr>
+</tbody>
+</table></div>
+<details data-reading-details><summary>驗收邊界｜檢查兩個出口的四種長度</summary>
+<p>保留主例，再讓出口 0、1 各收長度 1 到 4 的封包。下面用種子 42 產生額外資料。</p>
+<pre tabindex="0" aria-label="掃過兩個出口和四種長度" data-language="bash"><code>./obj_dir/Vpacket_switch_tb +SWEEP_LENGTHS +SEED=42</code></pre>
+<p>應看到 <code>accepted=10 matched=10 port0=5 port1=5 pending=0</code>。每個 <code>MATCH</code> 列出相應的出口與長度。</p>
+</details>
+</section>
+</details>
+
+<section id="resources"><h2>教材與參考</h2>
+<ul><li>Chris Spear、Greg Tumbush，《SystemVerilog for Verification》第 3 版。測試環境的角色見 <a href="https://link.springer.com/chapter/10.1007/978-1-4614-0715-7_1">§1.10</a>，並行程序與信箱見 <a href="https://link.springer.com/chapter/10.1007/978-1-4614-0715-7_7">§§7.1、7.6</a>。時序、故障與收尾上限依本單元自製案例。</li></ul>
+</section>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body></html>

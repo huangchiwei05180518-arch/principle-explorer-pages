@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>二分圖匹配與霍爾定理｜原理探索所</title>
+<meta name="description" content="用鄰居數找出無法完整配對的原因，並用交替路徑解釋霍爾條件的充分性。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head><body class="reading-width-pilot"><main data-article-body id="main">
+<header><p class="ui-eyebrow">數學 / 離散數學 / <a href="/principle-explorer-pages/mathematics/units/graphs/">圖論入門</a> / 第 9 篇</p>
+<h1>二分圖匹配與霍爾定理</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/article-covers/graph-matching.svg" width="520" height="152" alt="三個左側點只有兩個右側位置；配好兩對後，有一個點落單。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">用鄰居數找出無法完整配對的原因，並用交替路徑解釋霍爾條件的充分性。</p></header>
+
+<section id="matching"><h2>二分圖與匹配</h2>
+<p><strong>二分圖</strong>的點分成左側 L 與右側 R，每條邊都連接兩側各一個點。<strong>匹配</strong>是一組不共用端點的邊。本篇要判斷是否有匹配<strong>覆蓋左側</strong>，也就是每個左點都接上一條選中的邊；不要求每個右點也被配到。</p>
+<p>任取左側子集合 S，令 N(S) 為所有與 S 中至少一點直接相鄰的右點，每個右點只算一次。若 |N(S)| &lt; |S|，就無法讓 S 裡的點各自配到不同的右點。若把左右兩側想成工作與資源，這就是幾項工作共用的資源數不夠。</p></section>
+<section id="hall" data-topic-terms="霍爾定理|Hall's theorem|二分圖匹配|bipartite matching"><h2>霍爾條件：檢查所有左側子集合</h2>
+<p><strong>在有限二分圖中，存在覆蓋左側 L 的匹配，若且唯若對所有 S ⊆ L，皆有 |N(S)| ≥ |S|。</strong></p>
+<p>必要性：一旦有這種匹配，S 中每個點都用一個互不相同的鄰居，所以 N(S) 至少有 |S| 個點。充分性意味著：只要沒有任何短缺的子集合，就一定有辦法，不必先找到那個分配。</p>
+<p><strong>已知：</strong>A、B 都只能用資源 1，C 可用 2 或 3。<strong>要判斷：</strong>能不能每項各配一個不同資源？先別管 C，只看 A、B：兩項擠同一個名額，必有一項配不到。用符號寫，就是 S＝{A,B}、N(S)＝{1}，所以 1 &lt; 2。資源總數恰好是 3，仍救不了這兩項。</p>
+<figure class="map">
+<svg data-lesson-diagram viewBox="0 0 244 162" role="img" aria-labelledby="matching-diagram" style="max-width:20rem;height:auto">
+<title id="matching-diagram">左側 A 和 B 都只接右側 1；C 分別接 2 和 3。</title>
+<g fill="none" stroke="#315568" stroke-width="2"><path d="M66 38H178 M66 81L178 38 M66 123L178 81 M66 123H178"/></g>
+<g fill="#fff" stroke="#315568" stroke-width="2"><circle cx="66" cy="38" r="14"/><circle cx="66" cy="81" r="14"/><circle cx="66" cy="123" r="14"/><circle cx="178" cy="38" r="14"/><circle cx="178" cy="81" r="14"/><circle cx="178" cy="123" r="14"/></g>
+<g fill="#17252c" text-anchor="middle" dominant-baseline="central" font-size="14"><text x="66" y="38">A</text><text x="66" y="81">B</text><text x="66" y="123">C</text><text x="178" y="38">1</text><text x="178" y="81">2</text><text x="178" y="123">3</text></g></svg>
+<figcaption>只看 A、B 伸出去的邊：它們指向同一個資源 1。</figcaption></figure></section>
+<section id="degree-bound" data-topic-terms="度數判準|雙重計數|二分圖配對"><h2>用度數保證霍爾條件</h2>
+<p>在有限二分圖中，霍爾條件要求檢查每個左側子集合 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math> 是否有至少 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">|</mo><mi>S</mi><mo stretchy="true" form="postfix">|</mo></mrow><annotation encoding="application/x-tex">|S|</annotation></semantics></math> 個右側鄰點。若每個左點至少接 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> 條邊、每個右點至多接 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> 條邊，且 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">d&gt;0</annotation></semantics></math>，不用逐組枚舉，也能保證條件成立。核心是<strong>同一批邊，從兩側各數一次</strong>。</p>
+<p>固定任一左側子集合 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math>，令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(S)</annotation></semantics></math> 是右側與 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math> 中至少一點直接相鄰的所有點。只數一端在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math> 的邊。從左數，每點至少 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> 條，所以至少有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mrow><mo stretchy="true" form="prefix">|</mo><mi>S</mi><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">d|S|</annotation></semantics></math> 條。從右數，只有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">N(S)</annotation></semantics></math> 裡的點可能接到這批邊，每點至多 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> 條，所以至多有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mrow><mo stretchy="true" form="prefix">|</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">d|N(S)|</annotation></semantics></math> 條。因此</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mrow><mo stretchy="true" form="prefix">|</mo><mi>S</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><mi>d</mi><mrow><mo stretchy="true" form="prefix">|</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+d|S|\le d|N(S)|.
+</annotation></semantics></math></p>
+<p>由 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">d&gt;0</annotation></semantics></math> 可除去 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>，得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>S</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">|S|\le |N(S)|</annotation></semantics></math>。對每個 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math> 都成立，所以依霍爾定理，有一個匹配能涵蓋所有左點。若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">d=0</annotation></semantics></math>，不等式只剩 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">0\le0</annotation></semantics></math>；左側非空而完全沒有邊就是反例。這個正門檻的度數條件<strong>充分，但非必要</strong>：條件失敗時仍可能有匹配，需要回頭檢查實際鄰集或找增廣路。它保證存在，不等於已找出一組具體匹配。</p>
+<div class="note"><h3>自查：兩側門檻不同時</h3>
+<p>若左點至少兩條邊，右點至多三條邊，照樣兩側數邊能確保 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow><mo>≥</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>S</mi><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">|N(S)|\ge|S|</annotation></semantics></math> 嗎？</p>
+<details><summary>展開解答</summary><p>只能推出 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mrow><mo stretchy="true" form="prefix">|</mo><mi>S</mi><mo stretchy="true" form="postfix">|</mo></mrow><mo>≤</mo><mn>3</mn><mrow><mo stretchy="true" form="prefix">|</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">2|S|\le3|N(S)|</annotation></semantics></math>。這比 Hall 要求弱；三個左點都只有同樣兩個右鄰點。令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>S</mi><annotation encoding="application/x-tex">S</annotation></semantics></math> 為這三個左點，則 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">|</mo><mi>N</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>S</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo stretchy="true" form="postfix">|</mo></mrow><mo>=</mo><mn>2</mn><mo>&lt;</mo><mn>3</mn><mo>=</mo><mrow><mo stretchy="true" form="prefix">|</mo><mi>S</mi><mo stretchy="true" form="postfix">|</mo></mrow></mrow><annotation encoding="application/x-tex">|N(S)|=2&lt;3=|S|</annotation></semantics></math>，所以無法配完。這不是說每張符合兩條上限／下限的圖都配不完。</p></details></div>
+</section>
+<section id="five-card-hall">
+<h2 data-topic-terms="五張牌魔術|五張牌編碼|霍爾定理的應用">五張牌魔術：光知道有 24 種順序還不夠</h2>
+<p>觀眾從一副 52 張互異的牌抽 5 張。助手可以選擇留下哪一張，再把其餘 4 張依指定順序亮給魔術師看。魔術師只看得到這四張及順序，要猜中沒亮的那張。若先把要藏的牌決定好，4! = 24 種排列不足以區分看不見的 48 張牌；辦法是把「藏哪張」也列入助手的選擇。</p>
+<p>建立二分圖：左側每個點是一組<strong>無序</strong>的 5 張牌，右側每個點是一列<strong>有序</strong>的 4 張不同牌。當右側四張都屬於左側那組時，才連一條邊。以下用字母代表牌，只畫出部分相容關係：</p>
+<figure>
+<svg viewBox="0 0 300 104" width="300" height="104" style="max-width:100%;height:auto" role="img" aria-labelledby="five-card-fig-title five-card-fig-desc">
+<title id="five-card-fig-title">兩組抽牌的部分相容亮牌列</title><desc id="five-card-fig-desc">ABCDE 可亮 ABCD 或 ABCE，ABCDF 可亮 ABCD 或 ABDF。粗線分別選 ABCE 和 ABDF，避免兩組都輸出 ABCD。</desc>
+<g fill="none" stroke="currentColor"><path d="M90 22 L207 19 M90 79 L207 19"/><path stroke-width="3" d="M90 22 L207 52 M90 79 L207 85"/></g>
+<g fill="currentColor"><text x="6" y="27" style="font-size:16px">{A,B,C,D,E}</text><text x="6" y="84" style="font-size:16px">{A,B,C,D,F}</text><text x="218" y="24" style="font-size:16px">A B C D</text><text x="218" y="57" style="font-size:16px">A B C E</text><text x="218" y="90" style="font-size:16px">A B D F</text></g>
+</svg>
+<figcaption>兩組牌都能亮 A B C D，因此不能把同一列分配給兩組。粗線選不同的列，讓魔術師能反查原來的五張。</figcaption>
+</figure>
+<p>對每組五張牌固定一列合法亮法，且任兩組的亮法不同，就是要找一個<strong>覆蓋全部左側頂點的匹配</strong>。若配得出，助手按匹配亮牌，魔術師反查唯一的五張牌組合，扣去已亮的四張就得到答案。反過來，若兩組使用同一亮牌列，漏掉的牌不同，魔術師不可能總猜對。</p>
+<p>每個左點有 5 × 4! = 120 個鄰點；每個右點只需補一張不同的牌，有 52 − 4 = 48 個鄰點。任取左側的一群 <var>S</var>，它們共連出 120|<var>S</var>| 條邊。這些邊全落在鄰點集合 <var>N</var>(<var>S</var>)，每個鄰點最多收 48 條，所以 120|<var>S</var>| ≤ 48|<var>N</var>(<var>S</var>)，推出 |<var>N</var>(<var>S</var>)| ≥ |<var>S</var>|。由霍爾定理，所需匹配存在。</p>
+<p>若牌總數改為 <var>m</var>，右點度數變成 <var>m</var> − 4。只要 5 ≤ <var>m</var> ≤ 124，以上證明仍成立；當 <var>m</var> &gt; 124，右點度數大過左點，從二分圖兩側各數一次邊便知右點比左點少，無法一一編碼。因此這是容量上限。這裡證明的是編碼<strong>存在</strong>；52 張牌的手算方法另見<a href="/principle-explorer-pages/mathematics/pigeonhole/">五張牌的循環編碼</a>。</p>
+<p class="source-note">依 <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/0d1038c54d262f3cbab53c13d9935f8e_ln10.pdf#page=2">MIT 6.042J Fall 2005，Week 10 §§2–2.1，頁 2–4</a>改寫；圖為本站用字母重畫的局部示意。</p>
+<p id="five-card-hall-check"><strong>自查：</strong>這次每次抽 3 張不同的牌，助手按指定順序亮 2 張，讓魔術師猜沒亮的牌。牌堆有 8 張時，可以保證每種抽牌都猜對嗎？牌堆有 9 張呢？分別數二分圖左右兩側每點度數，並說明何時能用霍爾定理、何時連訊息數量都不夠。</p>
+<details id="five-card-hall-answer"><summary>展開自查解答</summary><p>左側每組三張可以藏一張再交換亮出的兩張，度數為 3 × 2! = 6；右側每列已用兩張，度數為牌堆張數減 2。8 張時兩邊度數都為 6，每群左點的鄰點數至少和它一樣多，所以存在匹配。9 張時右點度數是 7；全圖數邊給出 6|左側| = 7|右側|，右側點較少，必有不同抽牌組合共用訊息，不能保證猜對。</p></details>
+</section>
+<section id="four-card-impossibility">
+<h2 data-topic-terms="四張牌魔術|訊息數下界|鴿籠原理">改成抽四張、亮三張，為什麼不行？</h2>
+<p>仍用 52 張互異的牌。觀眾改成抽四張，助手看過全部後，可自行藏一張並排序其餘三張。魔術師只看見亮出的三張及其順序，不知道助手選了哪一張藏起來。即使雙方事先訂好任意規則，也不能保證每次都猜中。</p>
+<p><strong>左側是抽到的牌組，右側是看得到的訊息。</strong>左側不記抽牌順序，有 C(52,4) = 270,725 組；右側順序可用來傳訊，以 52 × 51 × 50 = 132,600 列為上限。這裡已讓助手自行選擇藏哪張；因此不能只用「其餘三張有 3! 種排法」來證明。</p>
+<p>每個抽牌組合都必須對應一則可用訊息。因為 270,725 &gt; 132,600，至少兩組會得到同一列。這兩組必共享亮出的三張，卻剩下不同的第四張；魔術師只看到同一列，無法兩次都猜對。即使准許助手在同一牌組中用隨機選擇，只要要求次次猜對，各牌組可能送出的訊息仍必須互不重疊，同樣做不到。</p>
+<p>若牌堆只有 <var>m</var> 張（<var>m</var> ≥ 4），同一個二分圖的左點有 4 × 3! = 24 個鄰點，右點有 <var>m</var> − 3 個鄰點。當右側度數不超過 24，每群左點的鄰點數至少跟原群一樣多，霍爾定理保證可配；超過 24 時，全圖數邊顯示左點比右點多，轉為上面的鴿籠障礙。這也說明：訊息數不足必定失敗；訊息數夠，在本題還要靠<strong>鄰點的度數</strong>證明每組都能合法配到。</p>
+<p class="source-note">52 張牌的反例改寫自 <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/0d1038c54d262f3cbab53c13d9935f8e_ln10.pdf#page=6">MIT 6.042J Fall 2005，Week 10 §2.3，頁 6</a>；一般牌堆門檻為本站依同節與前節推得。</p>
+<p id="four-card-impossibility-check"><strong>自查：</strong>仍然抽四張、由助手藏一張，再依指定順序亮三張。牌堆有 27 張時，能保證每次猜對嗎？28 張時呢？請分別用兩側的度數，說明哪次是霍爾條件足夠、哪次是訊息不夠。</p>
+<details id="four-card-impossibility-answer"><summary>展開自查解答</summary><p>左點均為 24 度。27 張時右點也是 24 度，任意左側子集合送出 24 倍大小的邊，每個鄰點最多接 24 條，所以鄰點數足夠，霍爾條件成立。28 張時右點為 25 度，數邊得 24|左側| = 25|右側|，故左點較多，無法給每個四張牌組一則獨有訊息。</p></details>
+</section>
+<section id="alternating"><h2>為何沒有短缺就夠？從還沒配到的點往外找</h2>
+<ol><li><strong>先取一個邊數最多的匹配。</strong>假如左側還有沒配到的點 a，就從 a 出發。由左往右只走不在匹配裡的邊；由右往左只走匹配邊。這叫交替搜尋，記可到達的左、右集合為 S、T。</li>
+<li><strong>若找到空著的右點，就能多配一項。</strong>取從 a 到該點的最短交替走法。若有重複的點，可刪掉中間繞回同一點的段落，在該點仍照同一個方向規則往下走，所以最短的走法不重複。把沿路選中的邊取消、沒選的邊選上。每個中間點各換掉一條邊，原本空著的兩端也配到了，於是匹配多一條邊。這和「已最多」矛盾。</li>
+<li><strong>若找不到，就得到短缺證據。</strong>T 的每個右點都有一位配對左點，而且走匹配邊就會到達那一位。反過來，S 除了起點 a，每個左點都是沿著自己那條匹配邊抵達。扣掉沒有配到的 a，S、T 恰好一一對應，所以 |S|＝|T|＋1。再看 S 的鄰居：非匹配邊能往右走；匹配邊的右端已在來路上。因此沒有鄰居漏在 T 之外，T 的點也都來自 S，故 N(S)＝T。於是 |N(S)|＝|S|−1，與霍爾條件矛盾。</li></ol>
+<p>這個推導也說明兩種可驗證的答案：找到完整匹配，就列所選的邊；做不到，就找一組共享資源不足的工作。</p></section>
+<section id="hall-tight-split" data-topic-terms="Hall 強歸納|霍爾定理歸納證明|緊子集合|配對保留名額">
+<h2>霍爾條件成立時，可以先隨便配一組嗎？</h2>
+<p>存在完整配對，不代表任選一條邊都能留下。若左側某個<strong>非空真子集</strong> <i>X</i> 的鄰居恰好和它一樣多，即 |<i>N</i>(<i>X</i>)|＝|<i>X</i>|，這叫<strong>緊子集合</strong>。在覆蓋左側的任何配對中，<i>X</i> 的成員會用完 <i>N</i>(<i>X</i>) 的所有名額，其他左側點不能借用。MIT 講義用有沒有這種子集合，把霍爾定理的充分性拆成兩種情況。</p>
+<p><strong>歸納起點：</strong>左側沒有點時空配對就足夠；只有一點時，霍爾條件保證它至少有一個鄰居。對左側至少兩點的有限二分圖，假設只要左側點數更少、又滿足霍爾條件，就能配完。原圖也假設對每個左側子集合都滿足條件。</p>
+<ol>
+<li><strong>沒有非空的緊真子集。</strong>挑任一條邊 <i>ab</i>，先把左點 <i>a</i> 配給右點 <i>b</i>，再從待配圖移除它們。剩下的任何非空左側子集合 <i>S</i>，都不含 <i>a</i>，所以是原左側的真子集；其鄰居原本至少 |<i>S</i>|＋1 個。即使少了 <i>b</i>，仍有至少 |<i>S</i>| 個。空集合的條件也成立，所以可用歸納假設配完其餘人。</li>
+<li><strong>有非空的緊真子集 <i>X</i>。</strong>設 <i>Y</i>＝<i>N</i>(<i>X</i>)。先只看 <i>X</i> 和 <i>Y</i>；<i>X</i> 的任何子集合的鄰居都在 <i>Y</i>，所以原霍爾條件在這一塊仍成立，可用歸納假設配完 <i>X</i>。再考慮剩下的任意左側子集合 <i>S</i>。原本 <i>X</i> ∪ <i>S</i> 的鄰居是 <i>Y</i> 和 <i>N</i>(<i>S</i>) ∖ <i>Y</i> 的互斥聯集；由霍爾條件，這兩部分合計至少 |<i>X</i>|＋|<i>S</i>|。因為 |<i>Y</i>|＝|<i>X</i>|，扣掉 <i>Y</i> 後，<i>S</i> 至少還有 |<i>S</i>| 個鄰居。餘下這一塊也可用歸納假設配完，合起來就是完整配對。</li>
+</ol>
+<p><strong>走一遍緊子集。</strong>三個實驗組甲、乙、丙各需一臺不同儀器。甲可用 1、2；乙可用 1、2；丙可用 2、3、4。甲與乙合起來恰有兩臺可用，因而要把 1、2 留給他們；丙雖然可以用 2，卻不能在完整配對中先拿 2。</p>
+<figure class="map"><svg data-lesson-diagram viewBox="0 0 275 210" role="img" aria-labelledby="hall-split-diagram-title" style="width:100%;max-width:21rem;height:auto">
+<title id="hall-split-diagram-title">甲、乙各連儀器 1、2；丙連 2、3、4。虛線表示丙與 2 相容，但完整配對不能選這條邊。</title>
+<g fill="none" stroke-width="2.3" stroke="#315568"><path d="M61 49L214 39M61 49L214 84M61 96L214 39M61 96L214 84M61 161L214 129M61 161L214 174"/><path d="M61 161L214 84" stroke="#97503b" stroke-dasharray="6 4"/></g>
+<g fill="#f5faf9" stroke="#315568" stroke-width="1.8"><circle cx="61" cy="49" r="15"/><circle cx="61" cy="96" r="15"/><circle cx="61" cy="161" r="15"/><circle cx="214" cy="39" r="15"/><circle cx="214" cy="84" r="15"/><circle cx="214" cy="129" r="15"/><circle cx="214" cy="174" r="15"/></g>
+<g fill="#153449" text-anchor="middle" font-family="system-ui,sans-serif" font-size="16"><text x="61" y="22">小組</text><text x="214" y="16">儀器</text><text x="61" y="55">甲</text><text x="61" y="102">乙</text><text x="61" y="167">丙</text><text x="214" y="45">1</text><text x="214" y="90">2</text><text x="214" y="135">3</text><text x="214" y="180">4</text></g>
+</svg><figcaption>虛線丙–2 是相容邊，但不能進入覆蓋全部小組的配對。丙仍可選 3 或 4。</figcaption></figure>
+<p>先在 {甲,乙} 對 {1,2} 配甲–1、乙–2；移走這四個點後，丙還有 {3,4}，取丙–3 就配完，儀器 4 可以空著。若反過來先配丙–2，甲、乙只剩 1，兩組共用一臺不合法。</p>
+<p><strong>自查｜先隨意配，何時會害配對做不完？</strong>另一張二分圖有三個左點 A、B、C，右點 1、2、3。A 可用 {1,2}、B 可用 {2,3}、C 可用 {1,3}。列出所有非空真子集的鄰居數，判斷第一步能否任選一條邊。接著<strong>從原圖</strong>只刪 C–3：指出一個緊真子集，舉一條原圖本可先選但此時不能先選的邊，並寫出改圖的一組完整配對。</p>
+<details class="note"><summary>展開解答</summary><p>原圖三個單點各有 2 個鄰居，三個雙點集合各有 3 個鄰居；全體有 3 個鄰居，滿足霍爾條件，而且沒有非空緊真子集，所以第一步任一條邊都可以。刪 C–3 後，{C} 的唯一鄰居是 1，成了緊真子集；A–1 雖仍相容，先選就會讓 C 無人可配。一組完整配對是 C–1、A–2、B–3。</p></details>
+<p>教材依據：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/dc95e4c49a084a02aa9ce4c838c4cdb6_ln5.pdf#page=16">MIT 6.042J Fall 2005，Week 5《Graphs》§§6–6.1，Theorem 6.1–6.2（印刷／PDF 第 15–17 頁）</a>。此處重述講義的強歸納分支，儀器圖與自查為本站自編。</p>
+</section>
+<section id="practice"><h2>自查：一開始配錯，能不能救回來？</h2>
+<p>A 可用 1 或 2，B 只能用 1。現有匹配只有 A–1。從沒配到的 B 出發，怎樣換邊才能讓兩項都配到？</p>
+<details><summary>展開解答</summary><p>交替路徑為 B→1→A→2。其中 1–A 是舊匹配。取消 A–1，改選 B–1、A–2，匹配從一條變兩條。B 不必有新的選項，重分配已有選項就能解決。</p></details></section>
+
+<footer><h2>來源與回讀</h2><p>教材依據：Oscar Levin，<a href="https://discrete.openmathbooks.org/dmoi4/sec_matchings.html">《Discrete Mathematics: An Open Introduction》第 4 版 §2.7 Matching in Bipartite Graphs</a>；度數雙重計數另參照 <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/0d1038c54d262f3cbab53c13d9935f8e_ln10.pdf#page=4">MIT 6.042J Week 10 §2.1（頁 4）</a>。共同門檻的寫法與自查為本站自編。</p>
+<p><a href="/principle-explorer-pages/mathematics/graph-coloring/">回讀：圖著色：怎麼證明顏色已經最少？</a> · <a href="/principle-explorer-pages/mathematics/graph-dag-scheduling/">下一篇：有向無環圖與排程</a> · <a href="/principle-explorer-pages/mathematics/units/graphs/">圖論單元篇目</a> · <a href="/principle-explorer-pages/mathematics/units/graphs/check/#hall-one-extra-slot">複習題</a></p></footer>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

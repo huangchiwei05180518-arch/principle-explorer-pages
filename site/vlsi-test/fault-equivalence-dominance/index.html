@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>等價與支配：哪些故障可從 ATPG 清單縮減？｜原理探索所</title>
+<meta name="description" content="縮減故障清單是為了少做一些向量搜尋。判準從可觀測的偵測集合出發。令 T(f) 為能在 Y 偵測故障 f 的所有合法二進位向量。若兩個故障的集合相等，可以選一個代表。若一個集合嚴格包含另一個，兩者的搜尋難度與可替代方向就有差別。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="故障等價|故障支配|Fault Collapsing">等價與支配：哪些故障可從 ATPG 清單縮減？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-test/previews/fault-equivalence-dominance.svg" width="520" height="140" alt="等價與支配：哪些故障可從 ATPG 清單縮減？" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">縮減故障清單是為了少做一些向量搜尋。判準從可觀測的偵測集合出發。令 T(f) 為能在 Y 偵測故障 f 的所有合法二進位向量。若兩個故障的集合相等，可以選一個代表。若一個集合嚴格包含另一個，兩者的搜尋難度與可替代方向就有差別。</p>
+<section id="detecting-sets"><h2>從上一課的矩陣讀集合</h2>
+<p>固定原本的多工器、觀測點 Y 和故障位置，逐欄收集值為 1 的列。先挑出容易看錯的幾欄：</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="從上一課的矩陣讀集合"><table data-reading-table="standard" aria-label="從上一課的矩陣讀集合">
+<thead>
+<tr>
+<th scope="col">故障</th>
+<th scope="col">T(f)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A→U/0、U/0、B/0</td>
+<td>{110,111}</td>
+</tr>
+<tr>
+<td>C/0、N/0、W/0</td>
+<td>{001,011}</td>
+</tr>
+<tr>
+<td>Y/0</td>
+<td>{001,011,110,111}</td>
+</tr>
+<tr>
+<td>A 線幹／0</td>
+<td>{101,110}</td>
+</tr>
+</tbody>
+</table></div>
+<p>第一組三欄相同，對目前的觀測與向量空間而言是偵測等價。一個向量擊中其代表，就同時擊中全組。A/0 和 A→U/0 只有 110 相同，兩邊各多一個不同的向量，所以重疊也不能當等價。</p>
+</section>
+<section id="dominance"><h2>支配方向用一個向量驗證</h2>
+<p>沿用講義用語：若 T(f) 包含 T(g)，稱 f 支配 g。Y/0 是支配的一方，A→U/0 是被支配的一方。動手產生測試時，保留集合較小的 A→U/0。只要找到 110 或 111，就也能偵測 Y/0。反過來，例如 001 能偵測 Y/0，卻偵測不到 A→U/0。</p>
+<p>先算或證明可測性。空集合雖然形式上被所有集合包含，卻沒有任何向量可當代表測試。也要檢查集合是在同一個合法輸入範圍和觀測點求出。改變可施加的向量或可觀測的輸出，舊的縮減表就要重新驗證。</p>
+</section>
+<section id="audit"><h2>保留對照表，最後回原始清單</h2>
+<p>一種實作是先把相同欄合成一組，記下所有成員。若某個非空集合嚴格包含仍保留的較小非空集合，就把較大的那個從待搜尋清單拿掉，記下它依賴哪個較小集合。最後拿實際找到的向量回到原始 18 個故障重算。代表故障的命中率與原始清單的總覆蓋率各有自己的分母。若只做了部分縮減或搜尋超時，原始矩陣能讓報告保留尚未證明的區域。</p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>T(A/0) 與 T(Y/0) 都含 110，可以刪 A/0 嗎？</p><details><summary>看解答</summary><p>不能。101 屬於 T(A/0) 但不屬於 T(Y/0)，兩個集合沒有包含關係。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>李建模《VLSI Test》4.1 PDF 第 4–5 頁，4.2 第 2–5 頁。用同一個多工器的偵測矩陣驗證縮減方向。</p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-test/fault-detection-coverage/">上一篇</a> <a href="/principle-explorer-pages/vlsi-test/fault-coverage-and-simulation/">返回單元</a> <a href="/principle-explorer-pages/vlsi-test/fault-simulation-dropping/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

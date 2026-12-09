@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<defs>
+<marker id="arrow0" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#1a6e60" stroke-width="2"/></marker>
+<marker id="arrow1" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#995029" stroke-width="2"/></marker>
+<marker id="arrow2" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#a04444" stroke-width="2"/></marker>
+<marker id="arrow3" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#49655b" stroke-width="2"/></marker>
+</defs>
+<rect width="640" height="262" fill="#edf4ef"/>
+<line x1="45.00" y1="132.00" x2="277.00" y2="132.00" stroke="#49655b" stroke-width="2" stroke-linecap="round"/>
+<line x1="160.00" y1="40.00" x2="160.00" y2="230.00" stroke="#49655b" stroke-width="2" stroke-linecap="round"/>
+<line x1="365.00" y1="132.00" x2="594.00" y2="132.00" stroke="#49655b" stroke-width="2" stroke-linecap="round"/>
+<line x1="480.00" y1="40.00" x2="480.00" y2="230.00" stroke="#49655b" stroke-width="2" stroke-linecap="round"/>
+<circle cx="95.00" cy="176.00" r="4" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<circle cx="385.75" cy="157.52" r="4" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<circle cx="124.00" cy="172.00" r="4" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<circle cx="427.80" cy="155.20" r="4" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<circle cx="127.00" cy="142.00" r="4" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<circle cx="432.15" cy="137.80" r="4" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<circle cx="141.00" cy="150.00" r="4" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<circle cx="452.45" cy="142.44" r="4" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<circle cx="160.00" cy="142.00" r="4" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<circle cx="480.00" cy="137.80" r="4" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<circle cx="172.00" cy="123.00" r="4" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<circle cx="497.40" cy="126.78" r="4" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<circle cx="180.00" cy="135.00" r="4" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<circle cx="509.00" cy="133.74" r="4" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<circle cx="197.00" cy="116.00" r="4" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<circle cx="533.65" cy="122.72" r="4" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<circle cx="203.00" cy="98.00" r="4" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<circle cx="542.35" cy="112.28" r="4" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<circle cx="223.00" cy="97.00" r="4" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<circle cx="571.35" cy="111.70" r="4" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<circle cx="152.00" cy="121.00" r="4" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<circle cx="468.40" cy="125.62" r="4" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<circle cx="191.00" cy="141.00" r="4" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<circle cx="524.95" cy="137.22" r="4" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<circle cx="113.00" cy="142.00" r="4" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<circle cx="411.85" cy="137.80" r="4" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<ellipse cx="160" cy="132" rx="83" ry="31" transform="rotate(-30 160 132)" fill="none" stroke="#1a6e60" stroke-width="3"/>
+<ellipse cx="480" cy="132" rx="111" ry="21" transform="rotate(-13 480 132)" fill="none" stroke="#1a6e60" stroke-width="3"/>
+<line x1="285.00" y1="132.00" x2="350.00" y2="132.00" stroke="#995029" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow1)"/>
+<text x="318.00" y="113.00" fill="#995029" font-size="27" font-weight="600" text-anchor="middle">AX</text>
+</svg>

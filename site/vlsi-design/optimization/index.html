@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>把同一個分割問題寫成 LP、ILP 和 SAT｜原理探索所</title>
+<meta name="description" content="線性規劃（LP）讓變數取連續值。整數線性規劃（ILP）要求整數值。加上整數限制後，求解器才能確保一個元件完整落在一側。SAT 則判定是否存在能同時滿足全部布林限制的指派。用同一個分割例，可看出它們各自回報什麼。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="ILP|LP 鬆弛|SAT">把同一個分割問題寫成 LP、ILP 和 SAT</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-design/previews/optimization.svg" width="520" height="140" alt="線性鬆弛下界為 0，整數最優值為 1。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">線性規劃（LP）讓變數取連續值。整數線性規劃（ILP）要求整數值。加上整數限制後，求解器才能確保一個元件完整落在一側。SAT 則判定是否存在能同時滿足全部布林限制的指派。用同一個分割例，可看出它們各自回報什麼。</p>
+<section id="integer-model"><h2>二元變數怎麼表示「割到」</h2>
+<p>五個元件 P、G、H、S、C 各用 xᵥ∈{0,1} 表示位置。0 為左、1 為右。限制 2≤Σᵥxᵥ≤3，讓兩區都放兩到三顆。沿用<a href="/principle-explorer-pages/vlsi-design/hypergraph/#hypergraph">前篇同一位全加器的三條內部網路</a>：p={P,H,S}、g={G,C}、h={H,C}。每條網路引入二元變數 yₑ。</p>
+<p>對同一網路 e 的任兩個端點 u、v 加兩條限制：</p>
+<pre data-language="text" aria-label="建模與推導"><code class="language-text">y_e &gt;= x_u - x_v
+y_e &gt;= x_v - x_u
+minimize y_p + y_g + y_h
+</code></pre>
+<p>當 u、v 分在兩邊，其中一式的右側一定是 1，迫使 yₑ=1。若所有端點同側，兩式右側都為 0，最小化會選 yₑ=0。這個等價依賴 yₑ 在目標裡有正成本。若 yₑ 還要用於其他限制，或成本為 0，應再寫完整的割線語意，不能假設求解器自行把它歸零。p 有三組端點對，g 和 h 各一組，總共 10 個這類不等式。</p>
+</section>
+<section id="cut-report-with-zero-weight"><h2>成本算對了，跨區清單也會對嗎？</h2>
+<p>沿用剛才的全加器。左區放 P、H、S，右區放 G、C。本輪令 g、h 的權重均為 1，p 的權重為 0，但工程師仍想列出所有實際跨區的網路。先看接線：p 的三個端點都在左區，g 的兩個端點都在右區，只有 h 的兩個端點分在兩側。所以清單應該只列 h。</p>
+<p>原本的不等式只替 y 設下限。p 的各端點位置都一樣，因此只得到 y<sub>p</sub> ≥ 0；y<sub>p</sub> = 0 或 1 都合法，也都不影響成本。g 有正權重，最小化會選 y<sub>g</sub> = 0；h 真的跨區，所以 y<sub>h</sub> = 1。也就是說，求解器若回報 (1, 0, 1)，成本仍是 1，但把這組值直接當作跨區清單，就會多報一條 p。</p>
+<p>若 y 只用來產生清單，可以從最後的 x 直接重算：同時有左、右端點才列入。如果 y 還要交給其他限制使用，就把「同時有兩側端點」寫回模型。以 n 表示這條網路的端點數，S 表示右區的端點數。除了保留原來的下限，再加：</p>
+<pre data-language="text" aria-label="跨區指示變數上限"><code class="language-text">y_e &lt;= S
+y_e &lt;= n - S</code></pre>
+<p>全部在左區時 S = 0，全部在右區時 n − S = 0，因此兩種情況都只能取 y<sub>e</sub> = 0。若兩側都有端點，這兩個上限都至少是 1，而先前任一組異側端點的下限要求 y<sub>e</sub> ≥ 1，所以只能取 1。現在就算不對 p 計費，報表也只會列 h。</p></section>
+<section id="linear-relaxation"><h2>為什麼放寬後會得到零成本</h2>
+<p>把所有二元變數放寬到 [0,1]，每個 x 都取 0.5，和是 2.5；各端點差是 0，所以可令 y 全部為 0。所有成本非負，因此 LP 最優值確實是 0。這份答案讓每個實體元件分成兩半。若一律四捨五入到 1，右區直接塞進五顆；即使另行挑兩或三顆取 1，也要重算跨區網路。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 560 301" role="img" aria-label="同一組元件在 LP 鬆弛中各半分配，畫面列出連續與整數最優割線" width="560" height="301" data-lesson-diagram=""><title>LP relaxation versus integer assignment</title><g font-family="Arial,sans-serif" fill="#1d343a"><text x="30" y="29" font-size="17">Relaxed assignment: every x = 1/2</text><text x="95" y="72" font-size="17">P</text><rect x="78" y="89" width="24" height="57" rx="3" fill="#d7eee6" stroke="#49716d"/><rect x="102" y="89" width="24" height="57" rx="3" fill="#f8e4bd" stroke="#49716d"/><text x="184" y="72" font-size="17">G</text><rect x="167" y="89" width="24" height="57" rx="3" fill="#d7eee6" stroke="#49716d"/><rect x="191" y="89" width="24" height="57" rx="3" fill="#f8e4bd" stroke="#49716d"/><text x="273" y="72" font-size="17">H</text><rect x="256" y="89" width="24" height="57" rx="3" fill="#d7eee6" stroke="#49716d"/><rect x="280" y="89" width="24" height="57" rx="3" fill="#f8e4bd" stroke="#49716d"/><text x="362" y="72" font-size="17">S</text><rect x="345" y="89" width="24" height="57" rx="3" fill="#d7eee6" stroke="#49716d"/><rect x="369" y="89" width="24" height="57" rx="3" fill="#f8e4bd" stroke="#49716d"/><text x="451" y="72" font-size="17">C</text><rect x="434" y="89" width="24" height="57" rx="3" fill="#d7eee6" stroke="#49716d"/><rect x="458" y="89" width="24" height="57" rx="3" fill="#f8e4bd" stroke="#49716d"/><text x="30" y="177" font-size="17">L weight = 2.5     R weight = 2.5     LP cut = 0</text><text x="30" y="233" font-size="17">Selected integer cut: 1</text><text x="30" y="259" font-size="17">Best integer cut: 1</text></g></svg><figcaption>同一組元件在 LP 鬆弛中各半分配，畫面列出連續與整數最優割線</figcaption></figure>
+<p>原整數問題的上界可用可行的 L={P,H,S}、R={G,C}，成本 1。零割會要求五顆同區，得不到合法解，所以下界也是 1。LP 值是原最小化問題的下界；這次它給 0，離整數答案 1 有一個單位。這份上下界的比較不依賴求解器輸出的順序。</p>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=l11-linear">走一遍講義的線性可行域</a></p></section>
+<section id="sat"><h2>SAT 要問哪個是非題</h2>
+<p>把 xᵥ 視為布林值。要禁止某條網路跨區，可對它的端點加 xᵤ↔xᵥ，等價為 (¬xᵤ∨xᵥ)∧(xᵤ∨¬xᵥ)。平衡也可用子句表示。例如五顆元件中「至多三顆在右區」，等價於每個四元組都至少有一個 x=0。再對每個四元組加「至少一個 x=1」，便能保證左區也至多三顆。</p>
+<p>若詢問成本 ≤0，就把三條網路的同區條件全加進去，建模結果是 UNSAT。若詢問成本 ≤1，讓每條網路有一個開關 yₑ，並以 (yₑ∨¬xᵤ∨xᵥ) 和 (yₑ∨xᵤ∨¬xᵥ) 表示「yₑ=0 才要求同區」。再對任兩個 y 加 (¬yₑ∨¬y𝒻)，限制最多一條割線。此時前面的成本 1 分區給出 SAT 的見證。成本上限要逐次修改，求解器回傳的單一 SAT 結果本身沒有宣告最優。</p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2>
+<p><strong>題目</strong>　若將兩區的容量限制拿掉，允許某一區為空，LP 與 ILP 最小成本各是多少？</p>
+<details><summary>看解答</summary><p><strong>核對</strong>　把所有 x 設成 0，所有 y 設成 0，放在同一側且沒有跨區網路。兩種模型都有成本 0 的解，目標非負，因此兩者最優值相同。原例最優值有差是因為容量條件遇上整數限制。</p></details>
+</section>
+<section id="zero-cut-report-check" data-reader-check><h2>自查｜求解器的跨區清單可信嗎？</h2><p>某個小電路已分好區：左區放 U、V，右區放 W、Z。網路 e = {U,V} 不計費，f = {V,W,Z} 的權重是 1。指示變數都是二元，原模型對同網路內的每對端點只加 y<sub>net</sub> ≥ x<sub>u</sub> − x<sub>v</sub> 和 y<sub>net</sub> ≥ x<sub>v</sub> − x<sub>u</sub>，目標是最小化 y<sub>f</sub>。求解器回報 (y<sub>e</sub>, y<sub>f</sub>) = (1, 1)。成本有算錯嗎？實際跨區清單該列哪一條？補上正文的兩個上限後，兩個指示值各是多少？</p>
+<details><summary>看解答</summary><p>成本 1 沒算錯。f 的端點 V 在左，W、Z 在右，異側端點迫使 y<sub>f</sub> = 1。e 兩端都在左，原下限只要求 y<sub>e</sub> ≥ 0；不計費使報 (1, 1) 和 (0, 1) 同樣最優，但實際清單只有 f。補上上限後，e 的右區端點數為 0，故 y<sub>e</sub> ≤ 0；f 的兩側端點數分別是 1、2，兩個上限不排除 1，而原下限要求 1。所以報表值應為 (0, 1)。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>台科 CS5140，L02《Modeling》PDF 第 2–8 頁（線性模型與二元分組），L10《Partitioning》PDF 第 7、30 頁（網表與超圖、帶權割線與面積平衡）。全加器割線、零權重報表、雙向限制與 SAT 見證為本站自編延伸。</p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-design/hypergraph/">上一篇</a> <a href="/principle-explorer-pages/vlsi-design/design-flow/">返回單元</a> <a href="/principle-explorer-pages/vlsi-design/dfg-asap-alap/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script><script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body></html>

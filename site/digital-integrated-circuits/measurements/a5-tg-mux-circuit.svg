@@ -1,0 +1,17 @@
+<svg class="mux-circuit" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 363" role="img" aria-label="D0 與 D1 各經一個 NMOS 和 PMOS 並聯的傳輸閘接到 Y。D0 的 NMOS／PMOS 分別接 S̄／S，D1 反之。"><title>D0 與 D1 各經一個 NMOS 和 PMOS 並聯的傳輸閘接到 Y。D0 的 NMOS／PMOS 分別接 S̄／S，D1 反之。</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="22" y="24" >S</text><path d="M37 20H62 M106 20H136" fill="none" stroke="#385451" stroke-width="1.65" /><path d="M62 8 L62 32 L96 20 Z" fill="none" stroke="#385451" stroke-width="2"/><circle cx="101" cy="20" r="5" fill="white" stroke="#385451" stroke-width="2"/><text x="144" y="24" >S̄</text><text x="193" y="24" >S̄ 是 S 的反相</text><text x="12" y="110" >D0</text><path d="M39 105H64 M64 83V127 M64 83H133 M64 127H133 M165 83H263V127H165" fill="none" stroke="#385451" stroke-width="1.65" /><circle cx="64" cy="105" r="2.5" fill="#385451"/><circle cx="263" cy="105" r="2.5" fill="#385451"/><g transform="rotate(90 149 83)"><g class="mos-device" color="#385451" data-device="MN0" data-type="n" data-state="on" transform="translate(149 83)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g></g><g transform="rotate(-90 149 127)"><g class="mos-device" color="#385451" data-device="MP0" data-type="p" data-state="on" transform="translate(149 127)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g></g><path d="M149 45V36 M149 179V189" fill="none" stroke="#385451" stroke-width="1.65" /><text x="161" y="40" >S̄</text><text x="161" y="189" >S</text><path d="M263 105H304" fill="none" stroke="#385451" stroke-width="1.65" /><text x="12" y="271" >D1</text><path d="M39 266H64 M64 244V288 M64 244H133 M64 288H133 M165 244H263V288H165" fill="none" stroke="#385451" stroke-width="1.65" /><circle cx="64" cy="266" r="2.5" fill="#385451"/><circle cx="263" cy="266" r="2.5" fill="#385451"/><g transform="rotate(90 149 244)"><g class="mos-device" color="#385451" data-device="MN1" data-type="n" data-state="on" transform="translate(149 244)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g></g><g transform="rotate(-90 149 288)"><g class="mos-device" color="#385451" data-device="MP1" data-type="p" data-state="on" transform="translate(149 288)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g></g><path d="M149 206V197 M149 340V350" fill="none" stroke="#385451" stroke-width="1.65" /><text x="161" y="201" >S</text><text x="161" y="350" >S̄</text><path d="M263 266H304" fill="none" stroke="#385451" stroke-width="1.65" /><path d="M304 105V266 M304 171H385 M340 171V190m-10 0h20m-20 6h20m-10 0v15m-9 0h18m-15 4h12m-9 4h6" fill="none" stroke="#385451" stroke-width="1.65" /><circle cx="304" cy="171" r="2.5" fill="#385451"/><circle cx="340" cy="171" r="2.5" fill="#385451"/><text x="390" y="175" >Y</text><text x="351" y="200" >20 fF</text><style>.mux-circuit .channel,.mux-circuit .gate-plate,.mux-circuit .gate-bubble{fill:none;stroke:#385451;stroke-width:2.3}</style></g></svg>

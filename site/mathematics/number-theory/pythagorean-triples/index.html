@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>畢氏三元組與平方數面積｜原理探索所</title><meta name="description" content="用互質與唯一分解找出所有正整數邊直角三角形，並用無窮下降證明面積不可能是平方數。"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head>
+<body><a class="skip" href="#main">跳至本文內容</a><header><a class="brand" href="/principle-explorer-pages/courses/">原理探索所</a><a href="/principle-explorer-pages/mathematics/units/divisibility/#extension">文章目錄</a></header>
+<main data-article-body id="main">
+<section class="hero"><div class="eyebrow">數論 / 整除與最大公因數 / 選讀</div><h1 data-search-alias="畢氏三元組|畢氏數|勾股數|勾股三元組|primitive Pythagorean triples">畢氏三元組與平方數面積</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/number-theory-pythagorean-triples.svg" width="520" height="152" alt="三、四、五直角三角形的奇數股、偶數股與斜邊，對應到 m²−n²、2mn、m²＋n²。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">只要選兩個互質、奇偶不同的正整數，就能造出一個三邊沒有公因數的整數直角三角形。反過來，每個這樣的三角形都能用同一個公式得到。把面積也拆成互質因數後，就能回答另一個問題：面積有可能剛好是一個平方數嗎？</p>
+</section>
+
+<section id="primitive-triples"><h2 data-topic-terms="本原畢氏三元組|本原勾股數|primitive triple">先約掉共同倍數</h2>
+<p>設兩股為 a、b，斜邊為 c，都取正整數，滿足 a²＋b²＝c²。若三邊的最大公因數為 d，三邊除以 d 後仍滿足等式。約到三邊的最大公因數為 1，就叫<strong>本原畢氏三元組</strong>。例如 (6, 8, 10) 約成 (3, 4, 5)。</p>
+<p>在本原三元組裡，任兩邊也互質。若某個質數整除其中兩邊，它會整除第三邊的平方，因而也整除第三邊，與本原矛盾。兩股因此不能同為偶數。兩股也不能同為奇數，因為奇數平方模 4 都是 1，兩個相加得 2，而平方模 4 只能是 0 或 1。以下把奇數股記作 a，偶數股記作 b。斜邊 c 因此為奇數。</p>
+</section>
+
+<section id="euclid-formula"><h2 data-topic-terms="歐幾里得公式|畢氏三元組公式|Euclid formula">把偶數股的平方拆成兩塊</h2>
+<p>從 (3, 4, 5) 開始，把斜邊與奇數股相加、相減，再各除以 2，得到 4 與 1。它們的乘積等於 (4/2)²，剛好各自也是平方。一般地，令 U＝(c＋a)/2、V＝(c−a)/2，則兩者都是正整數，且</p>
+<p class="eq">UV＝(c²−a²)/4＝(b/2)²。</p>
+<p>同時整除 U、V 的數會整除 U＋V＝c 及 U−V＝a。由於 a、c 互質，U、V 也互質。<strong>互質正整數的乘積若為平方，每一因數都是平方</strong>，因為依唯一分解，每個質數只在其中一個因數出現，而乘積裡它的指數為偶數。故可唯一寫成 U＝m²、V＝n²，其中 m＞n≥1。</p>
+<p class="eq">a＝m²−n²，b＝2mn，c＝m²＋n²。</p>
+<p>m、n 互質，因為它們的平方互質。又 m²＋n² 為奇數，所以 m、n 一奇一偶。反過來，拿任意一對符合條件的 m、n 代回去，平方展開就有 a²＋b²＝c²。因 a 是奇數，能同時整除 a 與 b 的質數必為奇質數，且必須整除 m 或 n。若還整除 m²−n²，就會整除另外一個，違反互質。因此得到的三元組確實本原。</p>
+<details data-reading-details><summary>自查｜從 (5, 12, 13) 反求 m、n</summary><p>奇數股是 5，斜邊是 13。所以 U＝9、V＝4，取正平方根得到 m＝3、n＝2。用公式重算偶數股是 12。</p></details>
+</section>
+
+<section id="square-area-descent"><h2 data-topic-terms="無窮下降法|平方數面積|費馬直角三角形定理|infinite descent|square area">若面積是平方，就會造出更小的反例</h2>
+<p>假設有一個整數邊直角三角形的面積是平方。從這些反例中選斜邊最短的一個。它必須本原：若三邊還能同除以 d＞1，面積也會除以 d²。整數邊直角三角形至少一股為偶數，所以約後的面積仍是整數。若原面積為 k²，便有 d² 整除 k²。比較質因數指數即知 d 整除 k，約後的面積 (k/d)² 仍是平方，斜邊卻更短。</p>
+<p>對這個本原反例，用上節公式把面積拆成四個正因數。</p>
+<p class="eq">ab/2＝mn(m＋n)(m−n)。</p>
+<p>這四個因數兩兩互質。m、n 互質，所以其中任一個若與 m＋n 或 m−n 有共同因數，該因數也會整除另一個。剩下 m＋n 與 m−n 都是奇數，共同的奇質因數會同時整除 2m、2n，仍不可能。由上節的平方判準，四個因數因此各是平方。寫作 m＝u²、n＝v²、m＋n＝g²、m−n＝h²。</p>
+<p>現在用 g、h 造一個小三角形。它們是奇數，且 g＞h＞0，所以 A＝(g＋h)/2、B＝(g−h)/2 都是正整數。</p>
+<p class="eq">A²＋B²＝(g²＋h²)/2＝m＝u²。</p>
+<p class="eq">AB/2＝(g²−h²)/8＝n/4＝(v/2)²。</p>
+<p>兩個奇數平方模 4 都是 1，所以 n＝(g²−h²)/2 是偶數。因 n＝v²，v 也是偶數，故 v/2 確為整數。於是 (A, B, u) 仍是整數邊、平方數面積的直角三角形，但新斜邊 u＝√m＜m²＋n²。這與「已選斜邊最短的反例」矛盾。這種從假設中的反例必能造出更小反例的證法，叫<strong>無窮下降法</strong>。</p>
+<details id="descent-check" data-reading-details><summary>自查｜新三角形也得先證本原嗎？</summary><p>不用。最開始是從所有整數邊、平方數面積的反例取最短斜邊。新三角形已符合那兩個條件，斜邊也更短，因此足以矛盾。</p></details>
+</section>
+
+<section id="sources"><h2>教材與回讀</h2>
+<p>對照 Karl-Dieter Crisman《Number Theory: In Context and Interactive》<a href="https://math.gordon.edu/ntic/ntic/section-pyth-triples.html">§3.4 的三元組分類與平方數面積</a>，以及該頁連到的 §3.7 平方整除與互質平方判準。本文用最小斜邊表述下降步驟，完整核對小三角形的面積仍是整數平方。</p>
+<p><a href="../fundamental-theorem-of-arithmetic/">回讀唯一分解</a> · <a href="../congruence/#modular-obstruction">回讀模 4 的平方判定</a> · <a href="/principle-explorer-pages/mathematics/units/divisibility/#extension">返回單元選讀</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

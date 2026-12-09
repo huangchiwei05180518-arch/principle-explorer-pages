@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同一串到達，怎麼走出兩條路徑？｜原理探索所</title>
+<meta name="description" content="把一串獨立時槽變成累積計數、幾何等待和簡單隨機漫步。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot">
+<main data-article-body id="main">
+<header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/stochastic-processes/">隨機過程</a> / <a href="/principle-explorer-pages/mathematics/stochastic-processes/discrete-processes/">伯努利過程與隨機漫步</a></p>
+<h1>同一串到達，怎麼走出兩條路徑？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/stochastic-processes/covers/bernoulli-and-random-walk.svg" width="650" height="160" alt="把一串獨立時槽變成累積計數、幾何等待和簡單隨機漫步。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">同一串資料可以累積成到達次數，也能畫成往左、往右的漫步位置。四個時槽記成
+0010。計數讀成 0、0、1、1；若有到達就往右一步，沒有就往左一步，位置則是
+−1、−2、−1、−2。</p>
+</header>
+<section id="bernoulli-process">
+<h2 data-topic-terms="伯努利過程|Bernoulli process">每格重新抽，才是伯努利過程</h2>
+<p>令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mi>i</mi></msub><annotation encoding="application/x-tex">X_i</annotation></semantics></math>
+表示第
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math>
+格是否到達。伯努利過程假設各格相互獨立，而且
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>X</mi><mi>i</mi></msub><mo>=</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>p</mi></mrow><annotation encoding="application/x-tex">P(X_i=1)=p</annotation></semantics></math>
+固定。沿用
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">p=1/4</annotation></semantics></math>。上篇整段共用一次抽取的模型雖然也有相同邊際，卻缺少這裡的獨立性。</p>
+<figure id="reader-visual" data-reader-visual>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 318 185" role="img" aria-label="輸入是 0010。計數讀成 0、0、1、1，位置讀成 −1、−2、−1、−2。" data-lesson-diagram>
+<text x="53" y="48" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Count</text>
+<text x="53" y="122" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Position</text>
+<polyline points="105.00,65.00 150.00,65.00 150.00,65.00 195.00,65.00 195.00,65.00 240.00,65.00 240.00,41.00 285.00,41.00 285.00,41.00" fill="none" stroke="#2c7261" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="105" cy="65" r="3" fill="#2c7261"/>
+<circle cx="150" cy="65" r="3" fill="#2c7261"/>
+<circle cx="195" cy="65" r="3" fill="#2c7261"/>
+<circle cx="240" cy="41" r="3" fill="#2c7261"/>
+<circle cx="285" cy="41" r="3" fill="#2c7261"/>
+<polyline points="105.00,109.00 150.00,127.00 195.00,145.00 240.00,127.00 285.00,145.00" fill="none" stroke="#a34b30" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="105" cy="109" r="3" fill="#a34b30"/>
+<circle cx="150" cy="127" r="3" fill="#a34b30"/>
+<circle cx="195" cy="145" r="3" fill="#a34b30"/>
+<circle cx="240" cy="127" r="3" fill="#a34b30"/>
+<circle cx="285" cy="145" r="3" fill="#a34b30"/>
+<text x="105" y="55" fill="#2c7261" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">0</text>
+<text x="150" y="55" fill="#2c7261" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">0</text>
+<text x="195" y="55" fill="#2c7261" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">0</text>
+<text x="240" y="31" fill="#2c7261" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">1</text>
+<text x="285" y="31" fill="#2c7261" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">1</text>
+<text x="105" y="99" fill="#a34b30" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">0</text>
+<text x="150" y="117" fill="#a34b30" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">−1</text>
+<text x="195" y="135" fill="#a34b30" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">−2</text>
+<text x="240" y="117" fill="#a34b30" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">−1</text>
+<text x="285" y="135" fill="#a34b30" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">−2</text>
+<text x="105" y="171" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Start</text>
+<text x="150" y="171" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">0</text>
+<text x="195" y="171" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">0</text>
+<text x="240" y="171" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">1</text>
+<text x="285" y="171" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">0</text>
+</svg>
+<figcaption>輸入是 0010。計數讀成 0、0、1、1，位置讀成 −1、−2、−1、−2。</figcaption>
+</figure>
+<p>令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>n</mi></msub><mo>=</mo><msub><mi>X</mi><mn>1</mn></msub><mo>+</mo><mi>⋯</mi><mo>+</mo><msub><mi>X</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">N_n=X_1+\cdots+X_n</annotation></semantics></math>，起點
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">N_0=0</annotation></semantics></math>。考慮整數
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>a</mi><mo>&lt;</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">0\le a&lt;b</annotation></semantics></math>，令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>=</mo><mi>b</mi><mo>−</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">m=b-a</annotation></semantics></math>。從第
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+格之後到第
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+格結束，新到達數為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>N</mi><mi>b</mi></msub><mo>−</mo><msub><mi>N</mi><mi>a</mi></msub></mrow><annotation encoding="application/x-tex">N_b-N_a</annotation></semantics></math>。其通式為
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>N</mi><mi>b</mi></msub><mo>−</mo><msub><mi>N</mi><mi>a</mi></msub><mo>=</mo><mi>k</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mrow><mo form="prefix" stretchy="true">(</mo><mfrac linethickness="0"><mi>m</mi><mi>k</mi></mfrac><mo form="postfix" stretchy="true">)</mo></mrow><msup><mi>p</mi><mi>k</mi></msup><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mo form="postfix" stretchy="false">)</mo><mrow><mi>m</mi><mo>−</mo><mi>k</mi></mrow></msup><mi>.</mi></mrow><annotation encoding="application/x-tex">
+P(N_b-N_a=k)=\binom{m}{k}p^k(1-p)^{m-k}.
+</annotation></semantics></math> 其中
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>0</mn><mo>,</mo><mi>…</mi><mo>,</mo><mi>m</mi></mrow><annotation encoding="application/x-tex">k=0,\ldots,m</annotation></semantics></math>。係數是在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math>
+格中選出
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math>
+個到達格，每個選法的機率由獨立性相乘。不重疊的時窗用到不同格子，因此增量獨立。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mn>2</mn></msub><annotation encoding="application/x-tex">N_2</annotation></semantics></math>
+與
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mn>3</mn></msub><annotation encoding="application/x-tex">N_3</annotation></semantics></math>
+共用前兩格，不能套用同一理由。</p>
+</section>
+<section id="first-arrival">
+<h2 data-topic-terms="首次到達|geometric waiting">第一次到達，把答案讀成格號</h2>
+<p>令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>T</mi><annotation encoding="application/x-tex">T</annotation></semantics></math>
+為第一次出現 1 的格號，從 1 起算。假設
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>p</mi><mo>&lt;</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">0&lt;p&lt;1</annotation></semantics></math>。前
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">t-1</annotation></semantics></math>
+格都是 0 且第
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+格是 1，便有
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>T</mi><mo>=</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>−</mo><mi>p</mi><msup><mo form="postfix" stretchy="false">)</mo><mrow><mi>t</mi><mo>−</mo><mn>1</mn></mrow></msup><mi>p</mi><mo>,</mo><mspace width="2.0em"></mspace><mi>t</mi><mo>=</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mi>…</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+P(T=t)=(1-p)^{t-1}p,\qquad t=1,2,\ldots .
+</annotation></semantics></math>
+同理，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>T</mi><mo>&gt;</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">T&gt;3</annotation></semantics></math>
+等價於前三格全空，代入
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">p=1/4</annotation></semantics></math>
+得
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>3</mn><mi>/</mi><mn>4</mn><msup><mo form="postfix" stretchy="false">)</mo><mn>3</mn></msup><mo>=</mo><mn>27</mn><mi>/</mi><mn>64</mn></mrow><annotation encoding="application/x-tex">(3/4)^3=27/64</annotation></semantics></math>。</p>
+</section>
+<section id="random-walk">
+<h2 data-topic-terms="隨機漫步|random walk">讓一步只能走左或走右</h2>
+<p>把每一格改記成
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><msub><mi>X</mi><mi>i</mi></msub><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2X_i-1</annotation></semantics></math>，則沒有到達時是
+−1，有到達時是 ＋1。從
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>0</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">S_0=0</annotation></semantics></math>
+開始累加，就得到簡單隨機漫步
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>n</mi></msub><annotation encoding="application/x-tex">S_n</annotation></semantics></math>。前
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>
+格有
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>N</mi><mi>n</mi></msub><annotation encoding="application/x-tex">N_n</annotation></semantics></math>
+次往右，另外
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><msub><mi>N</mi><mi>n</mi></msub></mrow><annotation encoding="application/x-tex">n-N_n</annotation></semantics></math>
+次往左，所以
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>n</mi></msub><mo>=</mo><mn>2</mn><msub><mi>N</mi><mi>n</mi></msub><mo>−</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">S_n=2N_n-n</annotation></semantics></math>。</p>
+<p>這個模型每步的平均位移是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mi>p</mi><mo>−</mo><mn>1</mn><mo>=</mo><mi>−</mi><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">2p-1=-1/2</annotation></semantics></math>。因此平均位置隨步數變成
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mi>n</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">-n/2</annotation></semantics></math>，個別路徑仍可能往右走。當
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>p</mi><mo>=</mo><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">p=1/2</annotation></semantics></math>
+時平均位移為零，路徑照樣會移動。</p>
+</section>
+<section id="bernoulli-conditioned-on-total">
+<h2 data-topic-terms="條件超幾何分布|conditional hypergeometric distribution">知道總數後，成功會落在哪幾格？</h2>
+<p>把獨立且每格成功率皆為 p 的伯努利過程分成前 n₁ 格與後 n₂ 格。分別記成功數為 X、Y。現在只知道 X+Y=m；這兩段在觀察總數之前獨立，但知道總數後，一段多成功一次，另一段就少一次。</p>
+<p>若 0&lt;p&lt;1、0≤m≤n₁+n₂，每個指定的 m 個成功位置都有相同機率 p<sup>m</sup>(1−p)<sup>n₁+n₂−m</sup>。所以在給定總數後，全部 C(n₁+n₂,m) 種位置集合等可能。若前段恰有 k 次成功，須從前段選 k 格、後段選 m−k 格。將兩段的選法相乘再除以總選法，得到超幾何分布：</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow><mi>P</mi><mo>(</mo><mi>X</mi><mo>=</mo><mi>k</mi><mo>|</mo><mi>X</mi><mo>+</mo><mi>Y</mi><mo>=</mo><mi>m</mi><mo>)</mo><mo>=</mo><mfrac><mrow><mi>C</mi><mo>(</mo><msub><mi>n</mi><mn>1</mn></msub><mo>,</mo><mi>k</mi><mo>)</mo><mi>C</mi><mo>(</mo><msub><mi>n</mi><mn>2</mn></msub><mo>,</mo><mi>m</mi><mo>−</mo><mi>k</mi><mo>)</mo></mrow><mrow><mi>C</mi><mo>(</mo><msub><mi>n</mi><mn>1</mn></msub><mo>+</mo><msub><mi>n</mi><mn>2</mn></msub><mo>,</mo><mi>m</mi><mo>)</mo></mrow></mfrac><mo>.</mo></mrow></math>
+<p>C(a,b) 表示從 a 格中選 b 格，不計順序。k 必須滿足 max(0,m−n₂)≤k≤min(m,n₁)，其他 k 的機率為零。若 p=0 或 p=1，只有「全失敗」或「全成功」那個總數可以條件化，而且位置已經確定。</p>
+<h3>算到底｜五格共來兩次，前兩格分到幾次？</h3>
+<p>前段有 2 格，後段有 3 格。給定總數 2，全部有 C(5,2)=10 種。前段 0 次：C(2,0)C(3,2)=3 種；前段 1 次：C(2,1)C(3,1)=6 種；前段 2 次：C(2,2)C(3,0)=1 種。因此三個機率依序是 3/10、6/10、1/10，加總為 1，前段平均為 (0×3+1×6+2×1)/10=4/5。也可從每一格入選機率 2/5 獨立核對平均：兩格乘 2/5 得 4/5，這一步不要求條件下各格獨立。</p>
+<h3>自查｜前後段成功率不同，還能直接數格子嗎？</h3>
+<p>前兩格每格成功率 1/2，最後一格是 3/4，三格仍互相獨立。給定三格共成功一次，求成功落在前兩格的機率。</p>
+<details class="note"><summary>核對答案</summary><p>唯一成功若在第 1 或第 2 格，兩種序列各是 1/16；若在最後格則是 3/16。除以三種合計的 5/16，前兩格合計得 2/5，而非三格等可能時的 2/3。不同成功率時，即使原本獨立，給定總數也不能直接把位置當等可能。</p></details>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜換一串封包紀錄</h2>
+<p>從零開始，把 0101 分別畫成累積計數和漫步位置。再換成機率問題：每格獨立，到達機率是 1/4。求「第一次到達恰在第 3 格」的機率，並寫出前三格必須是哪一串。</p>
+<details class="note"><summary>核對答案</summary><p>累積計數是 0、1、1、2。漫步位置是 −1、0、−1、0。第一次到達恰在第 3 格，前三格必須是 001：前兩格沒有到達，第三格有到達，所以機率是 (3/4)²×(1/4)＝9/64。第一次到達是在第 3 格<strong>之後</strong>則要求前三格都是 0，不是同一個事件。</p></details>
+</section>
+
+<footer>
+<h2>來源與回讀</h2><p>給定總數的計數依 <a href="https://www.kwcsangli.in/uploads/4--introduction-to-probability-model-s.ross-math-cs.blog_.ir_.pdf#page=116">Ross《Introduction to Probability Models》10e §3.2 例 3.2、式 (3.1)（印 99–100／PDF 116–117）</a>；五格算例與異率自查為本站改編。</p>
+<p>Bertsekas 與 Tsitsiklis《Introduction to Probability》2e
+§6.1，MIT 6.041SC 第 13 講，Ross《Introduction to Probability
+Models》10e §§4.1–4.2。 <a href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/pages/resource-index/">MIT 6.041SC 講義索引</a></p>
+<p><a href="/principle-explorer-pages/mathematics/geometric-waiting/#geometric-wait">幾何等待</a></p>
+<p><a href="/principle-explorer-pages/mathematics/stochastic-processes/lessons/poisson-arrivals/">讀下一篇</a> · <a href="/principle-explorer-pages/mathematics/stochastic-processes/discrete-processes/">回單元目錄</a></p>
+</footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>深度優先搜尋（DFS）與有向環偵測｜原理探索所</title>
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/algorithms/directed-graph-lessons.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css"><link rel="stylesheet" href="/principle-explorer-pages/algorithms/graph-step-figure.css">
+<link rel="stylesheet" href="/principle-explorer-pages/algorithms/figure-palette.css">
+</head>
+<body>
+<header><a href="/principle-explorer-pages/courses/">原理探索所</a> / 資工 / <a href="/principle-explorer-pages/algorithms/foundations/">演算法</a></header>
+<main data-article-body id="main">
+<h1 id="深度優先搜尋dfs與有向環偵測" data-search-alias="DFS、深度優先搜尋、有向圖、回邊、環偵測">深度優先搜尋（DFS）與有向環偵測</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/algorithms/dfs-directed-cycles/cover.svg" width="640" height="242" alt="A 先深入 B、C、D。新增紅色的 D 到 B 回邊後，B、C、D 形成一個有向環。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+
+<p>深度優先搜尋（depth-first
+search，DFS）會先沿一條路徑往深處探索，等這條支線處理完才退回岔路。它能找出從起點走得到的頂點，但不保證先找到最短路徑。要用
+DFS
+判斷<strong>有向圖</strong>是否有環，關鍵不是「這個點以前看過嗎」，而是「這個點還在目前往下走的路徑上嗎」。</p>
+
+<p>讀完本篇，你可以逐步判斷一條有向邊會觸發什麼動作，並在找到環時寫出一串能驗證的有向邊。</p>
+
+<section id="定義發現頂點不代表已經處理完"><h2>1.
+定義｜發現頂點，不代表已經處理完</h2>
+<p>有向邊
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>→</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">u\to v</annotation></semantics></math>
+只能從
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+走到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>。用<strong>鄰接串列</strong>記錄時，<code>adj[u]</code>
+裡放的是從
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+可以一步走到的頂點。DFS 在第一次進入
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+時標記它，然後依序檢查出邊；如果找到沒看過的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>，就先進入
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>，等它的搜尋返回才繼續掃
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+的下一條邊。這就是「先深入、再回來」。</p>
+<div class="table-scroll"><table data-reading-table="standard" data-reading-rows="DFS 三種狀態">
+<caption>DFS 查看一條出邊時的三種情況</caption><colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="header">
+<th scope="col">狀態</th>
+<th scope="col">什麼時候成立</th>
+<th scope="col">從
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+檢查
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>→</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">u\to v</annotation></semantics></math>
+時，如果
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>
+是這個狀態</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th scope="row">未發現</th>
+<td>還沒進入過這個頂點</td>
+<td>記下
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>
+的前驅，再深入
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math></td>
+</tr>
+<tr class="even">
+<th scope="row">探索中</th>
+<td>已進入，但還沒從這次呼叫返回</td>
+<td>這條邊會閉成一個有向環</td>
+</tr>
+<tr class="odd">
+<th scope="row">已完成</th>
+<td>出邊已掃完，這次呼叫也已處理完</td>
+<td>不再深入；不能憑這條邊判定有環</td>
+</tr>
+</tbody>
+</table>
+</div><p><strong>發現順序</strong>記錄何時進入頂點；<strong>完成順序</strong>記錄何時掃完它的出邊並結束呼叫。兩種順序記的是不同時點，排列不一定相同。從單一起點做
+DFS
+只會找出該點能到達的範圍；要檢查整張圖，回到外層逐點檢查，遇到仍未發現的頂點就再開一輪，並沿用同一份狀態。</p>
+</section>
+<section id="推導為什麼指回探索中就能證明有環"><h2>2.
+推導｜為什麼指回「探索中」就能證明有環？</h2>
+<p>當我們正在掃
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+的出邊，還在探索中的頂點正是目前的呼叫路徑。每次遞迴都是沿一條實際的有向邊下去，因此這條路徑從較早進入的點通到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>。</p>
+<figure id="active-path-cycle" data-reader-visual><img src="active-path-cycle.svg" width="540" height="186" loading="lazy" decoding="async" alt="目前的呼叫路徑沿 v、w 到 u。橘色虛線從 u 指回仍在探索中的 v，三條邊因此成環。"><figcaption>青線是還沒返回的呼叫路徑。順著青線走到 u，再沿橘色虛線回到 v。</figcaption></figure>
+<p>若此時有一條
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>→</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">u\to v</annotation></semantics></math>，而
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>
+還在探索中，先前的呼叫已經提供了從
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>
+到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+的有向路徑；現在再接上
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>→</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">u\to v</annotation></semantics></math>，就回到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>。這條閉合的路徑是可以逐邊檢查的證據。指向自己的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>→</mo><mi>u</mi></mrow><annotation encoding="application/x-tex">u\to u</annotation></semantics></math>
+也是環，不必先經過別的頂點。如果
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>
+已經完成，它已不在目前路徑上，不能用同樣的理由湊出
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>
+到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+的路。</p>
+<p>反過來，<strong>有向環一定會被全圖 DFS
+找到</strong>。假設搜尋沒有在其他地方先找到環。取這個環上第一個被發現的頂點
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mn>0</mn></msub><annotation encoding="application/x-tex">v_0</annotation></semantics></math>，此刻環上的其餘頂點都尚未發現。從
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mn>0</mn></msub><annotation encoding="application/x-tex">v_0</annotation></semantics></math>
+沿環向前走：每次掃到下一點，若它還沒發現，DFS
+就會深入；如果它已經被發現，由於它是在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mn>0</mn></msub><annotation encoding="application/x-tex">v_0</annotation></semantics></math>
+進入之後、結束之前首次發現的，也必定屬於
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mn>0</mn></msub><annotation encoding="application/x-tex">v_0</annotation></semantics></math>
+這一輪遞迴。於是，環上指回
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mn>0</mn></msub><annotation encoding="application/x-tex">v_0</annotation></semantics></math>
+的那條邊會在
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mn>0</mn></msub><annotation encoding="application/x-tex">v_0</annotation></semantics></math>
+尚未結束時被掃到。這時
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>v</mi><mn>0</mn></msub><annotation encoding="application/x-tex">v_0</annotation></semantics></math>
+是探索中，便能判定有環。</p>
+<p>因此，全圖搜尋若沒有遇到指向探索中頂點的邊，這張有向圖就沒有有向環，稱為<strong>有向無環圖</strong>（directed
+acyclic graph，DAG）。</p>
+</section>
+<section id="例題同樣是看過為何一條不算環另一條算"><h2>3.
+例題｜同樣是「看過」，為何一條不算環，另一條算？</h2>
+<p>固定頂點順序為 A、B、C、D、E，並從 A 先查 B、再查 C。請追蹤 A 掃到
+A→C 時，C 是否還在呼叫路徑上。</p>
+<figure id="example-graph" class="algorithm-step-figure" data-reader-visual data-step-figure data-step-workspace="sequential">
+<svg xmlns="http://www.w3.org/2000/svg" class="algorithm-trace-graphic" width="540" height="198" viewBox="0 0 540 198" role="img" aria-labelledby="dfs-step-title dfs-step-desc"><title id="dfs-step-title">Depth-first search active path and back edge</title><desc id="dfs-step-desc">A points to B and C, B points to C, and C points to D. The alternate case adds D to B. Check marks show completed vertices.</desc><defs><marker id="dfs-step-soft" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L8 5L1 9" stroke="var(--algorithm-edge)" stroke-width="2" fill="none"/></marker><marker id="dfs-step-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L8 5L1 9" stroke="var(--algorithm-active)" stroke-width="2" fill="none"/></marker><marker id="dfs-step-sand" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L8 5L1 9" stroke="var(--algorithm-focus)" stroke-width="2" fill="none"/></marker></defs><rect width="540" height="198" fill="var(--algorithm-plot)"/><path d="M84 78H153" fill="none" stroke="var(--algorithm-edge)" stroke-width="2" stroke-linecap="round" marker-end="url(#dfs-step-soft)"/><path d="M200 78H270" fill="none" stroke="var(--algorithm-edge)" stroke-width="2" stroke-linecap="round" marker-end="url(#dfs-step-soft)"/><path d="M316 78H386" fill="none" stroke="var(--algorithm-edge)" stroke-width="2" stroke-linecap="round" marker-end="url(#dfs-step-soft)"/><path d="M77 62Q176 -5 279 62" fill="none" stroke="var(--algorithm-edge)" stroke-width="2" stroke-linecap="round" marker-end="url(#dfs-step-soft)"/><g data-step-mark="1"><path d="M84 78H153" fill="none" stroke="var(--algorithm-active)" stroke-width="4" stroke-linecap="round" marker-end="url(#dfs-step-teal)"/><path d="M200 78H270" fill="none" stroke="var(--algorithm-active)" stroke-width="4" stroke-linecap="round" marker-end="url(#dfs-step-teal)"/><path d="M316 78H386" fill="none" stroke="var(--algorithm-active)" stroke-width="4" stroke-linecap="round" marker-end="url(#dfs-step-teal)"/></g><g data-step-mark="2"></g><g data-step-mark="3"><path d="M77 62Q176 -5 279 62" fill="none" stroke="var(--algorithm-focus)" stroke-width="4" stroke-linecap="round" marker-end="url(#dfs-step-sand)"/></g><g data-step-mark="4"><path d="M84 78H153" fill="none" stroke="var(--algorithm-active)" stroke-width="4" stroke-linecap="round" marker-end="url(#dfs-step-teal)"/><path d="M200 78H270" fill="none" stroke="var(--algorithm-active)" stroke-width="4" stroke-linecap="round" marker-end="url(#dfs-step-teal)"/><path d="M316 78H386" fill="none" stroke="var(--algorithm-active)" stroke-width="4" stroke-linecap="round" marker-end="url(#dfs-step-teal)"/><path d="M398 98Q296 157 191 98" fill="none" stroke="var(--algorithm-focus)" stroke-width="4" stroke-linecap="round" marker-end="url(#dfs-step-sand)" stroke-dasharray="7 5"/></g><circle cx="62" cy="78" r="19" fill="var(--algorithm-node)" stroke="var(--algorithm-edge)" stroke-width="2"/><text x="62" y="86" fill="var(--algorithm-label)" font-size="25">A</text><circle cx="178" cy="78" r="19" fill="var(--algorithm-node)" stroke="var(--algorithm-edge)" stroke-width="2"/><text x="178" y="86" fill="var(--algorithm-label)" font-size="25">B</text><circle cx="294" cy="78" r="19" fill="var(--algorithm-node)" stroke="var(--algorithm-edge)" stroke-width="2"/><text x="294" y="86" fill="var(--algorithm-label)" font-size="25">C</text><circle cx="410" cy="78" r="19" fill="var(--algorithm-node)" stroke="var(--algorithm-edge)" stroke-width="2"/><text x="410" y="86" fill="var(--algorithm-label)" font-size="25">D</text><circle cx="487" cy="39" r="19" fill="var(--algorithm-node)" stroke="var(--algorithm-edge)" stroke-width="2"/><text x="487" y="47" fill="var(--algorithm-label)" font-size="25">E</text><path d="M26 138H514" stroke="var(--algorithm-grid)"/><g data-step-mark="1"><circle cx="62" cy="78" r="22" fill="none" stroke="var(--algorithm-active)" stroke-width="3"/><circle cx="178" cy="78" r="22" fill="none" stroke="var(--algorithm-active)" stroke-width="3"/><circle cx="294" cy="78" r="22" fill="none" stroke="var(--algorithm-active)" stroke-width="3"/><circle cx="410" cy="78" r="22" fill="none" stroke="var(--algorithm-active)" stroke-width="3"/><text x="75" y="174" fill="var(--algorithm-edge)" font-size="21">Call path</text><rect x="129" y="149" width="50" height="35" fill="var(--algorithm-node)" stroke="var(--algorithm-active)" stroke-width="2"/><text x="154" y="175" fill="var(--algorithm-label)" font-size="25">A</text><rect x="209" y="149" width="50" height="35" fill="var(--algorithm-node)" stroke="var(--algorithm-edge)" stroke-width="2"/><text x="234" y="175" fill="var(--algorithm-label)" font-size="25">B</text><rect x="289" y="149" width="50" height="35" fill="var(--algorithm-node)" stroke="var(--algorithm-edge)" stroke-width="2"/><text x="314" y="175" fill="var(--algorithm-label)" font-size="25">C</text><rect x="369" y="149" width="50" height="35" fill="var(--algorithm-node)" stroke="var(--algorithm-edge)" stroke-width="2"/><text x="394" y="175" fill="var(--algorithm-label)" font-size="25">D</text></g><g data-step-mark="2"><text x="178" y="117" fill="var(--algorithm-edge)" font-size="22">✓</text><text x="294" y="117" fill="var(--algorithm-edge)" font-size="22">✓</text><text x="410" y="117" fill="var(--algorithm-edge)" font-size="22">✓</text><circle cx="62" cy="78" r="22" fill="none" stroke="var(--algorithm-active)" stroke-width="3"/><text x="75" y="174" fill="var(--algorithm-edge)" font-size="21">Call path</text><rect x="129" y="149" width="50" height="35" fill="var(--algorithm-node)" stroke="var(--algorithm-active)" stroke-width="2"/><text x="154" y="175" fill="var(--algorithm-label)" font-size="25">A</text></g><g data-step-mark="3"><text x="178" y="117" fill="var(--algorithm-edge)" font-size="22">✓</text><text x="294" y="117" fill="var(--algorithm-edge)" font-size="22">✓</text><text x="410" y="117" fill="var(--algorithm-edge)" font-size="22">✓</text><circle cx="62" cy="78" r="22" fill="none" stroke="var(--algorithm-active)" stroke-width="3"/><text x="75" y="174" fill="var(--algorithm-edge)" font-size="21">Call path</text><rect x="129" y="149" width="50" height="35" fill="var(--algorithm-node)" stroke="var(--algorithm-active)" stroke-width="2"/><text x="154" y="175" fill="var(--algorithm-label)" font-size="25">A</text></g><g data-step-mark="4"><circle cx="62" cy="78" r="22" fill="none" stroke="var(--algorithm-active)" stroke-width="3"/><circle cx="178" cy="78" r="22" fill="none" stroke="var(--algorithm-active)" stroke-width="3"/><circle cx="294" cy="78" r="22" fill="none" stroke="var(--algorithm-active)" stroke-width="3"/><circle cx="410" cy="78" r="22" fill="none" stroke="var(--algorithm-active)" stroke-width="3"/><text x="75" y="174" fill="var(--algorithm-edge)" font-size="21">Call path</text><rect x="129" y="149" width="50" height="35" fill="var(--algorithm-node)" stroke="var(--algorithm-active)" stroke-width="2"/><text x="154" y="175" fill="var(--algorithm-label)" font-size="25">A</text><rect x="209" y="149" width="50" height="35" fill="var(--algorithm-node)" stroke="var(--algorithm-edge)" stroke-width="2"/><text x="234" y="175" fill="var(--algorithm-label)" font-size="25">B</text><rect x="289" y="149" width="50" height="35" fill="var(--algorithm-node)" stroke="var(--algorithm-edge)" stroke-width="2"/><text x="314" y="175" fill="var(--algorithm-label)" font-size="25">C</text><rect x="369" y="149" width="50" height="35" fill="var(--algorithm-node)" stroke="var(--algorithm-edge)" stroke-width="2"/><text x="394" y="175" fill="var(--algorithm-label)" font-size="25">D</text></g></svg>
+<figcaption>青圈是還在呼叫路徑的點，✓ 表示已完成。橘線標出正在檢查的邊，虛線是最後一格才加上的 D→B。</figcaption>
+<ol class="step-figure-panels"><li data-step-label="深入"><p data-step-summary>先沿 A→B→C→D 深入。四點都還在探索，呼叫路徑一路延伸到 D。</p></li><li data-step-label="回到 A"><p data-step-summary>D、C、B 依序完成並返回，呼叫路徑只剩 A。</p></li><li data-step-label="查 A→C"><p data-step-summary>從 A 查 A→C 時，C 已完成，所以這條邊接不回目前的呼叫路徑。</p></li><li data-step-label="加 D→B"><p data-step-summary>換到有 D→B 的情況，再走到 D。B 還在呼叫路徑，於是 B→C→D→B 成環。</p></li></ol>
+</figure>
+<p>有向邊為 A→B、A→C、B→C、C→D。搜尋沿 A→B→C→D 進入，依序完成
+D、C、B，回到 A 才查 A→C。這時 C 雖然看過，卻已完成；全圖最後還會從 E
+開始一輪。此圖沒有有向環。</p>
+<p>只新增 <strong>D→B</strong>，其他順序不改。掃 D 的出邊時，B
+還在目前的呼叫路徑 A→B→C→D 上。從 B 順著這條路到 D，再沿 D→B 返回，得到
+<strong>B→C→D→B</strong>。A
+雖然也在探索中，卻不是回邊的終點，不應放進這個環。</p>
+</section>
+<section id="dfs-edge-types">
+<h2>已完成的頂點：怎麼分前向邊與交叉邊？</h2>
+<p>在 <a href="/principle-explorer-pages/algorithms/bfs-shortest-path/#queue">BFS 的排隊做法</a>裡，先標記是為了不重複入隊；DFS 還要保留「沿哪條邊首次到達」和「何時返回」。在一輪固定掃描順序下，把每條讓 DFS 首次找到頂點的邊留下，就得到 DFS 樹；若全圖從多個起點重新開始，得到的是多棵樹，也叫 DFS 森林。</p>
+<ul>
+<li><b>樹邊：</b>沿這條邊第一次發現終點，所以它會留在 DFS 樹上。</li>
+<li><b>回邊：</b>終點仍在目前呼叫路徑上，從終點沿樹邊可回到起點。自環也在這一類。</li>
+<li><b>前向邊：</b>不是樹邊，但終點已經完成，而且是起點的後代；沿樹邊由起點往下，仍能走到終點。</li>
+<li><b>交叉邊：</b>終點已經完成，但不在起點的後代中；它可能在同一棵樹的另一支，也可能在較早完成的另一棵樹。</li>
+</ul>
+<p>例如 A 的出邊依序指向 B、C、D，另有 B → C、D → C；C 沒有出邊。從 A 先走 A → B → C，所以 A → B、B → C 是樹邊。返回 A 後才掃到 A → C，C 已完成、也是 A 的後代，所以是<b>前向邊</b>。之後沿 A → D 進入 D，再掃 D → C；C 雖然也已完成，卻不是 D 的後代，所以是<b>交叉邊</b>。只知道 C 已完成，不夠分辨這兩類，但足以知道這兩條邊都不是回邊。</p>
+<p>若還有 E → C，且外層等 A 這棵樹完成後才從 E 重新開始，E → C 也是交叉邊：它跨到較早完成的<b>另一棵樹</b>。這跟 D → C 跨同一棵樹的兩支不同，但判法一致。</p>
+<figure data-reader-visual><img src="dfs-edge-types-diagram.svg" width="340" height="244" loading="lazy" alt="A 到 B、B 到 C、A 到 D 是樹邊。A 到 C 指向自己的後代，是前向邊；D 到 C 跨同一棵樹的兩支，E 到 C 跨兩棵樹，都是交叉邊。"><figcaption>實線留下 DFS 森林；虛線按起點與終點在森林裡的位置分類。<a href="#active-path-cycle">回邊另見呼叫路徑圖</a>。</figcaption></figure>
+<p><b>自查：</b>回到原來只含 A、B、C、D 的圖，把 A 的出邊順序換成 C、B、D。仍從 A 開始，請分別判斷 A → C、B → C、D → C 的類型，並說明 C 在哪一支首次被發現。</p>
+<details><summary>核對三條邊的類型</summary><p>C 是 A 首先直接發現的，所以 A → C 變成樹邊。C 沒有出邊，會在 A 探索 B 之前完成；B → C 和 D → C 都指向同一個已完成且不在各自子樹的頂點，兩條都是交叉邊。圖沒改，改的是搜尋先後，因此樹邊與前向邊可能改變。</p></details>
+<p>四類邊與呼叫路徑的區別對照 <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-fall-2011/e59f8a55929028498953691891229a17_MIT6_006F11_lec14.pdf#page=3">MIT 6.006 第 14 講第 3 頁（圖 4、5）</a>；上面的 DFS 森林圖與四點換序題為本站自編。</p>
+</section>
+<section id="python回傳一個可驗證的環"><h2>4. Python｜回傳一個可驗證的環</h2>
+<p>程式假定頂點編號為 <code>0</code> 到 <code>len(adj) - 1</code>；例如
+<code>adj[0] = [1, 2]</code> 表示 0
+有兩條出邊：0→1、0→2。空串列表示沒有出邊，仍須保留該頂點的位置。<code>state</code>
+用 0、1、2 表示未發現、探索中、已完成；<code>parent[v]</code>
+記錄首次帶我們走到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>
+的頂點。</p>
+<p>當
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>→</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">u\to v</annotation></semantics></math>
+指向探索中的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>，沿
+<code>parent</code> 取得的是從
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+往回到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>
+的順序。<code>path[::-1]</code> 把它反過來，恢復沿原圖箭頭由
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>
+走到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>
+的順序。最後把
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>
+再接一次，就表示
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>→</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">u\to v</annotation></semantics></math>
+把路徑閉合。沒有環時回傳 <code>None</code>。</p>
+<pre class="python" tabindex="0" aria-label="DFS Python 程式，可在區塊內水平捲動" data-language="python"><code id="dfs-code">def find_cycle(adj):
+    state = [0] * len(adj)
+    parent = [-1] * len(adj)
+
+    def visit(u):
+        state[u] = 1
+        for v in adj[u]:
+            if state[v] == 0:
+                parent[v] = u
+                cycle = visit(v)
+                if cycle is not None:
+                    return cycle
+            elif state[v] == 1:
+                path = [u]
+                while path[-1] != v:
+                    path.append(parent[path[-1]])
+                return path[::-1] + [v]
+        state[u] = 2
+        return None
+
+    for u in range(len(adj)):
+        if state[u] == 0:
+            cycle = visit(u)
+            if cycle is not None:
+                return cycle
+    return None
+</code></pre><p>用 0 到 4 對應 A 到 E，原圖是
+<code>[[1, 2], [2], [3], [], []]</code>，回傳 <code>None</code>。加上
+D→B 後，第四個串列改成 <code>[1]</code>，回傳
+<code>[1, 2, 3, 1]</code>。程式找到一個環就停止，不列舉所有環，也不保證找到最短的環。提早返回時不用再補標記，因為整次搜尋已結束，狀態也不會留給下一次呼叫。</p>
+</section>
+<section id="成本與使用界線"><h2>5. 成本與使用界線</h2>
+<p>若圖用鄰接串列表示，外層檢查
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+個頂點，每個頂點至多進入一次、每條出邊至多掃一次。找到環後只回溯一次，最多經過
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+個頂點，故總時間為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>V</mi><mo>+</mo><mi>E</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(V+E)</annotation></semantics></math>。狀態、前驅、最多
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math>
+層的呼叫堆疊，以及回傳的環都只需要
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>V</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">O(V)</annotation></semantics></math>
+空間，不計輸入圖本身。</p>
+<p>上述判準適用於<strong>有向圖</strong>。無向邊若以兩個方向存入鄰接串列，沿邊到子節點後看到的反向邊，可能只是同一條邊，不可直接套用這篇的判準。對很深的圖，Python
+遞迴可能撞到深度上限；實務上可改用明確的堆疊，每層記錄頂點及下一條待查出邊，保留相同的進入、完成時機。</p>
+</section>
+<section id="自查" data-reader-check=""><h2>自查</h2>
+<p>保留例題的原圖，不加 D→B，改加 <strong>E→E</strong>。只從 A 開始一次
+DFS，會找到這個環嗎？全圖 DFS 會回傳什麼？</p>
+<details>
+<summary>
+查看 DFS 自查解答
+</summary>
+<p>只從 A 不會找到，因為 A 到不了
+E。「這一輪沒找到」只能談這個起點看得到的範圍。全圖 DFS 結束 A
+的那一輪後，會進入仍未發現的 E；掃 E→E 時，E 自己仍在探索中，因此回傳
+E→E，程式結果是 <code>[4, 4]</code>。</p>
+</details>
+</section>
+<section id="參考教材"><h2>參考教材</h2>
+<ul>
+<li>MIT 6.006（2020 春），<a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/f3e349e0eb3288592289d2c81e0c4f4d_MIT6_006S20_lec10.pdf">Lecture
+10</a> pp. 2–4 與 <a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/d9265b3b33d238ff914b0223ac8e7628_MIT6_006S20_r10.pdf">Recitation
+10</a> pp. 1–3：單源／全圖搜尋、可達性和回邊判準。</li>
+<li>Jeff Erickson，<a href="https://jeffe.cs.illinois.edu/teaching/algorithms/book/06-dfs.pdf">《Algorithms》</a>
+1e（2019），§§6.1–6.2：進入與完成時機、三種狀態。</li>
+<li>Sedgewick、Wayne，《Algorithms》4e（2011），§4.2 原作者配套 <a href="https://raw.githubusercontent.com/kevin-wayne/algs4/master/src/main/java/edu/princeton/cs/algs4/DirectedCycle.java">DirectedCycle</a>：用前驅和目前堆疊還原一個環。本文圖、測例與
+Python 程式為本站自編。</li>
+</ul>
+</section>
+<noscript><nav aria-label="課程導覽"><a href="/principle-explorer-pages/algorithms/bellman-ford/">上一篇</a> · <a href="/principle-explorer-pages/algorithms/topological-sort/">下一篇</a> · <a href="/principle-explorer-pages/algorithms/units/shortest-paths/#article-directory">回單元目錄</a></nav></noscript>
+</main>
+<script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

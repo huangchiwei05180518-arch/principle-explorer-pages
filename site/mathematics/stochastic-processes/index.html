@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>隨機過程｜原理探索所</title>
+<meta name="description" content="從同一個網路入口觀察時間。讀出封包的路徑、等待與排隊，再問前後兩格有何關聯。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+<link rel="stylesheet" href="/principle-explorer-pages/courses/entry.css">
+</head>
+<body class="unit-index course-index" data-atlas-domain="domain-math">
+<main class="unit-page course-portal" data-course-portal="stochastic-processes">
+<header class="unit-intro" data-course-hero>
+<div class="course-hero-copy">
+<h1>隨機過程</h1><p class="unit-summary">從同一個網路入口觀察時間。讀出封包的路徑、等待與排隊，再問前後兩格有何關聯。讀完可以用觀測資料檢查獨立、穩態和時間依賴的模型假設。</p>
+<p class="unit-count">10 個單元 · 26 篇正課＋1 篇選修</p>
+<nav class="directory-actions" aria-label="課程操作"><a class="unit-link" href="/principle-explorer-pages/mathematics/stochastic-processes/lessons/sample-paths/">讀第一篇</a><a class="unit-link" href="#unit-list">單元目錄</a></nav>
+<a class="course-resume" data-course-resume hidden href="#unit-list"><span class="course-resume-label">繼續閱讀</span><strong data-resume-title></strong><span data-resume-section></span></a>
+</div>
+<figure class="course-preview">
+<img src="/principle-explorer-pages/mathematics/stochastic-processes/arrival-steps.svg" width="530" height="185" style="display:block;width:100%;height:auto" alt="時間軸上有兩個到達點，每到一次，累積計數就升一格。">
+<figcaption>同一串到達點，可以讀成隨時間增加的累積計數。</figcaption>
+<a class="course-preview-link" href="/principle-explorer-pages/mathematics/stochastic-processes/lessons/poisson-arrivals/">看連續到達</a>
+</figure>
+</header>
+<section class="unit-section unit-directory" id="unit-list"><h2>單元目錄</h2>
+<p class="directory-time-note">單元時間按正文文字量粗估，約以每分鐘 225 個中文字當量計算，不含選讀、逐步推導、程式操作與練習。</p>
+<ol id="curriculum-directory" data-directory="units" aria-label="單元目錄">
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/stochastic-processes/time-dependence/"><span class="directory-number">01</span><span class="directory-copy"><strong>樣本路徑與時間依賴</strong><span class="directory-note">同一張時槽表可以沿一列看路徑，也能讀一欄或多欄看機率。</span></span><span class="directory-meta"><span class="directory-count">2 篇</span><span class="directory-estimate">正文 約 5–10 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/stochastic-processes/discrete-processes/"><span class="directory-number">02</span><span class="directory-copy"><strong>伯努利過程與隨機漫步</strong><span class="directory-note">由獨立時槽讀出累積到達數、首次到達與左右走動的位置。</span></span><span class="directory-meta"><span class="directory-count">1 篇</span><span class="directory-estimate">正文 約 5 分鐘內</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/stochastic-processes/continuous-arrivals/"><span class="directory-number">03</span><span class="directory-copy"><strong>Poisson 過程與連續到達</strong><span class="directory-note">在同一條時間軸上看累積計數、時窗增量、到達間隔與分流。</span></span><span class="directory-meta"><span class="directory-count">2 篇</span><span class="directory-estimate">正文 約 5–10 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/stochastic-processes/discrete-markov-chains/"><span class="directory-number">04</span><span class="directory-copy"><strong>離散時間 Markov 鏈</strong><span class="directory-note">用高低負載建立轉移矩陣，再比較兩步、首次到達與穩態。</span></span><span class="directory-meta"><span class="directory-count">5 篇</span><span class="directory-estimate">正文 約 15–30 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/stochastic-processes/continuous-markov-chains/"><span class="directory-number">05</span><span class="directory-copy"><strong>連續時間 Markov 鏈與佇列</strong><span class="directory-note">在同一張率圖上找生成矩陣及 M/M/1 的平衡條件。</span></span><span class="directory-meta"><span class="directory-count">2 篇</span><span class="directory-estimate">正文 約 5–10 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/stochastic-processes/renewal-processes/"><span class="directory-number">06</span><span class="directory-copy"><strong>更新過程與長期報酬</strong><span class="directory-note">先從間隔數出更新次數，再比較每週期和每小時的平均。</span></span><span class="directory-meta"><span class="directory-count">3 篇</span><span class="directory-estimate">正文 約 10–20 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/stochastic-processes/martingales-and-brownian-motion/"><span class="directory-number">07</span><span class="directory-copy"><strong>鞅與 Brownian 運動</strong><span class="directory-note">先看知道過去後的條件平均，再用連續路徑的增量與對稱性求碰線機率。</span></span><span class="directory-meta"><span class="directory-count">4 篇</span><span class="directory-estimate">正文 約 5–15 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/stochastic-processes/stationarity/"><span class="directory-number">08</span><span class="directory-copy"><strong>平穩性與延遲相關</strong><span class="directory-note">移動觀察窗比較聯合分布，再以同一條負載鏈算延遲自共變異。</span></span><span class="directory-meta"><span class="directory-count">1 篇</span><span class="directory-estimate">正文 約 5 分鐘內</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/stochastic-processes/linear-filtering-and-estimation/"><span class="directory-number">09</span><span class="directory-copy"><strong>線性濾波與估計</strong><span class="directory-note">從相關算輸出譜，比較即時估計與離線平滑，再用有限資料估譜。</span></span><span class="directory-meta"><span class="directory-count">6 篇</span><span class="directory-estimate">正文 約 15–25 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/mathematics/stochastic-processes/signal-spectrum/"><span class="directory-number">選修</span><span class="directory-copy"><strong>從延遲相關到功率頻譜</strong><span class="directory-note">工程選讀。用兩點平均看白雜訊如何產生相關，以及哪個頻率被消掉。</span></span><span class="directory-meta"><span class="directory-count">1 篇</span><span class="directory-estimate">正文 約 5 分鐘內</span></span></a></li>
+</ol>
+</section>
+<section class="unit-section unit-guide" id="prerequisites"><h2>先備</h2>
+<p>從<a href="/principle-explorer-pages/mathematics/probability/">機率</a>的條件與聯合分布、期望和指數分布接續。離散 Markov 鏈用到矩陣乘法，連續時間的率方程用到微分。最後一單元是工程選讀，需複數指數與離散時間傅立葉轉換。</p>
+</section>
+<footer class="unit-footer"><a class="unit-link" href="/principle-explorer-pages/courses/#domain-math">返回數學課程總覽</a></footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

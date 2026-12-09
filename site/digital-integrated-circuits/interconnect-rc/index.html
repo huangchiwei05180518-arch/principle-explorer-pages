@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>連線也有電阻與電容｜原理探索所</title>
+<meta name="description" content="連線也有電阻與電容">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>連線也有電阻與電容</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/interconnect-rc-cover.svg" width="520" height="152" alt="驅動器與負載之間的金屬線具有電阻與電容。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">上一節把負載電容直接接到反相器的輸出。若接收端離得遠，還要算輸出走過那條線要花多久。金屬線本身有電阻，也會對周圍導體形成電容。即使接收端不變，拉長線也可能讓訊號晚到。</p>
+<section id="section-1"><h2>從版圖長寬估線阻</h2><p>同一層、同樣厚度的矩形導線，可用 <span class="math-inline">R<sub>wire</sub>=R<sub>s</sub> L/W</span> 估算。<span class="math-inline">R<sub>s</sub></span> 是片電阻，單位為 Ω／方塊。把一條長 10 µm、寬 0.5 µm 的線想成沿長度串了 20 個正方形。若練習指定 <span class="math-inline">R<sub>s</sub>=10</span> Ω／方塊，線阻就是 200 Ω。這些數字用來練習，實際參數由製程提供。</p>
+<p>線對周圍導體的電容可以先從平行板近似 <span class="math-inline">C ≈ ε A/d</span> 理解。金屬面積越大，或與參考導體距離越近，這一部分的電容越大。實際版圖還要考慮邊緣電場與鄰線耦合。因此加寬雖然會降低線阻，可能也會增加電容，不能只看一項。</p>
+</section><section id="section-2"><h2>同一顆反相器，接上同一個 20 fF</h2><p>用一個簡化模型比較短線和長線。取驅動電阻 1 kΩ，接收端負載 20 fF。長線的線阻為 200 Ω、線電容為 10 fF。把線電容的一半放在線的近端，另一半放在遠端，得到一個 π 型等效電路。</p><figure><img src="/principle-explorer-pages/digital-integrated-circuits/previews/interconnect-pi-network.svg" width="520" height="174" alt="1 kΩ 驅動電阻後接 5 fF 近端電容，再經 200 Ω 線阻接到 25 fF 遠端總電容。"><figcaption>近端是 5 fF，遠端是 5 fF 線電容加 20 fF 負載。</figcaption></figure>
+<div class="table-scroll"><table data-reading-table="standard" aria-label="不同接線的遠端 Elmore 時間估計">
+<thead>
+<tr>
+<th>接線</th>
+<th>遠端的 Elmore 時間估計</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>忽略線阻與線電容</td>
+<td><span class="math-inline">1 kΩ × 20 fF=20 ps</span></td>
+</tr>
+<tr>
+<td>納入線阻與線電容</td>
+<td><span class="math-inline">1 kΩ × 30 fF+0.2 kΩ × 25 fF=35 ps</span></td>
+</tr>
+</tbody>
+</table></div>
+<p>驅動電阻上游要提供全部 30 fF 的充電電流。線阻只承擔往遠端的部分，因此乘 25 fF。這裡算的是 RC 網路的一階矩，用來比較路徑，與上一節從波形讀取的 50% 交越時間是不同的量。</p>
+<p><b>自我檢查</b>　若只增加近端電容，哪個乘積變大？只有驅動電阻那一項，因為新增的電容位於線阻之前。</p>
+<p>教材對照採周世傑 A4.1《Circuit Characterization and Performance Estimation》PDF 第 1、8–9 頁，互連例題與參數為本課自製。</p>
+</section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/">返回課程</a> <a href="/principle-explorer-pages/digital-integrated-circuits/interconnect-coupling/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

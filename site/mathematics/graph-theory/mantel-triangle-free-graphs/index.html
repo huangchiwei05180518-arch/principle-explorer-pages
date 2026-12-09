@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mantel 定理：禁止三角形的最大邊數｜原理探索所</title><meta name="description" content="用邊兩端的度數不等式，證明無三角形圖的精確邊數界。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/graph-theory/">圖論</a> / <a href="/principle-explorer-pages/mathematics/graph-theory/ramsey-and-extremal-graphs/">Ramsey 與極值圖論</a></p>
+<h1>Mantel 定理：禁止三角形的最大邊數</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/graph-theory/covers/mantel-triangle-free-graphs.svg" width="650" height="166" alt="用邊兩端的度數不等式，證明無三角形圖的精確邊數界。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead"><strong>Mantel 定理</strong>給出無三角形圖的最大邊數：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 個頂點至多有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">⌊</mo><msup><mi>n</mi><mn>2</mn></msup><mi>/</mi><mn>4</mn><mo form="postfix" stretchy="false">⌋</mo></mrow><annotation encoding="application/x-tex">\lfloor n^2/4\rfloor</annotation></semantics></math> 條邊。證明從一條邊的兩端開始。只要它們有一個共同鄰點，就會和這條邊一起形成三角形。</p></header>
+<section id="disjoint-neighborhoods">
+<h2 data-topic-terms="無三角形的鄰集">鄰集不重疊，每條邊給出一個界</h2>
+<p>令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">d(v)</annotation></semantics></math> 為頂點 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 的度數。對於無三角形的有限簡單圖，若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mi>v</mi></mrow><annotation encoding="application/x-tex">uv</annotation></semantics></math> 是一條邊，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>,</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">u,v</annotation></semantics></math> 的鄰集不可能重疊。因此</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo form="prefix" stretchy="false">(</mo><mi>u</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mi>d</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>≤</mo><mi>n</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+d(u)+d(v)\le n.
+</annotation></semantics></math></p>
+<p>注意，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 會出現在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 的鄰集，而 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 會出現在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 的鄰集，它們是不同的頂點，也分別算在兩側。</p>
+
+</section>
+<section id="mantel-edge-bound">
+<h2 data-topic-terms="Mantel 定理|Mantel theorem">對每條邊加總，度數變成平方</h2>
+<p>若圖有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> 條邊，把上述不等式對所有邊相加，右邊是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mi>m</mi></mrow><annotation encoding="application/x-tex">nm</annotation></semantics></math>。左邊的每個 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">d(v)</annotation></semantics></math> 恰出現 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">d(v)</annotation></semantics></math> 次，因為每條碰到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 的邊都算它一次。於是</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><munder><mo>∑</mo><mi>v</mi></munder><mi>d</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><msup><mo form="postfix" stretchy="false">)</mo><mn>2</mn></msup><mo>≤</mo><mi>n</mi><mi>m</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\sum_v d(v)^2\le nm.
+</annotation></semantics></math></p>
+<p>另一方面，握手定理給 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mo>∑</mo><mi>v</mi></msub><mi>d</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mn>2</mn><mi>m</mi></mrow><annotation encoding="application/x-tex">\sum_v d(v)=2m</annotation></semantics></math>，Cauchy–Schwarz 給 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mi>m</mi><msup><mo form="postfix" stretchy="false">)</mo><mn>2</mn></msup><mo>≤</mo><mi>n</mi><msub><mo>∑</mo><mi>v</mi></msub><mi>d</mi><mo form="prefix" stretchy="false">(</mo><mi>v</mi><msup><mo form="postfix" stretchy="false">)</mo><mn>2</mn></msup></mrow><annotation encoding="application/x-tex">(2m)^2\le n\sum_v d(v)^2</annotation></semantics></math>。合起來就是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><msup><mi>m</mi><mn>2</mn></msup><mo>≤</mo><msup><mi>n</mi><mn>2</mn></msup><mi>m</mi></mrow><annotation encoding="application/x-tex">4m^2\le n^2m</annotation></semantics></math>。若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">m&gt;0</annotation></semantics></math>，除以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> 得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo>≤</mo><msup><mi>n</mi><mn>2</mn></msup><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">m\le n^2/4</annotation></semantics></math>。沒有邊時界也成立。邊數是整數，因此取下整。</p>
+</section>
+<section id="balanced-bipartite-extremum">
+<h2 data-topic-terms="平衡二分圖達界">平衡分組恰能達界</h2>
+<p>分成大小分別為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">⌊</mo><mi>n</mi><mi>/</mi><mn>2</mn><mo form="postfix" stretchy="false">⌋</mo></mrow><annotation encoding="application/x-tex">\lfloor n/2\rfloor</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">⌈</mo><mi>n</mi><mi>/</mi><mn>2</mn><mo form="postfix" stretchy="false">⌉</mo></mrow><annotation encoding="application/x-tex">\lceil n/2\rceil</annotation></semantics></math> 的兩組，只把跨組的邊全接起來。三點至少有兩點同組，而同組沒有邊，因此不可能有三角形。跨組邊數恰為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">⌊</mo><msup><mi>n</mi><mn>2</mn></msup><mi>/</mi><mn>4</mn><mo form="postfix" stretchy="false">⌋</mo></mrow><annotation encoding="application/x-tex">\lfloor n^2/4\rfloor</annotation></semantics></math>。</p>
+<p>六點時，把 A、B、C 和 D、E、F 分在兩組，得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mrow><mn>3</mn><mo>,</mo><mn>3</mn></mrow></msub><annotation encoding="application/x-tex">K_{3,3}</annotation></semantics></math>，共九條邊。前面證明的是所有無三角形圖的共同上界，這一張圖則證明上界確實可到。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 162" role="img" aria-label="A, B and C are connected to all of D, E and F, giving nine edges. There are no edges within either group." data-lesson-diagram>
+<polyline points="80.00,46.00 264.00,46.00" fill="none" stroke="#2c7261" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="80.00,46.00 264.00,83.00" fill="none" stroke="#2c7261" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="80.00,46.00 264.00,120.00" fill="none" stroke="#2c7261" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="80.00,83.00 264.00,46.00" fill="none" stroke="#2c7261" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="80.00,83.00 264.00,83.00" fill="none" stroke="#2c7261" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="80.00,83.00 264.00,120.00" fill="none" stroke="#2c7261" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="80.00,120.00 264.00,46.00" fill="none" stroke="#2c7261" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="80.00,120.00 264.00,83.00" fill="none" stroke="#2c7261" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="80.00,120.00 264.00,120.00" fill="none" stroke="#2c7261" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="80.00" cy="46.00" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="80" y="49.8" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">A</text>
+<circle cx="80.00" cy="83.00" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="80" y="86.8" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">B</text>
+<circle cx="80.00" cy="120.00" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="80" y="123.8" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">C</text>
+<circle cx="264.00" cy="46.00" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="264" y="49.8" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">D</text>
+<circle cx="264.00" cy="83.00" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="264" y="86.8" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">E</text>
+<circle cx="264.00" cy="120.00" r="10" fill="#eff3e8" stroke="#234638" stroke-width="1.2"/>
+<text x="264" y="123.8" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">F</text>
+<text x="172" y="149" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">3 × 3 = 9 edges</text>
+</svg><figcaption>左三點與右三點之間的連線全部保留，共九條。任取三點一定有兩點同組，因此無三角形。</figcaption></figure>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜七點的邊數上限</h2>
+<p>七點無三角形圖最多幾條邊？給一個達界的圖。</p>
+<details class="note"><summary>核對答案</summary><p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>7</mn><mn>2</mn></msup><mi>/</mi><mn>4</mn><mo>=</mo><mn>12.25</mn></mrow><annotation encoding="application/x-tex">7^2/4=12.25</annotation></semantics></math>，邊數最多為 12。分成 3 與 4 兩組，將所有跨組邊接起來得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>K</mi><mrow><mn>3</mn><mo>,</mo><mn>4</mn></mrow></msub><annotation encoding="application/x-tex">K_{3,4}</annotation></semantics></math>，恰有 12 條，且沒有三角形。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Chartrand–Zhang《A First Course in Graph Theory》，Dover 2012 版 §11.2，本地 PDF 第 374–376 頁。無三角形的端點度數界與平衡二分達界依教材整理，本文以全邊雙重計數和 Cauchy–Schwarz 證明上界。</p><p><a href="/principle-explorer-pages/mathematics/graph-theory/ramsey-and-extremal-graphs/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/graph-theory/ramsey-monochromatic-triangles/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/graph-theory/turan-forbidden-cliques/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

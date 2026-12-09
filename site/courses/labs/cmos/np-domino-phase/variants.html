@@ -1,0 +1,11 @@
+<!doctype html><html lang="zh-Hant"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NP Domino：兩種接法與分支</title>
+<style>body{margin:0;background:#f3f7f4;color:#244d45;font:16px/1.5 system-ui}main{max-width:1280px;margin:auto;padding:16px}h1{margin:.2em 0;font-size:1.5rem}a{color:#145c4f}nav{display:flex;flex-wrap:wrap;gap:.65rem;align-items:center;margin:1em 0}.grid{display:grid;grid-template-columns:3fr 2fr;gap:1em}section{min-width:0;border:1px solid #c6dcd2;padding:12px;border-radius:9px;background:#fbfdf9}svg{width:100%;height:auto}table{border-collapse:collapse;width:100%;text-align:right}td,th{padding:.3em;border-bottom:1px solid #d5e6df}select,button{font:inherit}[hidden]{display:none!important}@media(max-width:800px){.grid{grid-template-columns:1fr}}</style>
+<script src="../schematic.js"></script>
+<main><a href="./">回三段波形</a><h1>NP Domino：P 級與反相分支</h1><p>對照講義第 5-13 頁圖 8.46(b)、(c)。分支模型的主線各級用一顆元件代表邏輯網路，並非量測或速度比較。</p>
+<nav><label>連線與輸入 <select id="variant">
+<optgroup label="(b) P 級並聯"><option>B00</option><option>B01</option><option>B10</option><option>B11</option></optgroup>
+<optgroup label="(c) 分支反相器"><option value="C-hold">A 保持低</option><option value="C-trigger">A 在評估時上升</option></optgroup>
+</select></label><button type="button" id="repeat">重跑模擬</button><a id="figureExport">匯出接線 SVG</a><a id="deckExport" hidden>匯出網表</a><a id="sampleExport" hidden>匯出取樣表</a></nav>
+<div class="grid"><section aria-label="接線圖" id="circuit"></section><section><h2>五個時間點的電壓</h2><p id="variantStatus" role="status"></p><table id="readings" hidden><thead></thead><tbody></tbody></table><p>電壓單位 V，時間單位 ns。B00 表示兩個輸入在評估中的轉換都穩定後，A、B 皆為低。</p></section></div>
+</main><script type="module" src="./variants-run.mjs"></script></html>

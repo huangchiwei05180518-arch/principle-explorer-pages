@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>一組小誤差方程，和精確方程差在哪裡？｜原理探索所</title><meta name="description" content="把內積、誤差與模運算分清楚，驗一筆正誤差或負誤差。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/lattices-and-lwe/">格與 LWE 的數學</a></p>
+<h1>一組小誤差方程，和精確方程差在哪裡？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/previews/lattices-and-lwe-notation.svg" width="650" height="166" alt="把內積、誤差與模運算分清楚，驗一筆正誤差或負誤差。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">線性獨立的實向量用整數係數組合，可以得到離散的格點。學習帶誤差問題（LWE）則從模算術下的帶誤差線性方程出發。本篇先看格點為什麼會分開，再分清驗算單筆樣本與判別整批樣本的問題。</p>
+<p><strong>直接看本單元重點：</strong><a href="#noisy-equation">讀帶誤差的模方程</a> · <a href="#practice">做中心化誤差自查</a></p></header>
+<section id="discrete-lattice-basis">
+<h2 data-topic-terms="格基底|格點離散性|lattice basis">整數座標為什麼會留下分隔的點？</h2>
+<p>在實向量空間中，取一組線性獨立的向量作為格的基底。令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+的每欄放一個基底向量，格點有
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>B</mi><mi>z</mi></mrow><annotation encoding="application/x-tex">Bz</annotation></semantics></math>
+的形式，其中
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math>
+的每項都必須是整數。線性獨立保證
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+只會把零係數送到零，因此若兩組座標產生同一點，兩組座標必相同。</p>
+<p>例如圖中
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mn>1</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>2</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">b_1=(2,0)</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mn>2</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">b_2=(1,1)</annotation></semantics></math>。用整數走步，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>b</mi><mn>1</mn></msub><mo>+</mo><msub><mi>b</mi><mn>2</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>3</mn><mo>,</mo><mn>1</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">b_1+b_2=(3,1)</annotation></semantics></math>
+是格點；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mstyle displaystyle="false"><mfrac><mn>1</mn><mn>2</mn></mfrac></mstyle><msub><mi>b</mi><mn>1</mn></msub><mo>=</mo><mo stretchy="false" form="prefix">(</mo><mn>1</mn><mo>,</mo><mn>0</mn><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\tfrac12b_1=(1,0)</annotation></semantics></math>
+雖在兩向量張成的平面上，但它的唯一係數包含
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math>，所以不在格上。</p>
+<figure id="lattice-basis-figure">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 190" role="img" aria-label="Lattice points with basis b1 equal to (2, 0) and b2 equal to (1, 1), at the same horizontal and vertical scale." data-lesson-diagram>
+<circle cx="25" cy="131" r="3.6" fill="#6c8379"/>
+<circle cx="51" cy="105" r="3.6" fill="#6c8379"/>
+<circle cx="77" cy="79" r="3.6" fill="#6c8379"/>
+<circle cx="103" cy="53" r="3.6" fill="#6c8379"/>
+<circle cx="51" cy="157" r="3.6" fill="#6c8379"/>
+<circle cx="77" cy="131" r="3.6" fill="#6c8379"/>
+<circle cx="103" cy="105" r="3.6" fill="#6c8379"/>
+<circle cx="129" cy="79" r="3.6" fill="#6c8379"/>
+<circle cx="155" cy="53" r="3.6" fill="#6c8379"/>
+<circle cx="103" cy="157" r="3.6" fill="#6c8379"/>
+<circle cx="129" cy="131" r="3.6" fill="#6c8379"/>
+<circle cx="155" cy="105" r="3.6" fill="#6c8379"/>
+<circle cx="181" cy="79" r="3.6" fill="#6c8379"/>
+<circle cx="207" cy="53" r="3.6" fill="#6c8379"/>
+<circle cx="155" cy="157" r="3.6" fill="#6c8379"/>
+<circle cx="181" cy="131" r="3.6" fill="#6c8379"/>
+<circle cx="207" cy="105" r="3.6" fill="#6c8379"/>
+<circle cx="233" cy="79" r="3.6" fill="#6c8379"/>
+<circle cx="259" cy="53" r="3.6" fill="#6c8379"/>
+<circle cx="207" cy="157" r="3.6" fill="#6c8379"/>
+<circle cx="233" cy="131" r="3.6" fill="#6c8379"/>
+<circle cx="259" cy="105" r="3.6" fill="#6c8379"/>
+<circle cx="285" cy="79" r="3.6" fill="#6c8379"/>
+<circle cx="311" cy="53" r="3.6" fill="#6c8379"/>
+<path d="M155 105 L207 105" stroke="#246353" stroke-width="2.7"/><polygon points="198,101 207,105 198,109" fill="#246353"/>
+<path d="M155 105 L181 79" stroke="#246353" stroke-width="2.7"/><polygon points="172,82 181,79 178,88" fill="#246353"/>
+<text x="140" y="124" text-anchor="middle" fill="#234638" font-family="system-ui,sans-serif" font-size="15">0</text>
+<text x="196" y="128" text-anchor="middle" fill="#234638" font-family="system-ui,sans-serif" font-size="15">b₁</text>
+<text x="166" y="73" text-anchor="middle" fill="#234638" font-family="system-ui,sans-serif" font-size="15">b₂</text>
+</svg>
+<figcaption>兩個方向的比例尺相同。b₁ = (2, 0)，b₂ = (1, 1)。從原點沿兩支箭頭走整數次，才會抵達圖中的格點。</figcaption></figure>
+<p>要說明任意兩個格點都隔得開，可用
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math>
+的最小奇異值
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math>。由於欄向量線性獨立，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>σ</mi><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\sigma&gt;0</annotation></semantics></math>。在奇異值分解的正交座標裡，每個方向至少乘上
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math>，所以向量長度至少保留原來的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>σ</mi><annotation encoding="application/x-tex">\sigma</annotation></semantics></math>
+倍。若
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>≠</mo><mi>w</mi></mrow><annotation encoding="application/x-tex">z\ne w</annotation></semantics></math>，整數差
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>z</mi><mo>−</mo><mi>w</mi></mrow><annotation encoding="application/x-tex">z-w</annotation></semantics></math>
+至少有一項絕對值達 1，因此</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="postfix">∥</mo><mi>B</mi><mi>z</mi><mo>−</mo><mi>B</mi><mi>w</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo>≥</mo><mi>σ</mi><mo stretchy="false" form="postfix">∥</mo><mi>z</mi><mo>−</mo><mi>w</mi><msub><mo stretchy="false" form="postfix">∥</mo><mn>2</mn></msub><mo>≥</mo><mi>σ</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">\|Bz-Bw\|_2\ge \sigma\|z-w\|_2\ge \sigma.</annotation></semantics></math></p>
+<p>所以不同格點之間有共同的正距離下界，這就是格點離散的原因。最小奇異值可回讀<a
+href="/principle-explorer-pages/mathematics/linear-algebra/singular-values-reduced-svd/#singular-values">線性代數的奇異值分解</a>。</p>
+</section>
+<section id="lattice-equivalent-integer-bases" data-reader-check>
+<h2 data-topic-terms="格基底|整數換基|幺模矩陣|unimodular matrix">格基底可以換：怎麼知道沒有把一些格點漏掉？</h2>
+<p>向量空間的基底用實數係數組合；格基底只允許整數係數。因此兩組向量都張成同一平面，並不等於它們生成同一個格。以下用兩個滿秩方陣 <var>B</var>、<var>C</var>，各把基底向量排為欄。它們生成同一格，若且唯若 <var>C</var> = <var>BU</var>，而 <var>U</var> 是一個行列式為 1 或 −1 的整數矩陣，也叫幺模矩陣。</p>
+<h3>為什麼正反兩次換基都要保住整數？</h3>
+<ol>
+<li><strong>從同一格推出整數換基。</strong>若兩組基底生成同一格，<var>C</var> 的每一欄都是 <var>B</var> 各欄的整數組合，故可寫成 <var>C</var> = <var>BU</var>，其中 <var>U</var> 的每一欄收集該次的整數係數。反過來也有 <var>B</var> = <var>CV</var>，且 <var>V</var> 是整數矩陣。合起來得 <var>B</var> = <var>BUV</var>；因 <var>B</var> 可逆，<var>UV</var> = <var>I</var>。兩個整數行列式相乘為 1，所以 det(<var>U</var>) 只能是 1 或 −1。</li>
+<li><strong>從行列式推出反向也是整數。</strong>給定整數 <var>U</var> 且 det(<var>U</var>) = ±1，反矩陣等於伴隨矩陣除以行列式。伴隨矩陣的每個元素都是整數小行列式，因此除以 ±1 後仍是整數。若 <var>C</var> = <var>BU</var>，每個 <var>C</var> 格點也在 <var>B</var> 格內；由 <var>B</var> = <var>CU</var><sup>−1</sup>，反向亦然，兩格便相同。</li>
+</ol>
+<p>兩組基底各張出的基本平行多邊形（更高維是平行體），形狀可以不同；在滿秩方陣下，其體積是基底行列式的絕對值。同一格換基時 |det(<var>C</var>)| = |det(<var>B</var>)| × |det(<var>U</var>)| = |det(<var>B</var>)|，所以體積不變。不要只對比兩個體積就宣稱兩格相同：還需要知道兩組基底間的換基是否是整數矩陣。</p>
+<h3>算例｜把 (2, 0) 與 (1, 1) 換一種排法</h3>
+<p>取舊兩欄 <var>b</var><sub>1</sub> = (2, 0)、<var>b</var><sub>2</sub> = (1, 1)。換成 (3, 1)、(1, 1)，即 <var>b</var><sub>1</sub> + <var>b</var><sub>2</sub> 與 <var>b</var><sub>2</sub>。換基矩陣的兩欄分別是 (1, 1)、(0, 1)，行列式為 1；原第一欄可由新第一欄減新第二欄取回，確實是同一格。</p>
+<p>如果改取 (2, 0)、(2, 2)，第二欄改成 <var>2b</var><sub>2</sub>，換基行列式為 2。所有新格點的縱座標都是偶數，舊格裡的 (1, 1) 不可能生成。兩組向量都能張成整個平面，但這個新格只是舊格的一部分。</p>
+<div class="lesson-check"><p><strong>自查｜哪一組保住舊格？</strong>仍以 (2, 0)、(1, 1) 為舊基底。甲組是 (1, 1)、(3, 1)，乙組是 (1, 1)、(6, 2)。請把各組的兩欄寫成舊欄的組合，算出換基行列式，再判斷哪組生成同一個格。對不相同的一組，請指出一個舊有格點無法由它生成。</p>
+<details class="note"><summary>核對答案</summary><p>甲組兩欄為 <var>b</var><sub>2</sub>、<var>b</var><sub>1</sub> + <var>b</var><sub>2</sub>，換基矩陣的欄為 (0, 1)、(1, 1)，行列式是 −1，所以同格。乙組兩欄為 <var>b</var><sub>2</sub>、<var>2b</var><sub>1</sub> + <var>2b</var><sub>2</sub>，換基矩陣的欄為 (0, 1)、(2, 2)，行列式是 −2。它生成的每個點，舊第一欄的係數都是偶數；由舊基底的線性獨立，(2, 0) 唯一的舊係數是 (1, 0)，故乙組生不出它。</p></details></div>
+<p class="source-note" data-teaching-source="lattice-equivalent-integer-bases">教材對照：UC San Diego CSE 206A《Lecture 1: Lattices》，<a href="https://cseweb.ucsd.edu/classes/fa25/cse206A-a/Lec1-Lattices.pdf#page=4">Theorem 3、Lemma 6（PDF 4–6）</a>與<a href="https://cseweb.ucsd.edu/classes/fa25/cse206A-a/Lec1-Lattices.pdf#page=14">Theorem 18（PDF 14）</a>。此處只用滿秩方陣；多維格嵌在更高維空間的體積表示不在本節。</p>
+</section>
+
+<section id="sublattice-index-volume-ratio" data-reader-check>
+<h2 data-topic-terms="子格|指數|基本平行體|sublattice index">子格的面積變大幾倍，為什麼就有幾類格點？</h2>
+<p>設 <var>M</var> 是滿秩格 <var>L</var> 的子格，兩者都在同一個 <var>n</var> 維空間。若兩個 <var>L</var> 格點的差屬於 <var>M</var>，便把它們視為同一類，也叫同一個陪集。這些類的個數稱為指數，記為 [<var>L</var> : <var>M</var>]。它恰等於 <var>M</var> 的基本平行體體積除以 <var>L</var> 的基本平行體體積。分子、分母的順序不能反：較稀的子格有較大的基本平行體。</p>
+<h3>每類只有一個代表，這些代表各帶來一塊同樣大的體積</h3>
+<ol>
+<li><strong>用「含左不含右」的基本平行體。</strong>給每個基底向量配一個 0 ≤ 係數 &lt; 1，所得區域記為 <var>P</var><sub><var>M</var></sub> 或 <var>P</var><sub><var>L</var></sub>。任取一個空間中的向量，把它在 <var>M</var> 基底下的各係數拆成整數部分與 [0, 1) 內的部分；就唯一分成一個 <var>M</var> 格點與一個 <var>P</var><sub><var>M</var></sub> 內的點。若原向量屬於 <var>L</var>，因 <var>M</var> ⊆ <var>L</var>，減去 <var>M</var> 格點後仍在 <var>L</var>。因此 <var>P</var><sub><var>M</var></sub> 內的 <var>L</var> 格點，正好每類各一個，而且它們的數目有限（區域有界、格點離散）。</li>
+<li><strong>用母格的基本區域做另一種拼法。</strong>對每個代表 <var>r</var> 各放一片 <var>r</var> + <var>P</var><sub><var>L</var></sub>，把這些片聯集為 <var>D</var>。每片是 <var>L</var> 基本平行體的平移，彼此不重疊。對任意空間中的點，先唯一分為一個 <var>L</var> 格點加一個 <var>P</var><sub><var>L</var></sub> 內的點；再把該格點唯一分為其代表 <var>r</var> 加一個 <var>M</var> 格點。因此用 <var>M</var> 平移 <var>D</var>，也能把空間分成互不重疊的片。</li>
+<li><strong>兩種拼法的單位體積相同。</strong>把 <var>D</var> 按它與 <var>P</var><sub><var>M</var></sub> 各個平移的交集切開，再把每片沿對應的 <var>M</var> 格點平移回 <var>P</var><sub><var>M</var></sub>。由於 <var>D</var> 的平移也能恰鋪滿空間，平移後各片不重疊，且恰好拼回 <var>P</var><sub><var>M</var></sub>。所以兩者體積相同，而 <var>D</var> 的體積等於代表數乘以 <var>P</var><sub><var>L</var></sub> 的體積。</li>
+</ol>
+<p>因此 [<var>L</var> : <var>M</var>] = vol(<var>P</var><sub><var>M</var></sub>)/vol(<var>P</var><sub><var>L</var></sub>)。前面已知道體積是基底行列式的絕對值，這裡多證明了比值的意義。必須先有包含與滿秩；例如整數平面中只保留整條橫軸，光靠不同的縱座標就會產生無窮多類。</p>
+<h3>算例｜斜著放的基本平行四邊形也能數</h3>
+<p>令 <var>L</var> 為整數平面，<var>M</var> 的兩欄是 (2, 0)、(1, 2)。<var>P</var><sub><var>M</var></sub> 中每點是 (2<var>s</var> + <var>t</var>, 2<var>t</var>)，其中 0 ≤ <var>s</var>, <var>t</var> &lt; 1。要找到整數點，縱座標只能是 0 或 1。縱座標為 0 時，<var>t</var> = 0，橫座標在 [0, 2)，給出 (0, 0)、(1, 0)。縱座標為 1 時，<var>t</var> = 1/2，橫座標在 [1/2, 5/2)，給出 (1, 1)、(2, 1)。恰有四個代表。面積算出的比值也是 |2 × 2 − 1 × 0|/1 = 4。</p>
+<div class="lesson-check"><p><strong>自查｜若大格的基本平行四邊形面積不是 1 呢？</strong>令 <var>L</var> 的基底是 (2, 0)、(0, 1)，<var>M</var> 的基底是 (2, 2)、(4, 0)。先驗 <var>M</var> ⊆ <var>L</var>，再算 [<var>L</var> : <var>M</var>]。最後列出 <var>M</var> 那個含左不含右的基本平行四邊形中、所有屬於 <var>L</var> 的代表點。</p>
+<details class="note"><summary>核對答案</summary><p><var>L</var> 恰含所有橫座標為偶整數、縱座標為整數的點；<var>M</var> 的兩欄都在其中，所以 <var>M</var> ⊆ <var>L</var>。面積分別為 2 和 8，故指數是 8/2 = 4。用 (2<var>s</var> + 4<var>t</var>, 2<var>s</var>) 表示區域。縱座標 0 時，<var>s</var> = 0，橫座標在 [0, 4)，可取 0、2；縱座標 1 時，<var>s</var> = 1/2，橫座標在 [1, 5)，可取 2、4。代表便是 (0, 0)、(2, 0)、(2, 1)、(4, 1)。</p></details></div>
+<p class="source-note" data-teaching-source="sublattice-index-volume-ratio">教材對照：Alexander Barvinok，University of Michigan MATH 669《Combinatorics, Geometry, and Computation》，<a href="https://www.math.lsa.umich.edu/~barvinok/latticenotes669.pdf#page=9">§5，Theorem (5.2)（PDF 9–10）</a>。代表點取子格基本區域與母格的交集，依教材公式及證明（定理首句的交集下標有誤）；體積等式改用半開區域的平移拼接證明，兩個平面算例為自編。</p>
+</section>
+
+<section id="short-lattice-vectors">
+<h2 data-topic-terms="最短向量問題|SVP|shortest vector">格裡的短向量怎麼量</h2>
+<p>最短向量問題（SVP）問的是離原點最近的非零格向量，長度用歐氏距離衡量。沿用圖中的兩支基底 (2, 0) 與 (1, 1)。格點的座標形如 (2<var>i</var> + <var>j</var>, <var>j</var>)，兩個座標的差必為偶數。長度為 1 的四個整數向量都不符合這個條件，而 (1, 1) 在格裡，長度為 √2。因此這個二維例的最短長度是 √2。先排除零向量，且答案可能有多個。</p>
+<p>這裡可以直接從座標找答案。Regev 的結果則在特定參數與誤差分布下，把最壞情況的格問題歸約到 LWE。它涉及近似格問題，和這個二維例的精確最短長度是不同的計算任務。</p>
+</section>
+<section id="minkowski-convex-body-volume" data-reader-check>
+<h2 data-topic-terms="Minkowski 定理|凸體|格點|Minkowski convex body theorem">只知道體積，怎麼保證區域裡有非零格點？</h2>
+<p>設 <var>L</var> 是 <var>n</var> 維空間中的滿秩格，其基本平行體的體積是 <var>D</var>。若一個區域 <var>K</var><strong>凸、以原點為中心對稱</strong>，而且體積嚴格大於 2<sup><var>n</var></sup><var>D</var>，Minkowski 定理保證 <var>K</var> 內有非零格點。凸是指區域中任意兩點的連線都在其中；中心對稱則指有 <var>x</var> 就也有 −<var>x</var>。</p>
+<h3>先把每片搬回同一格，再利用凸性</h3>
+<ol>
+<li><strong>體積超過一格，就一定有兩點相差一個非零格點。</strong>取體積大於 <var>D</var> 的可測區域 <var>S</var>。按格的各個半開基本平行體切成小片，再把它們分別平移回同一個平行體。體積加總仍大於 <var>D</var>，不可能每片都不重疊。所以有兩點 <var>x</var>、<var>y</var> 從不同平移片搬到同一個位置；相減就是兩個不同平移所差的格向量，因而 <var>x</var> − <var>y</var> 是非零格點。</li>
+<li><strong>把區域縮半，讓格點差落回原區域。</strong>取 <var>S</var> = ½<var>K</var>，也就是把各座標同時縮半。體積變為原本的 1/2<sup><var>n</var></sup>，仍大於 <var>D</var>。第一步給出 <var>x</var>、<var>y</var>，使 <var>x</var> − <var>y</var> 是非零格點。因為 2<var>x</var>、2<var>y</var> 在 <var>K</var> 內，中心對稱讓 −2<var>y</var> 也在裡面；由凸性，2<var>x</var> 與 −2<var>y</var> 的中點 <var>x</var> − <var>y</var> 也在裡面。</li>
+</ol>
+<p>這個證明保證<strong>存在</strong>，沒有說是唯一的，也不會直接列出最短點。它能在具體區域中給範圍，例如用圓形區域限制格點離原點的距離，或用正方形同時限制每個座標。</p>
+<h3>算例｜斜著排列的二維格</h3>
+<p>取原先的基底 (2, 0)、(1, 1)，基本平行四邊形的面積是 2。正方形 |<var>x</var>| ≤ 3/2、|<var>y</var>| ≤ 3/2 的面積為 9，大於 2<sup>2</sup> × 2 = 8。它凸且以原點為中心對稱，所以存在非零格點。直接驗算，(1, 1) 正是第二欄，本來就在格中，也落在這個正方形。</p>
+<div class="lesson-check"><p><strong>自查｜面積恰好等於門檻，也能比照辦理嗎？</strong>在基底 (2, 0)、(0, 3) 的二維格，先算門檻 2<sup>2</sup><var>D</var>。對正方形 |<var>x</var>| ≤ 5/2、|<var>y</var>| ≤ 5/2，判斷能否使用定理，並給一個實際的非零格點。再看開矩形 |<var>x</var>| &lt; 2、|<var>y</var>| &lt; 3：它的面積是多少？裡面有沒有非零格點？</p>
+<details class="note"><summary>核對答案</summary><p><var>D</var> = |2 × 3| = 6，門檻是 24。正方形面積 25，大於 24，定理適用；(2, 0) 就是其中的非零格點。開矩形面積恰為 4 × 6 = 24，不滿足嚴格大於。其橫座標只能從 2 的整數倍中取，而絕對值小於 2，只能取 0；縱座標同理必為 0。所以這個開矩形沒有非零格點，不能把嚴格大於一律改成大於等於。</p></details></div>
+<p class="source-note" data-teaching-source="minkowski-convex-body-volume">教材對照：Alexander Barvinok，University of Michigan MATH 669《Combinatorics, Geometry, and Computation》，<a href="https://www.math.lsa.umich.edu/~barvinok/latticenotes669.pdf#page=11">§6，Lemma (6.1) 與 Theorem (6.4)（PDF 11–12）</a>。教材先用平移引理再縮半；正方形與開矩形例題為自編。</p>
+</section>
+
+<section id="euclidean-ball-volume-lattice-bound" data-reader-check>
+<h2 data-topic-terms="單位球體積|歐氏長度|最短向量上界|unit ball volume">用球的體積，把格點存在定理變成長度上界</h2>
+<p>上一節的體積結論可以用在球上。若 <var>D</var> 是滿秩格的基本平行體體積，<var>β</var><sub><var>n</var></sub> 是 <var>n</var> 維單位球的體積，半徑為 <var>R</var> 的球體積就是 <var>β</var><sub><var>n</var></sub><var>R</var><sup><var>n</var></sup>。Minkowski 定理說：只要這個體積大於 2<sup><var>n</var></sup><var>D</var>，就有非零格點的長度不超過 <var>R</var>。為什麼維度在這裡出現兩次？一次來自縮放的體積次方，另一次藏在單位球的體積。</p>
+<h3>單位區間、單位圓盤，再多加兩個方向</h3>
+<p><var>β</var><sub>1</sub> = 2、<var>β</var><sub>2</sub> = π。要由 <var>n</var> 維算到 <var>n</var> + 2 維，先固定新增的兩個座標。若這兩個座標離原點的距離是 <var>r</var>，其餘 <var>n</var> 個座標的平方和最多為 1 − <var>r</var><sup>2</sup>，所以截面是一顆半徑 √(1 − <var>r</var><sup>2</sup>) 的 <var>n</var> 維球，體積為 <var>β</var><sub><var>n</var></sub>(1 − <var>r</var><sup>2</sup>)<sup><var>n</var>/2</sup>。</p>
+<p>讓這兩個新座標在單位圓盤內移動，用同半徑的細圓環合計截面。半徑 <var>r</var> 的面積元素給出 2π<var>r</var> d<var>r</var>；所以只需從 0 到 1 積分。令 <var>u</var> = 1 − <var>r</var><sup>2</sup>，則 d<var>u</var> = −2<var>r</var> d<var>r</var>，原積分化為 π<var>β</var><sub><var>n</var></sub> 乘上從 0 到 1 的 <var>u</var><sup><var>n</var>/2</sup> 積分，結果是：</p>
+<p><var>β</var><sub><var>n</var>+2</sub> = 2π<var>β</var><sub><var>n</var></sub>/(<var>n</var> + 2)。例如 <var>β</var><sub>3</sub> = 2π × 2/3 = 4π/3，<var>β</var><sub>4</sub> = 2π × π/4 = π<sup>2</sup>/2。</p>
+<h3>從嚴格大於，得到長度的小於等於</h3>
+<p>所有 <var>R</var> &gt; <var>R</var><sub>0</sub> = 2(<var>D</var>/<var>β</var><sub><var>n</var></sub>)<sup>1/<var>n</var></sup> 都符合體積條件。取半徑 <var>R</var><sub>0</sub> + 1、<var>R</var><sub>0</sub> + 1/2、<var>R</var><sub>0</sub> + 1/3 等，每個球至少有一個非零格點。最大那個球中只有有限個格點，因為格點有共同的正距離下界；所以至少有一個非零格點被無窮多個這樣的球包含，它的長度必 ≤ <var>R</var><sub>0</sub>。這不是把原定理的嚴格不等式刪掉，而是利用閉球與格點的離散性。</p>
+<h3>算例｜相同體積，不代表最短長度相同</h3>
+<p>平面上，基底 (1, 0)、(0, 4) 和基底 (2, 0)、(0, 2) 所生成的格，面積都等於 4，因而同有上界 4/√π。第一個格有長度 1 的 (1, 0)，其他非零整數點不會比它更短；第二個格的非零座標至少有一項是 2 的非零倍，最短長度為 2。共同的體積上界提供保證，並不是精確答案。</p>
+<div class="lesson-check"><p><strong>自查｜球的體積算對了，不符合門檻就沒有格點嗎？</strong>取三維格，其基底是 (2, 0, 0)、(0, 3, 0)、(0, 0, 4)。用 <var>β</var><sub>1</sub> 算出 <var>β</var><sub>3</sub>，再求 <var>D</var> 和閉球所給的最短長度上界。最後看半徑 2 的閉球：其體積是否超過定理門檻？實際上有沒有非零格點？</p>
+<details class="note"><summary>核對答案</summary><p><var>β</var><sub>3</sub> = 2π × 2/3 = 4π/3，<var>D</var> = 2 × 3 × 4 = 24。體積門檻為 2<sup>3</sup> × 24 = 192，因此長度上界是 2(18/π)<sup>1/3</sup>。半徑 2 的球體積為 32π/3，小於 192；定理沒有作出保證，卻也沒排除有解。實際上 (2, 0, 0) 就在球的邊界，是非零格點。</p></details></div>
+<p class="source-note" data-teaching-source="euclidean-ball-volume-lattice-bound">教材對照：Alexander Barvinok，University of Michigan MATH 669，《Combinatorics, Geometry, and Computation》，<a href="https://www.math.lsa.umich.edu/~barvinok/latticenotes669.pdf#page=12">§6，Theorem (6.4) 及 Problem (6.5.1)（PDF 12）</a>；<a href="https://www.math.lsa.umich.edu/~barvinok/latticenotes669.pdf#page=13">§7，Lemma (7.2)（PDF 13–14）</a>。教材以 Gamma 函數表示體積；本文用二維截面給同一體積的遞推，並補閉球半徑上界與算例。</p>
+</section>
+
+<section id="noisy-equation">
+<h2 data-topic-terms="帶誤差模方程|learning with errors|LWE">先算內積，再加上誤差</h2>
+<p>設模數為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>，祕密向量為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>。每個樣本有公開的向量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math> 和值 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>，滿足 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>≡</mo><mo form="prefix" stretchy="false">⟨</mo><mi>a</mi><mo>,</mo><mi>s</mi><mo form="postfix" stretchy="false">⟩</mo><mo>+</mo><mi>e</mi><mrow><mspace width="0.222em"></mspace><mo form="prefix" stretchy="false">(</mo><mrow><mi mathvariant="normal">mod</mi><mo>⁡</mo></mrow><mspace width="0.222em"></mspace><mi>q</mi><mo form="postfix" stretchy="false">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">
+b\equiv \langle a,s\rangle+e\pmod q.
+</annotation></semantics></math> 其中 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math> 從指定分布取樣。比較這個式子和普通線性方程，可看到差別是每條觀測可能多一個小誤差。下列數字只用來驗算式子，並假設手上已知 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>。</p>
+<p>取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>11</mn><mo>,</mo><mi>s</mi><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">q=11,s=(2,3)</annotation></semantics></math>，樣本 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mn>4</mn><mo>,</mo><mn>5</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">a=(4,5)</annotation></semantics></math> 的內積為 23，模 11 餘 1。若誤差為 1，便有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">b=2</annotation></semantics></math>。核對誤差時，先算 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>−</mo><mo form="prefix" stretchy="false">⟨</mo><mi>a</mi><mo>,</mo><mi>s</mi><mo form="postfix" stretchy="false">⟩</mo></mrow><annotation encoding="application/x-tex">b-\langle a,s\rangle</annotation></semantics></math>，再選模 11 中最接近零的代表值，而不是直接讀成 0 至 10 的正餘數。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 133" role="img" aria-label="Inner product / Add error / Reduce mod q" data-lesson-diagram>
+<rect x="12.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="60.0" y="40" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Inner product</text>
+<text x="60.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">23</text>
+<rect x="124.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="172.0" y="40" fill="#a34b30" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Add error</text>
+<text x="172.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">23 + 1</text>
+<rect x="236.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="284.0" y="40" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Reduce mod q</text>
+<text x="284.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">2 mod 11</text>
+<polyline points="110.00,56.00 122.00,56.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="118.00,52.00 122.00,56.00 118.00,60.00" fill="none" stroke="#2c7261" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="222.00,56.00 234.00,56.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="230.00,52.00 234.00,56.00 230.00,60.00" fill="none" stroke="#2c7261" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg><figcaption>把內積、誤差與模運算分清楚，驗一筆正誤差或負誤差。</figcaption></figure>
+</section>
+<section id="correctness-and-hardness">
+<h2>正確性和困難性各需要什麼？</h2>
+<p>用已知祕密算出相容的誤差，只驗了方程是否符合預設。實際 LWE 的假設另規定維度、取樣分布、誤差分布與觀察者的資訊。從這個小算例不能推出這些參數下的問題難度。模組格標準的具體演算法和參數也要回到相應的規格讀。</p>
+</section>
+<section id="decision-lwe">
+<h2 data-topic-terms="判別版 LWE|decisional LWE|decision LWE">判別版 LWE 在比較哪兩種資料？</h2>
+<p>指定一族參數，包含質數模數
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>、向量維度
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>、樣本數與誤差分布
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>χ</mi><annotation encoding="application/x-tex">\chi</annotation></semantics></math>。判別版
+LWE 比較兩種產生整批公開樣本
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>b</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">(a,b)</annotation></semantics></math>
+的方式。</p>
+<ul>
+<li><strong>帶誤差世界。</strong> 先從
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">(</mo><mi mathvariant="double-struck">ℤ</mi><mi>/</mi><mi>q</mi><mi mathvariant="double-struck">ℤ</mi><msup><mo stretchy="false" form="postfix">)</mo><mi>n</mi></msup></mrow><annotation encoding="application/x-tex">(\mathbb Z/q\mathbb Z)^n</annotation></semantics></math>
+均勻抽一個秘密向量
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>，整批用同一個
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>。每筆再從同一向量空間獨立均勻抽
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>，依
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>χ</mi><annotation encoding="application/x-tex">\chi</annotation></semantics></math>
+獨立於
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+和其他各筆抽誤差
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>，再算
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mo stretchy="false" form="prefix">⟨</mo><mi>a</mi><mo>,</mo><mi>s</mi><mo stretchy="false" form="postfix">⟩</mo><mo>+</mo><mi>e</mi><mrow><mspace width="0.222em"></mspace><mrow><mi mathvariant="normal">mod</mi><mo>&#8289;</mo></mrow><mspace width="0.222em"></mspace><mi>q</mi></mrow></mrow><annotation encoding="application/x-tex">b=\langle a,s\rangle+e\bmod q</annotation></semantics></math>。</li>
+<li><strong>均勻世界。</strong> 每筆的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+也各自從同一向量空間獨立均勻抽取。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+則從模
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>q</mi><annotation encoding="application/x-tex">q</annotation></semantics></math>
+的剩餘類獨立均勻抽取，與該筆
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+及其他各筆獨立。</li>
+</ul>
+<p>判別假設說，在指定參數族下，有效率的觀察者只看公開資料，對兩個世界輸出
+1
+的機率差，其絕對值可忽略。單獨看一筆的同餘式，不能證明這個結論。標準中的模組
+LWE 取樣結構與參數則依各規格定義。</p>
+</section>
+<section id="search-lwe">
+<h2 data-topic-terms="搜尋版 LWE|search LWE|LWE 搜尋判別歸約">搜尋要找回秘密，判別要認出分布</h2>
+<p>搜尋版 LWE 只收到整批共用同一個未知秘密的帶誤差樣本，目標是輸出那個秘密向量。若誤差全為零，公開係數的秩達向量維度時，可用模質數的消去法解出秘密。若誤差未知，把樣本當成精確等式來解，等於把另一個問題的答案當成原問題的答案。判別版的目標則只需分辨帶誤差批次與均勻批次。</p>
+<p>有關這兩個問題，Regev §4 的歸約方向是<strong>用判別程序來解搜尋問題</strong>。引理 4.1 假設判別器對所有可能秘密中不可忽略的一部分，各自有不可忽略的判別差距。它把判別提升為對每個秘密皆可靠，接受帶誤差批次與拒絕均勻批次的機率都指數地接近 1。引理 4.2 使用這個判別保證。當模數是質數且至多隨維度以多項式增長，就能有效率地輸出秘密，成功率也指數地接近 1。判別器的保證與模數條件都是定理的一部分。這些條件之外需要另查對應的歸約。</p>
+</section>
+<section id="lwe-pke-and-kem">
+<h2 data-topic-terms="Regev 公鑰加密|LWE 公鑰加密|LWE-PKE|解密誤差界">從公開樣本到一位元公鑰加密</h2>
+<p>在教學版 Regev 公鑰加密中，公開金鑰是一批樣本 ( <var>a</var><sub><var>i</var></sub>, <var>b</var><sub><var>i</var></sub> )，收件人保有秘密向量 <var>s</var>。加密者私下抽取一組 0 或 1 的選擇位元，把被選中的公開樣本各自加總。第一個密文分量 <var>u</var> 是向量之和。第二個分量 <var>v</var> 是公開右側之和，再加上訊息位元 <var>x</var> 乘以 Δ，其中 Δ 是 ⌊<var>q</var>/2⌋。所有結果都取模 <var>q</var>。</p>
+<p>收件人從 <var>v</var> 扣掉 ⟨<var>u</var>, <var>s</var>⟩，內積項會相消，只留下 <var>x</var>Δ 加上所選樣本的誤差總和。依模數圓上的最短距離，判斷結果較接近 0 還是 Δ。兩中心的距離是 Δ，所以總誤差的絕對值小於 Δ/2 就足以正確解碼。若有 <var>m</var> 筆公開樣本且每筆誤差絕對值最多 <var>B</var>，則 <var>mB</var> &lt; Δ/2 是可直接檢查的充分條件。</p>
+<p>沿用模 11 與秘密 (2, 3)。取正文與自查的兩筆公開樣本 ((4, 5), 2) 及 ((1, 2), 7)，兩筆都選並加密位元 1。向量和是 (5, 7)，右側是 2 + 7 + 5 ≡ 3。扣掉內積 31 後，3 − 31 ≡ 5，恰好落在中心 Δ = 5。兩筆的 +1 和 −1 抵消。這個例只展示正確性算式，安全性另外取決於樣本分布、選擇隨機性及參數。</p>
+<dl>
+<dt><strong>教學版 LWE 公鑰加密</strong></dt><dd>發送方輸入一個自選位元，收件人解密取回該位元。誤差總和決定能否辨認出原本的中心。</dd>
+<dt><strong>FIPS 203 的 ML-KEM</strong></dt><dd>發送方拿公開的封裝金鑰，封裝得到密文與共享秘密。使用正確生成的金鑰與正常封裝的密文時，收件人用解封裝金鑰以極高機率取得相同的秘密。底層使用帶模組結構的 LWE 關係，另外要按規格處理取樣、壓縮和解封裝。教學例的參數與誤差界只適用於本例。</dd>
+<dt><strong>TLS 的混合金鑰建立</strong></dt><dd>例如 X25519MLKEM768 由 ML-KEM 和 X25519 各產生共享材料，按群組規格合併，再交給 TLS 金鑰調度。它描述的是兩個成分怎麼接入同一握手。</dd>
+</dl>
+<p>延伸回讀<a href="/principle-explorer-pages/mathematics/modern-cryptography/pq-parameter-sets-and-lwe/#pqc-parameter-names-and-outputs">ML-KEM 的參數與輸出</a>及<a href="/principle-explorer-pages/mathematics/modern-cryptography/post-quantum-hybrid-tls/">TLS 混合群組</a>。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜負誤差怎麼從 10 讀出來？</h2>
+<p>沿用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>q</mi><mo>=</mo><mn>11</mn><mo>,</mo><mi>s</mi><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mn>2</mn><mo>,</mo><mn>3</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">q=11,s=(2,3)</annotation></semantics></math>，取 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>,</mo><mn>2</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">a=(1,2)</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>b</mi><mo>=</mo><mn>7</mn></mrow><annotation encoding="application/x-tex">b=7</annotation></semantics></math>。算內積，再把差值換成中心化的代表值。</p>
+<p>這筆資料和正文的正誤差樣本放在同一批時，哪些量可以逐筆抽換，哪一個量要共用？均勻世界的右側又如何產生？</p><p>若教學版加密只選第二筆 ((1, 2), 7)，且訊息改為 0，收件人扣掉內積後的餘數是多少？它更接近哪一個中心？</p>
+<details class="note"><summary>核對答案</summary><p>內積是 8，差為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>7</mn><mo>−</mo><mn>8</mn><mo>=</mo><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">7-8=-1</annotation></semantics></math>。它的非負餘數為 10，中心化後的代表值是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>−</mi><mn>1</mn></mrow><annotation encoding="application/x-tex">-1</annotation></semantics></math>，所以這筆資料對應到負的一格誤差。</p><p>帶誤差世界的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+和
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math>
+各筆重新抽，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+在整批共用。均勻世界的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>b</mi><annotation encoding="application/x-tex">b</annotation></semantics></math>
+逐筆均勻抽取，並與
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>a</mi><annotation encoding="application/x-tex">a</annotation></semantics></math>
+獨立。這兩筆有相容的誤差只驗了算式。</p><p>算 7 − 8 ≡ 10（模 11）。在模數圓上，10 到 0 只差一格，到 5 要五格，所以解出 0。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>格基底定義對照 Barak CS127 本地講義〈Lattice Based Cryptography〉PDF 第 15–16 頁；離散性用本站奇異值記法推導，圖為自編。判別假設對照 MIT 6.5610 2026 Lecture 7 本地 PDF 第 2 頁 Definition 3。單筆驗算另參照 <a href="https://65610.csail.mit.edu/2025/lec/l05-pke.pdf">MIT 6.5610 2025 L5</a>。短向量的二維例為自編。搜尋與判別的歸約對照 <a href="https://arxiv.org/pdf/2401.03703#page=30">Regev 引理 4.1–4.2</a>。加密推導對照 <a href="https://65610.csail.mit.edu/2026/lec/l07-lwe.pdf#page=5">MIT 6.5610 2026 L07 第 5–6 頁</a>，用兩個中心的最短距離表達奇數模數的誤差界。封裝與混合群組分別對照 <a href="https://csrc.nist.gov/pubs/fips/203/final">FIPS 203</a>及 <a href="https://www.rfc-editor.org/rfc/rfc10024.html#section-4.3">RFC 10024 §4.3</a>。</p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/lattices-and-lwe/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/one-way-functions-and-reductions/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/zero-knowledge-and-succinctness/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 898 408" role="img" aria-label="Fig. 8.34：同一動態閘分別採長通道保持器和串接保持器；串接版下方由 Y 控制，上方長通道 PMOS 閘接地。" font-family="system-ui,sans-serif" font-size="18" fill="#29483f"><rect width="898" height="408" fill="#fffdf7"/><style>.schem path,.gate-bubble{stroke:#29483f;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}.mos-device path{fill:none}.gate-bubble{fill:#fffdf7}</style><g class="schem" transform="translate(0 0)" data-variant="single"><text x="222" y="25" text-anchor="middle" font-weight="700">(a) 長通道回授保持器</text><text x="176" y="48" text-anchor="middle">VDD</text><path d="M117 56H225M117 56V89" data-net="vdd" fill="none" /><circle cx="117" cy="56" r="3.3" fill="#29483f"/><g data-mos="MPrea" data-d="xa" data-g="phi" data-s="vdd"><g class="mos-device" data-device="MPrea" data-type="p" data-state="off" transform="translate(117 105)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g></g><path d="M117 121V201" data-net="x" fill="none" /><path d="M25 105H65M33 105V323H79" data-net="phi" fill="none" /><circle cx="33" cy="105" r="3.3" fill="#29483f"/><text x="13" y="110" >φ</text><g data-mos="MDataa" data-d="xa" data-g="a" data-s="fa"><g class="mos-device" data-device="MDataa" data-type="n" data-state="off" transform="translate(117 249)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g></g><path d="M117 201V233" data-net="x" fill="none" /><path d="M117 265V307" data-net="tail" fill="none" /><path d="M52 249H79" data-net="a" fill="none" /><text x="36" y="254" >A</text><g data-mos="MFoota" data-d="fa" data-g="phi" data-s="0"><g class="mos-device" data-device="MFoota" data-type="n" data-state="off" transform="translate(117 323)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g></g><path d="M117 339V350" data-net="0" fill="none" /><path d="M117 350v8m-11 0h22m-18 5h14m-11 5h8" data-net="0" fill="none" /><path d="M117 201H284" data-net="x" fill="none" /><circle cx="117" cy="201" r="3.3" fill="#29483f"/><text x="171" y="193" >X</text><circle cx="291" cy="201" r="7" fill="#fffdf7" stroke="#29483f" stroke-width="2.3"/><path d="M298 169V233L365 201Z" data-net="inv" fill="none" /><text x="322" y="207" >H</text><path d="M365 201H416M380 201V105H277" data-net="y" fill="none" /><circle cx="380" cy="201" r="3.3" fill="#29483f"/><text x="420" y="207" >Y</text><g data-mos="MKeepa" data-d="xa" data-g="ya" data-s="vdd"><g class="mos-device" data-device="MKeepa" data-type="p" data-state="off" transform="translate(225 105) scale(-1 1)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g></g><path d="M225 56V89" data-net="vdd" fill="none" /><path d="M225 121V201" data-net="x" fill="none" /><circle cx="225" cy="201" r="3.3" fill="#29483f"/><text x="212" y="135" text-anchor="end" font-size="15">L</text><text x="222" y="390" text-anchor="middle" font-size="15">Y 驅動 Wmin × L 的閘極</text></g><path d="M449 16V390" data-net="divider" fill="none" stroke="#ceddd4"/><g class="schem" transform="translate(449 0)" data-variant="series"><text x="222" y="25" text-anchor="middle" font-weight="700">(b) 串接限制管與短通道回授管</text><text x="176" y="48" text-anchor="middle">VDD</text><path d="M117 56H225M117 56V89" data-net="vdd" fill="none" /><circle cx="117" cy="56" r="3.3" fill="#29483f"/><g data-mos="MPreb" data-d="xb" data-g="phi" data-s="vdd"><g class="mos-device" data-device="MPreb" data-type="p" data-state="off" transform="translate(117 105)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g></g><path d="M117 121V201" data-net="x" fill="none" /><path d="M25 105H65M33 105V323H79" data-net="phi" fill="none" /><circle cx="33" cy="105" r="3.3" fill="#29483f"/><text x="13" y="110" >φ</text><g data-mos="MDatab" data-d="xb" data-g="a" data-s="fb"><g class="mos-device" data-device="MDatab" data-type="n" data-state="off" transform="translate(117 249)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g></g><path d="M117 201V233" data-net="x" fill="none" /><path d="M117 265V307" data-net="tail" fill="none" /><path d="M52 249H79" data-net="a" fill="none" /><text x="36" y="254" >A</text><g data-mos="MFootb" data-d="fb" data-g="phi" data-s="0"><g class="mos-device" data-device="MFootb" data-type="n" data-state="off" transform="translate(117 323)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g></g><path d="M117 339V350" data-net="0" fill="none" /><path d="M117 350v8m-11 0h22m-18 5h14m-11 5h8" data-net="0" fill="none" /><path d="M117 201H284" data-net="x" fill="none" /><circle cx="117" cy="201" r="3.3" fill="#29483f"/><text x="171" y="193" >X</text><circle cx="291" cy="201" r="7" fill="#fffdf7" stroke="#29483f" stroke-width="2.3"/><path d="M298 169V233L365 201Z" data-net="inv" fill="none" /><text x="322" y="207" >H</text><path d="M365 201H416M380 201V135H277" data-net="y" fill="none" /><circle cx="380" cy="201" r="3.3" fill="#29483f"/><text x="420" y="207" >Y</text><g data-mos="MLimitb" data-d="k" data-g="0" data-s="vdd"><g class="mos-device" data-device="MLimitb" data-type="p" data-state="off" transform="translate(225 75) scale(-1 1)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g></g><g data-mos="MKeepb" data-d="xb" data-g="yb" data-s="k"><g class="mos-device" data-device="MKeepb" data-type="p" data-state="off" transform="translate(225 135) scale(-1 1)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g></g><path d="M225 56V59" data-net="vdd" fill="none" /><path d="M225 91V119" data-net="k" fill="none" /><text x="207" y="115" >K</text><path d="M277 75H302V82" data-net="0" fill="none" /><path d="M302 82v8m-11 0h22m-18 5h14m-11 5h8" data-net="0" fill="none" /><path d="M225 151V201" data-net="x" fill="none" /><circle cx="225" cy="201" r="3.3" fill="#29483f"/><text x="183" y="73" text-anchor="end" font-size="14">L−Lmin</text><text x="211" y="163" text-anchor="end" font-size="14">Lmin</text><text x="222" y="390" text-anchor="middle" font-size="15">Y 只驅動下方的 Wmin × Lmin 閘極</text></g></svg>

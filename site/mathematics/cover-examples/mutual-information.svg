@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<title>Mutual information is the reduction in uncertainty about Y after observing X.</title>
+<defs>
+<marker id="tip0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#7ae0c9" stroke-width="2"/></marker>
+<marker id="tip1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#f8ca8a" stroke-width="2"/></marker>
+<marker id="tip2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#ff9988" stroke-width="2"/></marker>
+</defs>
+<rect x="0.00" y="0.00" width="640.00" height="262.00" fill="#10202b" stroke="none" stroke-width="2"/>
+<text x="68.00" y="89.00" text-anchor="start" font-size="25" fill="#acc2c8" font-weight="620">Before</text>
+<text x="68.00" y="190.00" text-anchor="start" font-size="25" fill="#acc2c8" font-weight="620">Given X</text>
+<rect x="217.00" y="61.00" width="348.00" height="41.00" fill="#1e5050" stroke="none" stroke-width="2"/>
+<rect x="217.00" y="162.00" width="233.00" height="41.00" fill="#1e5050" stroke="none" stroke-width="2"/>
+<rect x="450.00" y="162.00" width="115.00" height="41.00" fill="#574432" stroke="none" stroke-width="2"/>
+<text x="392.00" y="90.00" text-anchor="middle" font-size="30" fill="#f1f5eb" font-weight="620">H(Y)</text>
+<text x="334.00" y="192.00" text-anchor="middle" font-size="28" fill="#f1f5eb" font-weight="620">H(Y∣X)</text>
+<text x="507.00" y="192.00" text-anchor="middle" font-size="23" fill="#f8ca8a" font-weight="620">I(X;Y)</text>
+<path d="M450.00 151.00L450.00 113.00" fill="none" stroke="#f8ca8a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5"/>
+<path d="M565.00 151.00L565.00 113.00" fill="none" stroke="#f8ca8a" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-dasharray="4 5"/>
+<text x="510.00" y="143.00" text-anchor="middle" font-size="20" fill="#f8ca8a" font-weight="620">Reduction</text>
+</svg>

@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>故障診斷：用失敗位元比對故障字典｜原理探索所</title>
+<meta name="description" content="故障偵測問「這組向量會不會判錯」，故障診斷問「哪些故障可以解釋已看見的判錯位置」。故障字典保留每個候選故障在每組向量、每個觀測點的預期反應。對照時要保留測試通過的位置，因為一個預測會失敗、實測卻通過的候選也可能被排除。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="Fault dictionary|Diagnosis|故障字典">故障診斷：用失敗位元比對故障字典</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-test/previews/fault-dictionary-diagnosis.svg" width="520" height="140" alt="故障診斷：用失敗位元比對故障字典" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">故障偵測問「這組向量會不會判錯」，故障診斷問「哪些故障可以解釋已看見的判錯位置」。故障字典保留每個候選故障在每組向量、每個觀測點的預期反應。對照時要保留測試通過的位置，因為一個預測會失敗、實測卻通過的候選也可能被排除。</p>
+<section id="dictionary"><h2>從已知偵測矩陣組成字典</h2>
+<p>沿用組合 ATPG 單元的多工器，只看 Y。對每個向量跑正常與故障模擬，兩值不同記 1，相同記 0。以下從完整矩陣挑四欄和四組向量，列順序就是實機套用向量的順序。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="從已知偵測矩陣組成字典"><table data-reading-table="standard" aria-label="從已知偵測矩陣組成字典">
+<thead>
+<tr>
+<th scope="col">候選故障</th>
+<th style="text-align:right" scope="col">110</th>
+<th style="text-align:right" scope="col">001</th>
+<th style="text-align:right" scope="col">101</th>
+<th style="text-align:right" scope="col">111</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A 線幹／0</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>A→U／0</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>U 輸出／0</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>Y 輸出／0</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+</tr>
+</tbody>
+</table></div>
+<p>核對 101。正常 A=1 選 B=0，Y=0。若 A 整條線幹被固定為 0，會改選 C=1，故障 Y=1。若只改 U 的 A 腳，另外一路仍看到正常 A=1，W 不會因故障而選到 C，Y 仍是 0。這組向量便能分辨線幹與這個分支。</p>
+</section>
+<section id="candidates"><h2>依觀測縮小嫌疑範圍</h2>
+<p>假設只跑完 110、001，實測失敗位元是 (1,0)。四個候選之中，只有 Y 輸出／0 會錯誤預測 001 也失敗，先排除它。再測 101 若得到 0，就能排除 A 線幹／0。剩下 A→U／0 與 U 輸出／0。在原矩陣的全部 8 組二進位向量中，它們的偵測集合都是 {110,111}；只用 Y，追加向量也拆不開這一組。</p>
+<p>若第 i 個測試／輸出位置可觀測，令 mᵢ 為測得的失敗位元、dᵢ(f) 為字典的預測位元。簡單的診斷成本是所有已知位置中 mᵢ ≠ dᵢ(f) 的數量。成本 0 表示和目前觀測完全相容；未知或遮罩的位置要排除。若四個候選全都有不一致，先檢查向量、時序與比較點，再擴充故障模型或候選位置。最小成本相同時，資料不足以決定是哪一個。</p>
+<p>靜態字典先模擬全部候選與觀測。動態方法先看失效結果再縮候選，用較少的模擬或儲存成本換取重新搜尋的需要。診斷用途的字典不能套用偵測覆蓋統計的首次命中丟棄，否則第一個失敗位置之後的資訊會消失。</p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>若 110、001 兩次都失敗，表中還剩哪些候選？</p><details><summary>看解答</summary><p>只剩 Y 輸出／0。結論限於表中的模型與候選，實際缺陷仍可能在表外。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>李建模《VLSI Test》10.2 PDF 第 2–6 頁，10.3 第 2 頁，10.5 第 2 頁。以本課 U3 八組向量的偵測矩陣抽列、抽欄並重算。</p></section>
+<p class="directory-note"><a href="/principle-explorer-pages/vlsi-test/scan-and-boundary-scan/">下一單元 U6 DFT、Scan 與邊界掃描</a></p>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-test/transition-delay-testing/">上一篇</a> <a href="/principle-explorer-pages/vlsi-test/sequential-delay-diagnosis/">返回單元</a> <a href="/principle-explorer-pages/vlsi-test/scan-flop-and-atpg/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

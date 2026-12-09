@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>從資源綁定畫出多工器、暫存器和控制訊號｜原理探索所</title>
+<meta name="description" content="排程說明運算在哪一拍做，資源配置（allocation）決定能使用幾顆硬體，資源綁定（binding）再為每個運算指派一顆實體元件。綁定一旦選好，就能沿每顆加法器查清楚兩個輸入腳從哪裡取值、結果寫到哪個暫存器，以及每拍該打開哪些控制訊號。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="資源綁定|Left-edge|資料路徑">從資源綁定畫出多工器、暫存器和控制訊號</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-design/previews/resource-binding-datapath.svg" width="520" height="140" alt="三個運算可以共用一顆加法器。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">排程說明運算在哪一拍做，資源配置（allocation）決定能使用幾顆硬體，資源綁定（binding）再為每個運算指派一顆實體元件。綁定一旦選好，就能沿每顆加法器查清楚兩個輸入腳從哪裡取值、結果寫到哪個暫存器，以及每拍該打開哪些控制訊號。</p>
+<section id="single-adder"><h2>一顆加法器時，兩個輸入腳各有哪些選項</h2>
+<p>沿用 A=x+y、B=z+w、C=A+B。一顆加法器的配置把三個運算都綁到 ADD 1。A、B 的 4 位元輸入先零擴展，以便共用一顆可做 5 加 5 並保留 6 位元結果的加法器。A、B 的結果各存進 5 位元的 RA、RB，C 的結果存進 6 位元的 RC。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="課文對照表"><table data-reading-table="standard" aria-label="一顆加法器時，兩個輸入腳各有哪些選項">
+<thead>
+<tr>
+<th scope="col">拍</th>
+<th scope="col">ADD 1 左輸入</th>
+<th scope="col">ADD 1 右輸入</th>
+<th scope="col">拍末寫入</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>x</td>
+<td>y</td>
+<td>RA</td>
+</tr>
+<tr>
+<td>2</td>
+<td>z</td>
+<td>w</td>
+<td>RB</td>
+</tr>
+<tr>
+<td>3</td>
+<td>RA</td>
+<td>RB</td>
+<td>RC</td>
+</tr>
+</tbody>
+</table></div>
+<p>從左輸入那欄由上往下看，ADD 1 的左腳要在 x、z、RA 中擇一。右腳要在 y、w、RB 中擇一。直接實作時，每個輸入腳各接一個 3 選 1 多工器。若兩邊共用同一組選擇碼，控制器仍需驅動兩組資料選擇電路。由同一根加法器輸出匯流排送往三個暫存器時，用個別的寫入使能決定哪一個在拍末更新。</p>
+<p>控制器可用有限狀態機逐拍走 A、B、C 三個狀態。每個狀態同時決定左右輸入的選擇碼和一個目的暫存器的寫入使能。C 的拍末邊緣更新 RC 後，控制器進入完成狀態，對外發出結果有效。這樣下游讀到的是新交易的和。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 299" role="img" aria-label="一顆加法器。依賴圖和週期表顯示 C 在第 3 拍，資料路徑標出 C 讀 RA、RB，拍末寫 RC。" width="400" height="299" data-lesson-diagram=""><defs><marker id="article-binding-1-tip" viewBox="0 0 8 7" refX="7" refY="3.5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#6c8587"/></marker></defs><g font-family="Arial,sans-serif" fill="#203940"><text x="12" y="17" font-size="15" font-weight="bold">Dependencies and readiness</text><path d="M12 23H388" fill="none" stroke="#ccdbd2" stroke-width="1.5"/><path d="M154 43L249 55" fill="none" stroke="#065b53" stroke-width="1.5" marker-end="url(#article-binding-1-tip)"/><path d="M154 75L249 67" fill="none" stroke="#065b53" stroke-width="1.5" marker-end="url(#article-binding-1-tip)"/><g><rect x="12" y="30" width="142" height="25" rx="3" fill="#fcf9f1" stroke="#6c8587"/><text x="83" y="47" font-size="14" text-anchor="middle">A = x + y</text></g><g><rect x="12" y="62" width="142" height="25" rx="3" fill="#fcf9f1" stroke="#6c8587"/><text x="83" y="79" font-size="14" text-anchor="middle">B = z + w</text></g><g><rect x="249" y="46" width="142" height="25" rx="3" fill="#d9eee5" stroke="#065b53" stroke-width="2.4"/><text x="320" y="63" font-size="14" text-anchor="middle" font-weight="bold">C = A + B</text></g><text x="12" y="106" font-size="15">Ready: C</text><text x="141" y="106" font-size="15">Continuing: —</text><text x="279" y="106" font-size="15" font-weight="bold">Start: C</text><text x="12" y="130" font-size="15" font-weight="bold">Resource timeline</text><path d="M12 136H388" fill="none" stroke="#ccdbd2" stroke-width="1.5"/><text x="137.16666666666666" y="153" font-size="13" text-anchor="middle">Cycle 1</text><rect x="87" y="160" width="97.33333333333333" height="22" rx="3" fill="#d9eee5" stroke="#c2d2c9"/><text x="135.66666666666666" y="176" font-size="13" text-anchor="middle">A</text><text x="237.49999999999997" y="153" font-size="13" text-anchor="middle">Cycle 2</text><rect x="187.33333333333331" y="160" width="97.33333333333333" height="22" rx="3" fill="#d9eee5" stroke="#c2d2c9"/><text x="235.99999999999997" y="176" font-size="13" text-anchor="middle">B</text><text x="337.8333333333333" y="153" font-size="13" text-anchor="middle" font-weight="bold">Cycle 3</text><rect x="287.66666666666663" y="160" width="97.33333333333333" height="22" rx="3" fill="#d9eee5" stroke="#065b53" stroke-width="2"/><text x="336.3333333333333" y="176" font-size="13" text-anchor="middle" font-weight="bold">C</text><text x="12" y="176" font-size="14">ADD 1</text><text x="12" y="204" font-size="15" font-weight="bold">Bound datapath · C</text><path d="M12 210H388" fill="none" stroke="#ccdbd2" stroke-width="1.5"/><text x="12" y="234" font-size="13">Inputs to ADD 1</text><text x="281" y="234" font-size="13">Writeback</text><rect x="12" y="243" width="94" height="22" rx="3" fill="#d9eee5" stroke="#6c8587"/><text x="59" y="258" font-size="13" text-anchor="middle">x / z / RA</text><path d="M106 254H127 M167 254H178L197 259" fill="none" stroke="#065b53" stroke-width="1.5" marker-end="url(#article-binding-1-tip)"/><rect x="127" y="243" width="40" height="22" rx="3" fill="#fcf9f1" stroke="#6c8587"/><text x="147" y="258" font-size="12" text-anchor="middle">MUX</text><text x="172" y="250" font-size="11" font-weight="bold">RA</text><rect x="12" y="267" width="94" height="22" rx="3" fill="#d9eee5" stroke="#6c8587"/><text x="59" y="282" font-size="13" text-anchor="middle">y / w / RB</text><path d="M106 278H127 M167 278H178L197 273" fill="none" stroke="#065b53" stroke-width="1.5" marker-end="url(#article-binding-1-tip)"/><rect x="127" y="267" width="40" height="22" rx="3" fill="#fcf9f1" stroke="#6c8587"/><text x="147" y="282" font-size="12" text-anchor="middle">MUX</text><text x="172" y="274" font-size="11" font-weight="bold">RB</text><rect x="197" y="246" width="59" height="42" rx="3" fill="#d9eee5" stroke="#6c8587"/><text x="226" y="262" font-size="13" text-anchor="middle">ADD 1</text><text x="226" y="280" font-size="17" text-anchor="middle">+</text><path d="M256 267H280" fill="none" stroke="#065b53" stroke-width="1.5" marker-end="url(#article-binding-1-tip)"/><rect x="280" y="246" width="108" height="42" rx="3" fill="#d9eee5" stroke="#6c8587"/><text x="334" y="262" font-size="15" text-anchor="middle">RC</text><text x="334" y="279" font-size="12" text-anchor="middle">Write at end</text></g></svg><figcaption>一顆加法器。依賴圖和週期表顯示 C 在第 3 拍，資料路徑標出 C 讀 RA、RB，拍末寫 RC。</figcaption></figure>
+</section>
+<section id="resource-binding"><h2>同一張週期表可以有不同的綁定</h2>
+<p>改用兩顆時，工作台把 A、C 綁到 ADD 1，B 綁到 ADD 2。ADD 1 左腳在 x、RA 中選，右腳在 y、RB 中選，只需兩個 2 選 1 多工器。ADD 2 只算 B，因此左右腳直接接 z、w。第 1 拍末兩顆加法器分別寫 RA、RB。第 2 拍 ADD 1 執行 C，並且只讓 RC 寫入。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 323" role="img" aria-label="兩顆加法器。A、B 可同在第 1 拍執行，C 在第 2 拍由 ADD 1 計算，拍末寫 RC。" width="400" height="323" data-lesson-diagram=""><defs><marker id="article-binding-2-tip" viewBox="0 0 8 7" refX="7" refY="3.5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L7 3.5L0 7Z" fill="#6c8587"/></marker></defs><g font-family="Arial,sans-serif" fill="#203940"><text x="12" y="17" font-size="15" font-weight="bold">Dependencies and readiness</text><path d="M12 23H388" fill="none" stroke="#ccdbd2" stroke-width="1.5"/><path d="M154 43L249 55" fill="none" stroke="#065b53" stroke-width="1.5" marker-end="url(#article-binding-2-tip)"/><path d="M154 75L249 67" fill="none" stroke="#065b53" stroke-width="1.5" marker-end="url(#article-binding-2-tip)"/><g><rect x="12" y="30" width="142" height="25" rx="3" fill="#fcf9f1" stroke="#6c8587"/><text x="83" y="47" font-size="14" text-anchor="middle">A = x + y</text></g><g><rect x="12" y="62" width="142" height="25" rx="3" fill="#fcf9f1" stroke="#6c8587"/><text x="83" y="79" font-size="14" text-anchor="middle">B = z + w</text></g><g><rect x="249" y="46" width="142" height="25" rx="3" fill="#d9eee5" stroke="#065b53" stroke-width="2.4"/><text x="320" y="63" font-size="14" text-anchor="middle" font-weight="bold">C = A + B</text></g><text x="12" y="106" font-size="15">Ready: C</text><text x="141" y="106" font-size="15">Continuing: —</text><text x="279" y="106" font-size="15" font-weight="bold">Start: C</text><text x="12" y="130" font-size="15" font-weight="bold">Resource timeline</text><path d="M12 136H388" fill="none" stroke="#ccdbd2" stroke-width="1.5"/><text x="162.25" y="153" font-size="13" text-anchor="middle">Cycle 1</text><rect x="87" y="160" width="147.5" height="22" rx="3" fill="#d9eee5" stroke="#c2d2c9"/><text x="160.75" y="176" font-size="13" text-anchor="middle">A</text><rect x="87" y="184" width="147.5" height="22" rx="3" fill="#d9eee5" stroke="#c2d2c9"/><text x="160.75" y="200" font-size="13" text-anchor="middle">B</text><text x="312.75" y="153" font-size="13" text-anchor="middle" font-weight="bold">Cycle 2</text><rect x="237.5" y="160" width="147.5" height="22" rx="3" fill="#d9eee5" stroke="#065b53" stroke-width="2"/><text x="311.25" y="176" font-size="13" text-anchor="middle" font-weight="bold">C</text><rect x="237.5" y="184" width="147.5" height="22" rx="3" fill="#eee9dc" stroke="#c2d2c9"/><text x="311.25" y="200" font-size="13" text-anchor="middle">—</text><text x="12" y="176" font-size="14">ADD 1</text><text x="12" y="200" font-size="14">ADD 2</text><text x="12" y="228" font-size="15" font-weight="bold">Bound datapath · C</text><path d="M12 234H388" fill="none" stroke="#ccdbd2" stroke-width="1.5"/><text x="12" y="258" font-size="13">Inputs to ADD 1</text><text x="281" y="258" font-size="13">Writeback</text><rect x="12" y="267" width="94" height="22" rx="3" fill="#d9eee5" stroke="#6c8587"/><text x="59" y="282" font-size="13" text-anchor="middle">x / RA</text><path d="M106 278H127 M167 278H178L197 283" fill="none" stroke="#065b53" stroke-width="1.5" marker-end="url(#article-binding-2-tip)"/><rect x="127" y="267" width="40" height="22" rx="3" fill="#fcf9f1" stroke="#6c8587"/><text x="147" y="282" font-size="12" text-anchor="middle">MUX</text><text x="172" y="274" font-size="11" font-weight="bold">RA</text><rect x="12" y="291" width="94" height="22" rx="3" fill="#d9eee5" stroke="#6c8587"/><text x="59" y="306" font-size="13" text-anchor="middle">y / RB</text><path d="M106 302H127 M167 302H178L197 297" fill="none" stroke="#065b53" stroke-width="1.5" marker-end="url(#article-binding-2-tip)"/><rect x="127" y="291" width="40" height="22" rx="3" fill="#fcf9f1" stroke="#6c8587"/><text x="147" y="306" font-size="12" text-anchor="middle">MUX</text><text x="172" y="298" font-size="11" font-weight="bold">RB</text><rect x="197" y="270" width="59" height="42" rx="3" fill="#d9eee5" stroke="#6c8587"/><text x="226" y="286" font-size="13" text-anchor="middle">ADD 1</text><text x="226" y="304" font-size="17" text-anchor="middle">+</text><path d="M256 291H280" fill="none" stroke="#065b53" stroke-width="1.5" marker-end="url(#article-binding-2-tip)"/><rect x="280" y="270" width="108" height="42" rx="3" fill="#d9eee5" stroke="#6c8587"/><text x="334" y="286" font-size="15" text-anchor="middle">RC</text><text x="334" y="303" font-size="12" text-anchor="middle">Write at end</text></g></svg><figcaption>兩顆加法器。A、B 可同在第 1 拍執行，C 在第 2 拍由 ADD 1 計算，拍末寫 RC。</figcaption></figure>
+<p>C 也可以綁給 ADD 2。週期表仍是第 1 拍做 A、B、第 2 拍做 C，差別是第 2 拍由哪顆加法器讀 RA、RB，及哪一顆輸出要接到 RC。兩種綁定都用兩顆加法器，但實際布線、負載和選擇電路集中在哪裡會不同。只看加法器顆數，無法推得整體面積或最快時脈。</p>
+</section>
+<section id="lecture-binding-graph-numbers-p9-p13"><h2>看相容與衝突，求最少共用幾顆</h2>
+<p>綁定前先固定排程，並把能用同一類硬體的運算放在一起分析。相容圖用邊表示兩個運算能共用；同一類中的衝突圖則在不能共用的兩點間畫邊。在只比較同型運算、並以是否同時占用判定衝突的模型裏，兩圖互為補圖。要分清以下兩種問題：「一組最多能放幾點」與「最少要分幾組」。</p>
+<ul><li>兩兩有邊的一組叫團（clique）；最大的團有 ω(G) 個點。若要用團分完所有點，最少需要 κ(G) 組。</li><li>兩兩沒有邊的一組叫獨立集；最大的獨立集有 α(G) 個點。若要用獨立集分完所有點，最少需要 χ(G) 組，也就是最少著色數。</li></ul>
+<figure data-reader-visual><img src="/principle-explorer-pages/vlsi-design/figures/l12-10-binding-conflict.svg" width="396" height="198" alt="六點圖：1 與 2、5 相連；2 與 3、5 相連；3 與 4 相連；4 與 5、6 相連。"><figcaption>重製台科 CS5140 L12 第 10 頁的七條邊。這張圖練習圖論數值，不是指定一張運算排程。</figcaption></figure>
+<p>圖中 1、2、5 兩兩相連，所以至少要三色。用 {1,3,6}、{2,4}、{5} 分成三個獨立集，確實三色就夠。每個團在一種顏色最多取一點，所以最大的團恰有三點。也就是 ω(G)＝χ(G)＝3。</p>
+<p>另一種分法是 {1,2,5}、{4,6}、{3}，恰好三個團。任何獨立集在每個團最多取一點，所以獨立集不會超過三點；上面的 {1,3,6} 已做到。反過來，包含這三個互不相鄰的點，至少需要三個團。因此 α(G)＝κ(G)＝3。</p>
+<p>一般有 ω(G)≤χ(G)、α(G)≤κ(G)，不一定剛好相等。完美圖要求<strong>每一張誘導子圖</strong>（挑一部分節點、保留它們之間的全部原邊）的最大團大小都等於著色數；不能只檢查整張圖的兩個數相等就下結論。</p>
+<p>回到資源綁定：同一顆單元裏的運算在相容圖兩兩相連，在衝突圖則兩兩不相連。因為兩張圖的邊剛好相反，<strong>相容圖用最少的團分組，等同衝突圖用最少的顏色分組</strong>。這兩種找最少組數的方法給出同一個答案；不是把有衝突的運算分到一起。</p>
+<p>對一般圖，給定組數 k，判斷能否用至多 k 色（等價地，在補圖用至多 k 個團分組）是 NP 完全問題，因此實務常用啟發式找可行解，不保證最少。下一節的區間模型限制更強，可用 left-edge 精確求解。<a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=lecture-binding-graphs&amp;example=14">講義第 14 頁的工作台例</a>用同一組運算切換相容圖與衝突圖，並對照兩顆 ALU 的分組。</p>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=lecture-binding-graphs&amp;example=10&amp;id=1">在工作台重開講義六點圖</a>，點選節點可核對相連的邊。</p>
+<aside class="callout" data-reader-check><p><strong>自查。</strong>從第 10 頁的圖移除邊 1–2，其餘六條邊不變。最少要用幾色？請列出一份可行分組，並說明為什麼不能再少。</p><details><summary>核對最少著色</summary><p>最少兩色。可分成 {1,2,4} 和 {3,5,6}，每組內都沒有邊；仍有邊 1–5，兩端至少要兩種顏色，所以不能只用一色。</p></details></aside>
+<p>教材：台科 CS5140 L12《Binding》，投影片 9–13；第 12 頁與第 6 頁同一份關係圖，第 13 頁的綁定對應接回工作台原有第 14 頁案例。</p></section>
+
+<section id="lecture-binding-comparability-interval-p15-p18"><h2>排程已固定，為什麼衝突圖比較好解？</h2>
+<p>把每個運算占用的時間放進圖裡。這裡先固定排程；每項運算連續占用同類單元一段時間，端點相接不算重疊。乘法和加減／比較（ALU）分開分析。第 1 拍做 1、2、10；第 2 拍做 3、6、11；第 3 拍做 4、7、8；第 4 拍做 5、9。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/vlsi-design/figures/l12-17-binding-source-dfg.svg" width="610" style="max-width:100%;height:auto" alt="四拍固定排程。實線箭頭表示前一項運算提供資料，虛線只接虛擬起點或終點。"><figcaption>依第 17 頁重製原本的資料相依圖。虛擬起點和終點不占運算資源；下圖的相容箭頭不是這裡的資料線。</figcaption></figure>
+<h3 id="lecture-binding-comparability-p17">相容圖：前一個用完，資源交給下一個</h3>
+<p>兩個同類運算可以依序使用一顆單元，就從先結束的運算畫箭頭到後開始的運算。若 A 結束不晚於 B 開始，B 又結束不晚於 C 開始，A 結束也不晚於 C 開始，所以必有 A → C。這叫傳遞方向；存在這種方向的無向圖叫可比較圖。比如 1 → 3 → 7 都是乘法的共用順序，因此有 1 → 7，並不表示 7 要讀取 1 的輸出。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/vlsi-design/figures/l12-17-binding-orientation.svg" width="610" style="max-width:100%;height:auto" alt="乘法器與加減運算分開畫。相容圖中 1 指向 3、3 指向 7，且 1 指向 7。"><figcaption>依第 17 頁同一份排程，從較早的區間指向較晚的區間，補出可以共用資源的方向。</figcaption></figure>
+<h3 id="lecture-binding-interval-p18">衝突圖：同類區間有重疊才畫邊</h3>
+<p>每個運算是一個占用區間。同類的兩個區間相交，才在該類的衝突圖連邊，因此每一類各得到一張區間圖。第 3 拍的乘法 7 與 8 重疊，必須用不同乘法器；同拍的運算 4 屬於另一類，不跟它們爭乘法器。本例乘法的衝突是 1–2、3–6、7–8，另一類只有 5–9。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/vlsi-design/figures/l12-18-binding-intervals.svg" width="610" style="max-width:100%;height:auto" alt="四拍的運算占用區間；兩個乘法 7、8 在第 3 拍重疊。"><figcaption>依第 18 頁重製；一拍占用用 [開始拍, 下一拍) 表示。上一拍結束時，下一拍可以接手。</figcaption></figure>
+<p>區間圖裡，四點以上的環一定有一條弦，也就是連起環上兩個不相鄰點的邊。取環中最早結束的區間：它的左右鄰居都與它重疊、也都不比它早結束，所以在這個結束時間之前的一小段，兩個鄰居同時存在。兩個鄰居相連的邊，就是那條弦。可比較圖和區間圖都是講義列出的完美圖類別，但「有弦」不是一般圖成為完美圖的定義。講義列出可比較圖的 Golumbic 方法；對這裡的固定區間衝突，下一節直接用 Left-edge 求分配。</p>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=lecture-binding-graphs&amp;example=17&amp;id=1">查看同一排程的三張圖</a>。</p>
+<aside class="callout" data-reader-check><p><strong>自查。</strong>運算 2、6、8 都是乘法，分別占第 1、2、3 拍。已畫 2 → 6 和 6 → 8，相容圖還必須有哪條邊？第 3 拍兩個乘法 7、8 能不能綁同一顆？</p><details><summary>核對方向與資源</summary><p>必須有 2 → 8，因為第一拍到第三拍不重疊，同一顆乘法器可依序共用；7 與 8 在同一拍，不能綁同一顆。</p></details></aside>
+<p>教材：台科 CS5140 L12《Binding》，投影片 15–18。</p></section>
+
+<section id="left-edge"><h2>用占用區間推到共用上限</h2>
+<p>若排程已固定、元件同型且非管線化，可把每個運算畫成半開占用區間 [開始,完成)。兩區間重疊就不能共用一顆。按開始邊界由左往右處理，優先重用在本次開始前或剛好於該邊界釋出的元件。如果找不到，就加一顆。</p>
+<p>為什麼在這些假設下足夠？每次新增元件時，手上每顆現有元件都還被某一段占用，加上剛開始的新運算，那個時點確實需要同樣多顆。任何方案都不能低於同時占用的峰值。講義的 left-edge 演算法以區間左端排序逐色放置，同樣利用區間重疊的結構。本文的右端不算占用，因此一個運算完成的邊界可接著啟動下一個。若運算可管線化或不同元件各有接線限制，單看這組區間就不足以完成綁定。</p>
+<p>講義逐次掃描尚未著色的區間，一次排完一個顏色；這裡按開始時間逐一放入可重用的單元。第 20 頁的假碼寫成嚴格大於，但第 21 頁的圖在相接端點即可接手。本例以半開區間為準，所以本次開始時間等於上次結束時間，也能共用。</p>
+<p>暫存器也能看使用期間。RA 從 A 寫回後一直要保留到 C 取用，RB 也一樣。C 的兩個輸入必須同時可讀。在本例的暫存方案中，RA、RB 因此不能在 C 讀取前共用到彼此被覆寫。</p>
+</section>
+<section id="lecture-binding-ilp-p22"><h2>把固定排程的資源綁定寫成 0、1 限制</h2>
+<p>排程回答「哪一拍做」，綁定回答「用哪一顆做」。對運算 i 與相容的實體單元 r，用 b<sub>i,r</sub>＝1 表示選了這顆，其餘為 0。每個運算只能選一顆；不相容的單元不列入候選。</p>
+<div class="formula"><p>每個運算只綁一顆：∑<sub>r</sub> b<sub>i,r</sub> ＝ 1。</p></div>
+<p>沿用<a href="/principle-explorer-pages/vlsi-design/resource-constrained-scheduling/#lecture-ilp-start-occupancy-p45-p49">排程的占用指標</a>：o<sub>i,ℓ</sub>＝1 表示運算 i 真的在第 ℓ 拍占用資源。固定排程後，這些 0 和 1 已知。要檢查某一拍的某一顆單元，只把「這拍正在做，而且綁在這顆」的運算算進去，合計不得超過 1。</p>
+<div class="formula"><p>每顆單元每拍最多做一項：∑<sub>i</sub> o<sub>i,ℓ</sub> b<sub>i,r</sub> ≤ 1（每一拍 ℓ、每一顆 r 都要檢查）。</p></div>
+<p>以上一節第 21 頁的例子，R2 分到 6、7、5。從時間 2 到 3，6 的區間 [0,2) 已經結束，只有 7 的 [2,6) 在 R2 占用，5 還沒開始。這一拍的占用合計是 1，不是 2。</p>
+<p>講義也用開始變數 x<sub>i,m</sub> 表達 o<sub>i,ℓ</sub>：若運算占 d<sub>i</sub> 拍，會蓋到第 ℓ 拍的開始位置 m 落在 ℓ−d<sub>i</sub>+1 到 ℓ。把這些合法開始位置的 x 相加；因每項運算只開始一次，結果為 0 或 1。若連開始時間都要一起求，o 和 b 就都是未知數，不能把兩者相乘後仍叫它線性式。要維持線性，可加一個 0、1 變數 y 表示兩者皆為 1：y ≤ b、y ≤ o、y ≥ b ＋ o − 1；再以 ∑<sub>i</sub> y<sub>i,r,ℓ</sub> ≤ 1 限制單元占用。這三條不等式是對講義乘積的補充寫法，不是另一種排法。</p>
+<aside class="callout" data-reader-check><p><strong>自查。</strong>第 21 頁的配置是 R1={1,2,3}、R2={6,7,5}、R3={4}。只把運算 7 從 R2 改綁到 R1，其餘不變。已知運算 1 占 [0,3)，運算 7 占 [2,6)，R1 除了運算 1，其他運算都在時間 3 或更晚才開始。從哪個時間開始違反 R1 的占用限制？當時合計是多少？</p><details><summary>核對 R1 的占用</summary><p>從時間 2 開始。1 和 7 在 [2,3) 同時占著 R1，合計為 2，超過同一顆單元允許的 1。</p></details></aside>
+<p>教材：台科 CS5140 L12《Binding》，投影片 22；例子沿用第 21 頁。</p></section>
+
+<section id="lecture-binding-hierarchy-branch-p23-p25"><h2>重複呼叫與分支：區間圖的保證何時失效？</h2>
+<p>前面能用 Left-edge，是因為每項運算都對應一段固定、連續的占用時間，而且是否衝突只看同類區間是否重疊。有階層呼叫或條件分支時，這兩個前提都可能失效。逐塊在階層內分配比較容易，但會漏掉跨邊界可共用的機會；攤平後能看到更多機會，但圖也可能變大，而且可能不再是區間圖。</p>
+<h3 id="lecture-binding-multiple-calls-p24">同一個綁定可能在兩段時間使用</h3>
+<p>第 24 頁把同一個 a 呼叫兩次。兩次內部都先做加法、再做乘法；當兩次使用要共用同一個綁定時，不能把分開的占用畫成一整段。原圖中 a 與 2、4 衝突，但把 3 放在能避開兩次 a 占用的位置。若把中間空隙也算成占用，就會憑空添上一條 a–3。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/vlsi-design/figures/l12-24-binding-multiple-calls.svg" alt="a 有兩段占用；四個衝突節點依序是 a、2、3、4、a，沒有 a–3 或 2–4 的邊。"><figcaption>依 L12 第 24 頁重製。左邊是呼叫順序與占用示意，右邊的無向線是資源衝突，不是呼叫箭頭。</figcaption></figure>
+<h3 id="lecture-binding-branch-p25">分支上的兩個運算也可能共用</h3>
+<p>第 25 頁的 c、d 在不同分支。即使排程圖把它們畫在同一段時間，一次執行只會走其中一條路，所以兩者不會同時占用單元，不畫 c–d。兩者各自與 a、b 有衝突；a、b 本身沒有衝突。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/vlsi-design/figures/l12-25-binding-branch.svg" alt="BR 只選到 c 或 d；衝突圖是 a、c、b、d、a 的四邊環，沒有 a–b 或 c–d。"><figcaption>依 L12 第 25 頁重製。左邊的 BR 表示執行路徑；右邊的邊表示不能共用。兩種關係不能互換。</figcaption></figure>
+<p>兩張衝突圖都是四點成環，但兩對不相鄰的點都沒有連線，也就是沒有弦。區間圖的四點以上環必有弦，所以這兩張圖不能靠「每點畫一個區間、重疊就衝突」來表示。這不表示此例無法分組，而是不能直接套用前節的 Left-edge 最少資源保證。</p>
+<p>在工作台重開<a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=lecture-binding-graphs&amp;example=24&amp;id=a">多次呼叫</a>或<a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=lecture-binding-graphs&amp;example=25&amp;id=a">條件分支</a>，再看右側的衝突圖。</p>
+<aside class="callout" data-reader-check><p><strong>自查。</strong>只看第 25 頁的衝突圖，能不能用兩顆同型資源？請列分組。若 c、d 改為在同一次並行，而且其他衝突不變，要添哪一條邊？為什麼兩顆不夠？</p><details><summary>核對分組與新增衝突</summary><p>原圖可分 {a,b} 和 {c,d} 兩組。改為並行後，加上 c–d；此時 a、c、d 兩兩衝突，至少要三顆。{a,b}、{c}、{d} 也確實能用三顆分完。</p></details></aside>
+<p>教材：台科 CS5140 L12《Binding》，投影片 23–25。</p></section>
+
+<section id="lecture-register-lifetimes-p26-p28"><h2>暫存器能不能共用，要看值保存到何時</h2>
+<p>運算單元看「哪幾拍正在算」；暫存器看「值從寫入到最後一次被讀取，多久不能被覆寫」。先固定資料流圖的排程，再替每個中間值畫保存區間。把值當成節點，同時需要保留的兩個值就畫一條衝突邊。若保存期間各是一段連續區間，這是一張區間圖，可以用前面學過的 Left-edge 找最少暫存器。</p>
+<p>反過來，兩個值的保存區間不重疊，就能接力使用同一顆暫存器；把這些相容的配對連起來，就是衝突圖的補圖。相容關係可像<a href="#lecture-binding-comparability-p17">前面的運算單元相容圖</a>那樣由先到後定向：A 可先交給 B、B 可再交給 C，A 也可直接交給 C，所以它是可比較圖。按區間起點排序的 <a href="#left-edge">Left-edge</a> 可以在多項式時間內找出最少用量，不必逐一試分組。</p>
+<p>第 28 頁有六個中間值。第 1 拍的乘法 1、2 產生 z1、z2，交給第 2 拍的乘法 3。第 2 拍的乘法 3、6 產生 z3、z4，分別交給第 3 拍的 4、7。第 3 拍的 4、7 又把 z5、z6 交給第 4 拍的 5。兩個同時被讀取的值不能塞在同一顆暫存器。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/vlsi-design/figures/l12-28-register-dfg.svg" alt="七個運算在四拍內產生與讀取 z1 至 z6"><img src="/principle-explorer-pages/vlsi-design/figures/l12-28-register-lifetimes.svg" alt="六個值的保存區間依序成對，可用兩顆暫存器輪流存放"><img src="/principle-explorer-pages/vlsi-design/figures/l12-28-register-conflicts.svg" alt="衝突只在 z1 與 z2、z3 與 z4、z5 與 z6 之間"><figcaption>依 L12 第 28 頁重製資料流、保存區間及衝突圖。假設拍界先讀取舊值再寫入新值，兩段只接觸邊界時可共用。</figcaption></figure>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=lecture-binding-graphs&amp;example=28&amp;id=z5">在工作台追一個值的保存區間</a></p>
+<p>因此兩顆就夠。一顆依序放 z1、z3、z5；另一顆放 z2、z4、z6。任一組同時需要保留的兩個值又證明了至少兩顆，不用靠試完所有分組才知道是最少。</p>
+<aside class="callout" data-reader-check><p><strong>自查。</strong>假設 z1 多用一次，要保留到與 z3、z4 同時存在，但在 z5、z6 產生前已讀完。其餘區間不變，最少需要幾顆暫存器？請給一個分配。</p><details><summary>核對最少暫存器</summary><p>變成 3 顆：z1、z3、z4 同時需要保留，至少三顆。可讓一顆存 z1、之後存 z5；第二顆依序存 z2、z3、z6；第三顆存 z4，恰好三顆。</p></details></aside>
+<p>教材：台科 CS5140 L12《Binding》，投影片 26–28。</p></section>
+
+<section id="lecture-register-circular-lifetimes-p29-p31"><h2>跨到下一輪的值，暫存器不能提早放掉</h2>
+<p><a href="#lecture-register-lifetimes-p26-p28">前一節</a>只看一次執行。有迴圈時，這一輪寫出的值可能到下一輪才讀。在原講義的四拍例子，u 在第 4 拍寫出，下一輪還要讀取這個值，所以不能到了新一輪第 1 拍就釋放暫存器。把第 4 拍接回第 1 拍，跨過交界的保存期間就是一段圓弧。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/vlsi-design/figures/l12-30-register-loop-source.svg" alt="四拍資料流圖。虛線把 u、y、x 帶回下一輪；實線連當輪的中間值。"><figcaption>依 L12 第 30 頁重製。虛線表示值傳到下一輪，不是硬體接線圖。</figcaption></figure>
+<p>同時保留的兩個值不能共用一顆暫存器；在環圖上就是兩段保存圓弧重疊。u 從第 4 拍寫出，直到下一輪第 3 拍才最後一次讀取，所以 u 和前兩段的 z1、z2、z3、z4 衝突。下一輪第 3 拍先讀完 u，之後才存入 z5、z6、z7，因此沒有 u–z5、u–z6、u–z7。x、y 則各跨滿一輪，在講義的衝突圖中與所有其他值都有邊。這裡把同一邊界的最後讀取與新值寫入視為可以交接，不算兩份值同時存著。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/vlsi-design/figures/l12-31-register-circle.svg" alt="四拍接成環；u 從 4 跨回 1、2 到 3；x、y 在整輪都要保留。"><figcaption>依 L12 第 31 頁重製。不能在第 1 拍切斷圓弧後，就忽略接回的部分。</figcaption></figure>
+<figure data-reader-visual><img src="/principle-explorer-pages/vlsi-design/figures/l12-31-register-conflicts.svg" alt="圓弧衝突圖。x、y、z5、z6、z7 兩兩衝突；u 不與 z5、z6、z7 衝突。"><figcaption>同一份保存資料生成的衝突圖。被同時保留的值不能同用一顆暫存器。</figcaption></figure>
+<p>第 3 拍到第 4 拍之間，要同時保存 x、y、z5、z6、z7，至少要五顆。五顆確實夠：分成 {x}、{y}、{u,z5}、{z1,z3,z6}、{z2,z4,z7}，組內沒有重疊。這個例子能證明最少五顆，但前節的直線 Left-edge 不保證能替所有圓弧衝突找出最優分配。納入階層控制時，衝突圖還可能變成不再對應圓弧的一般圖。兩種模型在一般情況下都很難保證快速找到最少分組，因此實務也會用啟發式先找可行分組，不把可行當成最少。</p>
+<div id="check-lecture-register-circular-lifetimes" data-reader-check><h3>自查｜如果 u 要多留一段？</h3><p>改成 u 要多保留一段，直到與 x、y、z5、z6、z7 同時存在。其餘保存區間不變。最少要幾顆暫存器？請說明至少要幾顆，並在原本五組分配上做最小調整。</p><details><summary>核對跨迴圈的分配</summary><p>六個值同時被保存，至少要六顆。把原本 {u,z5} 拆成 {u} 與 {z5}，其他四組照舊，恰好六顆。</p></details></div>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=lecture-binding-graphs&amp;example=30&amp;id=u">打開同一份四拍資料流、保存圓弧與衝突圖</a>。教材：台科 CS5140 L12《Binding》，投影片 29–31。</p></section>
+
+<section id="lecture-multiport-memory-binding-p32-p35"><h2>多埠記憶體：同一拍要存取幾個變數？</h2>
+<p><a href="#lecture-register-circular-lifetimes-p29-p31">前一節</a>看一個值要保留多久；這裡假設記憶體容量足夠，改看同一拍有幾個變數需要經由埠存取。若每個變數固定用同一埠，任何一拍同時被存取的兩個變數都不能分到同一埠，這可畫成衝突圖，再用顏色表示分到哪一埠。若每拍能重新選埠，只要當拍的每個變數各用一埠；要存下所有變數，所需埠數就是所有拍次中的最高需求。</p>
+<p>講義第 3 拍有 8 個不同變數需要存取，其他拍次都沒超過 8 個，因此在可每拍換埠的模型中，8 埠既必要，也足夠。</p>
+<h3>埠數有限，最多能放哪些變數？</h3>
+<p>記 <var>x</var><sub>it</sub> 為變數 <var>i</var> 在第 <var>t</var> 拍是否被存取；記 <var>b</var><sub>i</sub> 為是否把變數 <var>i</var> 放進這個記憶體。當埠數上限為 <var>a</var>，每拍選到的變數不能超過 <var>a</var> 個。</p>
+<p class="formula">每一拍都須滿足：Σ<sub>i</sub> b<sub>i</sub> x<sub>it</sub> ≤ a</p>
+<p>在這些限制下，讓已選變數的總數 Σ<sub>i</sub> b<sub>i</sub> 盡量大。原講義同一拍重複用某個變數，在這張表只記一次。這是按不同變數計數的教學模型，不保證真實記憶體能任意合併同拍的讀寫。若還要求每個變數永遠用同一埠，也不能只靠每列的總數斷定可行。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/vlsi-design/figures/l12-34-memory-access.svg" alt="五個拍次的變數存取矩陣，選兩個埠，教材選的六個變數每列用兩個埠。"><figcaption>依 L12 第 34–35 頁：原始五拍存取資料與兩埠解。</figcaption></figure><figure data-reader-visual><img src="/principle-explorer-pages/vlsi-design/figures/l12-34-memory-assignment.svg" alt="六個選定變數依每拍實際存取分配到兩埠。"><figcaption>每一拍依目前要存取的變數重新分配，不把變數永久綁在同一埠。</figcaption></figure>
+<p>一個埠最多放 3 個（例如 r2、r4、r8）；兩個埠最多放 6 個（例如 r2、r4、r5、r10、r12、r14）；三個埠最多放 9 個（例如 r1、r2、r4、r6、r8、r10、r12、r13、r14）。要驗證「最多」，可把 15 個變數的 32,768 種取捨逐一代入五個限制式，留下可行而選取數最多的集合。這裡的小例能直接列舉；不表示大型問題也適合用窮舉。</p>
+<div id="check-lecture-memory-ports" data-reader-check><h3>自查｜兩個埠，還能放進 r3 嗎？</h3><p>給定兩埠與上例六個已選變數，試著再把 r3 放進同一記憶體。哪幾拍超過兩埠？請用原表逐列確認。</p><details><summary>核對超限的拍次</summary><p>原本各拍都正好要兩埠。r3 會在第 1、2、3 拍各再占一埠，需求變成 3、3、3、2、2，因此前 3 拍超限。</p></details></div>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=lecture-binding-graphs&amp;example=34&amp;ports=2&amp;id=3&amp;selected=2a1a">用教材兩埠解重開矩陣，再試著加上 r3</a>。</p><p>教材：台科 CS5140 L12《Binding》，投影片 32–35。次節另看同時傳輸所需的匯流排。</p>
+</section>
+
+<section id="lecture-bus-sharing-p36-p37">
+<h2>幾筆資料可以共用一條匯流排？</h2>
+<p>上一節數的是同一拍要經記憶體埠存取的變數數量。這一節改看<strong>同一時段要傳的資料</strong>。講義假設一條匯流排在一個時段只能傳一筆；兩筆資料若需要在同一時段傳送，就不能走同一條。這裡不改運算排程，也不把未選的資料算成已傳送。</p>
+<figure data-reader-visual><img src="/principle-explorer-pages/vlsi-design/figures/l12-37-bus-source-dfg.svg" alt="四拍資料相依圖：六個箭頭分別標示 z1 到 z6 的來源與目的運算"><figcaption>原講義第 37 頁 (a)：沿箭頭讀資料的來源和去向。</figcaption></figure>
+<figure data-reader-visual><img src="/principle-explorer-pages/vlsi-design/figures/l12-37-bus-transfer.svg" alt="三個傳輸時段各有兩筆，依序為 z1 與 z2、z3 與 z4、z5 與 z6"><figcaption>原講義第 37 頁 (b)：每個時段的兩筆資料，需要分開傳送。</figcaption></figure>
+<figure data-reader-visual><img src="/principle-explorer-pages/vlsi-design/figures/l12-37-bus-conflict.svg" alt="三條衝突邊：z1 與 z2、z3 與 z4、z5 與 z6"><figcaption>原講義第 37 頁 (c)：無向線表示兩筆資料不能共用同一條匯流排。和第 28 頁的暫存器衝突圖恰好同形，因為這個例子的每筆資料都在下一拍使用；一般不能拿存活時間代替傳輸時段。</figcaption></figure>
+<p><strong>只用一條</strong>時，三個時段各選一筆，最多傳三筆，例如 z1、z3、z5。<strong>要原時段傳完六筆</strong>，至少需要兩條：第一條傳 z1、z3、z5，第二條傳 z2、z4、z6。因為每個時段都有兩筆，一條不夠；這個分配也示範了兩條就足夠。</p>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=lecture-binding-graphs&amp;example=37">在工作台對照一條與兩條匯流排</a>。點任一 z 值，三張圖會標出同一筆資料；切換匯流排數可比較講義範例的兩種預設分配。這個視圖不會替任意電路求解，也不會重排傳輸。</p>
+<div id="check-lecture-bus-sharing" data-reader-check>
+<h3>自查｜一條匯流排還能傳哪一筆？</h3>
+<p>固定只用一條匯流排，已選 z2 和 z4，且不移動原時段。若再選 z3，哪個時段會衝突？不撤掉原選擇，最後可選哪一筆，讓總數達到三筆？</p>
+<details><summary>核對傳輸時段</summary><p>z3 和 z4 都要在第 2→3 拍傳送，因此不能同選。可在第 3→4 拍從 z5、z6 任選一筆，不能兩筆都選。</p></details>
+</div>
+<p>較一般的匯流排分配可寫成整數線性規劃，也可用啟發式方法找可行分配；本例只比較同一排程下的兩種預設分配。</p>
+<p>教材：台科大 CS5140，L12 Binding，第 36–37 頁。</p>
+</section>
+<section id="verify-control"><h2>用一筆輸入驗證控制</h2>
+<p>令 x=y=z=w=15，使用一顆加法器。第 1、2 拍應各得到 30，5 位元可保留完整結果。最後 C 得到 60，用 6 位元表示為 111100₂。可逐拍核對輸入多工器選到哪條線、拍末哪個寫入使能打開，以及下一拍讀到的暫存值。若第三拍忘了切到 RA、RB，即使週期表把 C 標在正確位置，電路也不會算出 60。</p>
+
+<p>用同一組碼控制兩個多工器。1 顆加法器時，SEL <code>00</code> 選 x、y，<code>01</code> 選 z、w，<code>10</code> 選 RA、RB。拍末正緣只更新 WE 有效的暫存器，其餘保持原值。2 顆時 ADD 2 固定讀 z、w，ADD 1 只在 x、y 與 RA、RB 之間切換。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 398 237" role="img" aria-label="第 3 拍，FSM 送 SEL=10 到兩個 MUX，資料線選 RA、RB。WE_C 有效，拍末只寫 RC。" width="398" height="237" data-lesson-diagram=""><title>Bound datapath and control</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="12" y="22" font-size="18" font-weight="bold">Bound datapath and control</text><rect x="106" y="35" width="133" height="33" rx="2" fill="#d9eee5" stroke="#065e54"/><text x="172.5" y="55.5" text-anchor="middle" font-size="14">FSM · Cycle 3</text><path d="M122 68V154M122 106H132M122 146H132" fill="none" stroke="#a24928" stroke-width="1.65" stroke-dasharray="4 3"/><circle cx="122" cy="106" r="2.6" fill="#a24928"/><text x="14" y="62" font-weight="bold">SEL = 10</text><path d="M239 53H380V188" fill="none" stroke="#a24928" stroke-width="1.65" stroke-dasharray="4 3"/><text x="309" y="46" text-anchor="middle" font-size="14">WE decode</text><rect x="180" y="96" width="54" height="40" rx="2" fill="#d9eee5" stroke="#065e54"/><text x="207" y="120" text-anchor="middle" font-size="14">ADD 1</text><path d="M234 116H252V181" fill="none" stroke="#065e54" stroke-width="1.65"/><text x="13" y="101" font-size="14">x / z / RA</text><path d="M93 96H132M168 96H175V109H180" fill="none" stroke="#065e54" stroke-width="1.65"/><rect x="132" y="85" width="36" height="22" rx="2" fill="#d9eee5" stroke="#065e54"/><text x="150" y="100" text-anchor="middle" font-size="14">MUX</text><text x="156" y="79" text-anchor="middle" font-size="13">RA</text><text x="13" y="141" font-size="14">y / w / RB</text><path d="M93 136H132M168 136H175V123H180" fill="none" stroke="#065e54" stroke-width="1.65"/><rect x="132" y="125" width="36" height="22" rx="2" fill="#d9eee5" stroke="#065e54"/><text x="150" y="140" text-anchor="middle" font-size="14">MUX</text><text x="156" y="119" text-anchor="middle" font-size="13">RB</text><path d="M252 116V83H275" fill="none" stroke="#065e54" stroke-width="1.65"/><rect x="275" y="70" width="49" height="26" rx="2" fill="#faf7f0" stroke="#065e54"/><text x="299.5" y="87" text-anchor="middle" font-size="14">RA</text><path d="M380 83H324" fill="none" stroke="#8b9e94" stroke-width="1.65" stroke-dasharray="4 3"/><text x="352" y="77" text-anchor="middle" font-size="12">WE_A</text><circle cx="380" cy="83" r="2.6" fill="#a24928"/><path d="M252 132H275" fill="none" stroke="#065e54" stroke-width="1.65"/><circle cx="252" cy="132" r="2.6" fill="#065e54"/><rect x="275" y="119" width="49" height="26" rx="2" fill="#faf7f0" stroke="#065e54"/><text x="299.5" y="136" text-anchor="middle" font-size="14">RB</text><path d="M380 132H324" fill="none" stroke="#8b9e94" stroke-width="1.65" stroke-dasharray="4 3"/><text x="352" y="126" text-anchor="middle" font-size="12">WE_B</text><circle cx="380" cy="132" r="2.6" fill="#a24928"/><path d="M252 181H275" fill="none" stroke="#065e54" stroke-width="1.65"/><rect x="275" y="168" width="49" height="26" rx="2" fill="#d9eee5" stroke="#065e54"/><text x="299.5" y="185" text-anchor="middle" font-size="14">RC</text><path d="M380 181H324" fill="none" stroke="#a24928" stroke-width="1.65" stroke-dasharray="4 3"/><text x="352" y="175" text-anchor="middle" font-size="12">WE_C</text><circle cx="380" cy="181" r="2.6" fill="#a24928"/><path d="M14 221H35" fill="none" stroke="#065e54" stroke-width="1.65"/><text x="42" y="225">Data</text><path d="M130 221H153" fill="none" stroke="#a24928" stroke-width="1.65" stroke-dasharray="4 3"/><text x="160" y="225">Control</text><text x="249" y="225">Active write: RC</text></g></svg><figcaption>第 3 拍，FSM 送 SEL=10 到兩個 MUX，資料線選 RA、RB。WE_C 有效，拍末只寫 RC。</figcaption></figure>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 398 230" role="img" aria-label="理想控制時序。三拍的 SEL 依序為 00、01、10。各列脈波的右端圓點表示該暫存器在拍末正緣寫入。" width="398" height="230" data-lesson-diagram=""><title>SEL and write enable by cycle</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="12" y="22" font-size="18" font-weight="bold">SEL and write enable by cycle</text><rect x="276" y="29" width="98" height="168" fill="#e6eee3"/><text x="129" y="47" text-anchor="middle" font-size="14">Cycle 1 · A</text><path d="M178 53V195" fill="none" stroke="#8b9e94" stroke-width="1.65" stroke-dasharray="3 4"/><text x="129" y="72" text-anchor="middle" font-size="14">00</text><text x="227" y="47" text-anchor="middle" font-size="14">Cycle 2 · B</text><path d="M276 53V195" fill="none" stroke="#8b9e94" stroke-width="1.65" stroke-dasharray="3 4"/><text x="227" y="72" text-anchor="middle" font-size="14">01</text><text x="325" y="47" text-anchor="middle" font-size="14">Cycle 3 · C</text><path d="M374 53V195" fill="none" stroke="#8b9e94" stroke-width="1.65" stroke-dasharray="3 4"/><text x="325" y="72" text-anchor="middle" font-size="14">10</text><text x="15" y="73" font-weight="bold">SEL</text><text x="13" y="103">WE_A</text><path d="M80 89H178V102H276V102H374" fill="none" stroke="#a24928" stroke-width="1.65"/><circle cx="177" cy="89" r="2.6" fill="#a24928"/><text x="13" y="134">WE_B</text><path d="M80 133H178V120H276V133H374" fill="none" stroke="#a24928" stroke-width="1.65"/><circle cx="275" cy="120" r="2.6" fill="#a24928"/><text x="13" y="165">WE_C</text><path d="M80 164H178V164H276V151H374" fill="none" stroke="#a24928" stroke-width="1.65"/><circle cx="373" cy="151" r="2.6" fill="#a24928"/><text x="13" y="191">CK</text><path d="M80 190H178v-12h8v12H276v-12h8v12H374v-12h8v12H388" fill="none" stroke="#4b6576" stroke-width="1.65"/><text x="14" y="218" font-size="15">Dots: write at the rising CK edge</text></g></svg><figcaption>理想控制時序。三拍的 SEL 依序為 00、01、10。各列脈波的右端圓點表示該暫存器在拍末正緣寫入。</figcaption></figure>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=binding-control&amp;units=1&amp;beat=1">在工作台逐拍驗證</a>，可切換 1 或 2 顆加法器，也能匯出接線、完整排程、時序與重跑資料。</p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>兩顆加法器的版本，若把 C 改綁到 ADD 2，第 2 拍哪裡要改？</p><details><summary>看解答</summary><p>ADD 2 的兩個輸入腳必須能由 z、w 切換到 RA、RB，RC 的寫回來源也要改接 ADD 2。第 1 拍 A、B 的寫入拍點不變。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>台科 CS5140，L12《Binding》PDF pp.3–22、26–37、42–45。第 43 頁的控制單元、MUX 和暫存器寫入使能，以及第 45 頁的狀態與排程對應，轉用到本文的 A、B、C 加法例。接線、排程和理想時序均由同一個站內工作台產生。</p></section>
+<section id="lab"><h2>在工作台試一次</h2><p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=u2&amp;units=2&amp;op=C">追蹤 C 的輸入與寫回路徑</a> · <a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=l11-binding">對照講義的兩種資源綁定</a> · <a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=l11-pareto">比較面積與排程延遲</a> · <a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=lecture-binding-graphs&amp;step=0">重做講義的衝突圖與 Left-edge</a></p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-design/resource-constrained-scheduling/">上一篇</a> <a href="/principle-explorer-pages/vlsi-design/scheduling-and-binding/">返回單元</a> <a href="/principle-explorer-pages/vlsi-design/robdd/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script><script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body></html>

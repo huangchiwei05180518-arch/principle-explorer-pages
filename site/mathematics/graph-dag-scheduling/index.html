@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>有向無環圖與排程｜原理探索所</title>
+<meta name="description" content="用有向圖記錄任務依賴，理解拓撲排序、等工時分層與反鏈，再用要徑算出不同工時的最早完工時間。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head><body class="reading-width-pilot"><main data-article-body id="main">
+<header><p class="ui-eyebrow">數學 / 離散數學 / <a href="/principle-explorer-pages/mathematics/units/graphs/">圖論入門</a> / 第 10 篇</p>
+<h1 data-search-alias="DAG 排程|關鍵路徑">有向無環圖與排程</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/article-covers/graph-dag-scheduling.svg" width="520" height="152" alt="左邊列出任務的先後依賴，右邊把同一組任務放到時間軸。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">有向無環圖的拓樸排序只決定任務先後。工時已知、無相依的任務可同時做時，最早完工時間由耗時最長的相依路徑決定，這條路徑叫要徑。</p><p>先用同一張圖安排等長的工作輪次，再把各項任務的實際工時加回來。</p></header>
+<section id="dependency" data-topic-terms="直接依賴|間接依賴|有向圖|入度|出度"><h2>箭頭決定誰得等誰</h2>
+<p>用一個頂點表示一項任務。箭頭 u→v 表示 u 必須做完，v 才能開始；指進一點的箭頭數是<strong>入度</strong>，指出去的是<strong>出度</strong>。一條箭頭是直接依賴；沿著同方向的箭頭走到另一點，就得到一條有向路徑。即使圖上只有 A→C 和 C→D、沒有 A→D，D 仍得間接等 A 完成。</p></section>
+<section id="transitive-closure" data-topic-terms="傳遞閉包|自反傳遞閉包|transitive closure"><h2>把所有間接可達的點對寫成傳遞閉包</h2><p><strong>傳遞閉包</strong>保留直接箭頭，也收進所有能以至少一步有向走法連起來的起終點配對；走法可以重訪頂點。記 R 為原箭頭關係、R⁺ 為傳遞閉包。兩段有向走法能接起來，所以 R⁺ 有傳遞性。任何包含 R 的傳遞關係，沿每一條走法逐步使用傳遞性，也必定包含它的起終點。因此 R⁺ 是包含 R 的最小傳遞關係。</p><p>把零步也算進來，就再加入每個點與自己的配對，稱為<strong>自反傳遞閉包</strong>，記作 R*。若原圖沒有有向圈，走正數步不可能回到起點，所以沒有任何點 v 使 v R⁺ v 成立。這是反自反性，也就是沒有任務要排在自己之前；加上傳遞性，R⁺ 就是嚴格偏序。沿用原圖的 A→C→D，傳遞閉包把間接依賴 A→D 明寫出來。</p></section><section id="topological" data-topic-terms="拓撲排序|topological sort|DAG|有向無環圖"><h2>何時排得出一個合法順序？</h2>
+<p><strong>拓撲排序</strong>把每項任務列一次。只要每條箭頭的起點排在終點前，整條有向路徑也必定從前往後，所以不必另外檢查所有間接依賴。</p>
+<p>若有有向圈，沿圈的先後限制會要求一項任務排在自己前面，無法排序。反過來，非空的有限圖若沒有有向圈，就一定能找到入度為 0 的點：否則從任一點反覆找一個前置點，點數有限，遲早會重複，便形成有向圈。入度為 0 的點沒有前置，是這個偏序的<a href="/principle-explorer-pages/mathematics/partial-orders/#extremes">極小元素</a>。每次選一個、移除它和相關箭頭，剩下的圖仍無圈，可以重複，直到排完。若同時有多個可選，先選哪個都能排完，因此會有不同的合法順序。這種圖叫<strong>有向無環圖</strong>（DAG）。</p></section>
+<section id="parallel-layers"><h2 tabindex="-1" data-topic-terms="平行排程|等工時分層|排程輪次|最長鏈|parallel scheduling">每項都做一輪時，最少需要幾輪？</h2>
+<p>沿用 A→C→D 和 B→D，先假設每項任務都花一輪，而且同輪可用的人手充足。A、C、D 必須依序做，至少需要三輪。圖中第一輪同時做 A 和 B，第二輪做 C，第三輪做 D，剛好三輪完成。</p>
+<figure class="map"><svg viewBox="0 -23 280 159" role="img" aria-labelledby="dag-rounds-title" lang="en" style="max-width:22rem;width:100%;height:auto">
+<title id="dag-rounds-title">Round 1: A and B. Round 2: C. Round 3: D. The path A to C to D is highlighted. B also points to D.</title>
+<defs><marker id="dag-round-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#315568"/></marker></defs>
+<g stroke="#9baeb7" stroke-width="1" stroke-dasharray="3 4"><path d="M84 -1V125"/><path d="M188 -1V125"/></g>
+<g fill="#315568" text-anchor="middle" font-family="system-ui, sans-serif" font-size="15" font-weight="600"><text x="40" y="-5">Round 1</text><text x="137" y="-5">Round 2</text><text x="241" y="-5">Round 3</text></g>
+<g stroke="#315568" fill="none" marker-end="url(#dag-round-arrow)">
+<path d="M70 103L208 77" stroke-width="2"/><path d="M70 36H103" stroke-width="3.5"/><path d="M168 36L208 59" stroke-width="3.5"/>
+</g>
+<g fill="#fff" stroke="#315568" stroke-width="2"><rect x="10" y="19" width="60" height="34" rx="7"/><rect x="10" y="86" width="60" height="34" rx="7"/><rect x="107" y="19" width="60" height="34" rx="7"/><rect x="211" y="51" width="60" height="34" rx="7"/></g>
+<g fill="#17252c" text-anchor="middle" font-family="system-ui, sans-serif" font-size="17" font-weight="600"><text x="40" y="42">A</text><text x="40" y="109">B</text><text x="137" y="42">C</text><text x="241" y="74">D</text></g>
+</svg><figcaption>每欄是一輪。粗箭頭標出 A→C→D，這條鏈有三項任務。</figcaption></figure>
+<p>一般來說，能按直接或間接依賴排成一列的任務集合叫<strong>鏈</strong>。同一條鏈上的任務每輪最多做一項，所以最長鏈有 <i>h</i> 項，就至少要 <i>h</i> 輪。這裡數的是任務數，A→C→D 有兩支箭頭、三項任務。</p>
+<p><strong>怎麼排到這個下界？</strong> 把每項任務的層號設成「以它結尾的最長鏈有幾項」。沒有前置的任務是第 1 層。若 U 必須先於 V，把 V 接在 U 的最長鏈後面，V 的層號一定比 U 大。因此第 1 輪做第 1 層，依序往後做，各項任務開工時前置都已完成。層號最大就是 <i>h</i>，所以有限且非空的 DAG 在等工時、人手充足時，最少輪數等於最長鏈的任務數。</p>
+</section>
+<section id="antichains"><h2 tabindex="-1" data-topic-terms="反鏈|反鏈分割|鏈與反鏈|antichain">同層的任務為什麼可以一起做？</h2>
+<p>如果兩項任務互相都走不到，就沒有先後限制，稱為<strong>不可比較</strong>。任兩項都不可比較的一組任務叫<strong>反鏈</strong>。同層必是反鏈，因為前置任務一定在較早一層。反鏈也可以跨層。圖中的 B 和 C 雖在不同輪，但彼此沒有直接或間接的依賴。</p>
+<p>若有 <i>n</i> 項任務，而且每條鏈都至多含 <i>t</i> 項（<i>t</i> 是正整數），分層會把任務分成至多 <i>t</i> 層。一定有一層至少有 ⌈<i>n</i>/<i>t</i>⌉ 項（把 <i>n</i>/<i>t</i> 向上取整），這一層就給出一組同樣大的反鏈。四項任務分三層，至少有一層放了兩項，圖中就是 A 和 B。</p>
+<details class="note" data-reading-details><summary>選讀｜把同一個方法用到數列</summary>
+<h3 id="monotone-subsequence" tabindex="-1" data-topic-terms="遞增子序列|遞減子序列|單調子序列">保留索引順序來比較</h3>
+<p>在 <i>n</i> 個互異數字中，只在「位置較早、數值也較小」時把兩項排成先後。按位置讀，鏈就是嚴格遞增子序列。反鏈的任兩項都不可比較，所以較早的數值必較大，讀出來就是嚴格遞減子序列。若最長遞增子序列至多 <i>t</i> 項，上一段便保證有一個至少含 ⌈<i>n</i>/<i>t</i>⌉ 項的遞減子序列。例如 <i>n</i> = 5 時，若找不到三項遞增，就至少能找到三項遞減。</p>
+<h4 id="longest-decreasing-subsequence" data-topic-terms="最長遞減子序列|最長鏈|動態規劃">在原順序裡找出最長遞減子序列</h4>
+<p>上一段只保證某個長度，不會告訴你該選哪些數字。要真的找出最長遞減子序列，把比較規則換成「位置較早、數值較大」；這時鏈本身就是遞減子序列。</p>
+<p>由左到右，記 <i>L</i>(<i>i</i>) 為<strong>恰好以第 <i>i</i> 項結尾</strong>的最長長度。只有一項也合法，所以沒有合格前一項時，<i>L</i>(<i>i</i>) = 1。否則，前一項 <i>j</i> 必須滿足 <i>j</i> &lt; <i>i</i> 且 <i>a</i><sub><i>j</i></sub> &gt; <i>a</i><sub><i>i</i></sub>：任何以 <i>i</i> 結尾的多項解至多能取到 <i>L</i>(<i>j</i>) + 1；而每條以合格 <i>j</i> 結尾的最長解也確實能接上 <i>i</i>。因此從合格的前一項取最大，再加 1。記下每次取最大的一個前一項，就能從最大值回溯；空數列的答案則是 0。</p>
+<figure><div class="tablewrap"><table data-reading-table="standard"><caption>序列 5、1、4、2、3：按原位置填入長度與回溯線索</caption><thead><tr><th scope="col">位置</th><th scope="col">數值</th><th scope="col">合格前一項的長度</th><th scope="col">本項長度</th><th scope="col">選定前項位置</th></tr></thead><tbody>
+<tr><th scope="row">1</th><td>5</td><td>無</td><td>1</td><td>無</td></tr>
+<tr><th scope="row">2</th><td>1</td><td>1</td><td>2</td><td>1</td></tr>
+<tr><th scope="row">3</th><td>4</td><td>1</td><td>2</td><td>1</td></tr>
+<tr><th scope="row">4</th><td>2</td><td>1、2</td><td>3</td><td>3</td></tr>
+<tr><th scope="row">5</th><td>3</td><td>1、2</td><td>3</td><td>3</td></tr>
+</tbody></table></div></figure>
+<p>以第 4 項的 2 為例，先前較大的數只有 5 和 4。接在 5 後得長度 2，接在以 4 結尾的長度 2 子序列後得長度 3，故選第 3 項。全表最大值是 3；由位置 4 回溯到 3、1，反向讀取就得到原順序中的 5、4、2。從第 5 項起回溯同樣得到長度 3 的 5、4、3，最長解不必唯一。</p>
+<p><strong>自查：</strong>只把最後一項 3 改成 0，其餘位置不動。哪幾格長度可能改變？新的最長解是什麼？</p>
+<p><strong>答案：</strong>前四格不會變，因為判斷時只讀更早位置。最後一格的 0 可接所有前項，其中第 4 項的長度 3 最大，所以最後一格變成 4。由位置 5 回溯 4、3、1，得到 5、4、2、0。若最後一項改成和前項一樣的數，兩者不能相接，因為遞減要求嚴格大於。</p>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/173cd272b3b35d2c1998e996104e86f9_ln4.pdf#page=17">MIT 6.042J（2005 秋）第 4 週 §4.5，頁 17，Not So Quick Exercise</a>。方法解說、表格與算例為本文自編。</p>
+</details>
+</section>
+<section id="monotone-subsequence-sharpness"><h2 tabindex="-1" data-topic-terms="單調子序列銳界|遞增子序列|遞減子序列|下降區塊|Erdős–Szekeres">單調子序列銳界：下降區塊為何卡住兩種長度？</h2>
+<p>選讀。若最長遞增子序列至多 <i>a</i> 項，前段的反鏈下界保證有 ⌈<i>n</i>/<i>a</i>⌉ 項的遞減子序列。因此，若也想讓最長遞減至多 <i>b</i> 項，總長最多只能到 <i>ab</i>。這個上限不是估得太鬆：可以實際排出 <i>ab</i> 個互異數字，讓最長遞增恰為 <i>a</i>、最長遞減恰為 <i>b</i>。</p>
+<p><strong>構造：</strong>把 1 到 <i>ab</i> 依值分成 <i>a</i> 塊，每塊 <i>b</i> 項。先放值域最低的一塊，再放更高的一塊，但每塊內由大到小寫。第 <i>j</i> 塊就從 <i>jb</i> 寫到 (<i>j</i>−1)<i>b</i>＋1。</p>
+<table data-reading-table="standard"><caption>以三塊、每塊三項為例，從上到下讀三塊</caption><thead><tr><th scope="col">區塊</th><th scope="col">由左到右的項</th></tr></thead><tbody><tr><th scope="row">1</th><td>3、2、1</td></tr><tr><th scope="row">2</th><td>6、5、4</td></tr><tr><th scope="row">3</th><td>9、8、7</td></tr></tbody></table>
+<p><strong>遞增最多 <i>a</i> 項：</strong>同塊中較晚出現的數更小，每塊最多挑一項。反過來，每塊取首項就能連起來，如 3、6、9，所以此上限確實取到。<strong>遞減最多 <i>b</i> 項：</strong>後塊的所有值都比前塊大，遞減不能跨塊。取完整一塊就有 <i>b</i> 項，例如 6、5、4。</p>
+<p><strong>教材的 10,000 項：</strong>取 <i>a</i>＝<i>b</i>＝100，第一塊寫 100 到 1，第二塊寫 200 到 101，最後一塊寫 10,000 到 9,901（每塊遞減）。兩種最長都只有 100，連跳過若干項也到不了 101。由前段下界，若總長變成 10,001，仍無 101 項遞增時，至少會有 ⌈10,001/100⌉＝101 項遞減。</p>
+<details class="note" data-reading-details><summary>自查｜改成四塊、每塊兩項，兩種最長各是多少？</summary><p>數列是 2、1、4、3、6、5、8、7。遞增每塊最多挑一項，2、4、6、8 取到 4；遞減不能跨塊，6、5 取到 2。若有 9 個互異數字且沒有 5 項遞增，反鏈下界強制出現至少 3 項遞減。</p></details>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/173cd272b3b35d2c1998e996104e86f9_ln4.pdf#page=17">MIT 6.042J（2005 秋）第 4 週 §4.5，頁 17，Problem 3</a>。下降區塊為教材題的解法，矩形版本、縮小例與自查為本站整理。</p>
+</section>
+<section id="critical-path" data-topic-terms="要徑法|關鍵路徑|critical path|最早完工時間"><h2>順序合法，不代表知道何時完工</h2>
+<p>把任務的實際工時加回來。每項工作開始後不中斷，人手仍足夠，因此有空的人可以在所有前置完成後立刻開工。從時間 0 起，沒有前置的任務可立即開工；其他任務要等<strong>最晚完成的直接前置</strong>。這是開始時間的下界；人手足夠就能在那一刻立刻開工，所以下界也做得到。沿拓撲順序逐項加上自己的工時，就可算出最早完工時間。多個前置可以平行，不要把它們的完工時間相加。</p>
+<figure class="map"><svg data-lesson-diagram viewBox="0 0 280 138" role="img" aria-labelledby="dag-figure-title" style="max-width:22rem;width:100%;height:auto">
+<title id="dag-figure-title">A 需 2 分鐘，指向 C。C 需 3 分鐘，指向 D。B 需 4 分鐘，也指向 D。D 需 1 分鐘。</title>
+<defs><marker id="dag-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#315568"/></marker></defs>
+<g stroke="#315568" stroke-width="2" fill="none" marker-end="url(#dag-arrow)"><path d="M70 36H103"/><path d="M168 36L208 59"/><path d="M70 103L208 77"/></g>
+<g fill="#fff" stroke="#315568" stroke-width="2"><rect x="10" y="19" width="60" height="34" rx="7"/><rect x="10" y="86" width="60" height="34" rx="7"/><rect x="107" y="19" width="60" height="34" rx="7"/><rect x="211" y="51" width="60" height="34" rx="7"/></g>
+<g fill="#17252c" text-anchor="middle" font-size="15"><text x="40" y="42">A · 2</text><text x="40" y="109">B · 4</text><text x="137" y="42">C · 3</text><text x="241" y="74">D · 1</text></g>
+</svg><figcaption>框內數字是工時（分鐘）。A 和 B 可以同時開始；D 要等 B 和 C 都完成。</figcaption></figure>
+<p>A、B 在第 2、4 分鐘完成；C 等 A，最早第 2 分鐘開工、第 5 分鐘完成。D 等到 B 和 C 都做完，即第 5 分鐘，再做 1 分鐘，於第 6 分鐘完成。</p>
+<p>為何也叫<strong>要徑法</strong>？每一步挑最晚完成的前置，接著加上本項工時；回頭沿著這些前置，就接成一條工時總和最大的依賴鏈。任一條依賴鏈都不能平行做，所以整體不能早於最長一條鏈；前面的最早開工排法又確實達到了這個界限。本例的要徑是 A→C→D，工時為 2＋3＋1＝6。若人手不足，這個值仍是下界，但不保證能達到。</p></section>
+<section id="practice"><h2>自查：只加一條箭頭</h2>
+<p>加上 B→C，其餘條件不變。A、B、C、D 仍是合法順序嗎？工時是圖中的分鐘數時，最早何時完工？若每項又都是一輪，最少輪數會變嗎？</p>
+<details><summary>展開解答</summary><p>順序仍合法，因為 B 本來就在 C 前面。但 C 現在要等到第 4 分鐘，於第 7 分鐘完成；D 在第 8 分鐘完成。要徑改為 B→C→D。若每項都只需一輪，第一輪仍能做 A 和 B，接著做 C，最後做 D，最少還是三輪。若只有一位工作者且工時仍按分鐘算，兩種圖都可用同一順序做完，且都需要 2＋4＋3＋1＝10 分鐘。</p></details></section>
+<footer><h2>來源與回讀</h2><p><a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-spring-2015/mit6_042js15_textbook.pdf#page=328">MIT《Mathematics for Computer Science》 §§9.1–9.5</a>：直接與間接依賴、拓撲排序、以依賴鏈給下界。<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/173cd272b3b35d2c1998e996104e86f9_ln4.pdf#page=11">MIT 6.042J Fall 2005 Week 4 §§4.1–4.2</a>：正長度可達與 DAG 的嚴格偏序；傳遞閉包的最小性為本站推論。<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/173cd272b3b35d2c1998e996104e86f9_ln4.pdf#page=13">同講義 §§4.3–4.5（印刷第 13–17 頁）</a>：有限偏序的拓撲排序、最長鏈分層、反鏈大小下界與單調子序列。<a href="https://algs4.cs.princeton.edu/code/javadoc/edu/princeton/cs/algs4/CPM.html">Sedgewick、Wayne《Algorithms》第 4 版 §4.4</a>：不同工時的要徑法。本站用四項原創任務，把工時直接寫在頂點上。</p>
+<p><a href="/principle-explorer-pages/mathematics/partial-orders/">回讀：偏序關係與可比較性</a> · <a href="/principle-explorer-pages/mathematics/units/graphs/">圖論單元篇目</a></p></footer>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>從反相器的 RC 估算效能｜原理探索所</title>
+<meta name="description" content="從反相器的 RC 估算效能">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>從反相器的 RC 估算效能</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/rc-estimation-cover.svg" width="520" height="152" alt="相同起始電壓下，負載較大的放電曲線較晚跨過半電壓。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">同一顆反相器接上更大的負載，輸出得搬動更多電荷，才會跨過同一個電壓。這篇用等效 RC 算出第一個延遲估計，再與同一設定的 SPICE 波形比較。</p>
+<section id="section-1"><h2>把輸出放電簡化成一個 R 和一個 C</h2><p>想像輸入瞬間由低切到高。PMOS 關閉，NMOS 全開並用一個固定電阻代表，輸出端的負載就透過這個電阻放電。若起始電壓是 VDD，放電曲線是 <span class="math-inline">V<sub>Y</sub>(t)=V<sub>DD</sub>e<sup>-t/(RC)</sup></span>。令 <span class="math-inline">V<sub>Y</sub>=V<sub>DD</sub>/2</span>，可得半電壓時間 <span class="math-inline">t=ln(2)RC</span>。</p>
+<p>Lab 先把下拉 NMOS 的閘極固定在 1.8 V，再用 Level 1 模型算輸出為 0.9 V 時的汲極電流，約 0.513 mA。用 0.9 V 除以這個電流，得到下拉等效電阻約 1.755 kΩ。這是一個工作點的近似。20 fF 時，<span class="math-inline">ln(2) × 1.755 × 20</span> 約為 24.3 ps。把負載改成 80 fF，手算約為 97.3 ps。算式中 kΩ 乘 fF 的結果以 ps 表示。</p>
+</section><section id="mos-transition-model">
+<h2>從 MOS 電流算上升與下降時間</h2>
+<p>上一節的 <span class="math-inline">ln(2)RC</span> 看的是輸出跨過一半電源的時間。這裡改量輸出本身從 90% 降到 10% 的時間。先假設輸入瞬間跳到高電位、PMOS 關閉、負載電容 <var>C</var><sub>L</sub> 固定，再用無通道長度調變的長通道模型計算。</p>
+<p>令 <var>u</var> 是輸出電壓，<var>U</var>＝<var>V</var><sub>DD</sub>−<var>V</var><sub>Tn</sub>。NMOS 的 <var>V</var><sub>GS</sub> 固定在電源電壓，<var>V</var><sub>DS</sub> 就是 <var>u</var>。當 <var>u</var> ≥ <var>U</var>，NMOS 在飽和區，電流為 β<var>U</var>²/2。當 <var>u</var> &lt; <var>U</var>，它進入線性區，電流變成 β(<var>Uu</var>−<var>u</var>²/2)，往地電位靠近就越小。</p>
+<p>電容由 NMOS 放電，因此 <var>C</var><sub>L</sub> d<var>u</var>/d<var>t</var>＝−<var>I</var>(<var>u</var>)。把時間改寫成電壓積分，從 <var>u</var><sub>H</sub> 降到 <var>u</var><sub>L</sub> 所需時間為 <var>C</var><sub>L</sub>∫<sub>uL</sub><sup>uH</sup> d<var>u</var>/<var>I</var>(<var>u</var>)。當 <var>u</var><sub>L</sub> &lt; <var>U</var> &lt; <var>u</var><sub>H</sub>，就在 <var>U</var> 分成兩段：</p>
+<ul>
+<li>飽和段是常電流，<strong><var>t</var><sub>sat</sub>＝2<var>C</var><sub>L</sub>(<var>u</var><sub>H</sub>−<var>U</var>)/(β<var>U</var>²)</strong>。</li>
+<li>線性段把倒數拆成兩項，<var>1/[u(U−u/2)]</var>＝<var>(1/U)[1/u+1/(2U−u)]</var>。在 <var>U</var> 代入的對數為零，因此 <strong><var>t</var><sub>lin</sub>＝<var>C</var><sub>L</sub>/(β<var>U</var>) · ln[(2<var>U</var>−<var>u</var><sub>L</sub>)/<var>u</var><sub>L</sub>]</strong>。兩門檻落在同一區時，整段都用該區的電流式積分。</li>
+</ul>
+<p>沿用 1.8 V、<var>V</var><sub>Tn</sub>＝0.45 V、β＝611.11 µA/V²。分界是 1.35 V。20 fF 時，1.62→1.35 V 約 9.70 ps，1.35→0.18 V 約 63.98 ps，合計 73.67 ps。定電阻 RC 沿用上一節的 1.755 kΩ，由含通道長度調變的模型在 0.9 V 工作點估出。用同一對門檻算 ln(9)RC，約為 77.12 ps。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 410 204" role="img" aria-label="MOS and equivalent RC output transition at 20 fF. The marker separates saturation and linear regions."><title>MOS and equivalent RC output transition at 20 fF. The marker separates saturation and linear regions.</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="12" y="17" font-weight="700">Output voltage (V)</text><path d="M52 35V164H387" fill="none" stroke="#849390" stroke-width="1.65" /><path d="M52 151.1H387" fill="none" stroke="#849390" stroke-width="1.65" stroke-dasharray="3 4"/><text x="46" y="155.1" text-anchor="end">0.18</text><path d="M52 67.25H387" fill="none" stroke="#849390" stroke-width="1.65" stroke-dasharray="3 4"/><text x="46" y="71.25" text-anchor="end">1.35</text><path d="M52 47.89999999999999H387" fill="none" stroke="#849390" stroke-width="1.65" stroke-dasharray="3 4"/><text x="46" y="51.89999999999999" text-anchor="end">1.62</text><text x="52" y="183" text-anchor="middle">0</text><text x="135.75" y="183" text-anchor="middle">20</text><text x="219.5" y="183" text-anchor="middle">40</text><text x="303.25" y="183" text-anchor="middle">60</text><text x="387" y="183" text-anchor="middle">80</text><text x="387" y="200" text-anchor="end">Time since first crossing (ps)</text><path d="M52.00 47.90 L52.82 48.54 L53.64 49.19 L54.47 49.83 L55.30 50.48 L56.14 51.13 L56.98 51.77 L57.83 52.41 L58.68 53.06 L59.54 53.70 L60.40 54.35 L61.27 55.00 L62.14 55.64 L63.02 56.28 L63.90 56.93 L64.79 57.57 L65.68 58.22 L66.58 58.86 L67.49 59.51 L68.40 60.15 L69.31 60.80 L70.23 61.44 L71.16 62.09 L72.09 62.73 L73.03 63.38 L73.98 64.02 L74.93 64.67 L75.89 65.31 L76.85 65.96 L77.82 66.61 L78.80 67.25 L80.22 68.18 L81.66 69.11 L83.11 70.04 L84.57 70.98 L86.05 71.91 L87.55 72.84 L89.06 73.77 L90.58 74.70 L92.12 75.63 L93.68 76.57 L95.25 77.50 L96.85 78.43 L98.46 79.36 L100.08 80.29 L101.73 81.22 L103.39 82.16 L105.07 83.09 L106.78 84.02 L108.50 84.95 L110.24 85.88 L112.00 86.82 L113.79 87.75 L115.60 88.68 L117.43 89.61 L119.28 90.54 L121.15 91.47 L123.05 92.41 L124.98 93.34 L126.93 94.27 L128.91 95.20 L130.91 96.13 L132.94 97.06 L135.00 97.99 L137.09 98.93 L139.21 99.86 L141.36 100.79 L143.55 101.72 L145.76 102.65 L148.01 103.58 L150.29 104.52 L152.61 105.45 L154.97 106.38 L157.37 107.31 L159.80 108.24 L162.28 109.17 L164.80 110.11 L167.36 111.04 L169.97 111.97 L172.63 112.90 L175.33 113.83 L178.09 114.77 L180.90 115.70 L183.76 116.63 L186.68 117.56 L189.66 118.49 L192.70 119.42 L195.80 120.36 L198.97 121.29 L202.21 122.22 L205.53 123.15 L208.92 124.08 L212.39 125.01 L215.95 125.94 L219.59 126.88 L223.32 127.81 L227.16 128.74 L231.09 129.67 L235.14 130.60 L239.30 131.53 L243.58 132.47 L247.98 133.40 L252.53 134.33 L257.22 135.26 L262.06 136.19 L267.07 137.13 L272.26 138.06 L277.63 138.99 L283.21 139.92 L289.01 140.85 L295.05 141.78 L301.35 142.72 L307.92 143.65 L314.81 144.58 L322.04 145.51 L329.64 146.44 L337.65 147.37 L346.13 148.31 L355.12 149.24 L364.70 150.17 L374.95 151.10" fill="none" stroke="#694683" stroke-width="1.65" stroke-dasharray="5 3"/><path d="M52.00 47.90 L53.35 48.54 L54.71 49.19 L56.06 49.83 L57.41 50.48 L58.77 51.13 L60.12 51.77 L61.47 52.41 L62.83 53.06 L64.18 53.70 L65.54 54.35 L66.89 55.00 L68.24 55.64 L69.60 56.28 L70.95 56.93 L72.30 57.57 L73.66 58.22 L75.01 58.86 L76.36 59.51 L77.72 60.15 L79.07 60.80 L80.42 61.44 L81.78 62.09 L83.13 62.73 L84.48 63.38 L85.84 64.02 L87.19 64.67 L88.55 65.31 L89.90 65.96 L91.25 66.61 L92.61 67.25" fill="none" stroke="#a54e2d" stroke-width="1.65" /><path d="M92.61 67.25 L94.56 68.18 L96.52 69.11 L98.47 70.04 L100.43 70.98 L102.39 71.91 L104.35 72.84 L106.31 73.77 L108.28 74.70 L110.25 75.63 L112.22 76.57 L114.19 77.50 L116.17 78.43 L118.16 79.36 L120.15 80.29 L122.14 81.22 L124.14 82.16 L126.14 83.09 L128.16 84.02 L130.18 84.95 L132.20 85.88 L134.24 86.82 L136.28 87.75 L138.33 88.68 L140.39 89.61 L142.46 90.54 L144.54 91.47 L146.63 92.41 L148.74 93.34 L150.85 94.27 L152.98 95.20 L155.12 96.13 L157.27 97.06 L159.44 97.99 L161.62 98.93 L163.82 99.86 L166.03 100.79 L168.26 101.72 L170.51 102.65 L172.78 103.58 L175.06 104.52 L177.37 105.45 L179.70 106.38 L182.04 107.31 L184.42 108.24 L186.81 109.17 L189.23 110.11 L191.68 111.04 L194.15 111.97 L196.65 112.90 L199.18 113.83 L201.74 114.77 L204.33 115.70 L206.96 116.63 L209.62 117.56 L212.32 118.49 L215.06 119.42 L217.83 120.36 L220.65 121.29 L223.52 122.22 L226.43 123.15 L229.39 124.08 L232.40 125.01 L235.46 125.94 L238.59 126.88 L241.77 127.81 L245.02 128.74 L248.33 129.67 L251.72 130.60 L255.18 131.53 L258.72 132.47 L262.35 133.40 L266.06 134.33 L269.88 135.26 L273.80 136.19 L277.83 137.13 L281.97 138.06 L286.25 138.99 L290.66 139.92 L295.22 140.85 L299.95 141.78 L304.85 142.72 L309.94 143.65 L315.24 144.58 L320.77 145.51 L326.56 146.44 L332.63 147.37 L339.02 148.31 L345.76 149.24 L352.91 150.17 L360.51 151.10" fill="none" stroke="#0b7569" stroke-width="1.65" /><circle cx="92.61" cy="67.25" r="3.8" fill="#fcfaf5" stroke="#a54e2d" stroke-width="2"/></g></svg>
+<figcaption>20 fF 下降算例。橘線是飽和區，綠線是線性區，圓點標出 1.35 V。紫色虛線是固定電阻的 RC 解。兩條線都從 90% 交越開始。</figcaption></figure>
+<p>要算上升時間，改以 PMOS 的源汲電壓 <var>u</var>＝<var>V</var><sub>DD</sub>−<var>V</var><sub>Y</sub> 代入同樣的公式，並用 |<var>V</var><sub>Tp</sub>| 和 β<sub>p</sub>。此時輸出由 0.18 升到 1.62 V，分區點在 0.45 V。Lab 以對稱的 β、|<var>V</var><sub>T</sub>| 做比較，所以上升、下降的時間相同。真實的上拉和下拉時間取決於各自的尺寸、電流模型、輸入邊緣與負載。</p>
+<p><a href="/principle-explorer-pages/courses/labs/cmos/?experiment=mos-transition&amp;transitionLoad=20&amp;transitionDir=fall">在 CMOS 工作區比較方向與負載</a> · <a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-A4-mos-transition.zip">下載模型、取樣與可重開圖</a></p>
+</section><section id="section-2"><h2>用同一個 0.9 V 比較兩種負載</h2><p>開啟反相器 Lab，固定電源 1.8 V、輸入邊緣 80 ps，並使用預設的電晶體寬度。切到「看下降」，先設 20 fF，再改成 80 fF。綠色 SPICE 輸出下降跨過 0.9 V 的時刻，減去藍色輸入上升跨過 0.9 V 的時刻，就是下降傳播延遲。紫色 RC 曲線則在輸入到達 0.9 V 時開始理想化的放電。 <a href="/principle-explorer-pages/courses/labs/cmos/?preset=inv#wave-top">開啟反相器 Lab 的波形</a></p>
+<div class="table-scroll"><table data-reading-table="standard" aria-label="不同負載下的 RC 估算與 SPICE 延遲">
+<thead>
+<tr>
+<th>負載</th>
+<th>等效 RC 的下降估算</th>
+<th>SPICE 的下降延遲</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>20 fF</td>
+<td>24.3 ps</td>
+<td>51.3 ps</td>
+</tr>
+<tr>
+<td>80 fF</td>
+<td>97.3 ps</td>
+<td>144.3 ps</td>
+</tr>
+</tbody>
+</table></div>
+<figure><img src="/principle-explorer-pages/digital-integrated-circuits/previews/rc-load-transient.svg" width="660" height="235" alt="同以輸入跨過 0.9 V 為零點，20 fF 的 RC 與 SPICE 輸出較早跨過 0.9 V，80 fF 較晚。"><figcaption>灰線是輸入，綠線是 20 fF，橘線是 80 fF。以輸入上升跨過 0.9 V 為 0 ps，比較兩種負載的輸出交越點。輸出實線取自 SPICE 原始波形，虛線是等效 RC。沿 0.9 V 水平線由左向右，四個交越點依序為 24.3、51.3、97.3、144.3 ps。</figcaption></figure>
+<p>RC 把電阻當常數，所以在這組手算裡，負載四倍，估算也四倍。SPICE 會納入輸入逐漸到達高電位的過程，MOS 電流也會隨電壓而變。因此兩欄的增幅可以不同。要看出輸入邊緣的影響，可以把負載固定回 20 fF，只調輸入邊緣時間，觀察兩條曲線的 0.9 V 標記。</p>
+<p><b>自我檢查</b>　如果你只量輸出自己從 90% 掉到 10% 花多久，你量到的是輸出下降時間。要量傳播延遲，必須另外找輸入的交越時刻。</p>
+<p>教材對照採周世傑 A4.1《Circuit Characterization and Performance Estimation》，PDF 第 10–13 頁的切換定義、零階 RC 與一階電流模型。</p>
+</section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/">返回課程</a> <a href="/principle-explorer-pages/digital-integrated-circuits/interconnect-rc/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

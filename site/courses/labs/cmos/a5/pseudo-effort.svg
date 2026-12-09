@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 242" data-a5-effort="" role="img" aria-label="偽 NMOS 反相器：PMOS 閘極接地，NMOS 閘極接 A，兩管汲極接到 Y"><title>偽 NMOS 反相器：相對閘寬</title><style>svg[data-a5-effort] :is(.wire,.channel,.gate-plate,.gate-bubble){stroke:#37564e;stroke-width:2.5;fill:none;stroke-linejoin:round}svg[data-a5-effort] text{font:15px system-ui,sans-serif;fill:#203940;text-anchor:middle}</style><text x="176" y="20">VDD</text><path class="wire" d="M176 29v28 M158 29h36 M176 89v64 M176 185V209 M163 209H189 M167 216H185 M172 222H180 M176 121H263 M124 73H89V92 M76 92H102 M80 99H98 M85 105H93 M138 169H77"/><g class="mos-device" data-device="Mload" data-type="p" data-state="off" transform="translate(176 73)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g><g class="mos-device" data-device="Mdrive" data-type="n" data-state="off" transform="translate(176 169)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g><text x="247" y="79">P：2/3</text><text x="247" y="175">N：4/3</text><text x="65" y="175">A</text><text x="280" y="127">Y</text><circle cx="176" cy="121" r="4" fill="#37564e"/></svg>

@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>從一份祕密，怎麼取出不同用途的金鑰？｜原理探索所</title><meta name="description" content="讀懂 IKM、salt、info 和公用的 42 位元組測試。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/hashing-and-key-derivation/">雜湊、MAC 與 HKDF</a></p>
+<h1>從一份祕密，怎麼取出不同用途的金鑰？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/previews/hkdf-extract-and-expand.svg" width="650" height="166" alt="讀懂 IKM、salt、info 和公用的 42 位元組測試。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">同一次連線可能要保護作業內容，也要保護另一個方向的收件回執。協定可以從同一份初始材料衍生多把金鑰，明確分配給不同用途。HKDF 把這件事拆成萃取和展開兩步。</p></header>
+<section id="extract">
+<h2 data-topic-terms="HKDF 萃取|HKDF Extract">萃取先產生固定長度的中間值</h2>
+<p>輸入金鑰材料（IKM）是要拿來衍生金鑰的材料。它未必已經長得像均勻金鑰。HKDF-Extract 以 HMAC 處理這份材料，並用 salt 作為 HMAC 金鑰，得到固定長度的 PRK。salt 可以是公開的，它不是待保護的金鑰材料。RFC 5869 規定若省略 salt，使用長度為雜湊輸出長度的全零字串。若來源只有容易猜的密碼，HKDF 不會憑空讓它擁有高熵，密碼處理需要符合該用途的機制。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 133" role="img" aria-label="Key material / Extract / Expand" data-lesson-diagram>
+<rect x="12.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="60.0" y="40" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Key material</text>
+<text x="60.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">IKM</text>
+<rect x="124.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="172.0" y="40" fill="#a34b30" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Extract</text>
+<text x="172.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">PRK</text>
+<rect x="236.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="284.0" y="40" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Expand</text>
+<text x="284.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">Keys by context</text>
+<polyline points="110.00,56.00 122.00,56.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="118.00,52.00 122.00,56.00 118.00,60.00" fill="none" stroke="#2c7261" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="222.00,56.00 234.00,56.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="230.00,52.00 234.00,56.00 230.00,60.00" fill="none" stroke="#2c7261" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg><figcaption>讀懂 IKM、salt、info 和公用的 42 位元組測試。</figcaption></figure>
+</section>
+<section id="expand">
+<h2 data-topic-terms="HKDF 展開|HKDF Expand">展開時如何使用用途與長度</h2>
+<p>HKDF-Expand 使用 PRK、用途描述 info 和要求的輸出長度。info 可以包含協定版本、方向或用途的標籤。例如一條標為「平台送出」，另一條標為「平台接收」。雙方要用同樣定義來解讀這些標籤。info 可以公開，應獨立於 IKM 定義。協定須避免讓對手操控 salt。PRK 與衍生出的輸出金鑰材料需要保密。相同 PRK、相同 info、同一雜湊下，較短的輸出會是較長輸出的前綴，所以只改輸出長度不能代替用途區分。</p>
+<p>展開時從空字串開始。每一塊用 PRK 作為 HMAC 金鑰，輸入依序接上前一塊、info 與從 1 起算的單位元組計數器。把各塊依序串接，取所需的前 L 個位元組。因為計數器一個位元組且從 1 起算，最多可產生 255 塊，L 不得超過 255 × HashLen 位元組。HashLen 是基礎雜湊每次輸出的位元組數。</p>
+</section>
+<section id="expand-length-boundary" data-reader-depth="core">
+<h2 data-topic-terms="HKDF 長度上限|HKDF 前綴|HKDF 計數器">HKDF 的輸出前綴與 255 塊上限</h2>
+<p>令 <var>H</var> 為雜湊輸出每塊的位元組數，<var>L</var> 為要取的位元組數，至少需算 <strong>⌈<var>L</var>/<var>H</var>⌉ 塊</strong>。每塊 HMAC 的輸入是前一塊、<code>info</code> 和塊編號；<var>L</var> 只用來決定何時停和在哪裡截斷，並未另送入 HMAC。</p>
+<p><strong>為什麼會有共同前綴？</strong> 固定雜湊、<code>PRK</code> 與 <code>info</code> 時，兩次都從空的第 0 塊開始。若兩次算出的上一塊相同，下一塊的 HMAC 金鑰、輸入與單位元組編號都一樣，所以輸出也相同。依此逐塊推下去，兩次共有的每一塊均相同；截短後，短輸出就是長輸出的前綴。因此，要讓不同用途有不同的衍生上下文，應使用協定規定的不同 <code>info</code>，不能只換 <var>L</var>。</p>
+<p><strong>SHA-256 算例：</strong> 每塊 32 位元組。要求 32 位元組時，只算第 1 塊；要求 33 位元組時，要算第 1、2 塊，取第 1 塊全體再取第 2 塊第一個位元組。沿用下面的公開向量，第 33 個位元組是 <code>34</code>（十六進位）；前 32 個仍與短輸出相同。</p>
+<p>編號從 <code>01</code> 開始，單位元組最後一個編號是 <code>ff</code>，十進位為 255。因此上限為 255 × 32＝8160 位元組。多要 1 個位元組仍得算完整第 256 塊，但 256 無法寫成一個位元組。函式庫應拒絕超出規格的長度，而非把編號繞回 <code>00</code> 或自行改成兩個位元組。</p>
+<p><strong>自查：</strong> 保持公開範例的 <code>PRK</code> 和 <code>info</code>，分別要求 8159、8160、8161 位元組。哪些可以算？其中最長的兩份合法輸出，各取第 255 塊幾個位元組？</p>
+<details class="note"><summary>核對長度邊界</summary><p>前 254 塊共 8128 位元組。8159 和 8160 都合法，都算到第 255 塊；分別取最後一塊的前 <strong>31 個位元組</strong> 與全部 32 個，前 8159 個位元組相同。8161 還需第 256 塊，超出單位元組編號範圍，須拒絕。</p></details>
+</section>
+<section id="known-answer">
+<h2 data-topic-terms="RFC 5869">用公開向量驗位元組</h2>
+<p>RFC 5869 附錄 A.1 給了 HKDF-SHA-256 的一組公開測試。IKM 是 22 個值為 0b 的位元組；salt 是依序 00 到 0c；info 依序為 f0 到 f9，輸出長度 42 位元組。把這些欄位交給支援 HKDF 的函式庫。要比對的是 42 個原始輸出位元組，而不是只有前面幾個字或十六進位字串的字元數。</p>
+<p>預期輸出用十六進位表示如下，換行只為方便讀：</p>
+<pre aria-label="RFC 5869 A.1 的預期 HKDF 輸出" class="text" data-language="text"><code>3cb25f25faacd57a90434f64d0362f2a
+2d2d0a90cf1a5a4c5db02d56ecc4c5bf
+34007208d5b887185865</code></pre>
+<p>一組向量能確認這個輸入、參數順序和輸出符合標準。它不能單獨證明整個協定的金鑰隔離或安全性。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜換方向時應該改哪個欄位？</h2>
+<p>如果同一份 PRK 要提供兩個方向的金鑰，應如何區分用途？短輸出和長輸出本身能否當成用途區分？</p>
+<details class="note"><summary>核對答案</summary><p>使用規格明定、彼此不同的 info，並把發送方與接收方對同一方向的定義對齊。長度決定取多少位元組，但同一用途的短輸出是長輸出的前綴，不能只靠長度形成用途區分。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Boneh 與 Shoup《A Graduate Course in Applied Cryptography》§§8.10.1、8.10.5，本地 PDF 第 341–343、351 頁；<a href="https://www.rfc-editor.org/rfc/rfc5869.html#appendix-A.1">RFC 5869 §§2–3、Appendix A.1</a>；<a href="https://www.rfc-editor.org/rfc/rfc5869.html#section-2.3">§2.3（印頁 3–4）</a>規定塊數、截斷和單位元組計數器；長度驗例與自查為本站自編。</p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/hashing-and-key-derivation/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/mac-security-and-hmac/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/authenticated-encryption-and-cca/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script><script src="/principle-explorer-pages/courses/code-blocks.js" defer></script></body></html>

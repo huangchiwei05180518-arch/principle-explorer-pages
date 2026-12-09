@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>電腦視覺與數位影像處理｜原理探索所</title><meta name="description" content="眼前是兩道刮痕，還是同一道？從像素的位置、亮度與走法，學會分辨影像能支持哪些判斷。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+<link rel="stylesheet" href="/principle-explorer-pages/courses/entry.css">
+<link rel="stylesheet" href="/principle-explorer-pages/computer-vision/processing-figures.css"></head>
+<body class="unit-index course-index" data-atlas-domain="domain-cs">
+<main class="unit-page course-portal" data-course-portal="computer-vision">
+<header class="unit-intro" data-course-hero>
+<div class="course-hero-copy">
+<h1>電腦視覺與數位影像處理</h1>
+<p class="unit-summary">眼前是兩道刮痕，還是同一道？從像素的位置、亮度與走法，學會分辨影像能支持哪些判斷。</p>
+<p class="unit-count">5 個單元 · 13 篇正課＋2 篇選讀</p>
+<nav class="directory-actions" aria-label="課程操作"><a href="/principle-explorer-pages/computer-vision/pixel-connectivity/" class="unit-link">讀第一篇</a><a href="#route" class="unit-link">單元目錄</a><a href="#course-guide" class="unit-link">課程導讀</a></nav>
+  <a class="course-resume" data-course-resume hidden href="#route">
+    <span class="course-resume-label">繼續閱讀</span>
+    <strong data-resume-title></strong>
+    <span data-resume-section></span>
+  </a>
+</div>
+<figure class="course-preview cv-course-preview">
+  <img src="/principle-explorer-pages/computer-vision/previews/course.svg" width="520" height="152" alt="同一張灰階影像中的相接物件先被取為一片前景，再分成兩個區域。">
+  <figcaption><a class="course-preview-link" href="/principle-explorer-pages/computer-vision/segmentation-comparison/#comparison">試著分開兩枚硬幣</a></figcaption>
+</figure>
+</header>
+<section class="unit-section unit-directory" id="route">
+<h2>單元目錄</h2>
+<p class="directory-time-note">單元時間按正文文字量粗估，約以每分鐘 225 個中文字當量計算，不含選讀、逐步推導、程式操作與練習。</p>
+
+<ol id="curriculum-directory" data-directory="units" aria-label="單元目錄">
+<li><a class="directory-row" href="/principle-explorer-pages/computer-vision/image-regions/"><span class="directory-number">01</span><span class="directory-copy"><strong>影像表示、遮罩與區域</strong><span class="directory-note">從灰階取得前景、判斷像素如何連成一塊，再比較物件占幾格和外接框有多大。</span></span><span class="directory-meta"><span class="directory-count">2 篇</span><span class="directory-estimate">正文 約 5–10 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/computer-vision/intensity-mapping/"><span class="directory-number">02</span><span class="directory-copy"><strong>灰階映射與直方圖</strong><span class="directory-note">從逐格換值到累積分布，理解灰階對照表如何決定。</span></span><span class="directory-meta"><span class="directory-count">2 篇</span><span class="directory-estimate">正文 約 5–10 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/computer-vision/spatial-filtering-unit/"><span class="directory-number">03</span><span class="directory-copy"><strong>空間濾波與邊緣</strong><span class="directory-note">沿用一塊九格影像，從鄰域加權走到 Sobel。</span></span><span class="directory-meta"><span class="directory-count">2 篇</span><span class="directory-estimate">正文 約 5–10 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/computer-vision/thresholding-unit/"><span class="directory-number">04</span><span class="directory-copy"><strong>影像分割</strong><span class="directory-note">從影像選門檻，再用鄰接、邊界與標記找區域。</span></span><span class="directory-meta"><span class="directory-count">6 篇＋1 篇選讀</span><span class="directory-estimate">正文 約 20–35 分鐘</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/computer-vision/motion-unit/"><span class="directory-number">05</span><span class="directory-copy"><strong>影像中的運動</strong><span class="directory-note">先用影格差分找畫面變化，再選讀如何用相位估速度。</span></span><span class="directory-meta"><span class="directory-count">1 篇＋1 篇選讀</span><span class="directory-estimate">正文 約 5 分鐘內</span></span></a></li>
+</ol>
+</section>
+<section class="unit-section unit-guide" id="course-guide">
+<h2>課程導讀</h2>
+<details><summary>課程內容與學習路線</summary>
+<section id="entry" class="hub-note"><h3>已經會讀二值圖？</h3><p>不必先寫程式。<a href="/principle-explorer-pages/computer-vision/pixel-connectivity/#observe">直接從七點遮罩開始</a>，比較只許共邊走與允許斜走的結果。</p></section>
+<div class="course-guide-example"><a class="entry-example example-pixels" href="/principle-explorer-pages/computer-vision/pixel-connectivity/#observe"><span class="sample-label">第一篇的問題</span><div class="sample-pixels" role="img" aria-label="六乘六方格中，有七個深色格。上方和中間兩段只在角上接觸。"><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="on"></i></div><span class="sample-question">只碰到角，也算連在一起嗎？</span></a></div>
+</details>
+</section>
+<footer class="unit-footer"><a href="/principle-explorer-pages/courses/#domain-cs" class="unit-link">← 返回課程總覽</a></footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,164 @@
+.math-lab {
+  --lab-ink:var(--course-ink); --lab-surface:var(--course-surface);
+  --lab-line:var(--course-line); --lab-wash:var(--course-selected);
+}
+html body.unit-index main.math-lab { max-inline-size:46rem; }
+body.unit-index main.math-lab > .unit-intro { margin-block:.5rem .35rem; }
+.math-lab #experiment { border-top:0; padding-top:.3rem; }
+.math-lab .lab-accessible-heading {
+  position:absolute; inline-size:1px; block-size:1px; overflow:hidden;
+  clip-path:inset(50%); white-space:nowrap;
+}
+.math-lab p.lab-first-action { margin:.3rem 0 .85rem; color:#3f5b51; }
+.math-lab .lab-panel {
+  padding:clamp(.65rem, 2.8vw, 1.15rem); border:1px solid var(--lab-line);
+  border-block-start:3px solid var(--course-action); border-radius:var(--course-radius); background:var(--lab-surface);
+}
+.math-lab .lab-visual { min-inline-size:0; }
+.math-lab .lab-plot { margin:0; padding:.55rem; border:1px solid var(--lab-line); border-radius:var(--course-radius); background:#fff; }
+.math-lab .lab-plot figcaption strong { display:block; }
+.math-lab .lab-plot figcaption span { display:block; font-size:.89rem; color:#426154; }
+.math-lab .lab-plot canvas { display:block; width:100%; height:clamp(200px,54vw,310px); }
+.math-lab .lab-plot[data-plot-kind="linear-grid"] { padding:0; border:0; background:transparent; }
+.math-lab .lab-plot[data-plot-kind="linear-grid"] canvas { height:clamp(230px,62vw,350px); background:#111e2a; }
+.math-lab .lab-plot[data-plot-kind="linear-grid"] figcaption { margin-block-start:.5rem; }
+.math-lab p.lab-outcome {
+  margin:.65rem 0; padding:.55rem .7rem; border-inline-start:3px solid var(--course-action);
+  background:var(--lab-wash); font-weight:680; overflow-wrap:anywhere;
+}
+.math-lab .lab-comparison { margin:.65rem 0; border-inline-start:2px solid #8ca697; padding-inline-start:.55rem; }
+.math-lab .lab-comparison p { margin:0; font-size:.88rem; color:#466154; }
+.math-lab .lab-comparison span { display:block; overflow-wrap:anywhere; }
+.math-lab .lab-more { display:grid; gap:.45rem; margin-top:.8rem; }
+.math-lab .lab-more > details, .math-lab .lab-interpretation details { margin:0 0 .3rem; }
+.math-lab .lab-primary-control { margin:.55rem 0; }
+.math-lab button {
+  min-height:44px; min-width:44px; padding:.3rem .63rem; border:1px solid var(--lab-line);
+  border-radius:var(--course-radius); background:#fff; color:var(--lab-ink); font:inherit; cursor:pointer;
+}
+.math-lab button:hover { background:var(--lab-wash); }
+.math-lab .lab-view-tabs {
+  display:flex; gap:.9rem; border-block-end:1px solid var(--lab-line); margin-block:0 .7rem;
+}
+.math-lab .lab-view-tabs button {
+  background:transparent; border:0; border-block-end:2px solid transparent;
+  border-radius:0; margin-block-end:-1px; padding:.35rem .4rem; font-weight:680;
+}
+.math-lab .lab-view-tabs button:hover { color:var(--course-action); }
+.math-lab .lab-view-tabs button[aria-selected="true"] {
+  border-block-end-color:var(--course-action); color:var(--course-action);
+}
+.math-lab .lab-manim-video { display:block; inline-size:100%; block-size:auto; background:#111e2a; }
+.math-lab button[aria-pressed="true"] { background:#dbeee2; border-color:#19674f; }
+.math-lab button.lab-next-case { background:#155546; border-color:#155546; color:white; font-weight:680; }
+.math-lab button.lab-next-case:hover { background:#103f34; }
+.math-lab .lab-presets, .math-lab .lab-bits { display:flex; flex-wrap:wrap; gap:.35rem; margin:.35rem 0 .6rem; }
+.math-lab .lab-controls, .math-lab .lab-facts { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:.5rem; }
+.math-lab .lab-control { min-width:0; margin:0; padding:.36rem .55rem; border:1px solid var(--lab-line); border-radius:var(--course-radius); background:#fff; }
+.math-lab .lab-control[data-kind="bits"] { grid-column:1 / -1; }
+.math-lab .lab-control label, .math-lab .lab-control legend { font-weight:670; }
+.math-lab .lab-control legend { padding:0 .2rem; }
+.math-lab .lab-control select { display:block; width:100%; min-height:44px; margin:.18rem 0; color:inherit; font:inherit; }
+.math-lab .lab-control input[type="range"] { display:block; width:100%; min-height:38px; margin:0; accent-color:#155546; }
+.math-lab .lab-control output { margin-inline-start:.5rem; font-weight:700; }
+.math-lab .lab-control small { display:block; color:#4c6259; }
+.math-lab .lab-facts { margin:.6rem 0; }
+.math-lab .lab-facts > div { padding:.35rem .55rem; background:var(--lab-wash); }
+.math-lab .lab-facts dd { margin:0; font-weight:670; overflow-wrap:anywhere; }
+.math-lab .lab-table { max-inline-size:100%; margin:.15rem 0 .6rem; overflow-x:auto; }
+.math-lab .lab-table table { width:100%; border-collapse:collapse; font-size:.92rem; font-variant-numeric:tabular-nums; }
+.math-lab .lab-table caption { text-align:left; font-weight:680; margin-bottom:.3rem; }
+.math-lab .lab-table :is(th,td) { padding:.28rem .38rem; border-bottom:1px solid var(--lab-line); text-align:left; }
+.math-lab .lab-table thead { background:var(--lab-wash); }
+.math-lab .lab-table tr[data-selected] { background:#e4f0e5; }
+.math-lab .lab-bit-row { margin:0 0 .48rem; }
+.math-lab .lab-bit-row > span { display:block; font-size:.88rem; margin:.05rem 0 .15rem; }
+.math-lab .lab-bit-positions { display:grid; grid-template-columns:repeat(7,minmax(0,3.2rem)); gap:.24rem; }
+.math-lab .lab-bit-tile {
+  text-align:center; align-content:center; border:1px solid var(--lab-line); border-radius:var(--course-radius); background:#fff;
+  padding:.12rem 0; min-height:44px; min-width:0; line-height:1.12;
+}
+.math-lab .lab-bit-tile small { display:block; color:#466154; font-size:.68rem; }
+.math-lab .lab-bit-tile strong { font:700 1.15rem/1.12 var(--course-mono); }
+.math-lab button.lab-bit-tile[aria-pressed="true"] { border-width:2px; background:#dbeee2; }
+.math-lab .lab-bit-corrected { outline:2px solid #a05b36; outline-offset:-2px; }
+.math-lab .lab-syndrome { font-size:.91rem; font-variant-numeric:tabular-nums; }
+.math-lab .lab-footer { display:flex; flex-wrap:wrap; gap:.35rem 1rem; }
+.math-lab .lab-reading-links { padding-inline-start:1.3rem; }
+.math-lab .lab-python pre { overflow:auto; }
+.math-lab [hidden] { display:none !important; }
+
+html body.unit-index main.math-lab[data-math-lab="matrix-grid-rank"] { max-inline-size:56rem; }
+.lab-matrix-workspace {
+  --matrix-paper:#0f1b26; --matrix-ink:#fff9ec; --matrix-muted:#a6baca; --matrix-rule:#2c4152;
+  --matrix-first:#ffae80; --matrix-second:#79e3d2;
+  display:grid; grid-template-columns:minmax(10rem, .38fr) minmax(0, 1fr);
+  grid-template-areas:"inputs plot" "inputs result";
+  background:var(--matrix-paper); color:var(--matrix-ink); color-scheme:dark;
+}
+.lab-matrix-inputs {
+  grid-area:inputs; display:grid; align-content:center; gap:.85rem; min-inline-size:0;
+  padding:1rem clamp(.9rem, 2.4vw, 1.6rem); border-inline-end:1px solid var(--matrix-rule);
+}
+.lab-matrix-fields { margin:0; padding:0; border:0; min-inline-size:0; }
+.lab-matrix-fields legend { margin-block-end:.4rem; padding:0; color:var(--matrix-ink); font-weight:670; }
+.lab-matrix-entries {
+  position:relative; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr));
+  gap:.3rem; padding-inline:.55rem;
+}
+.lab-matrix-entries::before, .lab-matrix-entries::after {
+  content:""; position:absolute; inset-block:0; inline-size:.35rem;
+  border-block:1px solid var(--matrix-muted); pointer-events:none;
+}
+.lab-matrix-entries::before { inset-inline-start:0; border-inline-start:1px solid var(--matrix-muted); }
+.lab-matrix-entries::after { inset-inline-end:0; border-inline-end:1px solid var(--matrix-muted); }
+.math-lab .lab-matrix-entries .lab-control { padding:0; border:0; background:transparent; }
+.lab-matrix-entries label, .lab-matrix-plot figcaption {
+  position:absolute; inline-size:1px; block-size:1px; overflow:hidden;
+  clip-path:inset(50%); white-space:nowrap;
+}
+.math-lab .lab-matrix-entries select, .lab-matrix-actions select {
+  display:block; box-sizing:border-box; inline-size:100%; min-block-size:44px; margin:0;
+  border:1px solid #536c7f; border-radius:0; background:#182b39; color:var(--matrix-ink);
+  padding-inline:.32rem; font:inherit;
+}
+.math-lab .lab-matrix-entries select { color:var(--matrix-first); font:700 1.06rem var(--course-mono); }
+.math-lab .lab-matrix-entries .lab-control:nth-child(even) select { color:var(--matrix-second); }
+.lab-matrix-actions { display:grid; min-inline-size:0; gap:.15rem; }
+.math-lab .lab-matrix-actions button {
+  justify-self:start; padding-inline:.4rem; border:0; color:var(--matrix-muted); background:transparent;
+}
+.math-lab .lab-matrix-actions button:hover { color:var(--matrix-ink); background:#182b39; }
+.math-lab .lab-matrix-workspace :is(select, button):focus-visible { outline:2px solid #ffe0a1; outline-offset:1px; }
+.lab-matrix-plot { grid-area:plot; min-inline-size:0; }
+.math-lab .lab-matrix-plot .lab-plot canvas { height:clamp(250px, 36vw, 370px); background:var(--matrix-paper); }
+.math-lab p.lab-matrix-result {
+  grid-area:result; margin:0; padding:.45rem .8rem .6rem; color:#ffe0a1; font-size:.92rem; font-weight:680;
+}
+.math-lab .lab-matrix-details { margin-block:.55rem 0; }
+@media (max-width:40rem) and (orientation:portrait), (max-width:30rem) {
+  .lab-matrix-workspace {
+    grid-template-columns:repeat(2, minmax(0, 1fr)); column-gap:.6rem;
+    grid-template-areas:"plot plot" "matrix result" "matrix actions";
+  }
+  .lab-matrix-inputs { display:contents; }
+  .lab-matrix-plot { border-block-end:1px solid var(--matrix-rule); }
+  .math-lab .lab-matrix-plot .lab-plot canvas { height:clamp(194px, 64vw, 276px); }
+  .lab-matrix-fields { grid-area:matrix; align-self:start; margin:.42rem 0 .55rem .65rem; }
+  .lab-matrix-fields legend { margin-block-end:.2rem; }
+  .math-lab p.lab-matrix-result {
+    align-self:start; margin:.55rem .65rem .2rem 0; padding:0;
+    font-size:.825rem; line-height:1.35;
+  }
+  .lab-matrix-actions { grid-area:actions; align-self:start; margin:0 .65rem .4rem 0; }
+}
+@media (min-width:30.01rem) and (max-height:32rem) and (orientation:landscape) {
+  .math-lab .lab-matrix-plot .lab-plot canvas { height:clamp(180px, calc(100svh - 108px), 276px); }
+  .lab-matrix-inputs { gap:.45rem; padding-block:.5rem; }
+  .math-lab p.lab-matrix-result { padding-block:.3rem .4rem; }
+}
+@media (max-width:22rem) {
+  body.unit-index .math-lab[data-math-lab="matrix-grid-rank"] h1 {
+    font-size:clamp(1.5rem, 7.7vw, 1.7rem); margin-block-end:.3rem;
+  }
+}

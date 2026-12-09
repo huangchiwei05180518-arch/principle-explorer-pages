@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Latch 與 Flip-Flop 何時取樣｜原理探索所</title>
+<meta name="description" content="Latch 與 Flip-Flop 何時取樣">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>Latch 與 Flip-Flop 何時取樣</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/latch-flip-flop-cover.svg" width="520" height="152" alt="時脈維持高電位時，鎖存器會跟著資料變動，正緣觸發的正反器只在上升緣更新。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">四位元加法器算完後，要把和留給下一段電路。先從其中一個位元看起，用 D 表示要存的值，Q 表示目前存的值。Latch 和 flip-flop 都能保存資料，差別在於時鐘允許 D 影響 Q 的時間。</p>
+<section id="同一段輸入兩種儲存元件" class="level2">
+<h2>同一段輸入，兩種儲存元件</h2>
+<p>假設時鐘在 0 ns 升為高、0.5 ns 降為低，D 在 0 ns 為 0，於 0.2 ns 變成 1，於 0.7 ns 變回 0。先用理想模型忽略小幅傳播延遲。</p>
+<div class="table-scroll"><table data-reading-table="standard" aria-label="同一輸入下 D latch 與 D flip-flop 的時間比較">
+<thead>
+<tr>
+<th>時間</th>
+<th>D</th>
+<th>高電位透明的 D latch</th>
+<th>上升緣 D flip-flop</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 ns</td>
+<td>0</td>
+<td>開始透明，Q 跟隨 0</td>
+<td>取樣 0</td>
+</tr>
+<tr>
+<td>0.2 ns</td>
+<td>1</td>
+<td>仍透明，Q 跟隨 1</td>
+<td>保持 0</td>
+</tr>
+<tr>
+<td>0.5 ns</td>
+<td>1</td>
+<td>關閉，保持 1</td>
+<td>保持 0</td>
+</tr>
+<tr>
+<td>0.7 ns</td>
+<td>0</td>
+<td>保持 1</td>
+<td>保持 0</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="為什麼兩個-latch-可以做出邊緣取樣" class="level2">
+<h2>為什麼兩個 latch 可以做出邊緣取樣</h2>
+<p>一種上升緣 flip-flop 把兩個 latch 串接。前級在時鐘低時透明，後級在時鐘高時透明。時鐘上升時，前級關閉並保存邊緣前的 D，後級打開並把這筆值送到 Q。進入高電位後，新的 D 變化進不了已關閉的前級。實際元件的 Q 需要一小段時間才會開始變動，之後才穩定。</p>
+<p>下一篇把輸出端和另一顆 flip-flop 相接。前級放出一筆新資料，後級得在指定邊緣收到它。</p>
+<p><b>自我檢查</b>　把 0.2 ns 的變化提到上升緣之前，並讓 D 穩定到邊緣之後。現在 flip-flop 會取樣 1，高電位透明的 latch 也會跟隨 1。</p>
+<p>教材對照採周世傑 A6《Synchronous Sequencing Digital System》PDF 第 1–3、8–9 頁。</p>
+</section>
+
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/sequential-timing/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/static-transmission-gate-latch/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

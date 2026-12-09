@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>從導通路徑看懂 NAND 與 NOR｜原理探索所</title>
+<meta name="description" content="從導通路徑看懂 NAND 與 NOR">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>從導通路徑看懂 NAND 與 NOR</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/nand-nor-cover.svg" width="520" height="152" alt="相同輸入 0、1 時，NAND 輸出 1，NOR 輸出 0。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">反相器只有一個輸入，決定輸出要接向電源還是地。現在多接一個輸入。若規格要求「A、B 都為 1 時，Y 才為 0」，從 Y 到 GND 的路就得同時經過兩個受控開關。把兩顆 NMOS 串起來，NAND 的下半部就畫好了。</p>
+<section id="nand-要兩顆-nmos-都打開" class="level2">
+<h2>NAND 要兩顆 NMOS 都打開</h2>
+<p>沿用反相器的畫法。上方的 PMOS 把輸出 Y 拉向 VDD，稱為上拉網路（PUN）。下方的 NMOS 把 Y 拉向 GND，稱為下拉網路（PDN）。這裡只檢查輸入已經穩定在 0 或 1 的情況，此時可以用開關來追路徑。NMOS 在閘極為 1 時視為導通，PMOS 在閘極為 0 時視為導通。</p>
+<p>由 A、B 控制的兩顆 NMOS 串聯，所以 A、B 都為 1 時，Y 才有一路通到地。只要有一個輸入為 0，就需要有一路把 Y 拉高。因此兩顆 PMOS 並聯，只要其中一顆導通，Y 就能接到 VDD。</p>
+<figure><img src="/principle-explorer-pages/digital-integrated-circuits/previews/nand-a0-b1.png" alt="NAND 的 PMOS 並聯、NMOS 串聯，標出 A＝0、B＝1 的導通狀態。" data-lesson-source-image="true"></figure>
+
+<p>圖中 A＝0、B＝1。下方受 B 控制的 NMOS 雖然標成 ON，受 A 控制的 NMOS 已切斷串聯路徑。從 Y 往上追，受 A 控制的 PMOS 提供一條通往 VDD 的完整路徑，因此 Y＝1。看電路時，先從 Y 走到電源或地，確認中途每一顆都通。</p>
+</section>
+<section id="nor-只需要一條下拉支路" class="level2">
+<h2>NOR 只需要一條下拉支路</h2>
+<p>換成 NOR，規格變成「A、B 只要有一個為 1，Y 就為 0」。兩顆 NMOS 改成並聯，任一支路都能通地。上方的 PMOS 則要串聯，等到 A、B 都為 0 才能接到電源。同樣給 A＝0、B＝1，這次 B 的 NMOS 能單獨把 Y 拉低。如果忘了哪種電晶體會開，可回看<a href="/principle-explorer-pages/digital-integrated-circuits/mosfet-switch/#switch-paths">反相器的上拉與下拉</a>。</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:1rem">
+<figure id="nor-ab00" data-reader-visual style="margin:0;min-width:0"><img style="display:block;width:100%;max-width:360px;height:auto;margin:0 auto" src="/principle-explorer-pages/digital-integrated-circuits/measurements/nor-ab00.svg" width="360" height="333" alt="NOR 的 A 與 B 均為 0，上方 PMOS P1 與 P2 都開、下方 N1 與 N2 都關；輸出 Y 經兩顆 PMOS 通到 VDD。"><figcaption>A＝0、B＝0：沿 Y 依序經過上方兩顆 PMOS，就能接到 VDD。</figcaption></figure>
+<figure id="nor-ab01" data-reader-visual style="margin:0;min-width:0"><img style="display:block;width:100%;max-width:360px;height:auto;margin:0 auto" src="/principle-explorer-pages/digital-integrated-circuits/measurements/nor-ab01.svg" width="360" height="333" alt="NOR 的 A 為 0、B 為 1，B 的 P2 關、N2 開；輸出 Y 經一條並聯支路通到 GND。"><figcaption>A＝0、B＝1：B 的 PMOS 切斷上拉串聯路徑；Y 仍能只經 B 的 NMOS 通到 GND。</figcaption></figure>
+</div>
+<p>兩圖由 CMOS Lab 匯出，表示穩定輸入下的理想開關狀態，不是暫態波形。</p>
+<div class="table-scroll"><table data-reading-table="standard" aria-label="NAND 與 NOR 的輸入輸出真值">
+<thead>
+<tr>
+<th>A</th>
+<th>B</th>
+<th>NAND 的 Y</th>
+<th>NOR 的 Y</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+</tr>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>0</td>
+<td>1</td>
+<td>0</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>0</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+</section>
+<section id="在-lab-只改-b看看-a-還能不能控制輸出" class="level2">
+<h2>在 Lab 只改 B，看看 A 還能不能控制輸出</h2>
+<p>開啟 NAND，把「切換的輸入」選為 A。先在頁首把 B 設成 0，再看波形。A 雖然會切換，下拉路徑一直被 B 切斷，Y 保持高，延遲欄會顯示「無切換」。</p>
+<p>再把 B 設成 1，讓 A 繼續當切換輸入。A 為 0 時，Y 由 A 的 PMOS 拉高。A 升到 1 時，兩顆 NMOS 打通整條下拉路徑，Y 隨後下降。把同樣的操作搬到 NOR，先想想 B 要固定為哪個值，A 才能控制 Y。 <a href="/principle-explorer-pages/courses/labs/cmos/?preset=nand#circuitView">開啟 NAND Lab</a> · <a href="/principle-explorer-pages/courses/labs/cmos/?preset=nor#circuitView">開啟 NOR Lab</a></p>
+<div data-reader-check="" id="nor-path-check"><h3>自我檢查</h3>
+<p>只用上面的開關規則。先令 B＝0，把 A 從 0 切到 1：Y 會不會改變？再令 B＝1，把 A 從 0 切到 1：Y 會不會改變？兩次都指出哪一顆 NMOS 提供下拉路徑。</p>
+<details><summary>看解答</summary><p>B＝0 時，B 的 NMOS 始終截止；A 從 0 變成 1 才接通 A 的下拉支路，Y 由 1 變 0。B＝1 時，B 的下拉支路一直導通；即使 A 後來也接通，Y 仍維持 0。</p></details></div>
+<p>主教材：周世傑《數位積體電路》A2 第 7 頁，圖 1.16。課文電路與真值對照 <a href="https://pages.hmc.edu/harris/cmosvlsi/4e/cmosvlsidesign_4e_ch1.pdf#page=11">Weste／Harris 第 4 版 §1.4.4，圖 1.16、表 1.4</a>。</p>
+<p><a href="https://pages.hmc.edu/harris/cmosvlsi/4e/lect/lect1.pdf#page=14">延伸閱讀《CMOS VLSI Design》第 1 講，第 14–16 頁</a></p>
+</section>
+<section id="static-dcvsl-nand" class="level2">
+<h2>靜態 DCVSL：一個 NAND 同時給出兩種輸出</h2>
+<p>前面的 CMOS NAND 只輸出 Y。若下一級還需要相反的訊號，靜態 DCVSL（差動串聯電壓開關邏輯）可以在同一個電路給出兩條輸出：右邊的 Y 和左邊的 Y̅。先判斷哪邊能接地，再沿交叉線找另一邊怎麼拉高。</p>
+<figure data-reader-visual style="margin-inline:0"><img src="static-dcvsl-nand.svg" width="525" height="350" style="display:block;width:100%;max-width:590px;height:auto;margin-inline:auto" alt="兩側的 PMOS 各自通往 VDD，閘極接另一側輸出。左側 Y̅ 的下拉是 A̅ 和 B̅ 並聯；右側 Y 的下拉是 A 在上、B 在下串聯。交叉的兩條線不相接。"><figcaption>由 <a href="/principle-explorer-pages/courses/labs/cmos/dcvsl-static/">同一個靜態 DCVSL 案例</a>匯出。實心點是接點；交叉線只是跨過去，不接在一起。</figcaption></figure>
+<p><strong>先看兩側的下拉路。</strong>右邊從 Y 往地走，要通過 A 與 B 控制的兩顆 NMOS，兩個輸入都為 1 才通。左邊則是受 A̅ 與 B̅ 控制的並聯支路，只要 A、B 有一個為 0，反相後對應的支路就通。穩定輸入下，兩側恰有一側能下拉。</p>
+<p><strong>再看兩顆 PMOS 的交叉接法。</strong>例如 A＝B＝1，右邊 Y 接地成為低電位。沿著 Y 的回授線，左側 PMOS 的閘極也變低，左側因而被拉高。左側的高電位又讓右側 PMOS 關閉，兩邊不再互拉。於是 Y 是 NAND，Y̅ 是 AND。這裡不靠時脈預充電；輸入固定時，仍會維持一高一低。</p>
+<div id="check-static-dcvsl-nand" data-reader-check><h3>自查｜哪一支路會先把輸出拉低？</h3>
+<p>輸入固定為 A＝1、B＝0，因此 A̅＝0、B̅＝1。從圖上指出哪一顆並聯 NMOS 或哪一串 NMOS 提供通往地的完整路徑，再說明哪一顆 PMOS 開啟，最後寫出 Y 和 Y̅ 的穩態值。</p>
+<details><summary>看走線與答案</summary><p>右邊 B 為 0，下方 NMOS 截斷串聯路；左邊受 B̅ 控制的並聯支路導通，所以 Y̅ 拉低到 0。低的 Y̅ 打開右側 PMOS，將 Y 拉高到 1。高的 Y 關閉左側 PMOS。</p></details></div>
+<p class="figure-note">主教材：周世傑《A5 CMOS Circuit and Logic Design》印刷頁 5-6（PDF 第 6 頁）的靜態 DCVSL NAND。工作台的 1.8 V、元件尺寸、負載與時序是模擬用設定，不是講義量測。此段不涵蓋同頁的靜態 XOR，也不是後面的時鐘式雙軌電路。</p>
+</section>
+<section id="static-dcvsl-xor" class="level2">
+<h2>四輸入靜態 DCVSL XOR：每一層決定直走還是換邊</h2>
+<p>前一節的 <a href="#static-dcvsl-nand">DCVSL NAND</a> 讓其中一側接地，再用交叉耦合的 PMOS 把另一側拉高。四輸入 XOR 保留同一對 PMOS，換掉下方的開關網路：D、C、B 各有一層直通與交叉支路，最後由 A 和 A̅ 決定哪一條底端接地。</p>
+<figure data-reader-visual style="margin-inline:0"><img src="static-dcvsl-xor.svg" width="640" height="654" style="display:block;width:100%;max-width:630px;height:auto;margin-inline:auto" alt="四輸入靜態 DCVSL。兩顆 PMOS 交叉回授；由上到下 D、C、B，原相控制直通，反相共接兩個交叉開關。交叉的斜線不相接。最底層左支路由 A 接地、右支路由 A̅ 接地。講義把左側標成 Y̅，右側標成 Y。"><figcaption>由 <a href="/principle-explorer-pages/courses/labs/cmos/dcvsl-xor/">同一工作台案例</a>匯出。實心點才是電氣接點；斜線交叉不是接點。依原圖標號，左邊 Y̅ 是奇同位 XOR，右邊 Y 是偶同位 XNOR。</figcaption></figure>
+<p><strong>從輸出一路往下走。</strong>某層輸入為 1，外側兩顆受原相控制的 NMOS 導通，路留在同一邊。輸入為 0，內側兩顆受反相控制的 NMOS 導通，路換到另一邊。走完三層，在最下方 A＝1 只有左側能接地；A＝0 只有右側能接地。兩條路原本一左一右，每層若換邊也是一起換，最後必定仍是一左一右。</p>
+<p><strong>用 0000 驗一次標號。</strong>從左側 Y̅ 向下走，D、C、B 都是 0，所以換邊三次，走到最底層右邊。A＝0 使 A̅ 支路接地，因此左輸出 Y̅ 是 0；右輸出 Y 被 PMOS 拉高為 1。只翻轉任一個輸入，就會把接地的一側交換：翻轉 B、C 或 D 會加入或取消一次換邊，翻轉 A 則交換哪一條底端可以導通。由此可知，輸入有奇數個 1 時，左邊 Y̅ 才為 1。</p>
+<div id="check-static-dcvsl-xor" data-reader-check><h3>自查｜從哪一個輸出追得到地？</h3>
+<p>輸入穩定在 A＝1、B＝0、C＝1、D＝1。從右側 Y 向下，依圖先經 D、再經 C、再經 B，逐層寫出是直通還是交叉，最後用 A 的值判斷是否接地。按圖上的標號寫出右側 Y、左側 Y̅ 的穩態值。</p>
+<details><summary>核對三層走向與兩側輸出</summary><p>D＝1 與 C＝1 都直通，仍在右邊；B＝0 改走交叉，來到底端左邊。A＝1 讓底端左支路接地，所以右側 Y 為 0、左側 Y̅ 為 1。三個 1 是奇數，也與左側的 XOR 一致。</p></details></div>
+<p class="figure-note">主教材：周世傑《A5 CMOS Circuit and Logic Design》印刷頁 5-6（PDF 第 6 頁）。這是靜態拓撲；切換當下可能有上下拉爭用，交叉耦合也要時間把兩軌拉開。工作台的 1.8 V 與輸入、管寬、負載和取樣時間是教學設定，16 組比較的是穩態，不是講義量測，也不是 A5 第 12 頁的時鐘雙軌電路。</p>
+</section>
+
+
+
+<section id="a5-clocked-dual-rail">
+<h2>時脈雙軌 XOR：先預充，再評估</h2>
+<p>同樣用兩條通路分辨奇偶，但這次輸出何時可讀，由時脈 φ 決定。原圖右側 <strong>Q 是 XOR</strong>，左側 <strong>Q̅ 是 XNOR</strong>。圖中的 N<sub>L</sub>、N<sub>R</sub> 是為了讀圖而加上的內部節點名稱，不是原圖的輸出。</p>
+<figure><img src="/principle-explorer-pages/digital-integrated-circuits/nand-nor/clocked-dual-rail.native.svg" alt="上方兩顆預充 PMOS、D C B 三層交叉選路、底部 A 分支及共用評估 NMOS；左反相器輸出 Q̅，右 Q" width="640" height="739"><figcaption>周世傑 A5 第 5-12 頁下方電路重建，由<a href="/principle-explorer-pages/courses/labs/cmos/clocked-dual-rail/">原生電路實驗</a>匯出。原頁文字另提 T1／T2 保持電晶體，此張圖沒有畫出，重建也不加。</figcaption></figure>
+<ol><li><strong>φ＝0，預充。</strong> 上方兩顆 PMOS 導通，最底下的 NMOS 截止。N<sub>L</sub>、N<sub>R</sub> 都被拉高，經反相器後，Q̅ 和 Q 都是低。此時不能用輸出讀奇偶。</li>
+<li><strong>φ＝1，評估。</strong> 預充 PMOS 截止，底部 NMOS 導通。輸入及其反相已穩定時，D、C、B 每一層遇到 1 就直通，遇到 0 就跨到另一邊，最後由 A 或 A̅ 決定哪條路接到底部。被拉低的內部節點讓同側輸出變高；另一側暫留在預充電位。以 ABCD＝0001 為例：從底部由 A̅ 往上，從右軌經 B、C 各跨一次，D＝1 直通，拉低右側 N<sub>R</sub>，所以 Q＝1。</li></ol>
+<p>由底部往上追時，A＝1 從左軌起、A＝0 從右軌起；B、C、D 每增加一個 1，就少跨一次。改動任一輸入都會換成另一條放電路徑。φ 再轉低，兩軌回到低輸出，而不是維持剛才的奇偶結果。這個判斷只用在一輪預充後、輸入穩定的有效評估期間；不能拿預充或切換瞬間的波形判定奇偶。</p>
+<figure><img src="/principle-explorer-pages/digital-integrated-circuits/nand-nor/clocked-dual-rail-wave.native.svg" alt="0 至 12 ns，0000 評估時左動態節點低而 Q̅ 高，0001 時相反；每次回到預充兩個輸出都低" width="670" height="354"><figcaption>同一網表的 ngspice 波形。兩輪各有預充、評估、回到預充三個取樣；電壓與時間為重建模型的設定，不是原講義量測。</figcaption></figure>
+<div class="self-check"><h3>自我檢查｜這次是哪一軌放電？</h3><p>先完成預充，再把 φ 拉高。ABCD＝0101 已穩定。從底部沿導通路徑往上追，哪個內部節點放電？寫出穩定的（Q，Q̅），以及 φ 再回低且重新預充後的（Q，Q̅）。</p>
+<!-- ANSWER -->
+<details><summary>看解答</summary><p>A＝0 由右側 A̅ 支路進入。B＝1 直通右側，C＝0 交叉到左側，D＝1 在左側直通，於是左 N<sub>L</sub> 放電。左反相器輸出高，故評估時（Q，Q̅）＝（0，1）；重新預充後兩個內部節點都高，輸出為（0，0）。</p></details>
+<!-- END ANSWER -->
+</div></section>
+
+<section id="nand-pin-delay" class="level2">
+<h2>NAND 輸入順序與傳播延遲</h2>
+<p>A、B 在真值表上可互換，但不一定有相同的延遲。沿著下拉路徑看：<strong>Y → A 控制的 NMOS → 內部節點 X → B 控制的 NMOS → GND</strong>。在另一個輸入已經為 1 時，最後上升的輸入決定了 X 在切換前接到哪裡。</p>
+<figure style="margin:1rem 0"><img style="display:block;width:100%;max-width:360px;height:auto;margin:auto" src="/principle-explorer-pages/digital-integrated-circuits/measurements/nand-pin-topology.svg" width="360" height="245" alt="同一模擬的下拉接線：A 控制的 MN1 在上、B 控制的 MN2 在下。Y 的 20 fF 與 X 的 6.67 fF 各自接地。"><figcaption>下拉路徑與電容接點，由加電容的模擬網表匯出。對照組只拿掉 X 的 6.67 fF，Y 的負載保留。</figcaption></figure>
+<ul>
+<li><strong>A 最後上升：</strong>原先 B 已導通，X 有路接地。A 打開時，X 起初接近 0 V。</li>
+<li><strong>B 最後上升：</strong>原先 A 已導通，X 經上方 NMOS 接到高電位的 Y。若 X 上有電容，它在 B 打開前就已充電。在下圖模型中，X 約為 1.35 V，不等於 1.8 V 的高電源電壓。</li>
+</ul>
+<p>比較時固定同一組條件：1.8 V、Y 的負載 20 fF、輸入以 80 ps 從 0 升到 1.8 V。每圖的 <strong>0 ps</strong> 是輸入上升穿越 0.9 V 的時刻，綠點是 Y 下降穿越 0.9 V 的時刻。兩點的時間差就是下降的<strong>傳播延遲</strong>，不是 Y 自己從 90% 降到 10% 的下降時間。</p>
+<h3>未在 X 加額外電容</h3>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:1rem">
+<figure style="margin:0;min-width:0"><img style="display:block;width:100%;max-width:360px;height:auto;margin:auto" src="/principle-explorer-pages/digital-integrated-circuits/measurements/nand-pin-A-control.svg" width="360" height="225" alt="未加額外 X 電容，A 上升後 Y 在 80.6 ps 穿越 0.9 V。"></figure>
+<figure style="margin:0;min-width:0"><img style="display:block;width:100%;max-width:360px;height:auto;margin:auto" src="/principle-explorer-pages/digital-integrated-circuits/measurements/nand-pin-B-control.svg" width="360" height="225" alt="未加額外 X 電容，B 上升後 Y 在 75.4 ps 穿越 0.9 V。"></figure>
+</div>
+<p>原模型中，B 反而比 A 早約 5.2 ps。僅從 A、B 的位置，不能直接斷定哪一個較慢。</p>
+<h3>只在 X 加 6.67 fF</h3>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:1rem">
+<figure style="margin:0;min-width:0"><img style="display:block;width:100%;max-width:360px;height:auto;margin:auto" src="/principle-explorer-pages/digital-integrated-circuits/measurements/nand-pin-A-cap.svg" width="360" height="225" alt="X 加 6.67 fF，A 最後上升時 X 起初接近地，Y 在 77.5 ps 穿越 0.9 V。"></figure>
+<figure style="margin:0;min-width:0"><img style="display:block;width:100%;max-width:360px;height:auto;margin:auto" src="/principle-explorer-pages/digital-integrated-circuits/measurements/nand-pin-B-cap.svg" width="360" height="225" alt="X 加 6.67 fF，B 最後上升時 X 起初約 1.35 V，Y 在 92.1 ps 穿越 0.9 V。"></figure>
+</div>
+<p>加了電容，B 變得比 A 慢約 14.6 ps。B 打開時，X 原有的電荷也要經下方 NMOS 釋放；A 最後上升時，X 原先已接地。這組比較重現了 Harris 的 RC 例子「B 最後上升較慢」的順序，但不是在重現它的絕對延遲，也不能當作實際晶片的數值。</p>
+<div data-reader-check id="nand-pin-check"><h3>自我檢查</h3>
+<p>同一個 NAND，A 先固定為 1，等 B 上升。一次模擬在同一時間軸上讀到：B 上升到 0.9 V 時為 200 ps；Y 下降到 1.62 V、0.9 V、0.18 V 分別為 235、290、385 ps。<strong>下降的傳播延遲與 Y 的下降時間各為多少？B 上升前，X 有路接 GND 嗎？</strong></p>
+<details><summary>看解答</summary><p>傳播延遲是 290−200＝90 ps，要拿輸入與輸出的 50% 時刻相減。下降時間是 385−235＝150 ps，兩個點都在 Y 上。B 上升前，它控制的下方 NMOS 還關著，X 沒有直接通往 GND 的下拉路徑；它經已導通的上方 NMOS 接到 Y。</p></details></div>
+<p>四圖由同一 CMOS Lab 模型匯出，是模擬而非量測。<a href="/principle-explorer-pages/courses/labs/cmos/nand-input-order/">重開四組波形並下載原始資料</a>。RC 對照：<a href="https://pages.hmc.edu/harris/class/e158/15/lect9.pdf#page=10">David Harris，第 9 講〈Input Order〉</a>，例子以 X 為 2C、Y 為 6C；這裡只取相同電容比例，使用電晶體模型。</p>
+</section>
+
+<section id="nand-rc-charge" class="level2">
+<h2>用 RC 模型算出 NAND 的先後差異</h2>
+<p>周世傑《數位積體電路》A5 §5.5 第 23 頁的例子，把 Y 的電容標為 6<var>C</var>、X 的電容標為 2<var>C</var>。為了重算講義的結果，以下把兩顆相同的 NMOS 各用導通電阻 <var>r</var> 表示。沿著<a href="#nand-pin-delay">上一節的接線圖</a>追兩條路：Y 放電要經過上下兩個電阻，X 放電只需經過下方電阻。這裡改用<strong>理想階躍、固定電阻和固定電容</strong>，不是拿模擬的皮秒數換算。</p>
+<p>兩顆 NMOS 接通後，記 Y 的起始電壓為 <var>V</var><sub>0</sub>，X 的起始電壓為 <var>V</var><sub>X0</sub>。我們比較的是 <strong>Y 的電壓除以 <var>V</var><sub>0</sub> 後，曲線下的面積</strong>，單位也是時間。這個 RC 延遲估計愈大，表示輸出整體放電得愈慢；它不等於 Y 降到一半的時刻。</p>
+<ol>
+<li><strong>算上方電阻的電荷。</strong> Y 的電容要從 <var>V</var><sub>0</sub> 放到 0，因此通過上方電阻的淨電荷是 6<var>C</var>·<var>V</var><sub>0</sub>。</li>
+<li><strong>算下方電阻的電荷。</strong> Y 的電荷最後也得經過這裡。若 X 一開始有電荷，再多放掉 2<var>C</var>·<var>V</var><sub>X0</sub>。兩筆相加才是下方電阻流過的淨電荷。</li>
+<li><strong>把電荷換成電壓面積。</strong> Y 的電壓等於兩個電阻的壓降相加。對時間積分時，每個壓降 <var>rI</var> 的面積就是 <var>r</var> 乘上該支路流過的電荷。最後除以 <var>V</var><sub>0</sub>，得到 <strong>2<var>r</var>·6<var>C</var> ＋ <var>r</var>·2<var>C</var>·(<var>V</var><sub>X0</sub>/<var>V</var><sub>0</sub>)</strong>。</li>
+</ol>
+<p>取 τ＝<var>r</var>·6<var>C</var>：A 最後上升時，X 原先接地，估計值就是 <strong>2τ</strong>；B 最後上升時，若理想化為 X 原先與 Y 同電位，就多了 <var>r</var>·2<var>C</var>，變成 <strong>2⅓τ</strong>。差異來自<strong>下方電阻多要排掉 X 的起始電荷</strong>，不是 B 的電阻比較大。前面電晶體模擬的 X 並未充到電源電壓，不能用這兩個時間直接代替模擬的 50% 延遲。</p>
+<div data-reader-check id="nand-rc-charge-check"><h3>自我檢查</h3>
+<p>沿用同一個 RC 模型：上下各 <var>r</var>，Y 的電容是 6<var>C</var>，X 的電容是 2<var>C</var>，且 τ＝<var>r</var>·6<var>C</var>。如果 Y 從 <var>V</var><sub>0</sub> 開始，X 只預充到 <var>V</var><sub>0</sub>/2，兩顆 NMOS 都接通後，<strong>估計值是幾個 τ？能不能把它直接當成 50% 傳播延遲？</strong></p>
+<details><summary>看解答</summary><p>Y 的電荷走過兩個電阻，貢獻 2τ；X 只經過下方電阻，因為只充到一半，額外貢獻 <var>r</var>·2<var>C</var>·½＝<var>rC</var>＝τ/6。合計 13τ/6。這是規一化後的波形面積，不是跨過任一指定電壓的時刻。</p></details></div>
+<p>主教材：周世傑《數位積體電路》A5 §5.5，第 5-23 頁上方的兩輸入 NAND。可對讀 <a href="https://pages.hmc.edu/harris/class/e158/15/lect9.pdf#page=10">Harris〈Input Order〉</a>。單一 RC 的 50% 交點另見<a href="/principle-explorer-pages/digital-integrated-circuits/rc-estimation/#section-1">反相器的 RC 延遲</a>。</p>
+</section>
+
+<section id="nand-four-input-c1">
+<h2>四輸入 NAND：為什麼輸出還高，內部 C1 已經充電？</h2>
+<p>兩輸入例已看過<a href="#nand-rc-charge">內部電容的初始電壓</a>會改變後續放電。四輸入例更直接：<strong>OUT 不必切換，內部節點就可能先儲存電荷。</strong>判斷哪個節點會變，先沿當下導通的電晶體找路，不只看 NAND 的真值表。</p>
+<figure data-reader-visual><img src="nand-four-input-topology.svg" width="360" height="450" loading="lazy" style="display:block;width:100%;max-width:360px;height:auto;margin-inline:auto" alt="下拉從 OUT 經 D、C、B、A 到地；三個中間接點依序是 X1、X2、X3，各接 C1、C2、C3 到地。上拉四顆 PMOS 並聯。">
+<figcaption>C1 是 D 與 C 之間的接地電容。下文把它上端 X1 對地的電壓標作 V<sub>C1</sub>，不要和 OUT 混在一起。圖由同一案例網表產生，MOS 的體端未畫出。</figcaption></figure>
+<ol>
+<li><strong>D 先短暫升高：</strong>A、B、C 仍低，所以完整下拉路不通，上拉仍把 OUT 維持在高位。最靠 OUT 的 D 控制 NMOS 卻已導通，讓電荷能由 OUT 到 X1，C1 充電。</li>
+<li><strong>D 降回低位：</strong>D 和 C 控制的 NMOS 都不導通，X1 兩邊都沒有導通路；在這段短時間內，C1 的電荷大致留住。這不是說真實電路會永久保存電荷。</li>
+<li><strong>四個輸入一起升高：</strong>下拉鏈打通，上拉關閉。X1 經 C、B、A 控制的 NMOS 放電至地；OUT 也沿整條下拉鏈下降。</li>
+</ol>
+<figure data-reader-visual><img src="nand-four-input-pulse.svg" width="360" height="435" loading="lazy" style="display:block;width:100%;max-width:360px;height:auto;margin-inline:auto" alt="A、B、C 約在 4 ns 共同升高；D 在約 1 至 2 ns 先有短脈衝，之後再共同升高。C1 在早期脈衝升高並短暫維持，最後下降；OUT 到共同上升前持續高位。">
+<figcaption>共用時間軸上的六條模擬軌跡。約 3.8 ns 時，OUT 還是 1.800 V，而這組 C1 約 1.101 V；只移除早期 D 脈衝，同一時刻 C1 約為 0 V。這些是重建模型輸出，不是原講義量測值。</figcaption></figure>
+<p><a href="/principle-explorer-pages/courses/labs/cmos/nand-four-input-c1/">重開同一案例，比較有／無 D 脈衝</a>。兩組沿用同一拓撲、終段時序、負載與模型設定，只改 D 是否有早期脈衝。</p>
+<div id="check-nand-four-input-c1" data-reader-check>
+<h3>自查｜把早期脈衝移到 A</h3>
+<p>保持同一電路，把原本 D 的早期短脈衝改送到最下方的 A，B、C、D 在早期保持低，最後四個輸入仍一起升高。假設一開始 C1 未充電，且在這個短時段忽略小漏電。共同上升前，C1 會不會像原例那樣明顯預充？請用導通路徑說明。共同上升後，OUT 最後是高還是低？</p>
+<details><summary>核對答案</summary><p>不會。A 開啟時只把靠近地的 X3 接地；在 X1 上方的 D 與下方的 C 仍關閉，沒有從 OUT 到 X1 的導通路徑。最後四個輸入都高，完整的下拉路才打通，OUT 最後是低。</p></details>
+</div>
+<p class="source-note">主教材：周世傑《A5 CMOS Circuit and Logic Design》p.5-23 中圖，保留 A／B／C／D、C1 與早期脈衝的先後。原圖不包含本站加列的 OUT 軌跡、絕對電壓／時間或負載數字；本站以選定等效模型重建，並未量測實體晶片。</p>
+</section>
+
+<section id="nand-late-input-body-effect">
+<h2>晚到的輸入為什麼常放在靠 OUT 的 NMOS？</h2>
+<p><a href="#nand-four-input-c1">上一節</a>讓 D 先短暫打開，觀察 C1 怎麼先儲電。這次不加早期脈衝，而是讓三個輸入先升高並保持高，只留一個輸入晚到。<strong>要選哪一端接晚到的訊號，先看最後切換前，堆疊裡的電容已經帶了多少電荷。</strong></p>
+<ul>
+<li><strong>靠 OUT 的 D 晚到：</strong>在 D 打開前，C、B、A 已導通。沿 X1、X2、X3 往地追，都有導通的下拉路；而 D 關著隔開高電位的 OUT，因此三個內部節點能先降到接近地。</li>
+<li><strong>靠地的 A 晚到：</strong>D、C、B 先導通，但 A 隔開地；這時仍高的 OUT 可經上方的導通路替內部電容充電。A 最後打開後，這些電荷也要重新調整或放掉。A 自己的源端仍然接地，不能說 A 自己一定有體效應。</li>
+</ul>
+<div class="paired-figures" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(240px,100%),1fr));gap:.85rem">
+<figure data-reader-visual style="margin-inline:0"><img src="nand-D-late-body.svg" width="360" height="308" style="display:block;width:100%;max-width:360px;height:auto;margin-inline:auto" loading="lazy" alt="D 晚到且保留體效應時，最後一腳約 4 ns 上升前 X1、X2、X3 都接近地，OUT 仍高。"><figcaption>D 晚到：內部三點先透過下方路徑接地。</figcaption></figure>
+<figure data-reader-visual style="margin-inline:0"><img src="nand-A-late-body.svg" width="360" height="308" style="display:block;width:100%;max-width:360px;height:auto;margin-inline:auto" loading="lazy" alt="A 晚到且保留體效應時，最後一腳約 4 ns 上升前 X1、X2、X3 先被充電，OUT 仍高。"><figcaption>A 晚到：從 OUT 到內部三點先形成充電路。</figcaption></figure>
+</div>
+<p>同一個等效電路，只對調 A／D 的輸入到達時序。在最後一腳上升前約 3.9 ns，D 晚時三個節點都接近 0 V；A 晚時約為 1.085、1.073、1.068 V。這兩個情形都還沒有把 OUT 拉低。模型中 OUT 下降的 0.9 V 交越，A 晚比 D 晚約慢 91 ps；把同一模型的體效應參數設為 0 再比，排序差仍約 95 ps。<strong>這個延遲差不能全算給體效應，也不保證其他負載、波形或製程一定有同樣排序。</strong></p>
+<p><strong>體效應是另一個機制：</strong>NMOS 源端電壓高於接地的體端時，<var>V</var><sub>SB</sub>＝<var>V</var><sub>S</sub>−<var>V</var><sub>B</sub> 為正。對此處採用的簡化模型，臨界電壓為 <var>V</var><sub>tn</sub>＝<var>V</var><sub>tn0</sub>＋γ(√(2φ<sub>F</sub>＋<var>V</var><sub>SB</sub>)−√(2φ<sub>F</sub>))，其中 γ 為正，2φ<sub>F</sub> 為模型參數。固定 <var>V</var><sub>GS</sub> 和 <var>V</var><sub>DS</sub>，<var>V</var><sub>SB</sub> 變大會提高臨界電壓，使有效驅動差 <var>V</var><sub>GS</sub>−<var>V</var><sub>tn</sub> 變小。單顆模型的檢查把兩個差動偏壓都固定在 1.2 V，只讓 <var>V</var><sub>SB</sub> 從 0 增至 0.4 V，臨界電壓估值約 0.450 → 0.545 V，模擬汲極電流約 181 → 138 µA。</p>
+<figure data-reader-visual style="margin-inline:0"><img src="nmos-fixed-bias-body-sweep.svg" width="360" height="276" style="display:block;width:100%;max-width:360px;height:auto;margin-inline:auto" loading="lazy" alt="兩個差動偏壓固定時，模擬汲極電流隨源體電壓從 0 增到 0.7 V 而下降。"><figcaption>單管對照只變 V<sub>SB</sub>，不用堆疊的延遲差來估計體效應大小。</figcaption></figure>
+<p><a href="/principle-explorer-pages/courses/labs/cmos/nand-late-input-body/">重跑四組堆疊與一組單管，匯出模型和數據</a>。</p>
+<div id="check-nand-late-input-body" data-reader-check>
+<h3>自查｜晚到的是 B，哪些內點能先接地？</h3>
+<p>同一顆 NAND 的下拉順序為 OUT → D → X1 → C → X2 → B → X3 → A → GND。D、C、A 已經開啟，只有 B 還沒開，且 OUT 仍高。此時 X1、X2、X3 中哪個能經導通路接地？另外，用單顆 NMOS 試體效應時，如果只把源端往上抬而把閘端對地電壓固定，能不能把電流差全歸給體效應？</p>
+<details><summary>核對導通路與偏壓</summary><p>只有 X3 可經 A 接地；B 切斷 X2 到 X3 的路，X1、X2 還可沿已開的 C、D 接到仍高的 OUT。只抬源端、固定閘端對地電壓，會同時提高 <var>V</var><sub>SB</sub> 並降低 <var>V</var><sub>GS</sub>，不能只歸給體效應。做單管對照，應一併保持 <var>V</var><sub>GS</sub> 與 <var>V</var><sub>DS</sub> 不變。</p></details>
+</div>
+<p>主教材：周世傑《A5 CMOS Circuit and Logic Design》p.5-23 的輸入到達順序與體效應說明。數值屬兩個獨立的教學 SPICE 對照，不是原講義記錄的實測數字。下一段的 S/D 擴散區共享是另一個電路與版圖問題。</p>
+</section>
+
+
+<section id="a5-output-diffusion">
+<h2>同一個邏輯，輸出端接到幾塊擴散區？</h2>
+<p>這次不是<a href="#nand-late-input-body-effect">上一節的四輸入 NAND</a>。新電路的下拉要先讓 A 導通，且 B、C、D 至少一個導通，才會把輸出拉低。講義把輸出叫 Z，平台叫 Y；是同一個節點。</p>
+<p><strong>先沿下排的 NMOS 看：</strong>A 和「B、C、D 並聯」串在一起。前一圖讓 A 靠輸出、三支路共同端接地；後一圖則讓 A 靠地、三支路共同端接輸出。兩種接法的邏輯結果一樣。上排的 PMOS 則是 A 與 B、C、D 三顆串聯的支路並聯；兩圖上排接到輸出和電源的區域也有對調。</p>
+<div class="paired-figures" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(285px,100%),1fr));gap:.85rem">
+<figure data-reader-visual style="margin-inline:0"><img src="a5-output-near-shared.svg" width="468" height="307" style="display:block;width:100%;height:auto" alt="A 靠輸出。黃標輸出擴散區，上排 PMOS 一塊、下排 NMOS 一塊。"><figcaption><strong>A 靠輸出：</strong>黃色輸出擴散區上下一共 2 塊。<a href="/principle-explorer-pages/courses/labs/cmos/?preset=a5oai31#process-workspace">在平台重開</a></figcaption></figure>
+<figure data-reader-visual style="margin-inline:0"><img src="a5-ground-near-shared.svg" width="468" height="307" style="display:block;width:100%;height:auto" alt="A 靠接地。黃標輸出擴散區，上排 PMOS 兩塊、下排 NMOS 兩塊。"><figcaption><strong>A 靠接地：</strong>黃色輸出擴散區上下一共 4 塊。<a href="/principle-explorer-pages/courses/labs/cmos/?preset=a5oai31reverse#process-workspace">在平台重開</a></figcaption></figure>
+</div>
+<p><strong>怎麼看是不是同一塊？</strong>以 A 靠接地那張圖的下排為例，B 和 C 中間的黃色是同一塊，D 右側的黃色則是另一塊。它們可以經由金屬接到同一個 Y，卻不是同一塊擴散。兩圖都允許同一節點的相鄰源汲區共享；比較的是<strong>哪些擴散區接到會切換的輸出</strong>。輸出擴散的面積與側壁會影響接面電容，但不能用 2 塊對 4 塊直接換算電容或延遲倍數。</p>
+<div id="check-a5-output-diffusion" data-reader-check><h3>自查｜同一輸出，為什麼仍是兩塊？</h3>
+<p>看 A 靠接地的圖。下排 B、C 中間的黃色與 D 右側的黃色都接到 Y，為什麼不能合計成一塊擴散？若 A＝0、B＝1、C＝D＝0，換成另一張版圖後輸出會變嗎？</p>
+<details><summary>核對擴散區和輸出</summary><p>兩區沒有連續，靠金屬同接到 Y，不算共享一塊擴散。兩圖都不能經 A 接地，輸出都為 1。</p></details></div>
+<p>主教材：周世傑《A5 CMOS Circuit and Logic Design》p.5-23 §5 圖 (c)、(d) 與 p.5-24 首段。兩張圖由 CMOS 平台的教學版圖模型匯出，不是製程簽核或接面電容量測。</p>
+</section>
+
+<section id="a5-dynamic-stack-sizing">
+<h2>動態 CMOS：串聯 NMOS 的寬度怎麼分？</h2>
+<p>前一節比較的是<a href="#a5-output-diffusion">靜態電路的輸出擴散區</a>。這次改看一條由時脈控制的下拉路徑：先把 X 充高，再讓輸入決定 X 能不能放電。</p>
+<figure data-reader-visual style="margin-inline:0"><img src="dynamic-stack-topology.svg" width="365" height="516" style="display:block;width:100%;height:auto;max-width:365px" alt="同一 CK 接到頂部預充電 PMOS 與底部 MN0。X 接反相器，輸出為 Y。圖右對照七顆 NMOS 的示範寬度。"><figcaption>沿著 X 往下數：MN6 到 MN1 看六個輸入，底部 MN0 看時脈 CK。圖右 A、G 是寬度方案，不是輸入名稱。</figcaption></figure>
+<ul>
+<li><strong>CK＝0，先充電：</strong>上方 PMOS 導通、底部 MN0 關閉。X 被充高，反相器的輸出 Y 為低。</li>
+<li><strong>CK＝1，再看輸入：</strong>上方 PMOS 關閉、底部 MN0 導通。六路輸入都高，X 才有一條完整的路通到地；X 降低，Y 隨後升高。若有一路為低，這條路就斷了；但實際的 X 還可能因電荷在節點間重新分配而下降，不見得維持在原電壓。</li>
+</ul>
+<p><strong>寬度不是只看加了多少。</strong>講義的 A 組七顆等寬；B 起從頂端向地端逐步加寬，每組多一顆參與，還沒參與的保持等寬；G 組七顆一路加寬。加寬某顆 MOS 會改變導通阻力，也會改變電容；整條串列的響應還要看電容在哪裡、每顆在何時導通，不能從「靠地加寬」直接判定速度。原講義 A～G 所列時間依序為 3.42、3.37、3.30、3.23、3.17、3.10、3.04 ns，A 到 G 約減少 11%。該頁沒列出寬度大小、製程與負載，也沒註明讀值的起點或門檻。</p>
+<p><strong>把教學模型和講義結果分開讀。</strong>下圖兩組的總寬都固定為 7 μm；兩組共用同一時脈、電源、長度、模型、負載與電容設定。從 CK 升到 0.90 V 開始計時，到 Y 升到同樣的 0.90 V 停止。A 約 0.409 ns，G 約 0.442 ns；這組參數反而是 G 較慢。講義沒有說它固定總寬，因此不能把兩組時間當成同條件的比較。紫線只把 G 的 I3 固定為低，這次 Y 沒達到門檻。</p>
+<figure data-reader-visual style="margin-inline:0"><img src="dynamic-stack-wave.svg" width="474" height="381" style="display:block;width:100%;height:auto;max-width:560px" alt="三組共用時脈。等寬 A 的 Y 比加寬 G 先升到 0.90 V；I3 保持低的組別 Y 沒升到門檻。"><figcaption>圓點是 0.90 V 的計時位置。<a href="/principle-explorer-pages/courses/labs/cmos/dynamic-stack-sizing/">開啟同一個 CMOS 模型</a>，可重跑波形並匯出接線圖、網表和數值。</figcaption></figure>
+<div id="check-a5-dynamic-stack-sizing" data-reader-check><h3>自查｜有一路沒開，能量到延遲嗎？</h3>
+<p>CK 已從 0 升為 1。六路輸入中，只有 I3 保持低，其餘五路都高。哪一顆下拉電晶體會切斷 X 到地的路？如果量到 X 有小幅下降，但 Y 一直低於 0.90 V，這次能用上面的規則報出 CK 到 Y 的延遲嗎？</p>
+<details><summary>核對導通路徑與計時</summary><p>I3 控制 MN3；它關閉時，其餘電晶體導通也不能接成完整的下拉路徑。X 有小幅下降不表示 Y 過了門檻；既然 Y 沒升到 0.90 V，這次就沒有符合定義的延遲值，不能填 0 ns。</p></details></div>
+<p>主教材：周世傑《A5 CMOS Circuit and Logic Design》p.5-24 動態串列電路與尺寸方案圖 (a)、(b)。上述波形為簡化 MOS 模型的教學對照，並非原表重現、製程模擬或實體量測。</p>
+</section>
+
+<section id="a5-contact-layout">
+<h2>接點放在哪裡，跟串聯電阻有什麼關係？</h2>
+<p>上一節用<a href="#a5-dynamic-stack-sizing">下拉串列</a>比較電晶體的寬度。這一節看另一件事：電流從金屬進到閘極旁的擴散區時，要在擴散區裡走多遠？</p>
+<p>圖上的<strong>接點</strong>是金屬和下方擴散區相通的小開口。擴散區不是理想導線，本身有電阻；在擴散區中橫向走得較遠，那一段路通常會多出一些串聯電阻。</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:.85rem">
+<figure data-reader-visual style="margin-inline:0"><img src="contact-a.svg" width="352" height="267" style="width:100%;height:auto" alt="圖 a：綠色擴散區被一條閘極跨過；左端兩個接點，右端也兩個，上下分布。"><figcaption><strong>(a) 兩側各兩個接點。</strong>上下兩處都能接到同一端金屬，電流不必都擠到同一個接點。</figcaption></figure>
+<figure data-reader-visual style="margin-inline:0"><img src="contact-b.svg" width="352" height="267" style="width:100%;height:auto" alt="圖 b：一條閘極，只有左下和右上兩個接點，各屬不同端。"><figcaption><strong>(b) 左下一個，右上一個。</strong>每一端都只有一個接點；離接點較遠的地方，得先沿擴散區走一段。</figcaption></figure>
+</div>
+<p>講義從串聯電阻的角度偏好 (a)。兩張圖<strong>同時</strong>改了接點數和位置，原圖也沒提供尺寸或相同幾何的對照，因此不能只靠圖把差異歸給接點數，更不能算出差了多少歐姆。圖 (b) 的 U 是原圖記號，沒有標出數值。<a href="/principle-explorer-pages/courses/labs/cmos/contact-layout/">用圖層對照接點與擴散區</a>，可切換顯示、匯出同一份幾何示意；沒有做製程電阻抽取。</p>
+<div id="check-a5-contact-layout" data-reader-check><h3>自查｜能說是「多一個接點」的效果嗎？</h3>
+<p>若你想知道「左端從一個接點變成兩個」對串聯電阻的影響，可以直接拿圖 (a) 和 (b) 比嗎？你會怎麼設計一組更公平的對照？</p>
+<details><summary>核對該固定哪些條件</summary><p>不能把整個差異歸給左端接點數。先固定擴散區尺寸與外形、閘極、金屬和右端配置；保留左端原接點，把第二個接點加在預先指定的位置，再用同樣的材料、厚度及電阻抽取條件比較。這只能回答「加在這裡有何效果」，不能代表加在任何位置都一樣。</p></details></div>
+<p>主教材：周世傑《A5 CMOS Circuit and Logic Design》p.5-24，(5) Some layout consideration 第 1 項，圖 (a)、(b)。</p>
+</section>
+<section id="a5-wide-gate-layout">
+<h2>寬 MOS 的閘極版圖：單閘、雙指與方環</h2>
+<p>前一節比較的是<a href="#a5-contact-layout">接點怎麼放</a>。這一節改問：如果同一個汲極旁邊多一條能供應電流的通道，同樣大的電容會不會充放電更快？辨認三種版圖時，先找汲極，再沿著相鄰的閘極數通道邊。</p>
+<p>很寬的閘極若從一端驅動，靠另一端的區域不會同時收到同樣快的電壓變化。在某些輸出驅動器中，刻意放慢電流變化，反而可以降低放電尖峰。若目標是更快改變電流，也可把大管拆成幾個較小、並聯的管子，例如把名目寬度 50 μm 拆成十個 5 μm。這是講義的例子，不是所有製程都有同一個模型尺寸上限。</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(315px,100%),1fr));gap:.8em">
+<figure><img src="/principle-explorer-pages/courses/labs/cmos/wide-gate-layout/wide-a.svg" width="358" height="269" style="display:block;width:100%;max-width:358px;height:auto;margin-inline:auto" alt="單條直閘橫跨擴散區，右端為汲極，兩端各一個接點。"></figure>
+<figure><img src="/principle-explorer-pages/courses/labs/cmos/wide-gate-layout/wide-b.svg" width="358" height="269" style="display:block;width:100%;max-width:358px;height:auto;margin-inline:auto" alt="兩條平行閘極劃出三區，左與右為源極，中央共用一個汲極接點。"></figure>
+<figure><img src="/principle-explorer-pages/courses/labs/cmos/wide-gate-layout/wide-c.svg" width="358" height="269" style="display:block;width:100%;max-width:358px;height:auto;margin-inline:auto" alt="方形環狀閘極圍住汲極，環內一個汲極接點，環外四個源極接點。"></figure></div>
+<p class="figure-note">依周世傑 A5 p.5-25 重畫，非等比例。雙指與方環依講義的計算辨認同一汲極及共源；圖中未畫完整金屬佈線。<a href="/principle-explorer-pages/courses/labs/cmos/wide-gate-layout/">重開三種版圖、切換圖層並下載 SVG</a>。</p>
+<p>把單位寬度的電流記為 <var>J</var><sub>s</sub>，擴散區的面積與周長電容係數記為 <var>C</var><sub>A</sub>、<var>C</var><sub>p</sub>。前兩圖的汲極畫成長方形，<var>W</var> 是沿閘極量的寬度。單閘圖的 <var>X</var> 從右側閘邊量到右側擴散區的外緣；雙指圖的 <var>X</var> 量兩條閘極內緣之間的中央汲極，不量到外側的源極。方環圖的 <var>X</var> 是環內正方形汲極的邊長。單閘圖標的 <var>L</var> 是閘帶厚度方向的通道長度，並不是汲極的 <var>X</var>。這是講義的簡化幾何模型。</p>
+<table><caption>同一個汲極有幾條通道供應電流？</caption><thead><tr><th>版圖</th><th>理想汲極電流</th><th>汲極擴散電容</th><th>講義數值推得的電壓變化率大小</th></tr></thead><tbody>
+<tr><th>(a) 單閘</th><td><var>J</var><sub>s</sub><var>W</var>；750 μA</td><td><var>C</var><sub>A</sub><var>XW</var> + 2<var>C</var><sub>p</sub>(<var>X</var> + <var>W</var>)</td><td>55.6 V/ns</td></tr>
+<tr><th>(b) 雙指</th><td>2<var>J</var><sub>s</sub><var>W</var>；1,500 μA</td><td>同 (a)，中央汲極共用</td><td>111.1 V/ns</td></tr>
+<tr><th>(c) 方環</th><td>4<var>J</var><sub>s</sub><var>X</var>；3,000 μA</td><td><var>C</var><sub>A</sub><var>X</var>² + 4<var>C</var><sub>p</sub><var>X</var></td><td>222.2 V/ns</td></tr>
+</tbody></table>
+<p>表中三例的講義電容同為 0.0135 pF。用 <var>I</var>/<var>C</var> 求得電壓變化率的大小，例如 750 μA ÷ 0.0135 pF ≈ 55.6 V/ns。若接外部電容，要用總電容；閘極拆分後，上游驅動受到的負載也可能改變。表中的 1：2：4 只是在給定電流和電容下的理想比較，並不是實測延遲，也不能推出三種版圖占地相同。</p>
+<div id="check-a5-wide-gate-layout" data-reader-check><h3>自查｜雙指多接一顆負載電容，還會快一倍嗎？</h3><p>把 (b) 的中央汲極額外接上 0.0135 pF；(a) 不加負載。沿用表中的電流，先不考慮負載對電流的影響。雙指版此時的理想電壓變化率是多少？是單閘版的幾倍？</p>
+<details><summary>核對電容與變化率</summary><p>雙指版的總電容變為 0.027 pF，電流仍按 1,500 μA 計，得到 55.6 V/ns，恰和沒有額外負載的單閘版一樣。這只比較題目指定的理想一致結果，不是量測。</p></details></div>
+<p class="figure-note">主教材：周世傑《數位積體電路》A5《CMOS Circuit and Logic Design》p.5-24 下半至 p.5-25 上半。</p>
+</section>
+
+
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/combinational-cmos/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/aoi-oai/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RTL 到實體設計｜原理探索所</title>
+<meta name="description" content="用同一個四位元加法器讀標準元件、時序約束、PVT 與寄生，最後對照功耗及實體驗收。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/unit-page.css">
+</head>
+<body class="unit-index" data-atlas-domain="domain-engineering">
+<main id="main" class="unit-page unit-roadmap">
+<header class="unit-intro">
+<h1>RTL 到實體設計</h1>
+<p class="unit-summary">用同一個四位元加法器讀標準元件、時序約束、PVT 與寄生，最後對照功耗及實體驗收。</p>
+<p class="unit-count">7 篇文章</p>
+</header>
+<section class="unit-section unit-directory" id="route">
+<h2 id="article-directory">文章目錄</h2>
+<ol id="curriculum-directory" data-directory="articles" aria-label="文章目錄">
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/rtl-netlist/"><span class="directory-number">01</span><span class="directory-copy"><strong>從 RTL 追到閘級網表</strong></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/liberty-lef-cell/"><span class="directory-number">02</span><span class="directory-copy"><strong>標準元件的 Liberty 與 LEF：用同一顆 DFF_X1 對照</strong><span class="directory-note">從同一顆 DFF_X1 讀出 Liberty 的時間資料與 LEF 的布線端點。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/sta-report/"><span class="directory-number">03</span><span class="directory-copy"><strong>用時鐘約束讀懂 STA 報告</strong></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/sdc-constraints-and-slack/"><span class="directory-number">04</span><span class="directory-copy"><strong>時序約束 SDC：從時鐘與 I/O 預算讀出 STA 餘裕</strong><span class="directory-note">固定同一份繞線，實測時鐘與 I/O 預算改變時的路徑餘裕。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/pvt-rc-corner-timing/"><span class="directory-number">05</span><span class="directory-copy"><strong>PVT 與 RC 角落：同一條加法器路徑為何在慢角落超時？</strong><span class="directory-note">用三組標準元件角落與一個 RC 敏感度例，分辨資料與時鐘一起變的結果。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/adder-switching-power/"><span class="directory-number">06</span><span class="directory-copy"><strong>切換活動與功耗：同一批加法，改順序會差多少？</strong><span class="directory-note">固定兩種加法器的運算量並改變輸入順序，量化切換活動對功耗的影響。</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/digital-integrated-circuits/physical-signoff/"><span class="directory-number">07</span><span class="directory-copy"><strong>從擺放、繞線走到簽核</strong></span></a></li>
+</ol>
+</section>
+<footer class="unit-footer"><a class="curriculum-next" href="/principle-explorer-pages/digital-integrated-circuits/arithmetic-datapath/"><span>下一單元</span><strong>加法器與資料路徑</strong></a>
+<a href="/principle-explorer-pages/digital-integrated-circuits/" class="unit-link">返回課程</a></footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

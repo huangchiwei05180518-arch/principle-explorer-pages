@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 550 428" width="550" height="428" role="img" aria-label="四個資料端各經兩段串聯開關到同一輸出 F" font-family="system-ui,sans-serif" fill="#26463f" font-size="19">
+ <title>(b) 兩顆 NMOS 串聯</title><desc>P1 控制 A 和 B，P2 控制 A 和 B̄，P3 控制 Ā 和 B，P4 控制 Ā 和 B̄。各有自己的中間節點，四列只在 F 接在一起。</desc>
+ <rect width="550" height="428" rx="10" fill="#fafaf3"/>
+ <text x="16" y="27" font-weight="700">(b) NMOS 版</text>
+ <path d="M482 106V349 M482 227h41" stroke="#26463f" stroke-width="2" fill="none"/><circle cx="482" cy="227" r="4" fill="#26463f"/><text x="530" y="234" >F</text>
+ 
+   <text x="22" y="112" font-size="16">P1</text>
+   <path d="M89 106H132 M184 106H318 M370 106H482" stroke="#26463f" stroke-width="2" fill="none"/>
+   <circle cx="482" cy="106" r="4" fill="#26463f"/><text x="238" y="126" font-size="13">X1</text><circle cx="250" cy="106" r="4" fill="#26463f"/>
+   <path d="M132 106h9v9h34v-9h9 M141 99h34 M158 99v-13" stroke="#26463f" stroke-width="2" fill="none"/><text x="158" y="81" text-anchor="middle" font-size="16">A</text><path d="M318 106h9v9h34v-9h9 M327 99h34 M344 99v-13" stroke="#26463f" stroke-width="2" fill="none"/><text x="344" y="81" text-anchor="middle" font-size="16">B</text>
+   <text x="22" y="193" font-size="16">P2</text>
+   <path d="M89 187H132 M184 187H318 M370 187H482" stroke="#26463f" stroke-width="2" fill="none"/>
+   <circle cx="482" cy="187" r="4" fill="#26463f"/><text x="238" y="207" font-size="13">X2</text><circle cx="250" cy="187" r="4" fill="#26463f"/>
+   <path d="M132 187h9v9h34v-9h9 M141 180h34 M158 180v-13" stroke="#26463f" stroke-width="2" fill="none"/><text x="158" y="162" text-anchor="middle" font-size="16">A</text><path d="M318 187h9v9h34v-9h9 M327 180h34 M344 180v-13" stroke="#26463f" stroke-width="2" fill="none"/><text x="344" y="162" text-anchor="middle" font-size="16">B̄</text>
+   <text x="22" y="274" font-size="16">P3</text>
+   <path d="M89 268H132 M184 268H318 M370 268H482" stroke="#26463f" stroke-width="2" fill="none"/>
+   <circle cx="482" cy="268" r="4" fill="#26463f"/><text x="238" y="288" font-size="13">X3</text><circle cx="250" cy="268" r="4" fill="#26463f"/>
+   <path d="M132 268h9v9h34v-9h9 M141 261h34 M158 261v-13" stroke="#26463f" stroke-width="2" fill="none"/><text x="158" y="243" text-anchor="middle" font-size="16">Ā</text><path d="M318 268h9v9h34v-9h9 M327 261h34 M344 261v-13" stroke="#26463f" stroke-width="2" fill="none"/><text x="344" y="243" text-anchor="middle" font-size="16">B</text>
+   <text x="22" y="355" font-size="16">P4</text>
+   <path d="M89 349H132 M184 349H318 M370 349H482" stroke="#26463f" stroke-width="2" fill="none"/>
+   <circle cx="482" cy="349" r="4" fill="#26463f"/><text x="238" y="369" font-size="13">X4</text><circle cx="250" cy="349" r="4" fill="#26463f"/>
+   <path d="M132 349h9v9h34v-9h9 M141 342h34 M158 342v-13" stroke="#26463f" stroke-width="2" fill="none"/><text x="158" y="324" text-anchor="middle" font-size="16">Ā</text><path d="M318 349h9v9h34v-9h9 M327 342h34 M344 342v-13" stroke="#26463f" stroke-width="2" fill="none"/><text x="344" y="324" text-anchor="middle" font-size="16">B̄</text>
+ <text x="16" y="413" font-size="14">每一段只有一顆 NMOS；選擇條件與 (a) 相同。</text>
+ </svg>

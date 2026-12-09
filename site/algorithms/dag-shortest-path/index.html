@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>有向無環圖的最短路徑：依拓樸順序鬆弛｜原理探索所</title>
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/algorithms/directed-graph-lessons.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css"><link rel="stylesheet" href="/principle-explorer-pages/algorithms/graph-step-figure.css">
+<link rel="stylesheet" href="/principle-explorer-pages/algorithms/figure-palette.css">
+</head>
+<body>
+<header><a href="/principle-explorer-pages/courses/">原理探索所</a> / 資工 / <a href="/principle-explorer-pages/algorithms/foundations/">演算法</a></header>
+<main data-article-body id="main">
+<h1 id="dag-title" data-search-alias="DAG 最短路、拓樸順序、負權重、鬆弛、shortest path">有向無環圖的最短路徑：依拓樸順序鬆弛</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/algorithms/dag-shortest-path/cover.svg" width="640" height="242" alt="A 到 C 的直接成本為 2，先走 A 到 B 再到 C 只要 1，接著到 D 的成本是 3。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+
+<p>在<strong>有向無環圖</strong>（DAG）中，求單一起點的最短路徑，不必挑目前距離最小的頂點。只要照<strong><a href="/principle-explorer-pages/algorithms/topological-sort/#推導記下完成順序再反過來">拓樸順序</a></strong>處理：每條有向邊的起點都排在終點前面。輪到一個頂點時，所有能通往它的前驅都已處理完，它的最短成本就能確定。這個理由不要求邊權重非負。</p>
+
+<p>讀完本篇，你可以用同一個順序算出起點到各點的最短成本，並說明為什麼負邊不必再掃一輪。</p>
+
+<section id="dag-定義只在找到更便宜的路時更新"><h2>定義｜只在找到更便宜的路時更新</h2>
+<p>從起點 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math> 到某點的路徑成本，是走過的邊權重總和。用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo stretchy="false" form="prefix">[</mo><mi>v</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">d[v]</annotation></semantics></math> 記目前已找到的最低成本：起點 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo stretchy="false" form="prefix">[</mo><mi>s</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">d[s]=0</annotation></semantics></math>，其餘先設成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mi>∞</mi></mrow><annotation encoding="application/x-tex">+\infty</annotation></semantics></math>，表示還沒有找到路。</p>
+<p>若已有一條路走到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>，又有一條 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>→</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">u\to v</annotation></semantics></math> 的邊，權重為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">w(u,v)</annotation></semantics></math>，就多了一個到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 的候選成本。用兩者中較小的值更新：</p>
+<div class="equation"><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo stretchy="false" form="prefix">[</mo><mi>v</mi><mo stretchy="false" form="postfix">]</mo><mo>←</mo><mrow><mi mathvariant="normal">min</mi><mo>⁡</mo></mrow><mo minsize="120%" maxsize="120%" stretchy="true" form="prefix">(</mo><mi>d</mi><mo stretchy="false" form="prefix">[</mo><mi>v</mi><mo stretchy="false" form="postfix">]</mo><mo>,</mo><mspace width="0.167em"></mspace><mi>d</mi><mo stretchy="false" form="prefix">[</mo><mi>u</mi><mo stretchy="false" form="postfix">]</mo><mo>+</mo><mi>w</mi><mo stretchy="false" form="prefix">(</mo><mi>u</mi><mo>,</mo><mi>v</mi><mo stretchy="false" form="postfix">)</mo><mo minsize="120%" maxsize="120%" stretchy="true" form="postfix">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+d[v]\gets\min\bigl(d[v],\,d[u]+w(u,v)\bigr).
+</annotation></semantics></math></div>
+<p>這個動作叫做<strong>鬆弛</strong>。若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo stretchy="false" form="prefix">[</mo><mi>u</mi><mo stretchy="false" form="postfix">]</mo><mo>=</mo><mi>+</mi><mi>∞</mi></mrow><annotation encoding="application/x-tex">d[u]=+\infty</annotation></semantics></math>，表示沒有從起點走到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 的已知路線，從 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 出發的邊暫時不提供候選。</p>
+</section>
+<section id="dag-推導輪到一個點時為什麼能定案"><h2>推導｜輪到一個點時，為什麼能定案？</h2>
+<p>沿用前篇的判準：在拓樸順序裡，每條 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>→</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">u\to v</annotation></semantics></math> 都讓 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 排在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 前。因此演算法走到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 時，所有入邊的起點都已經輪過。起點不需要排第一個；排在它前面的點不可能從起點到達，因為邊只會往順序後面走。起點可原地不動，成本為 0；圖中無環，也不可能繞出去再回到它。</p>
+<p>接著按照順序推下去。假設比 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 更早處理的點，成本都已經正確：</p>
+<ul>
+<li>到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 的任何一條路，最後都要沿某條 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>u</mi><mo>→</mo><mi>v</mi></mrow><annotation encoding="application/x-tex">u\to v</annotation></semantics></math> 進來（<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>=</mo><mi>s</mi></mrow><annotation encoding="application/x-tex">v=s</annotation></semantics></math> 的空路徑除外）。</li>
+<li>對這條入邊來說，最便宜的候選，就是到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 的最短成本，再加上這一條邊的權重。到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 的成本已正確，因為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 比 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 更早處理。</li>
+<li>所有可達的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math> 都已經用各自的出邊更新過 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>。最低的候選便是到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 的最短成本。如果沒有任何候選，它就仍是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mi>∞</mi></mrow><annotation encoding="application/x-tex">+\infty</annotation></semantics></math>。</li>
+</ul>
+<p>這也說明為什麼<strong>每條出邊最多鬆弛一次</strong>就夠了：一旦輪到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>u</mi><annotation encoding="application/x-tex">u</annotation></semantics></math>，後面的頂點不可能再沿入邊回來改低 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>d</mi><mo stretchy="false" form="prefix">[</mo><mi>u</mi><mo stretchy="false" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">d[u]</annotation></semantics></math>。負邊可能讓成本變小，卻不會讓箭頭反向。在有限的 DAG 裡也不能重複繞圈，因而沒有靠繞圈把成本降到無下界的情況。</p>
+</section>
+<section id="dag-短例成本可以下降處理順序卻不用變"><h2>短例｜成本可以下降，處理順序卻不用變</h2>
+<p>沿用 A、B、C、D、E 的圖，替四條邊加上權重：A→B 是 4、A→C 是 2、B→C 是 −3、C→D 是 2，E 沒有邊。以 A 為起點，採用拓樸順序 <strong>E、A、B、C、D</strong>。</p>
+<figure id="dag-relaxation-trace" class="algorithm-step-figure" data-reader-visual data-step-figure>
+<svg class="algorithm-trace-graphic" viewBox="0 0 540 209" width="540" height="209" role="img" aria-labelledby="dag-trace-title dag-trace-desc" xmlns="http://www.w3.org/2000/svg"><title id="dag-trace-title">DAG edge relaxation step by step</title><desc id="dag-trace-desc">A to B costs 4, A to C costs 2, B to C costs minus 3, and C to D costs 2. Vertex E is isolated. Read the steps below for the evolving distances.</desc><defs><marker id="dag-edge-tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="11" markerHeight="11" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L8 5L1 9" stroke="var(--algorithm-edge)" stroke-width="2" fill="none"/></marker><marker id="dag-active-tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L8 5L1 9" stroke="var(--algorithm-focus)" stroke-width="2" fill="none"/></marker></defs><rect width="540" height="209" fill="var(--algorithm-plot)"/><path d="M99 112H171" stroke="var(--algorithm-edge)" stroke-width="2" fill="none" marker-end="url(#dag-edge-tip)"/><g data-step-mark="2"><path d="M99 112H171" stroke="var(--algorithm-focus)" stroke-width="4" fill="none" marker-end="url(#dag-active-tip)"/></g><text x="134" y="101" fill="var(--algorithm-edge)" font-size="24">4</text><path d="M91 92Q198 15 307 92" stroke="var(--algorithm-edge)" stroke-width="2" fill="none" marker-end="url(#dag-edge-tip)"/><g data-step-mark="2"><path d="M91 92Q198 15 307 92" stroke="var(--algorithm-focus)" stroke-width="4" fill="none" marker-end="url(#dag-active-tip)"/></g><text x="198" y="44" fill="var(--algorithm-edge)" font-size="24">2</text><path d="M222 112H298" stroke="var(--algorithm-edge)" stroke-width="2" fill="none" marker-end="url(#dag-edge-tip)"/><g data-step-mark="3"><path d="M222 112H298" stroke="var(--algorithm-focus)" stroke-width="4" fill="none" marker-end="url(#dag-active-tip)"/></g><text x="260" y="101" fill="var(--algorithm-edge)" font-size="24">−3</text><path d="M348 112H428" stroke="var(--algorithm-edge)" stroke-width="2" fill="none" marker-end="url(#dag-edge-tip)"/><g data-step-mark="4"><path d="M348 112H428" stroke="var(--algorithm-focus)" stroke-width="4" fill="none" marker-end="url(#dag-active-tip)"/></g><text x="387" y="101" fill="var(--algorithm-edge)" font-size="24">2</text><circle cx="74" cy="112" r="22" fill="var(--algorithm-node)" stroke="var(--algorithm-edge)" stroke-width="2.5"/><text x="74" y="121" font-size="28" fill="var(--algorithm-label)">A</text><g data-step-mark="1"><text x="74" y="174" fill="var(--algorithm-active)" font-size="27">0</text></g><g data-step-mark="2"><text x="74" y="174" fill="var(--algorithm-active)" font-size="27">0</text></g><g data-step-mark="3"><text x="74" y="174" fill="var(--algorithm-active)" font-size="27">0</text></g><g data-step-mark="4"><text x="74" y="174" fill="var(--algorithm-active)" font-size="27">0</text></g><circle cx="196" cy="112" r="22" fill="var(--algorithm-node)" stroke="var(--algorithm-edge)" stroke-width="2.5"/><text x="196" y="121" font-size="28" fill="var(--algorithm-label)">B</text><g data-step-mark="1"><text x="196" y="174" fill="var(--algorithm-active)" font-size="27">∞</text></g><g data-step-mark="2"><text x="196" y="174" fill="var(--algorithm-focus)" font-size="27">4</text></g><g data-step-mark="3"><text x="196" y="174" fill="var(--algorithm-active)" font-size="27">4</text></g><g data-step-mark="4"><text x="196" y="174" fill="var(--algorithm-active)" font-size="27">4</text></g><circle cx="323" cy="112" r="22" fill="var(--algorithm-node)" stroke="var(--algorithm-edge)" stroke-width="2.5"/><text x="323" y="121" font-size="28" fill="var(--algorithm-label)">C</text><g data-step-mark="1"><text x="323" y="174" fill="var(--algorithm-active)" font-size="27">∞</text></g><g data-step-mark="2"><text x="323" y="174" fill="var(--algorithm-focus)" font-size="27">2</text></g><g data-step-mark="3"><text x="323" y="174" fill="var(--algorithm-focus)" font-size="27">1</text></g><g data-step-mark="4"><text x="323" y="174" fill="var(--algorithm-active)" font-size="27">1</text></g><circle cx="453" cy="112" r="22" fill="var(--algorithm-node)" stroke="var(--algorithm-edge)" stroke-width="2.5"/><text x="453" y="121" font-size="28" fill="var(--algorithm-label)">D</text><g data-step-mark="1"><text x="453" y="174" fill="var(--algorithm-active)" font-size="27">∞</text></g><g data-step-mark="2"><text x="453" y="174" fill="var(--algorithm-active)" font-size="27">∞</text></g><g data-step-mark="3"><text x="453" y="174" fill="var(--algorithm-active)" font-size="27">∞</text></g><g data-step-mark="4"><text x="453" y="174" fill="var(--algorithm-focus)" font-size="27">3</text></g><circle cx="487" cy="38" r="22" fill="var(--algorithm-node)" stroke="var(--algorithm-edge)" stroke-width="2.5"/><text x="487" y="47" font-size="28" fill="var(--algorithm-label)">E</text><g data-step-mark="1"><text x="487" y="83" fill="var(--algorithm-active)" font-size="27">∞</text></g><g data-step-mark="2"><text x="487" y="83" fill="var(--algorithm-active)" font-size="27">∞</text></g><g data-step-mark="3"><text x="487" y="83" fill="var(--algorithm-active)" font-size="27">∞</text></g><g data-step-mark="4"><text x="487" y="83" fill="var(--algorithm-active)" font-size="27">∞</text></g><text x="74" y="198" fill="var(--algorithm-edge)" font-size="17">Distance</text></svg>
+<figcaption>依序處理 E、A、B、C、D。E 是孤立點，仍排在清單中。橘線標出目前掃過的邊，橘色數字是剛更新的距離。</figcaption>
+<ol class="step-figure-panels"><li data-step-label="起始"><p data-step-summary>起點 A 是 0。E 排在 A 前面，從 A 走不到 E，因此略過 E。其餘距離先記為 ∞。</p></li><li data-step-label="處理 A"><p data-step-summary>沿 A→B、A→C，得到 B＝4、C＝2。C 的數字比較小，猜猜下一個會處理誰？</p></li><li data-step-label="處理 B"><p data-step-summary>拓樸順序讓 B 先處理。沿 B→C 算出 4−3＝1，把 C 的 2 改成 1。</p></li><li data-step-label="處理 C"><p data-step-summary>沿 C→D 用 1＋2＝3 更新 D。D 沒有出邊，掃描結束。</p></li></ol>
+</figure>
+<p>處理 A 後，B 的成本暫為 4，C 暫為 2。<strong>不要因 C 的數字較小就先定案</strong>：處理 B 時，B→C 提供 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>4</mn><mo>−</mo><mn>3</mn><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">4-3=1</annotation></semantics></math> 的候選，C 改為 1。輪到 C 時，兩個前驅 A、B 都已處理，這才用 1 加上 C→D 的 2，得到 D 的成本 <strong>3</strong>。E 一直是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mi>∞</mi></mrow><annotation encoding="application/x-tex">+\infty</annotation></semantics></math>，因為從 A 走不到它。</p>
+</section>
+<section id="dag-python傳入拓樸順序逐點掃出邊"><h2>Python｜傳入拓樸順序，逐點掃出邊</h2>
+<p>用鄰接串列表示圖：<code>"A": [("B", 4), ("C", 2)]</code> 表示兩條從 A 出發的邊，括號內依序放終點和整數權重。每個頂點都要列在字典裡，即使它沒有出邊。</p>
+<p>把前篇取得的拓樸順序清單傳入 <code>order</code>。程式先檢查有無漏點、重複或往回指的邊，不會把不適用的輸入算成正解。核心只有兩步：從已確定的成本算出 <code>candidate</code>，再看要不要更新終點。</p>
+<pre tabindex="0" aria-label="DAG 最短路 Python 程式，可在區塊內水平捲動" data-language="python"><code id="dag-code">def dag_shortest_paths(adj, source, order):
+    if source not in adj:
+        raise ValueError("起點必須在圖中")
+    if order is None:
+        raise ValueError("圖沒有拓樸順序")
+
+    rank = {vertex: i for i, vertex in enumerate(order)}
+    if len(order) != len(adj) or set(rank) != set(adj):
+        raise ValueError("順序必須包含每個頂點恰好一次")
+    for u in adj:
+        for v, _ in adj[u]:
+            if v not in rank or rank[u] &gt;= rank[v]:
+                raise ValueError("每條邊的起點必須排在終點前")
+
+    inf = float("inf")
+    dist = {v: inf for v in adj}
+    dist[source] = 0
+    for u in order:
+        if dist[u] == inf:
+            continue
+        for v, weight in adj[u]:
+            candidate = dist[u] + weight
+            if candidate &lt; dist[v]:
+                dist[v] = candidate
+    return dist
+
+
+graph = {
+    "A": [("B", 4), ("C", 2)],
+    "B": [("C", -3)],
+    "C": [("D", 2)],
+    "D": [],
+    "E": [],
+}
+print(dag_shortest_paths(graph, "A", ["E", "A", "B", "C", "D"]))
+# {'A': 0, 'B': 4, 'C': 1, 'D': 3, 'E': inf}
+</code></pre><p>程式回傳成本表。需要路徑時，可以在降低某個成本時記下是哪一條入邊，事後從終點沿記錄倒推回起點；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>+</mi><mi>∞</mi></mrow><annotation encoding="application/x-tex">+\infty</annotation></semantics></math> 的點沒有可回推的路。</p>
+</section>
+<section id="dag-適用範圍憑圖的結構不是憑最小暫定值"><h2>適用範圍｜憑圖的結構，不是憑最小暫定值</h2>
+<p>以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>V</mi><annotation encoding="application/x-tex">V</annotation></semantics></math> 個頂點、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>E</mi><annotation encoding="application/x-tex">E</annotation></semantics></math> 條邊的鄰接串列為例，檢查順序和逐點鬆弛共需 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>V</mi><mo>+</mo><mi>E</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(V+E)</annotation></semantics></math> 時間；若再加上前篇的拓樸排序，總時間仍是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>V</mi><mo>+</mo><mi>E</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(V+E)</annotation></semantics></math>。不計輸入圖，成本與位置表等資料需要 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>O</mi><mo stretchy="false" form="prefix">(</mo><mi>V</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">O(V)</annotation></semantics></math> 額外空間。</p>
+<p><strong>DAG 用拓樸順序；一般圖要另看權重。</strong> 已確認有向無環時，可以用本法，邊權重可正、可負、也可為零。圖若有環，這個處理順序就不存在。邊權重皆非負的一般圖，可用 Dijkstra；一般圖有負邊時，可用 Bellman–Ford，並檢查負環是否能從起點到達、又能否影響查詢的終點。Dijkstra 的「先定案目前最小暫定值」不是本法的理由。</p>
+</section>
+<section id="dag-自查有一條更便宜的入邊就一定更便宜嗎" data-reader-check=""><h2>自查｜有一條更便宜的入邊，就一定更便宜嗎？</h2>
+<p>在原圖加上 <strong>E→C，權重 −10</strong>。拓樸順序「E、A、B、C、D」仍合法。起點仍為 A，C 和 D 的成本會改變嗎？</p>
+<details>
+<summary>
+查看 DAG 最短路自查解答
+</summary>
+<p>不變，C 仍為 1，D 仍為 3。E 雖然排在 C 前，但從 A 走不到 E，無法先走到 E 再使用這條 −10 的邊。先確認入邊的起點可達，再比較權重帶來的候選成本。</p>
+</details>
+</section>
+<section id="dag-參考教材"><h2>參考教材</h2>
+<ul>
+<li>MIT 6.006（2020 春），<a href="https://ocw.mit.edu/courses/6-006-introduction-to-algorithms-spring-2020/aa57a9785adf925bc85c1920f53755a0_MIT6_006S20_lec11.pdf">Lecture 11：Weighted Shortest Paths</a>，pp. 2–4：加權最短路選法、DAG 鬆弛、依拓樸順序的正確性與成本。</li>
+<li>Sedgewick、Wayne，《Algorithms》4e（2011），§4.4 作者配套 <a href="https://raw.githubusercontent.com/kevin-wayne/algs4/master/src/main/java/edu/princeton/cs/algs4/AcyclicSP.java">AcyclicSP</a>：支援負、零及正權重，不可達與無環條件。本文圖的資料、例題、解答和 Python 程式為本站自編。</li>
+</ul>
+
+<p>圖解參考 Reducible 先走例子、再對回程式的安排。<a href="https://www.youtube.com/watch?v=PMMc4VsIacU">Reducible 的 DFS 走查</a></p></section>
+<noscript><nav aria-label="課程導覽"><a href="/principle-explorer-pages/algorithms/topological-sort/">上一篇</a> · <a href="/principle-explorer-pages/algorithms/johnson-all-pairs-shortest-path/">下一篇</a> · <a href="/principle-explorer-pages/algorithms/shortest-path-method-check/">延伸閱讀</a> · <a href="/principle-explorer-pages/algorithms/units/shortest-paths/#article-directory">回單元目錄</a></nav></noscript>
+</main>
+<script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

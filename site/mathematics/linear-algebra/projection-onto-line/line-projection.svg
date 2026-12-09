@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 266" width="500" height="266" role="img" aria-labelledby="head desc">
+  <title id="head">直線投影與正交殘差</title>
+  <desc id="desc">方向直線上標出 O、q、p；b 在線外，從 p 指向 b 的殘差垂直於直線。q 到 b 的距離平方，等於 p 到 b 的距離平方加上 q 到 p 的距離平方。</desc>
+  <rect x="1" y="1" width="498" height="264" rx="17" fill="#f7faf9" stroke="#c5d8d6"/>
+  <path d="M40 196H460" stroke="#496b69" stroke-width="2"/>
+  <path d="M172 196L321 52" fill="none" stroke="#526572" stroke-width="2.5" stroke-dasharray="6 5"/>
+  <path d="M321 196V52" fill="none" stroke="#0e7566" stroke-width="3"/>
+  <path d="M321 181H306V196" fill="none" stroke="#0e7566" stroke-width="2"/>
+  <path d="M172 196H321" stroke="#9a4f21" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="80" cy="196" r="4" fill="#324b57"/>
+  <circle cx="172" cy="196" r="5" fill="#324b57"/>
+  <circle cx="321" cy="196" r="6" fill="#0e7566"/>
+  <circle cx="321" cy="52" r="6" fill="#0e7566"/>
+  <g font-family="system-ui,sans-serif" font-size="20" font-weight="650" fill="#1d3540">
+    <text x="71" y="228">O</text><text x="164" y="228">q</text>
+    <text x="314" y="228">p</text><text x="315" y="35">b</text><text x="445" y="222">L</text>
+  </g>
+  <g font-family="system-ui,sans-serif" font-size="18" font-weight="650">
+    <text x="336" y="120" fill="#0b6359">b − p</text><text x="211" y="220" fill="#86441d">p − q</text>
+  </g>
+</svg>

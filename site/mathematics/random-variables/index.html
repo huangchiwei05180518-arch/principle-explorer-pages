@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>離散隨機變數與機率分布｜原理探索所</title>
+<meta name="description" content="由隨機變數的定義推導離散機率分布，分辨質量、累積機率和兩個變數的獨立性。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot">
+<main data-article-body id="main">
+<header><p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/discrete-math/">離散數學</a> / <a href="/principle-explorer-pages/mathematics/units/probability/">機率入門</a></p>
+<h1 data-search-alias="正面次數 隨機變數 機率質量函數 累積分布函數 同分布不等於獨立">離散隨機變數與機率分布</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/lesson-random-variables.svg" width="640" height="262" alt="同一個離散分布左側用機率質量的棒圖，右側用累積機率的階梯圖。累積圖在每個取值處增加該點的質量。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">隨機變數把每個試驗結果換成一個數值。機率質量函數量的是剛好等於某值的機率；累積分布函數量的是不超過某門檻的機率。兩者回答不同問題，但都描述同一個分布。</p></header>
+<section id="predict"><h2>隨機變數：把每個結果對應到一個數</h2>
+<p>樣本空間 Ω 列出試驗所有可能的結果。<strong>隨機變數</strong> <i>X</i> 是從 Ω 到實數的函數：對每個結果 ω，都有唯一的數 <i>X</i>(ω)。不同結果可以有相同的數值。「<i>X</i> = <i>x</i>」因此代表一個事件：所有被 <i>X</i> 對應到數值 <i>x</i> 的結果。大寫 <i>X</i> 表示函數，小寫 <i>x</i> 表示數值。若取值只有有限個或可數無窮個（例如試到第一次成功的次數），就稱為<strong>離散隨機變數</strong>；原始試驗的結果不必是有限的。</p>
+</section>
+<section id="distribution"><h2>從原始結果算出機率分布</h2>
+<p>對有限樣本空間，把所有滿足 <i>X</i>(ω) = <i>x</i> 的結果找出來，將它們的機率相加，就得到 <i>P</i>(<i>X</i> = <i>x</i>)。每個結果只落在一組，因此各組機率非負，全部加起來恰為 1。逐一列出各數值的機率，就是 <i>X</i> 的機率分布。</p>
+<p id="outcomes"><strong>例｜兩擲的正面次數。</strong> 獨立擲兩次公平硬幣，H 表正面、T 表反面。令 <i>X</i> 是正面次數。HH、HT、TH、TT 各有 1/4 機率。HT、TH 是不同結果，但都使 <i>X</i> = 1，因此這個值的機率是 1/4 + 1/4 = 1/2。</p>
+<table id="piles" data-reading-table="standard"><caption>同一個試驗，依正面次數分組。</caption><thead><tr><th scope="col">正面次數 x</th><th scope="col">對應結果</th><th scope="col">P(X = x)</th></tr></thead><tbody><tr><th scope="row">0</th><td>TT</td><td>1/4</td></tr><tr><th scope="row">1</th><td>HT、TH</td><td>1/2</td></tr><tr><th scope="row">2</th><td>HH</td><td>1/4</td></tr></tbody></table>
+</section>
+<section id="tetrahedral-dice-pmf"><h2>兩次四面骰的和值：從 16 格讀出機率分布</h2>
+<p>把一顆公平四面骰獨立擲兩次，第一次為 <i>X</i>、第二次為 <i>Y</i>，兩次都可能得到 1、2、3 或 4。每一對有順序的結果 <i>(x,y)</i> 機率是 (1/4)(1/4) = 1/16。要算和值 <i>Z</i> = <i>X</i> + <i>Y</i> 的機率，就把得到同一和值的格子合併。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="兩次擲四面骰的十六格和值" viewBox="0 0 280 226" width="280" height="226" style="display:block;max-width:100%;height:auto;margin:auto" font-family="system-ui,sans-serif"><title>兩次擲四面骰的十六格和值</title><desc>第一次點數沿橫向，第二次沿縱向。等和值沿左上到右下的斜線聚集；和為 5 的四個結果是 (1,4)、(2,3)、(3,2)、(4,1)。</desc><rect width="280" height="226" rx="12" fill="#f4f8fd"/><text x="142" y="21" text-anchor="middle" font-size="13" fill="#153253">第一次點數 X</text><text x="91" y="43" text-anchor="middle" font-size="13" fill="#153253">1</text><text x="125" y="43" text-anchor="middle" font-size="13" fill="#153253">2</text><text x="159" y="43" text-anchor="middle" font-size="13" fill="#153253">3</text><text x="193" y="43" text-anchor="middle" font-size="13" fill="#153253">4</text><text x="58" y="176" text-anchor="middle" font-size="13" fill="#153253">1</text><rect x="75" y="155" width="32" height="32" rx="3" fill="#e4edf9"/><text x="91" y="176" text-anchor="middle" font-size="15" fill="#153253">2</text><rect x="109" y="155" width="32" height="32" rx="3" fill="#d1e2fa"/><text x="125" y="176" text-anchor="middle" font-size="15" fill="#153253">3</text><rect x="143" y="155" width="32" height="32" rx="3" fill="#bbd8f7"/><text x="159" y="176" text-anchor="middle" font-size="15" fill="#153253">4</text><rect x="177" y="155" width="32" height="32" rx="3" fill="#91b9ee"/><text x="193" y="176" text-anchor="middle" font-size="15" fill="#153253">5</text><text x="58" y="142" text-anchor="middle" font-size="13" fill="#153253">2</text><rect x="75" y="121" width="32" height="32" rx="3" fill="#d1e2fa"/><text x="91" y="142" text-anchor="middle" font-size="15" fill="#153253">3</text><rect x="109" y="121" width="32" height="32" rx="3" fill="#bbd8f7"/><text x="125" y="142" text-anchor="middle" font-size="15" fill="#153253">4</text><rect x="143" y="121" width="32" height="32" rx="3" fill="#91b9ee"/><text x="159" y="142" text-anchor="middle" font-size="15" fill="#153253">5</text><rect x="177" y="121" width="32" height="32" rx="3" fill="#bbd8f7"/><text x="193" y="142" text-anchor="middle" font-size="15" fill="#153253">6</text><text x="58" y="108" text-anchor="middle" font-size="13" fill="#153253">3</text><rect x="75" y="87" width="32" height="32" rx="3" fill="#bbd8f7"/><text x="91" y="108" text-anchor="middle" font-size="15" fill="#153253">4</text><rect x="109" y="87" width="32" height="32" rx="3" fill="#91b9ee"/><text x="125" y="108" text-anchor="middle" font-size="15" fill="#153253">5</text><rect x="143" y="87" width="32" height="32" rx="3" fill="#bbd8f7"/><text x="159" y="108" text-anchor="middle" font-size="15" fill="#153253">6</text><rect x="177" y="87" width="32" height="32" rx="3" fill="#d1e2fa"/><text x="193" y="108" text-anchor="middle" font-size="15" fill="#153253">7</text><text x="58" y="74" text-anchor="middle" font-size="13" fill="#153253">4</text><rect x="75" y="53" width="32" height="32" rx="3" fill="#91b9ee"/><text x="91" y="74" text-anchor="middle" font-size="15" fill="#153253">5</text><rect x="109" y="53" width="32" height="32" rx="3" fill="#bbd8f7"/><text x="125" y="74" text-anchor="middle" font-size="15" fill="#153253">6</text><rect x="143" y="53" width="32" height="32" rx="3" fill="#d1e2fa"/><text x="159" y="74" text-anchor="middle" font-size="15" fill="#153253">7</text><rect x="177" y="53" width="32" height="32" rx="3" fill="#e4edf9"/><text x="193" y="74" text-anchor="middle" font-size="15" fill="#153253">8</text><g transform="translate(31 123) rotate(-90)"><text x="0" y="0" text-anchor="middle" font-size="13" fill="#153253">第二次點數 Y</text></g><text x="142" y="211" text-anchor="middle" font-size="13" fill="#153253">格內是和值；每格機率 1/16</text></svg><figcaption>橫向讀第一次的點數，縱向讀第二次。和值相同的格子在同一條由左上往右下的斜線上。和為 5 的四格是 (1,4)、(2,3)、(3,2)、(4,1)。</figcaption></figure>
+<p>共有 4 格加到 5，所以 <i>P</i>(<i>Z</i> = 5) = 4/16；和為 2 或 8 各只有 1 格。從 2 到 8，對應的格數依序是 1、2、3、4、3、2、1，合計 16；逐項除以 16 就是各柱的高度。1 和 9 沒有對應格，機率為 0。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="四面骰和值的機率質量柱圖" viewBox="0 0 280 205" width="280" height="205" style="display:block;max-width:100%;height:auto;margin:auto" font-family="system-ui,sans-serif"><title>四面骰和值的機率質量柱圖</title><desc>和 2 至 8 的柱高依序為 1、2、3、4、3、2、1 除以 16；和值 1 與 9 的柱高為零。</desc><rect width="280" height="205" rx="12" fill="#f4f8fd"/><text x="46" y="20" text-anchor="start" font-size="13" fill="#153253">機率</text><path d="M42 146H261" stroke="#607996"/><text x="37" y="150" text-anchor="end" font-size="12" fill="#153253">0</text><path d="M42 121H261" stroke="#d0dfef"/><text x="37" y="125" text-anchor="end" font-size="12" fill="#153253">1/16</text><path d="M42 96H261" stroke="#d0dfef"/><text x="37" y="100" text-anchor="end" font-size="12" fill="#153253">2/16</text><path d="M42 71H261" stroke="#d0dfef"/><text x="37" y="75" text-anchor="end" font-size="12" fill="#153253">3/16</text><path d="M42 46H261" stroke="#d0dfef"/><text x="37" y="50" text-anchor="end" font-size="12" fill="#153253">4/16</text><text x="64" y="166" text-anchor="middle" font-size="12" fill="#153253">1</text><text x="87" y="166" text-anchor="middle" font-size="12" fill="#153253">2</text><rect x="80" y="121" width="14" height="25" rx="2" fill="#285e9e"/><text x="110" y="166" text-anchor="middle" font-size="12" fill="#153253">3</text><rect x="103" y="96" width="14" height="50" rx="2" fill="#285e9e"/><text x="133" y="166" text-anchor="middle" font-size="12" fill="#153253">4</text><rect x="126" y="71" width="14" height="75" rx="2" fill="#285e9e"/><text x="156" y="166" text-anchor="middle" font-size="12" fill="#153253">5</text><rect x="149" y="46" width="14" height="100" rx="2" fill="#285e9e"/><text x="179" y="166" text-anchor="middle" font-size="12" fill="#153253">6</text><rect x="172" y="71" width="14" height="75" rx="2" fill="#285e9e"/><text x="202" y="166" text-anchor="middle" font-size="12" fill="#153253">7</text><rect x="195" y="96" width="14" height="50" rx="2" fill="#285e9e"/><text x="225" y="166" text-anchor="middle" font-size="12" fill="#153253">8</text><rect x="218" y="121" width="14" height="25" rx="2" fill="#285e9e"/><text x="248" y="166" text-anchor="middle" font-size="12" fill="#153253">9</text><text x="151" y="190" text-anchor="middle" font-size="13" fill="#153253">和值 z</text></svg><figcaption>柱高是和值恰好等於 <i>z</i> 的機率，不是累積到 <i>z</i> 的機率。</figcaption></figure>
+<p><strong>自查｜跨過兩根柱子。</strong> 同樣擲兩次獨立的公平四面骰，求 <i>P</i>(<i>Z</i> ≥ 7)，並列出使和值恰為 7 的所有有序結果。</p>
+<details class="note probability-answer"><summary>核對和值與格子</summary><p>和為 7 的格子是 (3,4)、(4,3)，共有 2 格；和為 8 的格子只有 (4,4)。其餘更大的值不可能，故所求是 (2 + 1)/16 = 3/16。</p></details>
+<p class="article-source">依 <a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/b7a4c6515a088e73c26c3583c5ca8a5a_MITRES_6_012S18_L05.pdf#page=5">MIT RES.6-012 第 5 講，第 5 頁</a>重繪；題目為本站自編。</p>
+</section>
+<section id="pmf-cdf"><h2>機率質量與累積機率</h2>
+<p><strong>定義｜剛好等於與不超過。</strong> 對離散隨機變數 <i>X</i>，<strong>機率質量函數</strong>（PMF）<i>p</i><sub>X</sub>(<i>x</i>) = <i>P</i>(<i>X</i> = <i>x</i>) 量的是恰好取到 <i>x</i> 的機率；<strong>累積分布函數</strong>（CDF）<i>F</i><sub>X</sub>(<i>t</i>) = <i>P</i>(<i>X</i> ≤ <i>t</i>) 量的是不超過門檻 <i>t</i> 的機率。若 <i>x</i> 無法取到，<i>p</i><sub>X</sub>(<i>x</i>) = 0；反過來，在模型中列為可能的結果也可能被分配零機率。本文把所有正機率的取值稱為 PMF 的支集。門檻不必是 <i>X</i> 可能取到的值。</p>
+<p><strong>推導｜把門檻左邊的質量加起來。</strong> 各個「<i>X</i> = <i>x</i>」事件互斥；把所有可能值中不大於 <i>t</i> 的事件合起來，正是「<i>X</i> ≤ <i>t</i>」。</p>
+<math display="block"><mrow><msub><mi>F</mi><mi>X</mi></msub><mo>(</mo><mi>t</mi><mo>)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>x</mi><mo>≤</mo><mi>t</mi></mrow></munder><msub><mi>p</mi><mi>X</mi></msub><mo>(</mo><mi>x</mi><mo>)</mo></mrow></math>
+<p>反過來，若 <i>a</i>、<i>b</i> 是相鄰的兩個可能值且 <i>a</i> &lt; <i>b</i>，兩者之間沒有質量，所以 <i>F</i><sub>X</sub>(<i>b</i>) − <i>F</i><sub>X</sub>(<i>a</i>) = <i>P</i>(<i>a</i> &lt; <i>X</i> ≤ <i>b</i>) = <i>p</i><sub>X</sub>(<i>b</i>)。若有最小可能值，該點之前的累積機率是 0；若有最大可能值，門檻達到該值時累積機率是 1。可數無窮分布不一定有這兩個端點，仍可用上面的加總式。</p>
+<p><strong>從同一張表讀兩種機率。</strong> 正好一次正面的機率是 <i>p</i><sub>X</sub>(1) = 1/2；至多一次則是 <i>F</i><sub>X</sub>(1) = 1/4 + 1/2 = 3/4。1 和 2 之間沒有可能值，所以 <i>F</i><sub>X</sub>(1.5) 仍是 3/4。</p>
+<p>自查：<i>P</i>(<i>X</i> ≤ 1) 與 <i>P</i>(<i>X</i> &lt; 1) 相差多少？</p><details class="note probability-answer"><summary>核對等號</summary><p>前者是 3/4；後者只包括 0 次正面，是 1/4。差的 1/2 正好是 <i>p</i><sub>X</sub>(1)。</p></details>
+<h3 id="finite-uniform-cdf" data-topic-terms="離散均勻分布|discrete uniform distribution">有限均勻分布的累積機率</h3>
+<p>若每個可能值都等可能，累積機率就是「不超過門檻的值有幾個」除以全部取值個數。設 <i>U</i> 在整數 1 到 <i>m</i> 等可能取值（<i>m</i> 是正整數），每個值的機率都是 1/<i>m</i>；公平六面骰對應 <i>m</i> = 6。</p>
+<p>門檻 <i>t</i> 小於 1 時，<i>F</i><sub>U</sub>(<i>t</i>) = 0；達到或超過 <i>m</i> 時，<i>F</i><sub>U</sub>(<i>t</i>) = 1。介於兩者時（1 ≤ <i>t</i> &lt; <i>m</i>），<i>F</i><sub>U</sub>(<i>t</i>) = ⌊<i>t</i>⌋/<i>m</i>，因為 ⌊<i>t</i>⌋ 是不大於 <i>t</i> 的最大整數。只要門檻還沒到下一個可能取值，累積機率就不再增加。</p>
+<p>若整數端點改為 <i>a</i> 和 <i>b</i>（<i>a</i> ≤ <i>b</i>），包含兩端共有 <i>b</i> − <i>a</i> + 1 個值，所以每個區間內的整數機率為 1/(<i>b</i> − <i>a</i> + 1)，其餘取值的機率為 0。當 <i>a</i> = <i>b</i> 時只有一個值，機率是 1，不是除以 0。這是把前面的 1 到 <i>m</i> 平移：令 <i>m</i> = <i>b</i> − <i>a</i> + 1，把原變數加上 <i>a</i> − 1。可對照 <a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/b7a4c6515a088e73c26c3583c5ca8a5a_MITRES_6_012S18_L05.pdf#page=7">MIT RES.6-012 第 5 講，第 7 頁</a>。</p>
+<div id="uniform-pmf-figures">
+<p><strong>把「等可能」畫出來。</strong> 從 −1 到 2（含兩端）有 4 個整數，所以 −1、0、1、2 各有 1/4 的機率；0 也是一個取值，不可漏算。若把左端從 −1 改為 2，區間只剩 {2}，全部機率都集中在 2。</p>
+<div style="display:flex;flex-wrap:wrap;gap:1rem;align-items:flex-start;justify-content:center">
+<figure style="flex:1 1 250px;min-width:0;max-width:310px;margin:.35rem 0"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="四個整數等機率" viewBox="0 0 267 200" width="267" height="200" style="display:block;margin:auto;max-width:100%;height:auto" font-family="system-ui,sans-serif"><title>四個整數等機率</title><desc>負一、零、一、二各為四分之一；鄰近的負二與三為零。</desc><rect width="267" height="200" rx="12" fill="#f4f8fd"/><path d="M48 148H250 M48 148V38" fill="none" stroke="#607996" stroke-width="1.5"/><text x="48" y="25" text-anchor="start" fill="#153253" font-size="14">單點機率</text><text x="39" y="153" text-anchor="end" fill="#153253" font-size="14">0</text><text x="39" y="127.75" text-anchor="end" fill="#153253" font-size="14">1/4</text><path d="M48 122.75H249" stroke="#b6cbe7" stroke-dasharray="4 4"/><circle cx="69.0" cy="148" r="4" fill="#f4f8fd" stroke="#627b96" stroke-width="1.5"/><text x="69.0" y="171" text-anchor="middle" fill="#153253" font-size="14">−2</text><path d="M101.6 148V122.75" stroke="#285e9e" stroke-width="3"/><circle cx="101.6" cy="122.75" r="5" fill="#285e9e"/><text x="101.6" y="171" text-anchor="middle" fill="#153253" font-size="14">−1</text><path d="M134.2 148V122.75" stroke="#285e9e" stroke-width="3"/><circle cx="134.2" cy="122.75" r="5" fill="#285e9e"/><text x="134.2" y="171" text-anchor="middle" fill="#153253" font-size="14">0</text><path d="M166.8 148V122.75" stroke="#285e9e" stroke-width="3"/><circle cx="166.8" cy="122.75" r="5" fill="#285e9e"/><text x="166.8" y="171" text-anchor="middle" fill="#153253" font-size="14">1</text><path d="M199.4 148V122.75" stroke="#285e9e" stroke-width="3"/><circle cx="199.4" cy="122.75" r="5" fill="#285e9e"/><text x="199.4" y="171" text-anchor="middle" fill="#153253" font-size="14">2</text><circle cx="232.0" cy="148" r="4" fill="#f4f8fd" stroke="#627b96" stroke-width="1.5"/><text x="232.0" y="171" text-anchor="middle" fill="#153253" font-size="14">3</text><text x="151" y="191" text-anchor="middle" fill="#153253" font-size="14">取值 x</text></svg><figcaption>−1 到 2：四根等高線，各高 1/4。</figcaption></figure>
+<figure style="flex:1 1 250px;min-width:0;max-width:310px;margin:.35rem 0"><svg xmlns="http://www.w3.org/2000/svg" role="img" aria-label="兩端相等：單點的機率為一" viewBox="0 0 267 200" width="267" height="200" style="display:block;margin:auto;max-width:100%;height:auto" font-family="system-ui,sans-serif"><title>兩端相等：單點的機率為一</title><desc>只有二有機率一；在它左右的一與三皆為零。</desc><rect width="267" height="200" rx="12" fill="#f4f8fd"/><path d="M48 148H250 M48 148V38" fill="none" stroke="#607996" stroke-width="1.5"/><text x="48" y="25" text-anchor="start" fill="#153253" font-size="14">單點機率</text><text x="39" y="153" text-anchor="end" fill="#153253" font-size="14">0</text><text x="39" y="52.0" text-anchor="end" fill="#153253" font-size="14">1</text><path d="M48 47.0H249" stroke="#b6cbe7" stroke-dasharray="4 4"/><circle cx="69.0" cy="148" r="4" fill="#f4f8fd" stroke="#627b96" stroke-width="1.5"/><text x="69.0" y="171" text-anchor="middle" fill="#153253" font-size="14">1</text><path d="M150.5 148V47.0" stroke="#285e9e" stroke-width="3"/><circle cx="150.5" cy="47.0" r="5" fill="#285e9e"/><text x="150.5" y="171" text-anchor="middle" fill="#153253" font-size="14">2</text><circle cx="232.0" cy="148" r="4" fill="#f4f8fd" stroke="#627b96" stroke-width="1.5"/><text x="232.0" y="171" text-anchor="middle" fill="#153253" font-size="14">3</text><text x="151" y="191" text-anchor="middle" fill="#153253" font-size="14">取值 x</text></svg><figcaption>2 到 2：只剩一根，線高為 1。空心點標示區間外的零機率。</figcaption></figure>
+</div>
+<p><strong>自查｜端點都得算進去嗎？</strong> 設 <i>U</i> 在 −2 至 0（含端點）的整數中等機率取值，求 <i>P</i>(<i>U</i> = 0) 與 <i>P</i>(<i>U</i> = 1)。若把左端改成 0，右端不變，再求這兩個機率。</p>
+<details class="note probability-answer"><summary>核對均勻分布的端點</summary><p>原本有 −2、−1、0 三個值，各為 1/3，因此兩問分別是 1/3 和 0。兩個端點同為 0 之後，唯一的取值是 0，兩問變成 1 和 0。</p></details>
+</div>
+<p>若變數只記錄 0 或 1，統計的<a href="/principle-explorer-pages/mathematics/statistics/observation-and-statistical-models/#bernoulli-model">伯努利分布</a>用參數 <i>p</i> 表示取 1 的機率；計算累積機率仍用上面同一個加總方法。 MIT 原講義 §3.1 的 <var>p</var> 指取 0 的機率，本站統計篇的 <var>p</var> 指取 1；只是參數約定不同。</p>
+<p class="article-source">教材：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/06dba63da750099c8fcb3f994d3db0d8_ln13.pdf#page=8">MIT 6.042J，第 13 週 §§3.1–3.2（頁 8）</a>。</p>
+</section>
+<section id="discrete-pmf-transform"><h2>離散隨機變數的變換：把同一輸出收到的機率加起來</h2>
+<p>令 <i>Y</i> = <i>g</i>(<i>X</i>)。<i>X</i> 是離散的，所以 <i>Y</i> 的取值也只有有限個或可數無窮個。求 <i>P</i>(<i>Y</i> = <i>y</i>) 時，不必回頭重算原始試驗：列出所有會被 <i>g</i> 送到 <i>y</i> 的正機率輸入，再把它們的機率相加。</p>
+<p>理由是事件「<i>Y</i> = <i>y</i>」恰好由所有滿足 <i>g</i>(<i>x</i>) = <i>y</i> 的「<i>X</i> = <i>x</i>」事件組成；計算機率時才可略去零機率的項。不同輸入值互斥，即使有無窮多個，也可用可數可加性。令 <i>S</i><sub>X</sub> 為 <i>X</i> 的 PMF 支集：</p>
+<math display="block"><mrow><msub><mi>p</mi><mi>Y</mi></msub><mo>(</mo><mi>y</mi><mo>)</mo><mo>=</mo><munder><mo>∑</mo><mrow><mi>x</mi><mo>∈</mo><msub><mi>S</mi><mi>X</mi></msub><mo>:</mo><mi>g</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mi>y</mi></mrow></munder><msub><mi>p</mi><mi>X</mi></msub><mo>(</mo><mi>x</mi><mo>)</mo></mrow></math>
+<p>若沒有正機率的輸入會送到 <i>y</i>，空和就是 0。每份輸入機率只分到一個輸出，因此新 PMF 的總和仍為 1。這裏加的是機率，不是算有幾條路，也不需要微分。</p>
+<p><strong>例｜只記錄誤差的大小。</strong> <i>X</i> 是帶正負號的誤差，取 −2、−1、1、2 的機率依序為 1/8、2/8、4/8、1/8。令 <i>Y</i> = |<i>X</i>|：</p>
+<table data-reading-table="standard"><caption>每一列把會得到同一個大小的輸入放在一起。</caption><thead><tr><th scope="col">輸出 <i>y</i></th><th scope="col">輸入 <i>x</i></th><th scope="col">輸出機率</th></tr></thead><tbody><tr><th scope="row">1</th><td>−1、1</td><td>2/8 + 4/8 = 3/4</td></tr><tr><th scope="row">2</th><td>−2、2</td><td>1/8 + 1/8 = 1/4</td></tr><tr><th scope="row">其他</th><td>沒有</td><td>0</td></tr></tbody></table>
+<p>兩個大小都各有兩種輸入，但機率不是一半一半；決定結果的是各組的機率總和。</p>
+<p><strong>自查｜把取值平方。</strong> 令 <i>W</i> 取 −1、0、1、2 的機率依序為 1/8、1/4、1/2、1/8；令 <i>Z</i> = <i>W</i><sup>2</sup>。列出 <i>Z</i> 的支集及各點機率，並求 <i>P</i>(<i>Z</i> = 2)。</p>
+<details class="note probability-answer"><summary>核對平方後的分布</summary><p>0 只來自 0，機率 1/4；1 來自 −1 和 1，機率為 1/8 + 1/2 = 5/8；4 只來自 2，機率 1/8。三項合計為 1，支集為 {0, 1, 4}。2 雖是 <i>W</i> 的取值，卻沒有任何輸入的平方等於 2，所以 <i>P</i>(<i>Z</i> = 2) = 0。</p></details>
+</section>
+<section id="discrete-affine-pmf">
+<h2 data-topic-terms="離散仿射變換|線性變換的機率質量函數|affine discrete PMF">離散取值乘上倍數、再平移：位置改了，機率不變</h2>
+<p>對離散隨機變數 <var>X</var>，令 <var>Y=aX+b</var>。只要 <var>a≠0</var>，每個輸出 <var>y</var> 至多對應一個輸入。把 <var>aX+b=y</var> 解回 <var>X=(y−b)/a</var>，就是同一個事件，所以</p>
+<p class="math-line"><strong><var>p<sub>Y</sub>(y)=p<sub>X</sub>((y−b)/a)</var></strong>（<var>a≠0</var>）。</p>
+<p>若反推的輸入不在 <var>X</var> 的支集，該點機率為 0。<var>a</var> 改變點與點的距離，<var>a&lt;0</var> 還會反轉點的順序；<var>b</var> 把點一起平移。這些點上的機率高度不乘也不除 <var>|a|</var>：離散機率是把各點質量<strong>相加</strong>，不是把圖形下面的面積積起來。若 <var>a=0</var>，便不能反解；所有輸入都合到 <var>b</var>，故 <var>P(Y=b)=1</var>。</p>
+<h3>教材例｜先令 <var>Z=2X</var>，再令 <var>Y=Z+3</var></h3>
+<p>講義的 <var>X</var> 只會取 −1、1、2，機率依序為 2/6、1/6、3/6。乘上 2 時，機率 2/6 從 −1 搬到 −2，接著加 3 搬到 1；其他兩份質量同理。三個最後的輸出各有不同來源，沒有機率要相加。</p>
+<figure class="lesson-figure">
+<svg viewBox="0 0 310 288" width="310" height="288" style="max-width:100%;height:auto" role="img" aria-labelledby="pmf-affine-title pmf-affine-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="pmf-affine-title">依序將離散質量乘二、平移三格</title><desc id="pmf-affine-desc">三列都用同一水平與垂直比例。依輸入順序，第一列 X 輸入 −1、1、2；第二列 Z 輸入 −2、2、4；第三列 Y 輸入 1、5、7。各列三根莖線始終高 2/6、1/6、3/6。</desc>
+<g stroke="#64748b" stroke-width="1"><path d="M33 70H290M33 161H290M33 252H290"/></g>
+<g stroke="#1e40af" fill="#1e40af" stroke-width="2">
+<path d="M76 70V42 M120 70V56 M142 70V28 M54 161V133 M142 161V147 M186 161V119 M120 252V224 M208 252V238 M252 252V210" fill="none"/>
+<circle cx="76" cy="42" r="2.5"/><circle cx="120" cy="56" r="2.5"/><circle cx="142" cy="28" r="2.5"/>
+<circle cx="54" cy="133" r="2.5"/><circle cx="142" cy="147" r="2.5"/><circle cx="186" cy="119" r="2.5"/>
+<circle cx="120" cy="224" r="2.5"/><circle cx="208" cy="238" r="2.5"/><circle cx="252" cy="210" r="2.5"/>
+</g>
+<g fill="#172554" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">
+<text x="20" y="66">X</text><text x="20" y="157">Z</text><text x="20" y="248">Y</text>
+<text x="76" y="35">2/6</text><text x="118" y="49">1/6</text><text x="142" y="21">3/6</text>
+<text x="54" y="126">2/6</text><text x="142" y="140">1/6</text><text x="186" y="112">3/6</text>
+<text x="120" y="217">2/6</text><text x="208" y="231">1/6</text><text x="252" y="203">3/6</text>
+<text x="76" y="88">−1</text><text x="120" y="88">1</text><text x="142" y="88">2</text>
+<text x="54" y="179">−2</text><text x="142" y="179">2</text><text x="186" y="179">4</text>
+<text x="120" y="270">1</text><text x="208" y="270">5</text><text x="252" y="270">7</text>
+</g>
+</svg>
+<figcaption>三列橫軸與莖線尺度相同。第一步將莖線位置乘 2，第二步向右移 3；前後高度完全一致。沒有畫莖線的取值，機率都是 0。</figcaption>
+</figure>
+<p>因此 <var>Y</var> 的支集是 <var>{1,5,7}</var>，各點質量依序為 <var>2/6、1/6、3/6</var>，總和仍是 1。比如反查 <var>P(Y=5)</var>，只需找 <var>(5−3)/2=1</var> 的質量，得到 <var>1/6</var>；反查 <var>P(Y=3)</var> 則會得到 <var>X=0</var>，不在原支集，所以是 0。</p>
+<div class="lesson-check">
+<h3>自查｜乘負數，位置順序反轉</h3>
+<p>另一個離散變數 <var>X</var> 取 −2、0、1，質量依序是 <var>1/4、1/2、1/4</var>。若 <var>Y=4−3X</var>，請由小到大列出 <var>Y</var> 的支集與機率，並用反解確認 <var>P(Y=7)</var>。最後改成 <var>Y=4+0X</var>，說明剩下哪些取值。</p>
+<details><summary>看解答</summary>
+<p>輸入 1、0、−2 依序給輸出 1、4、10，機率依序為 <var>1/4、1/2、1/4</var>。反查 7 對應 <var>X=(7−4)/(−3)=−1</var>，不在原支集，故機率為 0。改成係數為 0 的式子後只剩 4，把全部的質量加起來，<var>P(Y=4)=1</var>。</p>
+</details>
+</div>
+<p class="source-note">教材：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/040585967322b5abd50974dd19c359e3_MITRES_6_012S18_L11.pdf#page=3">MIT RES.6-012，第 11 講，第 3 頁</a>及 <a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/13fe0268e0e1572252b823fc413b275a_NRnAuKxx6XA.pdf">L11.2 逐字稿</a>。三列莖線按原講義數值重繪，自查為自編。</p>
+</section>
+<section id="variable-independence"><h2>同分布不等於獨立</h2>
+<p><strong>定義｜每對取值都要檢查。</strong> 同分布只比較 <i>X</i>、<i>Y</i> 各自取每個值的機率。對有限取值的 <i>X</i>、<i>Y</i>，獨立要求對各自可能值組成的每一對 <i>x</i>、<i>y</i>，兩者同時出現的機率都等於各自機率的乘積。即使這一對不會同時發生，也要檢查。</p>
+<math display="block"><mtable columnalign="left"><mtr><mtd><mi>P</mi><mo>(</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo>,</mo><mi>Y</mi><mo>=</mo><mi>y</mi><mo>)</mo></mtd></mtr><mtr><mtd><mo>=</mo><mi>P</mi><mo>(</mo><mi>X</mi><mo>=</mo><mi>x</mi><mo>)</mo><mi>P</mi><mo>(</mo><mi>Y</mi><mo>=</mo><mi>y</mi><mo>)</mo></mtd></mtr></mtable></math>
+<p>左邊的逗號表示「而且」。每一格都相等才是獨立；有一格不等就不是。三個以上變數要判定相互獨立，則檢查每一組聯合取值的機率是否等於個別機率的乘積。把未指定變數的取值加總時，各自的機率加總為 1，所以任一子組也會滿足乘積式；只查兩兩不夠。可回看<a href="/principle-explorer-pages/mathematics/independent-events/#mutual-independence">兩兩獨立與相互獨立</a>。</p>
+<p><strong>推導｜知道另一個值，機率變不變？</strong> 當 <i>P</i>(<i>Y</i> = <i>y</i>) &gt; 0，把乘積式兩側同除這個機率，就得 <i>P</i>(<i>X</i> = <i>x</i> | <i>Y</i> = <i>y</i>) = <i>P</i>(<i>X</i> = <i>x</i>)。對所有正機率的 <i>y</i> 和所有 <i>x</i> 都成立，就等價於乘積判準。若 <i>P</i>(<i>Y</i> = <i>y</i>) 為零，不能算這個條件機率，但原乘積式兩側皆為零。</p>
+<p><strong>反例｜正面次數與反面次數。</strong> 在同一次兩擲試驗中，令 <i>Y</i> 是反面次數。它的分布也依序是 1/4、1/2、1/4，所以 <i>X</i> 與 <i>Y</i> 同分布。但 <i>Y</i> = 2 − <i>X</i>：兩者不可能同時等於 2，交集機率為 0，和各自機率的乘積 (1/4)(1/4) 不同。各自的分布說不出兩者如何一起取值。</p></section>
+<section id="discrete-convolution">
+<h2 data-topic-terms="離散卷積|獨立變數和的分布|discrete convolution">離散卷積：翻轉、平移，再把同位置的機率相乘</h2>
+<p>想找兩個離散變數的和 <var>Z=X+Y</var> 在 <var>z</var> 的機率，先列出所有 <var>x+y=z</var> 的取值對。同一輸出可能來自多對輸入，但每一對的事件互斥；可以直接把它們的聯合機率相加。若 <var>X,Y</var> 獨立，每一對的聯合機率又可拆成兩個邊際機率的乘積，得到</p>
+<p class="math-line"><var>p<sub>Z</sub>(z)=Σ<sub>x</sub> P(X=x,Y=z−x)</var><br><strong><var>=Σ<sub>x</sub> p<sub>X</sub>(x)p<sub>Y</sub>(z−x)</var></strong>　（第二個等號要有獨立性）。</p>
+<p>加總只須走過 <var>X</var> 的支集；如果 <var>z−x</var> 不在 <var>Y</var> 的支集，這一項就是 0。後面會用這個「把所有符合門檻的機率合起來」的想法，把離散加總換成連續的積分。</p>
+<figure class="lesson-figure">
+<svg viewBox="0 0 260 178" width="260" height="178" style="max-width:100%;height:auto" role="img" aria-labelledby="discconv-line-title discconv-line-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="discconv-line-title">和等於三的取值對</title><desc id="discconv-line-desc">橫軸是 x，縱軸是 y。平面上以斜線相連的四個整數示意點依序是 (0,3)、(1,2)、(2,1)、(3,0)。在四點中只有聯合機率非零的點會對總和機率有貢獻。</desc>
+<path d="M44 145H199M44 145V19" stroke="#475569" stroke-width="1.6" fill="none"/>
+<path d="M44 37L152 145" stroke="#1e40af" stroke-width="2"/>
+<g fill="#1e40af"><circle cx="44" cy="37" r="3"/><circle cx="80" cy="73" r="3"/><circle cx="116" cy="109" r="3"/><circle cx="152" cy="145" r="3"/></g>
+<g fill="#172554" font-family="system-ui,sans-serif" font-size="13"><text x="30" y="24">y</text><text x="194" y="164">x</text><text x="106" y="32">x + y = 3</text><text x="51" y="37">(0,3)</text><text x="87" y="73">(1,2)</text><text x="123" y="109">(2,1)</text><text x="158" y="162">(3,0)</text></g>
+</svg>
+<figcaption>教材先用幾組非負整數示意同一條和值線。取值可為負數時，沿同一直線延伸，例如 <var>(4,−1)</var> 也滿足這個和值；是否貢獻要看聯合機率，不是看圖上畫了幾個點。</figcaption>
+</figure>
+<h3>教材例｜非對稱的兩份 PMF，算出和為 3 的機率</h3>
+<p><var>X</var> 取 1、4，機率依序為 <var>1/3、2/3</var>；<var>Y</var> 取 −1、1、2，機率依序為 <var>2/6、1/6、3/6</var>，兩者獨立。固定 <var>z=3</var> 後，先把 <var>p<sub>Y</sub></var> 以橫軸上的 0 為中心左右翻轉：原本在 <var>y</var> 的質量到 <var>−y</var>；再向右移 3，到 <var>3−y</var>。所以新圖在橫軸位置 <var>x</var> 的高度正是 <var>p<sub>Y</sub>(3−x)</var>。把它和 <var>p<sub>X</sub></var> 依同一個橫軸對齊，只乘兩張圖都不為 0 的位置。</p>
+<figure class="lesson-figure">
+<svg viewBox="0 0 304 322" width="304" height="322" style="max-width:100%;height:auto" role="img" aria-labelledby="discconv-flip-title discconv-flip-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="discconv-flip-title">四列離散機率：原 X、原 Y、翻轉與平移</title><desc id="discconv-flip-desc">所有列共用座標。第一列 X 只有 1 和 4。第二列 Y 在 −1、1、2。第三列翻轉後在 −2、−1 和 1。第四列平移後在 1、2、4，和第一列同時非零的位置只有 1 和 4。</desc>
+<g stroke="#64748b" fill="none"><path d="M71 64H270M71 137H270M71 210H270M71 283H270"/><path d="M163 68V278M247 68V278" stroke-dasharray="3 3" opacity=".65"/></g>
+<g stroke="#1e40af" fill="#1e40af" stroke-width="2">
+<path d="M163 64V44M247 64V24 M107 137V117M163 137V127M191 137V107 M79 210V180M107 210V200M163 210V190 M163 283V253M191 283V273M247 283V263" fill="none"/>
+<circle cx="163" cy="44" r="2.4"/><circle cx="247" cy="24" r="2.4"/><circle cx="107" cy="117" r="2.4"/><circle cx="163" cy="127" r="2.4"/><circle cx="191" cy="107" r="2.4"/><circle cx="79" cy="180" r="2.4"/><circle cx="107" cy="200" r="2.4"/><circle cx="163" cy="190" r="2.4"/><circle cx="163" cy="253" r="2.4"/><circle cx="191" cy="273" r="2.4"/><circle cx="247" cy="263" r="2.4"/>
+</g>
+<g fill="#172554" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">
+<text x="34" y="59">X</text><text x="34" y="132">Y</text><text x="34" y="205">翻轉</text><text x="34" y="278">再移 3</text>
+<text x="163" y="37">1/3</text><text x="247" y="17">2/3</text>
+<text x="107" y="110">2/6</text><text x="163" y="120">1/6</text><text x="191" y="100">3/6</text>
+<text x="79" y="173">3/6</text><text x="107" y="193">1/6</text><text x="163" y="183">2/6</text>
+<text x="163" y="246">3/6</text><text x="191" y="266">1/6</text><text x="247" y="256">2/6</text>
+<text x="79" y="305">−2</text><text x="107" y="305">−1</text><text x="135" y="305">0</text><text x="163" y="305">1</text><text x="191" y="305">2</text><text x="219" y="305">3</text><text x="247" y="305">4</text>
+</g></svg>
+<figcaption>比較第一列和最下一列。虛線對齊 <var>x=1</var> 與 <var>x=4</var>，各有一對質量可乘；<var>x=2</var> 雖有下排質量，但第一列為 0。</figcaption>
+</figure>
+<p>因此 <var>p<sub>Z</sub>(3)=(1/3)(3/6)+(2/3)(2/6)=7/18</var>。這就是直接數取值對 <var>(1,2)</var>、<var>(4,−1)</var> 的結果。對其他 <var>z</var> 只要改移動量。若把教材的六對全部列出，和值 <var>0、2、3、5、6</var> 的機率依序是 <var>2/18、1/18、7/18、2/18、6/18</var>，總和為 1；其他和值都沒有對應。</p>
+<div class="lesson-check">
+<h3>自查｜改變和值和平移後的重疊</h3>
+<p>獨立的 <var>A</var> 取 0、2，兩個值機率皆為 <var>1/2</var>；<var>B</var> 取 −1、2、4，機率依序為 <var>1/4、1/2、1/4</var>。要求 <var>P(A+B=4)</var>，請列出 <var>B</var> 翻轉再移 4 的三個位置與機率，標出哪些位置與 <var>A</var> 重疊，並用原取值對交叉檢查。</p>
+<details><summary>看解答</summary>
+<p>原來 <var>B=−1、2、4</var> 的質量各移到 <var>4−(−1)=5、4−2=2、4−4=0</var>，高度仍為 <var>1/4、1/2、1/4</var>。位置 0 與 2 重疊，各貢獻 <var>(1/2)(1/4)</var> 和 <var>(1/2)(1/2)</var>，加起來是 <var>3/8</var>。原取值對正是 <var>(0,4)</var>、<var>(2,2)</var>。</p>
+</details>
+</div>
+<p class="source-note">教材：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/a3615409c89553af632c2321d57ce513_MITRES_6_012S18_L12.pdf#page=2">MIT RES.6-012 第 12 講，第 2–3 頁</a>及 <a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/dbb9ffe6e92c616c567673307e1ba665_zbu8KQx9bqM.pdf">L12.2 逐字稿</a>。保留和值線與四列莖線的原數值、位置及操作順序，自查為自編。</p>
+</section>
+<section id="practice"><h2>自查：仍用同一次兩擲</h2>
+<ol><li>若已知 <i>Y</i> = 2，<i>X</i> = 0 的條件機率是多少？與不給條件時相比如何？</li><li>令 <i>M</i> 為 <i>X</i>、<i>Y</i> 中較大的數。<i>M</i> 可以取哪些值，各有多少機率？</li></ol>
+<details class="note probability-answer"><summary>核對條件機率</summary><p><i>Y</i> = 2 只留下 TT。這時 <i>X</i> 必為 0，條件機率是 1，不是原本的 1/4。</p></details>
+<details class="note probability-answer"><summary>核對 M 的分布</summary><p>HT 或 TH 各有一正一反，較大值是 1；HH 或 TT 同面兩次，較大值是 2。所以 <i>P</i>(<i>M</i> = 1) = <i>P</i>(<i>M</i> = 2) = 1/2。</p></details></section>
+<section id="readback"><h2>回讀與數學依據</h2>
+<details class="note probability-answer"><summary>教材來源與自編資料</summary><p><a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/d973b10c2587781f86ca4f2aff49098f_MITRES_6_012S18_Textbook.pdf#page=9">Bertsekas 與 Tsitsiklis，第 2 版選錄 §§2.1–2.3（PDF 9–10）</a>與 <a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/b7a4c6515a088e73c26c3583c5ca8a5a_MITRES_6_012S18_L05.pdf#page=3">MIT RES.6-012 第 5 講（PDF 3–6）</a>：離散取值、以事件定義 PMF、把同值的互斥機率歸組。取絕對值與平方自查為自編。</p><p><a href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/e49cdbaf3129125869700c46aa661fa1_MIT6_041SCF13_L05.pdf">MIT OpenCourseWare 6.041SC，第 5 講（PDF）</a>：隨機變數與離散機率分布，以及依取值分類加總的做法。兩擲幣的表格、反例與自查為本站自編，並非教材原題。</p><p><a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/06dba63da750099c8fcb3f994d3db0d8_ln13.pdf#page=3">MIT OpenCourseWare 6.042J，Week 13 §§1.4–1.5、§3（PDF，第 3–4、6–7 頁）</a>：條件機率、隨機變數的獨立性、機率質量與累積分布。講義把離散質量函數寫作 discrete PDF；本篇用 PMF，以免與連續機率密度混淆。</p></details>
+<nav class="probability-nav" aria-label="機率入門篇目導覽"><a href="/principle-explorer-pages/mathematics/independent-events/">上一篇：獨立事件</a><a href="/principle-explorer-pages/mathematics/expectation/">下一篇：離散隨機變數的期望值與線性性</a><a href="/principle-explorer-pages/mathematics/units/probability/">回到機率入門</a><a href="/principle-explorer-pages/mathematics/units/counting/#extension">回到有限計數延伸入口</a></nav>
+</section>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

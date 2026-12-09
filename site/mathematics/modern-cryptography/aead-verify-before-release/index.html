@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>驗證之後，只能交出明文或明確失敗｜原理探索所</title><meta name="description" content="用已知答案與拒絕測試確認解密介面。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/authenticated-encryption/">認證加密與關聯資料</a></p>
+<h1>驗證之後，只能交出明文或明確失敗</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/previews/aead-verify-before-release.svg" width="650" height="166" alt="用已知答案與拒絕測試確認解密介面。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">收到作業封包時，程式真正要做的決定是能不能把明文交給後續流程。AEAD 解密介面的成功結果是已驗證的明文；驗證失敗時，呼叫方應收到失敗，並停止使用這次的資料。</p></header>
+<section id="aead-rejection">
+<h2 data-topic-terms="驗證失敗|RFC 8439">用公開資料驗正常與拒絕分支</h2>
+<p><a href="https://www.rfc-editor.org/rfc/rfc8439.html#section-2.8.2">RFC 8439 §2.8.2</a> 提供一組公開的 ChaCha20-Poly1305 已知答案，包括金鑰、nonce、AAD、明文、密文和十六位元組標籤。使用現成函式庫執行已知答案測試時，正常加密的密文和標籤要逐位元組相等，正常解密要取回完整原文。</p>
+<p><a href="https://csrc.nist.gov/csrc/media/projects/cryptographic-standards-and-guidelines/documents/examples/aes_gcm.pdf#page=5">NIST GCM-AES128 Example #4</a> 提供另一組公開向量。它有 12 位元組 IV、64 位元組 AAD、64 位元組明文及 16 位元組標籤。RFC 的 ChaCha20-Poly1305 範例有 12 位元組 nonce、12 位元組 AAD、114 位元組明文及 16 位元組標籤。</p>
+<p>兩組固定測試都從原向量出發。標籤組把原標籤最後一個位元組的最低位元翻轉，其餘輸入固定。AAD 組把原 AAD 第一個位元組的最低位元翻轉，標籤和其他輸入固定。在本課的離線重跑中，兩組向量的正常密文、16 位元組標籤與還原明文逐位元組相同。每種向量上的兩次變更皆被函式庫拒絕，呼叫端未收到明文。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 133" role="img" aria-label="Received record / Verify / Release or reject" data-lesson-diagram>
+<rect x="12.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="60.0" y="40" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Received</text>
+<text x="60.0" y="54" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">record</text>
+<text x="60.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">AAD and nonce</text>
+<rect x="124.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="172.0" y="40" fill="#a34b30" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Verify</text>
+<text x="172.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">Check tag</text>
+<rect x="236.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="284.0" y="40" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Release or</text>
+<text x="284.0" y="54" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">reject</text>
+<text x="284.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">No partial data</text>
+<polyline points="110.00,56.00 122.00,56.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="118.00,52.00 122.00,56.00 118.00,60.00" fill="none" stroke="#2c7261" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="222.00,56.00 234.00,56.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="230.00,52.00 234.00,56.00 230.00,60.00" fill="none" stroke="#2c7261" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg><figcaption>用已知答案與拒絕測試確認解密介面。</figcaption></figure>
+</section>
+<section id="gcm-and-chacha">
+<h2 data-topic-terms="AES-GCM|ChaCha20-Poly1305|GHASH">AES-GCM 與 ChaCha20-Poly1305 各自怎麼認證？</h2>
+<ul>
+<li><strong>AES-GCM</strong> 用 AES 的計數器模式加密內容。GHASH 把 AAD、密文與兩者長度納入計算，再用由 IV 決定的 AES 輸出遮罩結果，取規定長度的標籤。這裡用 96 位元 IV 和 128 位元標籤的例子。</li>
+<li><strong>ChaCha20-Poly1305</strong> 用 ChaCha20 加密內容。同一金鑰和 nonce 另生成該則訊息的 Poly1305 一次性金鑰。Poly1305 把經填補的 AAD、密文與兩者長度算成 128 位元標籤。</li>
+</ul>
+<p>兩套規格的解密介面都只能向應用回傳已驗證的完整明文或失敗。內部可先算出候選明文，但驗證完整份資料前，呼叫端不能取得或使用它。</p>
+</section>
+<section id="replay-state">
+<h2 data-topic-terms="防重播|replay protection">nonce 的條件與防重播是不同的問題</h2>
+<p>ChaCha20-Poly1305 要求同一把金鑰下 nonce 不重複用於加密。AES-GCM 同樣需要遵守同金鑰下的 IV 唯一性要求。若協定採確定式配置，就為每次加密分配不同的 IV。NIST 另規範可用的隨機配置與重合機率上限。這些都由送端作出安排。接收端驗證密文則是在檢查這份資料是否和正確欄位相配。如果一份合法封包原樣再次抵達，傳入的金鑰、nonce、密文、AAD 與標籤仍一樣。只看這個解密呼叫，沒有新的資訊可辨認它是上次收過的資料。</p>
+<p>若協定要拒絕重播，就要把序號等欄位和封包綁在一起，讓接收端維護哪些序號已見過的狀態。這件事由通訊協定規定，也要和金鑰更新、重連的行為一起定義。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜原樣再收到一次，和標籤不符有何不同？</h2>
+<p>收件方收到同一則已驗過的作業回執兩次。單靠解密介面，第二次一定會失敗嗎？說出需要的額外依據。</p>
+<details class="note"><summary>核對答案</summary><p>不一定。內容和所有驗證欄位若完全相同，解密驗證可以再次成功。接收方還需要序號、提交識別或協定定義的狀態，才能判定這份合法資料是不是已處理過。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Boneh 與 Shoup《A Graduate Course in Applied Cryptography》§§9.5、9.7，本地 PDF 第 393–398 頁。Menezes《Cryptography 101》V5b，本地投影片第 10–12、17–20、22 頁。<a href="https://csrc.nist.gov/pubs/sp/800/38/d/final">NIST SP 800-38D §§5.2、7–8 與附錄 D</a>；<a href="https://www.rfc-editor.org/rfc/rfc8439.html#section-2.8.2">RFC 8439 §2.8.2</a>。</p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/authenticated-encryption/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/authenticated-encryption-and-aad/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/diffie-hellman-correctness/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>多層邏輯最佳化：兩個輸出怎麼共用一段邏輯？｜原理探索所</title>
+<meta name="description" content="二層化簡著重積項覆蓋。當兩個輸出有相同的子式，也可以把那段邏輯抽出成一個內部訊號，再用網路把它接到兩邊。最佳化的對象就從單一輸出式變成整張邏輯網路。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="代數除法|邏輯共用|Kernel|Co-kernel">多層邏輯最佳化：兩個輸出怎麼共用一段邏輯？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-design/previews/multilevel-sharing.svg" width="520" height="140" alt="兩個輸出共用子式後，邏輯式的文字數由十四降到十。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">二層化簡著重積項覆蓋。當兩個輸出有相同的子式，也可以把那段邏輯抽出成一個內部訊號，再用網路把它接到兩邊。最佳化的對象就從單一輸出式變成整張邏輯網路。</p>
+<section id="algebraic-division"><h2>除掉共同的文字，再找重複子式</h2>
+<p>代數除法找的是 F=PQ+R 的分解，其中 PQ 至少展開出一個積項，商 P 和除式 Q 不共用任何變數，正相和反相視為同一變數。求商時，對 Q 的每個積項各做一份候選清單：從 F 中包含該積項所有文字的項去掉這些文字，得到可能的乘數。取所有清單的交集，再排除和 Q 共用變數的乘數。乘回去後未配對的項就是餘式。</p>
+<p>考慮以下兩個已展開的輸出。</p>
+<p><strong>Y=A′CD+ABD+E　　Z=A′CG+ABG+H.</strong></p>
+<p>先別選 D 或 G。工具可先對每個輸出掃一遍積項，記下每個文字出現在哪幾項。有至少兩項才值得試除，因為這一輪要找的是可重用的多項子式。Y 的 A′、C、A、B、E 都只出現一次，D 出現兩次。Z 的 A′、C、A、B、H 都只出現一次，G 出現兩次。每個候選都用相同的步驟試除。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="由重複文字找候選核"><table data-reading-table="standard" aria-label="由重複文字找候選核">
+<thead>
+<tr>
+<th scope="col">輸出</th>
+<th scope="col">重複文字</th>
+<th scope="col">取出含它的積項</th>
+<th scope="col">各除掉一次後</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">Y</th>
+<td>D</td>
+<td>A′CD、ABD</td>
+<td>A′C、AB</td>
+</tr>
+<tr>
+<th scope="row">Z</th>
+<td>G</td>
+<td>A′CG、ABG</td>
+<td>A′C、AB</td>
+</tr>
+</tbody>
+</table></div>
+<p>取兩列商的積項交集。有至少兩個共同積項，就有一個可檢查的多項共用候選。本例正好兩列完全相同，交集給出 A′C+AB。A′ 與 A 是不同的文字，這兩項沒有共同文字，所以兩個商都是無共同立方體的核（cube-free kernel）。D 與 G 是對應的共核（co-kernel）。較大的式子還可在商裡繼續找重複文字，找更深一層的核。</p>
+<p>拿這個核反過來當除式 Q=A′C+AB，在 Y 中找能同時配對 A′C 與 AB 的乘數。兩項都只差同一個 D，所以商是 D，餘式是 E。對 Z 同樣得到商 G、餘式 H。因此可將 Q 做成一個節點。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 213" role="img" aria-label="抽取前兩個輸出各寫一次相同子式，抽取後由 Q 同時連到 Y 和 Z" width="400" height="213" data-lesson-diagram=""><title>A single shared node feeds outputs Y and Z</title><g font-family="Arial,sans-serif" fill="#203838"><text x="14" y="19" font-size="15" font-weight="bold" fill="#626d65">Expanded  ·  14 literals</text><text x="14" y="50" font-size="19" font-weight="bold">Y = A′CD + ABD + E</text><text x="14" y="79" font-size="19" font-weight="bold">Z = A′CG + ABG + H</text><path d="M 14 97 H 386" stroke="#b9c8bb"/><text x="14" y="125" font-size="15" font-weight="bold" fill="#626d65">Shared  ·  10 literals</text><rect x="14" y="151" width="142" height="43" rx="3" fill="none" stroke="#23665a" stroke-width="2"/><text x="24" y="179" font-size="19" font-weight="bold">Q = A′C + AB</text><path d="M 156 173 H 182 V 152 H 216 M 182 173 V 194 H 216" fill="none" stroke="#23665a" stroke-width="2"/><path d="m 216 152 -8 -4 v 8 z m 0 42 -8 -4 v 8 z" fill="#23665a"/><text x="225" y="158" font-size="19" font-weight="bold">Y = DQ + E</text><text x="225" y="200" font-size="19" font-weight="bold">Z = GQ + H</text></g></svg><figcaption>抽取前兩個輸出各寫一次相同子式，抽取後由 Q 同時連到 Y 和 Z</figcaption></figure>
+<p><strong>Q=A′C+AB　　Y=DQ+E　　Z=GQ+H.</strong></p>
+<p>先以式子裡出現的文字數衡量。抽取前每個輸出各 7 個，共 14 個。抽取後 Q 有 4 個，兩個輸出各 3 個，共 10 個。把後式展開會回到原式，所以所有輸入組合的兩個輸出都必須一致。</p>
+</section>
+<section id="cost"><h2>抽取之後還要看哪些代價？</h2>
+<p>若將共用節點 Q 保留到映射階段，兩處會讀同一個訊號，扇出與路徑層數可能改變。要判斷實體面積或延遲，仍需用目標元件庫完成映射，再依負載和路徑量測。文字數適合比較這一步的代數改寫。</p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>若 Z=A′C+ABG+H，能直接抽出同一個 Q 嗎？</p><details><summary>看解答</summary><p>配對 A′C 得到乘數 1，配對 AB 得到 G。兩項沒有同一個代數乘數，所以這一步無法直接抽取完整的 Q。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>台科 CS5140，L16《Multi-level Logic Optimization》PDF 第 9–14、16–22、26–34、38–42、49–54 頁。雙輸出算例與圖為自製。</p><p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=lecture-matrix">重做講義的核心矩陣與共同項抽取</a></p></section>
+<aside aria-label="課程進度"><p><a href="/principle-explorer-pages/vlsi-design/technology-mapping/">下一單元 U4 技術映射</a>。U4 以同一個 Q=A′C+AB 比較元件庫的匹配、面積與到達時間。</p></aside>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=kernels">試走重複文字、試除到共用 Q</a> · <a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-design&amp;lab=kernels&amp;preset=lecture">操作講義的核心萃取例</a></p>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-design/espresso/">上一篇</a> <a href="/principle-explorer-pages/vlsi-design/logic-optimization/">返回單元</a> </nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script><script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body></html>

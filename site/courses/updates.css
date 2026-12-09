@@ -1,0 +1,40 @@
+.updates-page {
+  margin:0;background:var(--course-paper);color:var(--course-ink);
+  font:1rem/1.65 var(--course-font);
+}
+.updates-page [hidden] {display:none}
+.updates-page a {color:var(--course-action);text-underline-offset:.2em}
+.updates-page :is(a,select):focus-visible {outline:3px solid var(--course-focus);outline-offset:3px}
+.updates-site-header {border-block-end:1px solid var(--course-line);background:var(--course-surface)}
+.updates-site-header nav,.updates-page main {
+  max-width:56rem;margin-inline:auto;padding-inline:var(--course-gutter);
+}
+.updates-site-header a {display:inline-flex;align-items:center;min-height:50px;font-weight:750}
+.updates-page main {padding-block:clamp(1.7rem,5vw,3.7rem) 4rem}
+.updates-intro h1 {margin:0;font:760 clamp(2.1rem,5vw,3.6rem)/1.2 var(--course-display)}
+.updates-intro p {margin:.55rem 0 1.3rem;color:var(--course-muted)}
+.updates-tools {display:flex;flex-wrap:wrap;align-items:end;gap:.4rem 1.1rem}
+.updates-filters {display:flex;flex-wrap:wrap;gap:.55rem .7rem;min-width:0}
+.updates-filter {display:grid;gap:.1rem;min-width:0}
+.updates-filter label {font-size:.9rem;font-weight:700}
+.updates-filters select {
+  min-block-size:44px;box-sizing:border-box;max-inline-size:100%;padding:.25rem .4rem;
+  border:1px solid var(--course-control-line);border-radius:var(--course-radius);
+  color:var(--course-ink);background:var(--course-surface);font:inherit;font-size:1rem;
+}
+.updates-rss {display:inline-flex;align-items:center;min-block-size:44px}
+.updates-count {margin:1rem 0 .35rem;color:var(--course-muted);font-size:.9rem}
+.updates-archive {list-style:none;margin:0;padding:0;border-block-start:2px solid var(--course-ink)}
+.updates-archive li {
+  display:grid;grid-template-columns:7.2rem minmax(0,1fr);gap:.6rem;
+  align-items:baseline;padding:.65rem .1rem;border-block-end:1px solid var(--course-line);
+}
+.updates-archive time {color:var(--course-muted);font:550 .91rem/1.5 var(--course-mono)}
+.updates-entry p {margin:0;color:var(--course-muted);font-size:.86rem}
+.updates-entry a {
+  display:inline-flex;align-items:center;min-block-size:44px;
+  font:720 clamp(1.05rem,2vw,1.22rem)/1.4 var(--course-display);overflow-wrap:anywhere;
+}
+@media(max-width:550px) {
+  .updates-archive li {grid-template-columns:minmax(0,1fr);gap:.2rem}
+}

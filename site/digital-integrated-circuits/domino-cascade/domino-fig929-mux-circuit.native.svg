@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 537" role="img" aria-label="圖 9.29：兩組各四條 S、D 串接支路共用預充時脈；W0、W1 接有反相輸入的 OR。" font-family="system-ui,sans-serif" font-size="18" fill="#26483f"><rect width="800" height="537" fill="#fffdf7"/><g class="schem"><style>.schem path,.gate-bubble{stroke:#26483f;stroke-width:2.3;stroke-linejoin:round;stroke-linecap:round}.mos-device path{fill:none}.gate-bubble{fill:#fffdf7}</style><text x="18" y="109" font-size="15">bank 0</text><text x="331" y="33" text-anchor="middle">VDD</text><path d="M331 38V45" data-net="vdd" fill="none" /><g data-mos="MP0" data-d="w0" data-g="phi" data-s="vdd"><g class="mos-device" data-device="MP0" data-type="p" data-state="off" transform="translate(331 61)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g></g><path d="M331 77V109" data-net="w0" fill="none" /><circle cx="331" cy="109" r="3" fill="#26483f"/><path d="M22 61H279" data-net="phi" fill="none" /><text x="11" y="67" text-anchor="middle">φ</text><path d="M151 109H565" data-net="w0" fill="none" /><text x="576" y="101" >W0</text><path d="M151 226H511" data-net="0" fill="none" /><path d="M331 226v7m-11 0h22m-18 5h14m-10 5h6" data-net="0" fill="none" /><circle cx="331" cy="226" r="3" fill="#26483f"/><path d="M151 109V122" data-net="w0" fill="none" /><circle cx="151" cy="109" r="3" fill="#26483f"/><g data-mos="MS0" data-d="w0" data-g="s0" data-s="n0"><g class="mos-device" data-device="MS0" data-type="n" data-state="off" transform="translate(151 138)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g></g><path d="M151 154V179" data-net="n0" fill="none" /><g data-mos="MD0" data-d="n0" data-g="d0" data-s="0"><g class="mos-device" data-device="MD0" data-type="n" data-state="off" transform="translate(151 195)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g></g><path d="M151 211V226" data-net="0" fill="none" /><circle cx="151" cy="226" r="3" fill="#26483f"/><path d="M98 138H113" data-net="s0" fill="none" /><text x="89" y="143" text-anchor="end">S0</text><path d="M98 195H113" data-net="d0" fill="none" /><text x="89" y="200" text-anchor="end">D0</text><path d="M271 109V122" data-net="w0" fill="none" /><circle cx="271" cy="109" r="3" fill="#26483f"/><g data-mos="MS1" data-d="w0" data-g="s1" data-s="n1"><g class="mos-device" data-device="MS1" data-type="n" data-state="off" transform="translate(271 138)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g></g><path d="M271 154V179" data-net="n1" fill="none" /><g data-mos="MD1" data-d="n1" data-g="d1" data-s="0"><g class="mos-device" data-device="MD1" data-type="n" data-state="off" transform="translate(271 195)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g></g><path d="M271 211V226" data-net="0" fill="none" /><circle cx="271" cy="226" r="3" fill="#26483f"/><path d="M218 138H233" data-net="s1" fill="none" /><text x="209" y="143" text-anchor="end">S1</text><path d="M218 195H233" data-net="d1" fill="none" /><text x="209" y="200" text-anchor="end">D1</text><path d="M391 109V122" data-net="w0" fill="none" /><circle cx="391" cy="109" r="3" fill="#26483f"/><g data-mos="MS2" data-d="w0" data-g="s2" data-s="n2"><g class="mos-device" data-device="MS2" data-type="n" data-state="off" transform="translate(391 138)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g></g><path d="M391 154V179" data-net="n2" fill="none" /><g data-mos="MD2" data-d="n2" data-g="d2" data-s="0"><g class="mos-device" data-device="MD2" data-type="n" data-state="off" transform="translate(391 195)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g></g><path d="M391 211V226" data-net="0" fill="none" /><circle cx="391" cy="226" r="3" fill="#26483f"/><path d="M338 138H353" data-net="s2" fill="none" /><text x="329" y="143" text-anchor="end">S2</text><path d="M338 195H353" data-net="d2" fill="none" /><text x="329" y="200" text-anchor="end">D2</text><path d="M511 109V122" data-net="w0" fill="none" /><circle cx="511" cy="109" r="3" fill="#26483f"/><g data-mos="MS3" data-d="w0" data-g="s3" data-s="n3"><g class="mos-device" data-device="MS3" data-type="n" data-state="off" transform="translate(511 138)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g></g><path d="M511 154V179" data-net="n3" fill="none" /><g data-mos="MD3" data-d="n3" data-g="d3" data-s="0"><g class="mos-device" data-device="MD3" data-type="n" data-state="off" transform="translate(511 195)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g></g><path d="M511 211V226" data-net="0" fill="none" /><circle cx="511" cy="226" r="3" fill="#26483f"/><path d="M458 138H473" data-net="s3" fill="none" /><text x="449" y="143" text-anchor="end">S3</text><path d="M458 195H473" data-net="d3" fill="none" /><text x="449" y="200" text-anchor="end">D3</text><text x="18" y="361" font-size="15">bank 1</text><text x="331" y="285" text-anchor="middle">VDD</text><path d="M331 290V297" data-net="vdd" fill="none" /><g data-mos="MP1" data-d="w1" data-g="phi" data-s="vdd"><g class="mos-device" data-device="MP1" data-type="p" data-state="off" transform="translate(331 313)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g></g><path d="M331 329V361" data-net="w1" fill="none" /><circle cx="331" cy="361" r="3" fill="#26483f"/><path d="M22 313H279" data-net="phi" fill="none" /><text x="11" y="319" text-anchor="middle">φ</text><path d="M151 361H565" data-net="w1" fill="none" /><text x="576" y="353" >W1</text><path d="M151 478H511" data-net="0" fill="none" /><path d="M331 478v7m-11 0h22m-18 5h14m-10 5h6" data-net="0" fill="none" /><circle cx="331" cy="478" r="3" fill="#26483f"/><path d="M151 361V374" data-net="w1" fill="none" /><circle cx="151" cy="361" r="3" fill="#26483f"/><g data-mos="MS4" data-d="w1" data-g="s4" data-s="n4"><g class="mos-device" data-device="MS4" data-type="n" data-state="off" transform="translate(151 390)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g></g><path d="M151 406V431" data-net="n4" fill="none" /><g data-mos="MD4" data-d="n4" data-g="d4" data-s="0"><g class="mos-device" data-device="MD4" data-type="n" data-state="off" transform="translate(151 447)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g></g><path d="M151 463V478" data-net="0" fill="none" /><circle cx="151" cy="478" r="3" fill="#26483f"/><path d="M98 390H113" data-net="s4" fill="none" /><text x="89" y="395" text-anchor="end">S4</text><path d="M98 447H113" data-net="d4" fill="none" /><text x="89" y="452" text-anchor="end">D4</text><path d="M271 361V374" data-net="w1" fill="none" /><circle cx="271" cy="361" r="3" fill="#26483f"/><g data-mos="MS5" data-d="w1" data-g="s5" data-s="n5"><g class="mos-device" data-device="MS5" data-type="n" data-state="off" transform="translate(271 390)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g></g><path d="M271 406V431" data-net="n5" fill="none" /><g data-mos="MD5" data-d="n5" data-g="d5" data-s="0"><g class="mos-device" data-device="MD5" data-type="n" data-state="off" transform="translate(271 447)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g></g><path d="M271 463V478" data-net="0" fill="none" /><circle cx="271" cy="478" r="3" fill="#26483f"/><path d="M218 390H233" data-net="s5" fill="none" /><text x="209" y="395" text-anchor="end">S5</text><path d="M218 447H233" data-net="d5" fill="none" /><text x="209" y="452" text-anchor="end">D5</text><path d="M391 361V374" data-net="w1" fill="none" /><circle cx="391" cy="361" r="3" fill="#26483f"/><g data-mos="MS6" data-d="w1" data-g="s6" data-s="n6"><g class="mos-device" data-device="MS6" data-type="n" data-state="off" transform="translate(391 390)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g></g><path d="M391 406V431" data-net="n6" fill="none" /><g data-mos="MD6" data-d="n6" data-g="d6" data-s="0"><g class="mos-device" data-device="MD6" data-type="n" data-state="off" transform="translate(391 447)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g></g><path d="M391 463V478" data-net="0" fill="none" /><circle cx="391" cy="478" r="3" fill="#26483f"/><path d="M338 390H353" data-net="s6" fill="none" /><text x="329" y="395" text-anchor="end">S6</text><path d="M338 447H353" data-net="d6" fill="none" /><text x="329" y="452" text-anchor="end">D6</text><path d="M511 361V374" data-net="w1" fill="none" /><circle cx="511" cy="361" r="3" fill="#26483f"/><g data-mos="MS7" data-d="w1" data-g="s7" data-s="n7"><g class="mos-device" data-device="MS7" data-type="n" data-state="off" transform="translate(511 390)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g></g><path d="M511 406V431" data-net="n7" fill="none" /><g data-mos="MD7" data-d="n7" data-g="d7" data-s="0"><g class="mos-device" data-device="MD7" data-type="n" data-state="off" transform="translate(511 447)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g></g><path d="M511 463V478" data-net="0" fill="none" /><circle cx="511" cy="478" r="3" fill="#26483f"/><path d="M458 390H473" data-net="s7" fill="none" /><text x="449" y="395" text-anchor="end">S7</text><path d="M458 447H473" data-net="d7" fill="none" /><text x="449" y="452" text-anchor="end">D7</text><path d="M565 109H629V233H662" data-net="w0" fill="none" /><path d="M565 361H629V259H662" data-net="w1" fill="none" /><circle cx="667" cy="233" r="5" fill="#fffdf7" stroke="#26483f" stroke-width="2.3"/><circle cx="667" cy="259" r="5" fill="#fffdf7" stroke="#26483f" stroke-width="2.3"/><path d="M672 219Q713 219 736 246Q713 273 672 273Q682 246 672 219Z" data-net="nand" fill="none" /><text x="700" y="252" text-anchor="middle">H</text><path d="M736 246H763" data-net="y" fill="none" /><text x="770" y="253" >Y</text><text x="714" y="302" text-anchor="middle" font-size="14">反相輸入 OR ≡ NAND</text><text x="714" y="325" text-anchor="middle" font-size="14">H：講義標示 HI-skew</text><text x="690" y="350" text-anchor="middle" font-size="14">網表採 CMOS NAND</text><text x="405" y="519" text-anchor="middle" font-size="16">每組四條並聯 S、D 串接支路；兩組都沒有時脈控制的底部 NMOS。</text></g></svg>

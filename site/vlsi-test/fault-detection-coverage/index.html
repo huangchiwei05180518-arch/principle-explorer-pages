@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>偵測矩陣與故障覆蓋率：每一欄怎麼填？｜原理探索所</title>
+<meta name="description" content="先固定故障清單、輸入和觀測點。對每一個向量 v 先算正常輸出，再逐一注入清單中的單一故障 f，重算同一個輸出。兩邊都是已知值且不同，矩陣的 (v,f) 就填 1。若同為已知值，且沒有任何觀測點不同，就填 0。有 X 而又沒有已知差異時，可記為未確定。這裡用穩態二進位向量，表內只有 0 和 1。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="故障覆蓋率|Fault Coverage|偵測矩陣">偵測矩陣與故障覆蓋率：每一欄怎麼填？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-test/previews/fault-detection-coverage.svg" width="520" height="140" alt="偵測矩陣與故障覆蓋率：每一欄怎麼填？" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">先固定故障清單、輸入和觀測點。對每一個向量 v 先算正常輸出，再逐一注入清單中的單一故障 f，重算同一個輸出。兩邊都是已知值且不同，矩陣的 (v,f) 就填 1。若同為已知值，且沒有任何觀測點不同，就填 0。有 X 而又沒有已知差異時，可記為未確定。這裡用穩態二進位向量，表內只有 0 和 1。</p>
+<section id="fault-universe"><h2>用同一個多工器定分母</h2>
+<p>延用 N=NOT A、U=A AND B、W=N AND C、Y=U OR W。故障清單包含七個唯一訊號 A、B、C、N、U、W、Y 的 SA0／SA1。A 是唯一扇出到兩個閘的訊號，再把 A→N、A→U 兩條分支各列入 SA0／SA1，共 18 個。只接到一個接收端的網路留一個注入位置，末端觀測器也不另算一組。換了注入清單，就必須重新交代分母。</p>
+<p>先挑四欄核對。v=111 時正常 Y=1。注入 A 線幹 SA0 後改走 C，Y 仍為 1。改成 A→U 分支 SA0，N 仍為 0，Y 降為 0。這是同一列中前兩個故障得到 0 和 1 的原因。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="用同一個多工器定分母"><table data-reading-table="standard" aria-label="用同一個多工器定分母">
+<thead>
+<tr>
+<th scope="col">ABC</th>
+<th style="text-align:right" scope="col">正常 Y</th>
+<th style="text-align:right" scope="col">A/0</th>
+<th style="text-align:right" scope="col">A→U/0</th>
+<th style="text-align:right" scope="col">C/0</th>
+<th style="text-align:right" scope="col">Y/0</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>000</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>001</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>010</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>011</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>100</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>101</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td>110</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+</tr>
+<tr>
+<td>111</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+</tr>
+</tbody>
+</table></div>
+<p><a href="/principle-explorer-pages/vlsi-test/downloads/test-mux-detection-matrix.csv" download="">下載完整 8×18 偵測矩陣</a>。匯入試算表時，可把 ABC 欄指定為文字以保留開頭的 0。</p>
+</section>
+<section id="coverage"><h2>按欄合併結果</h2>
+<p>要知道一組向量偵測了幾個故障，就對每欄做 OR。比如選 011、110，這四欄都至少亮一次。Y/0 亮了兩次，仍只記為一個被偵測的故障。回到完整 18 欄，011 偵測 C/0、N/0、W/0、Y/0、A→N/1，110 偵測 A/0、B/0、U/0、Y/0、A→U/0。兩組各 5 個，唯一交集是 Y/0，合計 9 個，覆蓋率 9/18=50%。</p>
+<p>沒被目前向量偵測，表示需要繼續找。只有在合法向量空間已窮舉，或有等效的不可滿足證明後，才能宣告某個故障不可測。做報告時可同列偵測數、證明不可測數、未判定數。若另報扣除不可測故障後的比例，就把調整後分母一起寫出來。</p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>只留下 111，表中的哪兩個故障欄會被偵測？</p><details><summary>看解答</summary><p>A→U/0 與 Y/0。完整故障清單還有 B/0 與 U/0 也能被 111 偵測。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>李建模《VLSI Test》3.6 PDF 第 2–5 頁。矩陣與故障位置沿用本課多工器與 18 個單一固定值故障。</p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-test/fault-models/">上一篇</a> <a href="/principle-explorer-pages/vlsi-test/fault-coverage-and-simulation/">返回單元</a> <a href="/principle-explorer-pages/vlsi-test/fault-equivalence-dominance/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

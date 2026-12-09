@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>機率法的平均證明：隨機分組與割｜原理探索所</title><meta name="description" content="從跨組邊數的平均證明好分組存在，再逐點選出一組。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/combinatorics/">組合數學</a> / <a href="/principle-explorer-pages/mathematics/combinatorics/probabilistic-method/">機率法的存在證明</a></p>
+<h1>機率法的平均證明：隨機分組與割</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/combinatorics/covers/probabilistic-method-average-cut.svg" width="650" height="166" alt="從跨組邊數的平均證明好分組存在，再逐點選出一組。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead"><strong>機率法</strong>先替所有候選解選一種隨機方式，再從平均推知至少有一個候選解夠好。想數跨到另一組的連線時，每條線只記一個 0 或 1。把各線的平均加起來，就能給整個分組的保證。</p></header>
+<section id="cut-indicators">
+<h2 data-topic-terms="割的指示變數">把跨組邊數拆成許多個零或一</h2>
+<p>給一張有限無向簡單圖，將每個頂點各自擲一枚公平硬幣，分到左組或右組。橫跨兩組的邊集合稱為<strong>割</strong>。令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mi>e</mi></msub><annotation encoding="application/x-tex">X_e</annotation></semantics></math> 在邊 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>e</mi><annotation encoding="application/x-tex">e</annotation></semantics></math> 跨組時等於 1，否則等於 0。割的邊數是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>=</mo><msub><mo>∑</mo><mi>e</mi></msub><msub><mi>X</mi><mi>e</mi></msub></mrow><annotation encoding="application/x-tex">X=\sum_e X_e</annotation></semantics></math>。</p>
+<p>一條邊的兩個端點各擲一次，橫跨兩組的情況是左–右或右–左，共四種等可能結果中的兩種。因此每條邊平均貢獻 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math>。若圖有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>m</mi><annotation encoding="application/x-tex">m</annotation></semantics></math> 條邊，由期望的線性性得到</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="double-struck">𝔼</mi><mi>X</mi><mo>=</mo><munder><mo>∑</mo><mi>e</mi></munder><mi mathvariant="double-struck">𝔼</mi><msub><mi>X</mi><mi>e</mi></msub><mo>=</mo><mi>m</mi><mi>/</mi><mn>2</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+\mathbb E X=\sum_e\mathbb E X_e=m/2.
+</annotation></semantics></math></p>
+<p>這裡用到兩端的擲法獨立，才能算一條邊跨組的機率。把全圖各邊的期望相加，則不用假設各邊的結果彼此獨立。</p>
+
+</section>
+<section id="averaging-existence">
+<h2 data-topic-terms="機率法的平均證明|probabilistic method averaging">由整數平均得到存在保證</h2>
+<p>如果每種分組跨組邊數都小於 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">m/2</annotation></semantics></math>，它們的平均也會小於 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">m/2</annotation></semantics></math>，和前面算出的結果矛盾。至少有一種分組跨組邊數達到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">m/2</annotation></semantics></math>。邊數是整數，因此可以說至少有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">⌈</mo><mi>m</mi><mi>/</mi><mn>2</mn><mo form="postfix" stretchy="false">⌉</mo></mrow><annotation encoding="application/x-tex">\lceil m/2\rceil</annotation></semantics></math> 條。</p>
+<p>六個位置任兩點都連線，共 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>15</mn><annotation encoding="application/x-tex">15</annotation></semantics></math> 條邊。平均是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>15</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">15/2</annotation></semantics></math>，保證某個分組至少切到 8 條。實際上分成三對三會切到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>⋅</mo><mn>3</mn><mo>=</mo><mn>9</mn></mrow><annotation encoding="application/x-tex">3\cdot3=9</annotation></semantics></math> 條。平均給的是存在保證，實際最好的分組可能擁有更多跨組邊。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 175" role="img" aria-label="Partition six vertices into groups of three. There are nine edges from one group to the other." data-lesson-diagram>
+<text x="75" y="23" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">Left</text>
+<text x="269" y="23" fill="#234638" font-family="system-ui,sans-serif" font-size="14" text-anchor="middle">Right</text>
+<polyline points="75.00,53.00 269.00,53.00" fill="none" stroke="#2c7261" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="75.00,53.00 269.00,94.00" fill="none" stroke="#2c7261" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="75.00,53.00 269.00,135.00" fill="none" stroke="#2c7261" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="75.00,94.00 269.00,53.00" fill="none" stroke="#2c7261" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="75.00,94.00 269.00,94.00" fill="none" stroke="#2c7261" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="75.00,94.00 269.00,135.00" fill="none" stroke="#2c7261" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="75.00,135.00 269.00,53.00" fill="none" stroke="#2c7261" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="75.00,135.00 269.00,94.00" fill="none" stroke="#2c7261" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="75.00,135.00 269.00,135.00" fill="none" stroke="#2c7261" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="75.00" cy="53.00" r="10" fill="#eff3e8" stroke="#2c7261" stroke-width="2"/>
+<text x="75" y="57" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">1</text>
+<circle cx="75.00" cy="94.00" r="10" fill="#eff3e8" stroke="#2c7261" stroke-width="2"/>
+<text x="75" y="98" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">2</text>
+<circle cx="75.00" cy="135.00" r="10" fill="#eff3e8" stroke="#2c7261" stroke-width="2"/>
+<text x="75" y="139" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">3</text>
+<circle cx="269.00" cy="53.00" r="10" fill="#eff3e8" stroke="#a34b30" stroke-width="2"/>
+<text x="269" y="57" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">4</text>
+<circle cx="269.00" cy="94.00" r="10" fill="#eff3e8" stroke="#a34b30" stroke-width="2"/>
+<text x="269" y="98" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">5</text>
+<circle cx="269.00" cy="135.00" r="10" fill="#eff3e8" stroke="#a34b30" stroke-width="2"/>
+<text x="269" y="139" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">6</text>
+<text x="172" y="164" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">9 crossing edges</text>
+</svg><figcaption>圖中只保留跨組的邊。兩組各有三點，每個左點都連到三個右點，共九條。</figcaption></figure>
+</section>
+<section id="conditional-expectation-cut">
+<h2 data-topic-terms="條件期望找割">逐一分組，也能保住目前的平均</h2>
+<p>固定若干頂點的組別後，把未固定的頂點仍視為擲硬幣。這時的期望，等於下一個頂點分左或分右之後的兩個期望的平均。因此，兩個分支至少有一個能保住目前的期望。每一步都選期望較大的分支，全部分完時，最後的邊數就是那時的期望，仍至少是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">m/2</annotation></semantics></math>。</p>
+<p>六點完全圖中，仍有未固定端點的邊跨組機率是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math>。當我們固定下一個頂點，只有它和其他已分好的頂點之間的邊會改變貢獻。把它放進目前人較少的一組，就會連到較多對組頂點。一路這樣做，得到三對三。一般圖要比較它和兩組已分好鄰居之間的邊數。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜縮成三角形</h2>
+<p>三個頂點兩兩相連。隨機分組時，兩條邊已知都跨組，第三條邊還可能跨組嗎？至少能切到幾條邊？</p>
+<details class="note"><summary>核對答案</summary><p>兩條跨組邊共有一個頂點，另外兩個端點都在它的對組，因此它們彼此相連的第三條邊必定不跨組。三條邊的跨組結果不能同時獨立，期望仍是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">3/2</annotation></semantics></math>，故至少有一種分組切到 2 條，把一個頂點單獨分一組即可。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>陽明交大 Introduction to Combinatorics 第 15 講，本地 PDF 第 1–2 頁。平均保證與期望線性性依講義整理，割的六點算例與逐點分組為本文自編。</p><p><a href="/principle-explorer-pages/mathematics/combinatorics/probabilistic-method/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/combinatorics/first-moment-ramsey-bound/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

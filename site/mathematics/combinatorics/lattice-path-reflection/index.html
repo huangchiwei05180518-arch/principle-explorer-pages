@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>第一次越界與 Catalan 數｜原理探索所</title>
+<meta name="description" content="沿用六格的 0 和 1，把 0 當成向東、1 當成向北。三東三北能排出 20 條路。若途中只能走在對角線上或下方，只要抓到第一次越界，就能數出該扣掉幾條。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/combinatorics/figures.css">
+</head>
+<body class="reading-width-pilot">
+<main data-article-body id="main">
+<header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/combinatorics/">組合數學</a> / <a href="/principle-explorer-pages/mathematics/combinatorics/restricted-strings-and-paths/">受限字串與格點路徑</a></p>
+<h1>第一次越界與 Catalan 數</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/combinatorics/previews/reflection.svg" width="650" height="160" alt="一條從原點出發就越界的路，交換第一步方向後移到對角線下方。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">沿用六格的 0 和 1，把 0 當成向東、1 當成向北。三東三北能排出 20 條路。若途中只能走在對角線上或下方，只要抓到第一次越界，就能數出該扣掉幾條。</p>
+</header>
+
+<section id="prefix-condition">
+<h2 data-topic-terms="前綴限制|格點路徑|Dyck 路徑|prefix condition|Dyck path|lattice path">每一步都要比較目前的東步和北步</h2>
+<p>從 (0, 0) 出發，0 向東一步，1 向北一步。前 <i>j</i> 個符號叫作長度為 <i>j</i> 的<strong>前綴</strong>。讀完它後到達的位置 (東步數, 北步數)，就是目前的座標。每個前綴的北步數都不超過東步數，就表示整條路都在對角線 <i>y</i>＝<i>x</i> 上或下方。碰到線還可以繼續走。在這種格點表示下，三東三北且全程符合條件的路就是大小為 3 的 Dyck 路徑。</p>
+<p>上一篇的六格 <code>100101</code> 沒有兩個 1 相鄰，卻在第一步走到 (0, 1)，立刻越界。反過來，<code>000111</code> 最後三步連續向北，但北步數始終沒有超過東步數，因此合格。兩個條件檢查的對象不同。</p>
+</section>
+
+<section id="first-crossing">
+<h2 data-topic-terms="第一次越界|反射原理|前綴反射|first crossing|reflection principle|prefix reflection">走到第一次越界，把這段方向互換</h2>
+<p>三個 0、三個 1 的排列有 C(6, 3)＝20 種。要數其中越界的路，先走到<strong>第一次北步數比東步數多 1</strong> 的位置。這是首次越界能到達的差值，因為每走一步，北步數減東步數的差只會加 1 或減 1。</p>
+<p>把從起點到該步為止的整段沿 <i>y</i>＝<i>x</i> 反射，也就是在這段把 0、1 互換。後段的步子按原方向接上。<code>100101</code> 第一步就越界，所以只需把第一個 1 改成 0，得到 <code>000101</code>。現在有四東兩北，終點從 (3, 3) 變為 (4, 2)。</p>
+<figure id="reader-visual" class="comb-figure" data-reader-visual>
+<div class="comb-panels">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 214" role="img" aria-label="原路從原點往北到 (0, 1) 時第一次越界，終點為 (3, 3)。" data-lesson-diagram>
+<text x="172" y="24" fill="#244238" font-size="17" font-weight="600" font-family="system-ui,sans-serif" text-anchor="middle">First crossing</text>
+<line x1="95" y1="180" x2="95" y2="60" stroke="#bacac0" stroke-width="1" />
+<line x1="135" y1="180" x2="135" y2="60" stroke="#bacac0" stroke-width="1" />
+<line x1="175" y1="180" x2="175" y2="60" stroke="#bacac0" stroke-width="1" />
+<line x1="215" y1="180" x2="215" y2="60" stroke="#bacac0" stroke-width="1" />
+<line x1="255" y1="180" x2="255" y2="60" stroke="#bacac0" stroke-width="1" />
+<line x1="95" y1="180" x2="255" y2="180" stroke="#bacac0" stroke-width="1" />
+<line x1="95" y1="140" x2="255" y2="140" stroke="#bacac0" stroke-width="1" />
+<line x1="95" y1="100" x2="255" y2="100" stroke="#bacac0" stroke-width="1" />
+<line x1="95" y1="60" x2="255" y2="60" stroke="#bacac0" stroke-width="1" />
+<line x1="95" y1="180" x2="215" y2="60" stroke="#546f63" stroke-width="1.7" stroke-dasharray="5 4"/>
+<polyline points="95,140 135,140 175,140 175,100 215,100 215,60" fill="none" stroke="#244238" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="95,180 95,140" fill="none" stroke="#974833" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="95" cy="140" r="5" fill="#fffdf7" stroke="#974833" stroke-width="2.2"/><circle cx="215" cy="60" r="4" fill="#244238"/>
+<text x="247" y="65" fill="#244238" font-size="14" font-weight="600" font-family="system-ui,sans-serif" text-anchor="middle">(3, 3)</text>
+<text x="80" y="200" fill="#4d675b" font-size="13" font-weight="600" font-family="system-ui,sans-serif" text-anchor="middle">(0, 0)</text>
+<text x="175" y="206" fill="#4d675b" font-size="14" font-weight="600" font-family="system-ui,sans-serif" text-anchor="middle">East →</text>
+<g transform="translate(64 125) rotate(-90)"><text x="0" y="0" fill="#4d675b" font-size="14" font-weight="600" font-family="system-ui,sans-serif" text-anchor="middle">North →</text></g>
+</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 214" role="img" aria-label="第一步反射到 (1, 0)，其餘各步方向不變，終點移到 (4, 2)。" data-lesson-diagram>
+<text x="172" y="24" fill="#244238" font-size="17" font-weight="600" font-family="system-ui,sans-serif" text-anchor="middle">Reflected prefix</text>
+<line x1="95" y1="180" x2="95" y2="60" stroke="#bacac0" stroke-width="1" />
+<line x1="135" y1="180" x2="135" y2="60" stroke="#bacac0" stroke-width="1" />
+<line x1="175" y1="180" x2="175" y2="60" stroke="#bacac0" stroke-width="1" />
+<line x1="215" y1="180" x2="215" y2="60" stroke="#bacac0" stroke-width="1" />
+<line x1="255" y1="180" x2="255" y2="60" stroke="#bacac0" stroke-width="1" />
+<line x1="95" y1="180" x2="255" y2="180" stroke="#bacac0" stroke-width="1" />
+<line x1="95" y1="140" x2="255" y2="140" stroke="#bacac0" stroke-width="1" />
+<line x1="95" y1="100" x2="255" y2="100" stroke="#bacac0" stroke-width="1" />
+<line x1="95" y1="60" x2="255" y2="60" stroke="#bacac0" stroke-width="1" />
+<line x1="95" y1="180" x2="215" y2="60" stroke="#546f63" stroke-width="1.7" stroke-dasharray="5 4"/>
+<polyline points="135,180 175,180 215,180 215,140 255,140 255,100" fill="none" stroke="#244238" stroke-width="3.1" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="95,180 135,180" fill="none" stroke="#286d63" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="135" cy="180" r="5" fill="#fffdf7" stroke="#286d63" stroke-width="2.2"/><circle cx="255" cy="100" r="4" fill="#244238"/>
+<text x="287" y="105" fill="#244238" font-size="14" font-weight="600" font-family="system-ui,sans-serif" text-anchor="middle">(4, 2)</text>
+<text x="80" y="200" fill="#4d675b" font-size="13" font-weight="600" font-family="system-ui,sans-serif" text-anchor="middle">(0, 0)</text>
+<text x="175" y="206" fill="#4d675b" font-size="14" font-weight="600" font-family="system-ui,sans-serif" text-anchor="middle">East →</text>
+<g transform="translate(64 125) rotate(-90)"><text x="0" y="0" fill="#4d675b" font-size="14" font-weight="600" font-family="system-ui,sans-serif" text-anchor="middle">North →</text></g>
+</svg>
+</div>
+<figcaption>兩個圓圈各標出一條路的前綴終點，虛線是對角線。後五步的方向完全相同，在各自的第一步落點接起。</figcaption>
+</figure>
+<p>假如越界前綴含 <i>a</i> 個東步，它就含 <i>a</i>＋1 個北步。互換後前綴多一個東步、少一個北步，後段不變。原本各有 <i>n</i> 步的路，反射後便有 <i>n</i>＋1 個東步、<i>n</i>−1 個北步。</p>
+</section>
+
+<section id="reverse-reflection">
+<h2 data-topic-terms="反射雙射|反向還原|reverse reflection|reflection bijection">在新路上也找得到同一個切點</h2>
+<p>給任意 <i>n</i>＋1 東、<i>n</i>−1 北的路。它從兩種步數相等開始，終點時東步數多 2，因此一定經過東步數第一次多 1 的位置。把到這一步為止的前綴互換方向，就回到 <i>n</i> 東、<i>n</i> 北。</p>
+<p>在新路到達切點前，東步數從未超過北步數。翻回去後，切點前的北步數也就從未超過東步數，而切點正好是北步第一次多 1。原路反射時亦然，首次越界前的北步數從未超過東步數，所以反射後切點正是東步第一次多 1 的位置。兩個操作會找到同一個切點，再交換一次就復原。</p>
+</section>
+
+<section id="catalan-count">
+<h2 data-topic-terms="Catalan 數|卡塔蘭數|卡特蘭數|Catalan numbers|Catalan count">從全部路徑扣掉越界的</h2>
+<p>原路共 2<i>n</i> 步。反射後，從同樣的 2<i>n</i> 步中挑 <i>n</i>−1 步向北，就數完所有越界路徑的對應物。用 <i>C</i><sub><i>n</i></sub> 記第 <i>n</i> 個<strong>Catalan 數</strong>。對 <i>n</i> ≥ 1，有</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML">
+<mrow><msub><mi>C</mi><mi>n</mi></msub><mo>=</mo><mo>(</mo><mfrac linethickness="0"><mrow><mn>2</mn><mi>n</mi></mrow><mi>n</mi></mfrac><mo>)</mo><mo>−</mo><mo>(</mo><mfrac linethickness="0"><mrow><mn>2</mn><mi>n</mi></mrow><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mo>)</mo><mo>=</mo><mfrac><mn>1</mn><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></mfrac><mo>(</mo><mfrac linethickness="0"><mrow><mn>2</mn><mi>n</mi></mrow><mi>n</mi></mfrac><mo>)</mo></mrow>
+</math>
+<p>最後一步用到兩個組合數的比值 C(2<i>n</i>, <i>n</i>−1) ÷ C(2<i>n</i>, <i>n</i>)＝<i>n</i>／(<i>n</i>＋1)。<i>n</i>＝3 時，全部有 20 條、越界有 15 條，剩下 <strong>5 條</strong>。可以逐一核對 <code>000111</code>、<code>001011</code>、<code>001101</code>、<code>010011</code>、<code>010101</code>。<i>n</i>＝0 時只有停在原點的空路徑，所以 <i>C</i><sub>0</sub>＝1。</p>
+</section>
+
+<section id="practice" data-reader-check>
+<h2>自查｜越界在第三步，怎麼反射回去？</h2>
+<p>用同樣的六格，換成 <code>011001</code>。找第一次越界，畫出反射後的路，再從結果找切點還原。若改成各兩步，用相同方法算有幾條合格路徑。</p>
+<details class="note"><summary>核對切點、兩條路與計數</summary>
+<p>原路前三個點依序是 (1, 0)、(1, 1)、(1, 2)。第三步第一次越界，所以將前綴 <code>011</code> 換成 <code>100</code>，後段 <code>001</code> 照接，得到 <code>100001</code>。新路前三個點是 (0, 1)、(1, 1)、(2, 1)，第三步第一次東步多 1。互換這三步就還原。</p>
+<p>各兩步時，全部有 C(4, 2)＝6 條。越界的與三東一北一一對應，共 C(4, 1)＝4 條。合格的剩 2 條，分別是 <code>0011</code> 與 <code>0101</code>。</p>
+</details>
+</section>
+
+<footer>
+<h2>來源與回讀</h2>
+<p>前綴條件對照 Waterloo MATH 239 講義 <i>Introduction to Combinatorics</i>（2016 年 8 月 18 日）§2.9 習題 12、印刷頁 62。<a href="https://ocw.mit.edu/courses/18-212-algebraic-combinatorics-spring-2019/fb007b3a68f3519c1c4d7bbb5c27723a_MIT18_212S19_lec2.pdf#page=2">MIT 18.212 第 2 講，第 2 頁</a>用上下步沿首次碰到的邊界反射後段，得到同一個計數。本篇用東、北步反射前綴。</p>
+<p><a href="/principle-explorer-pages/mathematics/combinatorics/restricted-strings-and-paths/#article-directory">回單元文章目錄</a></p>
+<noscript><p><a href="/principle-explorer-pages/mathematics/combinatorics/restricted-binary-strings/">上一篇：固定個數的受限字串</a></p></noscript>
+</footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

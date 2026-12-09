@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="在同一張實拍照片調整全域門檻、分水嶺的種子與圖割的標記，觀察兩枚相接的硬幣如何被辨認。">
+  <title>實拍練習：兩枚相接的硬幣｜原理探索所</title>
+  <link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+  <link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+  <link rel="stylesheet" href="lesson.css">
+  <script src="/principle-explorer-pages/course-ui.js" defer></script>
+  <script src="/principle-explorer-pages/course-tools.js" defer></script>
+  <script src="comparison.js" type="module"></script>
+<link rel="stylesheet" href="/principle-explorer-pages/computer-vision/processing-figures.css"></head>
+<body data-atlas-domain="domain-cs">
+<main data-article-body>
+  <header>
+    <h1>實拍練習：兩枚相接的硬幣</h1>
+    <p class="lead">中央兩枚硬幣邊緣相接，銀幣的亮面又接近木桌。先試著把硬幣從背景挑出來，再想辦法沿著接觸處把兩枚分開。</p>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/computer-vision/previews/segmentation-comparison.svg" width="520" height="152" alt="相接的物件在二值遮罩中相連，分區後各有不同標籤。" fetchpriority="high" decoding="async">
+  <a class="article-cover-link" href="#comparison">看操作</a>
+</div>
+<!-- article-cover:end -->
+  </header>
+  <section id="comparison">
+    <h2>三種方法，同一張圖</h2>
+    <div class="coin-methods" id="coin-methods" role="group" aria-label="分割方法" hidden>
+      <button type="button" data-method="threshold" aria-pressed="true">全域門檻</button>
+      <button type="button" data-method="watershed" aria-pressed="false">分水嶺</button>
+      <button type="button" data-method="graphCut" aria-pressed="false">圖割</button>
+    </div>
+    <div class="coin-workbench">
+      <figure class="coin-stage">
+        <div class="coin-picture">
+          <img id="coin-photo" data-lesson-source-image src="coins.png" width="300" height="160" alt="中央兩枚硬幣相接，左邊偏銅色、右邊有明亮反光，照片上緣還露出其他硬幣的邊緣。">
+          <canvas id="coin-overlay" width="300" height="160" aria-hidden="true" hidden></canvas>
+        </div>
+      </figure>
+      <div class="coin-controls" id="coin-controls" hidden>
+        <button type="button" id="coin-toggle" aria-pressed="false">只看原圖</button>
+        <div class="coin-setting" data-setting="threshold">
+          <label for="coin-threshold">灰階 ≤ <output id="coin-level" for="coin-threshold">132</output> 算作前景</label>
+          <div class="coin-range">
+            <input type="range" id="coin-threshold" min="0" max="255" value="132">
+            <button type="button" id="coin-otsu">Otsu</button>
+          </div>
+        </div>
+        <div class="coin-setting" data-setting="watershed" role="group" aria-label="分水嶺種子" hidden>
+          <button type="button" data-choice="waterOne" aria-pressed="true">只在左幣放種子</button>
+          <button type="button" data-choice="waterTwo" aria-pressed="false">兩枚各放一個</button>
+        </div>
+        <div class="coin-setting" data-setting="graphCut" role="group" aria-label="指定右幣圖割標記" hidden>
+          <button type="button" data-choice="cutBoth" aria-pressed="true">右幣標前景 ＋</button>
+          <button type="button" data-choice="cutWrong" aria-pressed="false">右幣標背景 ×</button>
+        </div>
+        <p id="coin-status" role="status" aria-atomic="true"></p>
+      </div>
+    </div>
+    <p id="coin-error" role="status" hidden>分割資料載入失敗。你仍可以查看原圖與下方的比較。</p>
+    <noscript><p>下方文字可搭配上方原圖閱讀。開啟 JavaScript 後，可以調整門檻與標記。</p></noscript>
+  </section>
+  <section id="compare-evidence">
+    <h2>三種方法各需要什麼資訊？</h2>
+    <p>三種方法共用一張照片。全域門檻與圖割在選前景，這裡的分水嶺接著把前景分成個別物件。要比較準確率，得先統一能用的線索，定義同一項輸出任務，再用人工標註的結果作為基準。</p>
+    <ul>
+      <li><a href="/principle-explorer-pages/computer-vision/global-thresholding/">全域門檻</a>只看灰階。先按 Otsu，再慢慢調高門檻。注意銀幣反光逐漸被選入時，上緣其他硬幣和木桌陰影也會被選進來。</li>
+      <li><a href="/principle-explorer-pages/computer-vision/watershed-segmentation/">分水嶺</a>沿用圖割產生的前景遮罩，以到遮罩邊界的距離建立高度圖。比較一顆和兩顆種子，觀察接觸處何時出現分隔線。</li>
+      <li><a href="/principle-explorer-pages/computer-vision/graph-cut-segmentation/">二元圖割</a>從兩塊大致的硬幣區域起步，利用前景與背景標記及相鄰像素的顏色差異決定遮罩。試著把右幣標成背景，看標記處怎麼被挖空。兩枚都標對時，兩者仍共用同一個前景標籤。</li>
+    </ul>
+    <details>
+      <summary>如果要數硬幣，還缺什麼？</summary>
+      <p>把像素標成「硬幣」只能得到前景遮罩。要從接觸的前景裡數出兩枚，還得替每個物件分配不同標籤。這裡的分水嶺由使用者各放一顆種子，因此演示的是如何分開兩枚已定位的硬幣。</p>
+    </details>
+  </section>
+  <section id="reproduce">
+    <h2>重算遮罩</h2>
+    <p>網頁即時計算門檻。分水嶺和圖割切換的是同一張圖上預先運算的標記組合。圖割用 OpenCV GrabCut，以兩個圓作為大致前景，正負標記分別固定前景和背景。分水嶺取正確標記的圖割遮罩，先用 5 × 5 閉運算補小縫，再在距離圖上分區。</p>
+    <p>把<a href="coins.png" download>練習照片</a>與<a href="reproduce.py" download>重算程式</a>放在同一資料夾。安裝 <code>opencv-python</code>、<code>numpy</code>、<code>scikit-image</code> 後，執行 <code>python reproduce.py</code> 可輸出網頁所用的四份遮罩。</p>
+    <p>照片由 Pizzaschneider 拍攝。本站旋轉並裁切，照片及裁切版依同一授權提供。<a href="https://commons.wikimedia.org/wiki/File:Coin_graph.jpg">原始照片</a> · <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a></p>
+  </section>
+  <noscript><p><a href="/principle-explorer-pages/computer-vision/thresholding-unit/#extension">回影像分割單元</a></p></noscript>
+</main>
+</body>
+</html>

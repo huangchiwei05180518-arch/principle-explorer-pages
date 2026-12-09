@@ -1,0 +1,107 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>貝祖等式與輾轉相除法的回代｜原理探索所</title><meta name="description" content="把輾轉相除的算式倒過來讀，試著用整數次前進和後退湊出最大公因數；從一組係數說明哪些目標能達到、哪些絕不可能。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head>
+<body class="reading-width-pilot"><main data-article-body id="main">
+<header><p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/number-theory/">數論</a> / <a href="/principle-explorer-pages/mathematics/units/divisibility/">整除與最大公因數</a> / 第二篇</p>
+<h1 data-search-alias="怎麼用兩個原數湊出最大公因數？">貝祖等式與輾轉相除法的回代</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/article-covers/bezout.svg" width="520" height="152" alt="先向右走三次 30 到 90，再向左走 84，停在 6。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">知道最大公因數的值，不等於知道怎麼用兩個原數把它組合出來。本篇先證明一定找得到整數係數，再把上篇的除法倒過來讀。</p></header>
+<aside>上一篇<a href="/principle-explorer-pages/mathematics/number-theory/gcd/#algorithm">把 84 和 30 換成餘數來算</a>，知道最大公因數是 6。算出 6 和寫出怎麼走到 6，是兩件不同的事。這一篇請保留每一道除法，因為往回讀時，每一行都是一個替換規則。</aside>
+<section id="walk"><h2>整數線性組合</h2>
+<p>把固定的兩個整數 a、b 各乘一個整數再相加，所得的 as + bt 稱為<strong>整數線性組合</strong>。s、t 稱為係數，可以正、負或零。負係數的作用是減去該數的整數倍。</p></section>
+
+
+<section id="identity"><h2 data-topic-terms="貝祖等式|貝祖定理|Bézout identity|Bezout identity|Bézout’s identity|Bézout&#x27;s identity|Bezout&#x27;s identity">貝祖等式：最大公因數是線性組合</h2>
+<p>固定非負整數 a、b，至少一個不是 0，令 g = gcd(a,b)。<strong>貝祖等式（Bézout’s identity）</strong>說：存在整數 s、t，使 as + bt = g。這裡只說有一組係數，不表示係數唯一。</p>
+<p><strong>為什麼能造出係數：</strong>一開始 a = 1a + 0b、b = 0a + 1b。若目前的兩個數 U、V 已可用原數表示，下一個餘數是 R = U − qV。假設 U = ma + nb、V = pa + hb，則 R = (m − qp)a + (n − qh)b。新係數仍是整數。照這條規則，每一步的餘數都能追溯到原數。</p>
+<p><strong>為什麼造出的是同一個 g：</strong>上篇已證<a href="/principle-explorer-pages/mathematics/number-theory/gcd/#same-set">每回除法保留所有共同正因數</a>，且餘數會降到 0。因此最後的非零數正是 g。剛才的追溯保證可以把<strong>這個</strong>數寫成組合。</p>
+<p>也可以直接驗證某數是不是 gcd：若正數 c 能整除 a、b，又有人交出一組 as + bt = c，那麼每一個共同正因數都整除右邊這個 c，所以都不超過 c。這兩項證據加在一起，才保證 c 是最大公因數。</p>
+<h3 id="coprime-divisibility" data-topic-terms="互質整除|互質消去|coprime divisibility">互質時，整除可以怎麼消去或合併？</h3>
+<p>設 <i>a</i>、<i>b</i> 是正整數，且 gcd(<i>a</i>,<i>b</i>) = 1，稱為<strong>互質</strong>，兩數本身不必是質數。令 <i>c</i> 為任意整數。由貝祖等式，有整數 <i>s</i>、<i>t</i> 使 <i>as</i> + <i>bt</i> = 1。</p>
+<p><strong>消去。</strong> 若 <i>a</i> ∣ <i>bc</i>，把上式乘上 <i>c</i> 得 <i>c</i> = <i>asc</i> + <i>btc</i>。第一項有因數 <i>a</i>；第二項是 <i>bc</i> 的整數倍，也被 <i>a</i> 整除。兩項相加仍被 <i>a</i> 整除，所以 <i>a</i> ∣ <i>c</i>。</p>
+<p><strong>合併。</strong> 若 <i>a</i> ∣ <i>c</i> 而且 <i>b</i> ∣ <i>c</i>，先寫成 <i>c</i> = <i>bk</i>。因為 <i>a</i> ∣ <i>bk</i>，用剛才的消去得到 <i>a</i> ∣ <i>k</i>；所以 <i>c</i> 是 <i>ab</i> 的倍數。</p>
+<p><i>c</i> 可以是負數，也可以是 0。若原因數帶負號，以絕對值作正除數，整除條件不變；這裡不取 0 作除數。<a href="/principle-explorer-pages/mathematics/number-theory/fundamental-theorem-of-arithmetic/#euclid-lemma">質數整除乘積</a>是消去的特例：若質數 <i>p</i> 不整除 <i>b</i>，就有 gcd(<i>p</i>,<i>b</i>) = 1，因而能用同一判準。</p>
+<p class="article-source">教材：<a href="https://math.gordon.edu/ntic/ntic/section-bezout-id.html">Crisman 2024，命題 2.4.10（印頁 17）及習題 2.5.19</a>；互質消去亦見<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/99bdcf03b1cd4507047f1a6eea37dbd9_ln6.pdf#page=7">MIT 6.042J 第 6 週 §3.2 引理 3.4</a>。</p>
+</section>
+<section id="read-back"><h2>例題：由 84、30 的除法回代</h2>
+<p>沿用上篇：84 = 2 × 30 + 24，30 = 1 × 24 + 6，最後 24 = 4 × 6 + 0。要把最大公因數 6 寫成 84 和 30 的組合，從<strong>餘數為 6</strong>的那一行回代。</p>
+<ol><li>從第二行移項：6 = 30 − 24。貝祖等式只用原來的 84 和 30，還要把中間出現的 24 換掉。</li><li>第一行告訴你 24 是 84 − 2 × 30。用這整個式子代替 24：6 = 30 − <strong>(84 − 2 × 30)</strong>。</li><li>括號前是負號，因此括號裡的兩項都要變號。合併 30 的倍數：6 = −84 + 3 × 30。依原數 84、30 的順序記，係數是 <strong>(−1, 3)</strong>。</li></ol>
+<figure class="map"><svg data-lesson-diagram xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 172" role="img" aria-label="同一刻度軸：由 0 往右連走三次 30 到 90，再往左 84，停在 6。"><g font-family="sans-serif" fill="#203c33"><text x="24" y="23" font-size="15">Right: 3 steps of 30 mm</text><g stroke="#256853" stroke-width="3" fill="none"><path d="M25 48H115m-8 -5l8 5 -8 5"/><path d="M115 48H205m-8 -5l8 5 -8 5"/><path d="M205 48H295m-8 -5l8 5 -8 5"/></g><path d="M25 72H309M25 67v10M115 67v10M205 67v10M295 67v10" stroke="#69786d" fill="none"/><g text-anchor="middle" font-size="14"><text x="25" y="95">0</text><text x="115" y="95">30</text><text x="205" y="95">60</text><text x="295" y="95">90</text></g><path d="M295 118H43m8 -5l-8 5 8 5" stroke="#965329" stroke-width="3" fill="none"/><path d="M43 116V72" stroke="#965329" stroke-dasharray="3 3"/><circle cx="43" cy="72" r="4" fill="#965329"/><text x="47" y="68" fill="#784220" font-size="14">6</text><text x="25" y="150" font-size="15">Left 84 mm: stop at 6</text></g></svg><figcaption>把 −84 + 3 × 30 畫在數線上：向右走三次 30，再向左走 84，最後停在 6。</figcaption></figure></section>
+<section id="bezout-two-way-table"><h2 data-topic-terms="回代表|擴展歐幾里得算法|貝祖係數">回代表：正向找餘數，反向消去中間數</h2>
+<p>找貝祖係數時，先把每一步寫成「被除數＝商 × 除數＋餘數」，再改寫成「餘數＝被除數 − 商 × 除數」。正向找的是最大公因數；反向做的是<strong>把等於最大公因數的整條式子保留下來，每次只替換其中一個中間餘數</strong>。先消去最新出現的中間餘數，最後式子才會只剩兩個原數。</p>
+<p>例：求 99 和 78 的貝祖係數。表一由上到下，記下每個餘數從哪一列得到；第 4 列的 3 是最後非零餘數。產生 0 的第 5 列只是停止記號，不拿來開始回代。</p>
+<table><caption>表一：正向找餘數（由上往下）</caption>
+<thead><tr><th scope="col">列</th><th scope="col">帶餘除法</th><th scope="col">可代回的等式</th></tr></thead>
+<tbody><tr><th scope="row">1</th><td>99＝1 × 78＋21</td><td>21＝99 − 78</td></tr>
+<tr><th scope="row">2</th><td>78＝3 × 21＋15</td><td>15＝78 − 3 × 21</td></tr>
+<tr><th scope="row">3</th><td>21＝1 × 15＋6</td><td>6＝21 − 15</td></tr>
+<tr><th scope="row">4</th><td>15＝2 × 6＋3</td><td>3＝15 − 2 × 6</td></tr>
+<tr><th scope="row">5</th><td>6＝2 × 3＋0</td><td>停止</td></tr></tbody></table>
+<table><caption>表二：反向回代（列號 4、3、2、1）</caption>
+<thead><tr><th scope="col">取哪一列</th><th scope="col">每一行都等於 3</th></tr></thead>
+<tbody><tr><th scope="row">4：起點</th><td>15 − 2 × 6</td></tr>
+<tr><th scope="row">3：消去 6</th><td>15 − 2(21 − 15)＝3 × 15 − 2 × 21</td></tr>
+<tr><th scope="row">2：消去 15</th><td>3(78 − 3 × 21) − 2 × 21＝3 × 78 − 11 × 21</td></tr>
+<tr><th scope="row">1：消去 21</th><td>3 × 78 − 11(99 − 78)＝−11 × 99＋14 × 78</td></tr></tbody></table>
+<p>所以 99 的係數是 −11，78 的係數是 14。檢查：−1089＋1092＝3；而 3 同時整除 99 和 78。遇到負號或乘數時，先加括號再代入，否則會把兩項中的一項算錯。</p>
+<p><strong>自查：</strong>46 與 18 的除法依序得到餘數 10、8、2、0。從 2＝10−8 開始，若有人代入 8＝18−10 後寫成 10−18−10，哪裡出錯？修正後只留下 46 和 18，並驗算。</p>
+<details class="note" data-reading-details><summary>查看回代表自查解答</summary><p>整個 8 都被減去，所以代入要寫成 10 − (18 − 10)＝2 × 10 − 18。再用 10＝46 − 2 × 18，得到 2＝2 × 46 − 5 × 18；驗算 92 − 90＝2。錯式沒把負號分配給括號內的兩項。</p></details>
+<p class="article-source">表格讀法對照 Crisman《Number Theory: In Context and Interactive》2024-06-26 版，<a href="https://math.gordon.edu/ntic/ntic.pdf#page=38">§2.4.1，例 2.4.2–2.4.3，印 pp. 14–15（PDF pp. 37–38）</a>。本站把原並排表拆成同列號的兩張表，數值與自查另編。</p>
+</section>
+<section id="bezout-all-coefficients" data-reader-depth="core">
+<h2 data-topic-terms="貝祖係數|貝祖等式通解|整數解|係數不唯一">貝祖係數通解：找到一組後，怎麼列出全部？</h2>
+<p>設 <var>a</var>、<var>b</var> 是非零整數，<var>g</var> = gcd(<var>a</var>, <var>b</var>) &gt; 0。回代求出一組 <var>x</var><sub>0</sub>、<var>y</var><sub>0</sub>，使 <var>ax</var><sub>0</sub> + <var>by</var><sub>0</sub> = <var>g</var>。接下來要改的是兩個係數，不是改右邊的最大公因數。</p>
+<p>把原數都除以 <var>g</var>，記 <var>A</var> = <var>a</var>/<var>g</var>、<var>B</var> = <var>b</var>/<var>g</var>。這兩數互質：若還有公因數 <var>d</var> &gt; 1，<var>gd</var> 就會是比 <var>g</var> 更大的公因數。係數 <var>x</var> 增加 <var>B</var>、<var>y</var> 減少 <var>A</var> 時，左邊增加 <var>aB</var> − <var>bA</var> = 0。做任意整數次，得到</p>
+<p class="eq"><var>x</var> = <var>x</var><sub>0</sub> + <var>Bk</var>，<var>y</var> = <var>y</var><sub>0</sub> − <var>Ak</var>，其中 <var>k</var> 為任意整數。</p>
+<p><strong>為什麼沒有漏解：</strong>把任一解與原解相減，再除以 <var>g</var>，得 <var>A</var>(<var>x</var> − <var>x</var><sub>0</sub>) = −<var>B</var>(<var>y</var> − <var>y</var><sub>0</sub>)。因此 <var>B</var> 整除 <var>A</var>(<var>x</var> − <var>x</var><sub>0</sub>)；由於 <var>A</var> 與 <var>B</var> 互質，<a href="#coprime-divisibility">互質消去</a>得 <var>B</var> 整除 <var>x</var> − <var>x</var><sub>0</sub>。所以能寫成 <var>x</var> − <var>x</var><sub>0</sub> = <var>Bk</var>；代回後除以非零的 <var>B</var>，就得到 <var>y</var> − <var>y</var><sub>0</sub> = −<var>Ak</var>。這也說明換用未約分的步長 (<var>b</var>, −<var>a</var>) 雖能產生解，但 <var>g</var> &gt; 1 時會漏掉中間的解。</p>
+<h3>教材算例：兩種做法得到同一組新係數</h3>
+<p>60 和 42 的最後非零餘數是 6。因 60 − 42 = 18，42 − 2 × 18 = 6，回代得到 6 = −2 × 60 + 3 × 42。教材把其中的 42 換成 7 × 6，再把右邊這個 6 用同一組等式展開：42 = −14 × 60 + 21 × 42。代入原式的 3 × 42 後，60 的係數變成 −2 − 42 = −44；42 的係數變成 3 × 21 = 63。驗算 −2640 + 2646 = 6。</p>
+<p>通解則是 <var>x</var> = −2 + 7<var>k</var>、<var>y</var> = 3 − 10<var>k</var>；教材所得係數正好是 <var>k</var> = −6。若只用未約分步長 (42, −60)，從 (−2, 3) 便無法走到 <var>k</var> = 1 的 (5, −7)，但 5 × 60 − 7 × 42 的確是 6。</p>
+<p><strong>遇到零：</strong>若 <var>a</var> = 0 而 <var>b</var> 不為零，<var>by</var> = |<var>b</var>| 直接決定 <var>y</var> 為 1 或 −1，<var>x</var> 任意。若 <var>b</var> = 0 而 <var>a</var> 不為零，情形相反。兩數同為零時，無法用這個步長公式，因為要除以 <var>g</var>。</p>
+<p><strong>自查：</strong>56 × 1 − 24 × 2 = 8，且 8 同時整除兩數。列出把 8 寫成 56 和 24 線性組合的所有係數，判斷 (−5, 12) 是否在其中。若把 24 換成 0，改求新的最大公因數，還有幾組係數？</p>
+<details class="note" data-reading-details><summary>查看貝祖係數通解自查</summary>
+<p>56/8 = 7、24/8 = 3，因此所有係數是 (1 + 3<var>k</var>, −2 − 7<var>k</var>)。第一個座標要等於 −5，只能取 <var>k</var> = −2，這時第二個座標就是 12；驗算 −280 + 288 = 8。若第二個原數改成 0，最大公因數改為 56，<var>x</var> = 1、<var>y</var> 可任意取整數，仍有無限多組，但只有乘在 0 前的係數能改。</p>
+</details>
+<p class="article-source">教材：Crisman《Number Theory: In Context and Interactive》2024-06-26 版，<a href="https://math.gordon.edu/ntic/ntic.pdf#page=39">§2.4.3 例 2.4.8 及其後的通式問題（印 p.16／PDF p.39）</a>，承接例 2.4.3（印 p.15／PDF p.38）。代回例依教材改寫，所有係數的證明、漏解對照與 56、24 自查為本站補充。</p>
+</section>
+<section id="targets"><h2>所有整數組合恰好是 gcd 的倍數</h2>
+<p>已知 a、b 都是 g 的整數倍，任選 s、t，as + bt 仍是 g 的倍數。貝祖等式給了反方向：把 as + bt = g 的兩個係數都乘 k，便能組出 g 的任意整數倍，包含 0 和負倍數。因此<strong>全部整數線性組合恰好是 g 的所有整數倍，其中最小的正數是 g。</strong></p>
+<details class="note"><summary>選讀練習：判斷可達目標並交係數</summary><p>在下方選擇要停的刻度。若可行，拿你自己的係數當證據；係數可以負、可以是 0，也不必與回代解相同。若不可能，判斷後再對照是哪個整除條件卡住。操作欄每格最多 32 個字元；這是工具的輸入限制，不是數學的限制。</p>
+<noscript><p>紙筆依序判斷：84、30 到 6；70、26 分別到 2、10、5；18、0 到 18；0、15 到 −30。每題先在紙上寫係數，或說明為何不可能，再開下方核對。</p></noscript>
+<div class="lab"><div id="target-ui" hidden><label for="case">行程與目標</label><select id="case"><option value="0">84、30：到 6</option><option value="1">70、26：到 2</option><option value="2">70、26：到 10</option><option value="3">70、26：到 5</option><option value="4">18、0：到 18</option><option value="5">0、15：到 −30</option></select>
+<form id="witness"><fieldset><legend>你的判斷</legend><div class="radio"><label><input type="radio" name="claim" value="yes">可行，我給一組係數</label><label><input type="radio" name="claim" value="no">不可能</label></div></fieldset><fieldset id="numbers" hidden><legend>向右記正，向左記負</legend><div class="coef"><label><span id="s-name"></span><input type="text" id="s" maxlength="32" autocomplete="off" spellcheck="false"></label><label><span id="t-name"></span><input type="text" id="t" maxlength="32" autocomplete="off" spellcheck="false"></label></div></fieldset><div class="actions"><button>核對操作單</button><button type="button" class="secondary" id="clear">重選此題</button></div></form><p id="target-note" role="status"></p></div>
+<details class="note"><summary>紙筆操作單：以上六個目標如何核對？</summary><p>逐題先寫出自己的判斷：(1) 84、30 到 6；(2) 70、26 到 2；(3) 同兩數到 10；(4) 同兩數到 5；(5) 18、0 到 18；(6) 0、15 到 −30。</p><p>實算：(1) −84 + 90 = 6；也可 4 × 84 − 11 × 30 = 6。(2) 3 × 70 − 8 × 26 = 2。(3) 2 × 70 − 5 × 26 = 10，或把上一張單的係數都乘 5。(4) 任意兩個偶數的整數組合仍是偶數，不可能等於 5。(5) 18 × 1 + 0 × 任意整數 = 18。(6) 0 × 任意整數 + 15 × (−2) = −30。</p></details></div></details></section>
+<section id="gcd-common-scaling" data-reader-depth="core">
+<h2 data-topic-terms="最大公因數|共同因子|gcd 等比例放大|貝祖等式">最大公因數：兩數同乘一個整數</h2>
+<p>設整數 <var>a</var>、<var>b</var> 不同時為零，令 <var>g</var> = gcd(<var>a</var>, <var>b</var>)。若 <var>k</var> 是正整數，則 <strong>gcd(<var>ka</var>, <var>kb</var>) = <var>kg</var></strong>。兩數同乘 <var>k</var>，最大公因數也恰好乘 <var>k</var>，不只是「至少有 <var>kg</var> 這個共同因數」。</p>
+<ol>
+<li><strong>先證 <var>kg</var> 是共同因數。</strong> 由 <var>g</var> ∣ <var>a</var> 和 <var>g</var> ∣ <var>b</var>，可寫 <var>a</var> = <var>gu</var>、<var>b</var> = <var>gv</var>，其中 <var>u</var>、<var>v</var> 為整數。於是 <var>ka</var> = (<var>kg</var>)<var>u</var>、<var>kb</var> = (<var>kg</var>)<var>v</var>。</li>
+<li><strong>再證沒有更大的共同因數。</strong> 用貝祖等式取整數 <var>s</var>、<var>t</var> 使 <var>as</var> + <var>bt</var> = <var>g</var>。同乘 <var>k</var> 後得 (<var>ka</var>)<var>s</var> + (<var>kb</var>)<var>t</var> = <var>kg</var>。任一共同正因數都整除左邊兩項，因此整除正數 <var>kg</var>，不可能比它大。</li>
+</ol>
+<p>反過來，已知 <var>k</var> 是兩數的共同正因數時，可先同除以 <var>k</var>，求較小一對的 gcd，再乘回 <var>k</var>。<strong>只縮小其中一數不適用。</strong> 例如 gcd(6, 4) = 2，但只把 6 加倍得到 gcd(12, 4) = 4；即使倍率是 2，結果也未必不變。反過來只把 4 加倍，gcd(6, 8) = 2，結果也未必跟著加倍。</p>
+<h3>例：快速求 gcd(42,000, 60,000)</h3>
+<p>兩數都能除以 1,000，剩 42、60。輾轉相除得 60 = 42 + 18、42 = 2 × 18 + 6、18 = 3 × 6，故縮小後的 gcd 是 6，乘回後為 <strong>6,000</strong>。要直接驗證，6,000 同時整除 42,000 和 60,000；回代 6 = 42 − 2 × 18 = 3 × 42 − 2 × 60，同乘 1,000 得 6,000 = 3 × 42,000 − 2 × 60,000。因此任一共同正因數都整除 6,000。</p>
+<p><strong>符號與零：</strong> 若 <var>k</var> 是負整數，兩數同時反號不改變共同正因數，所以結果是 |<var>k</var>|<var>g</var>，不會是負數。一個輸入是零仍可使用；<var>k</var> = 0 會把兩數都變成零，本課不把 gcd(0, 0) 納入。</p>
+<details class="note"><summary>自查：不做大數除法，判斷共同倍率是否成立</summary>
+<p>已知 gcd(15, 21) = 3。求 gcd(−600, −840)，並用一組貝祖係數確定答案不是某個更大的因數。能不能把同一方法直接套到 gcd(−600, 21)？</p>
+<p><strong>答案是 120。</strong> 兩數同乘 −40，故 gcd 放大 |−40| = 40 倍。15 × 3 − 21 × 2 = 3，改用同一組係數得到 (−600) × 3 − (−840) × 2 = −120；兩係數反號便可得正的 120。120 同時整除兩數，故確為 gcd。換成 −600、21 時只有第一個數乘了 −40，不能同除。用一般輾轉相除法：600 = 28 × 21 + 12，21 = 12 + 9，12 = 9 + 3，9 = 3 × 3，因此 gcd(−600, 21) = 3。</p>
+</details>
+<p class="article-source">教材：Crisman《Number Theory: In Context and Interactive》2024-06-26 版，<a href="https://math.gordon.edu/ntic/ntic.pdf#page=39">§2.4.3 末段（印 p.16／PDF p.39）</a>提出大數例與同乘判準，<a href="https://math.gordon.edu/ntic/ntic.pdf#page=41">§2.5 第 16 題（印 p.18／PDF p.41）</a>要求證明；詳細回代、符號說明與自查為本站補充。</p>
+</section>
+<section id="zero"><h2>零與負數的係數</h2><p>a &gt; 0、b = 0 時，g = a，取 (1,0) 即可；若 a = 0、b &gt; 0，取 (0,1) 即可。乘在 0 前的係數可以任意改，總和不受影響。若兩個都是 0，無論係數如何都只能得到 0，沒有最小正組合；依<a href="/principle-explorer-pages/mathematics/number-theory/gcd/#bounds">前篇採用的正 gcd 範圍</a>不在此求值。</p>
+<p>若原數帶負號，先對絕對值求係數，再把對應的係數反號。</p></section>
+<section id="substitution"><h2>選讀練習：逐步回代</h2><details class="note"><summary>展開回代操作</summary><p>換一臺行程為 70、26 毫米的滑車。除法已經告訴你答案是 2；現在要把 2 寫成只含 <strong>70、26</strong> 的式子。先從產生 2 的式子出發，每次只換掉指定的中間數。</p>
+<ol class="records"><li>70 = 2 × 26 + 18</li><li>26 = 1 × 18 + 8</li><li>18 = 2 × 8 + 2</li><li>8 = 4 × 2 + 0</li></ol>
+<noscript><p>紙筆起點：2 = 18 − 2 × 8。先消去 8，改寫成 18、26 的組合；再消去 18，只留下 70、26。兩步的係數各是多少？</p></noscript>
+<div class="lab"><div id="work" hidden><ol id="log" class="history" aria-label="已完成的回代"></ol><p id="stage" class="eq" tabindex="-1"></p><form id="replace"><label for="row">用哪條等式替換指定的中間數？</label><select id="row"><option value="">先選一行</option><option value="18">18 = 70 − 2 × 26</option><option value="8">8 = 26 − 18</option><option value="2">2 = 18 − 2 × 8</option></select>
+<fieldset><legend>展開括號後，照本步指定的兩項填係數</legend><div class="coef"><label><span id="left-name"></span><input id="left" type="text" maxlength="32" autocomplete="off" spellcheck="false"></label><label><span id="right-name"></span><input id="right" type="text" maxlength="32" autocomplete="off" spellcheck="false"></label></div></fieldset><button>核對這一步</button></form>
+<div class="actions"><button class="secondary" type="button" id="back">退一步</button><button class="secondary" type="button" id="restart">重做回代</button></div><p id="step-note" role="status"></p></div>
+<details class="note"><summary>紙筆回代：先消去 8，再消去 18，寫完核對</summary><p>先寫 2 = 18 − 2 × 8。要消去 8，用第二行的 8 = 26 − 18，得到 18 − 2 × (26 − 18) = 3 × 18 − 2 × 26。現在用第一行的 18 = 70 − 2 × 26：3 × (70 − 2 × 26) − 2 × 26 = 3 × 70 − 8 × 26。檢查 210 − 208 = 2。不是把每列的商 2、1、2 原封不動抄為係數。</p></details></div></details></section>
+<section id="practice"><h2>練習：交出一張證明能用的操作單</h2>
+<article><h3>把 48、18 的最後非零餘數改寫成原數。</h3><p>先做正向除法，再回代。最後驗證：你的結果是不是同時整除 48 和 18？</p><details class="note"><summary>核對答案</summary><p>48 = 2 × 18 + 12；18 = 1 × 12 + 6；12 = 2 × 6。回代得 6 = 18 − 12 = 18 − (48 − 2 × 18) = −48 + 3 × 18。6 同時整除兩數，而任一共同正因數又都整除這個組合，所以 6 確為 gcd。</p></details></article></section><footer><h2>接下來可以問什麼？</h2><p>若 as + bt = c，則 as − c = −bt，表示 as 與 c 的差是 b 的整數倍。下一篇會用同餘來描述這個條件。</p>
+<p>教材主線：<a href="https://math.gordon.edu/ntic/ntic/ntic.html">Crisman《Number Theory》</a> §2.4.1–2.4.2（回代及整數線性組合）。</p><p>補充：MIT 6.042J Fall 2005 <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/99bdcf03b1cd4507047f1a6eea37dbd9_ln6.pdf">Week 6 數論講義</a> §3.1 定理 3.1、推論 3.2（印刷第 6–7 頁：最小正組合與全部倍數）、§3.4（第 10–11 頁：找係數）；另見<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/1cdf781ed2253bb7cb415100a17e04a2_cp6wsol.pdf">週三課堂題解附錄，第 4–5 頁</a>。原稿用表格追蹤餘數的係數；本站把除法保留後倒讀，用自編滑車實驗直接看到括號與符號。</p><p><a href="/principle-explorer-pages/mathematics/units/divisibility/">回本單元篇目</a> · <a href="/principle-explorer-pages/mathematics/number-theory/gcd/#algorithm">回讀：最後非零數為什麼是 gcd？</a> · <a href="/principle-explorer-pages/mathematics/number-theory/congruence/">下一篇：同餘關係與模運算</a></p></footer>
+</main><script type="module" src="app.mjs"></script><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>D-algebra 與 PODEM：從故障目標反推輸入｜原理探索所</title>
+<meta name="description" content="D-algebra 用成對值追蹤差異。D 表示正常為 1、故障為 0，D̄ 表示正常為 0、故障為 1。對兩份電路都相同的已知訊號，直接用 0 或 1。X 表示當前還不能指定成一個已知值。算閘的效果時，可先分開算正常和故障，再把結果配回符號。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="D algebra|PODEM|ATPG|故障測試向量">D-algebra 與 PODEM：從故障目標反推輸入</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-test/previews/d-algebra-podem.svg" width="520" height="140" alt="D-algebra 與 PODEM：從故障目標反推輸入" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">D-algebra 用成對值追蹤差異。D 表示正常為 1、故障為 0，D̄ 表示正常為 0、故障為 1。對兩份電路都相同的已知訊號，直接用 0 或 1。X 表示當前還不能指定成一個已知值。算閘的效果時，可先分開算正常和故障，再把結果配回符號。</p>
+<section id="d-frontier"><h2>逐步推到主要輸出</h2>
+<p>仍找 A→U 分支 SA0。當 A=1，該分支變 D，而 N 的輸入仍為 1。此時 B 未知，U 的輸出還無法確定。U 有差異輸入、輸出仍未定，是 D-frontier 上可以嘗試推進的閘。若正常與故障兩份都還有別的未知腳，一個差異可能尚未到達輸出。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="逐步推到主要輸出"><table data-reading-table="standard" aria-label="逐步推到主要輸出">
+<thead>
+<tr>
+<th scope="col">目前目標</th>
+<th scope="col">回推到主要輸入</th>
+<th scope="col">正向推論</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>讓 SA0 的正常值成為 1</td>
+<td>A=1</td>
+<td>A→U 出現 D，N=0，W=0</td>
+</tr>
+<tr>
+<td>讓 D 通過 AND U</td>
+<td>B=1</td>
+<td>U=D，Y 的另一腳 W=0，因此 Y=D</td>
+</tr>
+<tr>
+<td>產生可重驗的完整向量</td>
+<td>C=0</td>
+<td>110 在參考故障模擬的 Y 為 1/0</td>
+</tr>
+</tbody>
+</table></div>
+<p>D-algorithm 可以在內部選擇要激發或傳播的條件，還要證明那些內部指派能由外部輸入實現。PODEM 用一個內部目標開始，沿閘級網表回推到仍為 X 的主要輸入。只在主要輸入做決策，再做正向推論來更新網路。若後續無法激發或沒有可能到輸出的路徑，就回溯到上一個仍有選項的輸入，翻轉尚未試過的值。兩值皆失敗才撤回這個決策。</p>
+</section>
+<section id="backtracking"><h2>在工作台讀懂回溯</h2>
+<p>同一份多工器專案若按工作台的輸入順序先試 0，再試 1，第一個分支是 A=0。此時故障點正常也是 0，無論其餘腳位如何都不能激發，所以回溯 A，試 1。若再先試 B=0，輸出無法看到差異，要回溯 B。這是容易追蹤的二元搜尋示意。按上述 PODEM 目標回推時，可以直接選 A=1 和 B=1。</p>
+<p>搜尋中止只表示目前沒找到。若所有可能都被遍歷或由正確的剪枝排除，才可在本模型與約束下宣告不可測。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="14 10 602 294" role="img" aria-label="第一次試 A=0。叉號標的是 A→U 的支路。" width="602" height="294" data-lesson-diagram=""><title>Logic circuit schematic</title><desc>Inputs 0XX · Not activated · Good / Faulty</desc><g font-family="Arial, sans-serif" font-size="20" stroke-width="4.5" stroke-linejoin="round"><path d="M122 113H137.5M137.5 84.5V186" fill="none" stroke="#141414"/><circle cx="137.5" cy="113" r="3" fill="#141414"/><path d="M137.5 186H137.5V186H153" fill="none" stroke="#141414"/><path d="M137.5 84.5H137.5V84.5H281" fill="none" stroke="#141414"/><path d="M264 77.5l14 14m-14 0l14 -14" fill="none" stroke="#1941bd" stroke-width="4.5"/><text x="262" y="128.5" text-anchor="end" fill="#1941bd" font-size="25" font-weight="700">A→U SA0</text><path d="M122 46H153V51.5H281" fill="none" stroke="#141414"/><path d="M122 258H153V221.5H281" fill="none" stroke="#141414"/><path d="M265 186H273V188.5H281" fill="none" stroke="#141414"/><path d="M393 68H397.5V120.5H402" fill="none" stroke="#141414"/><path d="M393 205H397.5V153.5H402" fill="none" stroke="#141414"/><path d="M514 137H519.5V137H525" fill="none" stroke="#141414"/><g><g pointer-events="none"><path d="M85 113H122" fill="none" stroke="#141414"/><text x="77" y="122" fill="#141414" text-anchor="end" font-style="italic" font-size="29" font-weight="700">A=0</text></g></g><g><g pointer-events="none"><path d="M85 46H122" fill="none" stroke="#141414"/><text x="77" y="55" fill="#141414" text-anchor="end" font-style="italic" font-size="29" font-weight="700">B=X</text></g></g><g><g pointer-events="none"><path d="M85 258H122" fill="none" stroke="#141414"/><text x="77" y="267" fill="#141414" text-anchor="end" font-style="italic" font-size="29" font-weight="700">C=X</text></g></g><g><g pointer-events="none"><path d="M153 186H191" fill="none" stroke="#141414"/><path d="M191 161L237 186L191 211Z" fill="none" stroke="#141414"/><circle cx="242" cy="186" r="5" fill="none" stroke="#141414"/><path d="M247 186H265" fill="none" stroke="#141414"/><text x="211" y="194.64" fill="#141414" text-anchor="middle" font-size="24">N</text></g></g><g><g pointer-events="none"><path d="M281 51.5H319" fill="none" stroke="#141414"/><path d="M281 84.5H319" fill="none" stroke="#141414"/><path d="M319 43H343A25 25 0 0 1 343 93H319Z" fill="none" stroke="#141414"/><path d="M368 68H393" fill="none" stroke="#141414"/><text x="339" y="76.64" fill="#141414" text-anchor="middle" font-size="24">U</text></g></g><g><g pointer-events="none"><path d="M281 188.5H319" fill="none" stroke="#141414"/><path d="M281 221.5H319" fill="none" stroke="#141414"/><path d="M319 180H343A25 25 0 0 1 343 230H319Z" fill="none" stroke="#141414"/><path d="M368 205H393" fill="none" stroke="#141414"/><text x="339" y="213.64" fill="#141414" text-anchor="middle" font-size="24">W</text></g></g><g><g pointer-events="none"><path d="M402 120.5H444" fill="none" stroke="#141414"/><path d="M402 153.5H444" fill="none" stroke="#141414"/><path d="M440 112C474 112 495 125 495 137C495 149 474 162 440 162Q456 137 440 112Z" fill="none" stroke="#141414"/><path d="M495 137H514" fill="none" stroke="#141414"/><text x="460" y="145.64" fill="#141414" text-anchor="middle" font-size="24">Y</text></g></g><g><g pointer-events="none"><path d="M525 137H558" fill="none" stroke="#141414"/><text x="577" y="146" fill="#141414" font-style="italic" font-size="29" font-weight="700">Y</text></g></g><text x="512" y="105" fill="#141414" font-size="29" font-weight="700">X</text></g></svg><figcaption>第一次試 A=0。叉號標的是 A→U 的支路。</figcaption></figure>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="14 10 602 294" role="img" aria-label="回溯後撤回 A=0。通往反相器的 A 線仍是正常路徑。" width="602" height="294" data-lesson-diagram=""><title>Logic circuit schematic</title><desc>Inputs XXX · Not activated · Good / Faulty</desc><g font-family="Arial, sans-serif" font-size="20" stroke-width="4.5" stroke-linejoin="round"><path d="M122 113H137.5M137.5 84.5V186" fill="none" stroke="#141414"/><circle cx="137.5" cy="113" r="3" fill="#141414"/><path d="M137.5 186H137.5V186H153" fill="none" stroke="#141414"/><path d="M137.5 84.5H137.5V84.5H281" fill="none" stroke="#141414"/><path d="M264 77.5l14 14m-14 0l14 -14" fill="none" stroke="#1941bd" stroke-width="4.5"/><text x="262" y="128.5" text-anchor="end" fill="#1941bd" font-size="25" font-weight="700">A→U SA0</text><path d="M122 46H153V51.5H281" fill="none" stroke="#141414"/><path d="M122 258H153V221.5H281" fill="none" stroke="#141414"/><path d="M265 186H273V188.5H281" fill="none" stroke="#141414"/><path d="M393 68H397.5V120.5H402" fill="none" stroke="#141414"/><path d="M393 205H397.5V153.5H402" fill="none" stroke="#141414"/><path d="M514 137H519.5V137H525" fill="none" stroke="#141414"/><g><g pointer-events="none"><path d="M85 113H122" fill="none" stroke="#141414"/><text x="77" y="122" fill="#141414" text-anchor="end" font-style="italic" font-size="29" font-weight="700">A=X</text></g></g><g><g pointer-events="none"><path d="M85 46H122" fill="none" stroke="#141414"/><text x="77" y="55" fill="#141414" text-anchor="end" font-style="italic" font-size="29" font-weight="700">B=X</text></g></g><g><g pointer-events="none"><path d="M85 258H122" fill="none" stroke="#141414"/><text x="77" y="267" fill="#141414" text-anchor="end" font-style="italic" font-size="29" font-weight="700">C=X</text></g></g><g><g pointer-events="none"><path d="M153 186H191" fill="none" stroke="#141414"/><path d="M191 161L237 186L191 211Z" fill="none" stroke="#141414"/><circle cx="242" cy="186" r="5" fill="none" stroke="#141414"/><path d="M247 186H265" fill="none" stroke="#141414"/><text x="211" y="194.64" fill="#141414" text-anchor="middle" font-size="24">N</text></g></g><g><g pointer-events="none"><path d="M281 51.5H319" fill="none" stroke="#141414"/><path d="M281 84.5H319" fill="none" stroke="#141414"/><path d="M319 43H343A25 25 0 0 1 343 93H319Z" fill="none" stroke="#141414"/><path d="M368 68H393" fill="none" stroke="#141414"/><text x="339" y="76.64" fill="#141414" text-anchor="middle" font-size="24">U</text></g></g><g><g pointer-events="none"><path d="M281 188.5H319" fill="none" stroke="#141414"/><path d="M281 221.5H319" fill="none" stroke="#141414"/><path d="M319 180H343A25 25 0 0 1 343 230H319Z" fill="none" stroke="#141414"/><path d="M368 205H393" fill="none" stroke="#141414"/><text x="339" y="213.64" fill="#141414" text-anchor="middle" font-size="24">W</text></g></g><g><g pointer-events="none"><path d="M402 120.5H444" fill="none" stroke="#141414"/><path d="M402 153.5H444" fill="none" stroke="#141414"/><path d="M440 112C474 112 495 125 495 137C495 149 474 162 440 162Q456 137 440 112Z" fill="none" stroke="#141414"/><path d="M495 137H514" fill="none" stroke="#141414"/><text x="460" y="145.64" fill="#141414" text-anchor="middle" font-size="24">Y</text></g></g><g><g pointer-events="none"><path d="M525 137H558" fill="none" stroke="#141414"/><text x="577" y="146" fill="#141414" font-style="italic" font-size="29" font-weight="700">Y</text></g></g><text x="512" y="105" fill="#141414" font-size="29" font-weight="700">X</text></g></svg><figcaption>回溯後撤回 A=0。通往反相器的 A 線仍是正常路徑。</figcaption></figure>
+<p><a href="/principle-explorer-pages/courses/labs/circuit/?lesson=atpg-mux-branch&amp;tool=test">在工作台逐步重現</a> · <a href="/principle-explorer-pages/vlsi-test/circuit-editor/">開啟完整編輯器</a></p><p>用 <code>ABC=111</code> 區分兩個故障。正常 <code>Y=1</code>。只把 A→U 固定為 0 時，U 變成 0，另一條 A 線還是 1，反相支路也輸出 0，所以 <code>Y=0</code>。若是整條 A 線幹固定為 0，反相器也讀到 0，使另一個支路輸出 <code>C=1</code>，因此 <code>Y=1</code>，這筆向量偵測不到線幹故障。</p></section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>A=1、B=X 時，已找到測試向量了嗎？</p><details><summary>看解答</summary><p>不能。分支已激發，但 U、Y 仍依 B。要把 B 確定成 1，並重驗輸出。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>李建模《VLSI Test》7.4 PDF 第 2–5 頁，7.5 第 2–6 頁。回溯順序對應本課測試工作台的示範搜尋，PODEM 依講義用目標回推。</p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-test/fault-activation-propagation/">上一篇</a> <a href="/principle-explorer-pages/vlsi-test/combinational-atpg/">返回單元</a> <a href="/principle-explorer-pages/vlsi-test/sat-atpg/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

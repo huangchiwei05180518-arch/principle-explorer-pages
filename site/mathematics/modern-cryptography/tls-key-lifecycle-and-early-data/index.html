@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>為什麼 TLS 的每個方向和階段分開用金鑰？｜原理探索所</title><meta name="description" content="分清握手與應用金鑰、金鑰更新和早期資料的條件。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/modern-cryptography/">現代密碼學</a> / <a href="/principle-explorer-pages/mathematics/modern-cryptography/tls-handshake-and-keys/">TLS 1.3 與金鑰生命週期</a></p>
+<h1>為什麼 TLS 的每個方向和階段分開用金鑰？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/modern-cryptography/previews/tls-key-lifecycle-and-early-data.svg" width="650" height="166" alt="分清握手與應用金鑰、金鑰更新和早期資料的條件。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">一條連線的不同資料有不同用途：握手訊息負責確認參數和身分，之後的作業內容走應用資料。即使同一次交換提供了共同起點，TLS 1.3 仍按方向、階段和用途衍生不同的祕密與金鑰。</p></header>
+<section id="traffic-secrets">
+<h2 data-topic-terms="流量祕密|traffic secrets">讀一條公開跡線的方向和階段</h2>
+<p>RFC 8448 §3 有一個簡單的 TLS 1.3 完整握手。先在紀錄找兩個 Hello，再找用握手金鑰保護的伺服器端驗證資料。用實驗標籤區分用戶端握手流量、伺服器端握手流量、用戶端應用流量和伺服器端應用流量。方向不同，即便在同一階段也有不同的流量祕密。</p>
+<p>衍生各階段的流量祕密時，會用該階段的逐字稿摘要和專用標籤。從流量祕密再用各自的標籤衍生記錄金鑰、IV 和需要的 finished key，這一步的 HKDF-Expand-Label 上下文是空的。Finished 再用 finished key 驗證相應的逐字稿摘要。公開跡線可用來核對這一組參數下的順序與預期資料。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 133" role="img" aria-label="Handshake / Application / Key update" data-lesson-diagram>
+<rect x="12.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="60.0" y="40" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Handshake</text>
+<text x="60.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">By direction</text>
+<rect x="124.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="172.0" y="40" fill="#a34b30" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Application</text>
+<text x="172.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">By direction</text>
+<rect x="236.0" y="20" width="96" height="72" rx="5" fill="#eaf1e7" stroke="#6e9484"/>
+<text x="284.0" y="40" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Key update</text>
+<text x="284.0" y="74" fill="#2c7261" font-family="system-ui,sans-serif" font-size="10" text-anchor="middle">New traffic key</text>
+<polyline points="110.00,56.00 122.00,56.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="118.00,52.00 122.00,56.00 118.00,60.00" fill="none" stroke="#2c7261" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="222.00,56.00 234.00,56.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="230.00,52.00 234.00,56.00 230.00,60.00" fill="none" stroke="#2c7261" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg><figcaption>分清握手與應用金鑰、金鑰更新和早期資料的條件。</figcaption></figure>
+</section>
+<section id="early-data">
+<h2 data-topic-terms="0-RTT|KeyUpdate|前向保密">KeyUpdate、前向保密和早期資料</h2>
+<p>KeyUpdate 讓某一方向的應用流量用新的衍生值。它不會重新做憑證驗證，也不做新的 Diffie–Hellman 交換。金鑰生命週期還包括哪個階段可用某把金鑰，以及何時丟棄舊的值。</p>
+<p>前向保密問的是：長期驗證祕密以後被取得，會不會連以前已記錄的連線都能解開。在完整的臨時 (EC)DH 握手裡，這項保證仍依賴安全的金鑰交換和適時清除臨時祕密。純 PSK 的握手缺少新的臨時交換祕密，對 PSK 的事後外洩沒有同樣的前向保密。</p>
+<p>0-RTT 是使用先前建立的 PSK 所保護的早期資料。送出時還沒有這次的新 (EC)DH 共享值，也沒有完整的新握手驗證結果。早期資料對 PSK 的事後外洩沒有前向保密。即使後來補做臨時交換，早期資料仍是用當時的 PSK 衍生材料保護。後續 1-RTT 資料則要依新交換是否安全、臨時祕密是否清除來判定。</p>
+<p><strong>判斷 0-RTT 能不能用：</strong>TLS 要求同一個伺服器實例對同一次 0-RTT 握手最多接受一次早期資料。即使資料通過完整性驗證，TLS 仍不保證同一個請求跨連線只被處理一次。用戶端只應把應用協定允許、而且重複執行也安全的請求放進 0-RTT。像是查詢公開課程目錄，若每次執行都只是讀取，可依應用協定允許的條件提早送出。提交訂單如果可能重複成立，就應等握手完成後再送。若應用程式會在網路出錯時重試，仍須自己處理重複請求。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜哪些結論能從公開跡線得到？</h2>
+<p>在 RFC 8448 §3 的跡線上，標出一個握手流量祕密和一個應用流量祕密。它們能不能拿來證明所有重連都包含 0-RTT，或 KeyUpdate 會重新驗伺服器憑證？</p>
+<p>再比較三種資料：A 是用臨時 (EC)DH 完成握手後的應用資料，B 是純 PSK 完成握手後的應用資料，C 是帶臨時交換的重連中，新握手完成前先送出的 0-RTT 資料。對長期認證材料事後外洩，哪種在所列條件下有前向保密？</p>
+<p>如果每次送出報名都可能產生一筆新紀錄，重連時應該用 0-RTT 送出，還是等握手完成？</p>
+<details class="note"><summary>核對答案</summary><p>tls13 s hs traffic 對應伺服器的握手流量祕密，tls13 s ap traffic 對應伺服器的第一份應用流量祕密。此跡線是完整握手，未展示 0-RTT。KeyUpdate 更新某一方向的應用流量祕密，並不重新驗證憑證。</p><p>A 在金鑰交換安全、臨時祕密已清除的條件下有前向保密。B 對所用 PSK 的事後外洩沒有前向保密。C 送出時還未用新交換材料，因此同樣無法以後來的臨時交換保護早期資料。</p><p>等握手完成後再送。這個請求若被處理兩次，就可能多一筆報名。若應用程式會重試送出，仍須處理重複報名。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p><a href="https://www.rfc-editor.org/rfc/rfc9846.html">RFC 9846 §§2、4.7.3、7</a> · <a href="https://www.rfc-editor.org/rfc/rfc9846.html#section-8">RFC 9846 §8</a> · <a href="https://www.rfc-editor.org/rfc/rfc9846.html#appendix-F.5">RFC 9846 附錄 F.5</a> · <a href="https://www.rfc-editor.org/rfc/rfc8448.html#section-3">RFC 8448 §3</a>。</p><p><a href="/principle-explorer-pages/mathematics/modern-cryptography/tls-handshake-and-keys/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/tls-record-layer-and-key-schedule/">讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/modern-cryptography/tls-key-material-lifetimes/">讀下一篇</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

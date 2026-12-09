@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>對數查表乘法如何用 ROM 換取精度？｜原理探索所</title>
+<meta name="description" content="從對數碼、反查表與零值旁路追蹤 8 位元輸出的誤差。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>對數查表乘法如何用 ROM 換取精度？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/logarithmic-table-multiplication-cover.svg" width="520" height="152" alt="兩個對數碼相加後索引反查表。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">在正數上，先取以 2 為底的對數，乘法就變成加法。電路可以查兩次對數表、加起來，再查一次反表。省下的是直接乘積表的儲存空間，代價是中間每次取整都可能改變輸出。</p>
+<section id="quantize-log"><h2>先核對算式，再核對輸出位寬</h2>
+<p>本例以 8 位元無號 A、B 為輸入。定義對數整數碼 <span class="math-inline">L(x)＝round(2<sup>f</sup>log₂x)</span>，其中 f 是保留的小數位數。把兩個碼相加，用這個和索引反查表。輸出是 <span class="math-inline">round(2<sup>(L(A)+L(B))/2<sup>f</sup></sup>/256)</span>，若大於 255 就截到 255。A 或 B 為 0 時直接回傳 0，因為 0 沒有有限對數。</p>
+<p>比較的基準也用相同尺度。精確的 16 位元乘積先除以 256、四捨五入成 8 位，再和查表結果比較。以 189×211 為例，精確乘積 39879，量化為 156。f＝4 時，對數碼是 121、124，和為 245，反查得到 159，比基準高 3 LSB。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 405 299" role="img" aria-label="Two log ROM outputs feed an adder and then an inverse ROM with output rounding"><title>Two log ROM outputs feed an adder and then an inverse ROM with output rounding</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="12" y="24" font-weight="700">A = 189 · B = 211 · Fraction bits = 4</text><text x="12" y="63" >A</text><text x="12" y="133" >B</text><path d="M27 58H45 M27 128H45" fill="none" stroke="#087366" stroke-width="1.65" /><rect x="45" y="43" width="91" height="30" fill="#dceee8" stroke="#087366"/><text x="90.5" y="63" text-anchor="middle">Log ROM</text><rect x="45" y="113" width="91" height="30" fill="#dceee8" stroke="#087366"/><text x="90.5" y="133" text-anchor="middle">Log ROM</text><path d="M136 58h48v22 M136 128h48v-22 M197 93h32 M322 93h61" fill="none" stroke="#087366" stroke-width="1.65" /><text x="142" y="48" >L(A) 121</text><text x="142" y="151" >L(B) 124</text><circle cx="184" cy="93" r="13" fill="#f9f6ee" stroke="#087366"/><text x="184" y="98" text-anchor="middle">+</text><rect x="229" y="78" width="93" height="30" fill="#dceee8" stroke="#087366"/><text x="275.5" y="98" text-anchor="middle">Inverse ROM</text><text x="201" y="82" >245</text><text x="328" y="82" >Round / clip</text><text x="390" y="98" >P</text><path d="M13 170H394" fill="none" stroke="#b8cbc1" stroke-width="1.65" /><text x="12" y="194" font-weight="700">Exact 8-bit output</text><text x="381" y="194" text-anchor="end">156</text><text x="12" y="221" font-weight="700">Log table output</text><text x="381" y="221" text-anchor="end">159</text><path d="M13 237H394" fill="none" stroke="#b8cbc1" stroke-width="1.65" /><text x="12" y="262" >Worst error over 65,536 pairs: 10 LSB</text><text x="12" y="285" >Allocated ROM capacity: 8192 bits</text></g></svg><figcaption>A、B 先各查一次對數表，整數碼相加後成為反查表地址，最後取整並截到 8 位元。<a href="/principle-explorer-pages/courses/labs/workspace/?course=digital-ic&amp;lab=b5&amp;mode=fixed&amp;method=log&amp;example=book&amp;precision=4">重開對數近似 189 × 211</a>。</figcaption></figure>
+</section>
+<section id="accuracy-budget"><h2>小數位加多以後，ROM 與誤差怎麼變？</h2>
+<p>四捨五入每個對數最多差半個碼，相加最多差一個碼，也就是對數值的 <span class="math-inline">2<sup>−f</sup></span>。回到乘積域，在最後的取整和裁切之前，相對誤差的絕對值因此至多為 <span class="math-inline">2<sup>2<sup>−f</sup></sup>−1</span>。最終輸出用整數 LSB 衡量，還會受取整邊界影響。</p>
+<p>這個模型以兩張獨立對數表計算，反查表按地址位寬配置。f＝4 時，每張對數表是 256×8，反查表是 512×8，共 8,192 位元。f＝7 要 21,504 位元。把 65,536 組輸入逐一比對，兩者的最大絕對誤差是 10 與 1 LSB。同一個例子在 f＝7 恰好回到 156。這些容量和誤差是本課的量化實驗，講義的表項配置和誤差尺度另有定義。</p>
+<p>若改做除法，正數時只需把對數碼相減。反查表就要能接受負的對數結果，還須在輸入端區分分子為 0 與分母為 0。前者在分母為正時可輸出 0，後者需要明確的錯誤處理。</p>
+<p><strong>自查</strong>　同一個 f，為什麼有些輸入完全沒有輸出誤差？兩個對數的量化誤差可能互相抵消，或者反查值的差距還沒跨過最後的四捨五入邊界。</p></section>
+<p><a href="/principle-explorer-pages/digital-integrated-circuits/measurements/DIC-B5-fixed-examples.zip" download>下載圖解、運算資料和可重跑模型</a>。路徑對照周世傑 NCTU DIC B5 講義第 19 頁圖 5.15，ROM 取捨見第 20 頁表 5.8。原圖的對數誤差由本 Lab 的整數碼取整產生，反查和輸出取整的誤差從同尺度的兩個輸出讀取。本 Lab 只實作無號乘法。</p>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/modular-rom-multiplication/">上一篇</a> <a href="/principle-explorer-pages/digital-integrated-circuits/arithmetic-datapath/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/wallace-dadda-multipliers/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

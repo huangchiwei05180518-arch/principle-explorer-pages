@@ -1,0 +1,112 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>等價關係、等價類與集合分割｜原理探索所</title><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head><body class="reading-width-pilot"><a class="skip" href="#main">跳到正文</a><main data-article-body id="main"><header class="hero"><p class="eyebrow">數學 / 離散數學 / 關係與分類</p><h1 data-search-alias="怎樣才算同一類？">等價關係、等價類與集合分割</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/article-covers/relations.svg" width="520" height="152" alt="兩條相接的連線若具傳遞性，就應有一條直達終點的連線。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">二元關係是有序對的集合。若同一集合上的關係同時自反、對稱、傳遞，就能把元素分成互不重疊的等價類。也可以用函數輸出來做這種分類：兩個元素的輸出相同，就把它們放進同一類。</p></header>
+<aside><strong>先備與本篇目標</strong><p>承接<a href="/principle-explorer-pages/mathematics/sets/#pairs">集合篇的有序對與笛卡兒積</a>。你需要讀懂集合、子集合，以及「若……則……」。本篇從配對開始，逐步建立關係、三種性質、等價類與分割，最後證明兩種描述為何能互相轉換。所有圖與例題均為本篇重新設計。</p><details><summary>起點檢查：一分鐘確認配對的意思</summary><p>A={甲,乙}，A×A 有哪些元素？</p><p>答案是 (甲,甲)、(甲,乙)、(乙,甲)、(乙,乙)。第一個位置與第二個位置有不同角色，所以 (甲,乙) 與 (乙,甲) 是兩個配對。</p></details></aside>
+<nav aria-label="本篇目錄"><a href="#pairs">配對規則</a><a href="#properties">三種檢查</a><a href="#lab">親手找反例</a><a href="#classes">等價類</a><a href="#partition">分類的證明</a><a href="#floor-equivalence-blocks">下取整的等價類</a><a href="#pixel-color-partition">像素按顏色分割</a><a href="#finite-intersection-relation">有限交集與反例</a><a href="#practice">練習與解答</a></nav>
+<section id="pairs"><h2>1｜從所有可能的配對，選出符合規則的那些</h2><p>固定 A={甲,乙,丙}，檔名分別是 Moon、moon、Star。以「忽略大小寫後檔名相同」為規則：甲和乙相關，甲和丙不相關。這是在比檔名，不是檔案內容。</p><p>所有可能的配對組成 A×A。選出符合「忽略大小寫後同名」的配對，得到集合 R：</p><p class="formula">R={(甲,甲),(甲,乙),(乙,甲),(乙,乙),(丙,丙)}。</p><p>一般地，從集合 A 到集合 B 的<strong>二元關係</strong>，是在固定 A、B 後選定的一個子集合 R⊆A×B。「二元」表示每次比較兩個對象。寫 aRb 就是在說 (a,b)∈R；寫 a 不 R b 則表示這個配對不在 R 中。當 A=B，我們稱它為 A 上的關係。</p><figure><div class="tablewrap"><table data-reading-table="standard"><caption>先讀左側的出發者，再讀上方的到達者。● 表示配對在 R 中。</caption><thead><tr><th scope="col">出發＼到達</th><th scope="col">甲 Moon</th><th scope="col">乙 moon</th><th scope="col">丙 Star</th></tr></thead><tbody><tr><th scope="row">甲 Moon</th><td>●</td><td>●</td><td>—</td></tr><tr><th scope="row">乙 moon</th><td>●</td><td>●</td><td>—</td></tr><tr><th scope="row">丙 Star</th><td>—</td><td>—</td><td>●</td></tr></tbody></table></div><figcaption>這張配對表完整列出九種可能，不靠顏色也能分辨哪些成立。讀取 (甲,乙)，就是在甲那一列、乙那一欄找 ●。</figcaption></figure><p>關係不一定給每個出發者唯一答案。這裡甲能配到甲和乙，所以它不是從 A 到 A 的函數。<strong>函數</strong>額外要求每個輸入恰好有一個輸出；不要把所有關係都當作函數。</p></section>
+<section id="relation-matrix" data-topic-terms="關係矩陣|0/1矩陣|自環|relation matrix"><h2>從配對表讀出 0/1 矩陣與箭頭</h2><p><strong>0/1 關係矩陣</strong>把有限配對表的成立記為 1、不成立記為 0。列對應起點，欄對應終點。若 A 與 B 不同，矩陣可不是方形；如果關係在同一個集合上，列和欄採相同順序，每個 1 就是一條從該列元素指向該欄元素的箭頭。對角線的 1 表示箭頭指向自己，叫自環。</p><p>沿用上表的甲、乙、丙順序，三列是 (1,1,0)、(1,1,0)、(0,0,1)。例如甲列、乙欄為 1，所以甲指向乙。配對表、0/1 矩陣與這個有向圖都是同一批有序對；這裡允許自環，不是簡單無向圖。</p></section><section id="relation-images" data-topic-terms="關係的像|關係的原像|全定義關係|滿射關係|total relation|surjective relation"><h2>一般關係的像、原像與全定義</h2><p>對從 A 到 B 的關係，<strong>C 的像</strong>收集所有和 C 中至少一個元素配對的 B 元素，C 必須是 A 的子集合。<strong>D 的原像</strong>收集所有至少可配到 D 中一個元素的 A 元素，D 必須是 B 的子集合。不論哪一種，結果都是集合，不要求配對唯一。</p><p>沿用同一張表，{甲} 的像是 {甲,乙}：從甲這一列往右讀；{乙} 的原像也是 {甲,乙}：從乙這一欄往下讀。這次結果相同，一般不能把像與原像互換。</p><p>每列至少有一個 1，叫<strong>全定義關係</strong>；每欄至少有一個 1，叫<strong>滿射關係</strong>。判斷它是不是函數，只要求每橫列恰有一個 1，不要求每直欄都有 1。上表全定義且滿射，但甲有兩個去向，所以不是函數。這裡的「全定義」說的是每個起點都有去處，不是全序的「任兩個元素都能比較」。</p></section><section id="properties"><h2>2｜「同一類」需要通過三種檢查</h2><p>以下 a、b、c 都屬於固定的集合 A。要判斷 R 能不能用於等價分類，要檢查三個對所有元素成立的條件：</p><h3>自反性：每個元素都和自己相關</h3><p>對每個 a∈A，都有 aRa。配對表的主對角線必須全有 ●。</p><h3>對稱性：已成立的配對可以反過來</h3><p>若 aRb，就要有 bRa。只要求已出現的配對有反向，不是要求每兩個元素都相關。</p><h3>傳遞性：相接的配對可以合成</h3><p>若 aRb 且 bRc，就要有 aRc。a、b、c 可以相同，不應只檢查三個不同的元素。</p><p>三項都成立才是<strong>等價關係</strong>。檔名例子中，比的是轉成同一大小寫後的名稱是否相等；相等本身符合上面三項。要否定等價性，只需找出任何一項的反例。</p><details><summary>選讀圖解：兩段關係不一定能接起來</summary><p>以有共同興趣為規則，乙可以分別和甲、丙共享不同興趣，甲、丙卻沒共同興趣。這三個配對就能檢查傳遞性。</p><figure><svg data-lesson-diagram viewBox="0 0 620 230" role="img" aria-labelledby="chainTitle chainDesc"><title id="chainTitle">傳遞性要補上直接配對</title><desc id="chainDesc">a 指向 b，b 指向 c；若關係具傳遞性，就也必須有 a 指向 c。虛線表示要檢查的直接配對。</desc><defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="3" orient="auto"><path d="M0,0 L0,6 L8,3Z" fill="#17685f"/></marker></defs><path d="M100 145 L260 145 M340 145 L500 145" stroke="#17685f" stroke-width="4" marker-end="url(#arrow)"/><path d="M90 115 Q300 -20 510 115" fill="none" stroke="#ac652e" stroke-width="4" stroke-dasharray="8 6" marker-end="url(#arrow)"/><g fill="#edf3e9" stroke="#17685f" stroke-width="3"><circle cx="70" cy="145" r="32"/><circle cx="300" cy="145" r="32"/><circle cx="550" cy="145" r="32"/></g><g fill="#193f39" font-size="26" text-anchor="middle"><text x="70" y="154">a</text><text x="300" y="154">b</text><text x="550" y="154">c</text><text x="300" y="35">Also need aRc</text></g></svg><figcaption>箭頭代表配對，不代表時間。走得出 a→b→c，還不夠；R 裡必須真的包含 a→c。</figcaption></figure></details></section>
+<section id="relation-transitive-closure" data-topic-terms="傳遞閉包|Warshall 演算法|正步數可達">
+<h2>從關係矩陣算傳遞閉包</h2>
+<p>關係矩陣的 1 原本只代表直接配對。若想知道從起點沿箭頭走<strong>至少一步</strong>能到哪些終點，就要算傳遞閉包 <var>R</var><sup>+</sup>。例如有甲→乙和乙→丙，即使原本沒有甲→丙，也必須補上。為什麼這是包含原關係的最小傳遞關係，可回讀<a href="/principle-explorer-pages/mathematics/graph-dag-scheduling/#transitive-closure">有向圖中的閉包證明</a>；以下用矩陣算出這些配對。</p>
+<p><strong>Warshall 演算法：</strong>依序開放每一個頂點作為途中可以經過的點。開始時沒有可用的中途點，矩陣就是原本的直接配對表；不額外把對角線填成 1。每一輪選第 <var>k</var> 個點，從上一輪的表讀三格：</p>
+<p class="formula">新(<var>i</var>,<var>j</var>)＝舊(<var>i</var>,<var>j</var>) 或［舊(<var>i</var>,<var>k</var>) 且 舊(<var>k</var>,<var>j</var>)］。</p>
+<p>舊的走法仍成立；新增加的走法要能從 <var>i</var> 走到 <var>k</var>，再接到 <var>j</var>。反過來，從新規則下最短的正步數走法來看：若不在途中經過 <var>k</var>，舊表已記到；若有，在 <var>k</var> 拆成兩段。最短走法不會重複經過中途的 <var>k</var>，否則可拿掉兩次經過之間的迴圈，仍留下兩端相同的正步數走法。因此兩段只用了先前獲准的中途點，舊表皆查得到。最後所有點都可當中途點，表格就表示 <var>R</var><sup>+</sup>。</p>
+<h3>例題：甲→乙→丙</h3>
+<p>每輪都照列為起點、欄為終點來讀。甲沒有進來的箭頭，所以開放甲不補格；開放乙時，舊表甲→乙、乙→丙都是 1，唯一補上甲→丙；開放丙時，丙沒有出去的箭頭，不再補格。</p>
+<table><caption>三輪結束時的矩陣，甲→丙是唯一新增配對</caption>
+<thead><tr><th scope="col">起點＼終點</th><th scope="col">甲</th><th scope="col">乙</th><th scope="col">丙</th></tr></thead>
+<tbody><tr><th scope="row">甲</th><td>0</td><td>1</td><td>1</td></tr><tr><th scope="row">乙</th><td>0</td><td>0</td><td>1</td></tr><tr><th scope="row">丙</th><td>0</td><td>0</td><td>0</td></tr></tbody>
+</table>
+<details><summary>自查：再加乙→甲，哪些對角格會補成 1？</summary>
+<p>開放甲時，乙→甲→乙 補上乙→乙；開放乙時，甲→乙→甲 補上甲→甲，同時加上甲→丙。丙仍走不出去，丙→丙 在 <var>R</var><sup>+</sup> 中仍是 0。若要的是自反傳遞閉包 <var>R</var><sup>*</sup>，允許走零步，才要補上剩下的丙→丙。</p>
+</details>
+<p>方法對照 Rosen 第 8 版 §9.4（印刷 633–637 頁），及 <a href="https://courses.ics.hawaii.edu/ReviewICS241/morea/relations/Relations4-QA.pdf#page=4">University of Hawaiʻi ICS 241，Relations 4 第 4 頁</a>的逐輪矩陣。兩份來源把正步數閉包寫作 <var>R</var><sup>*</sup>；這裡沿用本站 <var>R</var><sup>+</sup>。例題與自查為本站自編。</p>
+</section>
+<section id="lab"><h2>3｜親手刪掉一格，看哪一個條件失效</h2><div class="lab"><p>集合固定為 {甲,乙,丙}。每個開關是一個配對；按下後顯示「有」，再按一次移除。先猜哪一項會失敗，再檢查。這裡窮舉全部 3 個自反、9 個對稱與 27 個傳遞檢查，不是只抽幾個例子。</p><div class="buttons"><button type="button" id="same">載入同名例子</button><button type="button" id="broken">載入共同興趣反例</button><button type="button" id="empty">清空配對</button></div><div class="tablewrap"><table class="matrix" data-reading-table="custom"><caption>列是第一項，欄是第二項。可用 Tab 與空白鍵切換。</caption><thead><tr><th>出發＼到達</th><th>甲</th><th>乙</th><th>丙</th></tr></thead><tbody id="matrix"></tbody></table></div><button type="button" class="primary" id="inspect">檢查三種性質</button><div id="feedback" role="status" aria-live="polite">尚未檢查。</div><div id="classResult"></div></div><p><strong>試試這兩步：</strong>載入同名例子，刪掉 (甲,甲)。對稱性仍成立，但自反性失敗；而 (甲,乙)、(乙,甲) 仍在，傳遞性也要求 (甲,甲)，所以它同時失敗。再清空所有配對：對稱與傳遞都成立，因為沒有觸發條件的配對；但集合非空，自反性失敗。</p><p>對無限集合，工具不能窮舉；仍需要對任意元素的證明。若集合本身是空集合，空關係的三項條件都成立，因為也沒有自反性反例。這不同於工具中固定的三元素集合。</p></section>
+<section id="classes"><h2>4｜從一個代表，找出整個等價類</h2><p>確認 R 是等價關係後，固定一個 a∈A，把所有與 a 相關的對象收起來：</p><p class="formula">[a]={x∈A：aRx}。</p><p>[a] 叫作 a 的<strong>等價類</strong>；方括號不是單元素集合 {a}。在同名例子中，[甲]={甲,乙}，[乙]={甲,乙}，[丙]={丙}。甲與乙是不同檔案，卻代表同一個類。因此列出所有類時，同一個集合不重複算兩次。</p><figure class="blocks"><div><strong>類一：忽略大小寫後為 moon</strong><p>甲 Moon　乙 moon</p></div><div><strong>類二：忽略大小寫後為 star</strong><p>丙 Star</p></div><figcaption>不同代表可以指向同一個類，但每份檔案只屬於一個類。</figcaption></figure><p>不同代表指向同一個類，不表示代表本身相等。類的成員取決於所選的關係，也取決於 A：換了比較標準或候選範圍，就要重新判斷。</p></section>
+<section id="partition"><h2>5｜為什麼等價類不會互相重疊一半？</h2><p>一個集合的<strong>分割</strong>，是把它分成一些非空的子集合，要求全部合起來恰好覆蓋原集合，而且任兩個不同的部分沒有共同元素。<strong>先看「重疊」會讓哪一件事成立：</strong>若 t 同時在 [a]、[b]，就有 aRt、bRt。對稱性把 bRt 反成 tRb，傳遞性將 aRt、tRb 接成 aRb。接著只須證明：<strong>代表 a、b 只要相關，兩個類就完全相同。</strong></p><h3>先證明：相關的代表，得到相同的類</h3><p>假設 aRb。我們要證明 [a]=[b]，因此檢查兩個包含方向。</p><ol><li>任取 x∈[a]，依定義有 aRx。</li><li>由 aRb 與對稱性得 bRa。接著由 bRa、aRx 與傳遞性得 bRx，所以 x∈[b]。於是 [a]⊆[b]。</li><li>反過來，任取 y∈[b]，即 bRy。由 aRb、bRy 與傳遞性得 aRy，所以 y∈[a]。於是 [b]⊆[a]。</li></ol><p>兩方向合起來得到 [a]=[b]。反方向也成立：若 [a]=[b]，自反性給 b∈[b]，所以 b∈[a]，即 aRb。</p><h3>再檢查分割的三項要求</h3><ol><li><strong>非空：</strong>自反性給 aRa，所以 a∈[a]。</li><li><strong>沒有漏掉：</strong>每個 a 都在自己的類裡，所有類合起來就是 A。</li><li><strong>不同類不重疊：</strong>開頭已看出，共用一個元素會讓 aRb；根據剛才的雙向包含，[a]、[b] 便相同。因此真正不同的兩個類不會重疊。</li></ol><p>共同元素 t 不是相等的充分理由；關鍵是對稱與傳遞讓 t 連起兩個代表，再由代表相關推出雙向包含。</p><h3>反過來：已有分組，也能定義等價關係</h3><p>給定 A 的一個分割，定義 aRb 為「a 與 b 在同一塊」。每個 a 都在唯一一塊，所以與自己同塊；交換兩人不改變同塊；若 a、b 同塊，b、c 也同塊，兩塊因共同含 b 必須相同，於是 a、c 同塊。三項性質成立。</p><p>從 R 出發，aRb 當且僅當 [a]=[b]，所以按同塊重建關係，正好找回 R。從分割出發，[a] 收進所有且只收進與 a 同塊的元素，所以找回 a 所在的原塊。兩種轉換都不會漏掉或增加配對。</p>
+<h3 id="same-value" data-topic-terms="函數同值|等價類標記|equivalence by function">用函數的輸出表示等價關係</h3>
+<p>給定一個在 <i>A</i> 上每個輸入都有輸出的函數 <i>f</i>，定義「<i>a</i> 與 <i>b</i> 同類」當且僅當 <i>f</i>(<i>a</i>) = <i>f</i>(<i>b</i>)。輸出和自己相等，也可交換或串接等式，所以這個關係自反、對稱且傳遞。函數不必是一對一；不同輸入輸出相同，正表示它們被分在同一類。前面的檔名例子就是把每個檔名轉成小寫，再比輸出。</p>
+<p><strong>反過來，任一等價關係都能這樣表示。</strong>令 <i>f</i>(<i>a</i>) = [<i>a</i>]，也就是把每個元素送到它唯一所屬的等價類。輸出是整個類，不必挑代表，也不必仍在原集合內。上面已證 <i>aRb</i> 當且僅當 [<i>a</i>] = [<i>b</i>]，所以輸出相等恰好找回原關係。</p>
+</section>
+<section id="floor-equivalence-blocks" data-topic-terms="等價關係|下取整|floor 函數|半開區間|集合分割">
+<h2>下取整的等價類：整數端點只屬於右邊</h2>
+<p>從函數的相同輸出得到等價類，不只適用於有限分類。把定義域改成實數，令 <var>f</var>(<var>x</var>) = ⌊<var>x</var>⌋，也就是<strong>不大於 <var>x</var> 的最大整數</strong>。定義 <var>x</var> ∼ <var>y</var> 當且僅當兩者的下取整相等，就能用整數輸出標記每一類。下取整不是把小數截掉：−0.3 的下取整是 −1，因為 0 大於 −0.3。</p>
+<p>記標號為 <var>n</var> 的類為 <var>B</var><sub><var>n</var></sub>。若 ⌊<var>x</var>⌋ = <var>n</var>，則 <var>n</var> ≤ <var>x</var>；若 <var>x</var> ≥ <var>n</var> + 1，<var>n</var> 就不是最大可取的整數。反過來，若 <var>n</var> ≤ <var>x</var> &lt; <var>n</var> + 1，沒有比 <var>n</var> 更大的整數還能不超過 <var>x</var>，所以</p>
+<p class="formula"><var>B</var><sub><var>n</var></sub> = {<var>x</var> ∈ ℝ：⌊<var>x</var>⌋ = <var>n</var>} = [<var>n</var>, <var>n</var> + 1)。</p>
+<p>每塊都含左端的 <var>n</var>，所以非空。每個實數都有且只有一個下取整，故沒有漏掉，也沒有重疊。若改用兩端都閉的區間，整數端點會同時落在兩塊；若兩端都開，整數端點反而一塊都進不去。採用半開區間才能配合這個下取整分類。</p>
+<h3>例題｜在 0 的兩側找出完整等價類</h3>
+<p>−0.7 和 −0.1 均滿足 −1 ≤ <var>x</var> &lt; 0，故兩者同類，這個類是 [−1, 0)，而不只是題目列出的兩個點。0 和 0.6 滿足 0 ≤ <var>x</var> &lt; 1，同在 [0, 1)。即使 −0.1 跟 0 只差 0.1，兩者跨過分界，所以不同類。</p>
+<article id="floor-blocks-check" class="practice-card" data-reader-check>
+<h3>自查｜把切線往右移半格</h3>
+<p>使用新標記 <var>g</var>(<var>x</var>) = ⌊<var>x</var> − 1/2⌋，兩個輸入在輸出相等時才算同類。請求 −1/2 的整個等價類（用區間表示），並判斷 1/2 是否也在這一類。</p>
+<details class="note"><summary>看解答</summary>
+<p>先算 <var>g</var>(−1/2) = ⌊−1⌋ = −1。要在同一類，需 −1 ≤ <var>x</var> − 1/2 &lt; 0；每一邊加 1/2，得到<strong>等價類是 [−1/2, 1/2)。</strong>1/2 使括號內成為 0，輸出是 0，不在標號 −1 這一類。</p>
+</details>
+</article>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/173cd272b3b35d2c1998e996104e86f9_ln4.pdf#page=4">MIT 6.042J Fall 2005，Week 4 §2.2 Example 2.5，印刷／PDF 第 4 頁</a>。依講義重建實數區間分割；端點反例與平移自查為本站補充。</p>
+</section>
+
+<section id="pixel-color-partition" data-topic-terms="像素|RGB|顏色分類|等價類|色盤">
+<h2>像素的等價類：同色不必相鄰</h2>
+<p>在一張已知每格顏色的圖片中，用「位置」區分像素，用函數 <var>f</var> 記下各位置的顏色。若顏色以 RGB 三個數值表示，兩格同類等同於三個色彩數值逐一相等。<strong>等價類裝的是像素位置，不是顏色值</strong>；顏色只是類的標籤。兩格可以不相鄰而同類，兩格也可以相鄰而不同類。</p>
+<p>任取一個實際出現的色碼 <var>c</var>，把所有滿足 <var>f</var>(<var>x</var>) = <var>c</var> 的位置收成一塊：至少有一格，所以非空；每格都有顏色，所以沒有漏格；每格只有一個色碼，所以兩個不同色碼的塊不相交。<strong>類數等於實際出現的色碼數</strong>，不是色盤容許的色碼總數：未出現的顏色對應空集合，不算分割的一塊。</p>
+<h3>例題｜一列六格，如何按顏色分組？</h3>
+<p>由左到右編號 1 至 6，色碼依序是 <var>R</var>、<var>B</var>、<var>R</var>、<var>C</var>、<var>B</var>、<var>R</var>；三個標籤各代表不同 RGB 值。從左往右看，把每個位置放進色碼同名的一組：<var>R</var> 在 1、3、6，<var>B</var> 在 2、5，<var>C</var> 在 4，所以分割為 {1,3,6}、{2,5}、{4}，第 3 格的整個等價類是 {1,3,6}。</p>
+<p>若做一張簡化色盤，把 <var>R</var> 和 <var>C</var> 一律新標為淺色，把 <var>B</var> 新標為深色，新的同類標準就是「新標籤相同」。舊的同色像素一定仍同類，因為同一舊色碼總被送到同一新標籤；但舊類可以合併。這裡淺色塊是 {1,3,6}∪{4} = {1,3,4,6}，深色塊仍是 {2,5}，類數從 3 變 2。</p>
+<article id="pixel-colors-check" class="practice-card" data-reader-check>
+<h3>自查｜色盤有五色，圖上有幾類？</h3>
+<p>色盤容許 A、B、C、D、E。六個位置 1 至 6 的原色碼依序是 C、A、C、D、A、D。先按原色碼求第 6 格的完整等價類和總類數。再把 A、D 送到新標籤 X，B、C、E 送到 Y；按新標籤重新求第 6 格的完整等價類和總類數。</p>
+<details class="note"><summary>看解答</summary>
+<p>原本第 6 格是 D，掃過六格得到 <strong>{4,6}，共有 3 類</strong>，另兩類是 C 的 {1,3} 和 A 的 {2,5}；B、E 沒有出現，不成一類。重標後，第 6 格落在 X，合併 A 和 D 的位置得到 {2,4,5,6}；Y 有 {1,3}，所以只剩 2 類。</p>
+</details>
+</article>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/173cd272b3b35d2c1998e996104e86f9_ln4.pdf#page=4">MIT 6.042J Fall 2005，Week 4 §2.2 Example 2.6，印刷／PDF 第 4 頁</a>。講義用相同像素色彩分塊；六格算例與重標色盤為本站補充。</p>
+</section>
+
+<section id="finite-intersection-relation" data-topic-terms="有限交集|關係的定義域|對稱但不傳遞">
+<h2>只有有限個共同元素，能視作同一類嗎？</h2>
+<p>把關係的輸入範圍換成 ℕ 的所有子集。這時一個輸入是「整個集合」，不是一個自然數。定義兩個輸入 <var>C</var>、<var>D</var> 具有關係 <var>C</var>R<var>D</var>，當且僅當交集 <var>C</var>∩<var>D</var> 有限。<strong>限制的是交集，不是兩個輸入各自的大小。</strong>空集有 0 個元素，所以空交集也算有限。</p>
+<h3>例題｜逐項查：對稱成立，但另外兩項不成立</h3>
+<ol><li><strong>對稱：</strong><var>C</var>∩<var>D</var> 和 <var>D</var>∩<var>C</var> 是同一個集合，所以交集有限的真假不因調換輸入改變。</li>
+<li><strong>不是自反：</strong>輸入 ℕ 時，ℕ∩ℕ=ℕ 是無限集，因此 ℕ 不與自己相關。有限集合確實與自己相關，但自反要求每個輸入都成立。</li>
+<li><strong>不是傳遞：</strong>令 <var>C</var> 為正偶數集，<var>D</var> 為正奇數集，<var>E</var> 為 4 的正倍數集。<var>C</var>∩<var>D</var>=∅，<var>D</var>∩<var>E</var>=∅，前兩對都相關。可是 <var>C</var>∩<var>E</var>=<var>E</var>；每個正整數 <var>k</var> 都給一個不同的 4<var>k</var>，故交集無限，首尾不相關。這裡三個輸入都是無限集。</li></ol>
+<p>若改為只接受 ℕ 的有限子集，任何交集都是第一個輸入的子集，必定有限；於是每一對都相關，自反、對稱、傳遞全成立，只有一個等價類。規則文字相同，改變允許的輸入可以改變關係的性質。</p>
+<article id="finite-intersection-check" class="practice-card" data-reader-check>
+<h3>自查｜三個無限集也能每一對都相關嗎？</h3>
+<p>令 <var>A</var>、<var>B</var>、<var>C</var> 分別為所有除以 3 餘 0、1、2 的<strong>正整數</strong>所成的集合。只允許這三個集合做輸入，仍以交集有限判定相關。請列出全部相關的有序對，並判斷是不是傳遞關係。</p>
+<details class="note"><summary>看解答</summary>
+<p>不同餘數的集合彼此不交，六個非自配對 (A,B)、(B,A)、(A,C)、(C,A)、(B,C)、(C,B) 全相關。每個集合含有無限多個正整數，自己與自己的交集無限，故沒有自配對。<strong>不傳遞：</strong>(A,B) 和 (B,A) 相關，但 (A,A) 不相關。傳遞條件並沒有要求起點和終點必須不同。</p>
+</details>
+</article>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/173cd272b3b35d2c1998e996104e86f9_ln4.pdf#page=5">MIT 6.042J Fall 2005，Week 4 §2.3 Example 2.11，印刷／PDF 第 5 頁</a>。依講義重建有限交集關係及傳遞性反例；兩種限制輸入的練習為本站補充。</p>
+</section>
+
+<section id="mutual-reachability" data-topic-terms="互相可達|等價關係|零步路徑|mutual reachability">
+<h2>互相可達為什麼能把狀態分成等價類？</h2>
+<p>把每個狀態畫成點，合法的一步變換畫成箭頭。記 <var>a</var> ⇝ <var>b</var> 為「能從 <var>a</var> 沿箭頭走到 <var>b</var>」，允許走零步，所以每個狀態都可以留在原地。<strong>互相可達</strong>要求兩個方向各有一條走法，不要求每一步的箭頭都能倒過來：</p>
+<p class="formula"><var>a</var> ∼ <var>b</var> ⇔ <var>a</var> ⇝ <var>b</var> 且 <var>b</var> ⇝ <var>a</var>。</p>
+<p>不用先想出分類函數，只要用三條公理就能證明這是等價關係：</p>
+<ol>
+<li><strong>自反：</strong>每個 <var>a</var> 都可走零步回到自己，因此 <var>a</var> ∼ <var>a</var>，沒有出邊的狀態也一樣。</li>
+<li><strong>對稱：</strong><var>a</var> ∼ <var>b</var> 已包含去程與回程，交換出發點仍有這兩條路。</li>
+<li><strong>傳遞：</strong>若 <var>a</var> ∼ <var>b</var> 且 <var>b</var> ∼ <var>c</var>，去程接成 <var>a</var> ⇝ <var>b</var> ⇝ <var>c</var>，回程接成 <var>c</var> ⇝ <var>b</var> ⇝ <var>a</var>。因此 <var>a</var> ∼ <var>c</var>。</li>
+</ol>
+<p>所以可以把每個狀態送到它的等價類；類與類之間可能有單向路，但不能有來回，否則原本就是同一類。若條件改成「兩邊都要走至少一步」，只要有一點無法沿箭頭繞回自己，自反性就失敗，不能直接用等價類分割全部狀態。</p>
+<h3>例題｜沿箭頭先找去程，再找回程</h3>
+<p>下圖只有甲→乙、乙→丙、丙→甲、丙→丁、丁→戊五條一步箭頭；己沒有箭頭連入或連出。找出所有互相可達的等價類。</p>
+<figure data-reader-visual style="margin:1rem 0"><svg viewBox="0 0 300 166" width="300" height="166" role="img" aria-label="甲到乙、乙到丙、丙到甲構成環；丙可單向前往丁，丁可單向前往戊；己孤立。" data-lesson-diagram style="max-width:100%;height:auto" font-family="system-ui,sans-serif">
+<defs><marker id="equiv-reach-arrow" viewBox="0 0 9 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M0 0L8 4L0 8Z" fill="#285e51"/></marker></defs>
+<g fill="none" stroke="#285e51" stroke-width="2" marker-end="url(#equiv-reach-arrow)"><path d="M40 53L66 33"/><path d="M91 33L118 53"/><path d="M116 66H43"/><path d="M145 65H181"/><path d="M211 65H246"/></g>
+<g fill="#e4f2eb" stroke="#285e51" stroke-width="1.7"><circle cx="28" cy="65" r="13"/><circle cx="78" cy="23" r="13"/><circle cx="131" cy="65" r="13"/><circle cx="197" cy="65" r="13"/><circle cx="262" cy="65" r="13"/><circle cx="28" cy="125" r="13"/></g>
+<g text-anchor="middle" font-size="14" fill="#183d33"><text x="28" y="70">甲</text><text x="78" y="28">乙</text><text x="131" y="70">丙</text><text x="197" y="70">丁</text><text x="262" y="70">戊</text><text x="28" y="130">己</text><text x="104" y="130">沒有一步箭頭</text></g>
+</svg><figcaption>圖中只畫一步箭頭；可達性要沿箭頭接續檢查。零步不是額外的一步自環，因此圖上不必另畫箭頭。</figcaption></figure>
+<p>甲到丙可走甲→乙→丙，丙則直接回甲；三點沿環走都能到彼此，因此甲、乙、丙同類。雖然丙能到丁，丁往後只到戊，不能回丙。丁與戊之間也沒有回程。最後，己能走零步到自己，但不能到別點。所以共有四類：<strong>{甲，乙，丙}、{丁}、{戊}、{己}</strong>。</p>
+<div class="lesson-check"><p><strong>自查｜加一條回程。</strong>保留圖中原有五條箭頭，再加<strong>戊→乙</strong>。列出新的所有等價類，並寫出一條從丁到甲的走法。若改要求去、回各至少走一步，哪個點仍會使自反性失敗？</p><details><summary>解答與理由</summary><p>丁→戊→乙→丙→甲是一條去程，甲→乙→丙→丁是回程。戊也能循新邊回甲，甲能循丁到戊。前三點原本同類，所以新的類是 <strong>{甲，乙，丙，丁，戊}、{己}</strong>。前五點都能沿正步數繞回自己；己沒有一步箭頭，若禁止走零步，只有己會使自反性失敗。</p></details></div>
+<p>教材對照：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/173cd272b3b35d2c1998e996104e86f9_ln4.pdf#page=6">MIT 6.042J Fall 2005，Week 4 §2.4 Problem 1，印刷／PDF 第 6 頁</a>；走法長度依<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/173cd272b3b35d2c1998e996104e86f9_ln4.pdf#page=11">§4.1，印刷／PDF 第 11–12 頁</a>。講義用棋局練習抽象的雙向可達判準；這裡不用棋規，另畫狀態圖便於逐步檢查路線。例題與自查為本站編寫。延伸可看<a href="/principle-explorer-pages/mathematics/graph-theory/strongly-connected-components/">有向圖的強連通分量</a>。</p>
+</section>
+<section id="practice"><h2>6｜獨立練習：條件、反例與證明</h2><article><h3>1｜只比較自己</h3><p>A={1,2,3}，R={(1,1),(2,2),(3,3)}。它是等價關係嗎？列出不同等價類。</p><details><summary>解答與理由</summary><p>是。每個自配對都有；每一個配對反向仍是自己；若 aRb 且 bRc，這個 R 強迫 a=b=c，所以 aRc 也在。不同類為 {1}、{2}、{3}。每類只有一個成員，仍是合法分割。</p></details></article><article><h3>2｜距離很近，能不能當同類？</h3><p>在 ℤ 上定義 aRb 當且僅當 |a-b|≤2，其中 |a-b| 是兩數距離。逐項判斷三種性質。</p><details><summary>解答與理由</summary><p>自反：|a-a|=0≤2。對稱：|a-b|=|b-a|。傳遞不成立：0R2、2R4，但 |0-4|=4&gt;2，所以 0 不 R 4。因此不是等價關係。這不是因為「通常不行」，而是已有明確三個數反駁全稱要求。</p></details></article><article><h3>3｜少一個方向</h3><p>A={甲,乙}，R={(甲,甲),(乙,乙),(甲,乙)}。它有自反與傳遞性，為什麼仍不能形成等價分類？</p><details><summary>解答與理由</summary><p>缺少 (乙,甲)，所以不對稱。依 [a]={x：aRx} 列集合，得到 [甲]={甲,乙}、[乙]={乙}。兩集合相交卻不相等，不是分割。嚴格說，R 不是等價關係，此時這些只是由同一公式列出的相關元素集合，不能稱作 R 的等價類。</p></details></article><article><h3>4｜由分割找回完整配對</h3><p>A={1,2,3,4} 分成 {1,4} 與 {2,3}，定義同塊相關。列出 R，求 [4]，說明為什麼不能只寫 (1,4)、(2,3)。</p><details><summary>解答與理由</summary><p>R={(1,1),(1,4),(4,1),(4,4),(2,2),(2,3),(3,2),(3,3)}，[4]={1,4}。每塊內所有有序對都要保留，包含自配對及反向配對。只寫兩對既不自反，也不對稱。</p></details></article><article><h3>5｜把同一類的代表換掉</h3><p>R 是 A 上的等價關係，aRb。有人說「[a] 與 [b] 都有 a、b，因此兩類相等」。這理由缺什麼？怎麼補？</p><details><summary>解答與理由</summary><p>兩集合共有幾個元素不保證相等，例如 {1,2} 與 {1,2,3}。必須處理任意元素：x∈[a] 時由 bRa 與 aRx 得 bRx；y∈[b] 時由 aRb 與 bRy 得 aRy。兩個包含方向都成立才得到相等。可回讀<a href="#partition">第 5 節完整證明</a>。</p></details></article><article><h3>6｜較深一步：兩個分類標準同時成立</h3><p>R、S 都是 A 上的等價關係。定義 T=R∩S，即 aTb 要求 aRb 且 aSb。證明 T 也是等價關係。把 ∩ 換成 ∪，結論還必然成立嗎？</p><details><summary>完整解答</summary><p>自反：aRa 與 aSa 皆真，所以 aTa。對稱：若 aTb，則 aRb、aSb，兩者分別反向得到 bRa、bSa，因此 bTa。傳遞：若 aTb、bTc，就同時有 aRb、bRc 及 aSb、bSc；分別傳遞得 aRc、aSc，所以 aTc。</p><p>聯集不一定。取 A={1,2,3}，R 依 {1,2}|{3} 分類，S 依 {1}|{2,3} 分類。兩者都是同塊關係。R∪S 含 (1,2) 與 (2,3)，卻不含 (1,3)，所以不傳遞。要合併類別，需要額外補足配對，不能把聯集直接當完成的分類。</p></details></article></section>
+<p><a href="/principle-explorer-pages/mathematics/partial-orders/">接著學習：偏序與可比較性 →</a></p><section id="sources"><h2>參考資料與下一步</h2><p>本篇概念對照 MIT 6.042J / 18.062J（2005 秋），Albert R. Meyer 與 Ronitt Rubinfeld，<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/173cd272b3b35d2c1998e996104e86f9_ln4.pdf">Course Notes, Week 4: Binary Relations</a>，§§1.1–1.3、2.1–2.4（函數同值與等價類構造見 §§2.1、2.4）。正文用一組自編檔名配對示範關係之像、原像與等價類分割。關係矩陣的表示法對照 Kenneth H. Rosen《Discrete Mathematics and Its Applications》第 8 版 §§9.3、10.3。</p><p>接下來可以比較另一種配對：「誰包含誰、誰必須先做？」它不要求對稱，而會導向偏序。現在先確認自己能從一個反例辨認失敗條件，並獨立寫出等價類形成分割的理由。</p><nav aria-label="文末導覽"><a href="/principle-explorer-pages/mathematics/sets/">上一篇：集合</a><a href="/principle-explorer-pages/mathematics/discrete-math/">返回離散數學</a></nav></section></main><script type="module" src="app.mjs"></script><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

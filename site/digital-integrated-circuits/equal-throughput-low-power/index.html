@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>相同吞吐量下，平行化與管線為什麼能降功耗？｜原理探索所</title>
+<meta name="description" content="相同吞吐量下，平行化與管線為什麼能降功耗？">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>相同吞吐量下，平行化與管線為什麼能降功耗？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/equal-throughput-low-power-cover.svg" width="520" height="152" alt="一路每拍接收一筆，和兩路輪流接收的穩態節拍相同。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">一條資料路徑要每拍交出一筆結果。如果降壓讓邏輯變慢，可以複製一路讓兩路輪流工作，也可以在長路徑中插入暫存器。兩種做法都可能守住每拍一筆的吞吐量，代價分別是多一路電路或多一級暫存器。</p>
+<section id="match-throughput"><h2>先把每秒交付的結果數對齊</h2>
+<p>沿用講義的兩段資料路徑。第一段 F1 處理 A、B，本例用加法。第二段 F2 把結果和 C 比對，送出 Y。基準時鐘週期為 T<sub>ref</sub>。基準每 T<sub>ref</sub> 接收並送出一筆。雙路平行時，每路以兩倍週期工作，但兩路的接收相位錯開，輸出多工器的相位選擇線讓 L1、L2 依序接上 Y。</p>
+<p>兩級管線在 F1 和 F2 中間插入暫存器，C 也要多經一個暫存器，才能和同一筆 A＋B 對上。第一筆要多等一級，但填滿後第一級和第二級可以處理不同筆資料，仍然每 T<sub>ref</sub> 交付一筆。</p>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/previews/c-arch-both-path.svg" width="400" height="248" alt="兩路平行加兩級管線。A 與 B 進入各路 F1。C 與 F1 結果各經一個暫存器後在 F2 對齊。兩路輸出由多工器依序送出。"><figcaption>合併版把兩路時鐘都降到 f<sub>ref</sub>／2。每一路都保留 F1 和 C 各自的級間暫存器。</figcaption></figure>
+<figure class="figure-full-column"><img src="/principle-explorer-pages/digital-integrated-circuits/previews/c-arch-both-cadence.svg" width="400" height="219" alt="兩路兩級案例在時間 0、1、2 依序收件，第一筆在時間 4 送出，第二、第三筆在時間 5、6 送出。"><figcaption>合併版的理想節拍。每路一拍長 2T<sub>ref</sub>，第一筆經兩級需 4T<sub>ref</sub>，後面的結果仍相隔 T<sub>ref</sub>。</figcaption></figure>
+<p>四種架構在這個理想排程中的首筆延遲依序為 1、2、2、4 個 T<sub>ref</sub>（基準、平行、管線、合併）。穩態吞吐量皆為每 T<sub>ref</sub> 一筆。個別架構在選定電壓下能否真的跑在這個時鐘，還要用各級最長路徑和暫存器時間檢查。</p>
+</section>
+<section id="power-per-result"><h2>等吞吐時，用動態功耗比比較每筆能量</h2>
+<p>把活動率併到等效切換電容 C<sub>eff</sub>，以 P<sub>dyn</sub>＝C<sub>eff</sub>V²f 估算。各欄用講義的基準分別正規化，雙路的 C<sub>eff</sub> 已合計兩路與該例的開銷，f 是每路的時鐘。把合計電容帶入公式一次即可。</p>
+<div class="table-scroll"><table data-reading-table="standard"><caption>講義第 47 頁的正規化架構比較</caption><thead><tr><th scope="col">項目</th><th scope="col">基準</th><th scope="col">平行</th><th scope="col">管線</th><th scope="col">合併</th></tr></thead><tbody>
+<tr><th scope="row">等效電容</th><td>1</td><td>2.15</td><td>1.15</td><td>2.50</td></tr>
+<tr><th scope="row">電壓</th><td>1</td><td>0.58</td><td>0.58</td><td>0.40</td></tr>
+<tr><th scope="row">每路頻率</th><td>1</td><td>0.5</td><td>1</td><td>0.5</td></tr>
+<tr><th scope="row">動態功耗</th><td>1</td><td>0.362</td><td>0.387</td><td>0.200</td></tr>
+<tr><th scope="row">面積</th><td>1</td><td>3.4</td><td>1.3</td><td>3.7</td></tr></tbody></table></div>
+<p>以平行版為例，2.15 × 0.58² × 0.5＝0.36163。每筆動態能量等於動態功耗除以每秒完成的筆數，吞吐量相同時，功耗比也就是每筆動態能量比。面積取自講義同一張表，等效電容另由電路切換、負載和活動率決定。</p>
+<p>固定電壓比 v、頻率比 f 時，只要電容比小於 1／(v²f)，動態功耗就低於基準。在合併版維持 v＝0.4、f＝0.5 的例子，電容比上限是 12.5；從 2.50 加 25% 到 3.125，功耗比會從 0.200 增到 0.250。這只改等效電容。實際新佈線也可能改變最長路徑、時鐘、漏電和面積。</p>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=digital-ic&amp;lab=c-arch&amp;arch=both&amp;overhead=0">在工作區切換四種架構</a> · <a href="/principle-explorer-pages/digital-integrated-circuits/measurements/DIC-C-equal-throughput.zip" download>下載路徑圖、節拍圖與計算資料</a>。</p>
+<details><summary>自查｜只比較平行與管線，面積和每筆能量各怎麼選？</summary><p>兩者的穩態吞吐相同。按講義的例子，平行版的每筆動態能量略低，管線版的面積較小。選擇以前，還要核對首筆延遲和該電壓下的時序。</p></details>
+<p>教材對照為周世傑 NCTU_DIC C《Low Voltage／Low Power》PDF 第 26–27、47 頁。講義以 5 V 作歷史基準，站內沿用比值。圖中的取樣時刻和示範功能是理想教學算例。第 46 頁另列一組 MAC 面積與時序報告。</p>
+</section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/power/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/dvfs-workload-deadline/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

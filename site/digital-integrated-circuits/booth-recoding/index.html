@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Booth 重編碼怎麼把一串 1 改成少數幾項？｜原理探索所</title>
+<meta name="description" content="從 Radix-2 的相鄰差分推到 Radix-4，對照符號延伸與無號補零。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>Booth 重編碼怎麼把一串 1 改成少數幾項？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/booth-recoding-cover.svg" width="520" height="152" alt="相鄰的三位分組重疊一位，向左前進兩個位置。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">乘數 011110₂ 連續亮了四個 1。照上一課的做法，被乘數要在四個不同的位權各放一列。把 011110₂ 看成 100000₂−000010₂，只要兩列。Booth 重編碼就是用相鄰位元找出這一串 1 的起點和終點。</p>
+<section id="radix-2">
+<h2>Radix-2 找兩個邊界</h2>
+<p>由最低位往上讀。在最低位右側補一個 <span class="math-inline">b<sub>−1</sub>＝0</span>，每次看 <span class="math-inline">(b<sub>i</sub>, b<sub>i−1</sub>)</span>。本位從 0 變 1 就記 −1，從 1 變 0 就記 ＋1，相同就記 0。這個順序對應 <span class="math-inline">d<sub>i</sub>＝b<sub>i−1</sub>−b<sub>i</sub></span>。</p>
+<p>011110₂ 的第 1 位是 0 進入 1，第 5 位是 1 離開到 0，因此得到 <span class="math-inline">−2<sup>1</sup>＋2<sup>5</sup>＝30</span>。把每個 <span class="math-inline">d<sub>i</sub></span> 乘上原位權再相加，內部各位的負項與下一位帶回的正項相合，得到 <span class="math-inline">Σ<sub>i=0…n−2</sub>b<sub>i</sub>2<sup>i</sup>−b<sub>n−1</sub>2<sup>n−1</sup></span>，恰好是 n 位元二補數的值。無號數高端先補 0，原最高位便會留在普通的正權項。</p>
+</section>
+<section id="radix-4">
+<h2>Radix-4 一次跳兩位，為什麼每組讀三位？</h2>
+<p>把相鄰兩個 Radix-2 數字合在一起。因為高一位的權重是兩倍，第 j 組的數字是 <span class="math-inline">D<sub>j</sub>＝d<sub>2j</sub>＋2d<sub>2j+1</sub></span>。代入並合併後得到 <span class="math-inline">D<sub>j</sub>＝b<sub>2j−1</sub>＋b<sub>2j</sub>−2b<sub>2j+1</sub></span>。所以三位由高到低的權重分別是 −2、1、1。下一組往左移兩位，仍要讀上一組用過的最高位，兩組因此重疊一位。</p>
+<div class="table-scroll"><table data-reading-table="standard"><caption>三個位元如何選出被乘數 A 的倍數</caption>
+<thead><tr><th scope="col">位元順序（高到低）</th><th scope="col">000</th><th scope="col">001</th><th scope="col">010</th><th scope="col">011</th><th scope="col">100</th><th scope="col">101</th><th scope="col">110</th><th scope="col">111</th></tr></thead>
+<tbody><tr><th scope="row">選出的倍數</th><td>0</td><td>＋A</td><td>＋A</td><td>＋2A</td><td>−2A</td><td>−A</td><td>−A</td><td>0</td></tr></tbody></table></div>
+<p>本來直接每次取兩個無號位元，11₂ 會需要產生 3A。改成重疊分組，只要選 0、±A 或 ±2A。再往上做到 Radix-8，講義列出的倍數裡又出現 3A，通常需要額外加法，這是減少分組數要付的代價。</p>
+</section>
+<section id="extension">
+<h2>同一串位元，最高端應該補什麼？</h2>
+<p>要把最後一組的三個位置湊齊，無號乘數在高端補 0；二補數則複製符號位。以無號 <span class="math-inline">A＝011001₂＝25、B＝100111₂＝39</span> 為例，從低到高的分組是 110、011、100、001，數字為 −1、＋2、−2、＋1，權重是 1、4、16、64。</p>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 405 170" role="img" aria-label="Booth groups, source bit positions and signed digits"><title>Booth groups, source bit positions and signed digits</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="28" y="22" text-anchor="middle" font-weight="700">Group</text><text x="117" y="22" text-anchor="middle" font-weight="700">Bit index</text><text x="240" y="22" text-anchor="middle" font-weight="700">Bits</text><text x="309" y="22" text-anchor="middle" font-weight="700">Digit</text><text x="374" y="22" text-anchor="middle" font-weight="700">Weight</text><text x="28" y="50" text-anchor="middle">0</text><text x="117" y="50" text-anchor="middle">1, 0, -1</text><text x="309" y="50" text-anchor="middle">-1</text><text x="374" y="50" text-anchor="middle">1</text><rect x="203" y="34" width="22" height="21" fill="#dceee8" stroke="#9ab2a8"/><text x="214" y="50" text-anchor="middle">1</text><rect x="229" y="34" width="22" height="21" fill="#dceee8" stroke="#9ab2a8"/><text x="240" y="50" text-anchor="middle">1</text><rect x="255" y="34" width="22" height="21" fill="#f7e5d9" stroke="#96532e"/><text x="266" y="50" text-anchor="middle">0</text><text x="28" y="75" text-anchor="middle">1</text><text x="117" y="75" text-anchor="middle">3, 2, 1</text><text x="309" y="75" text-anchor="middle">+2</text><text x="374" y="75" text-anchor="middle">4</text><rect x="203" y="59" width="22" height="21" fill="#dceee8" stroke="#9ab2a8"/><text x="214" y="75" text-anchor="middle">0</text><rect x="229" y="59" width="22" height="21" fill="#dceee8" stroke="#9ab2a8"/><text x="240" y="75" text-anchor="middle">1</text><rect x="255" y="59" width="22" height="21" fill="#dceee8" stroke="#9ab2a8"/><text x="266" y="75" text-anchor="middle">1</text><text x="28" y="100" text-anchor="middle">2</text><text x="117" y="100" text-anchor="middle">5, 4, 3</text><text x="309" y="100" text-anchor="middle">-2</text><text x="374" y="100" text-anchor="middle">16</text><rect x="203" y="84" width="22" height="21" fill="#dceee8" stroke="#9ab2a8"/><text x="214" y="100" text-anchor="middle">1</text><rect x="229" y="84" width="22" height="21" fill="#dceee8" stroke="#9ab2a8"/><text x="240" y="100" text-anchor="middle">0</text><rect x="255" y="84" width="22" height="21" fill="#dceee8" stroke="#9ab2a8"/><text x="266" y="100" text-anchor="middle">0</text><text x="28" y="125" text-anchor="middle">3</text><text x="117" y="125" text-anchor="middle">7, 6, 5</text><text x="309" y="125" text-anchor="middle">+1</text><text x="374" y="125" text-anchor="middle">64</text><rect x="203" y="109" width="22" height="21" fill="#f7e5d9" stroke="#96532e"/><text x="214" y="125" text-anchor="middle">0</text><rect x="229" y="109" width="22" height="21" fill="#f7e5d9" stroke="#96532e"/><text x="240" y="125" text-anchor="middle">0</text><rect x="255" y="109" width="22" height="21" fill="#dceee8" stroke="#9ab2a8"/><text x="266" y="125" text-anchor="middle">1</text><path d="M10 137H395" fill="none" stroke="#087366" stroke-width="1.65" /><text x="11" y="159" >Orange: appended or extended bit</text></g></svg><figcaption>最高組使用兩個高端補 0，讀到 001。低端第一組也讀入附加的 0。</figcaption></figure>
+<p>這一組的乘數值是 <span class="math-inline">−1＋2×4−2×16＋64＝39</span>，乘積是 975。若把相同的 100111₂ 解讀為六位二補數，符號延伸使最高端不再增加 ＋64，乘數成為 −25，乘積成為 −625。</p>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=digital-ic&amp;lab=b5&amp;mode=booth&amp;preset=unsigned-6&amp;encoding=unsigned&amp;radix=4">在 B5 實驗重開無號 25 × 39</a>，只切換「位元解讀」，看最高端的分組和乘積如何一起變動。</p>
+<p><strong>自查</strong>　有號 6 × −6 中，B＝1010₂。兩組讀到 100 和 101 時，分別是哪兩個數字？答案是 −2 和 −1，合成 <span class="math-inline">−2＋(−1)×4＝−6</span>。</p>
+</section>
+<p><a href="/principle-explorer-pages/digital-integrated-circuits/measurements/DIC-B5-booth-examples.zip" download>下載分組圖、部分積和可重跑模型</a>。分組公式、教材兩組算例與高基數限制對照周世傑 NCTU DIC B5 第 8–11、16 頁。圖由 B5 實驗工作區依同一組位元生成。</p>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/baugh-wooley-multiplier/">上一篇</a> <a href="/principle-explorer-pages/digital-integrated-circuits/arithmetic-datapath/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/booth-partial-product-datapath/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

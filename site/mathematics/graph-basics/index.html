@@ -1,0 +1,172 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>圖的頂點、邊、路徑與連通性｜原理探索所</title><meta name="description" content="從校園步道的封閉與重畫，認識無向圖、走法、連通、度數和同構，並用同一組頂點比較四種常見圖與子圖。"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head><body class="reading-width-pilot"><main data-article-body id="main"><header><p class="ui-eyebrow">數學 / 離散數學 / 圖論入門：圖的結構與連通</p><h1 data-search-alias="校園少了一條路，還走得到展館嗎？">圖的頂點、邊、路徑與連通性</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/article-covers/graph-basics.svg" width="520" height="152" alt="地點連上道路後，可從一個地點沿著標出的路線走到另一個。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">無向圖用頂點表示對象，用邊表示可以直接相連的兩個對象。兩個頂點不相鄰，也可能經過其他頂點互達；如果每一對頂點都能互達，整張圖就連通。檢查互達時，走法即使重訪頂點，也能刪掉重複段得到不重訪的路徑。</p></header>
+<aside><strong>開始前</strong>　你只要能讀懂「A、B 屬於同一份清單」。這堂不是在比誰走得快，也不必會寫程式。你會練習用一條實際走法證明「到得了」，再用另一種證據證明「走不到」。</aside>
+<section id="model"><h2>把校園縮成五個點，保留哪幾條線？</h2>
+<p>一張<strong>圖</strong>（graph）記兩件事：有哪些<strong>頂點</strong>（vertex），以及哪兩個頂點以<strong>邊</strong>（edge）直接相連。被一條邊相連的兩點叫相鄰。改畫頂點位置或把邊畫彎，不會改變鄰接；只有增刪頂點或邊，才改變這裡的圖。</p>
+<figure class="map"><!-- fig:near --><svg data-lesson-diagram xmlns="http://www.w3.org/2000/svg" viewBox="0 0 326 195" role="img" aria-label="展開排法；全開；可用邊 AB、AC、BC、CD、DE"><line x1="36" y1="101" x2="92" y2="35" stroke="#52695e" stroke-width="3.2"/><line x1="36" y1="101" x2="138" y2="137" stroke="#52695e" stroke-width="3.2"/><line x1="92" y1="35" x2="138" y2="137" stroke="#52695e" stroke-width="3.2"/><line x1="138" y1="137" x2="220" y2="69" stroke="#52695e" stroke-width="3.2"/><line x1="220" y1="69" x2="290" y2="127" stroke="#52695e" stroke-width="3.2"/><g transform="translate(36 101)"><circle r="14" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text text-anchor="middle" y="5.5" fill="#183e30" font-family="system-ui,sans-serif" font-weight="700" font-size="16">A</text></g><g transform="translate(92 35)"><circle r="14" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text text-anchor="middle" y="5.5" fill="#183e30" font-family="system-ui,sans-serif" font-weight="700" font-size="16">B</text></g><g transform="translate(138 137)"><circle r="14" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text text-anchor="middle" y="5.5" fill="#183e30" font-family="system-ui,sans-serif" font-weight="700" font-size="16">C</text></g><g transform="translate(220 69)"><circle r="14" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text text-anchor="middle" y="5.5" fill="#183e30" font-family="system-ui,sans-serif" font-weight="700" font-size="16">D</text></g><g transform="translate(290 127)"><circle r="14" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text text-anchor="middle" y="5.5" fill="#183e30" font-family="system-ui,sans-serif" font-weight="700" font-size="16">E</text></g></svg><figcaption>沿中庭 C 的三條線，可分別直達 A、B、D。圖只是連接關係示意，不按實際距離或方位繪製。</figcaption></figure>
+<p>校園小圖只記五處：校門 A、圖書館 B、中庭 C、溫室 D、展館 E。若兩地之間有一段不用經過其他已標地點的雙向步道，就在邊表記一條邊。沒有邊只表示不能一步直達，還可能繞得到。</p>
+<p class="eq"><strong>頂點表：</strong>A、B、C、D、E。<br><strong>邊表：</strong>AB、AC、BC、CD、DE。</p>
+<p>AB 表示沒有方向的配對 {A,B}，所以 BA 是同一條邊，不再算一次。每條邊連兩個<strong>不同</strong>頂點，同一對頂點至多一條邊；頂點總數有限。這叫<strong>有限簡單無向圖</strong>。若現實有兩條不同的 A–B 步道，而施工只封其中一條，就不能用一條是／否的 AB 邊來記錄這件事；須另記步道身分。本篇不考慮單行、距離或邊上途中轉彎。</p></section>
+<section id="undirected-relation"><h2 tabindex="-1" data-topic-terms="無向邊|二元關係|對稱|反自反|有序對|無自環">一條無向邊，為什麼要寫成兩個有序對？</h2>
+<p>在固定的頂點集 <i>V</i> 上，簡單無向圖的一條邊是<strong>兩個不同頂點組成的集合</strong> {<i>u</i>, <i>v</i>}。交換集合元素不會產生新邊。但二元關係 <i>R</i> ⊆ <i>V</i> × <i>V</i> 記的是<strong>有序對</strong> (<i>u</i>, <i>v</i>)；第一格是箭頭起點，第二格是終點。要讓「<i>u</i> 與 <i>v</i> 相鄰」不依方向而變，一條邊要寫成 (<i>u</i>, <i>v</i>) 與 (<i>v</i>, <i>u</i>) 兩對。</p>
+<ol>
+<li><strong>邊集 → 關係：</strong>對每條 {<i>u</i>, <i>v</i>}，將正反兩對各加入一次。任一 (<i>u</i>, <i>v</i>) 都有反向 (<i>v</i>, <i>u</i>)，所以關係對稱；因為邊必有兩個不同端點，不會出現 (<i>u</i>, <i>u</i>)，所以關係無自環（反自反）。</li>
+<li><strong>關係 → 邊集：</strong>先檢查「每個有序對都有反向」和「沒有自己對自己」。兩項都通過，才把 (<i>u</i>, <i>v</i>) 與 (<i>v</i>, <i>u</i>) 收成一條 {<i>u</i>, <i>v</i>}。對稱保證沒有補入新的關係；無自環保證每條邊真的有兩個元素。</li>
+</ol>
+<p>先拆再收，兩個方向回到原邊；先收再拆，因原先已經成對，也回到原關係。兩種表示因此一一對應。有限圖中，不同的邊不會拆出相同的有序對，所以 <strong>|<i>R</i>| = 2|<i>E</i>|</strong>。頂點集 <i>V</i> 要一併保留：沒有邊的頂點不會出現在任何有序對中。這裡的關係是<strong>直接相鄰</strong>，不是「走幾步能到」。</p>
+<h3>算例｜兩條邊、四個有序對、一個孤立點</h3>
+<figure>
+<svg viewBox="0 0 280 165" width="280" height="165" style="display:block;max-width:100%;height:auto;margin-inline:auto" role="img" aria-labelledby="ur-title ur-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="ur-title">同一張圖的無向邊與雙向有序對</title>
+<desc id="ur-desc">上方 A 和 B、B 和 C 各有一條無向線段；下方每條線改成正反各一箭頭。兩排的 D 都沒有連到其他點。</desc>
+<defs><marker id="ur-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" fill="currentColor"/></marker></defs>
+<g fill="none" stroke="currentColor" stroke-width="1.75">
+<path d="M42 53H84 M112 53H154"/>
+<path d="M42 126Q63 104 84 126" marker-end="url(#ur-arrow)"/>
+<path d="M84 142Q63 160 42 142" marker-end="url(#ur-arrow)"/>
+<path d="M112 126Q133 104 154 126" marker-end="url(#ur-arrow)"/>
+<path d="M154 142Q133 160 112 142" marker-end="url(#ur-arrow)"/>
+<circle cx="28" cy="53" r="14"/><circle cx="98" cy="53" r="14"/><circle cx="168" cy="53" r="14"/><circle cx="238" cy="53" r="14"/>
+<circle cx="28" cy="134" r="14"/><circle cx="98" cy="134" r="14"/><circle cx="168" cy="134" r="14"/><circle cx="238" cy="134" r="14"/>
+</g>
+<g fill="currentColor" font-family="system-ui,sans-serif" font-size="16" text-anchor="middle">
+<text x="140" y="20">無向邊：沒有方向</text><text x="140" y="101">有序對：正反方向都寫</text>
+<text x="28" y="59">A</text><text x="98" y="59">B</text><text x="168" y="59">C</text><text x="238" y="59">D</text>
+<text x="28" y="140">A</text><text x="98" y="140">B</text><text x="168" y="140">C</text><text x="238" y="140">D</text>
+</g>
+</svg>
+<figcaption>上下一起看：A—B 只是一條邊；寫成關係時，A 到 B 和 B 到 A 都要列出。D 沒有邊，仍是頂點。</figcaption>
+</figure>
+<p>取 <i>V</i> = {A, B, C, D}。A—B 給出 (A, B) 與 (B, A)，B—C 給出 (B, C) 與 (C, B)。這四個有序對分成兩組反向對，收回後恰好得到兩條邊；D 仍在頂點集。A 可以經 B 走到 C，卻沒有 A—C 這條邊，因此 (A, C) 不在此關係裡。</p>
+<h3>自查｜只改一項，為什麼就畫不回去？</h3>
+<p>保留同一個頂點集。從算例的四個有序對出發，分開考慮兩個改法：甲，刪掉 (B, A)；乙，只加入 (D, D)。各是哪個條件失敗？如果直接把改過的有序對當成無向邊，再展開成原來的表示，哪一筆會對不上？</p>
+<details class="reading-check"><summary>核對理由</summary><p>甲仍無自環，但<strong>缺了反向</strong>：(A, B) 沒有 (B, A)。若硬畫 A—B，重新拆開便多了 (B, A)。乙仍對稱，因為 (D, D) 的反向就是自己；但它有自環，{D, D} 其實是單元素集合 {D}，不是簡單無向圖允許的邊。若捨去它再展開，就少了 (D, D)。</p></details>
+<p>教材：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/173cd272b3b35d2c1998e996104e86f9_ln4.pdf#page=17">MIT 6.042J/18.062J，Fall 2005，第 4 講《Binary Relations》§5，印刷／PDF pp.17–18</a>，尤其 p.18 的定義 5.1 與反向箭頭說明。兩向還原、孤立點示例及自查為本站補寫；可回顧<a href="/principle-explorer-pages/mathematics/relations/#partition">二元關係與等價類</a>，但這裡只要求對稱及無自環，不要求遞移性。</p>
+</section>
+<section id="walk"><h2>「有一步能走」和「繞得到」不同</h2>
+<p>一條<strong>走法</strong>（walk）是依序列出頂點，而且每一步都要對得到邊。A→B→C→D→E 的 AB、BC、CD、DE 都在邊表，所以合法，長度是 <strong>4</strong>：數走過的邊次數，不數頂點或公尺。A→D→E 不合法，因為 AD 不是邊。</p>
+<p>A、B、C、B、C、D、E 也是走法：允許再訪 B、C，BC、CB、BC 都走的是同一條無向邊，三次都要計入長度。若一條走法從頭到尾沒有重複頂點，這裡稱為<strong>簡單路徑</strong>（simple path）。MIT 這份講義用 <i>path</i> 稱一般可重複的走法，並用 <i>simple path</i> 指不重複者；讀不同書時，先看作者的約定。</p>
+<details class="note"><summary>只有 A，沒有走出第一步，算不算？</summary><p>算。名單只有一個頂點 A，不需要任何相鄰配對，長度就是 0。每個地點都可用這種方式到達自身；「走 0 段」不等於頂點表是空的。</p></details></section>
+<section id="lab"><h2>先預測，再看封路把哪些地點隔開</h2>
+<p>選一種施工狀態，只問 A 到 E。先判斷一下，再每次往外看一圈：第 0 圈是出發地 A；下一圈收進從本圈走一段便能到、而且<strong>以前還沒出現</strong>的地點。換畫法只挪點，不改步道；可在核對途中切換。</p>
+<div class="lab"><div id="lab-ui" hidden><form id="campus-form"><div class="row"><label for="closure">可通行情況</label><select id="closure"><option value="AC" selected>封閉 AC：校門－中庭</option><option value="CD">封閉 CD：中庭－溫室</option><option value="none">全部開放</option></select></div><div class="row"><label for="layout">同一校園的畫法</label><select id="layout"><option value="near">展開排法</option><option value="cross">交叉排法</option></select></div><div id="lab-draw" class="map-slot"></div><p class="key" id="roads"></p><fieldset><legend>預測：從 A 步行到 E？</legend><div class="radio"><label><input type="radio" name="can" value="yes">走得到</label><label><input type="radio" name="can" value="no">走不到</label></div></fieldset><div class="actions"><button type="submit">記下預測，從 A 開始</button><button type="button" id="campus-reset" class="secondary">重設</button></div></form>
+<div id="steps" hidden><p class="key">雙圈是本圈新到的地點。下方紀錄保留以前各圈，不只靠顏色辨認。</p><ol id="history" class="history" aria-label="各圈新到的地點"></ol><div class="actions"><button type="button" id="advance">查看下一圈</button></div></div><p id="stage" role="status"></p><p id="verdict" role="status"></p></div>
+<noscript><p>無須啟用 JavaScript：先選下方一個情況，在紙上寫下「到得了／走不到」和每一圈，再揭開對應的核對。</p></noscript>
+<details class="note"><summary>紙筆核對：封閉 AC</summary><p>第 0 圈 A；之後依序 B、C、D、E。AB、BC、CD、DE 都可走，因此 A → B → C → D → E 是一條 4 段的路徑。封一條邊，未必讓兩端完全分離。</p></details>
+<details class="note"><summary>紙筆核對：封閉 CD</summary><p>第 0 圈 A，第 1 圈 B、C，再查沒有新地點。AB、AC、BC 都在 {A,B,C} 內；DE 在 {D,E} 內。沒有任何開放的邊跨越這兩邊，所以不是「暫時沒想到走法」，而是根本無法從 A 到 E。</p></details>
+<details class="note"><summary>紙筆核對：全部開放</summary><p>從 A 開始的新地點依序是 {A}、{B,C}、{D}、{E}。其中一條走法是 A → C → D → E，共 3 段。E 不在前兩圈，所以沒有只走 1 或 2 段就到的走法。</p></details></div>
+<p><strong>為什麼逐圈檢查夠用？</strong>從 A 走零段只在 A。若已找齊至多走 <i>k</i> 段能到的所有點，一條至多 <i>k</i> + 1 段的走法，或者本來就已到過，或者最後一步由先前可到的一點跨過一條邊。因此把還沒檢查過的鄰點補進去，就不會漏；先前圈的鄰點已查過，只需展開最新的一圈。每圈只加入新點，一旦加不出新點，剩下的頂點就無法到達。第一次見到 E 的圈數也是最少<strong>段數</strong>，不保證最短距離或最快時間。</p></section>
+<section id="connected"><h2>從一條走法，走到整張圖的連通性</h2>
+<p>若兩點之間至少有一條走法，就稱這兩點<strong>連通</strong>。要證明 A 與 E 連通，提供一條合法走法就夠；要證明不連通，只檢查一條走法失敗並不夠。像封閉 CD 的情形，你可以把兩端放進不同組，逐條檢查所有開放的邊都留在各自組內。無論走多少步都無法跨組，這才是否定的證據。</p>
+<h3>繞圈是不是有時非繞不可？</h3><p>對於「能不能到達」這個問題，不必。假設一份合法走法在兩個不同位置都寫了同一點 B。可以保留第一次的 B，把此後一直到第二次 B 的那一段刪掉；如果後面還有下一點，它原本就和 B 相鄰，接回仍合法。如果第二個 B 恰好是終點，第一次的 B 就已到對的終點。</p>
+<p><strong>為什麼最短走法不會重訪？</strong>只要兩點間有走法，因為長度是非負整數，就能取一條最短的。若它重訪某個頂點，照上面的方法刪去該點兩次出現之間的一段，仍會走到同一個終點，而且更短。這與「最短」矛盾，所以最短走法一定是簡單路徑。起點和終點相同時，最短走法可取零步。</p>
+<p>例如 A、<strong>B</strong>、C、<strong>B</strong>、C、D、E 可縮為 A、B、C、D、E。每刪一次都少走至少一段，一條有限走法不可能一直縮短下去；最後就得到同起終點的簡單路徑。這證明了存在性，不表示隨手刪圈就一定取得最短路徑：這個例子仍比 A、C、D、E 多一段。</p>
+<p>在無向圖裡，所有和某點互通的頂點合起來，構成一個<strong>連通分量</strong>。例如同一張圖封掉 CD 後，分量是 {A,B,C} 與 {D,E}；每組內仍能互達，組間卻沒有可跨越的邊。A 能留在原地；A 能到 B 就能原路回去；A 能到 B、B 能到 C 就能把兩段接起來。這三件事使「互通」能把頂點分成互不重疊的組（也可回讀<a href="/principle-explorer-pages/mathematics/relations/">等價關係與分類</a>）。在本篇考慮的非空圖中，剛好只有一個分量，就叫<strong>連通圖</strong>；孤立的一點本身也算一個分量。</p></section>
+<section id="redraw"><h2>把點挪走，還是原先的校園嗎？</h2>
+<p>看下面兩張未施工圖。右圖的線在紙面交叉，交叉處卻沒有標成頂點；若在那裡換到另一條線，就在模型裡憑空加了一個路口。不要沿紙上的左右方向猜，請在兩張圖各找一次 C 的所有鄰點。</p>
+<figure class="map"><div class="map-pair" data-compare-group><div data-compare-tone="first"><strong>甲：展開排法</strong><!-- fig:near --><svg data-lesson-diagram xmlns="http://www.w3.org/2000/svg" viewBox="0 0 326 195" role="img" aria-label="展開排法；全開；可用邊 AB、AC、BC、CD、DE"><line x1="36" y1="101" x2="92" y2="35" stroke="#52695e" stroke-width="3.2"/><line x1="36" y1="101" x2="138" y2="137" stroke="#52695e" stroke-width="3.2"/><line x1="92" y1="35" x2="138" y2="137" stroke="#52695e" stroke-width="3.2"/><line x1="138" y1="137" x2="220" y2="69" stroke="#52695e" stroke-width="3.2"/><line x1="220" y1="69" x2="290" y2="127" stroke="#52695e" stroke-width="3.2"/><g transform="translate(36 101)"><circle r="14" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text text-anchor="middle" y="5.5" fill="#183e30" font-family="system-ui,sans-serif" font-weight="700" font-size="16">A</text></g><g transform="translate(92 35)"><circle r="14" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text text-anchor="middle" y="5.5" fill="#183e30" font-family="system-ui,sans-serif" font-weight="700" font-size="16">B</text></g><g transform="translate(138 137)"><circle r="14" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text text-anchor="middle" y="5.5" fill="#183e30" font-family="system-ui,sans-serif" font-weight="700" font-size="16">C</text></g><g transform="translate(220 69)"><circle r="14" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text text-anchor="middle" y="5.5" fill="#183e30" font-family="system-ui,sans-serif" font-weight="700" font-size="16">D</text></g><g transform="translate(290 127)"><circle r="14" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text text-anchor="middle" y="5.5" fill="#183e30" font-family="system-ui,sans-serif" font-weight="700" font-size="16">E</text></g></svg></div><div data-compare-tone="second"><strong>乙：交叉排法</strong><!-- fig:cross --><svg data-lesson-diagram xmlns="http://www.w3.org/2000/svg" viewBox="0 0 326 195" role="img" aria-label="交叉排法；全開；可用邊 AB、AC、BC、CD、DE"><line x1="42" y1="37" x2="44" y2="146" stroke="#52695e" stroke-width="3.2"/><line x1="42" y1="37" x2="263" y2="113" stroke="#52695e" stroke-width="3.2"/><line x1="44" y1="146" x2="263" y2="113" stroke="#52695e" stroke-width="3.2"/><line x1="263" y1="113" x2="150" y2="32" stroke="#52695e" stroke-width="3.2"/><line x1="150" y1="32" x2="157" y2="162" stroke="#52695e" stroke-width="3.2"/><g transform="translate(42 37)"><circle r="14" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text text-anchor="middle" y="5.5" fill="#183e30" font-family="system-ui,sans-serif" font-weight="700" font-size="16">A</text></g><g transform="translate(44 146)"><circle r="14" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text text-anchor="middle" y="5.5" fill="#183e30" font-family="system-ui,sans-serif" font-weight="700" font-size="16">B</text></g><g transform="translate(263 113)"><circle r="14" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text text-anchor="middle" y="5.5" fill="#183e30" font-family="system-ui,sans-serif" font-weight="700" font-size="16">C</text></g><g transform="translate(150 32)"><circle r="14" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text text-anchor="middle" y="5.5" fill="#183e30" font-family="system-ui,sans-serif" font-weight="700" font-size="16">D</text></g><g transform="translate(157 162)"><circle r="14" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text text-anchor="middle" y="5.5" fill="#183e30" font-family="system-ui,sans-serif" font-weight="700" font-size="16">E</text></g></svg></div></div><figcaption>兩張都只有 A、B、C、D、E 五個頂點。C 在甲、乙都接 A、B、D。其餘各邊也逐條一樣，所以是同一張有標記的圖。</figcaption></figure>
+<p>若只改名字，情況要說得更精確。名字不同時，兩張圖不再是逐字相同的頂點表；但如果能把頂點<strong>一一配對</strong>，而且每一對頂點「本來相鄰，換名後也相鄰；本來不相鄰，換名後也不相鄰」，就叫兩圖<strong>同構</strong>（isomorphic）。一一配對指沒有兩個舊點搶同一個新名字，也沒有新點沒配到。</p>
+<p>例如 A→3、B→5、C→2、D→4、E→1。原邊 AB、AC、BC、CD、DE 依序變成 35、23、25、24、14（無向邊可交換次序）。若新圖的五個頂點正是 1 到 5，邊表也<strong>恰好</strong>就是這五對，這份配對便證明同構。若新圖額外多出 13，舊的 AE 本來不能直達，這份配對就不成立；兩圖邊數也已不同。</p></section>
+<section id="degree"><h2>數每個點伸出去幾條邊，可以查錯</h2>
+<p>在不封路的圖中，C 有三個鄰點 A、B、D，與它相接的邊數是 3。這個數叫頂點的<strong>度數</strong>（degree），不是圖上線條夾角。從 A 到 E 依序數得 2、2、3、2、1。總和是 10，不是步道總數 5，差在哪裡？</p>
+<p>把每條邊想成有兩張端點票：AB 貢獻一張給 A、一張給 B。按頂點數票，就是把各點度數相加；按邊數票，每條恰有兩張。因此對任何本篇的有限簡單無向圖都有<strong>度數總和 = 2 × 邊數</strong>。零條邊時兩側同為零。這個雙重計數也叫握手引理。</p>
+<p>同構時，一個點的鄰點會被一一配到對應點的鄰點，所以它的度數不變。若兩圖的度數清單排序後不同，可以立即排除同構。反過來，清單相同只能說通過這一項檢查，不能保證整體連接方式相同。</p></section>
+<section id="common-graphs"><h2 tabindex="-1" data-topic-terms="常見無向圖|完全圖|路徑圖|環圖|無邊圖|complete graph|path graph|cycle graph|edgeless graph">同樣四個頂點，哪些邊要畫？</h2>
+<p>把圖寫作 <i>G</i> = (<i>V</i>, <i>E</i>)，<i>V</i> 是頂點集合，<i>E</i> 是邊集合。下面四張圖都用 A、B、C、D，差別就在邊。</p>
+<figure class="map"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 304 207" role="img" aria-labelledby="graph-families-title" lang="en" font-family="system-ui, sans-serif" text-anchor="middle">
+<title id="graph-families-title">Four graphs on A, B, C and D. Complete: all six edges. Edgeless: no edges. Path: AB, BC and CD. Cycle: AB, BC, CD and DA.</title>
+<g data-graph="complete" transform="translate(0 0)">
+<g stroke="#52695e" stroke-width="3"><line x1="40" y1="25" x2="112" y2="25"/><line x1="112" y1="25" x2="112" y2="67"/><line x1="112" y1="67" x2="40" y2="67"/><line x1="40" y1="67" x2="40" y2="25"/><line x1="40" y1="25" x2="112" y2="67"/><line x1="112" y1="25" x2="40" y2="67"/></g>
+<g transform="translate(40 25)"><circle r="12" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="5" fill="#183e30" font-size="16" font-weight="700">A</text></g>
+<g transform="translate(112 25)"><circle r="12" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="5" fill="#183e30" font-size="16" font-weight="700">B</text></g>
+<g transform="translate(112 67)"><circle r="12" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="5" fill="#183e30" font-size="16" font-weight="700">C</text></g>
+<g transform="translate(40 67)"><circle r="12" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="5" fill="#183e30" font-size="16" font-weight="700">D</text></g>
+<text x="76" y="96" fill="#183e30" font-size="17" font-weight="650">Complete K₄</text>
+</g>
+<g data-graph="edgeless" transform="translate(152 0)">
+<g transform="translate(40 25)"><circle r="12" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="5" fill="#183e30" font-size="16" font-weight="700">A</text></g>
+<g transform="translate(112 25)"><circle r="12" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="5" fill="#183e30" font-size="16" font-weight="700">B</text></g>
+<g transform="translate(112 67)"><circle r="12" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="5" fill="#183e30" font-size="16" font-weight="700">C</text></g>
+<g transform="translate(40 67)"><circle r="12" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="5" fill="#183e30" font-size="16" font-weight="700">D</text></g>
+<text x="76" y="96" fill="#183e30" font-size="17" font-weight="650">Edgeless</text>
+</g>
+<g data-graph="path" transform="translate(0 104)">
+<g stroke="#52695e" stroke-width="3"><line x1="40" y1="25" x2="112" y2="25"/><line x1="112" y1="25" x2="112" y2="67"/><line x1="112" y1="67" x2="40" y2="67"/></g>
+<g transform="translate(40 25)"><circle r="12" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="5" fill="#183e30" font-size="16" font-weight="700">A</text></g>
+<g transform="translate(112 25)"><circle r="12" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="5" fill="#183e30" font-size="16" font-weight="700">B</text></g>
+<g transform="translate(112 67)"><circle r="12" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="5" fill="#183e30" font-size="16" font-weight="700">C</text></g>
+<g transform="translate(40 67)"><circle r="12" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="5" fill="#183e30" font-size="16" font-weight="700">D</text></g>
+<text x="76" y="96" fill="#183e30" font-size="17" font-weight="650">Path P₄</text>
+</g>
+<g data-graph="cycle" transform="translate(152 104)">
+<g stroke="#52695e" stroke-width="3"><line x1="40" y1="25" x2="112" y2="25"/><line x1="112" y1="25" x2="112" y2="67"/><line x1="112" y1="67" x2="40" y2="67"/><line x1="40" y1="67" x2="40" y2="25"/></g>
+<g transform="translate(40 25)"><circle r="12" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="5" fill="#183e30" font-size="16" font-weight="700">A</text></g>
+<g transform="translate(112 25)"><circle r="12" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="5" fill="#183e30" font-size="16" font-weight="700">B</text></g>
+<g transform="translate(112 67)"><circle r="12" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="5" fill="#183e30" font-size="16" font-weight="700">C</text></g>
+<g transform="translate(40 67)"><circle r="12" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="5" fill="#183e30" font-size="16" font-weight="700">D</text></g>
+<text x="76" y="96" fill="#183e30" font-size="17" font-weight="650">Cycle C₄</text>
+</g>
+</svg><figcaption>四張圖的頂點都在相同位置。比較路徑圖與環圖時，只要看 A 和 D 之間有沒有補上最後一條邊。</figcaption></figure>
+<ul>
+<li><strong>完全圖 <i>K</i><sub>n</sub></strong>：任兩個不同頂點都有邊（<i>n</i> ≥ 1）。每點度數是 <i>n</i> − 1，由握手引理可知有 <i>n</i>(<i>n</i> − 1)/2 條邊。</li>
+<li><strong>無邊圖</strong>：保留頂點，一條邊也沒有。四個點各自形成一個分量。</li>
+<li><strong>路徑圖 <i>P</i><sub>n</sub></strong>：把 <i>n</i> 個頂點排成一列，只連前後相鄰的兩點，共 <i>n</i> − 1 條邊（<i>n</i> ≥ 1）。本課下標數頂點，<i>P</i><sub>4</sub> 有四點、三邊。MIT 講義的 <i>L</i><sub>4</sub> 下標數邊，因此有五點。</li>
+<li><strong>環圖 <i>C</i><sub>n</sub></strong>：在 <i>P</i><sub>n</sub> 的兩端再補一條邊，共 <i>n</i> 條邊。在簡單無向圖中至少需要三點。</li>
+</ul></section>
+<section id="subgraphs"><h2 tabindex="-1" data-topic-terms="子圖|誘導子圖|生成子圖|spanning subgraph|induced subgraph">只保留一部分頂點或邊，會得到什麼圖？</h2>
+<p><strong>子圖</strong>的頂點都來自原圖，邊也只能用原圖已有的邊。每條留下的邊，其兩個端點都要留下。</p>
+<figure class="map"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 106" role="img" aria-labelledby="subgraphs-title" lang="en" font-family="system-ui, sans-serif" text-anchor="middle">
+<title id="subgraphs-title">Original four-cycle: edges AB, BC, CD and DA. Induced on A, B and C: AB and BC. Spanning on all four vertices: AB, BC and CD.</title>
+<g data-graph="original" transform="translate(0 0)">
+<g stroke="#52695e" stroke-width="3"><line x1="26" y1="23" x2="84" y2="23"/><line x1="84" y1="23" x2="84" y2="66"/><line x1="84" y1="66" x2="26" y2="66"/><line x1="26" y1="66" x2="26" y2="23"/></g>
+<g transform="translate(26 23)"><circle r="12" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="5" fill="#183e30" font-size="16" font-weight="700">A</text></g>
+<g transform="translate(84 23)"><circle r="12" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="5" fill="#183e30" font-size="16" font-weight="700">B</text></g>
+<g transform="translate(84 66)"><circle r="12" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="5" fill="#183e30" font-size="16" font-weight="700">C</text></g>
+<g transform="translate(26 66)"><circle r="12" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="5" fill="#183e30" font-size="16" font-weight="700">D</text></g>
+<text x="55" y="97" fill="#183e30" font-size="18" font-weight="650">Original C₄</text>
+</g>
+<g data-graph="induced" transform="translate(110 0)">
+<g stroke="#52695e" stroke-width="3"><line x1="26" y1="23" x2="84" y2="23"/><line x1="84" y1="23" x2="84" y2="66"/></g>
+<g transform="translate(26 23)"><circle r="12" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="5" fill="#183e30" font-size="16" font-weight="700">A</text></g>
+<g transform="translate(84 23)"><circle r="12" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="5" fill="#183e30" font-size="16" font-weight="700">B</text></g>
+<g transform="translate(84 66)"><circle r="12" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="5" fill="#183e30" font-size="16" font-weight="700">C</text></g>
+<text x="55" y="97" fill="#183e30" font-size="18" font-weight="650">Induced</text>
+</g>
+<g data-graph="spanning" transform="translate(220 0)">
+<g stroke="#52695e" stroke-width="3"><line x1="26" y1="23" x2="84" y2="23"/><line x1="84" y1="23" x2="84" y2="66"/><line x1="84" y1="66" x2="26" y2="66"/></g>
+<g transform="translate(26 23)"><circle r="12" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="5" fill="#183e30" font-size="16" font-weight="700">A</text></g>
+<g transform="translate(84 23)"><circle r="12" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="5" fill="#183e30" font-size="16" font-weight="700">B</text></g>
+<g transform="translate(84 66)"><circle r="12" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="5" fill="#183e30" font-size="16" font-weight="700">C</text></g>
+<g transform="translate(26 66)"><circle r="12" fill="#fff" stroke="#5e7067" stroke-width="1.7"/><text y="5" fill="#183e30" font-size="16" font-weight="700">D</text></g>
+<text x="55" y="97" fill="#183e30" font-size="18" font-weight="650">Spanning</text>
+</g>
+</svg><figcaption>中圖刪 D，保留 A、B、C 之間的兩條原邊。右圖保留四點，只刪 DA。</figcaption></figure>
+<p><strong>誘導子圖</strong>先選頂點，接著保留這些頂點之間的<strong>全部原邊</strong>。從原環圖 <i>G</i> 選 A、B、C，得到 <i>G</i>[{A,B,C}]，其中恰有 AB 和 BC。</p>
+<p><strong>生成子圖</strong>保留<strong>全部頂點</strong>，再選要留下的原邊。從同一環圖只刪 DA，得到 <i>P</i><sub>4</sub>。若再刪 CD，D 仍是頂點，只是成了孤立點，結果仍是生成子圖。到<a href="/principle-explorer-pages/mathematics/graph-trees/#tree">生成樹</a>那篇，還會要求留下的圖連通且沒有迴路。</p>
+<details class="note"><summary>自查：定了頂點 A、B、C，只留 AB 呢？</summary><p>它仍是原環圖的子圖，C 也仍在。但原圖的 BC 本來就在保留的頂點間，省掉它就不符合誘導子圖的條件。原圖的 D 不在這張小圖裡，所以它也不是生成子圖。</p></details>
+<h3 id="cycle-as-subgraph" data-topic-terms="簡單環|環是子圖|換起點|圖上的三個環">簡單環是同一組邊，不是某一條讀法</h3>
+<p>簡單環是在圖中選出的、與環圖 C<sub>n</sub> 同構的子圖（n ≥ 3）。要用走法寫出它，除了起點在最後再出現，其他頂點不能重複。換起點或反方向讀，只要圈到的是同一組無向邊，仍是同一個簡單環；終點重寫起點不會再添一個頂點。</p>
+<figure style="margin:1rem 0;max-width:22rem">
+<svg xmlns="http://www.w3.org/2000/svg" width="320" height="205" viewBox="0 0 320 205" style="display:block;width:100%;height:auto" role="img" aria-labelledby="cycle-subgraph-title cycle-subgraph-desc">
+<title id="cycle-subgraph-title">MIT 講義的三環算例</title><desc id="cycle-subgraph-desc">邊為 AB、BC、BH、CD、CE、DE、EH、EF、FG。A 和 G 是末端。C 與 E 之間有直連、經 D、經 B 和 H 三條路。</desc>
+<g fill="none" stroke="currentColor" stroke-width="2"><path d="M135 19 L135 55 L135 98 L135 153 L254 153 L254 188 M135 55 L225 88 L135 153 M135 98 L42 153 L135 153"/></g>
+<g fill="currentColor"><circle cx="135" cy="19" r="3.5"/><circle cx="135" cy="55" r="3.5"/><circle cx="135" cy="98" r="3.5"/><circle cx="42" cy="153" r="3.5"/><circle cx="135" cy="153" r="3.5"/><circle cx="254" cy="153" r="3.5"/><circle cx="254" cy="188" r="3.5"/><circle cx="225" cy="88" r="3.5"/><text x="144" y="24" style="font-size:16px">A</text><text x="119" y="60" style="font-size:16px">B</text><text x="120" y="102" style="font-size:16px">C</text><text x="25" y="171" style="font-size:16px">D</text><text x="125" y="172" style="font-size:16px">E</text><text x="264" y="155" style="font-size:16px">F</text><text x="264" y="192" style="font-size:16px">G</text><text x="236" y="94" style="font-size:16px">H</text></g>
+</svg>
+<figcaption>三條 C 到 E 的路徑：C–E、C–D–E、C–B–H–E。任選兩條就形成一個簡單環。</figcaption>
+</figure>
+<p>例如 B–H–E–C–B 和 E–H–B–C–E 都使用 BH、HE、EC、CB 四條邊，所以只算一個長度為 4 的環。A 與 G 各只有一條邊，不能位在簡單環上；F 若在環上，必用到通往 G 的邊，也不可能。剩下的每個環都必須從 C、E 之間三條路選兩條，一條去、一條回，故正好形成三個環（長度分別是 3、4、5）。若只走 C–E–C，雖然回到起點，卻把同一條邊走了兩次，不是簡單環。</p>
+<p class="source-note">圖與環的讀法依 <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/dc95e4c49a084a02aa9ce4c838c4cdb6_ln5.pdf#page=3">MIT 6.042J Fall 2005，Week 5 §2.1，Figure 1，頁 3–4</a>重畫；刪邊自查為本站補充。</p>
+<p id="cycle-as-subgraph-check"><strong>自查：</strong>只刪圖上的 C–E，保留所有頂點及其他邊。還有幾個簡單環？寫出剩下的環的兩種不同讀法，並說明為什麼這兩種讀法沒有重複計數。</p>
+<details id="cycle-as-subgraph-answer"><summary>展開自查解答</summary><p>只剩一個長度為 5 的簡單環。可讀作 B–C–D–E–H–B，也可讀作 E–D–C–B–H–E；兩者使用相同的五條邊。刪掉直連 C–E 後，C、E 之間只剩經 D 與經 B、H 的兩條路，無其他方式湊成環。</p></details>
+</section>
+<section id="practice"><h2>換你判讀：要拿什麼當證據？</h2>
+<article><h3>一、校門前走了一個來回</h3><p>所有步道開放。A、B、A、C、D、E 是合法走法嗎？長度多少？能縮成簡單路徑嗎？</p><details class="note"><summary>看解答：先查相鄰配對</summary><p>依序用到 AB、BA、AC、CD、DE，皆可走，長度是 5。A 重複，並非簡單路徑；去掉第一次 A 到第二次 A 的往返，留下 A、C、D、E，長度 3。回走同一條邊不是多了一條不同的邊，但確實多走了一段。</p></details></article>
+<article><h3>二、改封 DE，哪一個地點被隔開？</h3><p>從未施工圖只移除 DE，保留所有頂點。請列出所有分量，並用度數總和再核對邊數。</p><details class="note"><summary>看解答：不要把沒有線的點刪掉</summary><p>E 原先只有 DE 一條邊，封路後 E 成為單點分量。A、B、C 仍互通，D 透過 CD 接到 C，所以分量是 {A,B,C,D} 和 {E}。度數沿 A 到 E 是 2、2、3、1、0，和為 8，對應 4 條邊。E 能在原地走 0 段，但不能到其他點。</p></details></article>
+<article><h3>三、度數都一樣，圖就同構嗎？</h3><p>甲用六點圍成一個六邊形，只畫外圈六條邊。乙用六點畫成兩個各自封閉的三角形，兩者之間沒有邊。先預測：兩張圖的度數清單相同嗎？有沒有可能靠改名讓它們一樣？</p><details class="note"><summary>看解答：局部一樣，整體可以不同</summary><p>兩圖的六個點度數全為 2，邊數也都是 6。甲只有一個分量，乙有兩個。在一份保留相鄰關係的配對下，逐點換名會把每一條走法變成另一圖中的合法走法；反向配對也同樣成立。因此分量數不同的兩圖不可能同構。這給了度數清單不足以證明同構的反例。</p></details></article>
+<article><h3>四、哪條路最快？</h3><p>從 A 到 E，走 A、C、D、E 只需 3 段；另一條 A、B、C、D、E 需 4 段。只憑這張圖，能保證前者耗時較短嗎？</p><details class="note"><summary>看解答：回到一開始保留的資訊</summary><p>不能。兩條路共用 CD、DE，只需比較 AC 與 AB 加 BC 的耗時。若 AC 需 10 分，AB、BC 各 1 分，多走一段的那條反而省 8 分。本文的邊沒有記耗時；若目標換成最短時間，就需給邊加上時間資料，不能把段數直接當分鐘。</p></details></article></section>
+<footer><h2>來源與回讀</h2><p>本節補充參照 <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/dc95e4c49a084a02aa9ce4c838c4cdb6_ln5.pdf#page=5">MIT 6.042J Week 5《Graphs》§2.4，Lemma 2.7 與 Corollary 2.8</a>：取最短走法的理由與刪去重訪段，與本站原有的逐步縮路互補。</p><p>MIT 6.042J/18.062J，Fall 2005：<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/resources/ln4/">Week 4《Binary Relations》§5</a>（頂點、無向邊、常見的圖、度數與同構），以及<a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/resources/ln5/">Week 5《Graphs》§1.2、§§2.1–2.4</a>（握手引理、走法、連通分量與簡單路徑）。本站的校園、圖形、封路操作和習題為本課自製。</p><p><a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/173cd272b3b35d2c1998e996104e86f9_ln4.pdf#page=18">MIT Week 4 §5.1（印刷第 18–19 頁）</a>：完全圖、無邊圖、路徑與環。<a href="https://www.math.uni-hamburg.de/home/diestel/books/graph.theory/preview/Ch1.pdf#page=4">Diestel《Graph Theory》第 6 版 §1.1（印刷第 4 頁）</a>：子圖、誘導子圖及生成子圖。</p><noscript><p><a href="/principle-explorer-pages/mathematics/units/graphs/">回圖論單元篇目</a> · <a href="/principle-explorer-pages/mathematics/graph-bridges/">下一篇：迴路與橋</a></p></noscript></footer>
+</main><script type="module" src="app.mjs"></script><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>為什麼條件期望讓均方誤差最小？｜原理探索所</title><meta name="description" content="用正交平方分解，說明條件期望何以使平均平方誤差最小。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"></head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/linear-algebra/">線性代數</a> / <a href="/principle-explorer-pages/mathematics/units/covariance-and-data-geometry-unit/">共變異矩陣與資料降維</a> / 選修第 5 篇</p>
+<h1>為什麼條件期望讓均方誤差最小？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/linear-mmse-conditional-expectation.svg" width="650" height="185" alt="用正交平方分解，說明條件期望何以使平均平方誤差最小。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">同一台儀器讀到 5，我們可以直接把 5
+當作估計，也可以選上一篇算出的後驗均值
+3。要比較兩種做法，先決定怎麼衡量錯誤。這裡把估計誤差的平方取平均，並允許估計隨讀值而變。</p></header>
+<section id="mean-square-error">
+<h2 data-topic-terms="最小均方誤差|MMSE">估計量是從讀值算出來的一個函數</h2>
+<p>令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>Y</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">g(Y)</annotation></semantics></math>
+表示看到
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+後採用的估計，目標是讓
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo form="prefix" stretchy="false">(</mo><mi>g</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>E</mi><mo form="prefix" stretchy="false">[</mo><msup><mrow><mo form="prefix" stretchy="true">‖</mo><mi>X</mi><mo>−</mo><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>Y</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="true">‖</mo></mrow><mn>2</mn></msup><mo form="postfix" stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">
+J(g)=E[\lVert X-g(Y)\rVert^2]
+</annotation></semantics></math>
+最小。這裡允許任何可測、具有有限二階動差的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>Y</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">g(Y)</annotation></semantics></math>，並假設
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+的二階動差有限。若規定只能使用直線，得到的是限制在仿射函數中的最佳估計。高斯例子的後驗均值剛好是仿射函數，一般分布則未必。</p>
+</section>
+<section id="orthogonal-decomposition">
+<h2 data-topic-terms="條件期望|orthogonality principle">把誤差分成估不掉的部分與估得不對的部分</h2>
+<p>令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo form="prefix" stretchy="false">(</mo><mi>Y</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mi>X</mi><mo>∣</mo><mi>Y</mi><mo form="postfix" stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">m(Y)=E[X\mid Y]</annotation></semantics></math>。估計誤差可寫成
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mi>X</mi><mo>−</mo><mi>m</mi><mo form="prefix" stretchy="false">(</mo><mi>Y</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mo form="prefix" stretchy="false">(</mo><mi>m</mi><mo form="prefix" stretchy="false">(</mo><mi>Y</mi><mo form="postfix" stretchy="false">)</mo><mo>−</mo><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>Y</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(X-m(Y))+(m(Y)-g(Y))</annotation></semantics></math>。把平方展開會有兩個平方項和一個交叉項。給定
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>，後面一項
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>m</mi><mo form="prefix" stretchy="false">(</mo><mi>Y</mi><mo form="postfix" stretchy="false">)</mo><mo>−</mo><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>Y</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">m(Y)-g(Y)</annotation></semantics></math>
+已是一個定值，前面一項的條件平均為零。於是交叉項的條件期望為零，再取整體期望也為零。剩下
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo form="prefix" stretchy="false">(</mo><mi>g</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>J</mi><mo form="prefix" stretchy="false">(</mo><mi>m</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mi>E</mi><mo form="prefix" stretchy="false">[</mo><msup><mrow><mo form="prefix" stretchy="true">‖</mo><mi>m</mi><mo form="prefix" stretchy="false">(</mo><mi>Y</mi><mo form="postfix" stretchy="false">)</mo><mo>−</mo><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>Y</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="true">‖</mo></mrow><mn>2</mn></msup><mo form="postfix" stretchy="false">]</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+J(g)=J(m)+E[\lVert m(Y)-g(Y)\rVert^2].
+</annotation></semantics></math>
+第二項非負，只有估計與條件期望幾乎處處相同時，差距才為零。這證明 MMSE
+估計是條件期望，也說明最小的是平均平方誤差，單次觀測仍可能有誤差。</p>
+</section>
+<section id="conditional-risk">
+<h2 data-topic-terms="條件均方誤差">用共變異的對角線合計剩餘誤差</h2>
+<p>給定
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">Y=y</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>−</mo><mi>m</mi><mo form="prefix" stretchy="false">(</mo><mi>y</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">X-m(y)</annotation></semantics></math>
+各分量的條件均值為零。將這些分量逐個平方再相加，平均後就等於條件共變異矩陣的對角和，也就是跡。再對所有讀值平均，得到
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>J</mi><mo form="prefix" stretchy="false">(</mo><mi>m</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mrow><mi mathvariant="normal">tr</mi><mo>⁡</mo></mrow><mrow><mi mathvariant="normal">Cov</mi><mo>⁡</mo></mrow><mo form="prefix" stretchy="false">(</mo><mi>X</mi><mo>∣</mo><mi>Y</mi><mo form="postfix" stretchy="false">)</mo><mo form="postfix" stretchy="false">]</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+J(m)=E[\operatorname{tr}\operatorname{Cov}(X\mid Y)].
+</annotation></semantics></math>
+條件共變異有時會隨讀值變。上一篇的感測例中它固定，所以任何讀值的條件均方誤差皆為
+2，平均起來也仍是 2。 下圖固定讀值為 5，直接估成 5 時的條件風險為
+6；篇末自查另外對所有讀值平均，求的是整體風險。</p>
+<figure id="reader-visual" data-reader-visual>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 185" role="img" aria-label="給定讀值 5 時，估計為 3 可使條件均方誤差降到 2；直接估 5 則為 6。" data-lesson-diagram>
+<polyline points="46.00,22.00 46.00,140.00 304.00,140.00" fill="none" stroke="#789386" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="178" y="171" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Estimator at Y = 5</text>
+<text x="80" y="18" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">Conditional MSE</text>
+<polyline points="48.00,65.75 51.19,68.58 54.38,71.34 57.56,74.03 60.75,76.64 63.94,79.18 67.12,81.65 70.31,84.04 73.50,86.36 76.69,88.61 79.88,90.78 83.06,92.88 86.25,94.91 89.44,96.86 92.62,98.74 95.81,100.55 99.00,102.29 102.19,103.95 105.38,105.54 108.56,107.05 111.75,108.49 114.94,109.86 118.12,111.16 121.31,112.38 124.50,113.53 127.69,114.61 130.88,115.61 134.06,116.54 137.25,117.40 140.44,118.18 143.62,118.89 146.81,119.53 150.00,120.10 153.19,120.59 156.37,121.00 159.56,121.35 162.75,121.62 165.94,121.82 169.12,121.95 172.31,122.00 175.50,121.98 178.69,121.88 181.88,121.72 185.06,121.48 188.25,121.16 191.44,120.78 194.62,120.32 197.81,119.78 201.00,119.18 204.19,118.50 207.37,117.75 210.56,116.92 213.75,116.02 216.94,115.05 220.12,114.01 223.31,112.89 226.50,111.70 229.69,110.43 232.88,109.09 236.06,107.68 239.25,106.20 242.44,104.64 245.62,103.01 248.81,101.31 252.00,99.53 255.19,97.68 258.38,95.76 261.56,93.76 264.75,91.69 267.94,89.55 271.12,87.34 274.31,85.05 277.50,82.69 280.69,80.25 283.88,77.74 287.06,75.16 290.25,72.51 293.44,69.78 296.62,66.98 299.81,64.11 303.00,61.16" fill="none" stroke="#2c7261" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="173.0" cy="122" r="5" fill="#a34b30"/>
+<text x="173.0" y="111" fill="#a34b30" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">3 → 2</text>
+<circle cx="273.0" cy="86" r="5" fill="#a34b30"/>
+<text x="273.0" y="74" fill="#a34b30" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">5 → 6</text>
+</svg>
+<figcaption>給定讀值 5 時，估計為 3 可使條件均方誤差降到 2；直接估 5 則為 6。</figcaption>
+</figure>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜用同一台儀器比較直接讀值</h2>
+<p>令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>∼</mo><mi>N</mi><mo form="prefix" stretchy="false">(</mo><mn>1</mn><mo>,</mo><mn>4</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">X\sim N(1,4)</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>=</mo><mi>X</mi><mo>+</mo><mi>w</mi></mrow><annotation encoding="application/x-tex">Y=X+w</annotation></semantics></math>，其中
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>w</mi><mo>∼</mo><mi>N</mi><mo form="prefix" stretchy="false">(</mo><mn>0</mn><mo>,</mo><mn>4</mn><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">w\sim N(0,4)</annotation></semantics></math>
+與
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+獨立。分別計算後驗均值與直接取
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>g</mi><mo form="prefix" stretchy="false">(</mo><mi>Y</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>Y</mi></mrow><annotation encoding="application/x-tex">g(Y)=Y</annotation></semantics></math>
+的整體均方誤差。再用平方分解核對兩者的差距。</p>
+<details class="note"><summary>核對答案</summary><p>後驗變異固定為 2，所以使用後驗均值的整體均方誤差是 2。直接用
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+時，誤差
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>−</mo><mi>Y</mi><mo>=</mo><mi>−</mi><mi>w</mi></mrow><annotation encoding="application/x-tex">X-Y=-w</annotation></semantics></math>，均方為
+4。兩種估計的差為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Y</mi><mo>−</mo><mo form="prefix" stretchy="false">[</mo><mn>1</mn><mo>+</mo><mo form="prefix" stretchy="false">(</mo><mi>Y</mi><mo>−</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mn>2</mn><mo form="postfix" stretchy="false">]</mo><mo>=</mo><mo form="prefix" stretchy="false">(</mo><mi>Y</mi><mo>−</mo><mn>1</mn><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">Y-[1+(Y-1)/2]=(Y-1)/2</annotation></semantics></math>。因為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Y</mi><annotation encoding="application/x-tex">Y</annotation></semantics></math>
+的均值和變異為 1、8，這個差的平均平方是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>8</mn><mi>/</mi><mn>4</mn><mo>=</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">8/4=2</annotation></semantics></math>。因此總誤差由
+2 增至 4，與平方分解一致。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Stanford EE263，2026 夏季，第 22 講
+pp.5–13。感測例沿用本站條件高斯一篇。 <a href="https://ee263.stanford.edu/lectures/26q3/original/22_mmse_estimation.pdf#page=5">Stanford EE263 講義</a></p>
+<p><a href="/principle-explorer-pages/mathematics/linear-algebra/conditional-gaussians/">回讀上一篇</a> · <a href="/principle-explorer-pages/mathematics/linear-algebra/gaussian-linear-measurements/">讀下一篇</a> · <a href="/principle-explorer-pages/mathematics/units/covariance-and-data-geometry-unit/">回單元目錄</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

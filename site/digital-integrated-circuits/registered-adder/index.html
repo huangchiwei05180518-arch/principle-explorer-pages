@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>驗證一拍的四位元註冊加法器｜原理探索所</title>
+<meta name="description" content="驗證一拍的四位元註冊加法器">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body>
+<h1>驗證一拍的四位元註冊加法器</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/digital-integrated-circuits/previews/registered-adder-cover.svg" width="520" height="152" alt="第 n 拍取樣 A、B 和進位輸入，第 n＋1 拍更新五位元結果。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">把 U6 的電路加上一個進位輸入 cin。介面維持相同的功能與時鐘規格供兩種加法器比較。時鐘邊緣 n 同時取樣 A、B、cin，邊緣 n＋1 更新 result。低四位是和，第五位是無號進位。</p>
+<div class="sourceCode" id="cb1"><pre data-language="systemverilog" aria-label="含進位輸入的註冊加法器 SystemVerilog"><code><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a>module <span class="fu">add4_pipe_cin</span> (</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>    input logic clk<span class="op">,</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>    input logic [<span class="dv">3</span><span class="op">:</span><span class="dv">0</span>] a<span class="op">,</span> b<span class="op">,</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>    input logic cin<span class="op">,</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>    output logic [<span class="dv">4</span><span class="op">:</span><span class="dv">0</span>] result</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>)<span class="op">;</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>    logic [<span class="dv">3</span><span class="op">:</span><span class="dv">0</span>] a_q<span class="op">,</span> b_q<span class="op">;</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>    logic cin_q<span class="op">;</span></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    always_ff @(posedge clk) begin</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>        a_q <span class="op">&lt;=</span> a<span class="op">;</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>        b_q <span class="op">&lt;=</span> b<span class="op">;</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>        cin_q <span class="op">&lt;=</span> cin<span class="op">;</span></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>        result <span class="op">&lt;=</span> {<span class="dv">1</span><span class="st">&#39;b0, a_q} + {1&#39;</span>b0<span class="op">,</span> b_q} <span class="op">+</span> {<span class="dv">4</span><span class="st">&#39;b0, cin_q};</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>    end</span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a>endmodule</span></code></pre></div>
+<section id="連續送兩筆再擴成-512-筆" class="level2">
+<h2>連續送兩筆，再擴成 512 筆</h2>
+<div class="table-scroll"><table data-reading-table="standard" aria-label="時鐘邊緣取樣的加法器輸入與結果">
+<thead>
+<tr>
+<th>被取樣的時鐘邊緣</th>
+<th>本拍取樣 A、B、cin</th>
+<th>本拍 result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>15、0、1</td>
+<td>暫存器初始值未定義，不計分</td>
+</tr>
+<tr>
+<td>1</td>
+<td>2、3、0</td>
+<td>16</td>
+</tr>
+<tr>
+<td>2</td>
+<td>下一筆，或送 0</td>
+<td>5</td>
+</tr>
+</tbody>
+</table></div>
+<p>測試時可在下降緣設定輸入，讓它在下個上升緣穩定。上升緣後等非阻塞指派更新完成，再比對前一拍的預期結果。把 A、B 各掃 0–15，cin 掃 0、1，共 512 組，最後再走一拍取出最後一筆結果。</p>
+<p>逐位和群組實作共用這套測法。若要固定兩種結構做延遲比較，應明確寫進位方程並核對合成網表。單寫加號會把結構選擇交由合成工具。兩種設計保持相同暫存器邊界與約束，再對照各自最慢的暫存器路徑。</p>
+<p><b>自我檢查</b>　為何最後一筆要再走一拍？最後一筆進入輸入暫存器時，輸出還在回報前一筆。</p>
+<p>教材對照採周世傑 B2 PDF 第 1、11–13 頁的加法器結構。RTL 與逐拍測法為本課自製。</p>
+</section>
+
+<section id="rtl-download"><h2>兩種接法在同一個時鐘限制下的結果</h2>
+<p>兩種實作在 Icarus Verilog 11.0 各通過 512 組逐拍比對，再用 Yosys 0.9 映射到同一份 Nangate45 typical 元件庫。OpenSTA 以 500 ps 時脈、25 ps 不確定性與理想時鐘分析暫存器間的路徑。此階段尚未加入佈線寄生。</p>
+<div class="table-scroll"><table data-reading-table="standard" aria-label="各加法器實作的到達時間與 setup、hold 餘裕"><thead><tr><th scope="col">結構</th><th scope="col">最晚到達</th><th scope="col">最小 setup 餘裕</th><th scope="col">最小 hold 餘裕</th></tr></thead><tbody><tr><th scope="row">逐位進位</th><td>290.3 ps</td><td>150.9 ps</td><td>77.1 ps</td></tr><tr><th scope="row">群組進位</th><td>298.9 ps</td><td>142.3 ps</td><td>77.1 ps</td></tr></tbody></table></div>
+<p>本次映射出的兩條 setup 關鍵路徑都經過五個組合閘。群組式在 RTL 展開了進位，但映射之後仍要看實際選出的閘、扇出和負載。本例逐位進位的 setup 餘裕多了 8.6 ps。</p>
+<p><a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-U7-adder-rtl.zip" download>下載 RTL、測試程式、閘級網表、時序報告與重跑說明</a>。</p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/arithmetic-datapath/">返回單元</a>  <a href="/principle-explorer-pages/digital-integrated-circuits/carry-save-compressors/">下一篇</a></nav>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+<script src="/principle-explorer-pages/courses/code-blocks.js" defer></script>
+</body>
+</html>

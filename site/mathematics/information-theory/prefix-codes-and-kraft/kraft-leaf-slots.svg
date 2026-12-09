@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="245" viewBox="0 0 500 245" role="img" aria-labelledby="t d">
+<title id="t">四個前綴碼字如何占滿八個葉槽</title><desc id="d">以深度三共有八個位置為基準，碼字零代表四個位置，碼字一零代表兩個位置，一一零和一一一各占一個，沒有重疊。</desc>
+<rect x="1" y="1" width="498" height="243" rx="15" fill="#f7fafb" stroke="#c8d7dc"/>
+<g font-family="system-ui,sans-serif" fill="#173545" text-anchor="middle">
+ <path d="M245 36L123 87M245 36L354 87M354 87L273 137M354 87L421 137M421 137L384 190M421 137L461 190" fill="none" stroke="#97aab4" stroke-linecap="round" stroke-width="2.5"/>
+ <g stroke="#126a61" stroke-width="2.3" fill="#cdede5">
+  <circle cx="123" cy="87" r="8"/><circle cx="273" cy="137" r="8"/><circle cx="384" cy="190" r="8"/><circle cx="461" cy="190" r="8"/>
+ </g>
+ <g fill="#f7fafb" stroke="#97aab4" stroke-width="2.2">
+  <circle cx="245" cy="36" r="6"/><circle cx="354" cy="87" r="6"/><circle cx="421" cy="137" r="6"/>
+ </g>
+ <g font-size="18" fill="#125c56"><text x="123" y="117">0：占 4 槽</text><text x="273" y="166">10：占 2 槽</text><text x="374" y="217">110：1 槽</text><text x="460" y="217">111：1 槽</text></g>
+ <g font-size="15" fill="#4a6777"><text x="177" y="58">0</text><text x="299" y="56">1</text><text x="310" y="111">0</text><text x="388" y="109">1</text><text x="394" y="157">0</text><text x="451" y="157">1</text></g>
+</g></svg>

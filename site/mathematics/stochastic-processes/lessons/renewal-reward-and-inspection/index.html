@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>更新報酬與檢查悖論｜原理探索所</title><meta name="description" content="以週期報酬推導長期率，用抽樣方式解釋長度偏差。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/stochastic-processes/">隨機過程</a> / <a href="/principle-explorer-pages/mathematics/stochastic-processes/renewal-processes/">更新過程與長期報酬</a></p>
+<h1>更新報酬與檢查悖論</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/stochastic-processes/covers/renewal-reward-and-inspection.svg" width="650" height="166" alt="以週期報酬推導長期率，用抽樣方式解釋長度偏差。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">若每個更新週期有長度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mi>i</mi></msub><annotation encoding="application/x-tex">X_i</annotation></semantics></math> 和報酬 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>R</mi><mi>i</mi></msub><annotation encoding="application/x-tex">R_i</annotation></semantics></math>，而整對 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><msub><mi>X</mi><mi>i</mi></msub><mo>,</mo><msub><mi>R</mi><mi>i</mi></msub><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(X_i,R_i)</annotation></semantics></math> 在各週期獨立同分布，長期每單位時間的報酬等於 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo form="prefix" stretchy="false">[</mo><msub><mi>R</mi><mn>1</mn></msub><mo form="postfix" stretchy="false">]</mo><mi>/</mi><mi>E</mi><mo form="prefix" stretchy="false">[</mo><msub><mi>X</mi><mn>1</mn></msub><mo form="postfix" stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">E[R_1]/E[X_1]</annotation></semantics></math>。同一週期的報酬可以依賴長度。當報酬取為「長週期占用的時間」，這個公式可說明為什麼隨機時刻的巡檢較常碰到長週期。</p></header>
+<section id="renewal-reward">
+<h2 data-topic-terms="更新報酬|renewal reward">把每週期平均換成每小時平均</h2>
+<p>先假設每次更新才結算報酬，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><msubsup><mo>∑</mo><mrow><mi>i</mi><mo>=</mo><mn>1</mn></mrow><mrow><mi>N</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo></mrow></msubsup><msub><mi>R</mi><mi>i</mi></msub></mrow><annotation encoding="application/x-tex">R(t)=\sum_{i=1}^{N(t)}R_i</annotation></semantics></math>。若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>&lt;</mo><mi>E</mi><mo form="prefix" stretchy="false">[</mo><msub><mi>X</mi><mn>1</mn></msub><mo form="postfix" stretchy="false">]</mo><mo>&lt;</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">0&lt;E[X_1]&lt;\infty</annotation></semantics></math> 且 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo form="prefix" stretchy="false">[</mo><mo form="prefix" stretchy="false">|</mo><msub><mi>R</mi><mn>1</mn></msub><mo form="prefix" stretchy="false">|</mo><mo form="postfix" stretchy="false">]</mo><mo>&lt;</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">E[|R_1|]&lt;\infty</annotation></semantics></math>，沿同一條路徑把比率拆成兩項：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>R</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo></mrow><mi>t</mi></mfrac><mo>=</mo><mfrac><mrow><mi>N</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo></mrow><mi>t</mi></mfrac><mo>⋅</mo><mfrac><mrow><msub><mi>R</mi><mn>1</mn></msub><mo>+</mo><mi>⋯</mi><mo>+</mo><msub><mi>R</mi><mrow><mi>N</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo></mrow></msub></mrow><mrow><mi>N</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{R(t)}{t}=\frac{N(t)}{t}\cdot\frac{R_1+\cdots+R_{N(t)}}{N(t)}.</annotation></semantics></math></p>
+<p>第一項由上一課的更新率定理趨近 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mi>E</mi><mo form="prefix" stretchy="false">[</mo><msub><mi>X</mi><mn>1</mn></msub><mo form="postfix" stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">1/E[X_1]</annotation></semantics></math>。第二項由強大數法則趨近 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>E</mi><mo form="prefix" stretchy="false">[</mo><msub><mi>R</mi><mn>1</mn></msub><mo form="postfix" stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">E[R_1]</annotation></semantics></math>，因為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>→</mo><mi>∞</mi></mrow><annotation encoding="application/x-tex">N(t)\to\infty</annotation></semantics></math>，沿這串索引取平均也有相同極限。因此 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>R</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mi>t</mi><mo>→</mo><mi>E</mi><mo form="prefix" stretchy="false">[</mo><msub><mi>R</mi><mn>1</mn></msub><mo form="postfix" stretchy="false">]</mo><mi>/</mi><mi>E</mi><mo form="prefix" stretchy="false">[</mo><msub><mi>X</mi><mn>1</mn></msub><mo form="postfix" stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">R(t)/t\to E[R_1]/E[X_1]</annotation></semantics></math>，幾乎必然成立。若改成週期內陸續累積，只要未完成週期的報酬除以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math> 會趨近零，長期率仍相同。下方的 1 或 3 小時模型，未完成週期最多多算 3 小時，便符合這條件。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 168" role="img" aria-label="Sampling a long cycle" data-lesson-diagram>
+<rect x="32" y="65" width="35" height="33" fill="#2c7261" stroke="#eff3e8"/>
+<text x="49.5" y="86" fill="#fff" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">1 h</text>
+<rect x="67" y="65" width="105" height="33" fill="#a34b30" stroke="#eff3e8"/>
+<text x="119.5" y="86" fill="#fff" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">3 h</text>
+<rect x="172" y="65" width="35" height="33" fill="#2c7261" stroke="#eff3e8"/>
+<text x="189.5" y="86" fill="#fff" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">1 h</text>
+<rect x="207" y="65" width="105" height="33" fill="#a34b30" stroke="#eff3e8"/>
+<text x="259.5" y="86" fill="#fff" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">3 h</text>
+<text x="172" y="42" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">2 short cycles and 2 long cycles</text>
+<text x="172" y="126" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Long cycles cover 6 of 8 hours</text>
+</svg><figcaption>圖取一段含兩短兩長的路徑。每種週期各有兩段，長週期共占 6 小時，全部共 8 小時。</figcaption></figure>
+</section>
+<section id="renewal-partial-cycle-reward">
+<h2>最後一個週期還沒走完，為什麼不改變長期報酬率？</h2>
+<p>把前一節的「更新時結算」改為「週期內連續累積」，例如每小時收費，故障時又按時間扣款。令 <var>R</var><sub>n</sub> 為第 n 個完整週期的淨報酬，<var>A</var><sub>n</sub> 為同一週期把每瞬間的報酬率取絕對值後再累積的總量。週期是獨立同分布、平均週期長度 0 &lt; E[<var>X</var>] &lt; ∞，且 E[<var>A</var><sub>1</sub>] &lt; ∞；報酬率在週期內可正、可負，也可依週期長度與已走時間而變。</p>
+<p>假設時間 t 前完成了 m＝<var>N</var>(t) 個週期。實際累積和「只算完成週期」最多差 <var>A</var><sub>m＋1</sub>，因為最後一段的淨報酬絕對值不會超過那段的絕對累積量，更不會超過整個週期的絕對累積量。由強大數法則，將前 m＋1 項絕對累積量的平均，減去前 m 項的平均乘上 m/(m＋1)，得到 <var>A</var><sub>m＋1</sub>/(m＋1) → 0。再乘 (m＋1)/t → 1/E[<var>X</var>]，便有 <var>A</var><sub>m＋1</sub>/t → 0。故完整與未完成都算在內，平均仍是 E[<var>R</var><sub>1</sub>]/E[<var>X</var>]。這不是用週期長度有上界換來的；用的是每週期的絕對累積量可積。</p>
+<p><strong>算例：</strong>每週期等機率為 1 小時或 3 小時。開始第一小時每小時收 2 元，其後每小時扣 1 元。短週期淨收 2 元，長週期淨收 0 元，但長週期的第一個小時仍實收 2 元，故「未完成段最多等於完整週期的淨報酬」是錯的。完整週期的絕對累積量分別為 2、4 元；平均週期長度 2 小時，平均淨收 1 元，長期率是每小時 1/2 元。</p>
+<div class="reading-check-prompt" id="renewal-partial-cycle-reward-check"><p><strong>自查：</strong>仍為 1 或 3 小時且各半，第一小時改收 3 元，之後每小時扣 2 元。求長期每小時淨報酬；若觀測在一個長週期的第 1 小時末停止，只計完整週期就漏掉多少淨報酬？這筆漏算有沒有超過長週期的完整淨報酬絕對值？</p>
+<details><summary>展開解答</summary><p>完整淨報酬是 3 元與 −1 元，平均仍為 1 元，故長期每小時 1/2 元。當下只算完整周期漏掉 3 元，超過長週期完整淨報酬的絕對值 1 元。正確的上界是絕對累積量 3＋2＋2＝7 元，不是 1 元。</p></details></div>
+<p>原始教材：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/931ffa0940899c27f34b71ad64fd2bb0_MIT6_262S11_chap04.pdf#page=16">MIT 6.262 Gallager §4.4.1，定理 4.4.1、推論 4.4.1、式 (4.19)–(4.26)，印刷 pp.175–176（PDF pp.16–17）</a>。教材將正負報酬拆分；本文用絕對累積量直接控制尾段，例題與自查為本站編寫。</p>
+</section>
+<section id="length-biased-sampling">
+<h2 data-topic-terms="檢查悖論|inspection paradox">一半是長週期，卻占四分之三的時間</h2>
+<p>沿用上篇的維護間隔，1 小時與 3 小時各占一半。每完成一個長週期，記下它占用的 3 小時，短週期記 0。平均每週期有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">3/2</annotation></semantics></math> 小時屬於長週期，平均週期總長為 2，所以長週期占用的時間比率為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">3/4</annotation></semantics></math>。</p>
+<p>一般而言，若以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>R</mi><mi>i</mi></msub><mo>=</mo><msub><mi>X</mi><mi>i</mi></msub><msub><mn mathvariant="bold">𝟏</mn><mrow><mo form="prefix" stretchy="false">{</mo><msub><mi>X</mi><mi>i</mi></msub><mo>&gt;</mo><mi>c</mi><mo form="postfix" stretchy="false">}</mo></mrow></msub></mrow><annotation encoding="application/x-tex">R_i=X_i\mathbf{1}_{\{X_i&gt;c\}}</annotation></semantics></math> 計算長度超過門檻 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>c</mi><annotation encoding="application/x-tex">c</annotation></semantics></math> 的占用時間，長期時間比率為</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mfrac><mrow><mi>E</mi><mo form="prefix" stretchy="false">[</mo><msub><mi>X</mi><mn>1</mn></msub><msub><mn mathvariant="bold">𝟏</mn><mrow><mo form="prefix" stretchy="false">{</mo><msub><mi>X</mi><mn>1</mn></msub><mo>&gt;</mo><mi>c</mi><mo form="postfix" stretchy="false">}</mo></mrow></msub><mo form="postfix" stretchy="false">]</mo></mrow><mrow><mi>E</mi><mo form="prefix" stretchy="false">[</mo><msub><mi>X</mi><mn>1</mn></msub><mo form="postfix" stretchy="false">]</mo></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\frac{E[X_1\mathbf{1}_{\{X_1&gt;c\}}]}{E[X_1]}.</annotation></semantics></math></p>
+<p>未完成週期多出的占用時間最多是該期間的總長。有限平均與強大數法則給 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>n</mi></msub><mi>/</mi><mi>n</mi><mo>→</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">X_n/n\to0</annotation></semantics></math>，因為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mi>n</mi></msub><mo>=</mo><msub><mi>S</mi><mi>n</mi></msub><mo>−</mo><msub><mi>S</mi><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow></msub></mrow><annotation encoding="application/x-tex">X_n=S_n-S_{n-1}</annotation></semantics></math>。再用 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>N</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mi>/</mi><mi>t</mi><mo>→</mo><mn>1</mn><mi>/</mi><mi>E</mi><mo form="prefix" stretchy="false">[</mo><msub><mi>X</mi><mn>1</mn></msub><mo form="postfix" stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">N(t)/t\to1/E[X_1]</annotation></semantics></math>，得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>X</mi><mrow><mi>N</mi><mo form="prefix" stretchy="false">(</mo><mi>t</mi><mo form="postfix" stretchy="false">)</mo><mo>+</mo><mn>1</mn></mrow></msub><mi>/</mi><mi>t</mi><mo>→</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">X_{N(t)+1}/t\to0</annotation></semantics></math>，所以這個時間比率也適用於觀察窗最後只碰到部分週期的情況。</p>
+<p>若在很長的觀察窗內均勻挑一個時刻，挑中長週期的條件機率就是該路徑上長週期占用的比例。在此例極限是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">3/4</annotation></semantics></math>。若改成在已完成週期中均勻抽一個，長週期的比例趨近 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math>。同一設備、同一間隔分布，抽時間比抽週期更容易遇到長段。這個比較沒有宣稱從任意固定時刻觀察都得到同樣的機率。</p>
+</section>
+<section id="fixed-time-inspection">
+<h2 data-topic-terms="固定時刻巡檢|fixed-time inspection">固定在第 2 小時巡檢，碰到哪段週期？</h2>
+<p>固定在時刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+巡檢時，更新點歸入下一個週期。當前週期的長度是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>X</mi><mrow><mi>N</mi><mo stretchy="false" form="prefix">(</mo><mi>t</mi><mo stretchy="false" form="postfix">)</mo><mo>+</mo><mn>1</mn></mrow></msub><annotation encoding="application/x-tex">X_{N(t)+1}</annotation></semantics></math>。令
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+代表週期開始時從原始間隔分布抽出的長度，與此前各段獨立。若週期從
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>s</mi><annotation encoding="application/x-tex">s</annotation></semantics></math>
+開始，當下年齡為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mi>t</mi><mo>−</mo><mi>s</mi></mrow><annotation encoding="application/x-tex">a=t-s</annotation></semantics></math>。時刻
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>t</mi><annotation encoding="application/x-tex">t</annotation></semantics></math>
+還在區間
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false" form="prefix">[</mo><mi>s</mi><mo>,</mo><mi>s</mi><mo>+</mo><mi>X</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">[s,s+X)</annotation></semantics></math>，等價於
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>X</mi><mo>&gt;</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">X&gt;a</annotation></semantics></math>。已知週期起點與此前歷史、且仍在該週期時，整段長度超過
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>
+的機率為</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Pr</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>&gt;</mo><mi>x</mi><mo>∣</mo><mi>X</mi><mo>&gt;</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mfrac><mrow><mrow><mi mathvariant="normal">Pr</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>&gt;</mo><mrow><mi mathvariant="normal">max</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>a</mi><mo>,</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo><mo stretchy="false" form="postfix">)</mo></mrow><mrow><mrow><mi mathvariant="normal">Pr</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>&gt;</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo></mrow></mfrac><mi>.</mi></mrow><annotation encoding="application/x-tex">\Pr(X&gt;x\mid X&gt;a)=\frac{\Pr(X&gt;\max(a,x))}{\Pr(X&gt;a)}.</annotation></semantics></math></p>
+<p>這裡只對
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Pr</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>&gt;</mo><mi>a</mi><mo stretchy="false" form="postfix">)</mo><mo>&gt;</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">\Pr(X&gt;a)&gt;0</annotation></semantics></math>
+的情況取條件。若
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>≤</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">x\le a</annotation></semantics></math>，這個條件機率為
+1。若
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>&gt;</mo><mi>a</mi></mrow><annotation encoding="application/x-tex">x&gt;a</annotation></semantics></math>，分子就是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">Pr</mi><mo>&#8289;</mo></mrow><mo stretchy="false" form="prefix">(</mo><mi>X</mi><mo>&gt;</mo><mi>x</mi><mo stretchy="false" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\Pr(X&gt;x)</annotation></semantics></math>，比值至少和原始尾機率一樣大。對所有可能的週期起點和此前歷史加權，固定時刻所在週期的長度尾機率也至少是原始間隔的尾機率。</p>
+<p>仍用各半機率的 1 或 3 小時間隔。固定在第 2 小時，看到 3
+小時週期有三種互斥情形：首段就長 3 小時、前一段長 1 小時後接 3
+小時，或前兩段都長 1 小時後才接 3 小時。最後一種恰在第 2
+小時更新，故看第三段。</p>
+<figure id="fixed-inspection-timeline" data-reader-visual>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 176" role="img" aria-label="At hour 2, a three-hour interval is active in three cases: it started at hour 0, 1, or 2. Their probabilities are one half, one quarter, and one eighth." data-lesson-diagram>
+<path d="M123 28V143" stroke="#a34b30" stroke-width="2" stroke-dasharray="4 4"/>
+<text x="123" y="18" fill="#234638" font-family="system-ui,sans-serif" text-anchor="middle" font-size="15">Inspect at 2 h</text>
+<path d="M25 57H172" stroke="#2c7261" stroke-width="5"/>
+<circle cx="25" cy="57" r="4.5" fill="#2c7261"/><circle cx="172" cy="57" r="4.5" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="316" y="62" fill="#234638" font-family="system-ui,sans-serif" text-anchor="middle" font-size="16">1/2</text>
+<path d="M25 92H74" stroke="#6a7d75" stroke-width="2"/>
+<circle cx="25" cy="92" r="3.5" fill="#6a7d75"/>
+<path d="M74 92H221" stroke="#2c7261" stroke-width="5"/>
+<circle cx="74" cy="92" r="4.5" fill="#2c7261"/><circle cx="221" cy="92" r="4.5" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="316" y="97" fill="#234638" font-family="system-ui,sans-serif" text-anchor="middle" font-size="16">1/4</text>
+<path d="M25 127H123" stroke="#6a7d75" stroke-width="2"/>
+<circle cx="25" cy="127" r="3.5" fill="#6a7d75"/>
+<circle cx="74" cy="127" r="3.5" fill="#6a7d75"/>
+<path d="M123 127H270" stroke="#2c7261" stroke-width="5"/>
+<circle cx="123" cy="127" r="4.5" fill="#2c7261"/><circle cx="270" cy="127" r="4.5" fill="#f8f5ec" stroke="#2c7261" stroke-width="2"/>
+<text x="316" y="132" fill="#234638" font-family="system-ui,sans-serif" text-anchor="middle" font-size="16">1/8</text>
+<text x="25" y="163" fill="#234638" font-family="system-ui,sans-serif" text-anchor="middle" font-size="15">0</text>
+<text x="74" y="163" fill="#234638" font-family="system-ui,sans-serif" text-anchor="middle" font-size="15">1</text>
+<text x="123" y="163" fill="#234638" font-family="system-ui,sans-serif" text-anchor="middle" font-size="15">2</text>
+<text x="172" y="163" fill="#234638" font-family="system-ui,sans-serif" text-anchor="middle" font-size="15">3</text>
+<text x="221" y="163" fill="#234638" font-family="system-ui,sans-serif" text-anchor="middle" font-size="15">4</text>
+<text x="270" y="163" fill="#234638" font-family="system-ui,sans-serif" text-anchor="middle" font-size="15">5</text>
+</svg>
+<figcaption>虛線標出第 2 小時。每列粗線是一段 3 小時週期，實心左端表示週期從該時刻起算。右欄是各情形機率。</figcaption></figure>
+<p>三種機率加總為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn><mo>+</mo><mn>1</mn><mi>/</mi><mn>4</mn><mo>+</mo><mn>1</mn><mi>/</mi><mn>8</mn><mo>=</mo><mn>7</mn><mi>/</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">1/2+1/4+1/8=7/8</annotation></semantics></math>。若改從長觀察窗均勻抽取巡檢時刻，上一節的長度加權給
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">3/4</annotation></semantics></math>。前者的時刻固定，後者的時刻由抽樣決定。</p>
+</section>
+<section id="poisson-fixed-age">
+<h2 data-topic-terms="卜瓦松巡檢|固定時刻|更新年齡|卜瓦松過程|端點點質量">固定時刻巡檢：Poisson 年齡為什麼有一個跳點？</h2>
+<p>從時刻 0 裝上第一顆電池（記作 <var>S</var>₀＝0），之後每次故障立即更換。假設故障時刻形成<strong>率為 λ &gt; 0 的齊次 Poisson 過程</strong>；0 是初始裝設，不計入故障次數。固定在 <var>t</var> &gt; 0 巡檢，距上次更新的年齡為 <var>A</var>(<var>t</var>)，到下一次更新的餘壽是 <var>Y</var>(<var>t</var>)，所在週期的總長是 <var>L</var>(<var>t</var>)＝<var>A</var>(<var>t</var>)＋<var>Y</var>(<var>t</var>)。這裡指定的是時鐘上的一刻，不是從很長的觀察窗均勻抽一刻。</p>
+<figure class="diagram-card" id="poisson-fixed-age-timeline">
+<svg role="img" aria-labelledby="poisson-fixed-age-title" viewBox="0 0 300 157" width="100%" style="display:block;max-width:440px;height:auto;margin:auto">
+<title id="poisson-fixed-age-title">兩條時間線共用巡檢時刻 t。第一條在 0 與 t 之間有更換，已過年齡從這次更換起算；第二條沒有更換，年齡等於 t。兩條的餘壽都從 t 向右量。</title>
+<g fill="none" stroke="#627492" stroke-width="1.2"><path d="M25 52H281M25 123H281"/><path d="M178 23V134" stroke-dasharray="4 3"/></g>
+<g fill="none" stroke="#116f65" stroke-width="3"><path d="M95 52H178M25 123H178"/></g>
+<g fill="none" stroke="#7c4b16" stroke-width="3" stroke-dasharray="5 3"><path d="M178 52H247M178 123H261"/></g>
+<g fill="#223651"><circle cx="25" cy="52" r="3"/><circle cx="25" cy="123" r="3"/><circle cx="95" cy="52" r="3"/><circle cx="247" cy="52" r="3"/><circle cx="261" cy="123" r="3"/></g>
+<g fill="#223651" font-size="14" text-anchor="middle"><text x="76" y="16">巡檢前曾更換</text><text x="25" y="71">0</text><text x="95" y="71">上次更換</text><text x="135" y="43">年齡</text><text x="213" y="43">餘壽</text><text x="178" y="16">巡檢 t</text><text x="248" y="71">下次更換</text><text x="84" y="92">巡檢前未更換</text><text x="97" y="114">年齡＝t</text><text x="216" y="114">餘壽</text><text x="25" y="145">0</text><text x="261" y="145">下次更換</text></g>
+</svg>
+<figcaption>實線量年齡，虛線量餘壽。第一列重繪 Ross 圖 7.4 的左右距離；第二列把初始裝設點畫出來，說明為何有一群樣本的年齡恰等於 <var>t</var>。示意圖不代表機率大小。</figcaption>
+</figure>
+<h3>過去決定年齡，未來決定餘壽</h3>
+<p>當 0 ≤ <var>a</var> &lt; <var>t</var>，年齡超過 <var>a</var>，等價於從 <var>t</var>−<var>a</var> 到 <var>t</var> 沒有故障（固定端點恰故障的機率為 0）。該窗計數為 Poisson(λ<var>a</var>)，所以尾機率是 e<sup>−λ<var>a</var></sup>。但到 <var>a</var>＝<var>t</var>，年齡不可能再大於 <var>t</var>；沒有故障的樣本集中在 <strong><var>A</var>(<var>t</var>)＝<var>t</var></strong>，其機率是 e<sup>−λ<var>t</var></sup>。因此，年齡的累積分布在 <var>a</var> &lt; 0 時為 0，0 ≤ <var>a</var> &lt; <var>t</var> 時為 1−e<sup>−λ<var>a</var></sup>，<var>a</var> ≥ <var>t</var> 時為 1。<strong>式 (7.29) 的中段要用嚴格小於 <var>t</var></strong>，否則會漏掉這一跳。</p>
+<p>另一方面，<var>Y</var>(<var>t</var>) &gt; <var>b</var>（<var>b</var> ≥ 0）等價於 (<var>t</var>, <var>t</var>＋<var>b</var>] 沒有故障，所以尾機率是 e<sup>−λ<var>b</var></sup>。固定 <var>t</var> 前後的過程由獨立增量分開，因此這個未來事件與過去決定的 <var>A</var>(<var>t</var>) 獨立，包含年齡落在端點的情況。<var>Y</var>(<var>t</var>) 本身就是 Exp(λ)，<var>A</var>(<var>t</var>) 則不是：它有上界和一個點質量。</p>
+<h3>把年齡的連續部分和點質量都加進卷積</h3>
+<p>對 <var>x</var> ≥ 0，先令 <var>m</var>＝min(<var>x</var>, <var>t</var>)。年齡在 (0, <var>t</var>) 的密度是 λe<sup>−λ<var>a</var></sup>。在年齡 <var>a</var> ≤ <var>m</var> 時，<var>L</var> ≤ <var>x</var> 還要求 <var>Y</var> ≤ <var>x</var>−<var>a</var>。於是連續部分的貢獻為：</p>
+<p>∫<sub>0</sub><sup><var>m</var></sup> λe<sup>−λ<var>a</var></sup>(1−e<sup>−λ(<var>x</var>−<var>a</var>)</sup>) d<var>a</var> ＝ 1−e<sup>−λ<var>m</var></sup>−λ<var>m</var>e<sup>−λ<var>x</var></sup>。</p>
+<p><var>x</var> ≥ <var>t</var> 時，還要加上年齡恰為 <var>t</var> 且餘壽不超過 <var>x</var>−<var>t</var> 的機率 e<sup>−λ<var>t</var></sup>(1−e<sup>−λ(<var>x</var>−<var>t</var>)</sup>)；<var>x</var> &lt; <var>t</var> 時這一項為 0。兩種情況都得到同一個寫法：</p>
+<p><strong>P(<var>L</var>(<var>t</var>) ≤ <var>x</var>) ＝ 1 − (1＋λ min(<var>x</var>, <var>t</var>)) e<sup>−λ<var>x</var></sup></strong>（<var>x</var> ≥ 0）；<var>x</var> &lt; 0 時為 0。</p>
+<p>取固定 <var>x</var>，讓 <var>t</var> 往後移到超過 <var>x</var>，式中的 min(<var>x</var>, <var>t</var>) 變成 <var>x</var>，這就是 Gamma（形狀 2、率 λ）的累積分布。這是固定時刻 <var>t</var> 往後移所得的<strong>分布極限</strong>，不是宣布有限 <var>t</var> 就是 Gamma，也不是前面按長窗抽樣的通則。均值可直接由年齡尾機率積分得到 E[<var>A</var>(<var>t</var>)]＝(1−e<sup>−λ<var>t</var></sup>)/λ；加上 E[<var>Y</var>(<var>t</var>)]＝1/λ，所以整段均值由接近 1/λ 隨 <var>t</var> 增到 2/λ。</p>
+<h3>算例｜每小時平均故障一次，第 1 小時巡檢</h3>
+<p>令 λ＝1／小時，<var>t</var>＝1 小時。年齡恰為 1 小時的機率是 e<sup>−1</sup>，約 0.368。問整段是否不超過 2 小時：<var>m</var>＝1，連續部分給 1−e<sup>−1</sup>−e<sup>−2</sup>，端點補 e<sup>−1</sup>(1−e<sup>−1</sup>)。兩項相加為 1−2e<sup>−2</sup>，約 0.729；若錯拿 Gamma 極限計算，會得到 1−3e<sup>−2</sup>，約 0.594。整段均值為 2−e<sup>−1</sup> 小時，約 1.632 小時，還沒到極限的 2 小時。</p>
+<h3>自查｜改在半小時巡檢</h3>
+<p>故障率仍是每小時一次，固定在半小時巡檢。分別求：① 年齡恰等於半小時的機率；② 所在週期總長超過 1 小時的機率；③ 為什麼前一題不能直接用 Gamma 極限？請寫出兩個機率的算式。</p>
+<details class="reading-check"><summary>核對解答</summary><p>① 年齡恰為半小時等同從初始裝設起尚未故障，機率是 e<sup>−1/2</sup>，約 0.607。② 這時 min(1, 1/2)＝1/2，總長尾機率為 (3/2)e<sup>−1</sup>，約 0.552。③ 巡檢時刻比總長門檻早，年齡由起點截斷，Gamma 的尾機率 2e<sup>−1</sup> 不適用。</p></details>
+<p>教材對照：Ross《Introduction to Probability Models》第 10 版 §7.7，印 pp.461–462／PDF pp.478–479，圖 7.4 與式 (7.28)–(7.29)。這裡修正年齡端點、寫開有限時刻的卷積，圖的第二列、算例及練習自編。與 <a href="#age-and-containing-cycle">長窗中的年齡和週期長度</a>是兩種不同的抽樣問題。</p>
+</section>
+<section id="residual-life-time-distribution">
+<h2 data-topic-terms="剩餘壽命|更新報酬|時間平均分布|residual life">剩餘壽命的分布：還要等多久的時間比例</h2>
+<p>令 <i>Y</i>(<i>t</i>) 為時刻 <i>t</i> 到<strong>下一次</strong>更新的剩餘時間。此處要算的是一條很長的時間軸上，<i>Y</i>(<i>t</i>) 不超過門檻 <i>y</i> 的時間比例，記作 <i>F</i><sub>時</sub>(<i>y</i>)。也就是沿該路徑從長窗均勻抽一個時刻時，這件事的機率極限。它不是每隔一小時巡檢一次所得的比例，也不是宣稱 <i>P</i>(<i>Y</i>(<i>t</i>) ≤ <i>y</i>) 在固定時刻 <i>t</i> 趨向無窮時一定收斂。</p>
+<p>假設各次更新間隔獨立同分布，長度 <i>X</i> 為正，且 0 &lt; <i>E</i>[<i>X</i>] &lt; ∞。固定 <i>y</i> ≥ 0，剩餘時間 ≤ <i>y</i> 時獎勵率取 1，否則取 0。一個長度為 <i>x</i> 的週期，若 <i>x</i> ≤ <i>y</i>，全段都算；若 <i>x</i> &gt; <i>y</i>，從離右端只剩 <i>y</i> 時才開始算。因此單週期報酬是 min(<i>x</i>, <i>y</i>)。</p>
+<figure class="diagram-card">
+<svg role="img" aria-labelledby="res-life-time-title" viewBox="0 0 276 106" width="100%" style="display:block;max-width:440px;height:auto;margin:auto">
+<title id="res-life-time-title">四個週期依序 2、3、1、3 小時。符合門檻 1.5 小時的時間是每段最右邊 1.5、1.5、1、1.5 小時。</title>
+<path d="M25 65H250" stroke="#65748b" stroke-width="1.5" fill="none"/>
+<path d="M37 65V29H73V65 M109 65V29H145V65 M145 65V29H169V65 M205 65V29H241V65" fill="#c0eee5" stroke="#127769" stroke-width="1.5"/>
+<path d="M25 65V76 M73 65V76 M145 26V76 M169 65V76 M241 65V76" fill="none" stroke="#42536b"/>
+<g fill="#20344e" font-size="13" text-anchor="middle"><text x="55" y="22">1.5</text><text x="127" y="22">1.5</text><text x="157" y="48">1</text><text x="223" y="22">1.5</text><text x="25" y="90">0</text><text x="73" y="90">2</text><text x="145" y="90">5</text><text x="169" y="90">6</text><text x="241" y="90">9</text><text x="257" y="90">時</text></g>
+</svg>
+<figcaption>門檻 1.5 小時。上凸區段表示符合條件：頭兩段與末段只計末端 1.5 小時；中間長度 1 小時的第三段全算。依 MIT Fig. 4.9 功能自繪，數值自編。</figcaption>
+</figure>
+<p>把各完整週期的報酬加起來，除以總觀察時間。觀察在週期中間停止時，末段未結算的報酬最多只有 <i>y</i>，除以觀察長度後趨近 0。由更新報酬定理，每單位時間的長期報酬等於每週期平均報酬除以平均週期長度。又因為 min(<i>X</i>, <i>y</i>) 是從 0 到 <i>y</i> 對「<i>X</i> &gt; <i>u</i>」的指示函數積分，取期望便得到：</p>
+<p class="formula"><strong><i>F</i><sub>時</sub>(<i>y</i>) = <i>E</i>[min(<i>X</i>, <i>y</i>)] / <i>E</i>[<i>X</i>]</strong><br><strong>= (∫<sub>0</sub><sup><i>y</i></sup> <i>P</i>(<i>X</i> &gt; <i>u</i>) d<i>u</i>) / <i>E</i>[<i>X</i>]</strong></p>
+<p><i>y</i> &lt; 0 時結果為 0。從 0 開始，門檻越大，累加的尾機率面積越多；門檻推到無窮時，整片面積是 <i>E</i>[<i>X</i>]，故比例趨近 1。這裡不要求 <i>X</i> 有密度：就算有離散跳點，尾機率仍可積分。</p>
+<h3>完整算例｜1 或 3 小時的週期</h3>
+<p>沿用上文：每個週期等機率為 1 或 3 小時，故 <i>E</i>[<i>X</i>] = 2 小時。取 <i>y</i> = 1.5 小時。短週期全段符合，共 1 小時；長週期只有尾端 1.5 小時符合。期望報酬為 (1 + 1.5)/2 = 1.25 小時，時間比例為 1.25/2 = <strong>5/8</strong>。用尾面積重算，0 到 1 的高度是 1；1 到 1.5 的高度是 1/2。面積等於 1 + 0.5 × 1/2 = 1.25，結論相同。</p>
+<figure class="diagram-card">
+<svg role="img" aria-labelledby="res-life-tail-title" viewBox="0 0 276 118" width="100%" style="display:block;max-width:440px;height:auto;margin:auto">
+<title id="res-life-tail-title">尾機率由 1 降為二分之一，再降為零。門檻 1.5 前的兩塊面積合計 1.25 小時。</title>
+<path d="M30 86V20H102V53H138V86Z" fill="#c0eee5" stroke="none"/>
+<path d="M30 16V86H254" fill="none" stroke="#65748b"/>
+<path d="M30 20H102V53H246V86" fill="none" stroke="#127769" stroke-width="2"/>
+<path d="M138 46V89" stroke="#42536b" stroke-dasharray="3 2"/>
+<g fill="#20344e" font-size="13" text-anchor="middle"><text x="63" y="49">面積 1</text><text x="120" y="71">¼</text><text x="16" y="24">1</text><text x="16" y="57">½</text><text x="30" y="104">0</text><text x="102" y="104">1</text><text x="138" y="104">1.5</text><text x="246" y="104">3</text><text x="263" y="104">時</text><text x="188" y="35">尾機率 P(X &gt; u)</text></g>
+</svg>
+<figcaption>只累計門檻左側的尾面積：1 + 1/4 = 1.25 小時。右側未著色部分不列入。依 MIT Fig. 4.10 功能以本站算例重繪。</figcaption>
+</figure>
+<h3>自查｜每 2 小時更新，巡檢得到的比例會一樣嗎？</h3>
+<p>假設從時刻 0 開始，每隔 2 小時準時更新。問長窗均勻抽時刻時，剩餘時間 ≤ 0.5 小時的比例；若改成在時刻 2<i>n</i> + 1 小時巡檢（<i>n</i> = 0, 1, …），其比例又是多少？</p>
+<details class="reading-check"><summary>核對解答</summary><p>每週期只計末尾 0.5 小時，故長窗均勻抽時刻的比例是 <strong>1/4</strong>。但固定每兩小時在週期正中巡檢，每次都還要等 1 小時，所以巡檢比例是 0。差別不是更新報酬公式失效，而是巡檢總選在同一個週期位置。若改用時刻 2<i>n</i> + 1.75 小時，每次只剩 0.25 小時，巡檢比例便為 1；兩串確定時刻也說明固定時點的機率不必有極限。</p></details>
+<p>教材：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/931ffa0940899c27f34b71ad64fd2bb0_MIT6_262S11_chap04.pdf#page=17">MIT 6.262 Gallager §4.4.1，例 4.4.5，印 172–173／PDF 17–18，式 4.27–4.28 與圖 4.9–4.10</a>。本節先推剩餘壽命；<a href="#age-and-containing-cycle">下一節推已過時間與週期總長</a>。兩圖依教材功能自繪；數值算例與巡檢自查為本站教學設計。</p>
+</section>
+<section id="age-and-containing-cycle">
+<h2 data-topic-terms="更新年齡|所在週期總長|長度偏差|聯合分布">更新年齡與所在週期總長：在時間軸上怎麼抽樣？</h2>
+<p>令 <i>A</i>(<i>t</i>) 為距上次更新<strong>已過多久</strong>（年齡），<i>Y</i>(<i>t</i>) 為距下次更新<strong>還要多久</strong>（餘壽），<i>L</i>(<i>t</i>) 為這一整段的長度。因此 <i>L</i>(<i>t</i>) = <i>A</i>(<i>t</i>) + <i>Y</i>(<i>t</i>)。更新點歸入新週期，年齡在該點歸零。沿用前節假設：正週期長度獨立同分布，普通週期代表變數為 <i>X</i>，平均長度 0 &lt; μ = <i>E</i>[<i>X</i>] &lt; ∞。以下 <i>P</i><sub>時</sub> 是<strong>沿樣本路徑從長時間窗均勻抽時刻</strong>的極限，不是按週期等權抽一段，也不是在指定的 <i>t</i> 觀察。</p>
+<figure class="diagram-card">
+<svg role="img" aria-labelledby="age-cycle-chart-title" viewBox="0 0 300 238" width="100%" style="display:block;max-width:450px;height:auto;margin:auto">
+<title id="age-cycle-chart-title">週期依序為一、四、一小時。年齡在每段由零沿斜線增加，整段長度在同一段保持不變。在三小時檢查，已過兩小時，還餘兩小時。</title>
+<g fill="none" stroke="#627492"><path d="M38 90H273M38 168H273M38 215H273"/><path stroke-dasharray="3 3" d="M75 32V221M223 32V221M149 25V222"/></g>
+<g fill="none" stroke="#116f65" stroke-width="2.5"><path d="M38 90L75 77M75 90L223 38M223 90L260 77"/><path d="M38 156H75V120H223V156H260"/><path d="M75 215H149" stroke="#116f65" stroke-width="4"/><path d="M149 215H223" stroke="#7c4b16" stroke-width="4"/></g>
+<g fill="#223651" font-size="14" text-anchor="middle"><text x="58" y="20">年齡</text><text x="61" y="111">整段長度</text><text x="31" y="159">1</text><text x="31" y="124">4</text><text x="112" y="203">已過 2</text><text x="186" y="203">還餘 2</text><text x="38" y="234">0</text><text x="75" y="234">1</text><text x="149" y="234">3</text><text x="223" y="234">5</text><text x="260" y="234">6</text><text x="282" y="234">時</text></g>
+</svg>
+<figcaption>同一條時間軸。上圖年齡以斜率 1 增加；中圖所在週期的整段長度在段內不變；最下方把 <i>t</i> = 3 小時那一段拆成已過和還餘兩部分。依 Gallager 圖 4.7、4.8 與 Ross 圖 7.4 的教學功能重繪。</figcaption>
+</figure>
+<h3>把事件的成立時間算成單週期報酬</h3>
+<p>在一段長度 <i>x</i> 的週期內，以 <i>s</i> 表示從左端起算的位置，0 ≤ <i>s</i> &lt; <i>x</i>。當下的年齡、餘壽與整段長度分別是 <i>s</i>、<i>x</i>−<i>s</i>、<i>x</i>。對任何一個關心的事件，成立時取報酬率 1，不成立時取 0。設每段符合條件的時間為 <i>R</i>(<i>x</i>)，則 0 ≤ <i>R</i>(<i>x</i>) ≤ <i>x</i>。完成的前 <i>n</i> 段，總報酬與總長度各除以 <i>n</i> 後，依大數法則分別趨近 <i>E</i>[<i>R</i>(<i>X</i>)] 和 μ。若觀察停在第 <i>n</i>+1 段，該段未結算報酬及時間均不超過 <i>X</i><sub><i>n</i>+1</sub>。由累計長度的同一大數法則，相鄰兩個平均相減得 <i>X</i><sub><i>n</i>+1</sub> / <i>n</i> → 0，故不影響極限。這就是以下各式共同使用的理由：<strong>長期時間比例 = <i>E</i>[單週期成立時間] / μ</strong>。</p>
+<ul>
+<li><strong>年齡不超過 <i>a</i>：</strong>取從左端開始的 min(<i>x</i>, <i>a</i>) 時間，其中 <i>a</i> ≥ 0，所以 <i>P</i><sub>時</sub>(<i>A</i> ≤ <i>a</i>) = <i>E</i>[min(<i>X</i>, <i>a</i>)] / μ。<a href="#residual-life-time-distribution">餘壽不超過同一門檻</a>取右端同樣長的時間，故兩者有相同的長窗邊際分布。</li>
+<li><strong>整段大於 <i>c</i>：</strong>短段不計；超過門檻時整段 <i>x</i> 都計。因此 <i>P</i><sub>時</sub>(<i>L</i> &gt; <i>c</i>) = <i>E</i>[<i>X</i> 1{<i>X</i> &gt; <i>c</i>}] / μ。離散情形，長度 <i>x</i> 的機率變成 <i>x</i> <i>P</i>(<i>X</i> = <i>x</i>) / μ；若有密度 <i>f</i><sub><i>X</i></sub>，對應密度是 <i>x f</i><sub><i>X</i></sub>(<i>x</i>) / μ。這不是原來按週期抽樣的分布。</li>
+<li><strong>年齡大於 <i>a</i> 且餘壽大於 <i>b</i>：</strong>留下 <i>a</i> &lt; <i>s</i> &lt; <i>x</i>−<i>b</i> 的交集；<i>a</i>、<i>b</i> ≥ 0，所以 <i>P</i><sub>時</sub>(<i>A</i> &gt; <i>a</i>，<i>Y</i> &gt; <i>b</i>) = <i>E</i>[max(<i>X</i>−<i>a</i>−<i>b</i>, 0)] / μ。相同的邊際分布不代表兩者獨立。</li>
+</ul>
+<p><strong>平均值的額外條件。</strong>一段長度 <i>x</i> 中，年齡曲線下的面積是 <i>x</i>²/2，餘壽的面積相同；整段長度是高度 <i>x</i>、寬度 <i>x</i> 的矩形，面積是 <i>x</i>²。有限二階矩時，將三個平均面積各除以 μ，得到 <i>E</i><sub>時</sub>[<i>A</i>] = <i>E</i><sub>時</sub>[<i>Y</i>] = <i>E</i>[<i>X</i>²]/(2μ)，以及 <i>E</i><sub>時</sub>[<i>L</i>] = <i>E</i>[<i>X</i>²]/μ = μ + Var(<i>X</i>)/μ。二階矩若為無限，以上平均為無限（先截斷再增加上限），但只需有限 μ，前面的分布仍是有效的機率分布。</p>
+<h3>例｜短週期次數多，長週期卻佔多數時間</h3>
+<p>設 <i>X</i> 為 1 小時的機率是 2/3、4 小時的機率是 1/3。μ = 1×(2/3) + 4×(1/3) = 2 小時。按週期抽到長段的機率是 1/3；按長窗抽時刻，長段平均貢獻 4×(1/3) 小時，故 <i>P</i><sub>時</sub>(<i>L</i> = 4) = (4/3)/2 = <strong>2/3</strong>。由於 <i>E</i>[<i>X</i>²] = 1×(2/3) + 16×(1/3) = 6 小時²，長窗所見平均整段為 3 小時，平均年齡與餘壽各為 1.5 小時。</p>
+<p>若要年齡與餘壽都超過 1 小時，長段只保留中間 2 小時，短段完全不算，故聯合比例 = (2×1/3)/2 = 1/3。單看年齡或餘壽時，長段各符合 3 小時，比例各為 1/2。1/3 不等於 1/2×1/2，不能把兩個邊際相乘。至於<a href="#fixed-time-inspection">固定時刻的巡檢</a>，例如每 2 小時必更新時，奇數小時的年齡總是 1，並不是長窗所見的均勻分布。</p>
+<h3>自查｜改成等機率的 2 或 5 小時</h3>
+<p>長窗看到的整段超過 2 小時的機率是多少？若要求已過超過 1 小時、還餘超過 2 小時，符合的時間比例是多少？</p>
+<details class="reading-check"><summary>核對解答</summary><p>μ = (2+5)/2 = 7/2 小時。第一問只保留 5 小時的整段，所以比例是 (5/2)/(7/2) = <strong>5/7</strong>，不是按週期等權抽樣的 1/2。第二問只有長段符合，位置要在 1 與 3 小時之間，長度 2 小時；故比例是 (2/2)/(7/2) = <strong>2/7</strong>。</p></details>
+<p>教材：<a href="https://ocw.mit.edu/courses/6-262-discrete-stochastic-processes-spring-2011/931ffa0940899c27f34b71ad64fd2bb0_MIT6_262S11_chap04.pdf#page=14">MIT 6.262 Gallager §4.4，例 4.4.3–4.4.4、圖 4.7–4.8，印 169–170／PDF 14–15；§4.4.1，印 170–172／PDF 15–17</a>。對讀 Ross《Introduction to Probability Models》10e §7.7 印 460–463／PDF 477–480，圖 7.4 及末段長窗整段尾機率；本節將密度寫法推廣到可含離散點的分布，聯合事件、算例與自查自編。固定時刻的 <a href="#poisson-fixed-age">Poisson 年齡端點</a>不在本節的長窗公式內。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜短週期吃掉一半的時間</h2>
+<p>把 3 小時週期的出現機率改成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math>，其餘為 1 小時。長期抽一個完成的週期，與在長窗中均勻抽一個時間，碰到 3 小時週期的機率各是多少？</p>
+<p>仍把 3 小時的機率設為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math>，若改在第
+2 小時固定巡檢，碰到 3 小時週期的機率是多少？</p>
+<details class="note"><summary>核對答案</summary><p>抽週期時是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math>。抽時間時，長週期每個長 3 小時，平均長段占用是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">3/4</annotation></semantics></math> 小時。平均總週期長為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>/</mi><mn>4</mn><mo>+</mo><mn>3</mn><mi>/</mi><mn>4</mn><mo>=</mo><mn>3</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">3/4+3/4=3/2</annotation></semantics></math> 小時。兩者相除得 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math>。</p><p>固定時刻要把三個可能的起點分開。依序得到 1/4、3/16、9/64，合計 37/64。前兩段都是 1 小時時，第 2 小時恰好更新，須看第三段。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Ross《Introduction to Probability Models》第 10 版 §§7.4、7.7，本地 PDF 第 456–457、477–479 頁。報酬率及檢查悖論依教材改寫，離散週期例題與自查為自編。</p><p><a href="/principle-explorer-pages/mathematics/stochastic-processes/renewal-processes/#article-directory">回單元文章目錄</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

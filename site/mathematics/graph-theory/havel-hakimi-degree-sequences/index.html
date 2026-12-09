@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>度數序列與 Havel–Hakimi 判準｜原理探索所</title><meta name="description" content="用保度數的換邊證明縮減判準，從六個度數逐步畫成簡單圖。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/graph-theory/">圖論</a> / <a href="/principle-explorer-pages/mathematics/graph-theory/degrees-and-structure/">度數與圖的結構</a></p>
+<h1>度數序列與 Havel–Hakimi 判準</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/graph-theory/covers/havel-hakimi-degree-sequences.svg" width="650" height="166" alt="用保度數的換邊證明縮減判準，從六個度數逐步畫成簡單圖。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead">有限簡單無向圖的<strong>度數序列</strong>，是把每個頂點的度數由大到小排好。反過來，若一串非負整數能成為某張簡單圖的度數序列，就說它<strong>可實現</strong>。每項至多為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">n-1</annotation></semantics></math>，而握手關係要求總和為偶數。這兩個條件能快速排除一些序列，還不足以保證畫得出圖。</p></header>
+<section id="degree-reduction">
+<h2 data-topic-terms="度數序列|Havel–Hakimi 判準|Havel–Hakimi theorem">去掉最高度數，扣除會接到它的點</h2>
+<p>對非遞增序列，記第一項為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math>。<strong>Havel–Hakimi 判準</strong>將第一項刪去，並把其後最大的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> 項各減 1，再重新排序。原序列可實現，恰好等價於縮減後可實現。如果有負數，或需求 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> 超過剩下的頂點數，就失敗。若只剩零，讓這些點都孤立即可。</p>
+<p>從縮減後倒推相當直接。若剩下的點已連到各自縮減後的度數，把刪去的點加回，連到剛才扣 1 的那些點，就得到原來的所有度數。</p>
+
+</section>
+<section id="exchange-edges">
+<h2 data-topic-terms="度數序列的換邊證明">為什麼可以挑剩下度數最大的點</h2>
+<p>假設原序列有實現 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>G</mi><annotation encoding="application/x-tex">G</annotation></semantics></math>，並固定最高度數點 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 以及預定要接的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>d</mi><annotation encoding="application/x-tex">d</annotation></semantics></math> 個點。若實際有一個鄰居 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 在預定名單外，必有一個預定點 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> 還沒接到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>。因為預定點的度數較高或相同，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mi mathvariant="normal">deg</mi><mo>⁡</mo></mrow><mi>y</mi><mo>≥</mo><mrow><mi mathvariant="normal">deg</mi><mo>⁡</mo></mrow><mi>x</mi></mrow><annotation encoding="application/x-tex">\deg y\ge\deg x</annotation></semantics></math>。</p>
+<p>現在在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>,</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">x,y</annotation></semantics></math> 的鄰居名單裡，先去掉 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mo>,</mo><mi>x</mi><mo>,</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">v,x,y</annotation></semantics></math> 再比較。若 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mo>,</mo><mi>y</mi></mrow><annotation encoding="application/x-tex">x,y</annotation></semantics></math> 彼此有邊，兩邊各刪去一個，結果不影響差值。只有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 還須刪去 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math>。因此 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> 剩下的鄰居至少比 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math> 多一個，能找到某點 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>z</mi><annotation encoding="application/x-tex">z</annotation></semantics></math> 接到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>y</mi><annotation encoding="application/x-tex">y</annotation></semantics></math> 卻沒接到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>x</mi><annotation encoding="application/x-tex">x</annotation></semantics></math>。</p>
+<p>把 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mi>x</mi></mrow><annotation encoding="application/x-tex">vx</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>y</mi><mi>z</mi></mrow><annotation encoding="application/x-tex">yz</annotation></semantics></math> 換成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>v</mi><mi>y</mi></mrow><annotation encoding="application/x-tex">vy</annotation></semantics></math> 和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>x</mi><mi>z</mi></mrow><annotation encoding="application/x-tex">xz</annotation></semantics></math>。新邊原先都不存在，也不會形成自環。四個點各少一條邊、又多一條邊，度數都不變。這樣讓 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 多接到一個預定點。重複到名單全接上，刪掉 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>v</mi><annotation encoding="application/x-tex">v</annotation></semantics></math> 就得到縮減後的圖。</p>
+<figure id="four-point-switch"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 113" role="img" aria-label="換邊前 vx 與 yz 是邊，vy 與 xz 不是邊；換邊後正好相反。" style="display:block;width:100%;max-width:480px;height:auto;margin:auto">
+<text x="73" y="20" text-anchor="middle" font-size="15" fill="currentColor">換邊前</text>
+<line x1="27" y1="43" x2="27" y2="92" stroke="currentColor" stroke-width="2.6"/>
+<line x1="119" y1="43" x2="119" y2="92" stroke="currentColor" stroke-width="2.6"/>
+<line x1="27" y1="43" x2="119" y2="43" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4" opacity=".65"/>
+<line x1="27" y1="92" x2="119" y2="92" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4" opacity=".65"/>
+<circle cx="27" cy="43" r="11" fill="#f5faf7" stroke="#234638" stroke-width="1.5"/><text x="27" y="47.5" font-size="15" text-anchor="middle" fill="#163227">v</text>
+<circle cx="27" cy="92" r="11" fill="#f5faf7" stroke="#234638" stroke-width="1.5"/><text x="27" y="96.5" font-size="15" text-anchor="middle" fill="#163227">x</text>
+<circle cx="119" cy="43" r="11" fill="#f5faf7" stroke="#234638" stroke-width="1.5"/><text x="119" y="47.5" font-size="15" text-anchor="middle" fill="#163227">y</text>
+<circle cx="119" cy="92" r="11" fill="#f5faf7" stroke="#234638" stroke-width="1.5"/><text x="119" y="96.5" font-size="15" text-anchor="middle" fill="#163227">z</text>
+<text x="246" y="20" text-anchor="middle" font-size="15" fill="currentColor">換邊後</text>
+<line x1="200" y1="43" x2="200" y2="92" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4" opacity=".65"/>
+<line x1="292" y1="43" x2="292" y2="92" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4" opacity=".65"/>
+<line x1="200" y1="43" x2="292" y2="43" stroke="currentColor" stroke-width="2.6"/>
+<line x1="200" y1="92" x2="292" y2="92" stroke="currentColor" stroke-width="2.6"/>
+<circle cx="200" cy="43" r="11" fill="#f5faf7" stroke="#234638" stroke-width="1.5"/><text x="200" y="47.5" font-size="15" text-anchor="middle" fill="#163227">v</text>
+<circle cx="200" cy="92" r="11" fill="#f5faf7" stroke="#234638" stroke-width="1.5"/><text x="200" y="96.5" font-size="15" text-anchor="middle" fill="#163227">x</text>
+<circle cx="292" cy="43" r="11" fill="#f5faf7" stroke="#234638" stroke-width="1.5"/><text x="292" y="47.5" font-size="15" text-anchor="middle" fill="#163227">y</text>
+<circle cx="292" cy="92" r="11" fill="#f5faf7" stroke="#234638" stroke-width="1.5"/><text x="292" y="96.5" font-size="15" text-anchor="middle" fill="#163227">z</text>
+</svg><figcaption>圖據 Chartrand–Zhang 圖 2.15 重畫。實線表示有邊，虛線表示沒有邊；未畫出的兩條對角線不參與交換，有或沒有都不受影響。</figcaption></figure>
+<p><strong>最小例。</strong>若整張四點圖只有 vx、yz 兩條邊，四點度數都是 1。預定 v 接 y 時，不可只把 vx 改成 vy：那會讓 x 少 1、y 多 1。兩條一起換成 vy、xz，每點都失去一條再補一條，度數仍全為 1。刪去 v 後，留下 xz：y 的度數降為 0，x、z 仍為 1，正好是縮減後的需求。</p>
+<p><strong>自查。</strong>另一張圖的邊是 vx、va、xy、yz、ab。v 的度數為 2；同度數的 a、x、y 之中，預定 v 接 a、y。xy 已存在，還能換嗎？刪除 v 後有哪些邊？</p>
+<details class="note" data-reading-details><summary>看自查解答</summary><p>能。保留 xy、va、ab，將 vx、yz 換成 vy、xz；四個換邊端點都各減一邊再加一邊。刪除 v 後，剩下 xy、xz、ab；a、y 的度數各少 1，x 的度數仍是 2。原本有 xy 不妨礙交換，因為新增的是原本不存在的 vy 和 xz。</p></details>
+<p>圖與兩個小例源自同一個換邊步驟；原教材為 <a href="https://lib.ysu.am/open_books/413940.pdf#page=49">Chartrand–Zhang《A First Course in Graph Theory》§2.3，定理 2.10、圖 2.15（連結內第 49 頁）</a>。原圖用嚴格較大度數的情況；上面用預定名單處理同度數，圖中的兩條換邊仍完全相同。</p>
+</section>
+<section id="degree-realization">
+<h2 data-topic-terms="度數序列構造">六個校園點怎麼把邊接回去</h2>
+<p>讓 A–F 的需求依序為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">3,3,2,2,1,1</annotation></semantics></math>。同度數時按字母順序挑：</p>
+<ol type="1">
+<li>A 接 B、C、D。剩下的需求排序為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2,1,1,1,1</annotation></semantics></math>。</li>
+<li>B 接 C、D。C、D 都歸零，E、F 各剩 1。</li>
+<li>E 接 F，所有需求歸零。</li>
+</ol>
+<p>合起來有六條邊。這次 E、F 自成一個分量。判準只要求度數符合，序列本身沒有約定圖的連通性。</p>
+<figure id="reader-visual" data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 344 150" role="img" aria-label="Havel–Hakimi connects A to B, C and D, then completes all six edges" data-lesson-diagram>
+<text x="85" y="20" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Connect A</text>
+<text x="255" y="20" fill="#234638" font-family="system-ui,sans-serif" font-size="12" text-anchor="middle">Finish the realization</text>
+<polyline points="171.00,16.00 171.00,144.00" fill="none" stroke="#789386" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="25.00,88.00 98.00,88.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="25.00,88.00 61.00,53.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="25.00,88.00 61.00,123.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="25" cy="88" r="9" fill="#eff3e8"/>
+<circle cx="25" cy="88" r="9" fill="none" stroke="#234638"/>
+<text x="25" y="92" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">A</text>
+<circle cx="98" cy="88" r="9" fill="#eff3e8"/>
+<circle cx="98" cy="88" r="9" fill="none" stroke="#234638"/>
+<text x="98" y="92" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">B</text>
+<circle cx="61" cy="53" r="9" fill="#eff3e8"/>
+<circle cx="61" cy="53" r="9" fill="none" stroke="#234638"/>
+<text x="61" y="57" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">C</text>
+<circle cx="61" cy="123" r="9" fill="#eff3e8"/>
+<circle cx="61" cy="123" r="9" fill="none" stroke="#234638"/>
+<text x="61" y="127" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">D</text>
+<circle cx="141" cy="64" r="9" fill="#eff3e8"/>
+<circle cx="141" cy="64" r="9" fill="none" stroke="#234638"/>
+<text x="141" y="68" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">E</text>
+<circle cx="141" cy="113" r="9" fill="#eff3e8"/>
+<circle cx="141" cy="113" r="9" fill="none" stroke="#234638"/>
+<text x="141" y="117" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">F</text>
+<polyline points="199.00,88.00 272.00,88.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="199.00,88.00 235.00,53.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="199.00,88.00 235.00,123.00" fill="none" stroke="#2c7261" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="272.00,88.00 235.00,53.00" fill="none" stroke="#a34b30" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="272.00,88.00 235.00,123.00" fill="none" stroke="#a34b30" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="315.00,64.00 315.00,113.00" fill="none" stroke="#a34b30" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="199" cy="88" r="9" fill="#eff3e8"/>
+<circle cx="199" cy="88" r="9" fill="none" stroke="#234638"/>
+<text x="199" y="92" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">A</text>
+<circle cx="272" cy="88" r="9" fill="#eff3e8"/>
+<circle cx="272" cy="88" r="9" fill="none" stroke="#234638"/>
+<text x="272" y="92" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">B</text>
+<circle cx="235" cy="53" r="9" fill="#eff3e8"/>
+<circle cx="235" cy="53" r="9" fill="none" stroke="#234638"/>
+<text x="235" y="57" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">C</text>
+<circle cx="235" cy="123" r="9" fill="#eff3e8"/>
+<circle cx="235" cy="123" r="9" fill="none" stroke="#234638"/>
+<text x="235" y="127" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">D</text>
+<circle cx="315" cy="64" r="9" fill="#eff3e8"/>
+<circle cx="315" cy="64" r="9" fill="none" stroke="#234638"/>
+<text x="315" y="68" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">E</text>
+<circle cx="315" cy="113" r="9" fill="#eff3e8"/>
+<circle cx="315" cy="113" r="9" fill="none" stroke="#234638"/>
+<text x="315" y="117" fill="#234638" font-family="system-ui,sans-serif" font-size="11" text-anchor="middle">F</text>
+</svg><figcaption>第一步保留 A–B、A–C、A–D，下一步讓 B 再連 C、D。剩下 E、F 各需一條邊，彼此接上後成為獨立分量。</figcaption></figure>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜偶數總和還是可能失敗</h2>
+<p>四個點的度數若要求 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mo>,</mo><mn>3</mn><mo>,</mo><mn>1</mn><mo>,</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">3,3,1,1</annotation></semantics></math>，用縮減判斷是否可實現，再用原圖的鄰接想一次。</p>
+<details class="note"><summary>核對答案</summary><p>第一個 3 刪掉，其他三項各減 1，得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>2</mn><mo>,</mo><mn>0</mn><mo>,</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">2,0,0</annotation></semantics></math>。若再縮減，兩個 0 會變為負數，所以無解。也可直接看兩個度數為 3 的點都要接到另外兩點，後兩點不能只各有一條邊。</p></details>
+</section>
+<section id="sources"><h2>來源與回讀</h2><p>Chartrand–Zhang《A First Course in Graph Theory》§2.3，本地 PDF 第 60–64 頁。可實現的定義與交換邊證法依教材改寫。六點例用教材同一序列重作連邊，自查為自編。</p><p><a href="/principle-explorer-pages/mathematics/graph-theory/degrees-and-structure/#article-directory">回單元文章目錄</a></p></section>
+</main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

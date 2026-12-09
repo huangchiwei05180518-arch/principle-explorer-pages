@@ -1,0 +1,20 @@
+/* Diagnose observations before naming the mechanism. Local to this exercise. */
+.bond-page.defect-diagnosis{padding-inline:var(--course-gutter);max-width:calc(var(--course-measure) + 2 * var(--course-gutter))}
+.defect-diagnosis .case-index{display:flex;flex-wrap:wrap;gap:.35rem .5rem;margin:1rem 0}.case-index a{border:1px solid #b6c8bc;border-radius:2rem;padding:.36rem .75rem;text-decoration:none}
+.defect-diagnosis .case-no{font-size:.85rem;letter-spacing:.08em;font-weight:700;color:#386a59;margin:.1rem 0 .45rem}
+.defect-diagnosis .evidence{background:#eef4ee;border:1px solid #cbd9ce;padding:.65rem .9rem;border-radius:.55rem;margin:.7rem 0}
+.defect-diagnosis .case-figure{padding:.5rem .8rem;background:#f3f6ef;border-radius:.6rem}
+.defect-diagnosis .case-figure svg{width:100%;max-width:31rem;margin:auto}.defect-diagnosis .case-figure text{font:15px system-ui,sans-serif;fill:#24483b}
+.defect-diagnosis .case-form,.defect-diagnosis .case-solution{margin:.8rem 0;padding:.8rem 1rem;background:#fff;border:1px solid #b8cbbd;border-radius:.6rem}
+.defect-diagnosis .case-form label,.defect-diagnosis .case-form label span{display:block}.defect-diagnosis .case-form label{margin:.2rem 0 .75rem}
+.defect-diagnosis .case-form select{box-sizing:border-box;max-width:100%;width:min(100%,27rem);font-size:1rem}
+.defect-diagnosis .case-form button,.defect-diagnosis #start-over{background:#205d4c;color:#fff;border-color:#205d4c}
+.defect-diagnosis .case-solution{border-left:4px solid #42866d;background:#f4f8f2}.case-solution h3,.case-solution h4{margin:.15rem 0 .3rem}
+.defect-diagnosis .decision-line{margin:.25rem 0;padding:.45rem .6rem;border-left:2px solid #a48b59;background:white}
+.defect-diagnosis .case-solution:not(:target):not(.opened),.defect-diagnosis .js-mode .case-solution:not(.opened),.defect-diagnosis [hidden]{display:none!important}
+.defect-diagnosis .peer-table{width:100%;border-collapse:collapse;margin:.6rem 0;font-variant-numeric:tabular-nums;text-align:left}.peer-table th,.peer-table td{padding:.38rem .5rem;border-bottom:1px solid #c4d2c7}.peer-table thead{background:#e9f0e8}.peer-table caption{font-weight:650;text-align:left}
+.defect-diagnosis .step-strip{list-style:none;border-left:3px solid #a8c5b4;padding-left:1rem}.step-strip b{color:#275b46}
+.defect-diagnosis .result-box{border:1px solid #b7cabe;background:#edf4ed;border-radius:.6rem;padding:.7rem 1rem}
+.defect-diagnosis .again{display:inline-block;padding:.35rem 0}.defect-diagnosis .case-solution:focus-visible{outline:2px solid #9b4c1f;outline-offset:2px}
+@media(max-width:480px){.defect-diagnosis .case-form,.defect-diagnosis .case-solution{padding:.65rem .7rem}.defect-diagnosis .case-figure{padding:.4rem .55rem}.defect-diagnosis .peer-table{font-size:.94rem}.peer-table th,.peer-table td{padding:.28rem .3rem}}
+@media(scripting:none){.defect-diagnosis .case:has(.case-solution:target) .case-form{display:none}}

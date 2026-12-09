@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SCOAP：控制一個值、觀察一個值，各有多難？｜原理探索所</title>
+<meta name="description" content="可控制性估計把訊號固定成 0 或 1 的難度。可觀測性估計讓訊號的翻轉反映到輸出的難度。SCOAP 用結構上的加總與最小值提供搜尋排序。數值越小，表示按這套規則取得該結果的局部代價越低。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="SCOAP|Controllability|Observability|可控制性">SCOAP：控制一個值、觀察一個值，各有多難？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-test/previews/scoap.svg" width="520" height="140" alt="SCOAP：控制一個值、觀察一個值，各有多難？" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">可控制性估計把訊號固定成 0 或 1 的難度。可觀測性估計讓訊號的翻轉反映到輸出的難度。SCOAP 用結構上的加總與最小值提供搜尋排序。數值越小，表示按這套規則取得該結果的局部代價越低。</p>
+<section id="controllability"><h2>正向算出 0 和 1</h2>
+<p>沿用多工器 N=NOT A、U=A AND B、W=N AND C、Y=U OR W。三個主要輸入的 CC0、CC1 都設為 1。每經一個閘加 1。NOT 將兩種代價對調再加 1。AND 要成 0，只需讓任一輸入為 0，取較小值再加 1。AND 要成 1，兩個輸入都要成 1，將兩者相加再加 1。OR 則把「只需一腳」和「兩腳都需要」的目標值交換。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="正向算出 0 和 1"><table data-reading-table="standard" aria-label="正向算出 0 和 1">
+<thead>
+<tr>
+<th scope="col">訊號</th>
+<th style="text-align:right" scope="col">CC0</th>
+<th style="text-align:right" scope="col">CC1</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>N</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">2</td>
+</tr>
+<tr>
+<td>U</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">3</td>
+</tr>
+<tr>
+<td>W</td>
+<td style="text-align:right">2</td>
+<td style="text-align:right">4</td>
+</tr>
+<tr>
+<td>Y</td>
+<td style="text-align:right">5</td>
+<td style="text-align:right">4</td>
+</tr>
+</tbody>
+</table></div>
+<p>例如 W=1 要 N=1 和 C=1，成本是 2+1+1=4。Y=0 必須 U、W 都為 0，所以為 2+2+1=5。現在就能用這張表比較哪條支路較容易設成 1。</p>
+</section>
+<section id="observability"><h2>從輸出反推觀測成本</h2>
+<p>主要輸出 Y 的 CO 設為 0。觀測 OR 的 U，必須先讓 W=0，讓 U 的翻轉通過。CO(U)=CO(Y)+CC0(W)+1=3。CO(W) 同理也是 3。對 AND 要讓旁路腳為 1。例如從 U 的 A 輸入腳往後觀測，CO(A→U)=3+CC1(B)+1=5。從另一邊要經過 N 與 W，CO(N)=3+CC1(C)+1=5，CO(A→N)=5+1=6。線幹可走任一條分支，局部規則取 min(5,6)=5。</p>
+</section>
+<section id="reconvergence"><h2>把分數放回真值表核對</h2>
+<p>A 的兩條路徑會重匯合，兩條分支的值不能當成獨立決策。輸入 111 時，A 線幹 SA0 已在兩條路上改變值，但兩個版本的 Y 都為 1，因為 B=C。這個例子說明 SCOAP 可以決定先試哪條路，最後仍要用實際向量和模擬確認。</p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>只看 U 與 W 的 CC1，先試哪邊？</p><details><summary>看解答</summary><p>U 的 3 小於 W 的 4。這個優先值沒有保證整個搜尋一定較快。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>李建模《VLSI Test》6.1 PDF 第 6–13、15–18 頁。數字用本課共用多工器重算。</p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-test/fault-simulation-dropping/">上一篇</a> <a href="/principle-explorer-pages/vlsi-test/combinational-atpg/">返回單元</a> <a href="/principle-explorer-pages/vlsi-test/fault-activation-propagation/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

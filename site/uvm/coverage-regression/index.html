@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>UVM 覆蓋率與回歸｜用三個情境驗收｜原理探索所</title>
+<meta name="description" content="把驗證計畫轉成三個有名稱的覆蓋點，核對回歸中的 PASS、佇列帳與故障報告。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/materials/bonding/bond.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css">
+<link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css">
+<link rel="stylesheet" href="/principle-explorer-pages/uvm/assets/diagrams.css">
+</head><body class="bond" data-atlas-domain="domain-cs"><main class="bond-page sv-uvm sv-merged" data-article-body>
+<header><p class="eyebrow ui-eyebrow"><a href="/principle-explorer-pages/uvm/verification/#article-directory">資料比對、覆蓋回歸與暫存器模型</a></p>
+<h1 data-search-alias="uvm coverage test plan functional coverage regression covergroup coverpoint subscriber bins assertion pass fail regression">UVM 覆蓋率與回歸｜用三個情境驗收</h1><p class="lede">把驗證計畫轉成三個有名稱的覆蓋點，核對回歸中的 PASS、佇列帳與故障報告。</p></header>
+<p class="sv-lesson-goal"><strong>這課要會</strong> 能從一個覆蓋缺口設計定向測試，並從 UVM 報告判斷測試結果。</p><section id="plan"><h2>先寫三個問題，再決定要記哪些事件</h2>
+<p>兩筆資料正常走完，尚未證明停等中的資料受到重設時會怎麼辦。先用這三個問題界定練習的驗證計畫。每一列都有取樣條件和一個容易重現的案例。</p>
+<div class="table-scroll"><table data-reading-table="standard"><caption>三個具名功能覆蓋目標</caption><thead><tr><th scope="col">名稱</th><th scope="col">什麼時候記為命中</th><th scope="col">專門覆蓋它的測試</th></tr></thead><tbody>
+<tr><th scope="row"><code>transfer</code></th><td>出口發生一次合法交付。</td><td>SMOKE</td></tr><tr><th scope="row"><code>replace</code></th><td>同一個上升緣同時收新和交舊。</td><td>REPLACE</td></tr><tr><th scope="row"><code>cancel</code></th><td>先觀測到待交資料正在停等，後來在重設緣清掉。</td><td>CANCEL</td></tr></tbody></table></div></section>
+<section id="sampling"><h2>把「有測到」與「測到時答案對」分開</h2>
+<figure id="coverage-judgments" class="uvm-figure" aria-labelledby="coverage-judgments-title">
+  <div class="uvm-figure-body">
+    <strong class="uvm-figure-title" id="coverage-judgments-title">同一份快照，可以回答兩個不同問題</strong>
+<div class="uvm-hub"><strong>假設這一緣同時握手</strong><span>入口收進 9，出口實際交出 3，待交帳原本是 2。</span></div>
+    <div class="uvm-branches">
+      <div class="uvm-node"><span class="uvm-overline">覆蓋條件 · 看握手</span><strong>同拍進出已發生</strong><span>這份快照符合 <code>replace</code> 的事件條件。</span></div>
+      <div class="uvm-node uvm-node--focus"><span class="uvm-overline">Scoreboard · 看資料</span><strong>預期 2，實際 3</strong><span>比對失敗，應回報 <code>DATA_MISMATCH</code>。</span></div>
+    </div>
+  </div>
+  <figcaption>這裡比較的是判斷條件。本課 Lab 程式遇到資料比對錯誤會直接停止，因此故障 log 可能還來不及登記或輸出覆蓋率。</figcaption>
+</figure>
+<p>monitor 送出共同的快照。scoreboard 用它判斷值和次序，覆蓋點用它記錄某種情境是否出現。本例為了讓練習可在指定工具鏈執行，把三個目標做成有名稱的布林旗標。較大的測試台可將取樣移到獨立 <code>uvm_subscriber</code>，再用 <code>covergroup</code> 建立更多分類與交叉。</p>
+<p>若三個名稱都命中，報告顯示 3/3，分母就是表中三個目標。設計的所有位元組合、重設間距和長時間停等等問題，要另訂目標並記入測試計畫。</p></section>
+<section id="uvm-monitor-covergroup-sampling">
+<h2>UVM 功能覆蓋率：取樣一次交易，還是逐拍取樣？</h2>
+<p><a href="#sampling">前面</a>用旗標記錄有沒有發生指定情境。要用 SystemVerilog 的 <code>covergroup</code> 來做同一件事，先決定<strong>每次取樣代表什麼</strong>。例如一筆匯流排交易傳了三個資料單位，而且每個單位的等待拍數不同。若要查「每個資料單位是否曾遇到長等待」，就得逐一取樣，不能只記整筆交易的總等待時間。</p>
+<p>這個自編例假設 Monitor 已經收完交易，並把各資料單位的等待拍數依序放入陣列。每個 <code>bin</code> 定義想記錄的一類情境；呼叫一次 <code>sample</code>，就用一個數值判斷命中哪一類。這份範例把取樣參數直接傳給覆蓋群組，不必先寫到類別的暫存變數。</p>
+<pre><code>covergroup wait_by_beat with function sample(int unsigned cycles);
+  cp_wait : coverpoint cycles {
+    bins immediate = {0};
+    bins short_wait = {[1:2]};
+    bins long_wait  = {[3:$]};
+  }
+endgroup
+// 宣告在 Monitor 內；在 Monitor 的建構子建立：wait_by_beat = new;
+// 完整收取一筆交易後，才呼叫這個函式：
+function void sample_transfer(input int unsigned waits[]);
+  if (coverage_enable)
+    foreach (waits[i]) wait_by_beat.sample(waits[i]);
+endfunction</code></pre>
+<p>例如三個資料單位各等了 <code>0、1、3</code> 拍，這一筆交易就取樣三次，三類各命中一次。若學習目標改成「一筆交易累計等多久」，應先加總再記入另一個以交易為單位的覆蓋點；兩種統計回答的是不同問題。<a href="/principle-explorer-pages/uvm/transactions/#uvm-monitor-checks-coverage">關閉覆蓋率</a>只跳過取樣，不關閉協定檢查，也不停止送出交易。命中一類同樣不代表交易內容正確。</p>
+<div id="check-uvm-monitor-covergroup-sampling" data-reader-check>
+<h3>自查｜同一類命中兩次，算覆蓋兩類嗎？</h3>
+<p>計數從零開始，覆蓋率開啟，Monitor 收到一筆交易，各資料單位的等待拍數依序為 <code>2、0、2</code>。這段程式呼叫 <code>sample</code> 幾次？三個 bin 各命中幾次？若下一筆在覆蓋率關閉時收到，且有一個資料單位等了 4 拍，會補到哪一個 bin 嗎？</p>
+<details><summary>核對取樣次數與命中</summary><p>呼叫三次。<code>immediate</code> 一次、<code>short_wait</code> 兩次、<code>long_wait</code> 零次，只有兩類命中。下一筆沒有取樣，因此即使等了四拍，仍不會補到 <code>long_wait</code>。Monitor 回報交易不受這個開關影響。</p></details>
+</div>
+<p>教材依據：<a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=59">Accellera《UVM 1.2 User’s Guide》§3.12.1，印刷第 53–54 頁</a>。教材先更新各資料單位的成員，再明確取樣；此例改用帶參數的 <code>sample</code>，示範相同的逐項取樣原理。程式為說明片段，未執行 SystemVerilog 模擬。</p>
+</section>
+
+<section id="uvm-monitor-cross-coverage">
+<h2>交叉覆蓋率：兩種情境都出現過，不代表它們一起出現過</h2>
+<p><a href="#uvm-monitor-covergroup-sampling">前一節</a>用一筆取樣記下一個資料單位的等待拍數。同一次取樣也能記下它的位址和讀寫方向。個別的 <code>coverpoint</code> 回答「位址 A、B 各有沒有出現？」或「讀和寫各有沒有出現？」；<code>cross</code> 回答「在<strong>同一次取樣</strong>中，哪個位址和哪個方向一起出現？」它不會把不同次取樣的資料湊成一組。</p>
+<p>假設 A、B 都允許讀寫。下例用 0 代表 A 或讀、用 1 代表 B 或寫。兩個覆蓋點各有兩個 bin，所以沒有排除任何組合時，交叉項有四個 bin：A 讀、A 寫、B 讀、B 寫。</p>
+<pre><code>covergroup access_by_beat with function sample(bit addr_sel, bit is_write);
+  cp_addr : coverpoint addr_sel {
+    bins addr_a = {0};
+    bins addr_b = {1};
+  }
+  cp_dir : coverpoint is_write {
+    bins read_op  = {0};
+    bins write_op = {1};
+  }
+  addr_x_dir : cross cp_addr, cp_dir;
+endgroup
+// 宣告在 Monitor 內，在 Monitor 建構子建立：access_by_beat = new;
+// 覆蓋率開啟時，對每個已收好的資料單位傳入其位址與方向。</code></pre>
+<p>例如依序取樣 A 讀、A 寫、B 讀。A、B 都有命中，讀和寫也都有命中，但交叉項還缺 B 寫。再做一次 A 寫只會增加同一組的命中次數，不能補掉 B 寫的缺口。交叉覆蓋只記組合是否出現，不判斷讀寫結果是否正確。</p>
+<div id="check-uvm-monitor-cross-coverage" data-reader-check>
+<h3>自查｜哪一次取樣能補到缺的組合？</h3>
+<p>從空紀錄開始，依序取樣 B 寫、A 讀、B 寫。位址和方向的個別 bin 都命中了嗎？哪兩個交叉 bin 還沒命中？要補齊它們，最少還需要幾次取樣，各是什麼組合？</p>
+<details><summary>核對命中組合</summary><p>四個個別 bin 都已命中。交叉項只命中 B 寫和 A 讀；B 寫重複出現，仍是同一個 bin。缺的是 A 寫和 B 讀，一次取樣只能補其中一組，所以最少再取樣兩次：一次 A 寫、一次 B 讀。</p></details>
+</div>
+<p>教材：<a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf#page=59">Accellera《UVM 1.2 User’s Guide》§3.12.1，印刷頁 53–54</a>。原例也交叉記錄位址與資料；這裡自編兩個位址，專看位址與讀寫方向如何成對命中。程式為說明片段，未執行 SystemVerilog 模擬。</p>
+</section>
+
+<section id="logs"><h2>回歸需要看哪些紀錄？</h2>
+<p>每個情境保留一份 log，核對通過標記、預期進出和取消筆數，以及 <code>UVM_ERROR</code> 和 <code>UVM_FATAL</code> 的總數。故障模擬也可能出現正常的作業系統結束碼，因此只看程序退出狀態可能誤判。</p>
+<p>整組回歸要同時確認三個測試各自通過，並合併三個情境的命中。若只缺 <code>cancel</code>，就使用真的會在停等中重設的刺激。日後加入隨機序列，要保留種子、參數、版本和失敗 log，讓這一次的輸入順序可以重現。</p></section><section id="worked-check"><h2>手算與自我檢查</h2><p>回歸顯示 2/3，缺少 cancel。把 SMOKE 重跑十次會補到嗎？</p><details><summary>核對自己的判斷</summary><p>固定刺激的 SMOKE 不會在待交資料停等時重設。應加入或重新執行 CANCEL，並確認它確實看到停等和重設清帳。</p></details></section><section id="apply"><h2>動手驗證</h2><p>到<a href="/principle-explorer-pages/uvm/validation-lab/">Lab 03｜收斂三情境回歸與驗證 RAL 鏡像</a>觀察實際紀錄。</p></section><section id="resources"><h2>教材與參考</h2><ul><li><a href="https://www.accellera.org/images/downloads/standards/uvm/uvm_users_guide_1.2.pdf">Accellera《UVM 1.2 User’s Guide》</a>，§3.12、§4.10。</li><li><a href="https://verificationacademy.com/cookbook/">Verification Academy《UVM Cookbook》</a>。附檔版對應 MetricAnalyzers、UvmExpress/FunctionalCoverage，頁 170、498 起。</li><li>本課例程以 <a href="https://github.com/accellera-official/uvm-core/tree/2020.3.1">Accellera UVM 2020.3.1 參考實作</a>驗證。</li></ul></section><noscript><p><a href="/principle-explorer-pages/uvm/verification/#article-directory">返回 UVM 文章目錄</a></p></noscript>
+</main><script defer src="/principle-explorer-pages/course-ui.js"></script><script defer src="/principle-explorer-pages/course-tools.js"></script></body></html>

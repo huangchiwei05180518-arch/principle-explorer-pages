@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>質數計數函數、對數積分與誤差｜原理探索所</title>
+<meta name="description" content="從質數個數的階梯圖讀質數定理，計算對數積分的近似誤差，再用質數冪的權重和莫比烏斯反演連到 ζ 函數。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body>
+<a class="skip" href="#main">跳至本文內容</a>
+<header><a class="brand" href="/principle-explorer-pages/courses/">原理探索所</a><a href="/principle-explorer-pages/mathematics/units/divisibility/#extension">文章目錄</a></header>
+<main data-article-body id="main" tabindex="-1">
+<section class="hero">
+<div class="eyebrow">數論 / 整除與最大公因數 / 選讀</div>
+<h1 data-search-alias="質數定理|質數計數|對數積分|prime number theorem|prime counting function|logarithmic integral">質數計數函數、對數積分與誤差</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/number-theory-prime-counting-approximations-cover.svg" width="640" height="262" alt="質數個數是逐次跳高的階梯。兩條虛線各畫出 x 除以 ln x 和對數積分的估計，範圍到 100。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">質數計數函數 π(<i>x</i>) 數的是不超過 <i>x</i> 的質數個數。<strong>質數定理</strong>說，當上界愈來愈大，這個個數與 <i>x</i>/ln <i>x</i> 的比值趨近 1。這篇從同一張階梯圖出發，再看對數積分能把近似做得多好，以及質數冪為什麼會出現在修正項裡。</p>
+<p>先備是質數、自然對數。後半段會用到莫比烏斯函數與歐拉乘積，第一次出現時附上回讀入口。</p>
+</section>
+
+<section id="prime-number-theorem">
+<h2 data-topic-terms="質數定理|質數計數函數|prime number theorem|prime counting function|PNT">階梯圖怎麼變成一條近似曲線？</h2>
+<p>從 2 開始，每碰到一個質數，π(<i>x</i>) 就跳高 1。上界正好是質數時要把它算進去，例如 π(10) = 4，對應 2、3、5、7。首圖的實線階梯是精確的 π，兩條虛線是平滑的估計。ln 都指自然對數。</p>
+<p>質數定理說 π(<i>x</i>)/(<i>x</i>/ln <i>x</i>) 趨近 1。把分母的 <i>x</i> 移過去，也可以讀成「全部整數當中，質數的比例約是 1/ln <i>x</i>」。這說的是到 <i>x</i> 為止的比例。若想知道小區間有幾個質數，或估計值具體少幾個，還要另看差值。</p>
+</section>
+
+<section id="wilson-prime-count">
+<h2 data-topic-terms="Wilson 質數計數|威爾遜質數計數公式|Wilson factorial prime counting">用階乘的餘數精確計數</h2>
+<p>在<a href="/principle-explorer-pages/mathematics/number-theory/fermat/#proof">威爾遜定理</a>裡，質數 <i>p</i> 會讓 (<i>p</i>−1)! 除以 <i>p</i> 時餘 <i>p</i>−1。把最後的因數 <i>p</i>−1 視為 −1，便知 (<i>p</i>−2)! 除以 <i>p</i> 餘 1。若 <i>j</i> 是至少為 6 的合數，同樣的階乘除以 <i>j</i> 則餘 0。唯一要另外處理的合數是 4，因為 (4−2)!＝2。</p>
+<p>所以對整數 <i>n</i> ≥ 4，把 <i>j</i>＝3 到 <i>n</i> 的這些餘數相加，再減 1，就得到 π(<i>n</i>)。加總原本漏掉質數 2，卻在 4 多算了 2，合起來正好多 1。算到 10 時，總和是 1＋2＋1＋0＋1＋0＋0＋0＝5，所以 π(10)＝4。若 <i>n</i>＝2 或 3，直接計數。</p>
+<details><summary>展開｜為什麼合數的餘數通常是 0？</summary>
+<p>合數 <i>j</i> 若可寫為兩個不同且大於 1 的因數 <i>a</i>、<i>b</i>，兩個都不超過 <i>j</i>−2，因此 (<i>j</i>−2)! 裡已乘了 <i>ab</i>＝<i>j</i>。若 <i>j</i>＝<i>a</i>² 且 <i>a</i> ≥ 3，則 <i>a</i> 和 2<i>a</i> 是兩個不同的階乘因數，乘積是 2<i>j</i>。這就涵蓋了 4 以外的合數。</p>
+<p>把求餘數寫成 <i>A</i> − <i>j</i>⌊<i>A</i>/<i>j</i>⌋（<i>A</i>＝(<i>j</i>−2)!），會得到 <a href="https://math.gordon.edu/ntic/ntic/section-first-prime-pi.html">Crisman §21.1.1</a> 的公式。它是精確的，但即使每乘一步都取餘數，逐個 <i>j</i> 重算仍會做很多工作。要列出到 <i>n</i> 的所有質數，篩法更直接。</p>
+</details>
+</section>
+
+<section id="legendre-prime-count">
+<h2 data-topic-terms="勒讓德質數計數公式|質數計數遞推|Legendre prime counting formula">只用小質數，怎麼精確數到 n？</h2>
+<p>若只想知道個數，可以先排除小質數的倍數，再數剩下幾個。令 Φ(<i>n</i>, <i>a</i>) 表示 1 到 <i>n</i>（含 <i>n</i>）之中，沒有被前 <i>a</i> 個質數整除的整數數目。無質數可篩時 Φ(<i>n</i>, 0)＝<i>n</i>，範圍為空時 Φ(0, <i>a</i>)＝0。這裡的 Φ 有兩個輸入，和數互質餘數的歐拉函數 φ 用途不同。</p>
+<p>以 <i>n</i>＝30 為例。排除 2 和 3 的倍數後，還剩圖中的 10 個數。再用 5 排除的只有 5 和 25。把它們都除以 5，得到 1 和 5，也就是 1 到 ⌊30/5⌋ 之中沒有被 2 或 3 整除的整數。因此 Φ(30, 3)＝10−2＝8。</p>
+<figure data-lesson-diagram>
+<svg viewBox="0 0 356 98" width="356" height="98" role="img" aria-labelledby="legendre-survivors-title legendre-survivors-desc" style="display:block;width:100%;max-width:29rem;height:auto;margin-inline:auto">
+<title id="legendre-survivors-title">Survivors after removing multiples of 2 and 3</title>
+<desc id="legendre-survivors-desc">十個數按由左到右、由上到下排列。5 與 25 被劃掉，其餘八個留下。</desc>
+<g fill="#263b34" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">
+  <g><circle cx="32" cy="24" r="16" fill="none" stroke="#216954" stroke-width="1.6"/><text x="32" y="29">1</text></g>
+  <g><circle cx="105" cy="24" r="16" fill="none" stroke="#985014" stroke-width="1.6" stroke-dasharray="3 3"/><text x="105" y="29">5</text><path d="M92 34l26 -20" stroke="#985014" stroke-width="1.6"/></g>
+  <g><circle cx="178" cy="24" r="16" fill="none" stroke="#216954" stroke-width="1.6"/><text x="178" y="29">7</text></g>
+  <g><circle cx="251" cy="24" r="16" fill="none" stroke="#216954" stroke-width="1.6"/><text x="251" y="29">11</text></g>
+  <g><circle cx="324" cy="24" r="16" fill="none" stroke="#216954" stroke-width="1.6"/><text x="324" y="29">13</text></g>
+  <g><circle cx="32" cy="71" r="16" fill="none" stroke="#216954" stroke-width="1.6"/><text x="32" y="76">17</text></g>
+  <g><circle cx="105" cy="71" r="16" fill="none" stroke="#216954" stroke-width="1.6"/><text x="105" y="76">19</text></g>
+  <g><circle cx="178" cy="71" r="16" fill="none" stroke="#216954" stroke-width="1.6"/><text x="178" y="76">23</text></g>
+  <g><circle cx="251" cy="71" r="16" fill="none" stroke="#985014" stroke-width="1.6" stroke-dasharray="3 3"/><text x="251" y="76">25</text><path d="M238 81l26 -20" stroke="#985014" stroke-width="1.6"/></g>
+  <g><circle cx="324" cy="71" r="16" fill="none" stroke="#216954" stroke-width="1.6"/><text x="324" y="76">29</text></g>
+</g>
+</svg>
+<figcaption>用 5 篩掉 5 和 25。留下的 1 還要扣除，7 個較大的質數才是這次篩出的質數。</figcaption>
+</figure>
+<p>一般地，加上第 <i>a</i> 個質數 <i>p</i><sub><i>a</i></sub> 後，拿掉的數都形如 <i>p</i><sub><i>a</i></sub><i>m</i>。由於 <i>p</i><sub><i>a</i></sub> 和前面的質數互異，這個乘積能避開前 <i>a</i>−1 個質數的倍數，恰好等價於 <i>m</i> 也能避開。因此</p>
+<p class="eq">Φ(<i>n</i>, <i>a</i>)＝Φ(<i>n</i>, <i>a</i>−1) − Φ(⌊<i>n</i>/<i>p</i><sub><i>a</i></sub>⌋, <i>a</i>−1)。</p>
+<p>對整數 <i>n</i> ≥ 1，取 <i>a</i>＝π(√<i>n</i>)。每個不超過 <i>n</i> 的合數都有一個不超過 √<i>n</i> 的質因數，所以剩下的正好是 1 與大於 √<i>n</i> 的質數。扣掉 1，再加回篩掉的 <i>a</i> 個小質數，得到 π(<i>n</i>)＝Φ(<i>n</i>, <i>a</i>)＋<i>a</i>−1。例子裡 π(30)＝8＋3−1＝10。</p>
+<details><summary>自查｜n＝49 時，為什麼 7 也要拿來篩？</summary>
+<p>若只用小於 √49 的質數，就漏掉 7。此時 7 與合數 49 都會留下，多算的是 49。因此要使用小於或等於 √<i>n</i> 的質數，算得 Φ(49, 4)＝12。歐拉函數 φ(49)＝42，只排除 7 的倍數，所以兩個數不同。對照 <a href="https://math.gordon.edu/ntic/ntic/section-first-prime-pi.html">Crisman §21.1.3</a> 時，可用遞推式確認應採含上界的計數，因為恰好等於 <i>n</i> 的倍數也要扣掉。</p></details>
+<p>若只需要一個容易證明的下界，也能從<a href="/principle-explorer-pages/mathematics/number-theory/fundamental-theorem-of-arithmetic/#euclid-prime-count-bound">乘起來再加一</a>下手。下一節比較兩種平滑估計。</p>
+</section>
+
+<section id="logarithmic-integral">
+<h2 data-topic-terms="對數積分|質數分布近似|logarithmic integral|Li(x)">換成對數積分，實際差多少？</h2>
+<p>對數積分 Li(<i>x</i>) 在位置 <i>x</i> 的斜率是 1/ln <i>x</i>。把這個量當作質數出現快慢的粗略模型，從 2 累積到 <i>x</i>，就得到 <a href="https://math.gordon.edu/ntic/ntic/section-hist-prime-pi.html">Crisman §21.2</a> 採用的從 2 起算版本。本文表格採主值版本，在這個積分上加 Li(2) ≈ 1.04516。兩種曲線的斜率相同，整張圖只相差一個固定的高度。</p>
+<div class="table-scroll"><table data-reading-table="standard">
+<caption>同一個上界，實際個數由質數篩法計算</caption>
+<thead><tr><th scope="col">上界 <i>x</i></th><th scope="col">π(<i>x</i>)</th><th scope="col"><i>x</i>/ln <i>x</i></th><th scope="col">Li(<i>x</i>)</th></tr></thead>
+<tbody><tr><th scope="row">100</th><td>25</td><td>21.71</td><td>30.13</td></tr><tr><th scope="row">1,000</th><td>168</td><td>144.76</td><td>177.61</td></tr><tr><th scope="row">10,000</th><td>1,229</td><td>1,085.74</td><td>1,246.14</td></tr></tbody>
+</table></div>
+<p><i>x</i> = 100 時，Li 高估約 5.13 個，<i>x</i>/ln <i>x</i> 低估約 3.29 個。到 10,000 時，這一列反而是 Li 的絕對誤差較小。比較一次只說明那個上界的表現，若要保證誤差，就需要能對所有足夠大的 <i>x</i> 使用的界。</p>
+<details><summary>自查｜對數積分的絕對誤差變大，相對誤差也一定變大嗎？</summary>
+<p>用 100 與 10,000 比對。絕對誤差從約 5.13 增加到約 17.14，但除以各自的實際個數，分別約是 20.5% 和 1.4%。讀到「比值趨近 1」時，應該想到第二種比較。</p></details>
+</section>
+
+<section id="asymptotic-prime-count">
+<h2 data-topic-terms="質數計數漸近等價|勒讓德質數近似|漸近等價|prime counting asymptotic equivalence|Legendre prime approximation">近似值不同，為什麼都能寫成漸近等價？</h2>
+<p>勒讓德曾用 <i>x</i>/(ln <i>x</i>−1.08366) 估計 π(<i>x</i>)。在 <i>x</i>＝100 時，這個估計約是 28.40，實際值是 25。換成 10,000 時，估計約 1,230.51，實際值是 1,229。分母裡減去一個常數會改變有限範圍的誤差，但把這個估計除以 <i>x</i>/ln <i>x</i>，得到 (ln <i>x</i>)/(ln <i>x</i>−1.08366)，最後仍趨近 1。</p>
+<p>兩個量相除趨近 1，就稱它們<strong>漸近等價</strong>，記為 <i>f</i> ∼ <i>g</i>。比如 <i>x</i>＋√<i>x</i> 與 <i>x</i> 漸近等價，差卻會一直增大。若兩邊各自只在另一邊的某個固定倍數內，則只能說同階。例如 2<i>x</i> 和 <i>x</i> 同階，兩者相除一直是 2。</p>
+<details><summary>展開｜質數定理的兩種寫法如何互推？</summary>
+<p>從 2 積到 <i>x</i> 時，被積函數至少是 1/ln <i>x</i>，所以積分至少是 (<i>x</i>−2)/ln <i>x</i>。因此 Li(<i>x</i>) 與 <i>x</i>/ln <i>x</i> 都趨向無窮，可以用羅必達法則。</p>
+<p>分子的導數是 1/ln <i>x</i>，分母的導數是 (ln <i>x</i>−1)/(ln <i>x</i>)²，所以導數之比為</p>
+<p class="eq">ln <i>x</i> / (ln <i>x</i>−1) → 1。</p>
+<p>這就證明了 Li(<i>x</i>) 與 <i>x</i>/ln <i>x</i> 漸近等價。若 π(<i>x</i>)/Li(<i>x</i>) → 1，再乘上這兩條曲線的比值，就得到 π(<i>x</i>)/(<i>x</i>/ln <i>x</i>) → 1。反過來除以同一個因子即可。π 的極限仍由質數定理給出。</p>
+</details>
+</section>
+
+<section id="littlewood-sign-changes">
+<h2 data-topic-terms="利特爾伍德變號|質數計數誤差變號|Littlewood sign changes|pi minus li sign change">表上一直高估，往後也會嗎？</h2>
+<p>表裡三筆的 π(<i>x</i>) − Li(<i>x</i>) 都是負的。<strong>利特爾伍德（Littlewood）的結果</strong>是，無論上界先取多大，這個差在更後面仍會取到正值，也會取到負值。Li 可以估計 π，卻不能當作永遠在上方的界。有限資料可以看出目前偏高還是偏低，無法替後面的每個 <i>x</i> 決定正負。</p>
+<details><summary>自查｜比值一直靠近 1，可以同時反覆換邊嗎？</summary>
+<p>令 <i>g</i>(<i>x</i>)＝<i>x</i>，<i>f</i>(<i>x</i>)＝<i>x</i>＋√<i>x</i> sin <i>x</i>。兩者都趨向無窮，<i>f</i>/<i>g</i>＝1＋(sin <i>x</i>)/√<i>x</i> → 1。可是 <i>f</i>−<i>g</i> 的正負跟著 sin <i>x</i> 反覆切換。這個例子用來理解比值與差的區別，質數計數的變號則另有證明。</p>
+</details>
+<p>變號的歷史和首次正差的估界可讀 <a href="https://eprints.maths.manchester.ac.uk/1414/">Chao 與 Plymen 的論文</a>。論文證明在某個範圍內已經出現正差，因此給出了首次位置的上界。</p>
+</section>
+
+<section id="chebyshev-theta">
+<h2 data-topic-terms="切比雪夫函數|切比雪夫 θ|Chebyshev theta|log-weighted prime counting">把質數的每一步改成 ln p</h2>
+<p>如果每碰到一個質數 <i>p</i> 時加入 ln <i>p</i>，就得到<strong>切比雪夫函數</strong> θ(<i>x</i>)＝Σ<sub><i>p</i>≤<i>x</i></sub> ln <i>p</i>。兩張階梯在同一批質數跳起來，π 每次加 1，θ 的跳幅隨質數變大。到 <i>x</i> = 7 時，π(7) = 4，而 θ(7) = ln 2 + ln 3 + ln 5 + ln 7 = ln 210。</p>
+<figure data-lesson-diagram>
+<svg viewBox="0 0 382 226" width="382" height="226" role="img" aria-labelledby="theta-steps-title theta-steps-desc" style="display:block;width:100%;max-width:32rem;height:auto;margin-inline:auto">
+<title id="theta-steps-title">Counting primes with unit and logarithmic steps</title>
+<desc id="theta-steps-desc">上圖和下圖依序在 2、3、5、7、11 跳升。上圖每步同高，下圖後一步比前一步高。兩圖共用橫軸與高度比例。</desc>
+<g fill="none" stroke="#a5b2a6">
+<path d="M28 35V84H365M28 114V192H365"/>
+<path d="M57 34V192M86 34V192M144 34V192M202 34V192M318 34V192" stroke-dasharray="2 5" opacity=".72"/>
+</g>
+<path d="M28 84H57V75.000H86V66.000H144V57.000H202V48.000H318V39.000H365" fill="none" stroke="#216954" stroke-width="2.8" stroke-linejoin="round"/>
+<path d="M28 192H57V185.762H86V175.874H144V161.389H202V143.876H318V122.295H365" fill="none" stroke="#985014" stroke-width="2.8" stroke-linejoin="round"/>
+<g fill="#263b34" font-family="system-ui,sans-serif" font-size="14">
+<text x="28" y="24">π(x) · Unit steps</text>
+<text x="28" y="108">θ(x) · Log-weighted steps</text>
+<g text-anchor="middle"><text x="57" y="214">2</text><text x="86" y="214">3</text><text x="144" y="214">5</text><text x="202" y="214">7</text><text x="318" y="214">11</text></g>
+<text x="368" y="214">x</text>
+</g>
+</svg>
+<figcaption>兩圖使用相同尺度。沿著質數 2、3、5、7、11 的直虛線比較跳幅。</figcaption>
+</figure>
+<p>若學過基本定積分，可以用它把 θ 寫成 π。先讓每個質數都加上界的重量 ln <i>x</i>，得到 π(<i>x</i>) ln <i>x</i>，其中在 <i>p</i> 多算了 ln <i>x</i> − ln <i>p</i>。把這個差寫成 1/<i>t</i> 從 <i>p</i> 積到 <i>x</i>。在固定的 <i>t</i>，只有 <i>p</i> ≤ <i>t</i> 的質數需要扣那一小段，所以當下共扣 π(<i>t</i>)/<i>t</i>。對實數 <i>x</i> ≥ 2，得到</p>
+<math display="block" aria-label="theta of x equals pi of x times the natural logarithm of x, minus the integral from 2 to x of pi of t over t">
+<mrow><mi>θ</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><mi>π</mi><mo>(</mo><mi>x</mi><mo>)</mo><mi mathvariant="normal">ln</mi><mi>x</mi><mo>−</mo><msubsup><mo>∫</mo><mn>2</mn><mi>x</mi></msubsup><mfrac><mrow><mi>π</mi><mo>(</mo><mi>t</mi><mo>)</mo></mrow><mi>t</mi></mfrac><mrow><mi mathvariant="normal">d</mi><mi>t</mi></mrow></mrow>
+</math>
+<details><summary>自查｜x＝4 時，θ 和 π 各加了幾次？</summary>
+<p>都加兩次，因為只有 2、3 是質數。θ(4)＝ln 2＋ln 3＝ln 6，π(4)＝2。稍後介紹的 <i>J</i> 會再把 4 當作 2 的平方計入，這裡的 θ 只在質數跳升。</p></details>
+</section>
+
+<section id="theta-pnt-equivalence">
+<h2 data-topic-terms="質數定理等價形式|Chebyshev theta prime number theorem equivalence">為什麼 θ(x)/x 也會趨近 1？</h2>
+<p>質數定理也可寫成 θ(<i>x</i>)/<i>x</i> → 1。看出等價只要比較每一步的高度。固定一個接近 1 的 α（0 &lt; α &lt; 1），把質數以 <i>x</i><sup>α</sup> 分成兩段。</p>
+<ul>
+<li>每個 <i>p</i> ≤ <i>x</i> 的重量 ln <i>p</i> 都不超過 ln <i>x</i>，所以 θ(<i>x</i>) ≤ π(<i>x</i>) ln <i>x</i>。</li>
+<li>在 <i>x</i><sup>α</sup> 之後的每個質數，重量至少是 α ln <i>x</i>。只加這一段就保證 θ(<i>x</i>) ≥ α ln <i>x</i> · [π(<i>x</i>) − π(<i>x</i><sup>α</sup>)]。</li>
+</ul>
+<p>前段的質數數目至多是 <i>x</i><sup>α</sup>，所以把它乘 ln <i>x</i> 再除以 <i>x</i>，仍會趨近 0。這裡用到固定次方 <i>x</i><sup>1−α</sup> 成長比 ln <i>x</i> 快。</p>
+<p>若已知 π(<i>x</i>) ln <i>x</i>/<i>x</i> → 1，兩條界告訴我們 θ(<i>x</i>)/<i>x</i> 的下極限至少是 α，上極限至多是 1。反過來，若已知 θ(<i>x</i>)/<i>x</i> → 1，由上界得 π(<i>x</i>) ln <i>x</i>/<i>x</i> 的下極限至少是 1。把下界改寫為 π(<i>x</i>) ln <i>x</i>/<i>x</i> ≤ θ(<i>x</i>)/(α<i>x</i>)＋π(<i>x</i><sup>α</sup>) ln <i>x</i>/<i>x</i>，便知上極限至多是 1/α。兩個方向都先讓 <i>x</i> 增大，再把 α 從下方推近 1，就夾出相同的極限。這個推導轉換質數定理的寫法，證明其中任一極限仍需要額外的定理。</p>
+<p>切比雪夫形式與積分恆等式可對讀 <a href="https://math.gordon.edu/ntic/ntic/section-pnt-slice.html">Crisman §21.4</a>。下面先用二項係數估計質數的多寡，後面再看會納入質數冪的 <i>J</i>。</p>
+</section>
+
+<section id="chebyshev-upper-bound">
+<h2 data-topic-terms="切比雪夫估計|質數計數上界|中央二項係數|Chebyshev bounds|central binomial coefficient">質數會不會比 x/ln x 多出很多倍？</h2>
+<p>即使先不使用質數定理，也能證明 π(<i>x</i>) 被 <i>x</i>/ln <i>x</i> 的固定倍數夾住。兩個界都從同一個數出發。對正整數 <i>n</i>，令 <i>B</i><sub><i>n</i></sub>＝(2<i>n</i>)!/(<i>n</i>!)²，這是從 2<i>n</i> 個物品選 <i>n</i> 個的方式數。以 <i>n</i>＝6 為例，分子留下 7 到 12，分母是 1 到 6。</p>
+<figure data-lesson-diagram>
+<svg viewBox="0 0 376 114" width="376" height="114" role="img" aria-labelledby="binomial-six-title binomial-six-desc" style="display:block;width:100%;max-width:31rem;height:auto;margin-inline:auto">
+<title id="binomial-six-title">Prime factors in the binomial coefficient twelve choose six</title>
+<desc id="binomial-six-desc">約分後，分子為 7 至 12，分母為 1 至 6。圈出分子的 7 和 11，因為分母沒有含這兩個質數的倍數。</desc>
+<path d="M112 55H356" fill="none" stroke="#60796c" stroke-width="1.5"/>
+<g fill="none" stroke="#216954" stroke-width="1.7"><circle cx="132" cy="29" r="15"/><circle cx="288" cy="29" r="15"/></g>
+<g font-family="system-ui,sans-serif" font-size="15" fill="#263b34">
+<text x="6" y="34">Numerator</text><text x="6" y="85">Denominator</text>
+<g text-anchor="middle">
+<text x="132" y="34">7</text><text x="171" y="34">8</text><text x="210" y="34">9</text><text x="249" y="34">10</text><text x="288" y="34">11</text><text x="327" y="34">12</text>
+<text x="132" y="85">1</text><text x="171" y="85">2</text><text x="210" y="85">3</text><text x="249" y="85">4</text><text x="288" y="85">5</text><text x="327" y="85">6</text>
+</g>
+</g>
+</svg>
+<figcaption>分子兩個圈出的質數都大於 6，分母沒有它們的倍數。結果 924 同時含有因數 7 和 11。</figcaption>
+</figure>
+<p>一般地，<i>n</i> &lt; <i>p</i> ≤ 2<i>n</i> 的每個質數都整除 <i>B</i><sub><i>n</i></sub>，因為它出現在分子且不整除分母。於是這些相異質數的乘積至多是 <i>B</i><sub><i>n</i></sub>。而 2<i>n</i> 個物品各有選與不選兩種，全部子集有 4<sup><i>n</i></sup> 個，所以 <i>B</i><sub><i>n</i></sub> ≤ 4<sup><i>n</i></sup>。</p>
+<p>對這兩個界取對數，左端就成為剛學過的 θ(2<i>n</i>) − θ(<i>n</i>)，右端是 2<i>n</i> ln 2。從 1 起把上界反覆加倍，將 (1, 2]、(2, 4]、…、(2<sup><i>k</i>−1</sup>, 2<sup><i>k</i></sup>] 的增量相加，得到 θ(2<sup><i>k</i></sup>) ≤ (2<sup><i>k</i>+1</sup> − 2) ln 2。對任意 <i>x</i> ≥ 2，取第一個不小於 <i>x</i> 的 2 的冪，它小於 2<i>x</i>，故 θ(<i>x</i>) ≤ 4<i>x</i> ln 2。</p>
+<p>最後把質數在 √<i>x</i> 處分成兩邊。前半最多 √<i>x</i> 個，後半每個質數在 θ(<i>x</i>) 至少貢獻 (ln <i>x</i>)/2。因此 π(<i>x</i>) ≤ √<i>x</i>＋8(ln 2) · <i>x</i>/ln <i>x</i>。當 <i>x</i> 夠大，√<i>x</i> 比 <i>x</i>/ln <i>x</i> 小，於是整個上界也只是一個固定倍數。</p>
+</section>
+
+<section id="chebyshev-lower-bound">
+<h2 data-topic-terms="質數計數下界|切比雪夫下界|Chebyshev lower bound|prime counting lower bound">又為什麼不會少到只剩零頭？</h2>
+<p>回到圖中的乘積。把分子與分母由左到右配對，7/1、8/2 一直到 12/6，每個比值至少是 2。對一般 <i>n</i>，第 <i>j</i> 個比值是 (<i>n</i>＋<i>j</i>)/<i>j</i>，所以 <i>B</i><sub><i>n</i></sub> ≥ 2<sup><i>n</i></sup>。要讓它這麼大，至少得有多少質數提供因數？</p>
+<p>固定一個質數 <i>p</i>。在階乘裡，<i>p</i> 的倍數先各給一個因數 <i>p</i>，<i>p</i>² 的倍數再各給一個，依此類推。算 <i>B</i><sub><i>n</i></sub> 時，第 <i>j</i> 層的淨貢獻是 ⌊2<i>n</i>/<i>p</i><sup><i>j</i></sup>⌋ − 2⌊<i>n</i>/<i>p</i><sup><i>j</i></sup>⌋，也就是把小數部分加倍後，是否進位。結果只有 0 或 1，且只有 <i>p</i><sup><i>j</i></sup> ≤ 2<i>n</i> 的層可能貢獻。因此，若 <i>p</i><sup><i>e</i></sup> 是能整除 <i>B</i><sub><i>n</i></sub> 的最高次 <i>p</i> 冪，就有 <i>p</i><sup><i>e</i></sup> ≤ 2<i>n</i>。</p>
+<p>可能出現的質因數有 π(2<i>n</i>) 個，每個質數在分解中提供的冪次因數都不超過 2<i>n</i>。由唯一分解得到</p>
+<p class="eq">2<sup><i>n</i></sup> ≤ <i>B</i><sub><i>n</i></sub> ≤ (2<i>n</i>)<sup>π(2<i>n</i>)</sup>。</p>
+<p>取對數後可知 π(2<i>n</i>) ≥ <i>n</i> ln 2/ln(2<i>n</i>)。若上界 <i>x</i> ≥ 4，取 <i>n</i>＝⌊<i>x</i>/2⌋，就有 2<i>n</i> ≤ <i>x</i> 且 <i>n</i> ≥ <i>x</i>/4，得到 π(<i>x</i>) ≥ ((ln 2)/4) · <i>x</i>/ln <i>x</i>。上下界合起來就是<strong>切比雪夫估計</strong>。它保證 π(<i>x</i>)/(<i>x</i>/ln <i>x</i>) 夾在兩個正的固定常數之間，精確到極限等於 1 則需要質數定理。</p>
+<details><summary>自查｜924 可以含有 2 的四次方嗎？</summary>
+<p>不能。第 1、2、3 層的貢獻依序是 6−2×3＝0、3−2×1＝1、1−2×0＝1。第 4 層的 16 已超過 12，後面全為零。所以 924 裡只有 2 的二次方。</p></details>
+<p>上界的二項係數觀察對照 <a href="https://math.gordon.edu/ntic/ntic/section-pnt-intro.html">Crisman §21.3.2</a>，兩側初等估計可參考 <a href="https://isa-afp.org/browser_info/current/AFP/Prime_Distribution_Elementary/Elementary_Prime_Bounds.html">Eberl 的形式化證明</a>。</p>
+</section>
+
+<section id="chebyshev-constant-two">
+<h2 data-topic-terms="切比雪夫常數 2|質數計數 2x ln x|Chebyshev constant two">把上界收緊到 2x/ln x</h2>
+<p>前面的上界從 √<i>x</i> 把質數分成兩批。現在比較 <i>n</i> 和 2<i>n</i>。區間 (<i>n</i>, 2<i>n</i>] 裡的每個質數都至少貢獻 ln <i>n</i>，而這批質數的乘積整除 <i>B</i><sub><i>n</i></sub>。用 <i>B</i><sub><i>n</i></sub> ≤ 4<sup><i>n</i></sup> 就得到</p>
+<p class="eq">π(2<i>n</i>) − π(<i>n</i>) ≤ 2<i>n</i> ln 2/ln <i>n</i>　(<i>n</i> ≥ 2)。</p>
+<p>這條界只算新增的質數。若已經能把 π(<i>n</i>) 壓在 2<i>n</i>/ln <i>n</i> 以下，就可以用它約束兩倍大的上界。同時處理偶數與奇數，便能證明對所有實數 <i>x</i> ≥ 2 都有 π(<i>x</i>) &lt; 2<i>x</i>/ln <i>x</i>。</p>
+<p>即使還沒用質數定理，用這條上界也可知 0 ≤ π(<i>x</i>)/<i>x</i> &lt; 2/ln <i>x</i> → 0。因此從 1 到 <i>x</i> 的整體質數比例會降到零，仍有無窮多個質數。</p>
+<details><summary>展開｜檢查起始範圍與奇數端點</summary>
+<p>先用篩法檢查 2 到 255。表內只需比較每段的兩端，因為 π 不減，且 2<i>x</i>/ln <i>x</i> 在 <i>x</i> ≥ 3 遞增。整數 2 單獨代入。</p>
+<div class="table-scroll"><table data-reading-table="standard">
+<caption>起始範圍的整數端點（最後一欄向下取至小數一位）</caption>
+<thead><tr><th scope="col">範圍 [<i>a</i>, <i>b</i>]</th><th scope="col">π(<i>b</i>)</th><th scope="col">2<i>a</i>/ln <i>a</i></th></tr></thead>
+<tbody>
+<tr><th scope="row">2</th><td>1</td><td>5.7</td></tr>
+<tr><th scope="row">3</th><td>2</td><td>5.4</td></tr>
+<tr><th scope="row">4–7</th><td>4</td><td>5.7</td></tr>
+<tr><th scope="row">8–15</th><td>6</td><td>7.6</td></tr>
+<tr><th scope="row">16–31</th><td>11</td><td>11.5</td></tr>
+<tr><th scope="row">32–63</th><td>18</td><td>18.4</td></tr>
+<tr><th scope="row">64–95</th><td>24</td><td>30.7</td></tr>
+<tr><th scope="row">96–127</th><td>31</td><td>42.0</td></tr>
+<tr><th scope="row">128–191</th><td>43</td><td>52.7</td></tr>
+<tr><th scope="row">192–255</th><td>54</td><td>73.0</td></tr>
+</tbody></table></div>
+<p>對整數 <i>m</i> ≥ 256 作強歸納。令 <i>n</i>＝⌊<i>m</i>/2⌋，<i>L</i>＝ln <i>n</i>，故 <i>n</i> ≥ 128。從 2<i>n</i> 到 <i>m</i> 最多再增加一個質數。加上歸納假設與上式，得 π(<i>m</i>) &lt; 2<i>n</i>(1＋ln 2)/<i>L</i>＋1。</p>
+<p>因 <i>L</i> &gt; 4.8，且 ln <i>n</i>/(2<i>n</i>) 在此遞減，<i>L</i>/(2<i>n</i>) ≤ ln 128/256 &lt; 0.019。又 ln(<i>m</i>/<i>n</i>) ≤ ln(2＋1/128) &lt; 0.70。因此剛才的上界乘以 ln <i>m</i>/(2<i>n</i>)，至多是 (1＋ln 2＋<i>L</i>/(2<i>n</i>))(1＋0.70/<i>L</i>) &lt; 1.713(1＋0.70/4.8) &lt; 2。故 π(<i>m</i>) &lt; 4<i>n</i>/ln <i>m</i> ≤ 2<i>m</i>/ln <i>m</i>。</p>
+<p>最後對實數 <i>x</i> ≥ 3，π(<i>x</i>)＝π(⌊<i>x</i>⌋)，再用 2<i>x</i>/ln <i>x</i> 遞增即可。2 ≤ <i>x</i> &lt; 3 時 π(<i>x</i>)＝1，且 2<i>x</i>/ln <i>x</i> &gt; 1。對照 <a href="https://math.gordon.edu/ntic/ntic/section-pnt-intro.html">Crisman 命題 21.3.7</a>。</p>
+</details>
+</section>
+
+<section id="bertrand-postulate">
+<h2 data-topic-terms="貝特朗命題|貝特朗公設|伯特蘭假設|Bertrand postulate|prime between n and 2n">每次把上界翻倍，一定會碰到質數嗎？</h2>
+<p><strong>貝特朗命題</strong>說，對每個整數 <i>n</i> ≥ 2，開區間 (<i>n</i>, 2<i>n</i>) 至少有一個質數。例如從 6 到 12，7 和 11 都在裡面，正是前面圖中圈出的兩個因數。艾爾德什的初等證法沿用同一個 <i>B</i><sub><i>n</i></sub>。如果 (<i>n</i>, 2<i>n</i>) 完全沒有質數，就找不到足夠大的質因數把這個二項係數乘到它應有的大小。</p>
+<details><summary>展開｜用二項係數證明，並涵蓋小的 n</summary>
+<p><strong>先找二項係數的下界。</strong> 從 2<i>n</i> 個物品選 <i>j</i> 個，相鄰兩項（第 <i>j</i>＋1 項除以第 <i>j</i> 項）的比是 (2<i>n</i>−<i>j</i>)/(<i>j</i>＋1)，所以正中間的 <i>B</i><sub><i>n</i></sub> 最大。全部 2<i>n</i>＋1 項加起來是 4<sup><i>n</i></sup>，故 <i>B</i><sub><i>n</i></sub> ≥ 4<sup><i>n</i></sup>/(2<i>n</i>＋1)。</p>
+<p><strong>再看少了大質數會怎樣。</strong> 先假設 <i>n</i> ≥ 1024，且 (<i>n</i>, 2<i>n</i>) 裡沒有質數。2<i>n</i> 本身是合數。把可能的質因數分成三段。</p>
+<ul>
+<li><i>p</i> ≤ √(2<i>n</i>)。每個 <i>p</i> 的最高冪至多是 2<i>n</i>，這些質數至多有 √(2<i>n</i>) 個。</li>
+<li>√(2<i>n</i>) &lt; <i>p</i> ≤ 2<i>n</i>/3。<i>p</i>² 已超過 2<i>n</i>，所以每個質數至多乘進一次。它們的乘積至多是所有不超過 2<i>n</i>/3 的質數的乘積。</li>
+<li>2<i>n</i>/3 &lt; <i>p</i> ≤ <i>n</i>。同樣只要算第一層，⌊2<i>n</i>/<i>p</i>⌋−2⌊<i>n</i>/<i>p</i>⌋＝2−2＝0，這段完全沒貢獻。</li>
+</ul>
+<p><strong>估計質數乘積。</strong> 設 <i>P</i>(<i>y</i>) 是不超過 <i>y</i> 的質數的乘積。要證 <i>P</i>(<i>y</i>) ≤ 4<sup><i>y</i></sup>，先歸納整數上界。1、2 直接核對；大於 2 的偶數上界不會新增一個質數。若上界是 2<i>k</i>＋1（<i>k</i> ≥ 1），(<i>k</i>＋1, 2<i>k</i>＋1] 內各質數的乘積整除 (2<i>k</i>＋1)!/[<i>k</i>!(<i>k</i>＋1)!]，和前面的整除理由相同。從 2<i>k</i>＋1 個物品選 <i>k</i> 個與選 <i>k</i>＋1 個的方式相等，所以這個二項係數至多是全部 2<sup>2<i>k</i>＋1</sup> 個子集的一半，即 4<sup><i>k</i></sup>。與 <i>P</i>(<i>k</i>＋1) ≤ 4<sup><i>k</i>＋1</sup> 相乘完成歸納。實數上界取整即可。</p>
+<p>因此在沒有大質數的假設下，<i>B</i><sub><i>n</i></sub> ≤ (2<i>n</i>)<sup>√(2<i>n</i>)</sup> · 4<sup>2<i>n</i>/3</sup>。與下界放在一起，取對數再除以 <i>n</i>，就要求</p>
+<p class="eq">(ln 4)/3 ≤ √(2<i>n</i>) ln(2<i>n</i>)/<i>n</i> <span style="white-space:nowrap">＋ ln(2<i>n</i>＋1)/<i>n</i>。</span></p>
+<p>右端兩項在 <i>n</i> ≥ 1024 都遞減：第一項與 ln <i>t</i>/√<i>t</i> 成正比（<i>t</i>＝2<i>n</i>），第二項與 ln(1＋<i>t</i>)/<i>t</i> 成正比。用微分可驗，第二項也可視為遞減函數 1/(1＋<i>u</i>) 在 [0, <i>t</i>] 上的平均。在 1024 代入，右端小於 0.345，左端大於 0.462，矛盾。</p>
+<p><strong>補上 2 ≤ <i>n</i> &lt; 1024。</strong> 用質數序列 3、5、7、13、23、43、83、163、317、631、1259。每一項都小於上一項的兩倍，可試除至平方根核對它們都是質數。<i>n</i>＝2 時用 3。對其餘 <i>n</i>，找此列中第一個大於 <i>n</i> 的項；它的前一項不大於 <i>n</i>，所以選到的質數小於 2<i>n</i>。</p>
+</details>
+<p>翻倍區間必有質數，但連續合數仍可任意長。要排出 <i>k</i> 個，取 <i>M</i>＝(<i>k</i>＋1)!。從 <i>M</i>＋2 到 <i>M</i>＋<i>k</i>＋1，各自都能被加上去的數整除，且大於這個因數。兩個說法能同時成立，因為 <i>n</i> 到 2<i>n</i> 的距離會隨 <i>n</i> 增大。證明路線見 <a href="https://math.stanford.edu/~ksound/Math155W10/Bertrand.pdf">Soundararajan 的講義</a>。</p>
+</section>
+
+<section id="prime-powers">
+<h2 data-topic-terms="質數冪計數|Riemann prime counting function|Möbius inversion prime powers">加進質數冪，再用莫比烏斯權重取回 π</h2>
+<p>定義 <i>J</i>(<i>x</i>)。每遇到一個不超過 <i>x</i> 的質數冪 <i>p</i><sup><i>k</i></sup>，就加 1/<i>k</i>。因此質數本身加 1，平方加 1/2，立方加 1/3。剛好等於上界的質數冪也全算進去。</p>
+<p>拿 16 當上界。六個質數各加 1。平方 4、9 各加 1/2，立方 8 加 1/3，四次方 16 加 1/4，所以 <i>J</i>(16) = 91/12。一般地，<i>p</i><sup><i>k</i></sup> ≤ <i>x</i> 等價於 <i>p</i> ≤ <i>x</i><sup>1/<i>k</i></sup>，所以第 <i>k</i> 層正好貢獻 π(<i>x</i><sup>1/<i>k</i></sup>)/<i>k</i>。</p>
+<p>反過來，每一層要用<a href="/principle-explorer-pages/mathematics/number-theory/mobius-inversion/">莫比烏斯函數 μ</a> 的權重 μ(<i>k</i>)/<i>k</i>，加總 <i>J</i>(<i>x</i><sup>1/<i>k</i></sup>)。只計 <i>x</i><sup>1/<i>k</i></sup> ≥ 2 的層，因此兩種加總都是有限的。</p>
+<math display="block" aria-label="Pi of x is the sum over positive k with two to the k at most x, of mu of k divided by k times J of x to the power one over k">
+<mrow><mi>π</mi><mo>(</mo><mi>x</mi><mo>)</mo><mo>=</mo><munder><mo>∑</mo><mrow><msup><mn>2</mn><mi>k</mi></msup><mo>≤</mo><mi>x</mi></mrow></munder><mfrac><mrow><mi>μ</mi><mo>(</mo><mi>k</mi><mo>)</mo></mrow><mi>k</mi></mfrac><mi>J</mi><mo>(</mo><msup><mi>x</mi><mrow><mn>1</mn><mo>/</mo><mi>k</mi></mrow></msup><mo>)</mo></mrow>
+</math>
+<p><i>x</i> = 16 時，μ(1)、μ(2)、μ(3)、μ(4) 依序是 1、−1、−1、0。代入 <i>J</i>(4) = 5/2、<i>J</i>(16<sup>1/3</sup>) = 1，得到 91/12 − 5/4 − 1/3 = 6，取回本來的質數個數。</p>
+<details><summary>選讀｜為什麼這些權重會把其他項消掉？</summary>
+<p>把每一項 <i>J</i> 換成它的質數冪加總。內外兩層指數相乘，產生形如 π(<i>x</i><sup>1/<i>m</i></sup>) 的項。固定 <i>m</i>，外層的 <i>k</i> 可以是 <i>m</i> 的任一正因數，因此合併後的係數是把各個 μ(<i>k</i>)/<i>m</i> 相加。莫比烏斯的因數和只在 <i>m</i> = 1 時等於 1，其餘都為零。</p></details>
+<p>如果用 Li 代替式中的 <i>J</i>，並只取前 3 項，<i>x</i> = 1,000 時會得到約 168.81。這一步是在做近似。前面的反演式用的是精確的 <i>J</i>，算出的個數才有代數保證。</p>
+</section>
+
+<section id="zeta-and-error">
+<h2 data-topic-terms="黎曼猜想|von Koch 誤差界|Riemann hypothesis|prime number theorem error">ζ 函數怎麼碰到那個誤差？</h2>
+<p>對實數 <i>s</i> &gt; 1，把 <a href="/principle-explorer-pages/mathematics/number-theory/zeta-euler-product/#euler-product">ζ 的歐拉乘積</a>取自然對數，再將每一因子展開成級數。質數 <i>p</i> 對 ln ζ(<i>s</i>) 的貢獻依序是 <i>p</i><sup>−<i>s</i></sup>、<i>p</i><sup>−2<i>s</i></sup>/2、<i>p</i><sup>−3<i>s</i></sup>/3，後續照同一規則。這正是 <i>J</i> 的每次跳幅乘上該質數冪的 −<i>s</i> 次方。</p>
+<p>黎曼把 ζ <a href="/principle-explorer-pages/mathematics/number-theory/zeta-analytic-continuation/">延伸到複數範圍</a>，在適當處理跳點的公式中用零點描述 <i>J</i> 偏離平滑曲線的部分。黎曼猜想關於非平凡零點的實部是否全部等於 1/2。von Koch 的結果指出，這個猜想等價於如下的誤差控制：存在固定常數，讓 |π(<i>x</i>) − Li(<i>x</i>)| 對所有足夠大的 <i>x</i> 都至多是 √<i>x</i> ln <i>x</i> 的該倍數。表中的有限筆數據可以比較誤差大小。要判斷這個所有上界都適用的命題，還需要定理。</p>
+<p>可先讀本站的<a href="/principle-explorer-pages/mathematics/number-theory/riemann-explicit-formula/">黎曼顯式公式與 Möbius 反演</a>。若想對照原教材，先從 <a href="https://math.gordon.edu/ntic/ntic/section-connect-zeta.html">Crisman §25.5</a> 看質數冪的權重如何化成積分，再往 <a href="https://math.gordon.edu/ntic/ntic/section-riemann-formula.html">§25.7</a> 看怎麼由零點回到計數。這一步需要複變函數與對跳點取平均的約定。</p>
+</section>
+
+<section id="sources">
+<h2>來源與回讀</h2>
+<ul>
+<li>Karl-Dieter Crisman《Number Theory: In Context and Interactive》<a href="https://math.gordon.edu/ntic/ntic/chapter-prime-pi.html">第 21 章質數定理</a>及<a href="https://math.gordon.edu/ntic/ntic/chapter-riemann-hypothesis.html">第 25 章</a>。圖與數值以本站的質數篩法和主值對數積分重算。</li>
+<li><a href="https://archive.ymsc.tsinghua.edu.cn/pacm_download/117/5070-11511_2006_Article_BF02403071.pdf">Helge von Koch 的原論文</a>與<a href="https://www.claymath.org/collections/riemanns-1859-manuscript/">黎曼 1859 年手稿</a>。猜想的當前狀態見 <a href="https://www.claymath.org/millennium/riemann-hypothesis/">Clay 數學研究所</a>。</li>
+</ul>
+<p><a href="/principle-explorer-pages/mathematics/number-theory/prime-harmonic-series/#growth-rate">回讀質數倒數和的成長速度</a> · <a href="/principle-explorer-pages/mathematics/units/divisibility/#extension">回整除單元選讀</a></p>
+</section>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

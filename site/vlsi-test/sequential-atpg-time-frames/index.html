@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>時序 ATPG：展開時間框架，先求可到達的初態｜原理探索所</title>
+<meta name="description" content="在沒有 scan 直接控制正反器時，時序 ATPG 要找一串輸入，先把電路帶到能激發故障的狀態，再讓差異到達可取樣的輸出。時間框架把每拍的組合邏輯複製一份，並把前一拍的次態接到下一拍的現態。每一拍可自由選的是外部輸入；內部狀態受上一拍與初始條件約束。">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body data-course-subject="工程">
+<main id="main" data-article-body><h1 data-search-alias="Sequential ATPG|Time frame|時間框架|初態">時序 ATPG：展開時間框架，先求可到達的初態</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/vlsi-test/previews/sequential-atpg-time-frames.svg" width="520" height="140" alt="時序 ATPG：展開時間框架，先求可到達的初態" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">在沒有 scan 直接控制正反器時，時序 ATPG 要找一串輸入，先把電路帶到能激發故障的狀態，再讓差異到達可取樣的輸出。時間框架把每拍的組合邏輯複製一份，並把前一拍的次態接到下一拍的現態。每一拍可自由選的是外部輸入；內部狀態受上一拍與初始條件約束。</p>
+<section id="state-pairs"><h2>寫出正常與故障兩份狀態</h2>
+<p>考慮一顆 D 正反器，外部輸入 a、b。拍內輸出 yₜ = qₜ AND bₜ，拍末 qₜ₊₁ = aₜ。故障設在 D 腳的支路並固定為 0，故障版每次拍末都寫入 0。只在時刻 t 的拍內取樣一次輸出，外部 a、b 同時送進正常及故障兩份模型。</p>
+<p>最初沒有 reset，記 q₀=X。第一拍令 a₀=1、b₀=0，第一拍輸出兩邊都是 0，但拍末狀態已分成正常 q₁=1 與故障 q₁=0。第二拍令 b₁=1，差異就沿 AND 閘到達輸出。a₁ 可取任一值，因為這次輸出在第二拍拍末更新 q 之前取樣。</p>
+<div class="table-scroll" tabindex="0" role="region" aria-label="寫出正常與故障兩份狀態"><table data-reading-table="standard" aria-label="寫出正常與故障兩份狀態">
+<thead>
+<tr>
+<th style="text-align:right" scope="col">取樣時刻 t</th>
+<th style="text-align:right" scope="col">aₜ</th>
+<th style="text-align:right" scope="col">bₜ</th>
+<th scope="col">正常 qₜ</th>
+<th scope="col">故障 qₜ</th>
+<th style="text-align:right" scope="col">正常 yₜ</th>
+<th style="text-align:right" scope="col">故障 yₜ</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">0</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+<td>X</td>
+<td>X</td>
+<td style="text-align:right">0</td>
+<td style="text-align:right">0</td>
+</tr>
+<tr>
+<td style="text-align:right">1</td>
+<td style="text-align:right">任意</td>
+<td style="text-align:right">1</td>
+<td>1</td>
+<td>0</td>
+<td style="text-align:right">1</td>
+<td style="text-align:right">0</td>
+</tr>
+</tbody>
+</table></div>
+<p>這個序列對兩種初態都成立。若只在 t=0 把 b₀ 設為 1，q₀ 還沒被寫入，由故障造成的差異也缺乏保證。</p>
+<figure data-reader-visual><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 396 228" role="img" aria-label="第一拍寫入後，第二拍的正常 q 為 1、故障 q 為 0。b₁=1 讓差異到達 y。" width="396" height="228" data-lesson-diagram=""><title>Time-frame expansion · t = 1</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="12" y="23" font-size="18" font-weight="bold">Time-frame expansion · t = 1</text><rect x="272" y="33" width="92" height="181" fill="#e2efe8"/><text x="200" y="54" text-anchor="middle" font-weight="bold">t = 0</text><text x="318" y="54" text-anchor="middle" font-weight="bold">t = 1</text><path d="M13 85H378" fill="none" stroke="#c3d0c7" stroke-width="1.65"/><text x="12" y="80" font-size="16">a</text><text x="200" y="80" text-anchor="middle" font-size="16" font-weight="bold">1</text><text x="318" y="80" text-anchor="middle" font-size="16" font-weight="bold">–</text><path d="M13 109H378" fill="none" stroke="#c3d0c7" stroke-width="1.65"/><text x="12" y="104" font-size="16">b</text><text x="200" y="104" text-anchor="middle" font-size="16" font-weight="bold">0</text><text x="318" y="104" text-anchor="middle" font-size="16" font-weight="bold">1</text><path d="M13 133H378" fill="none" stroke="#c3d0c7" stroke-width="1.65"/><text x="12" y="128" font-size="16">q (good)</text><text x="200" y="128" text-anchor="middle" font-size="16" font-weight="bold">X</text><text x="318" y="128" text-anchor="middle" font-size="16" font-weight="bold">1</text><path d="M13 157H378" fill="none" stroke="#c3d0c7" stroke-width="1.65"/><text x="12" y="152" font-size="16">q (faulty)</text><text x="200" y="152" text-anchor="middle" font-size="16" font-weight="bold">X</text><text x="318" y="152" text-anchor="middle" font-size="16" font-weight="bold">0</text><path d="M13 181H378" fill="none" stroke="#c3d0c7" stroke-width="1.65"/><text x="12" y="176" font-size="16">y (good)</text><text x="200" y="176" text-anchor="middle" font-size="16" font-weight="bold">0</text><text x="318" y="176" text-anchor="middle" font-size="16" font-weight="bold">1</text><path d="M13 205H378" fill="none" stroke="#c3d0c7" stroke-width="1.65"/><text x="12" y="200" font-size="16">y (faulty)</text><text x="200" y="200" text-anchor="middle" font-size="16" font-weight="bold">0</text><text x="318" y="200" text-anchor="middle" font-size="16" font-weight="bold">0</text></g></svg><figcaption>第一拍寫入後，第二拍的正常 q 為 1、故障 q 為 0。b₁=1 讓差異到達 y。</figcaption></figure>
+<p><a href="/principle-explorer-pages/courses/labs/workspace/?course=vlsi-test&amp;lab=timing-test&amp;mode=frames&amp;beat=1">在工作台重現這一步</a></p>
+</section>
+<section id="backtrace"><h2>先由觀測目標回推，再正向驗證</h2>
+<p>要求 y₁ 正常為 1、故障為 0，先從 AND 的非控制值選 b₁=1。這把目標縮成 q₁ 的兩份值分別為 1 和 0。再沿著正反器跨回上一拍，正常版要求 a₀=1，故障版的 0 則由故障固定值提供。最後從所有允許的初態向前模擬，確認第二拍內、第二次寫入邊緣之前觀察到差異。</p>
+<p>在一般電路，可以為每拍寫 qₜ₊₁=f(qₜ,xₜ) 和 yₜ=g(qₜ,xₜ)，故障版在指定位置注入同一個永久故障。指定最多 k 拍的模型可以問是否存在長度不超過 k 的偵測序列。固定或未知初態需要另定檢查條件：當未知初態要套同一套刺激，新測試須對所有允許初態成立。只挑一個對偵測有利的初態會高估測試能力。若已窮舉或證明長度不超過 k 時無解，能排除的範圍限於該深度和初始條件。搜尋中止仍屬未知。</p>
+<p>正常值和故障值都有可能各自不確定。有時會出現正常端 X、故障端 0；這個狀態應保留為 (X,0)，此時也尚未看到一組已知的 1／0。講義的九值表示為兩端各自保留 {0,1,X}，可以避免把二元組過早塞進只保留五種符號的表示。</p>
+</section>
+<section id="self-check" data-reader-check><h2>自我檢查</h2><p>第一拍寫入 1、第二拍 b₁=0 時，Y 有差異嗎？</p><details><summary>看解答</summary><p>不會。q₁ 的差異仍存在，但 AND 的一個輸入是控制值 0，兩邊都輸出 0。</p></details></section>
+<section id="references"><h2>教材對照</h2><p>李建模《VLSI Test》8.1 PDF 第 7、9、12 頁，8.2 第 2–3、5–6 頁，8.3 第 2、4 頁。兩拍正反器例為本課自製，沿用上一單元正常／故障並行核對。</p></section>
+<nav aria-label="課程導覽"><a href="/principle-explorer-pages/vlsi-test/sat-atpg/">上一篇</a> <a href="/principle-explorer-pages/vlsi-test/sequential-delay-diagnosis/">返回單元</a> <a href="/principle-explorer-pages/vlsi-test/transition-delay-testing/">下一篇</a></nav></main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body></html>

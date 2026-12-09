@@ -1,0 +1,13 @@
+<svg class="device-pass-circuit" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 408 250" role="img" aria-label="Both test paths share input D. One uses a single NMOS. The other uses NMOS and PMOS in parallel with complementary fixed gate levels."><title>Both test paths share input D. One uses a single NMOS. The other uses NMOS and PMOS in parallel with complementary fixed gate levels.</title><g fill="#203940" font-family="Arial,sans-serif" font-size="14"><text x="13" y="92" >D</text><path d="M31 87H55V59H153 M55 87V148H106 M106 148V120H153 M106 148V174H153" fill="none" stroke="#385451" stroke-width="1.65" /><circle cx="55" cy="87" r="2.5" fill="#385451"/><circle cx="106" cy="148" r="2.5" fill="#385451"/><g transform="rotate(90 169 59)"><g class="mos-device" color="#385451" data-device="MN1" data-type="n" data-state="on" transform="translate(169 59)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g></g><g transform="rotate(90 169 120)"><g class="mos-device" color="#385451" data-device="MN2" data-type="n" data-state="on" transform="translate(169 120)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  
+ </g></g><g transform="rotate(-90 169 174)"><g class="mos-device" color="#385451" data-device="MP2" data-type="p" data-state="on" transform="translate(169 174)">
+  <path class="channel" d="M0 -16h-20v32h20"/>
+  <path class="gate-plate" d="M-38 -11v22"/>
+  <circle class="gate-bubble" cx="-45" cy="0" r="7"/>
+ </g></g><path d="M169 21V12 M169 82V72 M169 226V237" fill="none" stroke="#385451" stroke-width="1.65" /><text x="184" y="21" >VDD</text><text x="184" y="80" >VDD</text><text x="184" y="237" >GND</text><path d="M185 59H285 M185 120H228V174H185 M228 148H285" fill="none" stroke="#385451" stroke-width="1.65" /><circle cx="261" cy="59" r="2.5" fill="#385451"/><circle cx="228" cy="148" r="2.5" fill="#385451"/><circle cx="261" cy="148" r="2.5" fill="#385451"/><path d="M261 59v13m-10 0h20m-20 6h20m-10 0v10" fill="none" stroke="#385451" stroke-width="1.65" /><path d="M252 88h18m-15 4h12m-9 4h6" fill="none" stroke="#385451" stroke-width="1.65" /><text x="276" y="82" >20 fF</text><path d="M261 148v13m-10 0h20m-20 6h20m-10 0v10" fill="none" stroke="#385451" stroke-width="1.65" /><path d="M252 177h18m-15 4h12m-9 4h6" fill="none" stroke="#385451" stroke-width="1.65" /><text x="276" y="171" >20 fF</text><text x="290" y="63" >Yₙ · NMOS</text><text x="290" y="153" >Yₜ · TG</text><style>.device-pass-circuit .channel,.device-pass-circuit .gate-plate,.device-pass-circuit .gate-bubble{fill:none;stroke:#385451;stroke-width:2.3}</style></g></svg>

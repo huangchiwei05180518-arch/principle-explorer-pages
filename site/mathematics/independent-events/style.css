@@ -1,0 +1,21 @@
+/* Locally scoped additions; shared article CSS remains unchanged. */
+.probability-figure { margin: 1.15rem 0; }
+.probability-figure table { inline-size: 100%; border-collapse: collapse; table-layout: fixed; font-size: clamp(.88rem, 1vw + .7rem, 1rem); background: #fff; border: 1px solid #ceddd4; }
+.probability-figure caption, .probability-figure figcaption { text-align: start; }
+.probability-figure caption { color: #163d33; font-weight: 700; padding: .44rem 0; }
+.probability-figure :is(th, td) { border: 1px solid #ceddd4; padding: .42rem .5rem; overflow-wrap: anywhere; text-align: center; vertical-align: middle; }
+.probability-figure thead { background: #e5f3ec; }
+.probability-figure tbody th { background: #f1f6f3; }
+.probability-figure figcaption { color: #38584d; font-size: .94rem; margin-block-start: .52rem; }
+.probability-figure .watch { border-inline-start: 3px solid #367660; }
+.probability-prompt { border-inline-start: .25rem solid #4c8770; padding-inline-start: .85rem; }
+.probability-tokens { display: flex; flex-wrap: wrap; justify-content: center; gap: .22rem; }
+.probability-token { border: 1px solid #4e7969; border-radius: .28rem; padding: .02rem .3rem; min-inline-size: .7rem; color: #153d31; background: #ddefe6; }
+.probability-nav { display: flex; flex-wrap: wrap; gap: .65rem 1.05rem; }
+.probability-nav a { overflow-wrap: anywhere; }
+main[data-article-body] details.probability-answer > summary { cursor: pointer; padding-block: .38rem; min-block-size: 44px; box-sizing: border-box; }
+@media (max-width: 390px) {
+  .probability-figure :is(th,td) { padding: .34rem .22rem; }
+  .probability-tokens { gap: .15rem; }
+  .probability-token { padding-inline: .18rem; }
+}

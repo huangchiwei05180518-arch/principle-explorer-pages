@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>每格都是四分之一，封包怎麼會成串？｜原理探索所</title>
+<meta name="description" content="比較每格新抽和整段沿用，找出邊際相同時的聯合機率差異。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot">
+<main data-article-body id="main">
+<header>
+<p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/stochastic-processes/">隨機過程</a> / <a href="/principle-explorer-pages/mathematics/stochastic-processes/time-dependence/">樣本路徑與時間依賴</a></p>
+<h1>每格都是四分之一，封包怎麼會成串？</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover data-compact-cover>
+  <img src="/principle-explorer-pages/mathematics/stochastic-processes/covers/same-marginals-different-paths.svg" width="650" height="160" alt="比較每格新抽和整段沿用，找出邊際相同時的聯合機率差異。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">要分辨時間上的依賴，得至少一起看兩格。沿用上篇的四個時槽，每格記 1 或
+0。這次用兩種規則生成每列紀錄：單看任一格，兩種規則收到封包的機率都同為
+1/4。</p>
+</header>
+<section id="two-processes">
+<h2 data-topic-terms="時間依賴|time dependence">一次新抽，或把第一次的結果沿用下去</h2>
+<p>甲每格獨立抽一個 0 或 1，且每次抽到 1 的機率為 1/4。即使第一格為
+1，第二格仍按原分布重新抽一次。乙在試驗開始前只抽一次
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>，其取
+1 的機率也是 1/4。接下來每個時槽都記這個
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>，所以一條路徑是
+0000 或 1111。</p>
+<figure id="reader-visual" data-reader-visual>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 318 164" role="img" aria-label="上半列為每格新抽，下半列為整段沿用。新抽的路徑可混合零與一，沿用的路徑每格相同。" data-lesson-diagram>
+<text x="128" y="24" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">1</text>
+<text x="177" y="24" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">2</text>
+<text x="226" y="24" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">3</text>
+<text x="275" y="24" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">4</text>
+<text x="56" y="56" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">New draw</text>
+<rect x="112" y="39" width="32" height="24" fill="#e5eddd" stroke="#789386"/>
+<text x="128" y="56" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">0</text>
+<rect x="161" y="39" width="32" height="24" fill="#e5eddd" stroke="#789386"/>
+<text x="177" y="56" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">0</text>
+<rect x="210" y="39" width="32" height="24" fill="#e5eddd" stroke="#789386"/>
+<text x="226" y="56" fill="#a34b30" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">1</text>
+<rect x="259" y="39" width="32" height="24" fill="#e5eddd" stroke="#789386"/>
+<text x="275" y="56" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">0</text>
+<text x="56" y="87" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">New draw</text>
+<rect x="112" y="70" width="32" height="24" fill="#e5eddd" stroke="#789386"/>
+<text x="128" y="87" fill="#a34b30" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">1</text>
+<rect x="161" y="70" width="32" height="24" fill="#e5eddd" stroke="#789386"/>
+<text x="177" y="87" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">0</text>
+<rect x="210" y="70" width="32" height="24" fill="#e5eddd" stroke="#789386"/>
+<text x="226" y="87" fill="#a34b30" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">1</text>
+<rect x="259" y="70" width="32" height="24" fill="#e5eddd" stroke="#789386"/>
+<text x="275" y="87" fill="#a34b30" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">1</text>
+<text x="56" y="118" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Shared</text>
+<rect x="112" y="101" width="32" height="24" fill="#e5eddd" stroke="#789386"/>
+<text x="128" y="118" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">0</text>
+<rect x="161" y="101" width="32" height="24" fill="#e5eddd" stroke="#789386"/>
+<text x="177" y="118" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">0</text>
+<rect x="210" y="101" width="32" height="24" fill="#e5eddd" stroke="#789386"/>
+<text x="226" y="118" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">0</text>
+<rect x="259" y="101" width="32" height="24" fill="#e5eddd" stroke="#789386"/>
+<text x="275" y="118" fill="#234638" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">0</text>
+<text x="56" y="149" fill="#234638" font-family="system-ui,sans-serif" font-size="13" text-anchor="middle">Shared</text>
+<rect x="112" y="132" width="32" height="24" fill="#e5eddd" stroke="#789386"/>
+<text x="128" y="149" fill="#a34b30" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">1</text>
+<rect x="161" y="132" width="32" height="24" fill="#e5eddd" stroke="#789386"/>
+<text x="177" y="149" fill="#a34b30" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">1</text>
+<rect x="210" y="132" width="32" height="24" fill="#e5eddd" stroke="#789386"/>
+<text x="226" y="149" fill="#a34b30" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">1</text>
+<rect x="259" y="132" width="32" height="24" fill="#e5eddd" stroke="#789386"/>
+<text x="275" y="149" fill="#a34b30" font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">1</text>
+<polyline points="15.00,98.00 296.00,98.00" fill="none" stroke="#789386" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
+<figcaption>上半列為每格新抽，下半列為整段沿用。新抽的路徑可混合零與一，沿用的路徑每格相同。</figcaption>
+</figure>
+<p>乙的
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>
+是每次試驗都能重抽的隨機量。一旦開始記錄同一列，就不再改變。跨許多列看同一格，仍有四分之一的機率為
+1。沿同一列看，就知道所有格子都一樣。</p>
+</section>
+<section id="joint-table">
+<h2 data-topic-terms="聯合機率|joint probability">把第一、二格的結果列在同一張表</h2>
+<table data-reading-table="standard"><caption>第一格和第二格的聯合機率</caption>
+<thead>
+<tr>
+<th scope="col">第一格、第二格</th>
+<th scope="col" style="text-align: right;">甲：各格新抽</th>
+<th scope="col" style="text-align: right;">乙：整段沿用</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row">00</th>
+<td style="text-align: right;">9/16</td>
+<td style="text-align: right;">3/4</td>
+</tr>
+<tr>
+<th scope="row">01</th>
+<td style="text-align: right;">3/16</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<th scope="row">10</th>
+<td style="text-align: right;">3/16</td>
+<td style="text-align: right;">0</td>
+</tr>
+<tr>
+<th scope="row">11</th>
+<td style="text-align: right;">1/16</td>
+<td style="text-align: right;">1/4</td>
+</tr>
+</tbody>
+</table>
+<p>對不同時點
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>s</mi><mo>,</mo><mi>t</mi></mrow><annotation encoding="application/x-tex">s,t</annotation></semantics></math>，甲每格重抽，所以對所有
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>,</mo><mi>b</mi><mo>∈</mo><mo form="prefix" stretchy="false">{</mo><mn>0</mn><mo>,</mo><mn>1</mn><mo form="postfix" stretchy="false">}</mo></mrow><annotation encoding="application/x-tex">a,b\in\{0,1\}</annotation></semantics></math>，
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>X</mi><mi>s</mi></msub><mo>=</mo><mi>a</mi><mo>,</mo><msub><mi>X</mi><mi>t</mi></msub><mo>=</mo><mi>b</mi><mo form="postfix" stretchy="false">)</mo><mo>=</mo><mi>P</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>X</mi><mi>s</mi></msub><mo>=</mo><mi>a</mi><mo form="postfix" stretchy="false">)</mo><mi>P</mi><mo form="prefix" stretchy="false">(</mo><msub><mi>X</mi><mi>t</mi></msub><mo>=</mo><mi>b</mi><mo form="postfix" stretchy="false">)</mo><mi>.</mi></mrow><annotation encoding="application/x-tex">
+P(X_s=a,X_t=b)=P(X_s=a)P(X_t=b).
+</annotation></semantics></math> 乙把同一個
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>Z</mi><annotation encoding="application/x-tex">Z</annotation></semantics></math>
+用在兩格，故
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>=</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a=b</annotation></semantics></math>
+時聯合機率為
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mo form="prefix" stretchy="false">(</mo><mi>Z</mi><mo>=</mo><mi>a</mi><mo form="postfix" stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">P(Z=a)</annotation></semantics></math>，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>a</mi><mo>≠</mo><mi>b</mi></mrow><annotation encoding="application/x-tex">a\ne b</annotation></semantics></math>
+時為零。代入兩格皆為 1，甲得
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>16</mn></mrow><annotation encoding="application/x-tex">1/16</annotation></semantics></math>，乙得
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math>。把
+10 和 11 的機率各自加起來，兩邊的第一格邊際仍是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math>。</p>
+<p>現在把第一格為 1 當成已知條件。甲的第二格為 1 的條件機率是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>16</mn></mrow><annotation encoding="application/x-tex">1/16</annotation></semantics></math>
+除以
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math>，即
+1/4。乙用
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math>
+除以
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math>，得到
+1。觀察前一格時，乙對後一格多了一份資訊。</p>
+</section>
+<section id="marginals">
+<h2 data-topic-terms="相同邊際|same marginals">同一個邊際，不能直接算一串事件</h2>
+<p>如果只知道各格有封包的機率是
+1/4，甲、乙都符合，還有上一篇「四格只到一次」的模型也符合。要回答兩格都到達、前幾格至少一次，還需要說明值如何一起產生。建立模型時，應說清隨機量是每格重新抽，還是會被一整段共用。</p>
+</section>
+<section id="dependent-event-count">
+<h2 data-topic-terms="相依事件計數|交集和|計數分布|Sieve formula">
+相依事件的計數分布
+</h2>
+<p>把第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>i</mi><annotation encoding="application/x-tex">i</annotation></semantics></math> 格收到封包記為事件 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>A</mi><mi>i</mi></msub><annotation encoding="application/x-tex">A_i</annotation></semantics></math>，令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> 是前 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math> 格中發生的事件數。即使各格不獨立，仍可以用各重交集的<strong>機率和</strong>找出 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> 的分布。對每個 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>≥</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">j\ge 1</annotation></semantics></math>，將所有挑出 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 個不同格子的交集機率各加一次，記為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>j</mi></msub><annotation encoding="application/x-tex">S_j</annotation></semantics></math>：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mi>j</mi></msub><mo>=</mo><munder><mo>∑</mo><mrow><msub><mi>i</mi><mn>1</mn></msub><mo>&lt;</mo><mi>⋯</mi><mo>&lt;</mo><msub><mi>i</mi><mi>j</mi></msub></mrow></munder><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><msub><mi>A</mi><msub><mi>i</mi><mn>1</mn></msub></msub><mo>∩</mo><mi>⋯</mi><mo>∩</mo><msub><mi>A</mi><msub><mi>i</mi><mi>j</mi></msub></msub><mo stretchy="true" form="postfix">)</mo></mrow><mi>.</mi></mrow><annotation encoding="application/x-tex">S_j=\sum_{i_1&lt;\cdots&lt;i_j}P(A_{i_1}\cap\cdots\cap A_{i_j}).</annotation></semantics></math></p>
+<p><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>0</mn></msub><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">S_0=1</annotation></semantics></math>，因為不指定任何格子時，每個結果都符合。<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>j</mi></msub><annotation encoding="application/x-tex">S_j</annotation></semantics></math> 是把可能重疊的交集加起來，可能大於 1；它不是「恰有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 格」或「至少有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 格」的機率。交集機率要按同一次試驗的聯合模型求，不可任意用各格邊際相乘。</p>
+<h3>
+恰好發生：排除所有多發生的格子
+</h3>
+<p>先挑一組 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 格。令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math> 表示這組各格全都發生；想找的是「<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math> 發生，其他格一格也不發生」。從 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>B</mi><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">P(B)</annotation></semantics></math> 扣除 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>B</mi><annotation encoding="application/x-tex">B</annotation></semantics></math> 與任一未選格同時發生的機率，兩個未選格同時發生的項因而被扣了兩次，要加回；接著扣三格、加四格，按容斥交替到沒有更多未選格為止。</p>
+<p>再把每種選出的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 格都算一遍。恰有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 格的各種結果互斥，因此其機率可以直接相加。固定某一個 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 重交集時，只要起初挑出的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 格都在這 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 格中，這個交集就會出現一次，共有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mi>j</mi><mi>k</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><annotation encoding="application/x-tex">\binom{j}{k}</annotation></semantics></math> 種選法；由於額外加入 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>−</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">j-k</annotation></semantics></math> 格，符號為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>j</mi><mo>−</mo><mi>k</mi></mrow></msup><annotation encoding="application/x-tex">(-1)^{j-k}</annotation></semantics></math>。所以</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mo>=</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mi>k</mi></mrow><mi>n</mi></munderover><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>j</mi><mo>−</mo><mi>k</mi></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mi>j</mi><mi>k</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>S</mi><mi>j</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">P(X=k)=\sum_{j=k}^{n}(-1)^{j-k}\binom{j}{k}S_j.</annotation></semantics></math></p>
+<p>這個式子可用於 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>0</mn><mo>≤</mo><mi>k</mi><mo>≤</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">0\le k\le n</annotation></semantics></math>：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">k=n</annotation></semantics></math> 只留 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>n</mi></msub><annotation encoding="application/x-tex">S_n</annotation></semantics></math>；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">k=0</annotation></semantics></math> 則是 1 減掉所有格子的聯集機率。若只問「至少 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 格」，可由恰好各項加總，也能用另一個較短的式子（門檻從 1 到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>n</mi><annotation encoding="application/x-tex">n</annotation></semantics></math>）：</p>
+<p><math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>P</mi><mrow><mo stretchy="true" form="prefix">(</mo><mi>X</mi><mo>≥</mo><mi>k</mi><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><munderover><mo>∑</mo><mrow><mi>j</mi><mo>=</mo><mi>k</mi></mrow><mi>n</mi></munderover><msup><mrow><mo stretchy="true" form="prefix">(</mo><mi>−</mi><mn>1</mn><mo stretchy="true" form="postfix">)</mo></mrow><mrow><mi>j</mi><mo>−</mo><mi>k</mi></mrow></msup><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mrow><mi>j</mi><mo>−</mo><mn>1</mn></mrow><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><msub><mi>S</mi><mi>j</mi></msub><mi>.</mi></mrow><annotation encoding="application/x-tex">P(X\ge k)=\sum_{j=k}^{n}(-1)^{j-k}\binom{j-1}{k-1}S_j.</annotation></semantics></math></p>
+<p>從 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mi>n</mi></mrow><annotation encoding="application/x-tex">k=n</annotation></semantics></math> 往下看：「至少 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 格」可拆成「恰好 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>k</mi><annotation encoding="application/x-tex">k</annotation></semantics></math> 格」和「至少 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>+</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k+1</annotation></semantics></math> 格」兩種互斥情況。將兩種機率加起來：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>S</mi><mi>k</mi></msub><annotation encoding="application/x-tex">S_k</annotation></semantics></math> 只在第一項出現，係數為 1；<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>j</mi><mo>&gt;</mo><mi>k</mi></mrow><annotation encoding="application/x-tex">j&gt;k</annotation></semantics></math> 時兩項符號相反，扣完後按巴斯卡公式得到 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mi>j</mi><mi>k</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>−</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mrow><mi>j</mi><mo>−</mo><mn>1</mn></mrow><mi>k</mi></mfrac><mo stretchy="true" form="postfix">)</mo></mrow><mo>=</mo><mrow><mo stretchy="true" form="prefix">(</mo><mfrac linethickness="0"><mrow><mi>j</mi><mo>−</mo><mn>1</mn></mrow><mrow><mi>k</mi><mo>−</mo><mn>1</mn></mrow></mfrac><mo stretchy="true" form="postfix">)</mo></mrow></mrow><annotation encoding="application/x-tex">\binom{j}{k}-\binom{j-1}{k}=\binom{j-1}{k-1}</annotation></semantics></math>，所以較短式子成立。特別地，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">k=1</annotation></semantics></math> 就回到一般聯集的容斥。</p>
+<h3>
+算例｜每兩格都獨立，三格還是會連動
+</h3>
+<p>獨立擲兩次公平硬幣，用同一組結果決定三格：第一格在第一擲正面時收到，第二格在第二擲正面時收到，第三格在兩擲相同時收到。四個結果正正、正反、反正、反反各占 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math>，三格依序為 <code>111</code>、<code>100</code>、<code>010</code>、<code>001</code>。各格邊際都是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math>，任兩格同時收到只有 <code>111</code> 一種，機率均為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math>。但三格同時收到也是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math>，不是三個邊際相乘得到的 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">1/8</annotation></semantics></math>。</p>
+<p>故 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>1</mn></msub><mo>=</mo><mn>3</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">S_1=3/2</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>2</mn></msub><mo>=</mo><mn>3</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">S_2=3/4</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>3</mn></msub><mo>=</mo><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">S_3=1/4</annotation></semantics></math>。按恰好幾格的公式算整個分布：</p>
+<ul>
+<li>0 格：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>−</mo><msub><mi>S</mi><mn>1</mn></msub><mo>+</mo><msub><mi>S</mi><mn>2</mn></msub><mo>−</mo><msub><mi>S</mi><mn>3</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">1-S_1+S_2-S_3=0</annotation></semantics></math>。</li>
+<li>1 格：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>1</mn></msub><mo>−</mo><mn>2</mn><msub><mi>S</mi><mn>2</mn></msub><mo>+</mo><mn>3</mn><msub><mi>S</mi><mn>3</mn></msub><mo>=</mo><mn>3</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">S_1-2S_2+3S_3=3/4</annotation></semantics></math>。</li>
+<li>2 格：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>2</mn></msub><mo>−</mo><mn>3</mn><msub><mi>S</mi><mn>3</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">S_2-3S_3=0</annotation></semantics></math>。</li>
+<li>3 格：<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>3</mn></msub><mo>=</mo><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">S_3=1/4</annotation></semantics></math>。</li>
+</ul>
+<p>四項合為 1，且符合前面的四個結果。如果誤用三格獨立且成功率都是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math> 的二項模型，會得到恰有兩格的機率 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>3</mn><mi>/</mi><mn>8</mn></mrow><annotation encoding="application/x-tex">3/8</annotation></semantics></math>，但此例根本沒有只收到兩格的結果。</p>
+<article id="dependent-event-count-check" data-reader-check>
+<h3>
+自查｜只改第三格的觸發條件
+</h3>
+<p>仍獨立擲兩次公平硬幣。第一、二格分別在第一、二擲正面時收到；第三格這次改成<strong>兩擲不同時</strong>收到。設 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math> 為三格中收到的格數。請列出三個交集和 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>1</mn></msub><mo>,</mo><msub><mi>S</mi><mn>2</mn></msub><mo>,</mo><msub><mi>S</mi><mn>3</mn></msub></mrow><annotation encoding="application/x-tex">S_1,S_2,S_3</annotation></semantics></math>，再算恰有兩格與至少兩格收到的機率。這兩個機率在本題是否相同？說明理由。</p>
+<details class="note">
+<summary>
+核對答案
+</summary>
+<p>四種等可能結果正正、正反、反正、反反分別給 <code>110</code>、<code>101</code>、<code>011</code>、<code>000</code>。各格邊際仍為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">1/2</annotation></semantics></math>、每一對同時發生仍為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">1/4</annotation></semantics></math>，所以 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>1</mn></msub><mo>=</mo><mn>3</mn><mi>/</mi><mn>2</mn></mrow><annotation encoding="application/x-tex">S_1=3/2</annotation></semantics></math>、<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>2</mn></msub><mo>=</mo><mn>3</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">S_2=3/4</annotation></semantics></math>；<strong>三重交集變成空集合</strong>，因此 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>3</mn></msub><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">S_3=0</annotation></semantics></math>。恰有兩格為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>2</mn></msub><mo>−</mo><mn>3</mn><msub><mi>S</mi><mn>3</mn></msub><mo>=</mo><mn>3</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">S_2-3S_3=3/4</annotation></semantics></math>，至少兩格為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>S</mi><mn>2</mn></msub><mo>−</mo><mn>2</mn><msub><mi>S</mi><mn>3</mn></msub><mo>=</mo><mn>3</mn><mi>/</mi><mn>4</mn></mrow><annotation encoding="application/x-tex">S_2-2S_3=3/4</annotation></semantics></math>。兩者這次相同，因為沒有三格都收到的結果；在前例則不同。</p>
+</details>
+</article>
+</section>
+
+<section id="practice" data-reader-check>
+<h2>自查｜三格至少收到一次</h2>
+<p>分別算兩種模型前 3 格至少一次到達的機率。先用補事件算三格全為
+0，再說明哪一步可用乘法。</p>
+<details class="note"><summary>核對答案</summary><p>甲的三格都為 0 是
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo form="prefix" stretchy="false">(</mo><mn>3</mn><mi>/</mi><mn>4</mn><msup><mo form="postfix" stretchy="false">)</mo><mn>3</mn></msup><mo>=</mo><mn>27</mn><mi>/</mi><mn>64</mn></mrow><annotation encoding="application/x-tex">(3/4)^3=27/64</annotation></semantics></math>，所以至少一次為
+37/64。乙的三格都為 0 等價於
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>Z</mi><mo>=</mo><mn>0</mn></mrow><annotation encoding="application/x-tex">Z=0</annotation></semantics></math>，機率為
+3/4，所以至少一次是 1/4。甲用三次獨立抽取，乙用一次共用的抽取。</p></details>
+</section>
+
+<footer>
+<h2>來源與回讀</h2>
+<p id="ross-dependent-count-source">相依計數採 Sheldon M. Ross，<a href="https://shop.elsevier.com/books/introduction-to-probability-models/ross/978-0-12-375686-2">《Introduction to Probability Models》10e</a> §2.7，印刷頁 74–77（PDF 第 91–94 頁），特別是式（2.24）及其後的恰好、至少兩種公式。前述三格共用硬幣的算例與自查為本站自編。</p>
+<p>Bertsekas 與 Tsitsiklis《Introduction to Probability》2e
+§§2.5、2.7、6.1，Hajek《Random Processes for
+Engineers》§4.1。四格對照為本站自編，銜接〈固定時槽數，或等到第一次到達？〉的獨立重複試驗。 <a href="https://ocw.nycu.edu.tw/?p=62855&post_type=course_page">陽明交大隨機過程</a></p>
+<p><a href="/principle-explorer-pages/mathematics/conditional-expectation/#decks">聯合與邊際分布</a></p>
+<p><a href="/principle-explorer-pages/mathematics/stochastic-processes/lessons/bernoulli-and-random-walk/">讀下一篇</a> · <a href="/principle-explorer-pages/mathematics/stochastic-processes/time-dependence/">回單元目錄</a></p>
+</footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>

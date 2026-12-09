@@ -1,0 +1,77 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hamming 碼：把每種單錯配給不重複的症候｜原理探索所</title><meta name="description" content="用每種非零症候安排一欄，推導 Hamming 碼的長度、維度與距離。"><link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="/principle-explorer-pages/mathematics/number-theory/lesson-signposts.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"><style>main[data-article-body] math[display=block]{display:block;max-width:100%;overflow:auto;padding-block:.2rem}main[data-article-body] .scroll-table{max-width:100%;overflow-x:auto}main[data-article-body] .scroll-table table{width:100%;border-collapse:collapse}main[data-article-body] .scroll-table th,main[data-article-body] .scroll-table td{padding:.45em;border-bottom:1px solid #c9d6de}</style></head><body class="reading-width-pilot"><main data-article-body id="main"><header><p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/coding-theory/">編碼理論</a> / <a href="/principle-explorer-pages/mathematics/units/hamming-codes-and-bounds/">Hamming 碼與距離界</a> / 第 1 篇</p><h1>Hamming 碼：把每種單錯配給不重複的症候</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/lesson-binary-hamming-codes.svg" width="640" height="262" alt="七個位元位置對應七個互不重複的非零三位元症候，可以用症候找出單錯的位置。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end --><p class="lead"><strong>二元 Hamming 碼把所有非零的症候各用一次，分給不同的位元位置。</strong> 這樣，若傳輸中最多只有一位翻轉，零症候代表沒翻轉，每個非零症候則唯一指出一個位置。定位時比對的是檢查矩陣的直欄。症候跟哪一欄相同，就翻回那一欄對應的位元。</p>
+</header>
+<section id="construction" data-lesson-kind="definition"><span class="lesson-signpost">Definition｜定義</span><h2>檢查結果能替多少個位置編號？</h2>
+<p>令 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>r</mi><mo>≥</mo><mn>2</mn></mrow><annotation encoding="application/x-tex">r\ge2</annotation></semantics></math> 為同位檢查矩陣 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math> 的橫列數。前篇已證明：第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 位單錯時，症候就是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math> 的第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>j</mi><annotation encoding="application/x-tex">j</annotation></semantics></math> 直欄轉成橫列。因此各直欄必須非零，才不會把單錯判成無錯；各直欄也必須不同，才不會把兩個單錯位置混在一起。</p>
+<p>長度 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> 的二元圖樣有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mn>2</mn><mi>r</mi></msup><annotation encoding="application/x-tex">2^r</annotation></semantics></math> 種，扣掉全零後剩 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msup><mn>2</mn><mi>r</mi></msup><mo>−</mo><mn>1</mn></mrow><annotation encoding="application/x-tex">2^r-1</annotation></semantics></math> 種。把每個非零圖樣各放一次作為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math> 的直欄，得到長度 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>=</mo><msup><mn>2</mn><mi>r</mi></msup><mo>−</mo><mn>1</mn><mi>.</mi></mrow><annotation encoding="application/x-tex">
+n=2^r-1.
+</annotation></semantics></math> 合法碼字是所有滿足 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐜</mi><msup><mi>H</mi><mi>𝖳</mi></msup><mo>=</mo><mn>𝟎</mn></mrow><annotation encoding="application/x-tex">\mathbf cH^{\mathsf T}=\mathbf 0</annotation></semantics></math> 的向量，運算都在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>𝔽</mi><mn>2</mn></msub><annotation encoding="application/x-tex">\mathbb F_2</annotation></semantics></math> 上。由於 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>H</mi><annotation encoding="application/x-tex">H</annotation></semantics></math> 包含每個只在一個位置為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math> 的單位直欄，<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math> 條橫列彼此獨立，秩為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>r</mi><annotation encoding="application/x-tex">r</annotation></semantics></math>。所以合法碼字的空間有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>n</mi><mo>−</mo><mi>r</mi></mrow><annotation encoding="application/x-tex">n-r</annotation></semantics></math> 個自由係數，碼的維度是 <math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>k</mi><mo>=</mo><mi>n</mi><mo>−</mo><mi>r</mi><mo>=</mo><msup><mn>2</mn><mi>r</mi></msup><mo>−</mo><mn>1</mn><mo>−</mo><mi>r</mi><mi>.</mi></mrow><annotation encoding="application/x-tex">
+k=n-r=2^r-1-r.
+</annotation></semantics></math></p>
+</section>
+<section id="distance-three"><h2>為什麼最小距離剛好是三？</h2>
+<p>對任何二元向量，右乘 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msup><mi>H</mi><mi>𝖳</mi></msup><annotation encoding="application/x-tex">H^{\mathsf T}</annotation></semantics></math> 等於把它所有 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math> 所在位置的直欄做 XOR。因此：</p>
+<ul>
+<li><strong>重量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math> 不可能是合法碼字。</strong> 單獨一個直欄非零。</li>
+<li><strong>重量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math> 也不可能。</strong> 兩個不同直欄的 XOR 非零。</li>
+<li><strong>有重量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3</mn><annotation encoding="application/x-tex">3</annotation></semantics></math> 的合法碼字。</strong> 任取兩個不同的非零直欄 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐚</mi><mo>,</mo><mi>𝐛</mi></mrow><annotation encoding="application/x-tex">\mathbf a,\mathbf b</annotation></semantics></math>，其 XOR <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>𝐚</mi><mo>+</mo><mi>𝐛</mi></mrow><annotation encoding="application/x-tex">\mathbf a+\mathbf b</annotation></semantics></math> 非零，也和兩者都不同。因為每個非零圖樣都在表中，第三個圖樣也恰好是一個直欄。這三欄 XOR 為零，所以只在這三個位置填 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>1</mn><annotation encoding="application/x-tex">1</annotation></semantics></math> 就得到合法碼字。</li>
+</ul>
+<p>線性碼的最小距離等於最小非零重量，故 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>d</mi><mo>min</mo></msub><mo>=</mo><mn>3</mn></mrow><annotation encoding="application/x-tex">d_{\min}=3</annotation></semantics></math>。這也與單錯定位一致：沒有兩個合法碼字能各翻最多一位後，落到同一條接收向量。</p>
+</section>
+<section id="column-order"><h2>沿用原本的欄序，補齊缺少的兩個圖樣</h2>
+<p>前篇 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>C</mi><mn>3</mn></msub><annotation encoding="application/x-tex">C_3</annotation></semantics></math> 的檢查矩陣，依位置有五個直欄圖樣 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>110</mn><mo>,</mo><mn>101</mn><mo>,</mo><mn>100</mn><mo>,</mo><mn>010</mn><mo>,</mo><mn>001</mn></mrow><annotation encoding="application/x-tex">110,101,100,010,001</annotation></semantics></math>。保持它們的順序，在後面加上 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>011</mn><mo>,</mo><mn>111</mn></mrow><annotation encoding="application/x-tex">011,111</annotation></semantics></math>，七個非零圖樣便都出現：</p>
+<div class="scroll-table" role="region" aria-label="Hamming 碼的位元位置與檢查矩陣直欄" tabindex="0"><table data-reading-table="custom"><caption>Hamming 碼的位元位置與檢查矩陣直欄</caption>
+<colgroup>
+<col style="width: 9%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr class="header">
+<th scope="col">位元位置</th>
+<th scope="col" style="text-align: right;">1</th>
+<th scope="col" style="text-align: right;">2</th>
+<th scope="col" style="text-align: right;">3</th>
+<th scope="col" style="text-align: right;">4</th>
+<th scope="col" style="text-align: right;">5</th>
+<th scope="col" style="text-align: right;">6</th>
+<th scope="col" style="text-align: right;">7</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<th scope="row">直欄圖樣</th>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>110</mn><annotation encoding="application/x-tex">110</annotation></semantics></math></td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>101</mn><annotation encoding="application/x-tex">101</annotation></semantics></math></td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>100</mn><annotation encoding="application/x-tex">100</annotation></semantics></math></td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>010</mn><annotation encoding="application/x-tex">010</annotation></semantics></math></td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>001</mn><annotation encoding="application/x-tex">001</annotation></semantics></math></td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>011</mn><annotation encoding="application/x-tex">011</annotation></semantics></math></td>
+<td style="text-align: right;"><math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>111</mn><annotation encoding="application/x-tex">111</annotation></semantics></math></td>
+</tr>
+</tbody>
+</table></div>
+<p>用這張新表定義的是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="true" form="prefix">[</mo><mn>7</mn><mo>,</mo><mn>4</mn><mo stretchy="true" form="postfix">]</mo></mrow><annotation encoding="application/x-tex">[7,4]</annotation></semantics></math> Hamming 碼。第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>1</mn><mo>,</mo><mn>2</mn><mo>,</mo><mn>6</mn></mrow><annotation encoding="application/x-tex">1,2,6</annotation></semantics></math> 欄的 XOR 為 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>110</mn><mo>+</mo><mn>101</mn><mo>+</mo><mn>011</mn><mo>=</mo><mn>000</mn></mrow><annotation encoding="application/x-tex">110+101+011=000</annotation></semantics></math>，就是上面重量 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>3</mn><annotation encoding="application/x-tex">3</annotation></semantics></math> 的具體位置。查單錯位置時，必須用實際的欄序；只有刻意把欄號排成其二進位圖樣的碼表，才能直接把症候轉成位置編號。</p>
+</section>
+<!-- math-labs:article-link --><aside class="related-math-lab" aria-label="單元 Lab"><ul><li><a href="/principle-explorer-pages/mathematics/labs/coding-theory/hamming-miscorrection/">做 Lab · 為什麼檢查全過，資料還是錯的？</a></li></ul></aside><!-- /math-labs:article-link -->
+<section id="practice"><h2>自查｜症候看起來像位置，真的能直接讀嗎？</h2>
+<p>沿用上面的欄序，假設最多一位出錯。收到的症候是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>101</mn><annotation encoding="application/x-tex">101</annotation></semantics></math>，要翻第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math> 位還是第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>5</mn><annotation encoding="application/x-tex">5</annotation></semantics></math> 位？</p>
+<details class="note">
+<summary>
+核對理由
+</summary>
+<p>翻第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math> 位，因為這張表的第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>2</mn><annotation encoding="application/x-tex">2</annotation></semantics></math> 直欄才是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>101</mn><annotation encoding="application/x-tex">101</annotation></semantics></math>。雖然把 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>101</mn><annotation encoding="application/x-tex">101</annotation></semantics></math> 當成二進位整數會讀成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>5</mn><annotation encoding="application/x-tex">5</annotation></semantics></math>，但第 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>5</mn><annotation encoding="application/x-tex">5</annotation></semantics></math> 直欄在這張表上是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>001</mn><annotation encoding="application/x-tex">001</annotation></semantics></math>，不是 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mn>101</mn><annotation encoding="application/x-tex">101</annotation></semantics></math>。</p>
+</details>
+</section>
+<section id="sources" data-lesson-kind="links"><span class="lesson-signpost">Links｜回讀與來源</span><h2>教材與銜接</h2>
+<p>Raymond Hill，《A First Course in Coding Theory》，Oxford University Press，1986 年初版修正重印本，第 8 章印刷頁 81–84（PDF 第 92–95 頁）、Theorem 8.2；另見印刷頁 85–86 的 Theorem 8.4。欄序沿用本站前篇並補齊；自查為本站自編。下一篇用漢明球說明這些單錯能占滿多少接收空間。</p>
+<p>需要回顧：<a href="/principle-explorer-pages/mathematics/coding-theory/single-error-syndrome-decoding/#columns">症候與檢查矩陣直欄</a></p></section></main><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

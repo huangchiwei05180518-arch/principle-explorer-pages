@@ -1,0 +1,111 @@
+/* See lesson-visuals/README.md for the equivalent standalone SVG palette. */
+:root {
+  --algorithm-plot: transparent;
+  --algorithm-paper: #fbf7ef;
+  --algorithm-node: #e0ece7;
+  --algorithm-cool: #dce9ef;
+  --algorithm-grid: #b0bdb7;
+  --algorithm-edge: #506863;
+  --algorithm-label: #20352e;
+  --algorithm-active: #176b54;
+  --algorithm-focus: #985014;
+  --algorithm-warning: #9a4239;
+}
+
+body.course-unified main[data-article-body] :is(figure.algorithm-map,figure.algorithm-chart,figure.algorithm-step-figure) {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.algorithm-map .algorithm-map-graphic {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: none;
+  block-size: auto;
+  background: transparent;
+  font: 650 1rem system-ui, sans-serif;
+}
+.algorithm-map-graphic .algorithm-edges {
+  fill: none;
+  stroke: var(--algorithm-edge);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+.algorithm-map-graphic marker path {
+  fill: var(--algorithm-edge);
+}
+.algorithm-map-graphic .algorithm-nodes circle {
+  fill: var(--algorithm-node);
+  stroke: var(--algorithm-edge);
+  stroke-width: 2;
+}
+.algorithm-map-graphic .algorithm-nodes text {
+  fill: var(--algorithm-label);
+  font-weight: 700;
+  text-anchor: middle;
+  dominant-baseline: central;
+}
+.algorithm-map-graphic .algorithm-costs text {
+  fill: var(--algorithm-focus);
+  font-weight: 700;
+  paint-order: stroke;
+  stroke: var(--course-paper, var(--algorithm-paper));
+  stroke-width: 3px;
+}
+.algorithm-map-graphic .algorithm-costs [data-negative-cost] {
+  fill: var(--algorithm-warning);
+}
+
+figure.algorithm-chart {
+  background: transparent;
+  padding: 0;
+  border: 0;
+}
+figure.algorithm-chart > img {
+  display: block;
+  max-inline-size: 100%;
+  block-size: auto;
+  margin-inline: auto;
+}
+.algorithm-chart-plot {
+  padding: clamp(.7rem, 2vw, 1rem);
+  background: transparent;
+  color: var(--algorithm-label);
+}
+.algorithm-chart :is(.scale, .comparison-scale) {
+  color: var(--algorithm-edge);
+}
+.algorithm-chart :is(.rail, .comparison-rail) {
+  border-right-color: var(--algorithm-grid);
+  background-image: linear-gradient(to right, var(--algorithm-grid) 1px, transparent 1px);
+}
+.algorithm-chart .comparison-rail {
+  background-size: calc(100% / 7) 100%;
+}
+.algorithm-chart .rail i {
+  background: var(--algorithm-active);
+}
+.algorithm-chart .comparison-rail span,
+.algorithm-chart .mass-track span {
+  background-color: var(--algorithm-active);
+  border-color: var(--algorithm-label);
+  border-radius: 0;
+  color: #fffdf6;
+}
+.algorithm-chart .comparison-rail [data-replacement],
+.algorithm-chart .mass-track .box-a {
+  background-color: var(--algorithm-focus);
+}
+.algorithm-chart .comparison-rail [data-original],
+.algorithm-chart .mass-track .box-c {
+  background-color: var(--algorithm-edge);
+}
+.algorithm-chart .mass-track .box-d {
+  background-color: var(--algorithm-label);
+}
+.algorithm-chart .mass-track .vacant {
+  background-color: transparent;
+  border-color: var(--algorithm-edge);
+  color: var(--algorithm-label);
+}

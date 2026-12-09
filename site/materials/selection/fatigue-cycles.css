@@ -1,0 +1,27 @@
+/* Local diagrams retain the course's ordinary reading rails. All lesson controls are native. */
+.fatigue .fg-plate{border:1px solid #b5c8bd;background:#fff;border-radius:.8rem;padding:clamp(.55rem,2vw,1rem);margin-block:1.15rem}
+.fatigue .fg-plate svg{width:min(100%,25rem);margin:.35rem auto;color:#173f39}
+.fatigue .fg-plate svg text{font:16px system-ui,"Noto Sans TC",sans-serif;fill:#254a40;font-variant-numeric:tabular-nums}
+.fatigue .fg-plate figcaption{line-height:1.6;border-top:1px solid #dce5de;padding-top:.5rem}
+.fatigue .fg-axes{stroke:#586f64;stroke-width:1.3;fill:none}
+.fatigue .fg-grid{stroke:#dbe4dc;stroke-width:1;fill:none}
+.fatigue .fg-mid{stroke:#60736a;stroke-width:1.3;stroke-dasharray:2.4 3.8;fill:none}
+.fatigue .fg-trace,.fatigue .fg-compare{stroke:#12685b;fill:none;stroke-width:3;stroke-linejoin:round}
+.fatigue .fg-compare{stroke:#96511c;stroke-dasharray:6 4;stroke-width:2.6}
+.fatigue .fg-dot{fill:#202a30;stroke:#fff;stroke-width:1.2}
+.fatigue .fg-run{fill:white;stroke:#754220;stroke-width:1.9}
+.fatigue .fg-run path{fill:none}
+.fatigue .fg-metal{fill:#e3eee7;stroke:#587468;stroke-width:1.3}
+.fatigue .fg-surface{fill:url(#crack-hatch);stroke:#7e4522;stroke-width:1.9}
+.fatigue .fg-tag{display:table;background:#eaf2ed;color:#2d5545;padding:.15rem .55rem;border-radius:.3rem;font-weight:650;font-size:.9rem}
+.fatigue .fg-toggle{display:flex;align-items:center;gap:.5rem;min-height:44px;width:fit-content;max-width:100%;cursor:pointer;color:#17483d;font-weight:650}
+.fatigue .fg-toggle input{appearance:auto;inline-size:1.15rem;block-size:1.15rem;margin:0;accent-color:#176355}
+.fatigue .fg-optional{display:none}
+.fatigue .fg-cycles:has(#show-b:checked) polyline.fg-optional{display:inline}
+.fatigue .fg-cycles:has(#show-b:checked) span.fg-optional{display:inline}
+.fatigue .fg-key{font-weight:650}
+.fatigue .fg-a{color:#155d52}.fatigue .fg-b{color:#864518}
+.fatigue summary{min-height:44px}
+@media print{.fatigue .fg-optional{display:inline!important}.fatigue .fg-toggle{display:none}}
+
+@media(max-width:420px){.fatigue .fg-plate svg text{font-size:18px}}

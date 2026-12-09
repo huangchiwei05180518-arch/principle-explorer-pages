@@ -1,0 +1,85 @@
+.algorithm-step-figure .algorithm-trace-graphic {
+  display: block;
+  inline-size: 100%;
+  max-inline-size: 33.75rem;
+  block-size: auto;
+  margin-inline: auto;
+  font: 650 1rem system-ui, sans-serif;
+  text-anchor: middle;
+}
+.algorithm-step-figure .algorithm-trace-graphic [data-step-mark] {
+  fill: inherit;
+  stroke: none;
+}
+.algorithm-step-figure .step-figure-controls {
+  gap: .35rem;
+}
+.algorithm-step-figure .step-figure-controls button {
+  padding-inline: .52rem;
+}
+body.course-unified main figure.algorithm-step-figure[data-step-workspace].is-step-figure {
+  display: grid;
+  grid-template-areas: "plot" "steps" "legend";
+  gap: .55rem 1.25rem;
+  align-items: start;
+}
+.algorithm-step-figure[data-step-workspace] > .algorithm-trace-graphic {
+  grid-area: plot;
+  max-inline-size: none;
+}
+.algorithm-step-figure[data-step-workspace] > figcaption {
+  grid-area: legend;
+  margin: 0;
+}
+.algorithm-step-figure .step-figure-side {
+  grid-area: steps;
+  min-inline-size: 0;
+}
+.algorithm-step-figure .step-figure-side .step-figure-controls,
+.algorithm-step-figure .step-figure-side .step-figure-panels {
+  margin: 0;
+}
+.algorithm-step-figure .step-figure-side .step-figure-panels > li {
+  border: 0;
+  padding: .45rem 0 0;
+}
+.algorithm-step-figure .step-figure-side .step-figure-panels p {
+  margin: 0;
+}
+.algorithm-step-figure .step-figure-side .figure-actions {
+  justify-content: start;
+  margin: .55rem 0 0;
+}
+.algorithm-step-figure[data-step-workspace=""] .step-figure-controls button {
+  flex: 1 0 auto;
+  padding-inline: .3rem;
+  white-space: nowrap;
+}
+.algorithm-step-figure[data-step-workspace="sequential"] .step-figure-controls {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: .55rem;
+}
+.algorithm-step-figure .step-figure-counter {
+  font-size: .875rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+body.course-unified .algorithm-step-figure .step-figure-controls button[aria-disabled="true"] {
+  color: var(--course-muted, #53675d);
+  background: var(--course-soft, #edf2e9);
+  cursor: default;
+}
+@media (min-width: 720px) {
+  body.course-unified main figure.algorithm-step-figure[data-step-workspace].is-step-figure {
+    grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr);
+    grid-template-areas: "plot steps" "legend steps";
+    align-content: start;
+  }
+}
+@media print {
+  .algorithm-step-figure[data-step-workspace="sequential"] .step-figure-controls {
+    display: none;
+  }
+}

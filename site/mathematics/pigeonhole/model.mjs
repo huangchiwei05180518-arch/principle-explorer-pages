@@ -1,0 +1,6 @@
+function integer(n,lo,hi){if(!Number.isInteger(n)||n<lo||n>hi)throw new RangeError(`integer ${lo}..${hi} required`);}
+export function guarantee(n,m){integer(n,0,10000);integer(m,1,1000);return Math.ceil(n/m);}
+export function analyze(assignments,m){integer(m,1,100);if(!Array.isArray(assignments)||assignments.length>10000)throw new RangeError('assignments');const bins=Array.from({length:m},()=>[]);assignments.forEach((v,i)=>{integer(v,0,m-1);bins[v].push(i+1);});const max=Math.max(...bins.map(x=>x.length));return{bins,max,bound:guarantee(assignments.length,m),witness:bins.find(x=>x.length===max)};}
+export function balanced(n,m){guarantee(n,m);return Array.from({length:n},(_,i)=>i%m);}
+export function prefixWitness(values){if(!Array.isArray(values)||values.length<1||values.length>30||values.some(x=>!Number.isInteger(x)||Math.abs(x)>10000))throw new RangeError('1..30 small integers');const n=values.length,sums=[0],residues=[0],seen=new Map([[0,0]]);let pair=null;for(let j=1;j<=n;j++){sums.push(sums[j-1]+values[j-1]);const r=((sums[j]%n)+n)%n;residues.push(r);if(pair===null&&seen.has(r))pair=[seen.get(r),j];if(!seen.has(r))seen.set(r,j);}const[i,j]=pair;return{sums,residues,i,j,segment:values.slice(i,j),sum:sums[j]-sums[i],n};}
+export function oddPart(x){integer(x,1,100000);while(x%2===0)x/=2;return x;}

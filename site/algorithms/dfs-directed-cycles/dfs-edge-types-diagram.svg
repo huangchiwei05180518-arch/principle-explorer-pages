@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 244" width="340" height="244" role="img" aria-labelledby="t d">
+<title id="t">從 DFS 森林讀出前向邊和交叉邊</title><desc id="d">第一次從 A 開始，樹邊 A 到 B、B 到 C、A 到 D。A 到 C 是前向邊，D 到 C 是同一棵樹不同支的交叉邊。A 完成後才從 E 開始，E 到 C 是不同棵樹之間的交叉邊。</desc>
+<defs>
+<marker id="tree" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#24394f"/></marker>
+<marker id="other" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#794115"/></marker>
+</defs>
+<rect x="1" y="1" width="338" height="242" rx="14" fill="#f6f9fc" stroke="#d4e0eb"/>
+<g font-family="system-ui,sans-serif" fill="#172b40">
+<text x="16" y="25" font-size="15" font-weight="bold">先從 A 開始，再從 E 開始</text>
+<g fill="none" stroke="#24394f" stroke-width="2.8" marker-end="url(#tree)">
+<path d="M111 67L72 105"/><path d="M132 68L171 105"/><path d="M58 137L58 176"/>
+</g>
+<g fill="none" stroke="#794115" stroke-width="2.4" stroke-dasharray="5 4" marker-end="url(#other)">
+<path d="M106 54Q14 59 47 177"/><path d="M167 128L74 184"/><path d="M276 72Q296 213 76 196"/>
+</g>
+<g fill="#fff" stroke="#24394f" stroke-width="2">
+<circle cx="121" cy="54" r="15"/><circle cx="58" cy="120" r="15"/><circle cx="182" cy="120" r="15"/><circle cx="58" cy="194" r="15"/><circle cx="272" cy="55" r="15"/>
+</g>
+<g font-size="16" font-weight="bold" text-anchor="middle">
+<text x="121" y="60">A</text><text x="58" y="126">B</text><text x="182" y="126">D</text><text x="58" y="200">C</text><text x="272" y="61">E</text>
+</g>
+<g font-size="14" fill="#65350d">
+<text x="8" y="158">前向</text><text x="124" y="170">交叉</text><text x="245" y="195">交叉</text>
+</g>
+<text x="16" y="230" font-size="14">實線是樹邊；虛線不屬於 DFS 樹。</text>
+</g>
+</svg>

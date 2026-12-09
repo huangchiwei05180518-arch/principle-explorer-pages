@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>UVM 驗證實務｜原理探索所</title><meta name="description" content="在同一個緩衝器上用 UVM 管理交易、元件設定、分析連線與完成判定。"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/unit-page.css"><link rel="stylesheet" href="/principle-explorer-pages/courses/entry.css"><link rel="stylesheet" href="/principle-explorer-pages/systemverilog/course.css"><link rel="stylesheet" href="/principle-explorer-pages/systemverilog/curriculum.css"></head>
+<body class="unit-index course-index sv-course" data-atlas-domain="domain-cs"><main class="unit-page course-portal" data-course-portal="uvm">
+<header class="unit-intro" data-course-hero>
+  <div class="course-hero-copy">
+    <h1>UVM <span>驗證實務</span></h1>
+    <p class="unit-summary">沿用同一個 Ready/Valid 緩衝器，從驅動、監看和比對開始，做到重設回歸與暫存器模型驗證。</p>
+    <p class="unit-count">7 個單元 · 11 篇課文<span> · 3 個 Lab</span></p>
+    <nav class="directory-actions" aria-label="課程操作"><a href="/principle-explorer-pages/systemverilog/uvm-completion/" class="unit-link">讀第一篇</a><a href="#unit-directory" class="unit-link">單元目錄</a><a href="#lab-directory" class="unit-link">實作目錄</a><a href="#course-guide" class="unit-link">先備自評</a></nav>
+    <a class="course-resume" data-course-resume hidden href="#unit-directory">
+      <span class="course-resume-label">繼續閱讀</span>
+      <strong data-resume-title></strong>
+      <span data-resume-section></span>
+    </a>
+  </div>
+  <figure class="course-preview course-preview--flow">
+  <figcaption>同一筆交易，經過兩條路</figcaption>
+  <div class="hardware-flow-track">
+    <p>送出刺激</p>
+    <ol aria-label="刺激路徑">
+      <li>Sequence</li><li>Sequencer</li><li>Driver</li><li>DUT</li>
+    </ol>
+  </div>
+  <div class="hardware-flow-track hardware-flow-track--observe">
+    <p>觀測結果</p>
+    <ol aria-label="觀測路徑">
+      <li>DUT</li><li>Monitor</li><li>Scoreboard</li>
+    </ol>
+  </div>
+  <a class="course-preview-link" href="/principle-explorer-pages/systemverilog/uvm-completion/#roles">看角色如何接線</a>
+</figure>
+</header>
+<div class="course-preflight">
+<p><strong>先備</strong> 會讀類別和 handle，能從上升緣辨認一次 Ready/Valid 握手。</p>
+<p><strong>第一次接觸 UVM</strong> 可先做<a href="#course-guide">先備自評</a>，核對 driver、monitor 和 scoreboard 各自記錄什麼。</p>
+</div>
+<section class="unit-section unit-directory" id="unit-directory"><h2>單元目錄</h2>
+<section class="course-stage" aria-labelledby="foundations">
+<div class="course-stage-copy"><h3 id="foundations">先把驗證環境接好</h3><p>從最小 UVM 開始，接好設定、代理和觀測路徑，最後核對測試何時能結束。</p></div>
+<div class="course-stage-body">
+<ol id="curriculum-directory" data-directory="units" data-stage-start="1" start="1" aria-labelledby="foundations">
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/uvm-completion/"><span class="directory-number">01</span><span class="directory-copy"><strong>最小 UVM 與測試收尾</strong><span class="directory-note">把最後一次輸入、輸出比對與沒有多送的收尾觀察分開。</span></span><span class="directory-meta"><span class="directory-count">1 篇</span><span class="directory-estimate">正文 約 5 分鐘內</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/uvm-config/"><span class="directory-number">02</span><span class="directory-copy"><strong>UVM 設定與介面綁定</strong><span class="directory-note">用明確的型別、元件路徑與欄位，設定同一份虛擬介面並排除錯誤。</span></span><span class="directory-meta"><span class="directory-count">1 篇</span><span class="directory-estimate">正文 約 5 分鐘內</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/uvm-agent/"><span class="directory-number">03</span><span class="directory-copy"><strong>UVM 主動與被動代理</strong><span class="directory-note">重用同一套監看，讓一個代理驅動，並避免交易帳重算同一個上升緣。</span></span><span class="directory-meta"><span class="directory-count">1 篇</span><span class="directory-estimate">正文 約 5 分鐘內</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/uvm-factory/"><span class="directory-number">04</span><span class="directory-copy"><strong>UVM Factory 與覆寫範圍</strong><span class="directory-note">選擇替換一個監看器或所有匹配的建立請求，分清直接建構不經 Factory。</span></span><span class="directory-meta"><span class="directory-count">1 篇</span><span class="directory-estimate">正文 約 5 分鐘內</span></span></a></li>
+<li><a class="directory-row" href="/principle-explorer-pages/systemverilog/uvm-analysis-fifo/"><span class="directory-number">05</span><span class="directory-copy"><strong>UVM 分析 FIFO 與消費完成</strong><span class="directory-note">區分發布、取出、核對完成，避免佇列清空時提前結束測試。</span></span><span class="directory-meta"><span class="directory-count">1 篇</span><span class="directory-estimate">正文 約 5 分鐘內</span></span></a></li>
+</ol>
+<a class="sv-lab-entry" href="/principle-explorer-pages/uvm/capstone/"><span>Lab 01</span><strong>替換監看器並驗證測試收尾</strong></a>
+</div>
+</section>
+<section class="course-stage" aria-labelledby="stimulus-directory">
+<div class="course-stage-copy"><h3 id="stimulus-directory">協調刺激與執行階段</h3><p>讓資料和下游控制兩路序列一起重現同拍進出。</p></div>
+<div class="course-stage-body">
+<ol data-directory="units" data-stage-start="6" start="6" aria-labelledby="stimulus-directory">
+<li><a class="directory-row" href="/principle-explorer-pages/uvm/stimulus/"><span class="directory-number">06</span><span class="directory-copy"><strong>交易、虛擬序列與驗證環境</strong><span class="directory-note">從一筆交易的回應出發，讓兩個 sequencer 協力重現同拍進出。</span></span><span class="directory-meta"><span class="directory-count">3 篇</span><span class="directory-estimate">正文 約 5–15 分鐘</span></span></a></li>
+</ol><a class="sv-lab-entry" href="/principle-explorer-pages/uvm/stimulus-lab/"><span>Lab 02</span><strong>協調兩路序列，核對同拍進出</strong></a>
+</div>
+</section>
+<section class="course-stage" aria-labelledby="verification-directory">
+<div class="course-stage-copy"><h3 id="verification-directory">驗收回歸與暫存器</h3><p>用正常交付、同拍進出與重設取消驗證交易帳，再核對 RAL 鏡像。</p></div>
+<div class="course-stage-body">
+<ol data-directory="units" data-stage-start="7" start="7" aria-labelledby="verification-directory">
+<li><a class="directory-row" href="/principle-explorer-pages/uvm/verification/"><span class="directory-number">07</span><span class="directory-copy"><strong>資料比對、覆蓋回歸與暫存器模型</strong><span class="directory-note">驗證 Ready/Valid 環境的重設規格與覆蓋，再以小型暫存器驗證 frontdoor 與鏡像。</span></span><span class="directory-meta"><span class="directory-count">3 篇</span><span class="directory-estimate">正文 約 5–15 分鐘</span></span></a></li>
+</ol><a class="sv-lab-entry" href="/principle-explorer-pages/uvm/validation-lab/"><span>Lab 03</span><strong>收斂三情境回歸與驗證 RAL 鏡像</strong></a>
+</div>
+</section>
+<p class="directory-time-note">單元時間按正文文字量粗估，約以每分鐘 225 個中文字當量計算，不含選讀、逐步推導、程式操作與練習。</p>
+</section>
+<section class="unit-section" id="lab-directory"><h2>實作目錄</h2>
+<ol class="course-lab-directory">
+<li><a href="/principle-explorer-pages/uvm/capstone/"><span>Lab 01</span><strong>替換監看器並驗證測試收尾</strong></a></li>
+<li><a href="/principle-explorer-pages/uvm/stimulus-lab/"><span>Lab 02</span><strong>協調兩路序列，核對同拍進出</strong></a></li>
+<li><a href="/principle-explorer-pages/uvm/validation-lab/"><span>Lab 03</span><strong>收斂三情境回歸與驗證 RAL 鏡像</strong></a></li>
+</ol>
+</section>
+<section class="unit-section unit-guide" id="course-guide"><h2>進 UVM 前先核對</h2>
+<p>單格緩衝器原本存著 2。下一個上升緣沒有重設，入口的資料是 9，入口與出口都完成握手。請先寫下 monitor 在入口與出口各記什麼，以及 scoreboard 比完之後還欠哪一筆。</p>
+<details class="reading-check"><summary>核對入口、出口與待交資料</summary>
+<p>入口記收到 9，出口記交付 2。Scoreboard 用先前收到的 2 核對出口，再把新收的 9 留在待交佇列。9 的入口握手已完成。等後續的出口握手，才有一筆可與 9 核對的輸出。</p></details>
+<p>如果卡在同拍收送，先看<a href="/principle-explorer-pages/systemverilog/lessons/ready-valid-buffer/#elastic-buffer-replace">緩衝器的第 5 拍</a>。若卡在誰來記錄，回看<a href="/principle-explorer-pages/systemverilog/lessons/interface-testbench/#topic-1">測試台分工</a>。不熟悉 handle 時，可從<a href="/principle-explorer-pages/systemverilog/lessons/objects-and-transactions/#topic-1">物件與參照</a>補起。能說出三份紀錄後，接著讀<a href="/principle-explorer-pages/systemverilog/uvm-completion/">最小 UVM 與測試收尾</a>。</p>
+<p>課文引用 Accellera UVM 1.2 指南說明元件角色與使用方式，也參考 <a href="https://verificationacademy.com/cookbook/">Verification Academy《UVM Cookbook》</a> 的設計方法。Lab 的編譯步驟以 UVM 2020.3.1 參考實作為準。<a href="https://accellera.org/downloads/standards/uvm">查閱 Accellera 指南與版本</a>。</p></section>
+<footer class="unit-footer"><a href="/principle-explorer-pages/courses/#domain-cs" class="unit-link">返回資工課程</a></footer>
+</main><script defer src="/principle-explorer-pages/course-ui.js"></script><script defer src="/principle-explorer-pages/course-tools.js"></script></body></html>

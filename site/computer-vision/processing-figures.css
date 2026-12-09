@@ -1,0 +1,80 @@
+:root {
+  --cv-font: system-ui, sans-serif;
+  --cv-ink: #20352e;
+  --cv-muted: #465e55;
+  --cv-line: #687e74;
+  --cv-paper: #fbf8f1;
+  --cv-on-dark: #fffdf6;
+  --cv-on-light: #101819;
+  --cv-clear: transparent;
+  --cv-pixel: #f2eee6;
+  --cv-slate: #e1e8e8;
+  --cv-signal: #a8d9c1;
+  --cv-accent: #216954;
+  --cv-alternate: #d4c9e6;
+  --cv-violet: #694685;
+  --cv-warm: #f4d1a6;
+  --cv-ochre: #905014;
+  --cv-blue: #345f83;
+  --cv-ice: #c7deef;
+  --cv-rose: #edd8e8;
+}
+/* End of shared SVG palette. */
+
+#processing-example > svg,
+.cv-static-comparison > svg {
+  display: block;
+  inline-size: 100%;
+  block-size: auto;
+}
+
+svg[data-cv-diagram] {
+  background: transparent;
+  font-family: var(--cv-font);
+}
+
+body.course-unified main[data-article-body] figure:has(> svg[data-cv-diagram]),
+main[data-article-body] figure:has(> svg[data-cv-diagram]) {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+
+body.course-unified .figure-dialog:has([data-cv-diagram]) .figure-zoom-area {
+  background: transparent;
+  border-color: transparent;
+}
+
+html body.course-reader main[data-article-body] nav.cv-reading-jumps {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  margin-block: -.25rem .7rem;
+}
+
+.cv-unit-preview,
+body.course-unified .cv-course-preview img {
+  display: block;
+  width: 100%;
+  max-height: 132px;
+  height: auto;
+  object-fit: contain;
+}
+.cv-unit-preview {
+  margin: .65rem 0 .25rem;
+  max-width: 520px;
+}
+body.course-unified .cv-course-preview {
+  background: transparent;
+  border: 0;
+  padding: 0;
+}
+
+html body main.course-portal .cv-course-preview figcaption,
+html body main.course-portal .cv-course-preview a.course-preview-link {
+  color: var(--cv-ink);
+}
+html body main.course-portal .cv-course-preview a:focus-visible {
+  outline-color: var(--cv-accent);
+}

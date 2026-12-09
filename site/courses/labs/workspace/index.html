@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="按課程進入工程實驗，操作資源受限排程與 CMOS 組合電路。">
+  <title>工程實驗工作區｜原理探索所</title>
+  <link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+  <link rel="stylesheet" href="./workspace.css?v=u2-menu-1">
+  <link rel="stylesheet" href="./u2-native-editor.css?v=2">
+  <script type="module" src="./workspace.mjs?v=u2-native-2"></script>
+<style>#ordinary-scheduling[hidden],#hu-scheduling[hidden],#force-scheduling[hidden]{display:none}#ordinary-scheduling,#hu-scheduling,#force-scheduling{margin:.4rem .35rem}</style>
+</head>
+<body class="bench-page">
+<main class="bench" id="main">
+  <header class="bench-header">
+    <a id="workspace-back" href="/principle-explorer-pages/courses/labs/#engineering">← 實驗總覽</a>
+    <a class="bench-context" href="/principle-explorer-pages/courses/labs/circuit/">自己組電路與分析</a>
+    <a class="bench-context" id="ordinary-scheduling" href="../u2-resource-scheduling/editor/?example=l11" hidden>開啟新版最早／最晚排程</a>
+    <a class="bench-context" id="hu-scheduling" href="../u2-resource-scheduling/editor/?example=l11&amp;mode=hu&amp;op=v6" hidden>開啟新版 Hu 排程</a>
+    <a class="bench-context" id="force-scheduling" href="../u2-resource-scheduling/editor/?example=l11&amp;mode=force&amp;deadline=4&amp;op=v6" hidden>開啟新版 Force 排程</a>
+    <h1 id="workspace-title">工程實驗工作區</h1>
+    <div class="bench-context" id="workspace-context">
+      <span id="current-unit" hidden></span>
+      <a id="course-entry" hidden></a>
+    </div>
+    <div class="bench-navigation">
+      <label class="bench-sr" for="experiment">選擇實驗</label>
+      <select id="experiment" hidden></select>
+      <label id="u2-case-field" class="bench-subnavigation" hidden><span>U2 例題</span>
+        <select id="u2-case" aria-label="U2 例題"></select>
+      </label>
+    </div>
+  </header>
+  <section class="bench-stage" aria-label="目前實驗">
+    <button id="view-mode" class="bench-view-mode" type="button" hidden>進階檢視</button>
+    <div id="controls" class="bench-controls"></div>
+    <div class="bench-visual">
+      <nav id="view-tabs" class="bench-tabs" aria-label="圖解視圖" hidden></nav>
+      <div id="graphs" class="bench-graphs"></div>
+    </div>
+    <div id="feedback" class="bench-feedback" role="status" aria-atomic="true"></div>
+    <div class="bench-actions">
+      <div id="exports" class="bench-exports"></div>
+      <button type="button" id="share-state" hidden>複製狀態連結</button>
+      <span id="share-message" class="bench-share-message" role="status" hidden></span>
+      <label id="share-manual" class="bench-share-manual" hidden>狀態連結
+        <input type="text" id="share-url" readonly>
+      </label>
+    </div>
+  </section>
+  <section id="u2-editor-host" aria-label="自訂排程與結果" hidden></section>
+  <noscript><p>這個工作區需要 JavaScript 才能切換實驗。</p></noscript>
+</main>
+</body></html>

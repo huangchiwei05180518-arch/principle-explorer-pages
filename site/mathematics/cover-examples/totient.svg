@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<title>The four residues 1, 5, 7, and 11 are coprime to 12 and invertible modulo 12.</title>
+<defs>
+<marker id="tip0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#17695f" stroke-width="2"/></marker>
+<marker id="tip1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#9a5728" stroke-width="2"/></marker>
+<marker id="tip2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#ad4c4b" stroke-width="2"/></marker>
+</defs>
+<rect x="0.00" y="0.00" width="640.00" height="262.00" fill="#edf4ef" stroke="none" stroke-width="2"/>
+<circle cx="213.00" cy="130.00" r="91" fill="#edf4ef" stroke="#c8d9d1" stroke-width="2"/>
+<text x="213.00" y="139.00" text-anchor="middle" font-size="26" fill="#4d675d" font-weight="620">Mod 12</text>
+<circle cx="213.00" cy="38.00" r="17" fill="#edf4ef" stroke="#c8d9d1" stroke-width="2"/>
+<text x="213.00" y="45.00" text-anchor="middle" font-size="21" fill="#4d675d" font-weight="620">0</text>
+<circle cx="259.00" cy="50.33" r="17" fill="#17695f" stroke="#17695f" stroke-width="2"/>
+<text x="259.00" y="57.33" text-anchor="middle" font-size="21" fill="#fff9ef" font-weight="620">1</text>
+<circle cx="292.67" cy="84.00" r="17" fill="#edf4ef" stroke="#c8d9d1" stroke-width="2"/>
+<text x="292.67" y="91.00" text-anchor="middle" font-size="21" fill="#4d675d" font-weight="620">2</text>
+<circle cx="305.00" cy="130.00" r="17" fill="#edf4ef" stroke="#c8d9d1" stroke-width="2"/>
+<text x="305.00" y="137.00" text-anchor="middle" font-size="21" fill="#4d675d" font-weight="620">3</text>
+<circle cx="292.67" cy="176.00" r="17" fill="#edf4ef" stroke="#c8d9d1" stroke-width="2"/>
+<text x="292.67" y="183.00" text-anchor="middle" font-size="21" fill="#4d675d" font-weight="620">4</text>
+<circle cx="259.00" cy="209.67" r="17" fill="#17695f" stroke="#17695f" stroke-width="2"/>
+<text x="259.00" y="216.67" text-anchor="middle" font-size="21" fill="#fff9ef" font-weight="620">5</text>
+<circle cx="213.00" cy="222.00" r="17" fill="#edf4ef" stroke="#c8d9d1" stroke-width="2"/>
+<text x="213.00" y="229.00" text-anchor="middle" font-size="21" fill="#4d675d" font-weight="620">6</text>
+<circle cx="167.00" cy="209.67" r="17" fill="#17695f" stroke="#17695f" stroke-width="2"/>
+<text x="167.00" y="216.67" text-anchor="middle" font-size="21" fill="#fff9ef" font-weight="620">7</text>
+<circle cx="133.33" cy="176.00" r="17" fill="#edf4ef" stroke="#c8d9d1" stroke-width="2"/>
+<text x="133.33" y="183.00" text-anchor="middle" font-size="21" fill="#4d675d" font-weight="620">8</text>
+<circle cx="121.00" cy="130.00" r="17" fill="#edf4ef" stroke="#c8d9d1" stroke-width="2"/>
+<text x="121.00" y="137.00" text-anchor="middle" font-size="21" fill="#4d675d" font-weight="620">9</text>
+<circle cx="133.33" cy="84.00" r="17" fill="#edf4ef" stroke="#c8d9d1" stroke-width="2"/>
+<text x="133.33" y="91.00" text-anchor="middle" font-size="21" fill="#4d675d" font-weight="620">10</text>
+<circle cx="167.00" cy="50.33" r="17" fill="#17695f" stroke="#17695f" stroke-width="2"/>
+<text x="167.00" y="57.33" text-anchor="middle" font-size="21" fill="#fff9ef" font-weight="620">11</text>
+<text x="445.00" y="114.00" text-anchor="middle" font-size="40" fill="#17695f" font-weight="620">φ(12) = 4</text>
+<text x="445.00" y="161.00" text-anchor="middle" font-size="26" fill="#4d675d" font-weight="620">Invertible residues</text>
+<text x="445.00" y="200.00" text-anchor="middle" font-size="25" fill="#17695f" font-weight="620">1、5、7、11</text>
+</svg>

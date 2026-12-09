@@ -1,0 +1,250 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+  <channel>
+    <title>原理探索所 · 現代密碼學</title>
+    <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/courses/updates/</link>
+    <description>原理探索所新上架的文章與 Lab</description>
+    <language>zh-TW</language>
+    <atom:link href="https://gpt-course-crystal-lab.nchuee.chatgpt.site/courses/updates/modern-cryptography.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Encrypt-then-MAC：為什麼先驗密文？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/encrypt-then-mac/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/encrypt-then-mac/</guid>
+      <category>現代密碼學</category>
+      <description>現代密碼學 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 13:56:52 +0000</pubDate>
+    </item>
+    <item>
+      <title>認證加密：從 IND-CPA 推到 IND-CCA</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/authenticated-encryption-and-cca/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/authenticated-encryption-and-cca/</guid>
+      <category>現代密碼學</category>
+      <description>現代密碼學 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 13:56:52 +0000</pubDate>
+    </item>
+    <item>
+      <title>SHA-2、SHA-3 與 SHAKE：摘要長度由誰決定？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/sha2-sha3-and-shake/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/sha2-sha3-and-shake/</guid>
+      <category>現代密碼學</category>
+      <description>現代密碼學 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 13:26:28 +0000</pubDate>
+    </item>
+    <item>
+      <title>MAC 不可偽造與 HMAC 的兩層雜湊</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/mac-security-and-hmac/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/mac-security-and-hmac/</guid>
+      <category>現代密碼學</category>
+      <description>現代密碼學 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 13:26:28 +0000</pubDate>
+    </item>
+    <item>
+      <title>生日界：為什麼找碰撞只需平方根量級？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/ideal-hash-birthday-bound/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/ideal-hash-birthday-bound/</guid>
+      <category>現代密碼學</category>
+      <description>現代密碼學 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 13:26:28 +0000</pubDate>
+    </item>
+    <item>
+      <title>對稱加密模式：PRF 的保密證明、CBC 的 IV 與 CTR 的計數值</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/symmetric-modes-and-prf-hybrids/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/symmetric-modes-and-prf-hybrids/</guid>
+      <category>現代密碼學</category>
+      <description>現代密碼學 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 13:06:41 +0000</pubDate>
+    </item>
+    <item>
+      <title>PRP／PRF 切換界：有限次查詢能分清函數與排列嗎？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/prp-prf-switching-bound/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/prp-prf-switching-bound/</guid>
+      <category>現代密碼學</category>
+      <description>現代密碼學 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 13:06:41 +0000</pubDate>
+    </item>
+    <item>
+      <title>AES 輪結構：替代、移位、混合與加輪金鑰</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/aes-round-transformations/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/aes-round-transformations/</guid>
+      <category>現代密碼學</category>
+      <description>現代密碼學 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 13:06:41 +0000</pubDate>
+    </item>
+    <item>
+      <title>密碼亂數來源：熵源、種子、nonce 與長期金鑰</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/cryptographic-randomness-seed-and-nonce/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/cryptographic-randomness-seed-and-nonce/</guid>
+      <category>現代密碼學</category>
+      <description>現代密碼學 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 12:54:51 +0000</pubDate>
+    </item>
+    <item>
+      <title>完美保密的金鑰下界：為什麼金鑰至少要和明文一樣多？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/perfect-secrecy-key-space-bound/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/perfect-secrecy-key-space-bound/</guid>
+      <category>現代密碼學</category>
+      <description>現代密碼學 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 12:25:40 +0000</pubDate>
+    </item>
+    <item>
+      <title>量子威脅模型：分解、離散對數與對稱搜尋</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/quantum-threat-and-cryptographic-assumptions/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/quantum-threat-and-cryptographic-assumptions/</guid>
+      <category>現代密碼學</category>
+      <description>現代密碼學 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 11:46:20 +0000</pubDate>
+    </item>
+    <item>
+      <title>後量子參數集與 LWE：讀懂 ML-KEM、ML-DSA、SLH-DSA 的名稱</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/pq-parameter-sets-and-lwe/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/pq-parameter-sets-and-lwe/</guid>
+      <category>現代密碼學</category>
+      <description>現代密碼學 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 11:46:20 +0000</pubDate>
+    </item>
+    <item>
+      <title>TLS 版本、金鑰交換與簽章：從握手分開讀三件事</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/tls-version-exchange-and-signature/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/tls-version-exchange-and-signature/</guid>
+      <category>現代密碼學</category>
+      <description>現代密碼學 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 11:31:05 +0000</pubDate>
+    </item>
+    <item>
+      <title>TLS 1.3 記錄層與金鑰調度：逐字稿、金鑰與記錄各做什麼</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/tls-record-layer-and-key-schedule/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/tls-record-layer-and-key-schedule/</guid>
+      <category>現代密碼學</category>
+      <description>現代密碼學 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 11:31:05 +0000</pubDate>
+    </item>
+    <item>
+      <title>TLS 金鑰生命週期：簽章私鑰、臨時私值與流量金鑰</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/tls-key-material-lifetimes/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/tls-key-material-lifetimes/</guid>
+      <category>現代密碼學</category>
+      <description>現代密碼學 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 11:31:05 +0000</pubDate>
+    </item>
+    <item>
+      <title>數位簽章演算法分類：RSA-PSS、DSA、ECDSA 與 EdDSA</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/signature-algorithm-families/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/signature-algorithm-families/</guid>
+      <category>現代密碼學</category>
+      <description>現代密碼學 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 11:14:35 +0000</pubDate>
+    </item>
+    <item>
+      <title>選擇密文安全（IND-CCA）與 RSA-OAEP</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/chosen-ciphertext-security-and-oaep/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/chosen-ciphertext-security-and-oaep/</guid>
+      <category>現代密碼學</category>
+      <description>現代密碼學 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 11:14:35 +0000</pubDate>
+    </item>
+    <item>
+      <title>公鑰加密的語意安全：挑戰密文能分出哪個訊息嗎？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/public-key-indistinguishability-and-elgamal/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/public-key-indistinguishability-and-elgamal/</guid>
+      <category>現代密碼學</category>
+      <description>現代密碼學 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 10:58:53 +0000</pubDate>
+    </item>
+    <item>
+      <title>Diffie–Hellman 三個難題：解指數、算共享值與辨認共享值</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/diffie-hellman-three-problems/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/diffie-hellman-three-problems/</guid>
+      <category>現代密碼學</category>
+      <description>現代密碼學 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 10:58:53 +0000</pubDate>
+    </item>
+    <item>
+      <title>憑證撤銷：還在效期內，也要查狀態</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/certificate-revocation-evidence/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/certificate-revocation-evidence/</guid>
+      <category>現代密碼學</category>
+      <description>現代密碼學 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 10:58:53 +0000</pubDate>
+    </item>
+    <item>
+      <title>RSA 陷門排列的正確性：非互質的輸入也能還原嗎？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/rsa-trapdoor-permutation-correctness/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/rsa-trapdoor-permutation-correctness/</guid>
+      <category>現代密碼學</category>
+      <description>現代密碼學 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 10:36:05 +0000</pubDate>
+    </item>
+    <item>
+      <title>Hash-and-sign：先雜湊再簽，兩層各要保證什麼？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/hash-and-sign-unforgeability/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/hash-and-sign-unforgeability/</guid>
+      <category>現代密碼學</category>
+      <description>現代密碼學 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 10:36:05 +0000</pubDate>
+    </item>
+    <item>
+      <title>橢圓曲線點加法：斜率與座標都在有限域內算</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/elliptic-curve-point-addition/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/elliptic-curve-point-addition/</guid>
+      <category>現代密碼學</category>
+      <description>現代密碼學 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 10:36:05 +0000</pubDate>
+    </item>
+    <item>
+      <title>橢圓曲線 Diffie–Hellman：為什麼兩邊得到同一個點？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/elliptic-curve-diffie-hellman-shared-point/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/elliptic-curve-diffie-hellman-shared-point/</guid>
+      <category>現代密碼學</category>
+      <description>現代密碼學 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 10:36:05 +0000</pubDate>
+    </item>
+    <item>
+      <title>Schnorr 簽章的驗證等式：如何只用公鑰檢查回應</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/schnorr-signature-verification-equation/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/schnorr-signature-verification-equation/</guid>
+      <category>現代密碼學</category>
+      <description>現代密碼學 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 10:18:47 +0000</pubDate>
+    </item>
+    <item>
+      <title>ElGamal 公鑰加密的正確性：用同一個共享值解開遮罩</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/elgamal-encryption-correctness/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/elgamal-encryption-correctness/</guid>
+      <category>現代密碼學</category>
+      <description>現代密碼學 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 10:18:47 +0000</pubDate>
+    </item>
+    <item>
+      <title>Shamir 秘密分享與有限域插值</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/shamir-secret-sharing-interpolation/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/shamir-secret-sharing-interpolation/</guid>
+      <category>現代密碼學</category>
+      <description>現代密碼學 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 10:08:32 +0000</pubDate>
+    </item>
+    <item>
+      <title>Shamir 秘密分享的保密性：少於門檻的份額不能縮小秘密範圍</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/shamir-privacy-below-threshold/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/shamir-privacy-below-threshold/</guid>
+      <category>現代密碼學</category>
+      <description>現代密碼學 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 10:08:32 +0000</pubDate>
+    </item>
+    <item>
+      <title>通用雜湊與有限域碰撞界</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/universal-hashing-collision-bound/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/universal-hashing-collision-bound/</guid>
+      <category>現代密碼學</category>
+      <description>現代密碼學 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 09:10:55 +0000</pubDate>
+    </item>
+    <item>
+      <title>一次認證的差值界：知道一個標籤後還剩哪些金鑰？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/one-time-authentication-difference-bound/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/modern-cryptography/one-time-authentication-difference-bound/</guid>
+      <category>現代密碼學</category>
+      <description>現代密碼學 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 09:10:55 +0000</pubDate>
+    </item>
+  </channel>
+</rss>

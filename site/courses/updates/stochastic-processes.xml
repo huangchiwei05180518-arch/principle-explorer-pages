@@ -1,0 +1,226 @@
+<?xml version='1.0' encoding='utf-8'?>
+<rss xmlns:atom="http://www.w3.org/2005/Atom" version="2.0">
+  <channel>
+    <title>原理探索所 · 隨機過程</title>
+    <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/courses/updates/</link>
+    <description>原理探索所新上架的文章與 Lab</description>
+    <language>zh-TW</language>
+    <atom:link href="https://gpt-course-crystal-lab.nchuee.chatgpt.site/courses/updates/stochastic-processes.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>隱藏馬可夫鏈：前向、後向與最佳路徑</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/hidden-markov-models/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/hidden-markov-models/</guid>
+      <category>隨機過程</category>
+      <description>隨機過程 · 文章</description>
+      <pubDate>Thu, 03 Dec 2026 16:45:09 +0000</pubDate>
+    </item>
+    <item>
+      <title>頻譜因式分解：白化後只留下可用的時間格</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/wiener-whitening-and-factorization/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/wiener-whitening-and-factorization/</guid>
+      <category>隨機過程</category>
+      <description>隨機過程 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 08:41:40 +0000</pubDate>
+    </item>
+    <item>
+      <title>週期圖：有限資料的功率譜怎麼估？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/periodogram-window-and-variance/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/periodogram-window-and-variance/</guid>
+      <category>隨機過程</category>
+      <description>隨機過程 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 08:41:40 +0000</pubDate>
+    </item>
+    <item>
+      <title>因果 Wiener–Hopf：只能看現在和過去</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/causal-wiener-hopf/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/causal-wiener-hopf/</guid>
+      <category>隨機過程</category>
+      <description>隨機過程 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 08:41:40 +0000</pubDate>
+    </item>
+    <item>
+      <title>非因果 Wiener 平滑與頻率權重</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/noncausal-wiener-smoothing/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/noncausal-wiener-smoothing/</guid>
+      <category>隨機過程</category>
+      <description>隨機過程 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 04:52:59 +0000</pubDate>
+    </item>
+    <item>
+      <title>寬平穩訊號通過 LTI 系統的相關與頻譜</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/lti-correlation-and-spectrum/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/lti-correlation-and-spectrum/</guid>
+      <category>隨機過程</category>
+      <description>隨機過程 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 04:52:59 +0000</pubDate>
+    </item>
+    <item>
+      <title>有噪時間序列的有限窗線性估計</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/finite-window-lmmse/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/finite-window-lmmse/</guid>
+      <category>隨機過程</category>
+      <description>隨機過程 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 04:52:59 +0000</pubDate>
+    </item>
+    <item>
+      <title>Brownian 橋與給定終點的條件分布</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/brownian-bridge-and-conditioning/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/brownian-bridge-and-conditioning/</guid>
+      <category>隨機過程</category>
+      <description>隨機過程 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 04:52:59 +0000</pubDate>
+    </item>
+    <item>
+      <title>離散時間鞅與條件期望</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/martingales-and-conditional-expectation/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/martingales-and-conditional-expectation/</guid>
+      <category>隨機過程</category>
+      <description>隨機過程 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 04:24:48 +0000</pubDate>
+    </item>
+    <item>
+      <title>Brownian 運動的增量與協方差</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/brownian-motion-and-increments/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/brownian-motion-and-increments/</guid>
+      <category>隨機過程</category>
+      <description>隨機過程 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 04:24:48 +0000</pubDate>
+    </item>
+    <item>
+      <title>Brownian 運動的首達時間與反射原理</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/brownian-hitting-and-reflection/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/brownian-hitting-and-reflection/</guid>
+      <category>隨機過程</category>
+      <description>隨機過程 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 04:24:48 +0000</pubDate>
+    </item>
+    <item>
+      <title>更新方程與有限時間的平均次數</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/renewal-equation/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/renewal-equation/</guid>
+      <category>隨機過程</category>
+      <description>隨機過程 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 04:11:43 +0000</pubDate>
+    </item>
+    <item>
+      <title>Markov 鏈的重返、週期與分布收斂</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/markov-return-and-period/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/markov-return-and-period/</guid>
+      <category>隨機過程</category>
+      <description>隨機過程 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 04:11:43 +0000</pubDate>
+    </item>
+    <item>
+      <title>更新報酬與檢查悖論</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/renewal-reward-and-inspection/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/renewal-reward-and-inspection/</guid>
+      <category>隨機過程</category>
+      <description>隨機過程 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 03:59:23 +0000</pubDate>
+    </item>
+    <item>
+      <title>更新過程的計數與長期速率</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/renewal-counting-and-rate/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/renewal-counting-and-rate/</guid>
+      <category>隨機過程</category>
+      <description>隨機過程 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 03:59:23 +0000</pubDate>
+    </item>
+    <item>
+      <title>連續時間 Markov 鏈的前向方程</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/kolmogorov-forward-equation/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/kolmogorov-forward-equation/</guid>
+      <category>隨機過程</category>
+      <description>隨機過程 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 03:59:23 +0000</pubDate>
+    </item>
+    <item>
+      <title>詳細平衡與 Markov 鏈的可逆性</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/stationary-flow-and-reversibility/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/stationary-flow-and-reversibility/</guid>
+      <category>隨機過程</category>
+      <description>隨機過程 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 03:53:27 +0000</pubDate>
+    </item>
+    <item>
+      <title>Poisson 過程的獨立分流與合併</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/poisson-splitting-and-superposition/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/poisson-splitting-and-superposition/</guid>
+      <category>隨機過程</category>
+      <description>隨機過程 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 03:53:27 +0000</pubDate>
+    </item>
+    <item>
+      <title>吸收機率與平均吸收時間</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/absorption-probability-and-time/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/absorption-probability-and-time/</guid>
+      <category>隨機過程</category>
+      <description>隨機過程 · 文章</description>
+      <pubDate>Mon, 30 Nov 2026 03:53:27 +0000</pubDate>
+    </item>
+    <item>
+      <title>兩點平均怎麼消掉每格交替的訊號？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/white-noise-and-power-spectrum/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/white-noise-and-power-spectrum/</guid>
+      <category>隨機過程</category>
+      <description>隨機過程 · 文章</description>
+      <pubDate>Sun, 29 Nov 2026 18:24:31 +0000</pubDate>
+    </item>
+    <item>
+      <title>把時間窗往後移，什麼會保持一樣？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/stationarity-and-lag/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/stationarity-and-lag/</guid>
+      <category>隨機過程</category>
+      <description>隨機過程 · 文章</description>
+      <pubDate>Sun, 29 Nov 2026 18:24:31 +0000</pubDate>
+    </item>
+    <item>
+      <title>一條樣本路徑，某一刻的許多結果</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/sample-paths/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/sample-paths/</guid>
+      <category>隨機過程</category>
+      <description>隨機過程 · 文章</description>
+      <pubDate>Sun, 29 Nov 2026 18:24:31 +0000</pubDate>
+    </item>
+    <item>
+      <title>每格都是四分之一，封包怎麼會成串？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/same-marginals-different-paths/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/same-marginals-different-paths/</guid>
+      <category>隨機過程</category>
+      <description>隨機過程 · 文章</description>
+      <pubDate>Sun, 29 Nov 2026 18:24:31 +0000</pubDate>
+    </item>
+    <item>
+      <title>連續時間的封包到達，怎麼數也怎麼等？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/poisson-arrivals/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/poisson-arrivals/</guid>
+      <category>隨機過程</category>
+      <description>隨機過程 · 文章</description>
+      <pubDate>Sun, 29 Nov 2026 18:24:31 +0000</pubDate>
+    </item>
+    <item>
+      <title>只看現在的狀態，怎麼預測下一格？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/markov-state-and-stationarity/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/markov-state-and-stationarity/</guid>
+      <category>隨機過程</category>
+      <description>隨機過程 · 文章</description>
+      <pubDate>Sun, 29 Nov 2026 18:24:31 +0000</pubDate>
+    </item>
+    <item>
+      <title>封包進來、送走，佇列長度在哪裡停得久？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/continuous-markov-and-queues/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/continuous-markov-and-queues/</guid>
+      <category>隨機過程</category>
+      <description>隨機過程 · 文章</description>
+      <pubDate>Sun, 29 Nov 2026 18:24:31 +0000</pubDate>
+    </item>
+    <item>
+      <title>同一串到達，怎麼走出兩條路徑？</title>
+      <link>https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/bernoulli-and-random-walk/</link>
+      <guid isPermaLink="true">https://gpt-course-crystal-lab.nchuee.chatgpt.site/mathematics/stochastic-processes/lessons/bernoulli-and-random-walk/</guid>
+      <category>隨機過程</category>
+      <description>隨機過程 · 文章</description>
+      <pubDate>Sun, 29 Nov 2026 18:24:31 +0000</pubDate>
+    </item>
+  </channel>
+</rss>

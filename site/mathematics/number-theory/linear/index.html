@@ -1,0 +1,115 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>線性同餘方程的解｜原理探索所</title><meta name="description" content="分度盤一次跨好幾格，哪些轉動次數能停在指定刻度？從無解、多解到全解，先用最大公因數檢查，再列齊原模數下所有解。"><link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css"><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css"><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"><link rel="stylesheet" href="/principle-explorer-pages/mathematics/lesson-visuals.css"></head>
+<body class="reading-width-pilot"><main data-article-body id="main"><header><p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/number-theory/">數論</a> / <a href="/principle-explorer-pages/mathematics/units/divisibility/">整除與最大公因數</a> / 第五篇</p><h1 data-search-alias="分度盤何時會停在指定刻度？">線性同餘方程的解</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/article-covers/linear.svg" width="520" height="152" alt="三輪落點的同一位置都在第 4 格。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">解 ax ≡ b（mod m），不只要回答有沒有解，還要確定沒有漏解。先以最大公因數判斷，再找出解與解之間固定的間距。</p></header>
+
+<section id="exist"><h2>有解條件：gcd(a,m) 整除 b</h2><p>一般寫作 <strong>ax ≡ b（mod m）</strong>，叫作<strong>一元線性同餘方程</strong>。這裡 a、b、x 都是整數，m ≥ 2。a 是係數，b 是目標，x 是未知數。檢查 0 到 m − 1 的整數，就能找齊各類解的代表。若題目要全部整數解，再把每個代表加減 m 的任意倍數。</p>
+<p>先求 <strong>d = gcd(a,m)</strong>，這裡負 a 用 |a| 算。<strong>有解若且唯若 d 整除 b。</strong>請注意是看 a 和 m 的最大公因數，不是看 a 和 b 的。</p>
+<ul><li><strong>必要：</strong>若 x 可行，就有整數 k 使 ax − b = km，也就是 b = ax − km。d 同時整除 a、m，故也整除右邊，所以 d 必須整除 b。</li>
+<li><strong>充分：</strong>反過來，若 b = dh，由<a href="/principle-explorer-pages/mathematics/number-theory/bezout/#identity">貝祖等式</a>能找到整數 s、t 使 as + mt = d。兩邊乘 h 得 a(sh) + m(th) = b，因此 x = sh 就是一解。不必先假設原來的 a 有模 m 的逆。</li></ul>
+<p>這個判斷和目標的寫法無關：把 b 改成 b + km，因 d 整除 m，改前、改後是否被 d 整除都一樣。負目標也能直接用帶符號的整數算。</p></section>
+<section id="reduce"><h2>求一組解，再列齊所有解</h2>
+<p>先看 d 整除 b 且 d &lt; m 的情形。令 A = a/d、B = b/d、M = m/d。原題要求 ax − b = km，把<strong>整句普通整數等式</strong>同除 d，得到 Ax − B = kM，等價於 <strong>Ax ≡ B（mod M）</strong>。右邊的目標和模數兩者都要變；只把 a、b 除小卻保留舊模數，會漏解。</p>
+<p>A 與 M 互質：若還有大於 1 的共同正因數 c，cd 就同時整除 a 和 m，會比 d 更大，矛盾。又因 d &lt; m，M ≥ 2。此時才可用<a href="/principle-explorer-pages/mathematics/number-theory/inverse/#criterion">互質時的逆元</a>，在模 M 下同乘 A 的逆，找出唯一標準代表 r，0 ≤ r &lt; M。於是<strong>全部整數解是 x = r + kM，k 是任意整數</strong>：這些數都和 r 模 M 同餘，而解必須落在這唯一的一類。</p>
+<p>回到<strong>原模 m</strong>時，要在 0 到 m − 1 裡找出每個解。因為 m = dM，可以把這段切成 d 個長度為 M 的區間。每個區間都恰有一個數模 M 餘 r。於是原模代表恰好是 <strong>r、r + M、…、r + (d − 1)M</strong>。它們從小到大都在原範圍內且不重複；再加 M 就越過範圍。這 d 個代表在原模數 m 下各屬一類。</p>
+<p class="eq">若 d = m，則 a 是 m 的倍數，ax 一定餘 0。此時若 b 也餘 0，<strong>所有整數都是解</strong>；若 b 餘其他數，就沒有解。</p></section>
+<section id="readout"><h2>例題：6x ≡ 9（mod 15）</h2>
+<p>6x ≡ 9（mod 15），d = 3 整除 9。三個數同除 3 得 <strong>2x ≡ 3（mod 5）</strong>。2 在模 5 下的逆為 3，因為 2 × 3 = 6 ≡ 1；因此 x ≡ 3 × 3 ≡ 4（mod 5）。</p>
+<p>解的<strong>間距</strong>是 M = 5，原模 15 中的<strong>個數</strong>是 d = 3：x = 4、9、14。驗算 6x 分別是 24、54、84，三者除以 15 都餘 9。因此「模 5 餘 4」在 0 到 14 裡正好是 4、9、14。要寫全部整數解，就寫 x = 4 + 5k，k 可取任意整數。</p></section>
+<section id="dial"><h2>選讀圖解：把同一題的餘數列出來</h2><details class="note"><summary>展開同一例題的分度盤</summary>
+<p>令 x 是按的次數，按 0 次也算。盤面位置是 6x 除以 15 的標準餘數。所以問題寫成 <strong>6x ≡ 9（mod 15）</strong>。加按 15 次一定回到同一位置，因為多走了 6 × 15 格。為了看清楚有幾種不同答案，先把 x 限在 0 到 14。哪幾次會停在 9？</p>
+<figure id="reader-visual" class="math-lesson-visual" data-reader-visual>
+<svg data-lesson-diagram id="linear-mod-cycle-image" viewBox="0 0 420 218" role="img" aria-labelledby="linear-mod-cycle-title" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif">
+<title id="linear-mod-cycle-title">三輪重複的模十五落點</title>
+<rect x="343" y="29" width="52" height="178" fill="#e4f2e9"/>
+<path d="M369 54L369 203" fill="none" stroke="#6a9885" stroke-width="1.4" stroke-linecap="round" stroke-dasharray="3 5"/>
+<text x="14" y="42" font-size="17" fill="#52675f" font-weight="600" text-anchor="start" >Residue</text>
+<text x="109" y="42" font-size="19" fill="#52675f" font-weight="600" text-anchor="middle" >0</text>
+<text x="174" y="42" font-size="19" fill="#52675f" font-weight="600" text-anchor="middle" >6</text>
+<text x="239" y="42" font-size="19" fill="#52675f" font-weight="600" text-anchor="middle" >12</text>
+<text x="304" y="42" font-size="19" fill="#52675f" font-weight="600" text-anchor="middle" >3</text>
+<text x="369" y="42" font-size="19" fill="#18695d" font-weight="600" text-anchor="middle" >9</text>
+<text x="14" y="91" font-size="16" fill="#52675f" font-weight="600" text-anchor="start" >Round 1</text>
+<path d="M109 85L369 85" fill="none" stroke="#bdcec6" stroke-width="1.5" stroke-linecap="round" />
+<circle cx="109" cy="85" r="16" fill="#fafcf9" stroke="#bdcec6" stroke-width="2"/>
+<text x="109" y="91" font-size="17" fill="#213c34" font-weight="600" text-anchor="middle" >0</text>
+<circle cx="174" cy="85" r="16" fill="#fafcf9" stroke="#bdcec6" stroke-width="2"/>
+<text x="174" y="91" font-size="17" fill="#213c34" font-weight="600" text-anchor="middle" >1</text>
+<circle cx="239" cy="85" r="16" fill="#fafcf9" stroke="#bdcec6" stroke-width="2"/>
+<text x="239" y="91" font-size="17" fill="#213c34" font-weight="600" text-anchor="middle" >2</text>
+<circle cx="304" cy="85" r="16" fill="#fafcf9" stroke="#bdcec6" stroke-width="2"/>
+<text x="304" y="91" font-size="17" fill="#213c34" font-weight="600" text-anchor="middle" >3</text>
+<circle cx="369" cy="85" r="16" fill="#18695d"/>
+<text x="369" y="91" font-size="17" fill="#ffffff" font-weight="600" text-anchor="middle" >4</text>
+<text x="14" y="143" font-size="16" fill="#52675f" font-weight="600" text-anchor="start" >Round 2</text>
+<path d="M109 137L369 137" fill="none" stroke="#bdcec6" stroke-width="1.5" stroke-linecap="round" />
+<circle cx="109" cy="137" r="16" fill="#fafcf9" stroke="#bdcec6" stroke-width="2"/>
+<text x="109" y="143" font-size="17" fill="#213c34" font-weight="600" text-anchor="middle" >5</text>
+<circle cx="174" cy="137" r="16" fill="#fafcf9" stroke="#bdcec6" stroke-width="2"/>
+<text x="174" y="143" font-size="17" fill="#213c34" font-weight="600" text-anchor="middle" >6</text>
+<circle cx="239" cy="137" r="16" fill="#fafcf9" stroke="#bdcec6" stroke-width="2"/>
+<text x="239" y="143" font-size="17" fill="#213c34" font-weight="600" text-anchor="middle" >7</text>
+<circle cx="304" cy="137" r="16" fill="#fafcf9" stroke="#bdcec6" stroke-width="2"/>
+<text x="304" y="143" font-size="17" fill="#213c34" font-weight="600" text-anchor="middle" >8</text>
+<circle cx="369" cy="137" r="16" fill="#18695d"/>
+<text x="369" y="143" font-size="17" fill="#ffffff" font-weight="600" text-anchor="middle" >9</text>
+<text x="14" y="195" font-size="16" fill="#52675f" font-weight="600" text-anchor="start" >Round 3</text>
+<path d="M109 189L369 189" fill="none" stroke="#bdcec6" stroke-width="1.5" stroke-linecap="round" />
+<circle cx="109" cy="189" r="16" fill="#fafcf9" stroke="#bdcec6" stroke-width="2"/>
+<text x="109" y="195" font-size="17" fill="#213c34" font-weight="600" text-anchor="middle" >10</text>
+<circle cx="174" cy="189" r="16" fill="#fafcf9" stroke="#bdcec6" stroke-width="2"/>
+<text x="174" y="195" font-size="17" fill="#213c34" font-weight="600" text-anchor="middle" >11</text>
+<circle cx="239" cy="189" r="16" fill="#fafcf9" stroke="#bdcec6" stroke-width="2"/>
+<text x="239" y="195" font-size="17" fill="#213c34" font-weight="600" text-anchor="middle" >12</text>
+<circle cx="304" cy="189" r="16" fill="#fafcf9" stroke="#bdcec6" stroke-width="2"/>
+<text x="304" y="195" font-size="17" fill="#213c34" font-weight="600" text-anchor="middle" >13</text>
+<circle cx="369" cy="189" r="16" fill="#18695d"/>
+<text x="369" y="195" font-size="17" fill="#ffffff" font-weight="600" text-anchor="middle" >14</text>
+</svg>
+<figcaption>每走 5 步就回到同一個落點。綠色直欄標出 4、9、14 步都會到 9。</figcaption>
+</figure>
+</details></section>
+<section id="lab"><h2>選讀練習：核對完整解集</h2><details class="note"><summary>展開互動與紙筆核對</summary><p>換一批分度盤。先填 d 並判斷目標能不能到；若能，再從<strong>原模</strong>所有代表中勾出全部按鍵次數。只找到一個不會自動過關。作答前可用紙寫縮小後的模數、第一個代表及間距。</p>
+<div class="lab"><div id="interactive" hidden><label for="trial">需解的方程</label><select id="trial"><option value="0">8x ≡ 4（mod 12）</option><option value="1">8x ≡ 6（mod 12）</option><option value="2">−4x ≡ −2（mod 10）</option><option value="3">5x ≡ −1（mod 8）</option><option value="4">12x ≡ 6（mod 6）</option><option value="5">0x ≡ 1（mod 6）</option><option value="6">9x ≡ 0（mod 12）</option></select>
+<form id="gate"><label for="g">d = gcd(a,m)</label> <input type="text" id="g" maxlength="3" inputmode="numeric" autocomplete="off"><fieldset><legend>這個指定目標能到嗎？</legend><div class="radio"><label><input type="radio" name="claim" value="yes">有解</label><label><input type="radio" name="claim" value="no">無解</label></div></fieldset><button>核對有解條件</button></form><p id="gate-msg" role="status"></p>
+<form id="assembly" hidden><fieldset><legend>勾出原模數內全部合格的 x</legend><div id="picks" class="picks"></div></fieldset><button>核對完整解集</button></form><p id="set-msg" role="status"></p>
+<div class="actions"><button type="button" class="secondary" id="reset">重做這一案</button><a id="look" href="#audit" hidden>回看原盤的核對圖</a></div>
+<div id="audit" class="map-slot" tabindex="-1"></div><p id="audit-info" class="key"></p></div>
+<noscript><p>紙筆依序解下列 (a,b,m)：(8,4,12)、(8,6,12)、(−4,−2,10)、(5,−1,8)、(12,6,6)、(0,1,6)、(9,0,12)。每案先算 d，再列 0 到 m − 1 的完整標準代表，或證無解。</p></noscript>
+<details class="note"><summary>紙筆核對：七案的完整解集</summary><ol>
+<li>8x ≡ 4（mod 12）：d = 4，得 2x ≡ 1（mod 3），故 x ≡ 2（mod 3）；四個原模代表為 2、5、8、11。</li>
+<li>同盤目標 6：4 不整除 6，無解。</li><li>−4x ≡ −2（mod 10）：d = 2，得 −2x ≡ −1（mod 5）。−2 的逆是 2，故 x ≡ −2 ≡ 3（mod 5）；原模代表 3、8。</li>
+<li>5x ≡ −1（mod 8）：d = 1，5 的逆為 5，故 x ≡ −5 ≡ 3（mod 8）。只有原班 3。</li>
+<li>12x ≡ 6（mod 6）：兩邊都餘 0。六個代表 0、1、2、3、4、5 全部合格。</li><li>0x ≡ 1（mod 6）：左邊永遠餘 0，不可能餘 1，無解。</li><li>9x ≡ 0（mod 12）：d = 3，約為 3x ≡ 0（mod 4），故 x ≡ 0（mod 4）。原模代表 0、4、8。目標是 0 並不保證每個 x 都可以。</li></ol></details></div></details></section>
+<section id="integer-pairs"><h2>延伸：從一組整數解找齊所有解</h2>
+<details class="note"><summary>展開二元一次整數方程的推導</summary>
+<p>固定整數 A、B、C，求 A x + B y = C 的整數解 (x,y)。若 B ≠ 0，令 m = |B|。能夠配到整數 y 的 x 恰好滿足 A x ≡ C（mod m），因為 y = (C − A x)/B 必須是整數。這裡除的是原本帶正負號的 B，不是 |B|。</p>
+<p>令 d = gcd(A,B) &gt; 0。d 不整除 C 則無解；若整除，貝祖等式乘 C/d 可給一組 (x₀,y₀)。當 m ≥ 2 時，上文已證同餘解的間距是 m/d。m = 1 則每個整數 x 都可行，間距也等於 m/d = 1。因此所有可行 x 可寫成 x = x₀ + (B/d)t，其中 t 為任意整數。這和用正間距 m/d 是同一批 x，因為 t 可正可負。代回 y = (C − A x)/B，得 y = y₀ − (A/d)t。每個 x 只對應一個 y；任意 t 代回也正好得 C，因此既不漏解，也沒有混入假解。</p>
+<p>若 |B| = 1，任何整數 x 都可配出整數 y，不必求模 1 的逆。若 B = 0 而 A ≠ 0，|A| 整除 C 才有解，此時 x = C/A，y 任意；A = B = 0 時，只有 C = 0 才有解，而且此時所有整數對都合格。</p>
+<p>自查：14x + 21y = 35 有一組 (1,1)，用一般式應得 (1 + 3t, 1 − 2t)。右側改為 36 時，7 不整除 36，所以無解。</p>
+<h3 id="positive-lattice-points" data-topic-terms="整數格點|正整數解|正整數格點">直線上的格點：只留下正整數解</h3>
+<p>只要 <i>A</i>、<i>B</i> 不都為 0，<i>Ax</i> + <i>By</i> = <i>C</i> 就是一條直線。整數解是直線上兩個座標都是整數的點，稱為整數格點。已有一組整數解且 <i>B</i> 不為 0 時，通式中的 <i>t</i> 每增加 1，便沿直線走一步 (<i>B</i>/<i>d</i>, −<i>A</i>/<i>d</i>)；讓 <i>t</i> 走遍所有整數，就得到全部格點解。</p>
+<p>若 <i>A</i>、<i>B</i> 都是正數，且只要正整數解，將 <i>x</i> ≥ 1、<i>y</i> ≥ 1 代入通式。第一個不等式給 <i>t</i> 的下界，第二個給上界：</p>
+<p class="eq">⌈(1 − <i>x</i>₀)/(<i>B</i>/<i>d</i>)⌉ ≤ <i>t</i> ≤ ⌊(<i>y</i>₀ − 1)/(<i>A</i>/<i>d</i>)⌋。</p>
+<p>下界向上取整（⌈·⌉），上界向下取整（⌊·⌋）。區間裡的每個整數 <i>t</i> 對應一個正整數解；下界大於上界就沒有；否則解數是上界減下界再加 1。軸上有座標為 0 的點，不算正整數解。沿用 14<i>x</i> + 21<i>y</i> = 35 的特解 (1,1)，兩界都為 0，因此只有 <i>t</i> = 0 時的 (1,1) 符合。</p>
+<p class="article-source">教材：Crisman 2024 <a href="https://math.gordon.edu/ntic/ntic/section-lin-geom.html">§3.2（印頁 24–26）</a>與<a href="https://math.gordon.edu/ntic/ntic/section-positive-lattice.html">§3.3（印頁 26–30）</a>。整數參數的精確上下界由本頁通式推出。</p>
+</details></section>
+<section id="nonnegative-conductor"><h2 data-topic-terms="導子|Frobenius 問題|最大缺額|湊數門檻|兩種面額">兩種面額的湊數門檻</h2><p>選讀應用。若面額互質，按餘數分組可以找出從哪個金額起，每個金額都能用非負枚數湊出。</p><details><summary>展開兩種面額的門檻與缺額公式</summary>
+<p><strong>要找從哪個金額起都能湊，先按餘數分組，找每組最小能湊的金額。</strong> 總額寫成 <i>ma</i>＋<i>nb</i>，其中 <i>a</i>、<i>b</i> 為非負整數，允許其中一種面額用零枚。這和上一節篩嚴格正解不同。先假設面額 <i>m</i>、<i>n</i> 都大於 1，且互質。若有大於 1 的公因數，就有無窮多個金額湊不出；若其中一種面額是 1，門檻直接是 0，沒有最大缺額。</p>
+<h3>為什麼一組只要找一個金額？</h3>
+<p>看 0、<i>n</i>、2<i>n</i>、…、(<i>m</i>−1)<i>n</i>。若 <i>kn</i> 和 <i>ℓn</i> 除以 <i>m</i> 的餘數相同，因 <i>m</i> 與 <i>n</i> 互質，可在同餘式消去 <i>n</i>。於是 <i>k</i> 與 <i>ℓ</i> 的餘數相同；兩者都在 0 到 <i>m</i>−1，只能相等。這 <i>m</i> 個數正好各佔一個餘數組。</p>
+<p>任一落在 <i>kn</i> 這組的可湊金額 <i>ma</i>＋<i>nb</i>，消去 <i>n</i> 後知道 <i>b</i> 與 <i>k</i> 同餘。因 <i>b</i> 非負，必有 <i>b</i>≥<i>k</i>，而 <i>ma</i>≥0，所以不會比 <i>kn</i> 小。同一組比 <i>kn</i> 大的金額則只要加上若干個 <i>m</i>，因此全部可湊。</p>
+<h3>同一張表算門檻與缺額數</h3>
+<div class="table-scroll"><table data-reading-table="standard"><caption>用 4 元與 7 元，按除以 4 的餘數分組</caption><thead><tr><th scope="col">餘數</th><th scope="col">最小能湊</th><th scope="col">缺額個數</th></tr></thead><tbody><tr><th scope="row">0</th><td>0</td><td>0</td></tr><tr><th scope="row">1</th><td>21</td><td>5</td></tr><tr><th scope="row">2</th><td>14</td><td>3</td></tr><tr><th scope="row">3</th><td>7</td><td>1</td></tr></tbody></table></div>
+<p><strong>找門檻。</strong> 有缺額的那組，最大的缺額等於最小能湊額減 <i>m</i>；減出負數就表示該組無缺額。所有組都減同一個 <i>m</i>，因此從最大的最小能湊額 (<i>m</i>−1)<i>n</i> 算，得最大缺額 <i>mn</i>−<i>m</i>−<i>n</i>。再加 1，得到<strong>導子</strong>（conductor），也就是從這個金額起全都能湊的最小門檻：(<i>m</i>−1)(<i>n</i>−1)。表中是 21−4＝17 最大缺額，門檻為 18。<a href="/principle-explorer-pages/logic/induction/#strong-induction-applications">歸納法課</a>證明 18 起可湊；在這裡可以直接算出 18 而不用先猜。</p>
+<p><strong>數缺額。</strong> 若該組的最小餘數是 <i>r</i>，缺額從 <i>r</i> 開始每次加 <i>m</i>，停在 <i>kn</i> 的前一格；若 <i>kn</i>＝<i>r</i> 則沒有缺額。因此本組有 (<i>kn</i>−<i>r</i>)/<i>m</i> 個。把各組相加，<i>k</i> 和 <i>r</i> 各跑過 0 到 <i>m</i>−1，總和都是 <i>m</i>(<i>m</i>−1)/2。前者乘 <i>n</i> 再減去後者，除以 <i>m</i>，就得總缺額是 (<i>m</i>−1)(<i>n</i>−1)/2。表中的 0＋5＋3＋1 正好是 9。</p>
+</details></section>
+<!-- math-labs:article-link --><aside class="related-math-lab" aria-label="單元 Lab"><ul><li><a href="/principle-explorer-pages/mathematics/labs/number-theory/linear-congruence-solutions/">做 Lab · 線性同餘的解數與間距</a></li></ul></aside><!-- /math-labs:article-link -->
+<section id="practice"><h2>練習：檢查漏解，也檢查假答案</h2>
+<article><h3>把模數留在原處，哪個答案會消失？</h3><p>有人把 10x ≡ 5（mod 15）改寫成 2x ≡ 1（mod 15），只交 x = 8。原題中 8 是不是解？有沒有別的解？</p><details class="note"><summary>核對答案</summary><p>10 × 8 = 80，餘 5，所以 8 的確沒錯。問題是把整句除 5 時，模數也要從 15 降到 3。正確為 2x ≡ 1（mod 3），即 x ≡ 2（mod 3），故原模有 2、5、8、11、14，共五類。光把 8 代回驗對，只能保證它不是假答案，不能排除漏解。</p></details></article></section>
+<footer><h2>來源與回讀</h2><p>湊數門檻：<a href="https://math.gordon.edu/ntic/ntic2023/section-conductor-solved.html">Crisman §9.7</a>（2024-06-26 版印頁 133–135；表 9.7.2、Fact 9.7.3）。4／7 沿用本站歸納課，缺額個數依餘數表另證；原書使用互補配對。</p><p>教材主線：<a href="https://math.gordon.edu/ntic/ntic/chapter-linear-congruences.html">Crisman《Number Theory》§5.1</a>（線性同餘的存在條件與解集）及<a href="https://math.gordon.edu/ntic/ntic/section-lin-dioph.html">§3.1.1–3.1.4</a>（二元一次整數方程）。</p><p>先備見 <a href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/99bdcf03b1cd4507047f1a6eea37dbd9_ln6.pdf">MIT 6.042J／18.062J Fall 2005，Week 6</a> §3.1 推論 3.2（印刷第 7 頁：整數組合與 gcd 倍數）與 §10.2（第 25 頁：互質可逆、可消去）。完整線性同餘定理另見 Brown 大學 Joseph H. Silverman 的<a href="https://www.math.brown.edu/johsilve/MA0076/IHM2020NumberTheoryUnit4.pdf">數論講義 §5.1、定理 5.1（印刷第 47–48 頁）</a>。分度盤、核對圖與資料為本站自編。</p><p><a href="/principle-explorer-pages/mathematics/units/divisibility/check/">做單元診斷：哪一步不能簽？</a> · <a href="/principle-explorer-pages/mathematics/units/divisibility/">回單元篇目</a> · <a href="/principle-explorer-pages/mathematics/number-theory/inverse/#cancel">回讀：不能消去，不等於沒有解</a> · <a href="/principle-explorer-pages/mathematics/number-theory/congruence/#definition">回讀：同餘與整除</a></p></footer>
+</main><script type="module" src="app.mjs"></script><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script></body></html>

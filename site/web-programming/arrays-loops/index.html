@@ -1,0 +1,41 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JavaScript 陣列、迴圈與清單呈現｜原理探索所</title><link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="../web.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css"><style>.lab{padding:18px;border:1px solid #9bb1a3;border-radius:12px;background:white}.lab label{display:flex;align-items:center;gap:12px;padding:12px}.lab input{width:22px;height:22px;flex:none}.lab button{font:inherit;padding:12px}#summary{background:#e5eee2;padding:12px}.lab :focus-visible{outline:3px solid #bc6b3d;outline-offset:3px}</style></head><body><main data-article-body><header><p class="ui-eyebrow">網頁程式設計 / 操作與狀態</p><h1 data-search-alias="清單變長，還要一項項複製程式嗎？">JavaScript 陣列、迴圈與清單呈現</h1><p class="lead">上篇加一件筆記本，要改狀態、計數、事件和重設。這次把「有哪些物品」寫成資料，把「每一項怎麼處理」只寫一次。</p><p>先備：<a href="../events-state/">事件與狀態</a>的 let、const、布林值、函式、if、DOM 與 change 事件。目標是能自己解釋新增第四項時，為什麼不用再改計數函式。</p><a class="button" href="#array">先把三個名字排成一份資料 →</a></header>
+<section id="array"><h2>1. 陣列：有順序的一組值</h2><pre aria-label="1. 陣列：有順序的一組值" data-language="javascript"><code>const names = ['外套', '飲用水', '筆記本'];
+names[0];       // '外套'
+names.length;   // 3</code></pre><p>中括號建立陣列，逗號分隔元素。索引是位置編號，從 0 開始，因此第三項是 names[2]，不是 names[3]。length 是元素數量，不是最後一個索引。</p><p>雙斜線 // 後方是單行註解。以上兩行讀取值，但不會自行顯示在網頁上。若要觀察，需把結果交給 textContent 或在開發者工具主控台查看。</p><pre aria-label="1. 陣列：有順序的一組值" data-language="javascript"><code>names.push('手電筒');
+const removed = names.pop();</code></pre><p>push 把一項加到尾端；pop 移除並回傳最後一項，所以上例 removed 是 '手電筒'，names 又剩三項。const 不允許把 names 改指向另一個陣列，但允許改原陣列內容。存取超出範圍的 names[8] 會得到 undefined，表示這裡沒有值，不會自動得到空字串。</p><details><summary>預測：三項陣列最後一項怎麼取？空陣列呢？</summary><p>names[names.length - 1]，本例等於 names[2]。空陣列 [] 的 length 是 0，這樣取會讀 -1 屬性而得到 undefined，不能當成有效項目。寫功能時先處理沒有項目的情況。</p></details></section>
+<section id="object"><h2>2. 一件物品不只有名字</h2><pre aria-label="2. 一件物品不只有名字" data-language="javascript"><code>const coat = { name: '外套', ready: false };
+coat.ready = true;</code></pre><p>物件用大括號把相關資料放在一起；name 與 ready 是屬性名稱，冒號後方是值。coat.name 讀名字，coat.ready 讀是否準備好。這樣不會有「名字陣列第三項」和「勾選陣列第四項」錯位的問題。</p><pre aria-label="2. 一件物品不只有名字" data-language="javascript"><code>const items = [
+  { name: '外套', ready: false },
+  { name: '飲用水', ready: false },
+  { name: '筆記本', ready: false }
+];</code></pre><p>這是物件組成的陣列。items[1].ready 是第二件物品的狀態。每一件有自己的物件，不是三個名稱共用同一個 ready。</p></section>
+<section id="loop"><h2>3. for…of：每次拿出一項，做同一件事</h2><pre aria-label="3. for…of：每次拿出一項，做同一件事" data-language="javascript"><code>let count = 0;
+for (const item of items) {
+  if (item.ready) { count = count + 1; }
+}</code></pre><p>for…of 依序取出陣列的<strong>值</strong>。每一輪 item 指向當輪物件，做完大括號內的步驟，再進下一項。這裡不是索引，也不是字串 'item'。我們沒有在迴圈中新增或移除項目，因此會逐一處理原來三件。</p><p>若 ready 依序是 true、false、true，count 起初為 0，三輪結束後依序是 1、1、2。false 那輪照樣執行，只是不進 if 裡加一。</p><details><summary>為什麼 count 要放在迴圈外？</summary><p>放在外面才會累積。若每輪都 let count = 0，每次都重新開始，最後不能得到全部的總數。render 每次開始時設零是對的，但不能在每一項開始時設零。</p></details><p>若有 n 件，每次計數要看 n 件，工作量隨項目數線性增加，常寫成 O(n)。這只描述成長方式，不等於執行恰好 n 毫秒。三件清單用直接迴圈已足夠，不必先加入快取或複雜套件。</p></section>
+<section id="create"><h2>4. 由資料建立勾選框，但別拼接 HTML 字串</h2><pre aria-label="4. 由資料建立勾選框，但別拼接 HTML 字串" data-language="javascript"><code>const label = document.createElement('label');
+const input = document.createElement('input');
+input.type = 'checkbox';
+const name = document.createElement('span');
+name.textContent = item.name;
+label.append(input, name);
+list.append(label);</code></pre><p>createElement 建立元素，尚未插進頁面；append 才把它加入父元素。span 裝名字，textContent 把名字當文字，不能把名字裡的標籤當成程式。把 input 包在 label 裡，點名稱也能切換勾選。</p><p>上面是迴圈內的一段；list 先用 getElementById('items') 取得 HTML 裡的空容器。每一輪都新建 label 和 input，否則重複 append 同一元素只是在搬動它，不會變出多份。</p><pre aria-label="4. 由資料建立勾選框，但別拼接 HTML 字串" data-language="javascript"><code>input.addEventListener('change', function () {
+  item.ready = input.checked;
+  render();
+});</code></pre><p>這次直接傳入沒有名字的函式，語法與上篇具名函式相同，只是省略名稱。每輪的 const item 和 input 都是當輪的綁定，事件函式稍後仍能使用它們，這種保留外部變數的能力稱為閉包。因此第二個框只改第二件物品，不是所有框都改最後一件。</p></section>
+<section id="render"><h2>5. 建立一次，再同步，不要每點一下就重建</h2><p>我們另外用 controls 陣列記錄每件物品與它的輸入框：</p><pre aria-label="5. 建立一次，再同步，不要每點一下就重建" data-language="javascript"><code>const controls = [];
+// 每次建立勾選框後加入一組配對
+controls.push({ item: item, input: input });</code></pre><p>冒號左邊是新物件的屬性名稱，右邊是當前變數。這裡的 item 是原物件參照，不是內容副本；事件修改 ready，配對裡就能讀到同一狀態。</p><pre aria-label="5. 建立一次，再同步，不要每點一下就重建" data-language="javascript"><code>function render() {
+  let count = 0;
+  for (const control of controls) {
+    control.input.checked = control.item.ready;
+    if (control.item.ready) { count = count + 1; }
+  }
+  summary.textContent = '已準備 ' + count + ' / ' + items.length + ' 項。';
+}</code></pre><p>既有節點保留下來，鍵盤焦點就不會因整組重建而消失。總項數讀 items.length，不寫死 3。本篇只在載入時建立固定清單；如果以後要在畫面中新增或刪除，還需同步資料和節點，不能只在按鈕裡 items.push 就算完成。</p><div class="lab"><h3>核對三件彼此獨立的狀態</h3><fieldset><legend>行前清單</legend><div id="items"></div></fieldset><p id="summary" role="status">互動清單需要 JavaScript。</p><button id="reset" type="button">全部取消勾選</button><p>無網路傳送或持久保存。重新載入程式會清空。停用腳本時請手動核對：外套、飲用水、筆記本。</p></div><details><summary>測試順序與預期</summary><p>只勾筆記本應是 1 / 3；再勾外套是 2 / 3；取消筆記本回到 1 / 3。全選顯示 3 / 3。清空後每個框都取消，連續清空兩次仍是 0。用 Tab 到第二件，按 Space，焦點應留在第二件。</p></details></section>
+<section id="project"><h2>6. 加第四項，這次只改資料</h2><p>在 items 最後加入 <code>{ name: '紅光手電筒', ready: false }</code>，前一項後面記得加逗號。重新載入後應有四個框，總數自動變 4。不要再新增一份計數或重設分支。</p><details><summary>完整參考與解答</summary><p>下載同目錄三檔：<a href="reference.html" download>reference.html</a>、<a href="reference.css" download>reference.css</a>、<a href="app.js" download>app.js</a>，或<a href="reference.html">開啟完整作品</a>。完整程式的重設會 for…of 每一件，把 ready 設 false，再 render。</p><p>若加第四項卻只顯示三項，先確認修改的是載入頁面所使用的 app.js，且語法沒有漏逗號。若顯示 4 但沒有第四框，檢查是否是在建立節點迴圈<strong>之後</strong>才 push，這時已建立的 controls 不會自行增加。</p></details><h3>進一步思考：空清單算準備完成嗎？</h3><p>範例固定有三件，因此 count === items.length 可判斷全選；若改成空陣列，0 === 0 也成立。這是邏輯結果，不代表產品上應顯示「完成」。先決定空清單要說什麼，再改條件。</p><details><summary>一種明確處理方式</summary><pre aria-label="6. 加第四項，這次只改資料" data-language="javascript"><code>if (items.length === 0) {
+  summary.textContent = '目前沒有準備項目。';
+} else if (count === items.length) {
+  summary.textContent += ' 清單已全部勾選。';
+}</code></pre><p>else if 只有前一條件不成立時才檢查；+= 是把右邊內容接到原字串，再指定回去。完整三項範例用到了 +=，其意義就是這裡的文字追加。</p></details><p>下一篇再處理讀者輸入的名稱、空白與重複，不能只把這個固定資料示例直接當成安全的自由輸入清單。</p></section>
+<section><h2>資料來源</h2><p><a href="https://developer.mozilla.org/en-US/docs/Learn_web_development/Core/Scripting/Arrays">MDN：陣列</a>、<a href="https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Statements/for...of">MDN：for…of</a>。清單案例、操作任務與參考作品為本站編寫。</p></section><footer><a href="../events-state/">← 事件與狀態</a> · <a href="../">返回網頁程式設計</a></footer><nav aria-label="下一篇"><a href="../input-validation/">接著學習輸入驗證與函式回傳 →</a></nav></main><script src="app.js"></script><script src="/principle-explorer-pages/course-ui.js"></script><script src="/principle-explorer-pages/course-tools.js"></script><script defer src="/principle-explorer-pages/courses/code-blocks.js"></script></body></html>

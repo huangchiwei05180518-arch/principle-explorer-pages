@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>全變異數定律｜原理探索所</title>
+<meta name="description" content="沿用同一個網路入口，把一格封包的變異拆成組內波動與組間平均的差。">
+<link rel="stylesheet" href="/principle-explorer-pages/mathematics/graph-basics/style.css">
+<link rel="stylesheet" href="/principle-explorer-pages/course-ui.css">
+<link rel="stylesheet" href="/principle-explorer-pages/reading-width-pilot.css">
+<link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
+</head>
+<body class="reading-width-pilot">
+<main data-article-body id="main">
+<header><p class="ui-eyebrow">數學 / <a href="/principle-explorer-pages/mathematics/probability/">機率</a> / <a href="/principle-explorer-pages/mathematics/probability/conditional-mean-and-variance/">條件期望與全變異</a></p>
+<h1>全變異數定律</h1>
+<!-- article-cover:start -->
+<div class="article-cover" data-article-cover>
+  <img src="/principle-explorer-pages/mathematics/cover-examples/total-variance.svg" width="650" height="160" alt="低負載與高負載各有自己的封包機率，合在一起的平均落在兩者之間。" fetchpriority="high" decoding="async">
+</div>
+<!-- article-cover:end -->
+<p class="lead">同一個網路入口，低負載時很少有封包，高負載時則常有封包。把兩種負載的變異數平均起來，只算到了各組內的波動。組與組的平均本來就有差，這部分也會增加總變異。</p></header>
+
+<section id="within-and-between">
+<h2 data-topic-terms="組內變異|組間變異|within-group variance|between-group variance">知道負載以後，還剩多少波動？</h2>
+<p>用 <i>X</i> 記錄一格有沒有封包。有封包記 1，沒有記 0。用 <i>H</i> 記負載，低負載有 3/4 的機率，高負載有 1/4 的機率。低負載時有封包的機率是 1/4，高負載時是 3/4。每組的平均就是它的到達機率。</p>
+<table data-reading-table="standard"><caption>依負載計算同一個 <i>X</i></caption>
+<thead><tr><th scope="col">負載</th><th scope="col">組的機率</th><th scope="col">組內平均</th><th scope="col">組內變異數</th></tr></thead>
+<tbody><tr><th scope="row">低</th><td>3/4</td><td>1/4</td><td>3/16</td></tr><tr><th scope="row">高</th><td>1/4</td><td>3/4</td><td>3/16</td></tr></tbody></table>
+<p>兩組都是 0–1 隨機變數，變異數各是 <i>p</i>(1−<i>p</i>)＝3/16。即使事先知道負載，<i>X</i> 還會波動。若不知道負載，連拿來衡量偏差的組平均也會隨 <i>H</i> 改變。要算總變異，這兩個來源都要量。</p>
+</section>
+
+<section id="total-variance">
+<h2 data-topic-terms="全變異數定律|條件變異數|law of total variance|conditional variance">偏差先拆成兩段，再平方</h2>
+<p>先用有限分組說明，假設 <i>X</i> 有有限二階動差。令 <i>m</i>(<i>H</i>)＝E[<i>X</i>｜<i>H</i>] 表示目前負載的組平均，<i>μ</i>＝E[<i>X</i>]。把 <i>X</i> 到整體平均的偏差拆為</p>
+<p><i>X</i>−<i>μ</i>＝[<i>X</i>−<i>m</i>(<i>H</i>)]＋[<i>m</i>(<i>H</i>)−<i>μ</i>]。</p>
+<p>固定一個有正機率的組，第一段的條件平均為 0，第二段在該組是常數。兩段乘起來再取條件平均，因此是 0。展開平方時，這個交叉項在每組的平均都消失。</p>
+<math display="block" xmlns="http://www.w3.org/1998/Math/MathML"><mrow>
+<mi mathvariant="normal">Var</mi><mo>(</mo><mi>X</mi><mo>)</mo><mo>=</mo>
+<mi mathvariant="normal">E</mi><mo>[</mo><mi mathvariant="normal">Var</mi><mo>(</mo><mi>X</mi><mo>|</mo><mi>H</mi><mo>)</mo><mo>]</mo>
+<mo>+</mo><mi mathvariant="normal">Var</mi><mo>(</mo><mi mathvariant="normal">E</mi><mo>[</mo><mi>X</mi><mo>|</mo><mi>H</mi><mo>]</mo><mo>)</mo>
+</mrow></math>
+<p>第一段的平方在每組取平均就是組內變異，再依各組所占比重相加。第二段的平方直接對 <i>H</i> 平均，就是組平均的變異數，因為<a href="/principle-explorer-pages/mathematics/conditional-expectation/#total-expectation">全期望定律</a>給出 E[<i>m</i>(<i>H</i>)]＝<i>μ</i>。</p>
+</section>
+
+<section id="check-the-two-parts">
+<h2>同一個答案，用邊際分布再算一次</h2>
+<p>兩組的組內變異數都是 3/16，取加權平均仍是 3/16。組平均的兩個可能值 1/4、3/4 相差 1/2，整體平均是 3/8。依比重加總其平方偏差，得到 (3/4)(1/4−3/8)²＋(1/4)(3/4−3/8)²＝3/64。因此總變異數是 3/16＋3/64＝15/64。</p>
+<p>若直接不分組，封包出現機率為 (3/4)(1/4)＋(1/4)(3/4)＝3/8。同一個 <i>X</i> 的邊際分布仍是 0–1 分布，所以變異數可以直接算成 (3/8)(5/8)＝15/64。第一種算法額外指出，哪一部分變異來自負載不同。</p>
+</section>
+
+<section id="total-variance-two-uniform-pieces">
+<h2 data-topic-terms="連續混合分布的全變異數|total variance for uniform mixture">兩段密度高度不同：怎麼把總變異拆成兩部分？</h2>
+<p>要用全變異數拆解一個分段密度，先算每段在原圖的<strong>面積</strong>當作權重，再將該段正規化後算出組內平均與變異數。這兩個組內統計量都會隨組別改變，卻有不同用途：變異數取加權平均；平均則要看它自己的變異數。</p>
+<h3>教材例｜一段窄而高，一段寬而低</h3>
+<p><var>X</var> 在 <var>(0,1)</var> 的密度為 <var>1/2</var>，在 <var>(1,3)</var> 的密度為 <var>1/4</var>，外面為 0。令 <var>Y=1</var>、<var>Y=2</var> 分別表示 <var>X</var> 落在第一段、第二段；端點對分組無影響。兩段面積分別是 <var>1·(1/2)=1/2</var>、<var>2·(1/4)=1/2</var>，所以組別等機率，不是第一組比較常發生。</p>
+<figure class="lesson-figure">
+<svg viewBox="0 0 304 167" width="304" height="167" style="max-width:100%;height:auto" role="img" aria-labelledby="mixed-variance-title mixed-variance-desc" xmlns="http://www.w3.org/2000/svg">
+<title id="mixed-variance-title">等面積的兩段常數密度與各自中點</title><desc id="mixed-variance-desc">橫軸端點依序為零、一、三；第一段高度二分之一，第二段高度四分之一，第二段寬正好是第一段的兩倍。兩段分別在中點二分之一及二有虛線。</desc>
+<path d="M42 119V43H106V119Z" fill="#dbeafe" stroke="#1e40af" stroke-width="1.6"/>
+<path d="M106 119V81H234V119Z" fill="#e2e8f0" stroke="#334155" stroke-width="1.6"/>
+<path d="M31 119H267M42 119V28" stroke="#475569" fill="none"/><path d="M74 44V119M170 82V119" fill="none" stroke="#475569" stroke-dasharray="4 3"/>
+<g fill="#172554" font-family="system-ui,sans-serif" font-size="13">
+<text x="35" y="23">密度</text><text x="15" y="48">1/2</text><text x="15" y="85">1/4</text>
+<text x="38" y="141">0</text><text x="64" y="141">1/2</text><text x="102" y="141">1</text><text x="166" y="141">2</text><text x="230" y="141">3</text><text x="265" y="140">x</text>
+<text x="45" y="35">Y = 1</text><text x="175" y="71">Y = 2</text></g>
+</svg>
+<figcaption>矩形面積相等，兩段出現機率都為一半。虛線是各組平均，不是整體平均。</figcaption>
+</figure>
+<p>給定組別後，各段內是均勻分布。第一段寬 1、中點 <var>1/2</var>，所以 <var>M=E[X|Y]</var> 在這組取 <var>1/2</var>，<var>V=Var(X|Y)</var> 取 <var>1/12</var>。第二段寬 2、中點 2，所以 <var>M</var> 取 2、<var>V</var> 取 <var>4/12</var>。兩組都佔一半，因此</p>
+<ul>
+<li><strong>組內平均波動：</strong><var>E[V]=(1/2)(1/12)+(1/2)(4/12)=5/24</var>。</li>
+<li><strong>組平均之間的波動：</strong><var>E[M]=(1/2)(1/2)+(1/2)·2=5/4</var>，代回得 <var>Var(M)=(1/2)(1/2−5/4)²+(1/2)(2−5/4)²=9/16</var>。</li>
+</ul>
+<p>總變異數是 <var>5/24+9/16=37/48</var>。不用分組也能驗：<var>E[X²]=∫<sub>0</sub><sup>1</sup>x²/2 dx+∫<sub>1</sub><sup>3</sup>x²/4 dx=1/6+13/6=7/3</var>；減掉 <var>(E[X])²=(5/4)²</var> 也是 <var>37/48</var>。</p>
+<div class="lesson-check">
+<h3>自查｜不動區間，只改兩段出現比重</h3>
+<p><var>X</var> 給定第一組仍在 <var>(0,1)</var> 均勻，給定第二組仍在 <var>(1,3)</var> 均勻，但兩組機率變成 <var>1/4、3/4</var>。請求 <var>E[X]</var>、平均組內變異數、組平均的變異數和總變異數，並說明哪些組內統計量不因權重改變而變動。</p>
+<details><summary>看解答</summary>
+<p>各組的條件平均仍是 <var>1/2、2</var>，條件變異數仍是 <var>1/12、4/12</var>。用新權重，<var>E[X]=(1/4)(1/2)+(3/4)·2=13/8</var>，平均組內變異數 <var>(1/4)(1/12)+(3/4)(4/12)=13/48</var>；組平均的變異數是 <var>(1/4)(1/2−13/8)²+(3/4)(2−13/8)²=27/64</var>。所以總變異是 <var>13/48+27/64=133/192</var>。前面三項都需換權重重算，最後總變異也隨之改變。</p>
+</details>
+</div>
+<p class="source-note">教材：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/550ab785d778dc218dd7f50c310b9f97_MITRES_6_012S18_L13.pdf#page=8">MIT RES.6-012，第 13 講，第 8 頁</a>與 <a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/3bfb25aec8b83dc734c9a24e2b351080_-0pzpXHq_io.pdf">L13.8 逐字稿</a>。重繪兩段原圖，補二階動差直接驗算；自查為自編。</p>
+</section>
+<section id="class-summary-total-variance">
+<h2 data-topic-terms="分班成績合併|組內組間平方和|母體與樣本變異數|combining group summaries">只有各班的平均與變異數，能算全體的變異數嗎？</h2>
+<p>可以，但先問清楚每班提供的變異數除的是班級人數 <var>n<sub>i</sub></var>，還是 <var>n<sub>i</sub>−1</var>。做法是先恢復各班的<strong>組內平方和</strong>，加上組平均到全體平均的平方和，最後再按題目指定的分母去除。</p>
+<h3>教材例｜從兩班共 30 人中等機率抽一人</h3>
+<table data-reading-table="standard"><caption>原講義的分班資料；最後一欄是班內平方和<strong>除以班級人數</strong>。</caption><thead><tr><th scope="col">班級</th><th scope="col">人數</th><th scope="col">班平均</th><th scope="col">組內變異數</th></tr></thead><tbody><tr><th scope="row">第一班</th><td>10</td><td>90</td><td>10</td></tr><tr><th scope="row">第二班</th><td>20</td><td>60</td><td>20</td></tr></tbody></table>
+<p>設 <var>X</var> 是抽到的分數，<var>Y</var> 是班級。不是先等機率抽班，而是每位學生等機率，所以權重為 <var>10/30=1/3</var>、<var>20/30=2/3</var>。全體平均 <var>μ=(1/3)·90+(2/3)·60=70</var>，不是兩班平均值的簡單平均 75。</p>
+<ul>
+<li><strong>組內部分：</strong><var>E[Var(X|Y)]=(1/3)·10+(2/3)·20=50/3</var>。</li>
+<li><strong>組間部分：</strong><var>Var(E[X|Y])=(1/3)(90−70)²+(2/3)(60−70)²=200</var>。</li>
+</ul>
+<p>因此 <var>Var(X)=50/3+200=650/3</var>（分數平方）。也可以先回到平方和：組內是 <var>10·10+20·20=500</var>，組間是 <var>10(90−70)²+20(60−70)²=6000</var>。合計 <var>6500</var>，除以 30 便得到一樣的答案；即使沒拿到每位同學的個別分數，也能算出這個結果。</p>
+<h3>考題給的是樣本變異數時，怎麼避免混用分母？</h3>
+<ul>
+<li>若給的是班內以 <var>n<sub>i</sub></var> 為分母的變異數，恢復該班平方和時乘回 <var>n<sub>i</sub></var>；若給的是樣本變異數 <var>s<sub>i</sub>²</var>，就乘回 <var>n<sub>i</sub>−1</var>。</li>
+<li>組間平方和不變，始終是 <var>Σ<sub>i</sub>n<sub>i</sub>(每班平均−全體平均)²</var>，全體平均也始終按人數加權。</li>
+<li>把組內與組間平方和加起來後，若題目問的是從這 <var>N</var> 位資料等機率抽一人的分數變異數，就除以 <var>N</var>；若問這 <var>N</var> 筆的合併樣本變異數，就除以 <var>N−1</var>。例如教材的同一批分數若按樣本公式報告，應寫 <var>6500/29</var>，不是 <var>6500/30</var>。</li>
+</ul>
+<div class="lesson-check">
+<h3>自查｜只給兩班的樣本變異數</h3>
+<p>甲班 3 人，平均 12，樣本變異數為 3；乙班 5 人，平均 8，樣本變異數為 5。這兩個樣本變異數都用各班的 <var>n<sub>i</sub>−1</var> 當分母。請求全體平均、組內和組間各自的平方和，再分別算「等機率抽一人的分數變異數」和「八筆分數的合併樣本變異數」。</p>
+<details><summary>看解答</summary>
+<p>全體平均 <var>(3·12+5·8)/8=9.5</var>。組內平方和 <var>(3−1)·3+(5−1)·5=26</var>；組間平方和 <var>3(12−9.5)²+5(8−9.5)²=30</var>。合計 56；抽一人的變異數是 <var>56/8=7</var>，合併樣本變異數則是 <var>56/(8−1)=8</var>。</p>
+</details>
+</div>
+<p class="source-note">教材：<a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/550ab785d778dc218dd7f50c310b9f97_MITRES_6_012S18_L13.pdf#page=9">MIT RES.6-012，第 13 講，第 9–10 頁</a>與 <a href="https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/b343ddecdd393da2822aecd2608eb5f0_MITRES_6_012S18_L13AS.pdf#page=9">第 9–10 頁註記版</a>。原班級數據保留，補平方和與分母區別；自查為自編。</p>
+</section>
+<section id="practice" data-reader-check>
+<h2>自查｜兩種負載一樣常見時，哪一項會變？</h2>
+<p>讓兩種負載的比重各為 1/2，組內的封包機率仍是 1/4 和 3/4。分別算出組內加權變異、組間變異和總變異，再用邊際到達機率核對。</p>
+<details class="note"><summary>核對三個變異數</summary>
+<p>組內加權變異仍是 3/16。整體平均變成 1/2，兩個組平均距離它各 1/4，組間變異便是 1/16。總變異為 3/16＋1/16＝1/4，與邊際機率 1/2 的 0–1 分布一致。</p>
+</details>
+</section>
+<footer><h2>來源與回讀</h2><p>有限分組的平方偏差分解對照 Bertsekas 與 Tsitsiklis《Introduction to Probability》2e §4.3，以及 <a href="https://ocw.mit.edu/courses/6-041sc-probabilistic-systems-analysis-and-applied-probability-fall-2013/pages/resource-index/">MIT 6.041SC 第 12 講</a>。兩種負載是本站的教學算例。</p><p><a href="/principle-explorer-pages/mathematics/probability/conditional-mean-and-variance/#article-directory">回單元文章目錄</a> · <a href="/principle-explorer-pages/mathematics/units/probability/#more-probability">回機率入門</a></p></footer>
+</main>
+<script src="/principle-explorer-pages/course-ui.js" defer></script>
+<script src="/principle-explorer-pages/course-tools.js" defer></script>
+</body>
+</html>
