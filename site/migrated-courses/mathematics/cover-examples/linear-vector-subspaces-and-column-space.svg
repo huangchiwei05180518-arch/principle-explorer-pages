@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<defs>
+<marker id="arrow0" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#7ae0c9" stroke-width="2"/></marker>
+<marker id="arrow1" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#f8ca8a" stroke-width="2"/></marker>
+<marker id="arrow2" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#ff9988" stroke-width="2"/></marker>
+<marker id="arrow3" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#abc1c6" stroke-width="2"/></marker>
+</defs>
+<rect width="640" height="262" fill="#10202b"/>
+<polygon points="99.00,181.00 390.00,181.00 550.00,79.00 259.00,79.00" fill="#244b50" stroke="#7ae0c9" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="147.00" y1="181.00" x2="307.00" y2="79.00" stroke="#34505b" stroke-width="2" stroke-linecap="round"/>
+<line x1="195.00" y1="181.00" x2="355.00" y2="79.00" stroke="#34505b" stroke-width="2" stroke-linecap="round"/>
+<line x1="243.00" y1="181.00" x2="403.00" y2="79.00" stroke="#34505b" stroke-width="2" stroke-linecap="round"/>
+<line x1="291.00" y1="181.00" x2="451.00" y2="79.00" stroke="#34505b" stroke-width="2" stroke-linecap="round"/>
+<line x1="339.00" y1="181.00" x2="499.00" y2="79.00" stroke="#34505b" stroke-width="2" stroke-linecap="round"/>
+<line x1="139.00" y1="155.50" x2="430.00" y2="155.50" stroke="#34505b" stroke-width="2" stroke-linecap="round"/>
+<line x1="179.00" y1="130.00" x2="470.00" y2="130.00" stroke="#34505b" stroke-width="2" stroke-linecap="round"/>
+<line x1="219.00" y1="104.50" x2="510.00" y2="104.50" stroke="#34505b" stroke-width="2" stroke-linecap="round"/>
+<line x1="241.00" y1="155.00" x2="336.00" y2="155.00" stroke="#7ae0c9" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow0)"/>
+<line x1="241.00" y1="155.00" x2="281.00" y2="129.00" stroke="#f8ca8a" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow1)"/>
+<circle cx="315.00" cy="103.00" r="7" fill="#ff9988" stroke="none" stroke-width="2"/>
+<text x="369.00" y="163.00" fill="#7ae0c9" font-size="27" font-weight="600" text-anchor="middle">a₁</text>
+<text x="270.00" y="119.00" fill="#f8ca8a" font-size="27" font-weight="600" text-anchor="middle">a₂</text>
+<text x="320.00" y="94.00" fill="#ff9988" font-size="27" font-weight="600" text-anchor="middle">Ax</text>
+<text x="496.00" y="228.00" fill="#7ae0c9" font-size="28" font-weight="600" text-anchor="middle">Col(A)</text>
+</svg>

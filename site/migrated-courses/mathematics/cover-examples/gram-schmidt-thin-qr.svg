@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<title>Splitting the original vector into a projection and a perpendicular residual gives a new direction.</title>
+<defs><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#7ce2cb" stroke-width="2"/></marker><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#ff9b80" stroke-width="2"/></marker><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#f9cc8b" stroke-width="2"/></marker></defs>
+<rect x="0" y="0" width="640" height="262" fill="#10202b"/>
+<path d="M75.00 200.00L572.00 200.00" fill="none" stroke="#acbfc6" stroke-width="2.5" stroke-linecap="round"/>
+<path d="M117.00 200.00L365.00 80.00" fill="none" stroke="#f9cc8b" stroke-width="4" stroke-linecap="round" marker-end="url(#a2)"/>
+<path d="M117.00 200.00L365.00 200.00" fill="none" stroke="#7ce2cb" stroke-width="4" stroke-linecap="round" marker-end="url(#a0)"/>
+<path d="M365.00 200.00L365.00 80.00" fill="none" stroke="#ff9b80" stroke-width="4" stroke-linecap="round" marker-end="url(#a1)"/>
+<path d="M344 200V178H365" stroke="#acbfc6" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="243.00" y="105.00" text-anchor="middle" font-size="27" font-weight="625" fill="#f9cc8b">Original</text>
+<text x="236.00" y="240.00" text-anchor="middle" font-size="26" font-weight="625" fill="#7ce2cb">Projection</text>
+<text x="385.00" y="140.00" text-anchor="start" font-size="27" font-weight="625" fill="#ff9b80">New direction</text>
+<text x="555.00" y="237.00" text-anchor="middle" font-size="24" font-weight="625" fill="#acbfc6">Old direction</text>
+</svg>

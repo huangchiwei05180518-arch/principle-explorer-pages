@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 288" width="500" height="288" role="img" aria-labelledby="head desc">
+  <title id="head">三筆資料的縱向殘差</title>
+  <desc id="desc">觀測點在 (0,6)、(1,0)、(2,0)。依相同橫座標在 y=5−3t 上讀到預測 5、2、−1。虛線是三條垂直於橫軸的殘差線段，不是與斜線垂直。</desc>
+  <rect x="1" y="1" width="498" height="286" rx="17" fill="#f7faf9" stroke="#c5d8d6"/>
+  <g stroke="#b5cdca" stroke-width="1" aria-hidden="true"><path d="M92 54H438M92 81H438M92 162H438M92 243H438"/><path d="M234 44V251M368 44V251"/></g>
+  <path d="M100 35V250M85 216H447" fill="none" stroke="#3e5d65" stroke-width="2"/>
+  <path d="M100 81L395 259" fill="none" stroke="#24586d" stroke-width="3"/>
+  <path d="M100 54V81M234 162V216M368 216V243" fill="none" stroke="#a95820" stroke-width="4" stroke-dasharray="4 5"/>
+  <g fill="#0e7566" stroke="#f7faf9" stroke-width="2"><circle cx="100" cy="54" r="7"/><circle cx="234" cy="216" r="7"/><circle cx="368" cy="216" r="7"/></g>
+  <g fill="#f7faf9" stroke="#24586d" stroke-width="3"><circle cx="100" cy="81" r="6"/><circle cx="234" cy="162" r="6"/><circle cx="368" cy="243" r="6"/></g>
+  <g font-family="system-ui,sans-serif" font-size="18" font-weight="600" fill="#243d44">
+    <text x="91" y="29">y</text><text x="451" y="223">t</text>
+    <text x="75" y="60">6</text><text x="75" y="87">5</text><text x="75" y="168">2</text><text x="75" y="222">0</text><text x="65" y="249">−1</text>
+    <text x="95" y="275">0</text><text x="230" y="275">1</text><text x="363" y="275">2</text>
+    <text x="158" y="101" fill="#24586d">y = 5 − 3t</text>
+  </g>
+</svg>

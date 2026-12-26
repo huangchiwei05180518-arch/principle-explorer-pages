@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<defs>
+<marker id="arrow0" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#1a6e60" stroke-width="2"/></marker>
+<marker id="arrow1" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#995029" stroke-width="2"/></marker>
+<marker id="arrow2" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#a04444" stroke-width="2"/></marker>
+<marker id="arrow3" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#49655b" stroke-width="2"/></marker>
+</defs>
+<rect width="640" height="262" fill="#edf4ef"/>
+<text x="173.00" y="69.00" fill="#49655b" font-size="24" font-weight="600" text-anchor="middle">[ A | I ]</text>
+<polyline points="111.00,82.00 100.00,82.00 100.00,180.00 111.00,180.00" fill="none" stroke="#49655b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="235.00,82.00 246.00,82.00 246.00,180.00 235.00,180.00" fill="none" stroke="#49655b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="125.00" y="116.50" fill="#193832" font-size="23" font-weight="600" text-anchor="middle">2</text>
+<text x="157.00" y="116.50" fill="#193832" font-size="23" font-weight="600" text-anchor="middle">1</text>
+<rect x="175.00" y="88.00" width="28.00" height="41.00" fill="#c1e6d8" stroke="none" stroke-width="2"/>
+<text x="189.00" y="116.50" fill="#1a6e60" font-size="23" font-weight="600" text-anchor="middle">1</text>
+<text x="221.00" y="116.50" fill="#193832" font-size="23" font-weight="600" text-anchor="middle">0</text>
+<text x="125.00" y="161.50" fill="#193832" font-size="23" font-weight="600" text-anchor="middle">1</text>
+<text x="157.00" y="161.50" fill="#193832" font-size="23" font-weight="600" text-anchor="middle">1</text>
+<text x="189.00" y="161.50" fill="#193832" font-size="23" font-weight="600" text-anchor="middle">0</text>
+<rect x="207.00" y="133.00" width="28.00" height="41.00" fill="#c1e6d8" stroke="none" stroke-width="2"/>
+<text x="221.00" y="161.50" fill="#1a6e60" font-size="23" font-weight="600" text-anchor="middle">1</text>
+<line x1="173.00" y1="86.00" x2="173.00" y2="176.00" stroke="#49655b" stroke-width="2" stroke-linecap="round"/>
+<line x1="267.00" y1="133.00" x2="372.00" y2="133.00" stroke="#995029" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow1)"/>
+<text x="475.00" y="69.00" fill="#49655b" font-size="24" font-weight="600" text-anchor="middle">[ I | A⁻¹ ]</text>
+<polyline points="411.00,82.00 400.00,82.00 400.00,180.00 411.00,180.00" fill="none" stroke="#49655b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="539.00,82.00 550.00,82.00 550.00,180.00 539.00,180.00" fill="none" stroke="#49655b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="425.50" y="116.50" fill="#193832" font-size="23" font-weight="600" text-anchor="middle">1</text>
+<text x="458.50" y="116.50" fill="#193832" font-size="23" font-weight="600" text-anchor="middle">0</text>
+<rect x="477.00" y="88.00" width="29.00" height="41.00" fill="#c1e6d8" stroke="none" stroke-width="2"/>
+<text x="491.50" y="116.50" fill="#1a6e60" font-size="23" font-weight="600" text-anchor="middle">1</text>
+<rect x="510.00" y="88.00" width="29.00" height="41.00" fill="#c1e6d8" stroke="none" stroke-width="2"/>
+<text x="524.50" y="116.50" fill="#1a6e60" font-size="23" font-weight="600" text-anchor="middle">−1</text>
+<text x="425.50" y="161.50" fill="#193832" font-size="23" font-weight="600" text-anchor="middle">0</text>
+<text x="458.50" y="161.50" fill="#193832" font-size="23" font-weight="600" text-anchor="middle">1</text>
+<rect x="477.00" y="133.00" width="29.00" height="41.00" fill="#c1e6d8" stroke="none" stroke-width="2"/>
+<text x="491.50" y="161.50" fill="#1a6e60" font-size="23" font-weight="600" text-anchor="middle">−1</text>
+<rect x="510.00" y="133.00" width="29.00" height="41.00" fill="#c1e6d8" stroke="none" stroke-width="2"/>
+<text x="524.50" y="161.50" fill="#1a6e60" font-size="23" font-weight="600" text-anchor="middle">2</text>
+<line x1="475.00" y1="86.00" x2="475.00" y2="176.00" stroke="#49655b" stroke-width="2" stroke-linecap="round"/>
+</svg>

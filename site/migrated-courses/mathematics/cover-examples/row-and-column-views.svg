@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<title>For the same equations, the row view finds an intersection at (2, 1); the column view adds two vectors to reach (4, 5).</title>
+<defs><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#7ce2cb" stroke-width="2"/></marker><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#ff9b80" stroke-width="2"/></marker><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#f9cc8b" stroke-width="2"/></marker></defs>
+<rect x="0" y="0" width="640" height="262" fill="#10202b"/>
+<text x="165.00" y="38.00" text-anchor="middle" font-size="25" font-weight="625" fill="#f1f5e9">Rows: Intersection</text>
+<text x="472.00" y="38.00" text-anchor="middle" font-size="25" font-weight="625" fill="#f1f5e9">Columns: Vector sum</text>
+<path d="M322.00 58.00L322.00 234.00" fill="none" stroke="#324951" stroke-width="2" stroke-linecap="round"/>
+<path d="M105.00 53.00L105.00 227.00" fill="none" stroke="#324951" stroke-width="2" stroke-linecap="round"/>
+<path d="M74.00 196.00L244.00 196.00" fill="none" stroke="#324951" stroke-width="2" stroke-linecap="round"/>
+<path d="M136.00 53.00L136.00 227.00" fill="none" stroke="#324951" stroke-width="2" stroke-linecap="round"/>
+<path d="M74.00 165.00L244.00 165.00" fill="none" stroke="#324951" stroke-width="2" stroke-linecap="round"/>
+<path d="M167.00 53.00L167.00 227.00" fill="none" stroke="#324951" stroke-width="2" stroke-linecap="round"/>
+<path d="M74.00 134.00L244.00 134.00" fill="none" stroke="#324951" stroke-width="2" stroke-linecap="round"/>
+<path d="M198.00 53.00L198.00 227.00" fill="none" stroke="#324951" stroke-width="2" stroke-linecap="round"/>
+<path d="M74.00 103.00L244.00 103.00" fill="none" stroke="#324951" stroke-width="2" stroke-linecap="round"/>
+<path d="M229.00 53.00L229.00 227.00" fill="none" stroke="#324951" stroke-width="2" stroke-linecap="round"/>
+<path d="M74.00 72.00L244.00 72.00" fill="none" stroke="#324951" stroke-width="2" stroke-linecap="round"/>
+<path d="M74.00 227.00L248.00 227.00" fill="none" stroke="#acbfc6" stroke-width="2" stroke-linecap="round"/>
+<path d="M74.00 227.00L74.00 58.00" fill="none" stroke="#acbfc6" stroke-width="2" stroke-linecap="round"/>
+<path d="M404.00 53.00L404.00 227.00" fill="none" stroke="#324951" stroke-width="2" stroke-linecap="round"/>
+<path d="M373.00 196.00L543.00 196.00" fill="none" stroke="#324951" stroke-width="2" stroke-linecap="round"/>
+<path d="M435.00 53.00L435.00 227.00" fill="none" stroke="#324951" stroke-width="2" stroke-linecap="round"/>
+<path d="M373.00 165.00L543.00 165.00" fill="none" stroke="#324951" stroke-width="2" stroke-linecap="round"/>
+<path d="M466.00 53.00L466.00 227.00" fill="none" stroke="#324951" stroke-width="2" stroke-linecap="round"/>
+<path d="M373.00 134.00L543.00 134.00" fill="none" stroke="#324951" stroke-width="2" stroke-linecap="round"/>
+<path d="M497.00 53.00L497.00 227.00" fill="none" stroke="#324951" stroke-width="2" stroke-linecap="round"/>
+<path d="M373.00 103.00L543.00 103.00" fill="none" stroke="#324951" stroke-width="2" stroke-linecap="round"/>
+<path d="M528.00 53.00L528.00 227.00" fill="none" stroke="#324951" stroke-width="2" stroke-linecap="round"/>
+<path d="M373.00 72.00L543.00 72.00" fill="none" stroke="#324951" stroke-width="2" stroke-linecap="round"/>
+<path d="M373.00 227.00L547.00 227.00" fill="none" stroke="#acbfc6" stroke-width="2" stroke-linecap="round"/>
+<path d="M373.00 227.00L373.00 58.00" fill="none" stroke="#acbfc6" stroke-width="2" stroke-linecap="round"/>
+<path d="M74.00 165.00L198.00 227.00" fill="none" stroke="#7ce2cb" stroke-width="3.4" stroke-linecap="round"/>
+<path d="M74.00 72.00L151.50 227.00" fill="none" stroke="#ff9b80" stroke-width="3.4" stroke-linecap="round"/>
+<circle cx="136.00" cy="196.00" r="5" fill="#f9cc8b" stroke="none" stroke-width="2"/>
+<text x="184.00" y="182.00" text-anchor="middle" font-size="24" font-weight="625" fill="#f9cc8b">(2, 1)</text>
+<path d="M373.00 227.00L435.00 103.00" fill="none" stroke="#7ce2cb" stroke-width="4" stroke-linecap="round" marker-end="url(#a0)"/>
+<path d="M435.00 103.00L497.00 72.00" fill="none" stroke="#ff9b80" stroke-width="4" stroke-linecap="round" marker-end="url(#a1)"/>
+<circle cx="497.00" cy="72.00" r="4" fill="#f9cc8b" stroke="none" stroke-width="2"/>
+<text x="542.00" y="69.00" text-anchor="middle" font-size="23" font-weight="625" fill="#f9cc8b">(4, 5)</text>
+</svg>
