@@ -1,0 +1,20 @@
+export const shifts=[[-1,6],[9,-6],[-15,13],[0,7],[-7,1]],dayNames=['一','二','三','四','五','六','日'],factors=[2,5,3];
+// All callers supply the small integers in the fixed teaching examples.
+export const rem=(a,m)=>{if(!Number.isSafeInteger(a)||!Number.isSafeInteger(m)||m<1)throw RangeError('整數與正模數');const r=a%m;return r<0?r+m:r===0?0:r;};
+export const div=(a,m)=>{const r=rem(a,m);return {q:Number((BigInt(a)-BigInt(r))/BigInt(m)),r};};
+export const positions=()=>dayNames.map((name,i)=>{const angle=(2*Math.PI*i/7)-Math.PI/2;return {name,i,x:Math.round(165+103*Math.cos(angle)),y:Math.round(145+103*Math.sin(angle))};});
+const col='#254c3e',red='#86451f';
+export function wheel(ab=null){const spots=positions(),given=ab!==null,[A,B]=given?ab:[-1,-1];let s='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 330 303" role="img" aria-label="'+(given?'班表甲在週'+dayNames[A]+'、乙在週'+dayNames[B]+'，方框為甲，虛線圈為乙。':'每七天重複的班表：週一到週日依順時針編號 0 到 6；尚未標出甲乙。')+'"><rect width="330" height="303" rx="10" fill="#f6f7ed"/><circle cx="165" cy="145" r="103" fill="none" stroke="#abbbab" stroke-width="2"/><g font-family="system-ui,sans-serif" text-anchor="middle">';
+ for(const p of spots){s+='<g data-slot="'+p.i+'"><circle cx="'+p.x+'" cy="'+p.y+'" r="23" fill="#edf3e7" stroke="#728e7b"/><text x="'+p.x+'" y="'+(p.y-1)+'" fill="'+col+'" font-size="17" font-weight="700">'+p.i+'</text><text x="'+p.x+'" y="'+(p.y+15)+'" fill="'+col+'" font-size="13">週'+p.name+'</text>';
+ if(A===p.i)s+='<rect data-mark="A" x="'+(p.x-23)+'" y="'+(p.y-23)+'" width="46" height="46" rx="2" fill="none" stroke="'+col+'" stroke-width="3"/>';
+ if(B===p.i)s+='<circle data-mark="B" cx="'+p.x+'" cy="'+p.y+'" r="31" fill="none" stroke="'+red+'" stroke-width="3" stroke-dasharray="6 3"/>';s+='</g>';}
+ s+='<text x="165" y="141" font-size="20" fill="'+col+'" font-weight="700">七天一輪</text><text x="165" y="165" font-size="15" fill="'+col+'">順時針加一天</text><text x="165" y="292" font-size="14" fill="'+col+'">'+(given?'甲＝方框　乙＝虛線圈':'0 是週一；回到同格可隔好幾週')+'</text></g></svg>';return s;}
+export const starts=()=>({seen:[null,null,null,null,null,null]});
+export const values=(factor)=>Array.from({length:6},(_,x)=>rem(factor*x,6));
+export function classify(seen){const idx=seen.map((v,i)=>[v,i]).filter(([v])=>v!==null);for(const [v,i] of idx)for(const [w,j] of idx)if(i<j&&v===w)return {code:'merge',i,j,v};return {code:idx.length===6?'all':'short'};}
+export const integer=s=>{s=String(s).trim().replace(/[０-９]/g,c=>String.fromCharCode(c.charCodeAt(0)-65248)).replace(/[−－]/g,'-');return /^-?\d{1,3}$/.test(s)?Number(s):null;};
+export function schedule(idx,a,b){const [m,n]=shifts[idx],A=integer(a),B=integer(b);if(A===null||A<0||A>6)return {ok:false,field:'a',msg:'甲要填班次編號 0 到 6；負的是相對天數，不是班號。'};if(B===null||B<0||B>6)return {ok:false,field:'b',msg:'乙也要填班次編號 0 到 6。'};const x=div(m,7),y=div(n,7);if(A!==x.r||B!==y.r)return {ok:false,field:A!==x.r?'a':'b',msg:(A!==x.r?'甲':'乙')+'的編號不對。從指定天數減去你填的編號，能被 7 整除嗎？'};const decomp=(v,z)=>v+' = 7 × ('+z.q+') + '+z.r;return {ok:true,pair:[x.r,y.r],msg:'甲：'+decomp(m,x)+'；乙：'+decomp(n,y)+'。'+(x.r===y.r?'兩者同班，但有可能不是同一天。':'兩者在不同的班。')};}
+export function pair(f,seen,xa,xb,guess){const a=integer(xa),b=integer(xb);const err=(field,msg)=>({ok:false,seen,field,msg});
+ if(a===null||a<0||a>5)return err('x','先選第一個輸入班號。');if(b===null||b<0||b>5)return err('y','再選第二個輸入班號。');if(a===b)return err('y','得選不同的輸入；把同一班和自己比較，不能當成可否倒推的證據。');if(!['join','apart'].includes(guess))return err('guess','先預測乘完後會是同一班，還是不同班。');
+ const out=values(f),u=out[a],v=out[b],seen2=seen.slice();seen2[a]=u;seen2[b]=v;return {ok:true,seen:seen2,msg:(guess===(u===v?'join':'apart')?'預測相符。':'觀察到的結果不同於這次預測。')+f+' × '+a+' 餘 '+u+'；'+f+' × '+b+' 餘 '+v+'（除以 6）。'+(u===v?'不同輸入落同一格，這一對就是反例。':'這一對沒有合併；要判斷整張表，請對照已累積的紀錄。')};}
+export function conclusion(seen,claim){if(!claim)return {ok:false,msg:'先選一句目前的紀錄足以支持的結論。'};const r=classify(seen);const data=r.code==='merge'?'輸入 '+r.i+'、'+r.j+' 的輸出都是 '+r.v+'，已經有反例。':r.code==='all'?'六個輸入全記完、六種輸出互不相同；在這張表可以從輸出辨認輸入。':'紀錄裡還沒有兩個相同輸出，而且六個輸入還沒全看完；目前證據不足。';return {ok:r.code===claim,msg:(r.code===claim?'判斷成立。':'這份紀錄還不能支持你選的結論。')+data};}
