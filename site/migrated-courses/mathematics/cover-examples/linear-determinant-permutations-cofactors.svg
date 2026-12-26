@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<defs>
+<marker id="arrow0" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#7ae0c9" stroke-width="2"/></marker>
+<marker id="arrow1" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#f8ca8a" stroke-width="2"/></marker>
+<marker id="arrow2" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#ff9988" stroke-width="2"/></marker>
+<marker id="arrow3" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#abc1c6" stroke-width="2"/></marker>
+</defs>
+<rect width="640" height="262" fill="#10202b"/>
+<polyline points="89.50,58.00 78.50,58.00 78.50,210.00 89.50,210.00" fill="none" stroke="#abc1c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="256.50,58.00 267.50,58.00 267.50,210.00 256.50,210.00" fill="none" stroke="#abc1c6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text x="116.00" y="94.00" fill="#f1f5eb" font-size="27" font-weight="600" text-anchor="middle">a₁₁</text>
+<rect x="146.50" y="64.00" width="53.00" height="44.00" fill="#244b50" stroke="none" stroke-width="2"/>
+<text x="173.00" y="94.00" fill="#7ae0c9" font-size="27" font-weight="600" text-anchor="middle">a₁₂</text>
+<text x="230.00" y="94.00" fill="#f1f5eb" font-size="27" font-weight="600" text-anchor="middle">a₁₃</text>
+<text x="116.00" y="142.00" fill="#f1f5eb" font-size="27" font-weight="600" text-anchor="middle">a₂₁</text>
+<text x="173.00" y="142.00" fill="#f1f5eb" font-size="27" font-weight="600" text-anchor="middle">a₂₂</text>
+<rect x="203.50" y="112.00" width="53.00" height="44.00" fill="#244b50" stroke="none" stroke-width="2"/>
+<text x="230.00" y="142.00" fill="#7ae0c9" font-size="27" font-weight="600" text-anchor="middle">a₂₃</text>
+<rect x="89.50" y="160.00" width="53.00" height="44.00" fill="#244b50" stroke="none" stroke-width="2"/>
+<text x="116.00" y="190.00" fill="#7ae0c9" font-size="27" font-weight="600" text-anchor="middle">a₃₁</text>
+<text x="173.00" y="190.00" fill="#f1f5eb" font-size="27" font-weight="600" text-anchor="middle">a₃₂</text>
+<text x="230.00" y="190.00" fill="#f1f5eb" font-size="27" font-weight="600" text-anchor="middle">a₃₃</text>
+<line x1="280.00" y1="136.00" x2="357.00" y2="136.00" stroke="#f8ca8a" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow1)"/>
+<text x="465.00" y="141.00" fill="#7ae0c9" font-size="34" font-weight="600" text-anchor="middle">a₁₂ a₂₃ a₃₁</text>
+<text x="466.00" y="180.00" fill="#abc1c6" font-size="27" font-weight="600" text-anchor="middle">(2, 3, 1)</text>
+</svg>

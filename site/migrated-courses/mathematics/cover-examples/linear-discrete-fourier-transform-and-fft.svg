@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<defs>
+<marker id="arrow0" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#1a6e60" stroke-width="2"/></marker>
+<marker id="arrow1" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#995029" stroke-width="2"/></marker>
+<marker id="arrow2" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#a04444" stroke-width="2"/></marker>
+<marker id="arrow3" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#49655b" stroke-width="2"/></marker>
+</defs>
+<rect width="640" height="262" fill="#edf4ef"/>
+<text x="93.00" y="96.00" fill="#1a6e60" font-size="25" font-weight="600" text-anchor="middle">Even</text>
+<circle cx="167.00" cy="89.00" r="19" fill="#c1e6d8" stroke="#1a6e60" stroke-width="2"/>
+<text x="167.00" y="97.00" fill="#1a6e60" font-size="24" font-weight="600" text-anchor="middle">0</text>
+<circle cx="229.00" cy="89.00" r="19" fill="#c1e6d8" stroke="#1a6e60" stroke-width="2"/>
+<text x="229.00" y="97.00" fill="#1a6e60" font-size="24" font-weight="600" text-anchor="middle">2</text>
+<circle cx="291.00" cy="89.00" r="19" fill="#c1e6d8" stroke="#1a6e60" stroke-width="2"/>
+<text x="291.00" y="97.00" fill="#1a6e60" font-size="24" font-weight="600" text-anchor="middle">4</text>
+<circle cx="353.00" cy="89.00" r="19" fill="#c1e6d8" stroke="#1a6e60" stroke-width="2"/>
+<text x="353.00" y="97.00" fill="#1a6e60" font-size="24" font-weight="600" text-anchor="middle">6</text>
+<line x1="383.00" y1="89.00" x2="481.00" y2="89.00" stroke="#1a6e60" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow0)"/>
+<text x="535.00" y="97.00" fill="#1a6e60" font-size="25" font-weight="600" text-anchor="middle">DFT₄</text>
+<text x="93.00" y="188.00" fill="#995029" font-size="25" font-weight="600" text-anchor="middle">Odd</text>
+<circle cx="167.00" cy="181.00" r="19" fill="#f3ddb9" stroke="#995029" stroke-width="2"/>
+<text x="167.00" y="189.00" fill="#995029" font-size="24" font-weight="600" text-anchor="middle">1</text>
+<circle cx="229.00" cy="181.00" r="19" fill="#f3ddb9" stroke="#995029" stroke-width="2"/>
+<text x="229.00" y="189.00" fill="#995029" font-size="24" font-weight="600" text-anchor="middle">3</text>
+<circle cx="291.00" cy="181.00" r="19" fill="#f3ddb9" stroke="#995029" stroke-width="2"/>
+<text x="291.00" y="189.00" fill="#995029" font-size="24" font-weight="600" text-anchor="middle">5</text>
+<circle cx="353.00" cy="181.00" r="19" fill="#f3ddb9" stroke="#995029" stroke-width="2"/>
+<text x="353.00" y="189.00" fill="#995029" font-size="24" font-weight="600" text-anchor="middle">7</text>
+<line x1="383.00" y1="181.00" x2="481.00" y2="181.00" stroke="#995029" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow1)"/>
+<text x="535.00" y="189.00" fill="#995029" font-size="25" font-weight="600" text-anchor="middle">DFT₄</text>
+</svg>

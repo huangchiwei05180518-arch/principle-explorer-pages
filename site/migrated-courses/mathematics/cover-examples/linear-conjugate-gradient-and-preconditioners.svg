@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<defs>
+<marker id="arrow0" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#7ae0c9" stroke-width="2"/></marker>
+<marker id="arrow1" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#f8ca8a" stroke-width="2"/></marker>
+<marker id="arrow2" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#ff9988" stroke-width="2"/></marker>
+<marker id="arrow3" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#abc1c6" stroke-width="2"/></marker>
+</defs>
+<rect width="640" height="262" fill="#10202b"/>
+<ellipse cx="462" cy="125" rx="30" ry="18" transform="rotate(-23 462 125)" fill="none" stroke="#34505b" stroke-width="3"/>
+<ellipse cx="462" cy="125" rx="60" ry="36" transform="rotate(-23 462 125)" fill="none" stroke="#34505b" stroke-width="3"/>
+<ellipse cx="462" cy="125" rx="90" ry="54" transform="rotate(-23 462 125)" fill="none" stroke="#34505b" stroke-width="3"/>
+<ellipse cx="462" cy="125" rx="120" ry="72" transform="rotate(-23 462 125)" fill="none" stroke="#34505b" stroke-width="3"/>
+<circle cx="462.00" cy="125.00" r="7" fill="#7ae0c9" stroke="none" stroke-width="2"/>
+<line x1="169.00" y1="207.00" x2="435.08" y2="191.89" stroke="#f8ca8a" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow1)"/>
+<line x1="435.08" y1="191.89" x2="462.00" y2="125.00" stroke="#7ae0c9" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow0)"/>
+<circle cx="169.00" cy="207.00" r="6" fill="#f8ca8a" stroke="none" stroke-width="2"/>
+<circle cx="435.08" cy="191.89" r="6" fill="#f8ca8a" stroke="none" stroke-width="2"/>
+<text x="152.00" y="236.00" fill="#f8ca8a" font-size="27" font-weight="600" text-anchor="middle">x₀</text>
+<text x="426.08" y="221.89" fill="#f8ca8a" font-size="27" font-weight="600" text-anchor="middle">x₁</text>
+<text x="479.00" y="117.00" fill="#7ae0c9" font-size="27" font-weight="600" text-anchor="middle">x*</text>
+</svg>

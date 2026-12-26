@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<defs>
+<marker id="arrow0" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#7ae0c9" stroke-width="2"/></marker>
+<marker id="arrow1" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#f8ca8a" stroke-width="2"/></marker>
+<marker id="arrow2" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#ff9988" stroke-width="2"/></marker>
+<marker id="arrow3" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#abc1c6" stroke-width="2"/></marker>
+</defs>
+<rect width="640" height="262" fill="#10202b"/>
+<text x="120.00" y="115.00" fill="#f1f5eb" font-size="27" font-weight="600" text-anchor="middle">v₁ = 2</text>
+<text x="315.00" y="54.00" fill="#f1f5eb" font-size="27" font-weight="600" text-anchor="middle">v₂ = 5</text>
+<text x="521.00" y="115.00" fill="#f1f5eb" font-size="27" font-weight="600" text-anchor="middle">v₃ = 4</text>
+<line x1="135.00" y1="138.00" x2="299.00" y2="87.00" stroke="#7ae0c9" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow0)"/>
+<line x1="330.00" y1="85.00" x2="505.00" y2="138.00" stroke="#7ae0c9" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow0)"/>
+<circle cx="120.00" cy="143.00" r="10" fill="#7ae0c9" stroke="none" stroke-width="2"/>
+<circle cx="315.00" cy="82.00" r="10" fill="#7ae0c9" stroke="none" stroke-width="2"/>
+<circle cx="521.00" cy="143.00" r="10" fill="#7ae0c9" stroke="none" stroke-width="2"/>
+<text x="216.00" y="150.00" fill="#7ae0c9" font-size="26" font-weight="600" text-anchor="middle">+3</text>
+<text x="422.00" y="150.00" fill="#7ae0c9" font-size="26" font-weight="600" text-anchor="middle">−1</text>
+<text x="319.00" y="230.00" fill="#abc1c6" font-size="25" font-weight="600" text-anchor="middle">Edge differences</text>
+</svg>

@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<defs>
+<marker id="arrow0" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#7ae0c9" stroke-width="2"/></marker>
+<marker id="arrow1" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#f8ca8a" stroke-width="2"/></marker>
+<marker id="arrow2" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#ff9988" stroke-width="2"/></marker>
+<marker id="arrow3" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#abc1c6" stroke-width="2"/></marker>
+</defs>
+<rect width="640" height="262" fill="#10202b"/>
+<circle cx="83.00" cy="137.00" r="23" fill="#244b50" stroke="#7ae0c9" stroke-width="2"/>
+<text x="83.00" y="145.00" fill="#7ae0c9" font-size="27" font-weight="600" text-anchor="middle">v₃</text>
+<circle cx="249.00" cy="137.00" r="23" fill="#244b50" stroke="#7ae0c9" stroke-width="2"/>
+<text x="249.00" y="145.00" fill="#7ae0c9" font-size="27" font-weight="600" text-anchor="middle">v₂</text>
+<circle cx="415.00" cy="137.00" r="23" fill="#244b50" stroke="#7ae0c9" stroke-width="2"/>
+<text x="415.00" y="145.00" fill="#7ae0c9" font-size="27" font-weight="600" text-anchor="middle">v₁</text>
+<circle cx="558.00" cy="137.00" r="23" fill="#244b50" stroke="#7ae0c9" stroke-width="2"/>
+<text x="558.00" y="145.00" fill="#7ae0c9" font-size="27" font-weight="600" text-anchor="middle">0</text>
+<line x1="111.00" y1="137.00" x2="221.00" y2="137.00" stroke="#f8ca8a" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow1)"/>
+<text x="166.00" y="105.00" fill="#f8ca8a" font-size="20" font-weight="600" text-anchor="middle">A − λI</text>
+<line x1="277.00" y1="137.00" x2="387.00" y2="137.00" stroke="#f8ca8a" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow1)"/>
+<text x="332.00" y="105.00" fill="#f8ca8a" font-size="20" font-weight="600" text-anchor="middle">A − λI</text>
+<line x1="443.00" y1="137.00" x2="530.00" y2="137.00" stroke="#f8ca8a" stroke-width="3" stroke-linecap="round" marker-end="url(#arrow1)"/>
+<text x="486.50" y="105.00" fill="#f8ca8a" font-size="20" font-weight="600" text-anchor="middle">A − λI</text>
+</svg>

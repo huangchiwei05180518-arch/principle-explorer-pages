@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<defs>
+<marker id="arrow0" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#1a6e60" stroke-width="2"/></marker>
+<marker id="arrow1" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#995029" stroke-width="2"/></marker>
+<marker id="arrow2" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#a04444" stroke-width="2"/></marker>
+<marker id="arrow3" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#49655b" stroke-width="2"/></marker>
+</defs>
+<rect width="640" height="262" fill="#edf4ef"/>
+<line x1="113.00" y1="197.00" x2="550.00" y2="197.00" stroke="#49655b" stroke-width="2" stroke-linecap="round"/>
+<line x1="133.00" y1="47.00" x2="133.00" y2="219.00" stroke="#49655b" stroke-width="2" stroke-linecap="round"/>
+<line x1="133.00" y1="46.00" x2="133.00" y2="198.00" stroke="#c8d9d1" stroke-width="2" stroke-linecap="round"/>
+<text x="133.00" y="226.00" fill="#49655b" font-size="21" font-weight="600" text-anchor="middle">0</text>
+<line x1="210.00" y1="46.00" x2="210.00" y2="198.00" stroke="#c8d9d1" stroke-width="2" stroke-linecap="round"/>
+<text x="210.00" y="226.00" fill="#49655b" font-size="21" font-weight="600" text-anchor="middle">1</text>
+<line x1="287.00" y1="46.00" x2="287.00" y2="198.00" stroke="#c8d9d1" stroke-width="2" stroke-linecap="round"/>
+<text x="287.00" y="226.00" fill="#49655b" font-size="21" font-weight="600" text-anchor="middle">2</text>
+<line x1="364.00" y1="46.00" x2="364.00" y2="198.00" stroke="#c8d9d1" stroke-width="2" stroke-linecap="round"/>
+<text x="364.00" y="226.00" fill="#49655b" font-size="21" font-weight="600" text-anchor="middle">3</text>
+<line x1="441.00" y1="46.00" x2="441.00" y2="198.00" stroke="#c8d9d1" stroke-width="2" stroke-linecap="round"/>
+<text x="441.00" y="226.00" fill="#49655b" font-size="21" font-weight="600" text-anchor="middle">4</text>
+<line x1="518.00" y1="46.00" x2="518.00" y2="198.00" stroke="#c8d9d1" stroke-width="2" stroke-linecap="round"/>
+<text x="518.00" y="226.00" fill="#49655b" font-size="21" font-weight="600" text-anchor="middle">5</text>
+<polyline points="133.00,138.00 210.00,161.60 287.00,175.76 364.00,184.26 441.00,189.35 518.00,192.41" fill="none" stroke="#1a6e60" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="133.00" cy="138.00" r="6" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<circle cx="210.00" cy="161.60" r="6" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<circle cx="287.00" cy="175.76" r="6" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<circle cx="364.00" cy="184.26" r="6" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<circle cx="441.00" cy="189.35" r="6" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<circle cx="518.00" cy="192.41" r="6" fill="#1a6e60" stroke="none" stroke-width="2"/>
+<polyline points="133.00,138.00 210.00,126.20 287.00,112.04 364.00,95.05 441.00,74.66 518.00,50.19" fill="none" stroke="#995029" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="133.00" cy="138.00" r="6" fill="#995029" stroke="none" stroke-width="2"/>
+<circle cx="210.00" cy="126.20" r="6" fill="#995029" stroke="none" stroke-width="2"/>
+<circle cx="287.00" cy="112.04" r="6" fill="#995029" stroke="none" stroke-width="2"/>
+<circle cx="364.00" cy="95.05" r="6" fill="#995029" stroke="none" stroke-width="2"/>
+<circle cx="441.00" cy="74.66" r="6" fill="#995029" stroke="none" stroke-width="2"/>
+<circle cx="518.00" cy="50.19" r="6" fill="#995029" stroke="none" stroke-width="2"/>
+<text x="551.00" y="50.00" fill="#995029" font-size="27" font-weight="600" text-anchor="middle">1.2ᵏ</text>
+<text x="551.00" y="183.00" fill="#1a6e60" font-size="27" font-weight="600" text-anchor="middle">0.6ᵏ</text>
+<text x="585.00" y="226.00" fill="#49655b" font-size="23" font-weight="600" text-anchor="middle">k</text>
+</svg>

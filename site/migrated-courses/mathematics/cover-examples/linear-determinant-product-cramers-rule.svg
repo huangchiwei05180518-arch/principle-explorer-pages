@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<defs>
+<marker id="arrow0" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#1a6e60" stroke-width="2"/></marker>
+<marker id="arrow1" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#995029" stroke-width="2"/></marker>
+<marker id="arrow2" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#a04444" stroke-width="2"/></marker>
+<marker id="arrow3" viewBox="0 0 12 12" refX="10" refY="6" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L10 6L1 11" fill="none" stroke="#49655b" stroke-width="2"/></marker>
+</defs>
+<rect width="640" height="262" fill="#edf4ef"/>
+<text x="117.00" y="63.00" fill="#49655b" font-size="24" font-weight="600" text-anchor="middle">A</text>
+<polyline points="71.00,76.00 60.00,76.00 60.00,180.00 71.00,180.00" fill="none" stroke="#49655b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="163.00,76.00 174.00,76.00 174.00,180.00 163.00,180.00" fill="none" stroke="#49655b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="71.00" y="82.00" width="44.00" height="44.00" fill="#c1e6d8" stroke="none" stroke-width="2"/>
+<text x="93.00" y="112.00" fill="#1a6e60" font-size="27" font-weight="600" text-anchor="middle">2</text>
+<text x="141.00" y="112.00" fill="#193832" font-size="27" font-weight="600" text-anchor="middle">1</text>
+<rect x="71.00" y="130.00" width="44.00" height="44.00" fill="#c1e6d8" stroke="none" stroke-width="2"/>
+<text x="93.00" y="160.00" fill="#1a6e60" font-size="27" font-weight="600" text-anchor="middle">1</text>
+<text x="141.00" y="160.00" fill="#193832" font-size="27" font-weight="600" text-anchor="middle">2</text>
+<line x1="201.00" y1="129.00" x2="282.00" y2="129.00" stroke="#995029" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow1)"/>
+<text x="364.00" y="63.00" fill="#49655b" font-size="24" font-weight="600" text-anchor="middle">A₁</text>
+<polyline points="318.00,76.00 307.00,76.00 307.00,180.00 318.00,180.00" fill="none" stroke="#49655b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="410.00,76.00 421.00,76.00 421.00,180.00 410.00,180.00" fill="none" stroke="#49655b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="318.00" y="82.00" width="44.00" height="44.00" fill="#f3ddb9" stroke="none" stroke-width="2"/>
+<text x="340.00" y="112.00" fill="#995029" font-size="27" font-weight="600" text-anchor="middle">5</text>
+<text x="388.00" y="112.00" fill="#193832" font-size="27" font-weight="600" text-anchor="middle">1</text>
+<rect x="318.00" y="130.00" width="44.00" height="44.00" fill="#f3ddb9" stroke="none" stroke-width="2"/>
+<text x="340.00" y="160.00" fill="#995029" font-size="27" font-weight="600" text-anchor="middle">4</text>
+<text x="388.00" y="160.00" fill="#193832" font-size="27" font-weight="600" text-anchor="middle">2</text>
+<text x="489.00" y="155.00" fill="#1a6e60" font-size="24" font-weight="600" text-anchor="middle">x₁ =</text>
+<text x="554.00" y="135.00" fill="#1a6e60" font-size="24" font-weight="600" text-anchor="middle">det A₁</text>
+<line x1="515.00" y1="146.00" x2="593.00" y2="146.00" stroke="#49655b" stroke-width="2" stroke-linecap="round"/>
+<text x="554.00" y="173.00" fill="#49655b" font-size="24" font-weight="600" text-anchor="middle">det A</text>
+</svg>
