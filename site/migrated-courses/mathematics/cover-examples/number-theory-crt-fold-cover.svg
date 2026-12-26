@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<rect width="640" height="262" fill="#edf4ef"/>
+<text x="95.00" y="99.00" font-size="32" text-anchor="middle" font-weight="650" fill="#193832">x ≡ 2</text>
+<text x="95.00" y="144.00" font-size="24" text-anchor="middle" font-weight="650" fill="#48645a">mod 3</text>
+<circle cx="95.00" cy="177.00" r="5" fill="#48645a" stroke="none" stroke-width="2"/>
+<text x="233.00" y="99.00" font-size="32" text-anchor="middle" font-weight="650" fill="#193832">x ≡ 3</text>
+<text x="233.00" y="144.00" font-size="24" text-anchor="middle" font-weight="650" fill="#48645a">mod 5</text>
+<circle cx="233.00" cy="177.00" r="5" fill="#48645a" stroke="none" stroke-width="2"/>
+<text x="382.00" y="99.00" font-size="32" text-anchor="middle" font-weight="650" fill="#17695f">x ≡ 8</text>
+<text x="382.00" y="144.00" font-size="24" text-anchor="middle" font-weight="650" fill="#48645a">mod 15</text>
+<circle cx="382.00" cy="177.00" r="5" fill="#17695f" stroke="none" stroke-width="2"/>
+<text x="535.00" y="99.00" font-size="32" text-anchor="middle" font-weight="650" fill="#17695f">x ≡ 8</text>
+<text x="535.00" y="144.00" font-size="24" text-anchor="middle" font-weight="650" fill="#48645a">mod 105</text>
+<circle cx="535.00" cy="177.00" r="5" fill="#17695f" stroke="none" stroke-width="2"/>
+<text x="163.00" y="111.00" font-size="32" text-anchor="middle" font-weight="650" fill="#915027">+</text>
+<path d="M292.00 119.00L319.00 119.00" stroke="#915027" stroke-width="3" stroke-linecap="round"/>
+<path d="M319.00 119.00L310.27 123.88" stroke="#915027" stroke-width="3" stroke-linecap="round"/>
+<path d="M319.00 119.00L310.27 114.12" stroke="#915027" stroke-width="3" stroke-linecap="round"/>
+<path d="M443.00 119.00L470.00 119.00" stroke="#915027" stroke-width="3" stroke-linecap="round"/>
+<path d="M470.00 119.00L461.27 123.88" stroke="#915027" stroke-width="3" stroke-linecap="round"/>
+<path d="M470.00 119.00L461.27 114.12" stroke="#915027" stroke-width="3" stroke-linecap="round"/>
+<text x="465.00" y="223.00" font-size="24" text-anchor="middle" font-weight="650" fill="#915027">+ x ≡ 1 mod 7</text>
+<path d="M464.00 200.00L464.00 143.00" stroke="#915027" stroke-width="2" stroke-linecap="round"/>
+</svg>

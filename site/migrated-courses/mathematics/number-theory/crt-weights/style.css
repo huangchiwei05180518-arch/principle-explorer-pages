@@ -1,0 +1,7 @@
+#bench[hidden],#observed[hidden],#paper[hidden]{display:none!important}
+#bench form>label{display:block;margin-block:.65rem .12rem}#bench input{box-sizing:border-box;display:block;width:min(100%,17rem);min-height:44px;padding:.35rem .6rem;border:1px solid #688374;border-radius:.35rem;color:#183c2b;background:#fff}
+#entry-hint{margin:.2rem 0;font-size:.93rem}#goal{margin:.55rem 0}.hint{margin:.55rem 0}#feedback:not(:empty){padding:.45rem .65rem;border-inline-start:4px solid #31664a}
+.displays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}.displays div{padding:.35rem .1rem;text-align:center;border:1px solid #90a697;border-top-width:3px;background:#f4f9f1;border-radius:.3rem}
+.displays .miss{background:#fff2e8;border-color:#a85632}.displays b,.displays strong,.displays span{display:block}.displays strong{font-size:1.12rem}.displays span{font-size:.85rem}
+.weight-grid{margin:1rem 0;padding:.75rem;border:1px solid #9bac9f;border-radius:.4rem;background:#f6f8f0}.weight-grid table{width:100%;border-collapse:collapse;table-layout:fixed;margin:.6rem 0 .1rem}.weight-grid th,.weight-grid td{padding:.35rem .12rem;text-align:center;border:1px solid #a5b5a8}.weight-grid th{background:#edf1e8}.weight-grid td{background:#fffdf7}.weight-grid .one{color:#174c34;background:#d7eddb;font-weight:800}#practice article{margin:1.4rem 0}#practice summary,.hint summary,#paper summary{min-height:44px}#paper details{margin:.6rem 0}
+@media(max-width:420px){.displays{gap:.2rem}.displays b,.displays span{font-size:.82rem}.weight-grid{padding:.5rem}}
