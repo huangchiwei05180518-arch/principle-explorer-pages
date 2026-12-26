@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 650 166" role="img" aria-label="Five vertices can avoid monochromatic triangles, but six force one"><rect width="100%" height="100%" fill="#142a30"/>
+<polyline points="158.00,32.00 191.00,54.00 179.00,88.00 137.00,88.00 125.00,54.00 158.00,32.00" fill="none" stroke="#ffc991" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="158" cy="32" r="5" fill="#ffc991"/>
+<circle cx="191" cy="54" r="5" fill="#ffc991"/>
+<circle cx="179" cy="88" r="5" fill="#ffc991"/>
+<circle cx="137" cy="88" r="5" fill="#ffc991"/>
+<circle cx="125" cy="54" r="5" fill="#ffc991"/>
+<polyline points="494.00,32.00 526.00,85.00 462.00,85.00 494.00,32.00" fill="none" stroke="#82dcc0" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="494" cy="32" r="5" fill="#82dcc0"/>
+<circle cx="526" cy="85" r="5" fill="#82dcc0"/>
+<circle cx="462" cy="85" r="5" fill="#82dcc0"/>
+<circle cx="440" cy="43" r="5" fill="#789386"/>
+<circle cx="550" cy="43" r="5" fill="#789386"/>
+<circle cx="495" cy="96" r="5" fill="#789386"/>
+<text x="158" y="130" fill="#ffc991" font-family="system-ui,sans-serif" font-size="22" text-anchor="middle">5 can avoid it</text>
+<text x="502" y="130" fill="#82dcc0" font-family="system-ui,sans-serif" font-size="22" text-anchor="middle">6 force one-color triangle</text>
+<polyline points="288.00,65.00 362.00,65.00 350.00,57.00" fill="none" stroke="#789386" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="362.00,65.00 350.00,73.00" fill="none" stroke="#789386" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+</svg>
