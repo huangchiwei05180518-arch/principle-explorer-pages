@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="390" viewBox="0 0 640 390"><rect width="640" height="390" rx="15" fill="#f1f8fa"/><g font-family="Microsoft JhengHei,Noto Sans CJK TC,sans-serif" fill="#193d50" font-size="27"><g stroke="#6c8d96" stroke-width="3"><path d="M32 320H610M50 340V45"/></g>
+<path d="M320 320L320 170L560 80L560 320Z" fill="#b5e3d7"/>
+<path d="M80 260L560 80" stroke="#187e85" stroke-width="6" fill="none"/>
+<path d="M320 170V320M560 80V320" stroke="#6b8f99" stroke-width="2" stroke-dasharray="6 5"/>
+<circle cx="80" cy="260" r="10" fill="#187e85"/><circle cx="320" cy="170" r="10" fill="#187e85"/><circle cx="560" cy="80" r="10" fill="#fff" stroke="#b56b35" stroke-width="4"/>
+<text x="80" y="216" text-anchor="start">前斜率</text><text x="320" y="145" text-anchor="middle">今斜率</text><text x="560" y="48" text-anchor="end" fill="#995421">外推</text>
+<text x="440" y="258" text-anchor="middle" fill="#176377" font-size="31">積分面積</text>
+<text x="80" y="362" text-anchor="middle">tᵢ₋₁</text><text x="320" y="362" text-anchor="middle">tᵢ</text><text x="560" y="362" text-anchor="middle">tᵢ₊₁</text></g></svg>

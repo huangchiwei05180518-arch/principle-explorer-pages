@@ -1,0 +1,109 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Adaptive Runge–Kutta 自動調步｜數值方法</title><style>
+*{box-sizing:border-box}body{margin:0;background:#edf4f7;color:#193446;font-family:"Noto Sans CJK TC","Microsoft JhengHei","PingFang TC",sans-serif;font-size:17px;line-height:1.78}main{max-width:860px;margin:auto;background:white;padding:clamp(16px,4vw,40px)}h1{font-size:clamp(1.8rem,4vw,2.4rem);line-height:1.28;color:#103f52;margin:.3em 0 .5em}h2{font-size:1.45rem;color:#14596a;line-height:1.4;margin:1.75em 0 .6em;padding-top:.6em;border-top:1px solid #d0e0e6}h3{font-size:1.1rem;line-height:1.55;color:#245662;margin:1.2em 0 .3em}p{margin:.65em 0;overflow-wrap:anywhere}a{color:#095a7a;overflow-wrap:anywhere}ul,ol{padding-inline-start:1.35em}figure{margin:1.05em 0;background:#f7fbfc;border:1px solid #d6e6ec;border-radius:12px;padding:10px;max-width:100%}img{display:block;width:100%;height:auto;max-width:100%;margin:auto}figcaption{font-size:.9rem;line-height:1.55;color:#3d5968;margin:.7em .25em 0}.eyebrow{text-transform:uppercase;font-size:.82rem;color:#2d687d;font-weight:700;letter-spacing:.05em}.lead{font-size:1.12rem;line-height:1.65}.key,.note,.boundary{padding:14px 16px;border-left:5px solid #197d85;background:#eef8f7;border-radius:7px;margin:1em 0}.boundary{border-color:#b36532;background:#fff4e9}.note{border-color:#517691;background:#eef3f8}.formula{font-family:system-ui,"Noto Sans CJK TC",sans-serif;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;background:#eaf4f8;padding:12px 14px;border-radius:6px;line-height:1.7;margin:.9em 0;font-size:1.04rem;color:#133f5b}.formula strong{font-weight:650}.formula div{margin:4px 0}.tag{display:inline-block;border-radius:999px;background:#ddf2ed;color:#1d654d;padding:.15em .7em;font-size:.82rem;font-weight:650}.tablewrap{max-width:100%;overflow-x:auto}table{width:100%;border-collapse:collapse;table-layout:auto;font-size:.95rem;font-variant-numeric:tabular-nums}th,td{padding:7px 9px;text-align:right;border-bottom:1px solid #d8e4ea;white-space:normal;overflow-wrap:anywhere}th:first-child,td:first-child{text-align:left}thead{background:#e5f1f5}details{border:1px solid #a9c8d7;border-radius:8px;padding:12px;margin:.8em 0;background:#f7fbfd}summary{cursor:pointer;color:#0e5570;font-weight:700}summary:focus-visible{outline:2px solid #e6a65a;outline-offset:2px}code{font-family:ui-monospace,monospace;background:#eef3f5;overflow-wrap:anywhere}pre{background:#173647;color:#f1fafc;padding:12px;border-radius:8px;font-size:.88em;white-space:pre-wrap;overflow-wrap:anywhere}pre code{background:none}.exercise{border:1px solid #c2d9e2;padding:14px;border-radius:9px;margin:1em 0}.exercise p:first-of-type{margin-top:.1em}.small{font-size:.88rem;color:#56707f}.refs li{margin-bottom:.45em}@media(max-width:430px){main{padding:16px}body{font-size:16px}figure{padding:5px}td,th{padding:6px 4px;font-size:.9rem}.formula{font-size:.98rem;padding:10px;}.key,.note,.boundary{padding:10px 12px}}
+</style></head><body><main><nav aria-label="課程導覽" style="padding:12px 0;border-bottom:1px solid #cbdcda;margin-bottom:20px"><a href="../../index.html" style="display:inline-block;padding:11px 0;min-height:44px;font-weight:700">← 回課程首頁</a> <small>學習版</small></nav>
+<div class="eyebrow">原理探索所 · 數值方法與科學計算 · FNC §6.5</div>
+<h1>自適應 Runge–Kutta：怎麼決定下一步要走多大？</h1>
+<p class="lead">上課的 RK4 比普通歐拉法有更好的漸近精度，但步長仍然由我們先選好。如果解只有一小段急遽變化，整個區間都採非常小的步長就可能浪費大量計算。本課把「估計誤差」、「接受或拒絕」與「預測下一個步長」串成同一個流程，並用 Bogacki–Shampine（BS23）嵌入式公式說明為何只需共用少數斜率。</p>
+<p><span class="tag">主線</span> 誤差估計、步長因子、嵌入式RK23、FSAL、容許誤差與停止條件。預估閱讀與自查40–50分鐘。</p>
+<figure><img src="cover.svg" width="640" height="430" alt="平緩區域的時間節點較稀，急變區域較密，並非由目視而是以局部誤差判斷"><figcaption>首圖只供直覺：橘線上的刻度是受接受步長決定的時間節點示意。變化快時通常較需小步，但實際演算法並不觀察圖形來決定，也不是斜率大就一定縮步。</figcaption></figure>
+<div class="note"><strong>先備：</strong>§6.2 一步法的全域/局部誤差口徑，§6.3 向量初值問題，§6.4 RK多階段與Butcher表。本課重述局部誤差與高低階組合。</div>
+<h2 id="estimate">1. 先有局部誤差的估計，才能談步長</h2>
+<p>考慮 u′=f(t,u)、u(a)=u₀。從目前已接受的數值狀態 uᵢ 試走 h 到 tᵢ+h。精確解一般未知，所以不能直接拿真值減掉數值解。我們從同一個 (tᵢ,uᵢ) 同時用一個 p 階與一個 p+1 階的方法試算，得到低階 y<sub>L</sub> 和高階 y<sub>H</sub>。</p>
+<div class="formula"><div><strong>E(h)=|y<sub>H</sub>−y<sub>L</sub>|</strong>（純量）</div><div><strong>E(h)=‖y<sub>H</sub>−y<sub>L</sub>‖</strong>（向量）</div></div>
+<p>令 U(tᵢ+h) 代表從此數值起點 uᵢ 精確開始，再算到 tᵢ+h 的局部真值；它不必等於從原始 u₀ 開始的整段真值。若低階的單步差為 C h<sup>p+1</sup>+O(h<sup>p+2</sup>)，高階的單步差為 O(h<sup>p+2</sup>)，兩者相減便有相同的低階首項（符號依差的定義，取範數後不影響）。因此在適用的漸近區：</p>
+<div class="formula"><div>E(h) ≈ C′ h<sup>p+1</sup>，其中 C′≥0</div></div>
+<p>所以 E 主要估低階方法的單步誤差，不是高階結果的嚴格誤差，也不是整段的全域誤差。上一課定義 τ=單步差/h，這裡 E 對應未除 h 的單步差。</p>
+<div class="boundary">有時兩個估計碰巧很接近、低階首項消失、函數不夠平滑或浮點誤差主導，E 可能非常小而不一定代表真正解毫無誤差。它只是判斷下一步的估計器。</div>
+<h2 id="factor">2. 步長因子 q 的指數從哪裡來？</h2>
+<p>假設在目前試算附近，E(h)≃C′h<sup>p+1</sup>。若改成 h<sub>new</sub>=qh，則 E(qh)≃q<sup>p+1</sup>E(h)。希望新的單步誤差約等於容許值 ε，令 q<sup>p+1</sup>E(h)=ε：</p>
+<div class="formula"><div><strong>q ≈ (ε/E(h))<sup>1/(p+1)</sup></strong></div><div>h<sub>new</sub>=q h</div></div>
+<p>若控制的是「每單位時間」的估計貢獻，則 E(qh)/(qh)≈q<sup>p</sup>E(h)/h。對固定的目標率 η，會得到 q≈(ηh/E(h))<sup>1/p</sup>；若把原 h 下率目標寫成 ε=ηh，就得到 FNC 式6.5.4 的 q≈(ε/E)<sup>1/p</sup>。本課按原章實作用單步誤差的 1/(p+1) 次方，不混兩種口徑。</p>
+<h3>加上一點保守餘度</h3>
+<p>如果估計值剛好符合模型，理想 q 使下一次預估剛達目標。但新的點可能比之前彎得更厲害，所以常乘安全係數（例如0.8），並限制最大增幅4倍。這些是演算法設計選擇，不是由微分方程必然得出的自然常數。</p>
+<p>例：p=2、h=0.4、E=8×10<sup>−4</sup>、ε=10<sup>−4</sup>。理想 q=(1/8)<sup>1/3</sup>=0.5；乘0.8後 q=0.4，因此重試的步長是0.16，而舊時間與狀態還是原值。若 E=0，程式不能除0，通常改用有限的最大增幅，但下一步仍要重新估計。</p>
+<figure><img src="accept-reject.svg" width="640" height="505" alt="先試高低階、比較差與容許值，小於等於則接受新時間與高階解，否則時間解均不動縮步重試"><figcaption>圖1：接受才進入下一個時間節點；拒絕時只是丟棄候選u，保留原節點，縮小 h 再試。接受後也可調步，不是只有拒絕才改。</figcaption></figure>
+<h2 id="embedded">3. 何謂嵌入式？BS23 共用四個斜率</h2>
+<p>若每次都獨立計算二階及三階方法，需要各自評估多次 f。嵌入式 RK 把兩種方法的階段設計成共用，最後僅換加權方式就取得兩個階數。以 FNC 式(6.5.5) 的 Bogacki–Shampine（BS23）為例，本課改用 s₁、s₂、s₃、s₄ 記<strong>斜率本身，不含 h</strong>（與上一課把 k 定為增量的記法不同，留意左右）。</p>
+<div class="formula"><div>s₁=f(tᵢ,uᵢ)</div><div>s₂=f(tᵢ+h/2,uᵢ+h s₁/2)</div><div>s₃=f(tᵢ+3h/4,uᵢ+3h s₂/4)</div><div><strong>y₃=uᵢ+h(2s₁/9+s₂/3+4s₃/9)</strong></div><div>s₄=f(tᵢ+h,y₃)</div><div><strong>y₂=uᵢ+h(7s₁/24+s₂/4+s₃/3+s₄/8)</strong></div></div>
+<p>上面的 y₃ 是三階高階值，y₂ 是二階低階值。原教材表格依此列出高低權重，原 Python 實作中的變數名 <code>unew2</code> 與旁註不宜當作階數依據：其所用 2/9、1/3、4/9 明確是三階公式。下面用 y₃ 和 y₂ 避免誤讀。</p>
+<div class="tablewrap"><table><thead><tr><th>c</th><th>a₁</th><th>a₂</th><th>a₃</th><th>a₄</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>1/2</td><td>1/2</td><td>0</td><td>0</td><td>0</td></tr><tr><td>3/4</td><td>0</td><td>3/4</td><td>0</td><td>0</td></tr><tr><td>1</td><td>2/9</td><td>1/3</td><td>4/9</td><td>0</td></tr><tr><th>b₃</th><td>2/9</td><td>1/3</td><td>4/9</td><td>0</td></tr><tr><th>b₂</th><td>7/24</td><td>1/4</td><td>1/3</td><td>1/8</td></tr></tbody></table></div>
+<p>由 s₄ 的階段係數等於高階權重可見：y₃ 先算出、再在它的位置求 s₄，然後低階式利用全部四個斜率。</p>
+<figure><img src="embedded.svg" width="640" height="610" alt="共用前三次斜率得到高階y3，在高階終點算s4，再用四次斜率得到低階y2，差用來估計誤差"><figcaption>圖2：此圖是純量公式，向量時每個 y、s 都是完整向量，E 取範數。四個斜率和兩組權重，並不是兩次分離的整段求解。</figcaption></figure>
+<p>若直接算 y₃−y₂，兩個數內都含相同的 uᵢ。可先合併權重，再乘 h，數學上完全等價且避免先把兩個接近舊 u 的大數相減：</p>
+<div class="formula"><div>y₃−y₂=h(−5s₁/72+s₂/12+s₃/9−s₄/8)</div><div>向量 E=‖上述差‖<sub>∞</sub>=max<sub>j</sub>|差<sub>j</sub>|</div></div>
+<p>這個權重差的計算仍會有浮點取消等問題，但它是原教材實際程式採用的表示。BS23 是低2高3，所以用 1/(2+1)=1/3 次方預測步長。接受時保存 y₃，而非較低階的 y₂。</p>
+<h3>加深：驗證兩個權重的階數條件</h3>
+<p>這裡不展開一般RK階數條件的完整證明，先核由前章二階匹配可得 Σb=1、Σbc=1/2；高低兩組均滿足。對三階，另需以下兩式：</p><div class="formula"><div>Σbc²=1/3</div><div>Σbⱼ Σaⱼℓcℓ=1/6</div></div><p>以高階權重 b₃ 代入第一式：</p><div class="formula"><div>1/3 × (1/2)² + 4/9 × (3/4)²</div><div>=1/12 + 1/4 = 1/3</div></div><p>第三階段 A c 值是 (3/4)(1/2)=3/8，乘4/9得1/6，故高階組滿足三階條件。低階組則有：</p><div class="formula"><div>Σbc² = 1/16 + 3/16 + 1/8</div><div>=3/8 ≠ 1/3</div></div><p>這是判斷估計器所需階數的額外係數驗證。</p>
+<h2 id="guards">4. 容許誤差、FSAL 和停止條件</h2>
+<p>若 u 在零附近，只用相對誤差無法給出合理容許值；若 u 很大，僅用固定絕對誤差可能太嚴格。教材範例取 ε=tol(1+‖uᵢ‖∞)，也就是同一標量 tol 同時當絕對和相對容許量的簡化混合。實務工具常分開指定 atol/rtol，並依分量尺度正規化差；這是不同的誤差尺度設定，不能誤以為一次使用單一範數就控制每個分量相同的相對誤差。</p>
+<p>FSAL（first same as last）是 BS23 中的一個節省。因為若接受 y₃，s₄ 正是下次從 (tᵢ+h,y₃) 起點所需的 s₁。可以重用該斜率，在同一 deterministic f 的條件下，每次試算只新算 s₂、s₃、s₄。</p>
+<div class="key">拒絕時下一次仍從 (tᵢ,uᵢ) 起步，必須保留原 s₁；不能把被拒絕候選點的 s₄ 拿去當新起點。改 h 不會改變原點的 f(tᵢ,uᵢ)，所以原 s₁ 仍可用。若 A 次接受、R 次拒絕、每次完整試完且沒有額外計算，此寫法的 f 次數是 1+3(A+R)，不是只有3A。</div>
+<p>停止條件同樣重要：h應始終為正；每次試算前先裁剪 h≤b−t；若浮點數 t+h=t，代表時間不能再前進。非有限數值（NaN、無窮大）、函數失敗或嘗試次數上限達到，都應回報部分結果與原因，不可將短區間解冒稱完整求解到 b。下列原創簡化Python純量教學程式包含成功/失敗狀態。向量只需將狀態與斜率換陣列，並換相應的範數與有限值檢查。</p>
+<pre><code>from math import isfinite
+
+def bs23(f, a, b, u, tol, cap=100000):
+    assert a &lt; b and tol &gt; 0
+    t, h = a, min(0.5*tol**(1/3), b-a)
+    ts, us = [t], [u]
+    try:
+        s1 = f(t,u)
+    except (ValueError, OverflowError):
+        return ts,us,"function failed"
+    if not isfinite(s1):
+        return ts,us,"invalid first slope"
+    for _ in range(cap):
+        if t &gt;= b:
+            return ts,us,"complete"
+        h = min(h,b-t)
+        if h &lt;= 0 or t+h == t:
+            return ts,us,"step too small"
+        try:
+            s2 = f(t+h/2,u+h*s1/2)
+            s3 = f(t+3*h/4,u+3*h*s2/4)
+            high = u+h*(2*s1+3*s2+4*s3)/9
+            if not isfinite(high):
+                return ts,us,"nonfinite"
+            s4 = f(t+h,high)
+        except (ValueError, OverflowError):
+            return ts,us,"function failed"
+        E = abs(h*(-5*s1/72+s2/12+s3/9-s4/8))
+        limit = tol*(1+abs(u))
+        if not isfinite(E):
+            return ts,us,"nonfinite"
+        if E == 0:
+            q = 4.0
+        else:
+            q = min(4.0,max(0.1,0.8*(limit/E)**(1/3)))
+        if E &lt;= limit:
+            t = min(t+h,b)
+            u,s1 = high,s4
+            ts.append(t); us.append(u)
+            if t &gt;= b:
+                return ts,us,"complete"
+        # 拒絕時保留 t,u,s1
+        h *= q
+    return ts,us,"attempt limit"</code></pre>
+<p class="small">這是概念示範，不是完備通用求解套件。本課完整數值測試程式記錄每次 E、容許值、接受/拒絕與評估次數；測試中的抽象 f 有限且不會拋錯。程式與原書相比多加 q 下界與 E=0 避免除0，接受使用 ≤ 而非 &lt;、首步裁剪與狀態回報，沒有影響本例正常軌跡。</p>
+<h2 id="example">5. 實際看步長變化：急升的抽象方程</h2>
+<p>依 FNC 例6.5.1，重算純數學方程 u′=exp(t−u sin u)，u(0)=0，t∈[0,5]，tol=10<sup>−5</sup>。初始 h=0.5tol<sup>1/3</sup>≈0.010772；其後由誤差估計調整。此例不對應任何真實設備或物理資料。</p>
+<figure><img src="adaptive-trajectory.svg" width="640" height="482" alt="高精度參考解藍線、BS23橘點；解在t約2.445附近急升，橘點非常密集"><figcaption>圖3：藍線 ref 是高精度DOP853數值參考，不是解析真值；橘色 BS23 點為156個接受的時間步與起點。急升段節點比兩側更密。</figcaption></figure>
+<figure><img src="adaptive-steps.svg" width="640" height="482" alt="縱軸對數步長h，t約2.445附近急降至4.61e-5；橘叉為拒絕的嘗試步"><figcaption>圖4：藍線 accepted h 是接受步長，橘叉 rejected h 是從同一舊時間出發、但估計超標的3次試步。兩個靠近急升處的拒步在圖尺度可能接近，圖中標出這些拒步的位置。</figcaption></figure>
+<div class="tablewrap"><table><thead><tr><th>指標</th><th>獨立重算</th></tr></thead><tbody><tr><td>接受 / 拒絕</td><td>156 / 3</td></tr><tr><td>總試步、f評估</td><td>159、478</td></tr><tr><td>接受步長最小</td><td>4.609685e−5</td></tr><tr><td>接受步長最大</td><td>0.336248</td></tr><tr><td>平均接受步長</td><td>0.0320513</td></tr><tr><td>最小步長起始t</td><td>2.445300</td></tr></tbody></table></div>
+<p>若硬把整個區間一律用這一次的最小步長，需約5/(4.609685×10<sup>−5</sup>)≈108,467 個等長時間步，與156個接受步差很多。這是用最小步長推得的粗略工作量比較，不能當作所有均勻步長法都必須用相同最小步長才達精度；不同方法的階數也不一樣。</p>
+<p>另以 DOP853 rtol=10<sup>−12</sup>、atol=10<sup>−13</sup> 做高精度參考；更嚴參考 rtol=5×10<sup>−13</sup>、atol=5×10<sup>−14</sup> 在1001共同時間點最大差約8.44×10<sup>−11</sup>。BS23終點為7.3752519035，參考7.3752355356，終點絕對差約1.64×10<sup>−5</sup>；在所有接受節點的最大絕對差約0.01916。這直接證明「tol=10<sup>−5</sup>」不是全域絕對誤差保證：急升區的時間偏差累積後，某些節點可能相差更多。</p>
+<p class="small">獨立重算的 min/mean 與原章約4.61×10⁻⁵/3.21×10⁻²相符。156、3、478、全域差為本課實作計數，原教材只描述其實際曲線與平均步長。完整試步表在本包，避免僅看圖誤判拒步次數。</p>
+<h2 id="singularity">6. 自動調步不是穿越奇異點的魔法</h2>
+<p>FNC 例6.5.2 以 u′=(t+u)²、u(0)=1、要求 t 到2的抽象方程示範，步長會變得過小而停止。這個方程可精確分析：令 w=t+u，則 w′=1+w²、w(0)=1，所以 <strong>w(t)=tan(t+π/4)</strong>，u(t)=tan(t+π/4)−t。當 t→π/4 從左逼近時，正切發散。因此從起點的連續有限解沒有辦法穿過 t=π/4 而成為同一個解。</p>
+<p>教材的浮點實作警告約 t=0.7854087204（略大於 π/4≈0.7853981634），是數值停止時的位置，不是嚴格奇點位置的證明；真奇點由上述解析式得到。本課獨立只求 t≤0.78 的奇點前區間，tol=10<sup>−5</sup>，接受139步，終點約184.1074、精確值184.4664，最小接受步長約0.000119467。結果只在指定的0.78之內，不宣稱越過奇點。這也說明趨近發散區時相對/局部控制的誤差可能累積得很明顯。</p>
+<div class="boundary">h小有多種原因，例如容許值很小、局部誤差變大、非光滑、剛性或接近浮點精度上限。它不必然表示奇點。如果演算法不能前進，回傳停止位置和原因，不把未算完的區間當成功。剛性與絕對穩定的細節將在後面教材章節另說。</div>
+<h2 id="selfcheck">7. 自查：先判斷再展開</h2>
+<div class="exercise"><p><strong>Q1｜預測步長。</strong>BS23低階 p=2，h=0.12、E=8×10⁻⁵、ε=10⁻⁵。理想 q、安全係數0.8後的 q、實際重試步長各多少？</p><details><summary>核對答案</summary><p>ε/E=1/8，理想 q=0.5；安全 q=0.4，h_new=0.048。E超過ε，拒絕，因此時間與舊解不變。</p></details></div>
+<div class="exercise"><p><strong>Q2｜手算嵌入式一次。</strong>u′=u、u(0)=1、h=0.2，用BS23算 s₁到s₄、y₃、y₂ 與 E。如果 ε=10⁻⁴，接受嗎？</p><details><summary>核對答案</summary><p>s₁=1，s₂=1.1，s₃=1+0.15×1.1=1.165；y₃=1+0.2×9.96/9=1.221333333，所以 s₄=1.221333333。y₂=1+0.2×(7/24+1.1/4+1.165/3+1.221333333/8)=1.221533333。E≈0.0002&gt;ε，故不接受；t=0、u=1保留，原 s₁=1可重用。</p></details></div>
+<div class="exercise"><p><strong>Q3｜FSAL 計數。</strong>一個正常求解共接受8步，另外拒絕2次；每次試算都完整。初始斜率計1次，之後每次實算3個新斜率，總共多少 f 評估？拒絕時能否用被拒 s₄ 取代原 s₁？</p><details><summary>核對答案</summary><p>1+3(8+2)=31次。不能；被拒 s₄ 所在時間與狀態不是舊點，只可保留原 s₁。這是完整每次嘗試的成本，不只算成功次數。</p></details></div>
+<div class="exercise"><p><strong>Q4｜停止與容許值。</strong>有人說 tol=10⁻⁵，因此所有已算出的點絕對誤差都小於10⁻⁵。若另外發現 t+h=t，他想直接把 t 改為終點 b。指出兩個問題。</p><details><summary>核對答案</summary><p>tol是混合局部誤差估計的目標，不保證各時間點全域絕對差；原例實算最大節點差約0.01916已有反例。t+h=t 是浮點步長無法前進的停止條件，改成 b 會偽造一個尚未求解的終點；應保留已接受節點並回報失敗原因。</p></details></div>
+<h2 id="summary">8. 本課記住的流程</h2>
+<ol><li>同一舊點估高階、低階，差估低階局部單步誤差。</li><li>依尺度比較 E 與容許值；接受才更新時間/狀態，拒絕只改步長。</li><li>BS23 共用斜率、接受時FSAL 重用，成本含所有嘗試。</li><li>有限精度、剛性或奇點可能使演算法停止，tol既不是全域保證也不應掩飾未完成。</li></ol>
+<h2 id="sources">教材與圖/數值口徑</h2>
+<ul class="refs"><li><a href="https://fncbook.com/python/adaptive-rk/">Driscoll &amp; Braun，FNC Python §6.5 Adaptive Runge–Kutta</a>。§6.5.1式(6.5.1–4)、Algorithm6.5.1；§6.5.2式(6.5.5)；§6.5.3 Algorithm6.5.2 與FSAL/容許值/步長停止條件、Example6.5.1/2；§6.5.4練習2明示容許誤差不是保證。本課未逐做原教材其他練習。</li><li><a href="https://fncbook.com/python/euler/">FNC §6.2 Euler's method</a>、<a href="https://fncbook.com/python/rk/">§6.4 Runge–Kutta methods</a>：局部截斷誤差與RK階段、權重表。</li></ul>
+<p class="small">原例依教材方程/參數獨立計算，附完整嘗試數據、新製SVG和自編練習；不重用原教材程式文字、圖片或其他應用。只作普通數值分析純數學教學，本課僅作一般數學教學。下一章按FNC §6.6 Multistep methods。</p>
+<p><a href="../../index.html" style="display:inline-block;padding:11px 0;min-height:44px;font-weight:700">← 回課程首頁</a></p></main></body></html>

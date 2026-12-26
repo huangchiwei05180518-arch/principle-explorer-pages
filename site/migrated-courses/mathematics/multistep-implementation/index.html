@@ -1,0 +1,42 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>多步法的實作：歷史、求根與剛性｜數值方法</title><style>
+*{box-sizing:border-box}body{margin:0;background:#edf4f7;color:#193446;font-family:"Noto Sans CJK TC","Microsoft JhengHei","PingFang TC",sans-serif;font-size:17px;line-height:1.78}main{max-width:860px;margin:auto;background:white;padding:clamp(16px,4vw,40px)}h1{font-size:clamp(1.8rem,4vw,2.4rem);line-height:1.28;color:#103f52;margin:.3em 0 .5em}h2{font-size:1.45rem;color:#14596a;line-height:1.4;margin:1.75em 0 .6em;padding-top:.6em;border-top:1px solid #d0e0e6}h3{font-size:1.1rem;line-height:1.55;color:#245662;margin:1.2em 0 .3em}p{margin:.65em 0;overflow-wrap:anywhere}a{color:#095a7a;overflow-wrap:anywhere}ul,ol{padding-inline-start:1.35em}figure{margin:1.05em 0;background:#f7fbfc;border:1px solid #d6e6ec;border-radius:12px;padding:10px;max-width:100%}img{display:block;width:100%;height:auto;max-width:100%;margin:auto}figcaption{font-size:.9rem;line-height:1.55;color:#3d5968;margin:.7em .25em 0}.eyebrow{text-transform:uppercase;font-size:.82rem;color:#2d687d;font-weight:700;letter-spacing:.05em}.lead{font-size:1.12rem;line-height:1.65}.key,.note,.boundary{padding:14px 16px;border-left:5px solid #197d85;background:#eef8f7;border-radius:7px;margin:1em 0}.boundary{border-color:#b36532;background:#fff4e9}.note{border-color:#517691;background:#eef3f8}.formula{font-family:system-ui,"Noto Sans CJK TC",sans-serif;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;background:#eaf4f8;padding:12px 14px;border-radius:6px;line-height:1.7;margin:.9em 0;font-size:1.04rem;color:#133f5b}.formula strong{font-weight:650}.formula div{margin:4px 0}.tag{display:inline-block;border-radius:999px;background:#ddf2ed;color:#1d654d;padding:.15em .7em;font-size:.82rem;font-weight:650}.tablewrap{max-width:100%;overflow-x:auto}table{width:100%;border-collapse:collapse;table-layout:auto;font-size:.95rem;font-variant-numeric:tabular-nums}th,td{padding:7px 9px;text-align:right;border-bottom:1px solid #d8e4ea;white-space:normal;overflow-wrap:anywhere}th:first-child,td:first-child{text-align:left}thead{background:#e5f1f5}details{border:1px solid #a9c8d7;border-radius:8px;padding:12px;margin:.8em 0;background:#f7fbfd}summary{cursor:pointer;color:#0e5570;font-weight:700}summary:focus-visible{outline:2px solid #e6a65a;outline-offset:2px}code{font-family:ui-monospace,monospace;background:#eef3f5;overflow-wrap:anywhere}pre{background:#173647;color:#f1fafc;padding:12px;border-radius:8px;font-size:.88em;white-space:pre-wrap;overflow-wrap:anywhere}pre code{background:none}.exercise{border:1px solid #c2d9e2;padding:14px;border-radius:9px;margin:1em 0}.exercise p:first-of-type{margin-top:.1em}.small{font-size:.88rem;color:#56707f}.refs li{margin-bottom:.45em}@media(max-width:430px){main{padding:16px}body{font-size:16px}figure{padding:5px}td,th{padding:6px 4px;font-size:.9rem}.formula{font-size:.98rem;padding:10px;}.key,.note,.boundary{padding:10px 12px}}
+</style></head><body><main><nav aria-label="課程導覽" style="padding:12px 0;border-bottom:1px solid #cbdcda;margin-bottom:20px"><a href="../../index.html" style="display:inline-block;padding:11px 0;min-height:44px;font-weight:700">← 回課程首頁</a> <small>學習版</small></nav>
+<div class="eyebrow">原理探索所 · 數值方法 · FNC §6.7</div>
+<h1>多步法的實作：只多算一個斜率，還是每步解方程？</h1>
+<p class="lead">上一節學了多步法公式。現在比較兩種真正的計算流程：AB4 利用一列歷史斜率；AM2 必須找讓隱式方程成立的新解。透過同一個普通數學問題看看為何高階公式不一定更省步數。</p>
+<figure><img src="cover.svg" alt="顯式利用已知斜率直接算新值；隱式要解包含未知斜率的方程"><figcaption>顯式和隱式的分別不只精度，而是新一步需要哪些資訊。</figcaption></figure>
+<p class="note"><strong>先備：</strong>§6.4 RK4、§6.6 多步法、牛頓求根、固定步長時間格。一般向量問題寫 u′=f(t,u)，歷史斜率與解都可能是整個向量；以下手算為純量。</p>
+<h2 id="ab4">1. AB4：如何保存四個斜率？</h2>
+<p>四階 Adams–Bashforth 是顯式四步法（h 固定）：</p>
+<div class="formula"><div>uᵢ₊₁=uᵢ+(h/24)(55fᵢ−59fᵢ₋₁</div><div>+37fᵢ₋₂−9fᵢ₋₃).</div></div>
+<p>初值只給 u₀，所以先用 RK4 走三個相同的 h，找 u₁、u₂、u₃。之後將四個已知斜率準備成歷史列，從 i=3 進入 AB4。向量時仍按同樣權重對整個 f 向量做線性組合。</p>
+<figure><img src="history.svg" alt="AB4四斜率列由目前到前三點，下次新增最新斜率，前三項右移，最舊丟棄"><figcaption>新解求出後，再算下一輪的新斜率。暫存列的順序必須對上式中的 55、−59、37、−9。最後一步若不需要再推進，可不評估 fₙ。</figcaption></figure>
+<p>用一個虛構的例子，h=.1，uᵢ=2，已知歷史斜率由新到舊為 4、3、2、1，則加權分子 220−177+74−9=108，新值為 2+.1×108/24=2.45。不是單純平均四個斜率。</p>
+<p>本課原創短程式的計算方法：先使用三次 RK4，再評估四個歷史斜率，成熟步驟只增加新的斜率（末點略過）。因此 n≥4 時本實作共 n+12 次 f 評估。其他實作可能重用 RK 階段或多做初始化評估，不應把此次數套到所有 AB4 程式。</p>
+<h2 id="root">2. AM2：從時間步驟變成一個求根問題</h2>
+<p>梯形公式 AM2 用新點斜率，先把已知資訊收成 k，再寫殘差函數：</p>
+<div class="formula"><div>k=uᵢ+(h/2)f(tᵢ,uᵢ)</div><div>g(z)=z−(h/2)f(tᵢ₊₁,z)−k</div><div>求 g(z)=0，令 uᵢ₊₁=z。</div></div>
+<p>向量 g 的雅可比為 I−(h/2)Jf；一般需解線性系統或用擬牛頓法更新，不能把每個分量當成互不相關。FNC 示例用 Levenberg 類求根；我們先用簡單純量 Newton 手算，另說明非收斂需處理。</p>
+<p>自編問題 u′=−u²、u₀=1、h=.5。k=.75、g(z)=z+z²/4−.75。這個二次方程有兩根，−2±√7。接續當前正值的分支是 √7−2≈.645751。</p>
+<figure><img src="root.svg" alt="殘差曲線與零軸相交，初猜0.75的切線交零軸後逼近正根0.646"><figcaption>只畫初值附近的正根分支。橘線是從初猜的第一條 Newton 切線；真正的根是青色圓點。負根在畫面外。</figcaption></figure>
+<div class="formula"><div>zₘ₊₁=zₘ−g(zₘ)/(1+zₘ/2)</div><div>z₀=.75 → .647727 → .645752 → .645751</div></div>
+<p>求根直到殘差足夠小，還應檢查增量與合理解分支。小殘差本身不是全域時間離散誤差保證；若求根失敗不應默默接受迭代末值。多根時也不是一律「最近」就是正確，需依連續解與條件判斷。</p>
+<h2 id="order">3. 普通光滑問題：四階仍有優勢</h2>
+<p>用自編 u′=−u，u(0)=1，0≤t≤1 比較 AB4 與 AM2，真解 e⁻ᵗ。AB4 的起始三步確實使用 RK4，而非精確值；AM2 可解出 uᵢ₊₁=[(1−h/2)/(1+h/2)]uᵢ。下表是終點絕對誤差：</p>
+<div class="tablewrap"><table><thead><tr><th>n</th><th>AB4</th><th>AM2</th><th>AB4 f 次數</th></tr></thead><tbody><tr><td>10</td><td>1.06e-05</td><td>0.000307</td><td>22</td></tr><tr><td>20</td><td>7.4e-07</td><td>7.67e-05</td><td>32</td></tr><tr><td>40</td><td>4.83e-08</td><td>1.92e-05</td><td>52</td></tr><tr><td>80</td><td>3.08e-09</td><td>4.79e-06</td><td>92</td></tr><tr><td>160</td><td>1.94e-10</td><td>1.2e-06</td><td>172</td></tr></tbody></table></div>
+<p>n 加倍時 AB4 的誤差比逐漸接近 16，AM2 約 4，符合漸近四階與二階。這只比較終點誤差與本程式 AB4 評估數，沒有宣稱所有問題的實際運算成本比。</p>
+<h2 id="stiff">4. 多時間尺度：高階不代表任意步長可用</h2>
+<p>考慮純數學的兩個互不耦合方程 x′=−x、y′=−40y，x(0)=y(0)=1。真解 x=e⁻ᵗ、y=e⁻⁴⁰ᵗ，變化時間尺度約 1 和 1/40。固定 h=.1，慢模態每步尚平穩，快模態卻衰減得很急。這是一個示意剛性問題的抽象例。</p>
+<p>AM2 對 rate=a 的衰減式具有倍率 r=(1−ah/2)/(1+ah/2)。因此慢模態 r=19/21，快模態 r=−1/3：有交替符號但絕對值下降，仍不等於快模態的真倍率 e⁻⁴。</p>
+<figure><img src="stiff.svg" alt="快模態絕對值的對數圖，真解快速下降、AM2下降但有符號交替，AB4用RK起始及精確起始都放大"><figcaption>固定 h=.1 的快模態絕對值（去掉符號）。AB4用 RK4 起始即在前三步放大；用真值起始控制後，第四步起仍猛烈發散，故問題不只出在初始化。AM2下降但遠不如真解快。</figcaption></figure>
+<div class="tablewrap"><table><thead><tr><th>快模態 t=1</th><th>y(1)</th></tr></thead><tbody><tr><td>真解</td><td>4.25×10⁻¹⁸</td></tr><tr><td>AB4 RK起始</td><td>−5.31×10⁸</td></tr><tr><td>AB4 真值起始</td><td>7.93×10⁵</td></tr><tr><td>AM2</td><td>1.69×10⁻⁵</td></tr></tbody></table></div>
+<div class="boundary"><strong>穩定與精準不同。</strong>在剛性問題中，顯式法有時為避免快模態的數值放大而被迫採很小 h；隱式法往往可放寬此限制，但仍要選到能滿足精度的 h，且求根成本不能忽略。AM2 的 r→−1（ah→∞），所以對非常快速的衰減不保證有效壓低至零。本課不推廣為所有剛性問題的首選；完整絕對穩定理論留至後續。</div>
+<h2 id="adaptive">5. 變步長：歷史也要跟著改</h2>
+<p>相同的歷史值可套 AB3 與 AB4 得到兩個方案，差值可供估計較低階公式的局部誤差。可是當下一個 h 改了，前面時刻未必仍與新 h 等距。沿用固定係數便會得到錯誤公式；需依非等距節點重新計算權重，或插值重建相符歷史。這裡不實作變步長多步法。</p>
+<h2 id="checks">6. 自查：先算再展開</h2>
+<div class="exercise"><p><strong>1.</strong> AB4 已知 fᵢ 到 fᵢ₋₃ 都是 2，h=.1，uᵢ=3，新值？</p><details><summary>查看答案</summary><p>55−59+37−9=24，增量 .1×2=.2，所以 3.2。固定斜率應正確積分。</p></details></div>
+<div class="exercise"><p><strong>2.</strong> AM2 解 u′=−u²，u₀=1，h=.5；起猜 z=.75 時 g(z)、g′(z) 與一次 Newton 更新？</p><details><summary>查看答案</summary><p>g=.140625，g′=1.375，新猜 .75−.140625/1.375≈.647727。</p></details></div>
+<div class="exercise"><p><strong>3.</strong> AM2 用於 y′=−40y、h=.1，若 y₀=1，y₁ 和 y₂ 各多少？這與真解是否完全相等？</p><details><summary>查看答案</summary><p>r=−1/3，y₁=−1/3、y₂=1/9。真解 e⁻⁴、e⁻⁸ 皆正，故穩定不等同精準。</p></details></div>
+<div class="exercise"><p><strong>4.</strong> AB4 原有時刻 0,.1,.2,.3；打算下一步改為 .5（h=.2），可直接套固定係數嗎？</p><details><summary>查看答案</summary><p>不可。歷史與新步長不等距，要處理變步長權重或重建歷史。</p></details></div>
+<h2 id="sources">來源與範圍</h2>
+<ul class="refs"><li>Driscoll &amp; Braun, <em>Fundamentals of Numerical Computation</em>，<a href="https://fncbook.com/python/implicit/">§6.7 Implementation of multistep methods</a>，§6.7.1–4，式6.7.1–2、Algorithm 6.7.1–2、Example 6.7.1–2、Definition 6.7.1。實讀公開原章。原章另有非線性示例與向量練習；本課採不同的自編數學例，未覆蓋全題。原章剛性例後段圖例寫 AM4，但呼叫的是 AB4；本課不沿用該圖。</li><li>圖與自查全部新製；數值圖與結果由本課自行重算。只一般抽象數學，無設備或特殊用途模型。</li></ul><p><a href="../../index.html" style="display:inline-block;padding:11px 0;min-height:44px;font-weight:700">← 回課程首頁</a></p></main></body></html>

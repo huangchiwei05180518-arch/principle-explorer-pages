@@ -1,0 +1,49 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Kirkendall 效應｜材料動力學</title><style>
+:root{color-scheme:light;--ink:#183540;--muted:#435e64;--link:#075e58;--line:#cbdcda;--teal:#0c695f;--gold:#92501b}
+*{box-sizing:border-box}body{margin:0;background:#f7faf8;color:var(--ink);font:17px/1.8 system-ui,"Noto Sans CJK TC","Microsoft JhengHei",sans-serif;overflow-wrap:break-word}main{max-width:820px;margin:auto;padding:24px 24px 48px}h1{font-size:clamp(1.65rem,4.2vw,2.5rem);line-height:1.26;margin:8px 0 13px}h2{font-size:1.42rem;line-height:1.38;margin:1.7em 0 .55em;border-bottom:1px solid var(--line);padding-bottom:7px}h3{font-size:1.08rem;line-height:1.45;margin:1.2em 0 .25em}p{margin:.65em 0}a{color:var(--link);text-decoration-thickness:1px}strong{color:#084f49}small,.meta,.caption{font-size:.96rem;color:var(--muted)}.label{display:inline-block;color:#fff;background:#276d60;border-radius:6px;padding:3px 10px;font-weight:650}.hero{max-width:640px;margin:20px auto;background:white;border-radius:12px;padding:8px;border:1px solid var(--line)}img{display:block;width:100%;height:auto}figure{margin:18px auto;max-width:520px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}figcaption{margin:10px 0 0;font-size:.96rem;line-height:1.65;color:var(--muted)}.guide,.formula,.compare,.exercise{background:#fff;border:1px solid var(--line);border-radius:10px;padding:15px;margin:15px 0}.formula{font-size:1.04rem;text-align:center;font-variant-numeric:lining-nums;line-height:1.7}.formula p{margin:.3em 0}.formula .eq{white-space:normal;overflow-wrap:anywhere}.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.compare div{border-left:4px solid #257b70;padding:4px 9px}.compare div:last-child{border-color:#bb7b34}.compare h3{margin:0 0 4px}.check{display:block;background:#f2f8f4;border-left:5px solid #257b70;padding:11px 14px}.exercise h3{margin:0}.questions{padding-left:1.35em}details{border-top:1px solid var(--line);padding-top:7px;margin-top:12px}summary{cursor:pointer;color:var(--link);font-weight:700;padding:5px 0;min-height:44px;display:list-item}summary:focus-visible{outline:3px solid #9b5713;outline-offset:3px}.formula strong{color:var(--ink)}ol,ul{padding-left:1.3em}li+li{margin-top:.3em}.jump a{display:inline-block;margin:3px 9px 3px 0}
+@media(max-width:500px){main{padding:17px 16px 36px}.compare{grid-template-columns:1fr}.hero{padding:0}.exercise,.guide,.formula,.compare{padding:12px}figure{padding:7px}}
+</style></head><body><main><nav aria-label="課程導覽" style="padding:12px 0;border-bottom:1px solid #cbdcda;margin-bottom:20px"><a href="../../index.html" style="display:inline-block;padding:11px 0;min-height:44px;font-weight:700">← 回課程首頁</a> <small>學習版</small></nav><header><span class="label">基礎課文</span><h1>Kirkendall 效應：為什麼晶格上的標記會移動？</h1>
+<p class="meta">材料動力學　｜　原子擴散機制後續課文　｜　約 25 分鐘</p>
+<p>想像兩種抽象粒子混合，A 向右多走幾個，B 向左少走幾個。相對晶格的兩個通量不一定剛好互相抵消。那麼，附著晶格但本身不跟著擴散的標記，相對外部參考位置會怎麼移動？本節用<strong>兩個參考系與質量守恆</strong>理解 Kirkendall 效應，並讀懂互擴散係數的加權關係。</p>
+<p class="meta">先備：K01 Fick通量與守恆、前篇空位交換；本節重述通量符號、莫耳分率與平均速度的必要概念。不涉及製程或實際材料配方。</p>
+<div class="hero"><img src="kirkendall-cover.svg" alt="A和B的兩個反向通量大小不相等，晶格標記的位置因而可能改變；需選定外部參考系"><p class="caption">核心概念：先判斷兩個通量的方向與大小，再談標記移動。圖為符號示意。</p></div></header>
+<nav class="guide jump" aria-label="本節目錄"><strong>本節目錄</strong><br><a href="#why">交換與標記</a><a href="#frames">兩個參考系</a><a href="#balance">守恆推導</a><a href="#darken">互擴散</a><a href="#worked">代表例</a><a href="#selfcheck">自查</a><a href="#sources">出處</a></nav>
+<section id="why"><h2>1. 為什麼反向交換不一定抵消？</h2>
+<p>上一課的空位跳躍中，原子進入相鄰空位，空位位置隨之改變。早期也有人提出原子可能互換位置、或一圈原子一起交換；如果所有移動只能用簡單的 A、B 等量對換解釋，就難以理解兩種原子相對晶格的淨運動不相等。</p>
+<p>對一個簡化的二元擴散問題，A、B代表兩類粒子而非實際元素。把右方定為正方向。若 A 的相對晶格通量向右，B 的相對晶格通量向左，其總和有可能不為零。</p>
+<figure><img src="flux-pair.svg" alt="上圖兩個相反而等量的通量相加為零；下圖A向右三單位、B向左一單位，相加為右向兩單位"><figcaption>圖1　等量反向通量和不等量反向通量的差別。符號表示抽象的淨通量，不是實際看見某幾顆原子循單一路徑移動，也不是實測值。</figcaption></figure>
+<p>Kirkendall 效應的經典觀察是：起初位於接合附近的惰性標記，在擴散後相對參考位置出現移動。這支持相對晶格的不同成分有不等遷移率、空位機制能容許這種通量差；但不能僅憑一次標記移動就宣稱所有材料都只會以一種機制擴散。此處標記只是理想、跟隨晶格的定位物，並不列入 A、B 的濃度。</p></section>
+<section id="frames"><h2>2. 通量必須先說相對於誰</h2>
+<p>假設沿一維坐標 z，有兩個可比較的參考系。通量 J 是單位面積、單位時間通過的量，可為正或負；以下以莫耳量為單位，濃度 C<sub>i</sub> 代表單位體積中該種成分的莫耳數。</p>
+<div class="compare"><div><h3>晶格參考系</h3>J<sub>i</sub><sup>L</sup>：相對晶格的內禀（intrinsic）通量。若標記隨晶格移動，它相對此系的速度為0。</div><div><h3>體積固定參考系</h3>J<sub>i</sub><sup>V</sup>：相對體積不流動的理想外部觀察系的通量，可能包含晶格整體位移。</div></div>
+<p>在外部參考系中，晶格以速度 v<sub>L</sub> 移動（向右為正）。一個成分的總通量，是相對晶格的通量，再加上晶格速度搬運的該成分：</p>
+<div class="formula"><p>J<sub>i</sub><sup>V</sup> = J<sub>i</sub><sup>L</sup> + C<sub>i</sub>v<sub>L</sub></p></div>
+<p>濃度乘速度的量綱與通量相同：mol／體積 × 長度／時間 = mol／面積／時間。名詞雖然接近，一定先分辨所用參考系，才不會把兩個通量或速度重複計算。</p>
+<figure><img src="marker-frames.svg" alt="上下對照：起初標記和固定外部線對齊，後來晶格標記向左、外部線保持原位；A淨通量為右方"><figcaption>圖2　在本課的符號例中，A右向內禀通量較大，晶格標記向左；固定外部虛線沒有移動。上下只是參考系概念示意，不畫真實組成邊界、擴散輪廓或時間尺度。</figcaption></figure>
+<p class="check">「標記移動」在晶格系與外部系中有不同說法，二者不矛盾。相對晶格的標記本身可以固定，相對外部線的位置仍會改變。</p></section>
+<section id="balance"><h2>3. 用守恆決定晶格的方向</h2>
+<p>為了得到單純可算的課堂關係，限定：一維單相二元混合、局部總莫耳濃度 C=C<sub>A</sub>+C<sub>B</sub> 為常數、A與B具有相同的有效偏莫耳體積、沒有體積源或外部體積流，且採取體積固定參考系。這些是模型假設，不是 Kirkendall 效應的通用必要條件。</p>
+<p>在此模型，由於同莫耳量對應同體積，外部系的總莫耳通量要為0。把第2節的轉換相加：</p>
+<div class="formula"><p>0 = J<sub>A</sub><sup>V</sup>+J<sub>B</sub><sup>V</sup></p><p>= J<sub>A</sub><sup>L</sup>+J<sub>B</sub><sup>L</sup>+(C<sub>A</sub>+C<sub>B</sub>)v<sub>L</sub></p><p><strong>v<sub>L</sub>=−(J<sub>A</sub><sup>L</sup>+J<sub>B</sub><sup>L</sup>)/C</strong></p></div>
+<p>所以相對晶格的總通量向右時，在體積固定系中晶格向左漂移，反之亦然。若兩個內禀通量等大反向，這個模型的晶格漂移為零；卻不能因此推論每個成分都沒有交換。</p>
+<p>若偏莫耳體積不同，體積守恆要使用各成分的體積通量，而不是簡單地把莫耳通量相加；若有孔洞、非平衡空位來源、體積變化、外部運動，還需另外列條件。本篇不延伸至這些情況。</p></section>
+<section id="darken"><h2>4. 同一個濃度曲線，為何得到互擴散係數？</h2>
+<p>定義莫耳分率 X<sub>A</sub>=C<sub>A</sub>/C，X<sub>B</sub>=C<sub>B</sub>/C=1−X<sub>A</sub>。在前述固定總濃度模型中，若各成分的內禀通量可用 Fick 型關係寫為</p>
+<div class="formula"><p>J<sub>A</sub><sup>L</sup>=−C D<sub>A</sub> · ∂X<sub>A</sub>/∂z</p><p>J<sub>B</sub><sup>L</sup>=−C D<sub>B</sub> · ∂X<sub>B</sub>/∂z = +C D<sub>B</sub> · ∂X<sub>A</sub>/∂z</p></div>
+<p>D<sub>A</sub>、D<sub>B</sub> 是在這個二元混合中的內禀擴散係數，不能直接視為純物質的自擴散係數。兩式相加並代入晶格速度式得到 v<sub>L</sub>=(D<sub>A</sub>−D<sub>B</sub>)·∂X<sub>A</sub>/∂z。最後把這個速度代回 A 的體積固定通量：</p>
+<div class="formula"><p>J<sub>A</sub><sup>V</sup>=−C D<sub>A</sub>X<sub>A,z</sub> + C X<sub>A</sub>(D<sub>A</sub>−D<sub>B</sub>)X<sub>A,z</sub></p><p>=−C[X<sub>B</sub>D<sub>A</sub>+X<sub>A</sub>D<sub>B</sub>]X<sub>A,z</sub></p><p><strong>D̃ = X<sub>B</sub>D<sub>A</sub>+X<sub>A</sub>D<sub>B</sub></strong></p></div>
+<p>其中 X<sub>A,z</sub> 是 ∂X<sub>A</sub>/∂z 的簡寫。D̃（interdiffusivity，互擴散係數）是體積固定系中描述互相混合的係數，這個加權關係在上述簡化條件下即本課的 Darken 關係。它不是未加權的算術平均，注意 D<sub>A</sub> 前的權重是 X<sub>B</sub>。</p>
+<figure><img src="darken-weight.svg" alt="抽象規範化關係：D A星等於3、D B星等於1；隨A莫耳分率由0到1，互擴散係數從3線性降到1，0.5時為2"><figcaption>圖3　假定兩個內禀係數都固定，抽象正規化值 D<sub>A</sub>*=3、D<sub>B</sub>*=1。當 X<sub>A</sub> 從0變1，D̃* 從3降至1；如果兩個內禀係數本身隨組成變，曲線一般不會是直線。只是加權公式的代數練習，不是實際材料數據。</figcaption></figure>
+<p>這個關係能說明濃度演化為何不能只用其中一種原子的擴散係數。它沒有告訴你某給定材料的 D<sub>A</sub> 或 D<sub>B</sub>；熱力學與成分相互作用的影響需要獨立資訊。本篇不以單一 D̃ 反推出唯一的兩種內禀係數。</p></section>
+<section id="worked"><h2>5. 代表例：把兩個通量轉成同一參考系</h2><div class="exercise"><h3>給定</h3><p>使用完全無量綱的 C*=1、X<sub>A</sub>=0.6、X<sub>B</sub>=0.4，晶格系的通量 J<sub>A</sub><sup>L*</sup>=+3、J<sub>B</sub><sup>L*</sup>=−1。體積固定與等體積的模型條件同第3節。求 v<sub>L</sub>*、J<sub>A</sub><sup>V*</sup>、J<sub>B</sub><sup>V*</sup>，檢查總和為0。</p>
+<details><summary>展開詳解</summary><p>淨內禀通量 +3−1=+2，所以 v<sub>L</sub>*=−2。C<sub>A</sub>*=0.6、C<sub>B</sub>*=0.4。代入參考系轉換，A通量=3+0.6×(−2)=+1.8，B通量=−1+0.4×(−2)=−1.8。總和正好為0，但兩成分仍在混合，標記相對外部系向左。</p></details></div></section>
+<section id="selfcheck"><h2>6. 自查</h2>
+<div class="exercise"><h3>自查1・方向反過來</h3><p>在同樣等體積、固定總濃度的模型中，C*=1，J<sub>A</sub><sup>L*</sup>=+1、J<sub>B</sub><sup>L*</sup>=−3。求標記隨晶格的無量綱速度 v<sub>L</sub>*。方向為何？</p><details><summary>核對答案</summary><p>總內禀通量−2，故 v<sub>L</sub>*=+2，標記相對外部系向右。</p></details></div>
+<div class="exercise"><h3>自查2・互擴散應如何加權</h3><p>令符號例的 D<sub>A</sub>*=3、D<sub>B</sub>*=1、X<sub>A</sub>=0.75。求 D̃* 並與簡單算術平均比較。</p><details><summary>核對答案</summary><p>X<sub>B</sub>=0.25，所以 D̃*=0.25×3+0.75×1=1.5，而算術平均為2。X<sub>A</sub>不等於X<sub>B</sub>時不能直接取算術平均。</p></details></div>
+<div class="exercise"><h3>自查3・標記不動是否沒有擴散？</h3><p>若觀察到理想標記相對體積固定系不動，能不能說沒有任何成分互相擴散？假如兩種成分偏莫耳體積不同，能否直接用本節莫耳通量加總判斷？</p><details><summary>核對答案</summary><p>不能。等體積模型下標記不動只能說兩內禀通量總和為0，兩成分仍可向相反方向互相擴散。偏莫耳體積不同則需重新寫體積衡算，不應套簡化式。</p></details></div>
+<p class="check">讀完應能解釋晶格與體積固定系的差別、用守恆算標記方向、推導互擴散係數，並列出適用條件。</p></section>
+<section id="sources"><h2>教材對照與出處</h2>
+<ul><li><a href="https://www.phase-trans.msm.cam.ac.uk/2022/EMS523U_book.pdf#page=1">Bhadeshia、Yan，Phase Transitions（2023）</a>，Ch.5印55–56，Fig5.1（環狀/空位機制）與Fig5.2（惰性標記的經典觀察）、式5.1。已讀作者公開索引原文；直接原頁圖未取得，圖1–3為等體積符號例自繪，保留不等通量、相對位置與加權關係，不重製實際樣品。原書後續§5.1–5.2非本篇範圍；不聲稱整章完成。</li>
+<li><a href="https://www.phase-trans.msm.cam.ac.uk/mphil/MP6-3.pdf">Bhadeshia MP6 L3</a>，Kirkendall Effect 段落：晶格、惰性標記、內禀通量與互擴散。</li>
+<li><a href="https://ocw.mit.edu/courses/3-21-kinetic-processes-in-materials-spring-2006/resources/ls3/">MIT3.21 L3: Driving Forces and Fluxes for Diffusion; Self-Diffusion and Interdiffusion</a>，第1頁；確認晶格固定/體積固定參考系、內禀與自擴散的差異、Darken關係。推導、代表例、圖與自查皆本篇以等體積條件自編。</li></ul>
+<p class="meta">只基礎材料科學與一般守恆觀念，所有示例無量綱且虛構，不是實作實驗、工藝參數、任何設備或材料設計建議。</p></section><p><a href="../../index.html" style="display:inline-block;padding:11px 0;min-height:44px;font-weight:700">← 回課程首頁</a></p></main></body></html>

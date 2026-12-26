@@ -1,0 +1,46 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>多步法的零穩定性｜數值方法</title><style>
+*{box-sizing:border-box}body{margin:0;background:#edf4f7;color:#193446;font-family:"Noto Sans CJK TC","Microsoft JhengHei","PingFang TC",sans-serif;font-size:17px;line-height:1.78}main{max-width:860px;margin:auto;background:white;padding:clamp(16px,4vw,40px)}h1{font-size:clamp(1.8rem,4vw,2.4rem);line-height:1.28;color:#103f52;margin:.3em 0 .5em}h2{font-size:1.45rem;color:#14596a;line-height:1.4;margin:1.75em 0 .6em;padding-top:.6em;border-top:1px solid #d0e0e6}h3{font-size:1.1rem;line-height:1.55;color:#245662;margin:1.2em 0 .3em}p{margin:.65em 0;overflow-wrap:anywhere}a{color:#095a7a;overflow-wrap:anywhere}ul,ol{padding-inline-start:1.35em}figure{margin:1.05em 0;background:#f7fbfc;border:1px solid #d6e6ec;border-radius:12px;padding:10px;max-width:100%}img{display:block;width:100%;height:auto;max-width:100%;margin:auto}figcaption{font-size:.9rem;line-height:1.55;color:#3d5968;margin:.7em .25em 0}.eyebrow{text-transform:uppercase;font-size:.82rem;color:#2d687d;font-weight:700;letter-spacing:.05em}.lead{font-size:1.12rem;line-height:1.65}.key,.note,.boundary{padding:14px 16px;border-left:5px solid #197d85;background:#eef8f7;border-radius:7px;margin:1em 0}.boundary{border-color:#b36532;background:#fff4e9}.note{border-color:#517691;background:#eef3f8}.formula{font-family:system-ui,"Noto Sans CJK TC",sans-serif;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;background:#eaf4f8;padding:12px 14px;border-radius:6px;line-height:1.7;margin:.9em 0;font-size:1.04rem;color:#133f5b}.formula strong{font-weight:650}.formula div{margin:4px 0}.tag{display:inline-block;border-radius:999px;background:#ddf2ed;color:#1d654d;padding:.15em .7em;font-size:.82rem;font-weight:650}.tablewrap{max-width:100%;overflow-x:auto}table{width:100%;border-collapse:collapse;table-layout:auto;font-size:.95rem;font-variant-numeric:tabular-nums}th,td{padding:7px 9px;text-align:right;border-bottom:1px solid #d8e4ea;white-space:normal;overflow-wrap:anywhere}th:first-child,td:first-child{text-align:left}thead{background:#e5f1f5}details{border:1px solid #a9c8d7;border-radius:8px;padding:12px;margin:.8em 0;background:#f7fbfd}summary{cursor:pointer;color:#0e5570;font-weight:700}summary:focus-visible{outline:2px solid #e6a65a;outline-offset:2px}code{font-family:ui-monospace,monospace;background:#eef3f5;overflow-wrap:anywhere}pre{background:#173647;color:#f1fafc;padding:12px;border-radius:8px;font-size:.88em;white-space:pre-wrap;overflow-wrap:anywhere}pre code{background:none}.exercise{border:1px solid #c2d9e2;padding:14px;border-radius:9px;margin:1em 0}.exercise p:first-of-type{margin-top:.1em}.small{font-size:.88rem;color:#56707f}.refs li{margin-bottom:.45em}@media(max-width:430px){main{padding:16px}body{font-size:16px}figure{padding:5px}td,th{padding:6px 4px;font-size:.9rem}.formula{font-size:.98rem;padding:10px;}.key,.note,.boundary{padding:10px 12px}}
+</style></head><body><main><nav aria-label="課程導覽" style="padding:12px 0;border-bottom:1px solid #cbdcda;margin-bottom:20px"><a href="../../index.html" style="display:inline-block;padding:11px 0;min-height:44px;font-weight:700">← 回課程首頁</a> <small>學習版</small></nav>
+<div class="eyebrow">原理探索所 · 數值方法 · FNC §6.8</div>
+<h1>多步法的零穩定性：更細的步長，反而更不準？</h1>
+<p class="lead">縮小步長通常會提高準確度。但某些多步公式本身會放大由初始值、截斷或捨入產生的小誤差，步數愈多反而愈糟。本課用差分遞迴的根判斷這種現象，再理解「一致性＋零穩定性＝收斂」的意義。</p>
+<figure><img src="cover.svg" alt="穩定時擾動有界，不穩定時擾動隨步數放大"><figcaption>局部誤差小不等同全域誤差必然小。步長愈小，同一時間區間要走的步數愈多。</figcaption></figure>
+<p class="note"><strong>先備：</strong>§6.6 的 ρ、σ 生成多項式，二階差分遞迴、複數模長和泰勒展開。以下在固定時間區間、固定步長離散下討論，不是上一節任意大時間或步長的絕對穩定問題。</p>
+<h2 id="case">1. 一個三階公式，卻不收斂</h2>
+<p>FNC §6.8 用 LIAF 作反例，二步公式：</p>
+<div class="formula"><div>uᵢ₊₁=−4uᵢ+5uᵢ₋₁+h(4fᵢ+2fᵢ₋₁)</div><div>ρ(z)=z²+4z−5=(z−1)(z+5)</div><div>σ(z)=4z+2.</div></div>
+<p>用真解代入，將所有項移到左側得 hτ。在 tᵢ 展開，左側解值組合和斜率組合各自為：</p>
+<div class="formula"><div>左：6hu′−2h²u″+h³u‴−h⁴u⁗/6+O(h⁵)</div><div>右：6hu′−2h²u″+h³u‴−h⁴u⁗/3+O(h⁵)</div><div>hτ=h⁴u⁗/6+O(h⁵)，τ=O(h³).</div></div>
+<p>因此按局部截斷誤差的定義，LIAF 確實三階。但是它不一定收斂。我們先理解根所代表的模式。</p>
+<h2 id="roots">2. 令 f=0，讓公式自己告訴我們什麼會被放大</h2>
+<p>在 u′=0 的問題中，真解恆定。多步公式退化成齊次差分方程 ρ(Z)u=0，其中 Z 是向前移位。如果試解 uᵢ=rⁱ，把每項往前移一格就乘 r。非零 r 導致特徵方程 ρ(r)=0；r=0 的退化解也可用遞迴直接檢查。這個測試隔離了不依賴微分方程的誤差傳播。</p>
+<div class="formula"><div>LIAF：uᵢ₊₁=−4uᵢ+5uᵢ₋₁</div><div>特徵根 1、−5</div><div>uᵢ=C₁·1ⁱ+C₂·(−5)ⁱ.</div></div>
+<p>1 對應恆定模式；−5 則代表每步符號反轉，絕對值乘5的模式。只要任何擾動激發 C₂≠0，這項便會迅速支配結果。</p>
+<figure><img src="roots.svg" alt="單位圓中 BD2 的根1和1/3；雙重1在圓周不合格；LIAF 根−5在圓外"><figcaption>上方兩例各自使用單位圓；下方另以較小尺度完整呈現 LIAF 根 −5。圓周重根不合格，即使所有根的模長都不超過1。</figcaption></figure>
+<h3>零穩定性根條件（充要）</h3>
+<ul><li>所有 ρ 的根都滿足 |r|≤1（不能落在單位圓外）。</li><li>模長等於1的根必須是單根（不可以重複）。</li><li>圓內可以有重根。只要 |r|&lt;1，有限次多項式因子乘 rⁱ 仍有界。</li></ul>
+<p>考慮固定 [a,b]，h→0 會讓 n=(b−a)/h→∞。零穩定性要的是離散擾動放大受到一個不隨 h 或 n 無界成長的控制，而不是單次有限步沒有爆掉。它與絕對穩定性（在給定 h 下討論特定方程的長期行為）不同。</p>
+<h2 id="multiple">3. 為什麼單位圓上的重根不行？</h2>
+<p>單根對應 rⁱ；若 r≠0 是雙根，還會出現 i·rⁱ：對 ρ(Z) 作用在 i rⁱ，可將結果拆成 iρ(r)rⁱ 與 rρ′(r)rⁱ，兩項皆零。若 |r|=1，解 i·rⁱ 的模長為 i，會不受控制地增大。</p>
+<div class="formula"><div>例如 ρ(z)=(z−1)²</div><div>eᵢ₊₁=2eᵢ−eᵢ₋₁，eᵢ=A+Bi</div><div>e₀=0，e₁=δ → eᵢ=iδ.</div></div>
+<p>對 f=0 做自編的離散擾動測試：真解取零，令 e₀=0、e₁=δ=.001。這是固定擾動的比較，不是宣稱這些起始值已精確滿足初始值問題。</p>
+<div class="formula"><div>BD2（根1、1/3）：eᵢ=(3δ/2)[1−(1/3)ⁱ]</div><div>雙重1：eᵢ=iδ</div><div>LIAF：eᵢ=(δ/6)[1−(−5)ⁱ].</div></div>
+<figure><img src="perturbation.svg" alt="BD2擾動有界，雙重1線性增加，LIAF擾動絕對值指數增加"><figcaption>橫軸步數 i，縱軸擾動絕對值為對數尺度；i=0 的擾動為零，不能出現在對數軸。三法在 i=1 的擾動相同，之後完全不同。</figcaption></figure>
+<p>即使起始誤差隨 h 下降，也不必然挽救不穩定公式。例如雙重1取 δ=h、區間長1，終點 nδ=1；起始誤差趨於0，終點誤差仍不消失。</p>
+<h2 id="dahlquist">4. 一致性和零穩定性缺一不可</h2>
+<p>一致性要求局部截斷誤差趨零。把常數真解、線性真解代入一般多步公式，分別給出條件 ρ(1)=0、ρ′(1)=σ(1)。對光滑真解，這兩個條件令常數項及一階項抵消，得到 τ=O(h)。但一致性只管單步代回真解的殘差，不管誤差傳播。</p>
+<p class="key"><strong>Dahlquist 等價定理：</strong>對線性多步法，在標準光滑/Lipschitz 等初值問題條件及一致起始值下，收斂的必要充分條件為一致性且零穩定性。若要得到 p 階全域誤差，還須相應的起始精度與正則性。完整證明超出本課，見原章定理6.8.2。</p>
+<p>Adams 公式的 ρ(z)=zᵏ⁻¹(z−1)（k≥1），根1為單根，其餘若有則都是0，所以全部零穩定。BD2 的根1與1/3也合格。但「零穩定」不能保證給定的大步長下不發散。</p>
+<h3>第一個 Dahlquist 階數障礙</h3>
+<p>零穩定的 k 步線性多步法，若 k 為偶數，階數 p≤k+2；k 為奇數，p≤k+1。顯式方法另有更嚴格的 p≤k。這不是說每個方法都能達上限；而是說不可以為追求更高的階數而無限調整係數。LIAF 是顯式二步卻有局部三階，正是不能同時零穩定的案例。</p>
+<h2 id="numbers">5. 精確起始值也救不了 LIAF</h2>
+<p>重算原章 u′=u、u(0)=1、t∈[0,1] 的觀念例。真解 eᵗ。用 90 位十進位數重算，給 LIAF 與 AB2 相同的精確至運算精度的起值 u₁=eʰ，再從 i=1 推進。原公開示例程式的迴圈從 i=0 開始，會覆寫已設定的 u₁，並取用負索引；本課實作修正起始索引而不抄其誤差表。以下是獨立重計數值：</p>
+<div class="tablewrap"><table><thead><tr><th>n</th><th>LIAF 終點誤差</th><th>AB2 終點誤差</th></tr></thead><tbody><tr><td>5</td><td>0.016</td><td>0.0306</td></tr><tr><td>10</td><td>2.85</td><td>0.00947</td></tr><tr><td>20</td><td>1.62e+06</td><td>0.0026</td></tr><tr><td>40</td><td>9.34e+18</td><td>0.000679</td></tr><tr><td>60</td><td>1.74e+32</td><td>0.000306</td></tr></tbody></table></div>
+<figure><img src="convergence.svg" alt="同樣精確起始時LIAF誤差隨步數快速增大，AB2隨步數增加降低"><figcaption>橫軸 n（步數），縱軸 t=1 終點絕對誤差的對數尺度。LIAF 初期可能比 AB2 誤差小，但加細步長後急遽失控；只縮小步長或增加浮點位數不是根本解法。</figcaption></figure>
+<h2 id="checks">6. 自查：先做再展開答案</h2>
+<div class="exercise"><p><strong>1.</strong> ρ(z)=z²−1 的根是 1、−1，是否符合零穩定條件？</p><details><summary>核對答案</summary><p>是。兩根模長都是1，但皆為單根。擾動可能交替符號不消失，仍不會無界增長；收斂還需一致性。</p></details></div>
+<div class="exercise"><p><strong>2.</strong> ρ(z)=(z−1)(z−.5)² 含重根，一定不零穩定嗎？</p><details><summary>核對答案</summary><p>不一定。這裡重根.5在圓內，i·(.5)ⁱ 有界，1是單根，因此符合根條件。</p></details></div>
+<div class="exercise"><p><strong>3.</strong> 雙重1的擾動 e₀=0、e₁=.002，走50步時 e₅₀？</p><details><summary>核對答案</summary><p>50×.002=.1。雖然單位圓無外部根，仍會線性放大。</p></details></div>
+<div class="exercise"><p><strong>4.</strong> 顯式三步方法宣稱局部四階，能同時零穩定嗎？</p><details><summary>核對答案</summary><p>不能。顯式法的第一 Dahlquist 障礙 p≤k=3；若局部四階屬實，必不零穩定。</p></details></div>
+<h2 id="sources">來源及範圍</h2>
+<ul class="refs"><li>Driscoll &amp; Braun, <em>Fundamentals of Numerical Computation</em>，<a href="https://fncbook.com/python/zerostability/">§6.8 Zero-stability of multistep methods</a>，例6.8.1–3、定義6.8.1、定理6.8.1–3、式6.8.1–9、習題6.8.4。實讀公開原章；本課重根示範、圖、題及起始修正版數據為獨立教學整理，未逐題覆蓋原章。</li><li>原創圖與一般數學示例。各圖與數值皆由本課自行計算。</li></ul><p><a href="../../index.html" style="display:inline-block;padding:11px 0;min-height:44px;font-weight:700">← 回課程首頁</a></p></main></body></html>

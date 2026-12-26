@@ -1,0 +1,82 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>歐拉法：從初值逐步前進與一階誤差｜數值方法</title><style>
+*{box-sizing:border-box}body{margin:0;background:#edf4f7;color:#193446;font-family:"Noto Sans CJK TC","Microsoft JhengHei","PingFang TC",sans-serif;font-size:17px;line-height:1.78}main{max-width:860px;margin:auto;background:white;padding:clamp(16px,4vw,40px)}h1{font-size:clamp(1.8rem,4vw,2.4rem);line-height:1.28;color:#103f52;margin:.3em 0 .5em}h2{font-size:1.45rem;color:#14596a;line-height:1.4;margin:1.75em 0 .6em;padding-top:.6em;border-top:1px solid #d0e0e6}h3{font-size:1.1rem;line-height:1.55;color:#245662;margin:1.2em 0 .3em}p{margin:.65em 0}a{color:#095a7a;overflow-wrap:anywhere}ul,ol{padding-inline-start:1.35em}figure{margin:1.05em 0;background:#f7fbfc;border:1px solid #d6e6ec;border-radius:12px;padding:10px;max-width:100%}img{display:block;width:100%;height:auto;max-width:100%;margin:auto}figcaption{font-size:.9rem;line-height:1.55;color:#3d5968;margin:.7em .25em 0}.eyebrow{text-transform:uppercase;font-size:.82rem;color:#2d687d;font-weight:700;letter-spacing:.05em}.lead{font-size:1.12rem;line-height:1.65}.key,.note,.boundary{padding:14px 16px;border-left:5px solid #197d85;background:#eef8f7;border-radius:7px;margin:1em 0}.boundary{border-color:#b36532;background:#fff4e9}.note{border-color:#517691;background:#eef3f8}.formula{font-family:system-ui,"Noto Sans CJK TC",sans-serif;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;background:#eaf4f8;padding:12px 14px;border-radius:6px;line-height:1.7;margin:.9em 0;font-size:1.04rem;color:#133f5b}.formula strong{font-weight:650}.formula div{margin:4px 0}.tag{display:inline-block;border-radius:999px;background:#ddf2ed;color:#1d654d;padding:.15em .7em;font-size:.82rem;font-weight:650}.tablewrap{max-width:100%;overflow-x:auto}table{width:100%;border-collapse:collapse;table-layout:auto;font-size:.95rem;font-variant-numeric:tabular-nums}th,td{padding:7px 9px;text-align:right;border-bottom:1px solid #d8e4ea;white-space:normal;overflow-wrap:anywhere}th:first-child,td:first-child{text-align:left}thead{background:#e5f1f5}details{border:1px solid #a9c8d7;border-radius:8px;padding:12px;margin:.8em 0;background:#f7fbfd}summary{cursor:pointer;color:#0e5570;font-weight:700}summary:focus-visible{outline:2px solid #e6a65a;outline-offset:2px}code{font-family:ui-monospace,monospace;background:#eef3f5;overflow-wrap:anywhere}pre{background:#173647;color:#f1fafc;padding:12px;border-radius:8px;font-size:.88em;white-space:pre-wrap;overflow-wrap:anywhere}pre code{background:none}.exercise{border:1px solid #c2d9e2;padding:14px;border-radius:9px;margin:1em 0}.exercise p:first-of-type{margin-top:.1em}.small{font-size:.88rem;color:#56707f}.refs li{margin-bottom:.45em}@media(max-width:430px){main{padding:16px}body{font-size:16px}figure{padding:5px}td,th{padding:6px 4px;font-size:.9rem}.formula{font-size:.98rem;padding:10px;}.key,.note,.boundary{padding:10px 12px}}
+</style></head><body><main><nav aria-label="課程導覽" style="padding:12px 0;border-bottom:1px solid #cbdcda;margin-bottom:20px"><a href="../../index.html" style="display:inline-block;padding:11px 0;min-height:44px;font-weight:700">← 回課程首頁</a> <small>學習版</small></nav>
+<div class="eyebrow">原理探索所 · 數值方法與科學計算 · FNC §6.2</div>
+<h1>歐拉法（Euler’s method）：從初值逐步前進與一階誤差</h1>
+<p class="lead">歐拉法是一種求解初值問題的數值方法。它不要求我們先找到完整的解函數，而是從已知的初始點開始，每次用當前斜率乘上一步的長度，算出下一個近似值。讀完，你會能手算前幾步，判斷誤差究竟來自單步近似還是多步累積。</p>
+<p><span class="tag">主線</span> 標量一階初值問題、等距節點、顯式更新、局部截斷誤差與一階全域收斂；加深是不同步數的誤差對照。預估閱讀與自查約25–35分鐘。</p>
+<figure><img src="cover.svg" width="640" height="262" alt="已知目前點，以目前斜率乘步長，沿直線近似下一點"><figcaption>首圖只呈現一次更新的概念，和正文的數值曲線是兩張不同功能的圖。</figcaption></figure>
+<div class="note"><strong>先備</strong>：能求函數的一階、二階導數與理解 Taylor 近似；知道 <span>初值問題的條件數（延伸概念，本站尚未收錄）</span> 為何描述初值擾動而不是求解器誤差，及 <span>非唯一解與唯一性條件（延伸概念，本站尚未收錄）</span>。本篇先重述使用到的方程、差分、Taylor 餘項與等比級數，不必讀選讀才會算。</div>
+<h2 id="definition">1. 把微分方程變成可以逐步算的問題</h2>
+<p>一階初值問題同時指定函數的變化率和起點。令 t 是自變數，u(t) 是欲求的函數，f(t,u) 是在某個 t 與 u 下所給的斜率；I=[a,b] 是求解區間：</p>
+<div class="formula"><div>u′(t) = f(t,u(t)),　a ≤ t ≤ b</div><div>u(a) = u₀</div></div>
+<p>假設 a&lt;b，選一個正整數 n，將區間均分為 n 步；步長 h=(b−a)/n，節點 tᵢ=a+ih（i=0,1,…,n）。注意有 <strong>n+1 個節點，卻只有 n 次前進</strong>。用 û(t) 代表方程的精確解，用 uᵢ 代表在 tᵢ 的數值近似。起點 u₀=û(a) 已知。</p>
+<h3>從前向差分推導更新式</h3>
+<p>在 [tᵢ,tᵢ₊₁] 內先以一條直線連起兩個近似值，其斜率為 (uᵢ₊₁−uᵢ)/h。讓這個斜率等於微分方程在目前近似點所給的 f(tᵢ,uᵢ)：</p>
+<div class="formula"><div>(uᵢ₊₁ − uᵢ)/h = f(tᵢ,uᵢ)</div><div><strong>uᵢ₊₁ = uᵢ + h f(tᵢ,uᵢ)</strong>，i=0,…,n−1</div></div>
+<p>這就是顯式歐拉法：右邊只有已知的時間 tᵢ 和已算出的 uᵢ，沒有待解的 uᵢ₊₁。稱為「顯式」，是因為下一點不需再解一個代數方程。整段數值曲線可由這些節點連成折線，但折線不是精確解。</p>
+<div class="key"><strong>使用步驟：</strong>先算 h 與所有 tᵢ；依序算目前斜率 f(tᵢ,uᵢ)，乘 h，將改變量加回 uᵢ；更新後才在新的點算下一次斜率。</div>
+<h2 id="worked">2. 手算例：一條指數衰減曲線</h2>
+<p>考慮 u′=−u、u(0)=1，t∈[0,1]。這個自編例有已知精確解 û(t)=e<sup>−t</sup>，因此可以同時看見歐拉近似與真實數學解的不同。</p>
+<p>若 n=2，h=1/2。第一步的斜率是 −1，因此 u₁=1+(1/2)(−1)=0.5；第二步必須使用剛算出的 u₁=0.5，斜率為−0.5，因此 u₂=0.5+(1/2)(−0.5)=0.25。</p>
+<div class="tablewrap"><table><thead><tr><th>i</th><th>tᵢ</th><th>近似 uᵢ</th><th>精確 û(tᵢ)</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>1</td><td>1</td></tr><tr><td>1</td><td>0.5</td><td>0.5</td><td>0.606531</td></tr><tr><td>2</td><td>1</td><td>0.25</td><td>0.367879</td></tr></tbody></table></div>
+<p>一般而言這一例滿足 uᵢ₊₁=(1−h)uᵢ，重複 i 次得 uᵢ=(1−h)<sup>i</sup>。所以在 t=1，uₙ=(1−1/n)<sup>n</sup>，可以直接驗算數值法隨步數改變的表現。</p>
+<figure><img src="euler-trajectory.svg" width="640" height="340" alt="同一衰減初值下，精確指數曲線與n等於2、8的歐拉折線；步數較多時折線靠近精確曲線"><figcaption>圖1：同一抽象初值問題，藍線精確解，橘線n=2，綠線n=8；所有橘綠點都是更新式計算出的真數值，而非任意畫線。</figcaption></figure>
+<h3>一個可以重跑的純 Python 版本</h3><p>只用列表與迴圈，不依賴現成 ODE 求解器。每步呼叫一次 f。</p>
+<pre><code>def euler(f, a, b, u0, n):
+    if not isinstance(n, int) or n &lt;= 0 or b &lt;= a:
+        raise ValueError("需要正整數步數及 a &lt; b")
+    h = (b - a) / n
+    t = [a]
+    u = [float(u0)]
+    for i in range(n):
+        slope = f(t[-1], u[-1])
+        u.append(u[-1] + h * slope)
+        t.append(a + (i + 1) * h)
+    return t, u
+
+t, u = euler(lambda t, u: -u, 0, 1, 1, 2)
+# t: [0, 0.5, 1], u: [1.0, 0.5, 0.25]</code></pre>
+<h2 id="local">3. 局部截斷誤差：假設這一步開始時完全正確</h2>
+<p>先做一個思想實驗：假設每次這一步的起點恰是精確的 û(tᵢ)。如果從精確起點用歐拉式走一步，得到的是 û(tᵢ)+h f(tᵢ,û(tᵢ))。和精確的下一點相比，單一步的狀態差 dᵢ₊₁ 為：</p>
+<div class="formula"><div>dᵢ₊₁ = û(tᵢ₊₁) − [û(tᵢ)+h f(tᵢ,û(tᵢ))]</div><div>û(tᵢ+h) = û(tᵢ) + h û′(tᵢ) + (h²/2)û″(tᵢ) + O(h³)</div><div>由 û′=f，得 dᵢ₊₁ = (h²/2)û″(tᵢ)+O(h³) = O(h²)。</div></div>
+<p>這裡需精確解具有足夠平滑度，例如三階導數在固定區間有界，可保證上述 O(h³) 餘項；只為證 d=O(h²)，二階導數有界即足夠。「O(h²)」是 h 夠小時可由常數乘 h² 上界，不代表每一步一定等於某固定倍數。</p>
+<p>FNC §6.2.1 採<strong>每單位步長的局部截斷誤差</strong>口徑：令整個一步法一般式為 uᵢ₊₁=uᵢ+h φ(tᵢ,uᵢ,h)，其每單位步長殘差：</p>
+<div class="formula"><div>τᵢ₊₁(h) = [û(tᵢ₊₁)−û(tᵢ)]/h − φ(tᵢ,û(tᵢ),h)</div><div>dᵢ₊₁ = h τᵢ₊₁(h)</div><div>歐拉法 φ=f，因此 τᵢ₊₁ = O(h)，而 dᵢ₊₁ = O(h²)。</div></div>
+<div class="boundary"><strong>最常混淆之處：</strong>其他教材可能把一步狀態差 d 稱為 LTE；但本篇沿用 FNC 的 τ=d/h。兩種口徑描述同一個缺陷，不能拿 FNC 的 O(h) 和另一教材 d 的 O(h²) 當互相矛盾。</div>
+<p>若 h→0 時 τ→0，稱這個方法相容（consistent）；對平滑精確解，若 φ(t,u,h) 在 h=0 的極限等於 f(t,u)，便有相容性。歐拉式的 φ 不依賴 h，所以相容。若 τ=O(h<sup>p</sup>)，則稱公式具有 p 階精度（在其假設成立下），歐拉為一階。</p>
+<h2 id="global">4. 全域誤差：為什麼單步平方，整段卻只有一次方？</h2>
+<p>實際上每次的起點 uᵢ 不會自動回到精確解。定義節點誤差 eᵢ=û(tᵢ)−uᵢ。終點誤差是 |eₙ|，整段節點最大誤差是 maxᵢ|eᵢ|；兩者不一定相同。若初始值精確，e₀=0。</p>
+<p>對一般一步法，若在固定有限區間及相關 u 的共同範圍內（足以包含兩條取值間的線段）存在不隨 h 改變的常數 C,L≥0：每單位局部殘差 |τ|≤Ch<sup>p</sup>，且 φ 對 u 的 Lipschitz 界為 L，即 |φ(t,v,h)−φ(t,w,h)|≤L|v−w|，可推出：</p>
+<div class="formula">
+<div>eᵢ₊₁ = eᵢ + hτᵢ₊₁</div><div>　+ h[φ(tᵢ,û(tᵢ),h)−φ(tᵢ,uᵢ,h)]</div>
+<div>|eᵢ₊₁| ≤ (1+hL)|eᵢ| + Ch<sup>p+1</sup></div></div>
+<p>右側第一項表示舊誤差經一步放大，第二項才是這一步新增的截斷缺陷。把這個不等式從 e₀=0 反覆代入，累積成等比級數：</p>
+<div class="formula"><div>|eᵢ| ≤ Ch<sup>p+1</sup> Σ<sub>j=0</sub><sup>i−1</sup>(1+hL)<sup>j</sup></div>
+<div>若 L&gt;0，等比和 = [(1+hL)<sup>i</sup>−1]/(hL)</div>
+<div>因 1+hL ≤ e<sup>hL</sup>，故</div>
+<div><strong>|eᵢ| ≤ (Ch<sup>p</sup>/L)[e<sup>L(tᵢ−a)</sup>−1]。</strong></div>
+<div>若 L=0，直接加 i 項，得 |eᵢ|≤C(tᵢ−a)h<sup>p</sup>。</div></div>
+<p>固定 b−a 時，右側括號是有界常數。因此全域誤差依然是 O(h<sup>p</sup>)，這是 FNC 定理6.2.1 的結論；對歐拉法 p=1，即 <strong>全域一階收斂 O(h)</strong>。直觀上步長減半，局部的狀態缺陷大約成為四分之一，但步數多一倍，又有誤差傳播，所以整段可能只約減半。</p>
+<p>以上是不等式上界，不是每個例子都會達到的誤差大小。推導用了精確初值、均勻步長、固定有限時間、共同Lipschitz 界與精確算術。前課的 e<sup>L(b−a)</sup> 描述初值擾動放大；此處同時處理每一步新產生的截斷誤差，不是同一個誤差來源。</p>
+<h2 id="convergence">5. 用實際數字看一階收斂</h2>
+<p>把第2節自編衰減例的 n 依序加倍。以精確終點 e<sup>−1</sup> 和數值終點作差，得到下表（浮點計算，表中四捨五入到顯示位數）：</p>
+<div class="tablewrap"><table><thead><tr><th>n</th><th>uₙ</th><th>|eₙ|</th></tr></thead><tbody><tr><td>2</td><td>0.250000</td><td>0.117879</td></tr><tr><td>4</td><td>0.316406</td><td>0.051473</td></tr><tr><td>8</td><td>0.343609</td><td>0.024271</td></tr><tr><td>16</td><td>0.356074</td><td>0.011805</td></tr><tr><td>32</td><td>0.362055</td><td>0.005824</td></tr><tr><td>64</td><td>0.364987</td><td>0.002893</td></tr></tbody></table></div>
+<figure><img src="euler-convergence.svg" width="640" height="340" alt="步數n與終點誤差的對數圖，藍色數據逐漸接近橘色1/n參考斜率負一"><figcaption>圖2：橫縱軸都用對數刻度，虛線是同樣斜率的 1/n 參考線（於最後一點配尺度）。n 由32增為64，誤差約減半，但粗步數的比值不是精確2；固定區間 h=1/n，所以 O(h) 等於 O(1/n)。</figcaption></figure>
+<h3 id="source-example">教材例6.2.1：非線性方程的重算</h3>
+<p>FNC 的例題取 f(t,u)=sin((t+u)²)，u(0)=−1，t∈[0,4]。它並未給出簡單解析解。本課自行重算同一個數學問題，用自行撰寫的歐拉迴圈；以 SciPy solve_ivp 的高精度數值解（rtol=10<sup>−11</sup>、atol=10<sup>−13</sup>，dense output）作參考，而不是稱它為精確解。另以更嚴的10<sup>−12</sup>、10<sup>−14</sup>抽樣1001點，兩參考最大差約1.74×10<sup>−10</sup>，只表示參考解在此抽樣很一致，不是嚴格誤差界。</p>
+<figure><img src="fnc-nonlinear.svg" width="640" height="337" alt="教材非線性範例的高精度參考、n等於20與n等於200的近似軌跡，較細步長與參考更一致"><figcaption>圖3：按 FNC 例6.2.1 的方程自行生成三條曲線。不是教材截圖，不把參考曲線稱為解析解。</figcaption></figure>
+<p>以「歐拉節點 tᵢ 上」近似與數值參考之間的最大絕對差，而不是比較不同方法的第 i 個資料點。重算結果如下：</p>
+<div class="tablewrap"><table><thead><tr><th>n</th><th>節點最大誤差</th></tr></thead><tbody><tr><td>5</td><td>2.734205</td></tr><tr><td>15</td><td>0.150199</td></tr><tr><td>50</td><td>0.029996</td></tr><tr><td>158</td><td>0.008850</td></tr><tr><td>500</td><td>0.002737</td></tr><tr><td>1581</td><td>0.000860</td></tr></tbody></table></div>
+<figure><img src="fnc-nonlinear-convergence.svg" width="640" height="337" alt="教材非線性範例的雙對數節點最大誤差曲線，較細網格逐漸符合1/n參考線"><figcaption>圖4：同教材例重算的誤差圖；橫縱皆對數。粗步數5時偏差大，較細網格後才貼近1/n參考線。參考以相同時刻的內插值對照，並非求解器的內部步長或解析解。原教材四張圖的教學功能在圖3、圖4合併：粗折線、細折線、參考對照及誤差斜率。</figcaption></figure>
+<h2 id="limits">6. 什麼時候不能只說「把 h 變小」？</h2>
+<ul><li><strong>不要忘記目前值：</strong>只求一次起點斜率再一路乘累積時間，通常不是歐拉法。每一步都要重新算 f(tᵢ,uᵢ)。</li><li><strong>區間先固定：</strong>一階收斂指固定 [a,b] 上 h→0，不保證在 t→∞ 仍然可靠，也不能把有限時刻的好結果稱為長時間穩定。</li><li><strong>步長過大可能反向增幅：</strong>對 u′=−2u，歐拉更新 uᵢ₊₁=(1−2h)uᵢ。若 h=1.1，係數−1.2，會交替正負而幅值逐步增大，精確解 e<sup>−2t</sup> 卻衰減。這說明有限時間收斂不等於任何 h 都能長時間穩定。</li><li><strong>截斷與捨入是不同來源：</strong>上面的收斂定理假設精確算術。浮點運算會加小擾動，過小步長讓步數變多。不能保證實測誤差永遠隨 h 下降。</li></ul>
+<details id="extra"><summary>加深閱讀｜若每一步都有捨入量，誤差界如何變？</summary><p>若算出的遞推額外加δᵢ₊₁、且|δᵢ₊₁|≤ε（每步狀態量的絕對上界），遞迴右邊的新缺陷上界變為 Ch<sup>p+1</sup>+ε。套同一等比級數，L&gt;0 時得到：</p><div class="formula">|eᵢ| ≤ [(Ch<sup>p</sup>+ε/h)/L] [e<sup>L(tᵢ−a)</sup>−1]。</div><p>L=0 時上界為 (tᵢ−a)(Ch<sup>p</sup>+ε/h)。這是最壞同向累積的界，非實際平均捨入模型，不能用來宣稱特定最優h。此段對應FNC習題6.2.6的教學功能，非必要主線。</p></details>
+<h2 id="self-check">7. 自查：先做題，再打開核對</h2>
+<section class="exercise"><h3>自查1｜時間變了，斜率也要重算</h3><p>給定 u′=t−u，u(0)=1，h=1/4。精確解是 û(t)=t−1+2e<sup>−t</sup>。請用歐拉法手算 t=0.25、0.5 的 u₁、u₂，並求 t=0.5 終點絕對誤差（六位小數即可）。</p><details><summary>核對答案</summary><p>第一步 f(0,1)=−1，u₁=0.75；第二步 f(0.25,0.75)=−0.5，u₂=0.625。精確 û(0.5)=−0.5+2e<sup>−0.5</sup>≈0.713061，絕對誤差0.088061。關鍵：第二次 f 必須帶入當前時間及當前近似值，不能一直用−1。</p></details></section>
+<section class="exercise"><h3>自查2｜一步誤差和全域誤差</h3><p>給定 u′=2t，u(0)=0，精確解 t²，固定區間[0,1]且 h=1/4，採 FNC 的單位步長 τ 定義。從精確的某個 tᵢ 作一步歐拉更新，求狀態差 d、τ 及 t=1 的全域誤差（精確值減數值）。</p><details><summary>核對答案</summary><p>精確一步差 (tᵢ+h)²−[tᵢ²+2htᵢ]=h²=1/16；τ=h=1/4。歐拉步增量依序0、1/8、1/4、3/8，總近似3/4，終點全域誤差1−3/4=1/4。由於 f 不依賴 u（L=0），此例每步缺陷直接加總。</p></details></section>
+<section class="exercise"><h3>自查3｜同一方程、不同步長</h3><p>令 u′=−3u, u(0)=1。若分別取 h=1/6、h=0.8，寫出一次更新的倍率，判斷 n→∞（步長固定、故時間區間增長）時數值幅值是衰減還是增大；與精確解比較。</p><details><summary>核對答案</summary><p>倍率 1−3h。h=1/6 時為0.5，數值幅值衰減；h=0.8 時為−1.4，正負交替而幅值增大；精確解 e<sup>−3t</sup> 一直衰減。決定長時間幅值的是 |1−3h|，不是微分方程的衰減符號單獨決定。本題在固定步長讓時間增長，與定理的固定時間 h→0 不同。</p></details></section>
+<h2 id="summary">結論</h2><p>歐拉法把微分方程轉為每次用當前斜率前進的顯式遞推。理解 d=hτ 及誤差遞迴 |eᵢ₊₁|≤(1+hL)|eᵢ|+Ch²，就能把「單一小步」與「整段結果」分清楚：在固定有限時間且適當平滑、Lipschitz 條件下，歐拉法的一階全域誤差約隨 h 下降。數值解與精確解／高精度參考解的比對也必須使用相同節點。</p>
+<h2 id="sources">教材對照與圖解出處</h2>
+<ul class="refs"><li>Driscoll、Braun，《Fundamentals of Numerical Computation》Python線上版：<a href="https://fncbook.com/python/euler/">§6.2 Euler’s method</a>，2026-12-26實讀頁面：式(6.2.1)–(6.2.17)、定義6.2.1–6.2.5、算法6.2.1、定理6.2.1、例6.2.1及習題。正文用自己的敘述與例題表達數學關係；圖3/4用教材方程獨立重算；未複製文字、圖片或原程式。</li><li><a href="https://fncbook.com/python/basics/">FNC Python §6.1 初值問題</a>，對照前課存在唯一性及初值敏感度；本篇重述必要先備並引到實際既有課文。</li><li>圖首/圖1/圖2及自查1–3為自編；圖3/4為源例重算。數值與圖皆由本課自行計算。整章其他習題與後續§6.3以上不宣完整覆蓋。</li></ul>
+<p><span aria-label="課程導覽" style="padding:12px 0;border-bottom:1px solid #cbdcda;margin-bottom:20px"><a href="../../index.html" style="display:inline-block;padding:11px 0;min-height:44px;font-weight:700">← 回課程首頁</a> <small>學習版</small></span></p></main></body></html>

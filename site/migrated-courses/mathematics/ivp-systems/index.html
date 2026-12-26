@@ -1,0 +1,85 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>向量初值問題與高階降階｜數值方法</title><style>
+*{box-sizing:border-box}body{margin:0;background:#edf4f7;color:#193446;font-family:"Noto Sans CJK TC","Microsoft JhengHei","PingFang TC",sans-serif;font-size:17px;line-height:1.78}main{max-width:860px;margin:auto;background:white;padding:clamp(16px,4vw,40px)}h1{font-size:clamp(1.8rem,4vw,2.4rem);line-height:1.28;color:#103f52;margin:.3em 0 .5em}h2{font-size:1.45rem;color:#14596a;line-height:1.4;margin:1.75em 0 .6em;padding-top:.6em;border-top:1px solid #d0e0e6}h3{font-size:1.1rem;line-height:1.55;color:#245662;margin:1.2em 0 .3em}p{margin:.65em 0}a{color:#095a7a;overflow-wrap:anywhere}ul,ol{padding-inline-start:1.35em}figure{margin:1.05em 0;background:#f7fbfc;border:1px solid #d6e6ec;border-radius:12px;padding:10px;max-width:100%}img{display:block;width:100%;height:auto;max-width:100%;margin:auto}figcaption{font-size:.9rem;line-height:1.55;color:#3d5968;margin:.7em .25em 0}.eyebrow{text-transform:uppercase;font-size:.82rem;color:#2d687d;font-weight:700;letter-spacing:.05em}.lead{font-size:1.12rem;line-height:1.65}.key,.note,.boundary{padding:14px 16px;border-left:5px solid #197d85;background:#eef8f7;border-radius:7px;margin:1em 0}.boundary{border-color:#b36532;background:#fff4e9}.note{border-color:#517691;background:#eef3f8}.formula{font-family:system-ui,"Noto Sans CJK TC",sans-serif;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;background:#eaf4f8;padding:12px 14px;border-radius:6px;line-height:1.7;margin:.9em 0;font-size:1.04rem;color:#133f5b}.formula strong{font-weight:650}.formula div{margin:4px 0}.tag{display:inline-block;border-radius:999px;background:#ddf2ed;color:#1d654d;padding:.15em .7em;font-size:.82rem;font-weight:650}.tablewrap{max-width:100%;overflow-x:auto}table{width:100%;border-collapse:collapse;table-layout:auto;font-size:.95rem;font-variant-numeric:tabular-nums}th,td{padding:7px 9px;text-align:right;border-bottom:1px solid #d8e4ea;white-space:normal;overflow-wrap:anywhere}th:first-child,td:first-child{text-align:left}thead{background:#e5f1f5}details{border:1px solid #a9c8d7;border-radius:8px;padding:12px;margin:.8em 0;background:#f7fbfd}summary{cursor:pointer;color:#0e5570;font-weight:700}summary:focus-visible{outline:2px solid #e6a65a;outline-offset:2px}code{font-family:ui-monospace,monospace;background:#eef3f5;overflow-wrap:anywhere}pre{background:#173647;color:#f1fafc;padding:12px;border-radius:8px;font-size:.88em;white-space:pre-wrap;overflow-wrap:anywhere}pre code{background:none}.exercise{border:1px solid #c2d9e2;padding:14px;border-radius:9px;margin:1em 0}.exercise p:first-of-type{margin-top:.1em}.small{font-size:.88rem;color:#56707f}.refs li{margin-bottom:.45em}@media(max-width:430px){main{padding:16px}body{font-size:16px}figure{padding:5px}td,th{padding:6px 4px;font-size:.9rem}.formula{font-size:.98rem;padding:10px;}.key,.note,.boundary{padding:10px 12px}}
+</style></head><body><main><nav aria-label="課程導覽" style="padding:12px 0;border-bottom:1px solid #cbdcda;margin-bottom:20px"><a href="../../index.html" style="display:inline-block;padding:11px 0;min-height:44px;font-weight:700">← 回課程首頁</a> <small>學習版</small></nav>
+<div class="eyebrow">原理探索所 · 數值方法與科學計算 · FNC §6.3</div>
+<h1>向量初值問題：一起更新多個未知量，把高階方程降成一階</h1>
+<p class="lead">上一課的歐拉法每一步更新一個數字。若兩個未知量互相影響，就要把它們視為同一個狀態：在同一個時間，先用舊狀態算出所有斜率，再一起往下一步走。這種寫法也讓我們能用同一套一階數值法處理二階以上的微分方程。</p>
+<p><span class="tag">主線</span> 向量初值問題、分量與時間步、相平面、一般降階。約35–45分鐘（含自查）。</p>
+<figure><img src="cover.svg" width="640" height="330" alt="兩個狀態分量在同一時間各計算斜率，乘步長後一起更新"><figcaption>首圖：藍橘是兩個分量，共用同一個 tᵢ；不是先完成整條 x 之後才算 y。</figcaption></figure>
+<div class="note"><strong>先備：</strong>第一階初值問題、導數與向量加法、§6.2 歐拉法 uᵢ₊₁=uᵢ+h f(tᵢ,uᵢ)。可先會算，再理解相平面；高階降階只需要鏈式對應各階導數。</div>
+<h2 id="vector">1. 狀態向量不是多個獨立方程</h2>
+<p>假設有兩個互相關聯的量 x(t)、y(t)，兩者的變化率都可能取決於當前的 x 和 y。把它們排成直欄向量 u(t)=(x(t),y(t))ᵀ，令 f(t,u)=(f₁(t,u),f₂(t,u))ᵀ，即可同時寫出兩條方程：</p>
+<div class="formula"><div><strong>u′(t)=f(t,u(t)),　u(a)=u₀，a ≤ t ≤ b</strong></div><div>u、u₀、f 的輸出都屬於 ℝᵐ；m 是未知狀態的分量個數。</div><div>m=2 時，x′=f₁(t,x,y)，y′=f₂(t,x,y)。</div></div>
+<p>t 是共同的自變數，f 是向量場，亦即在給定時間與狀態後，回傳每個分量的瞬時變率。不必先單獨解出 x(t) 才能知道 y(t)。這個寫法保留了分量間的關聯。</p>
+<p>若 f(t,u)=A(t)u+g(t)，其中 A 為 m×m 矩陣而 g 是 m 維向量，稱為線性系統。即使 g 不為零，方程仍是線性微分方程；若 f 含 xy、sin(y) 等不符合該形式的項，通常是非線性。線性指對未知量及其導數的結構，不要求隨時間呈直線，也不要求各分量互相獨立。</p>
+<div class="key">給定 m 個狀態，需要 m 條一階分量方程和 m 個初始分量。所有分量在同一時刻的值合起來才是完整初值。</div>
+<h2 id="euler">2. 向量歐拉法：所有斜率都取自同一舊狀態</h2>
+<p>令 h=(b−a)/n，tᵢ=a+ih（i=0,…,n）。以每一個分量的前向差分近似其導數，將 m 條式排成向量：</p>
+<div class="formula"><div>(uᵢ₊₁−uᵢ)/h = f(tᵢ,uᵢ)</div><div><strong>uᵢ₊₁ = uᵢ + h f(tᵢ,uᵢ)</strong></div><div>xᵢ₊₁ = xᵢ+h f₁(tᵢ,xᵢ,yᵢ)</div><div>yᵢ₊₁ = yᵢ+h f₂(tᵢ,xᵢ,yᵢ)</div></div>
+<p>由於這是顯式方法，右側全部已知。若手算或程式把 xᵢ₊₁ 先寫回去，再用它算 yᵢ₊₁，第二式的右側便不是同一個舊點。這可能構成另一種演算法，但不是這裡的標準向量歐拉法。</p>
+<h3>代表自編例：兩個量之間的線性交換</h3>
+<p>設 x′=y−x、y′=x−y、(x(0),y(0))=(1,0)。只看抽象的兩分量數學：x+y 的導數為零，所以 x+y=1；令差 d=x−y，則 d′=−2d，d(0)=1，故 d(t)=e<sup>−2t</sup>。解聯立式得精確解：</p>
+<div class="formula"><div>x(t)=(1+e<sup>−2t</sup>)/2</div><div>y(t)=(1−e<sup>−2t</sup>)/2</div></div>
+<p>取 h=0.5，第一步從 (1,0) 算兩個斜率 (−1,1)，同時更新成 (0.5,0.5)。再走一步兩個斜率都為零，數值解停在 (0.5,0.5)。但精確解在 t=0.5 仍約為 (0.683940,0.316060)；在 t=1 為 (0.567668,0.432332)。</p>
+<figure><img src="same-step.svg" width="640" height="400" alt="同時更新得0.5與0.5、和1；先改x再更新y誤得0.5與0.25、和0.75"><figcaption>圖1：同一個初值、步長與方程。下圖第二式誤拿已改過的 x₁=0.5；錯誤不只是四捨五入，也破壞本例的總和。</figcaption></figure>
+<p>在這一例，對標準歐拉更新把兩式相加，xᵢ₊₁+yᵢ₊₁=xᵢ+yᵢ，總和恰好保留；相減後 dᵢ₊₁=(1−2h)dᵢ。h=0.5 使差一步變0；h=0.25 時 d 每步減半，四步後 d₄=1/16。這是本例的具體結構，不代表歐拉法總能保留任意的守恆量，也不代表任何 h 都準確。</p>
+<h3>可直接算的 Python 寫法（原創）</h3>
+<pre><code>import numpy as np
+
+def euler_system(f, a, b, u0, n):
+    t = np.linspace(a, b, n+1)
+    u = np.empty((len(u0), n+1), dtype=float)
+    u[:, 0] = u0
+    h = (b-a)/n
+    for i in range(n):
+        old = u[:, i]
+        slopes = np.asarray(f(t[i], old))
+        u[:, i+1] = old + h*slopes
+    return t, u
+
+def exchange(t, u):
+    x, y = u
+    return np.array([y-x, x-y])
+
+t, u = euler_system(exchange, 0, 1, [1,0], 4)
+# u[:, -1] = [0.53125, 0.46875]</code></pre>
+<p>此函式回傳 t 的長度是 n+1；u 的形狀是 m×(n+1)。固定一欄 u[:,i] 得整個狀態，固定一列 u[j,:] 得第 j 個分量隨時間的變化。f(t,u) 要回傳與 u 同樣的形狀，不要在 f 內原地修改傳入向量。</p>
+<h2 id="ecology">3. 為什麼多分量要看時間圖與相平面？</h2>
+<p>教材 FNC 例6.3.1–2 使用簡化捕食－被捕食的非線性生態數學模型。x、y 代表兩個模型族群量，方程的形式是：</p>
+<div class="formula"><div>x′=x(1−αx)−xy/(1+βx)</div><div>y′=−y+xy/(1+βx)</div></div>
+<p>例如第一式包含自身成長與捕食流失，第二式包含自身減少與捕食貢獻。兩式共用相同的交互項，但各分量也有不同項，不能推論 x+y 必定不變；x′+y′=x(1−αx)−y 一般非零。</p>
+<p>依原例採 α=0.1、β=0.25、u(0)=(1,0.01)、t∈[0,60]。第一步先算交互值 0.008，得 f₁=0.892、f₂=−0.002；若只為說明而取 h=0.1，一步就應得 (1.0892,0.0098)。以下比較原例步數 n=1001 的向量歐拉法與高精度參考數值解，參考以 SciPy DOP853（rtol=10<sup>−12</sup>、atol=10<sup>−14</sup>）求得，不稱解析精確解。</p>
+<figure><img src="ecology-time.svg" width="640" height="482" alt="同一生態模型的兩分量參考曲線實線與歐拉虛線，後段相位與波峰已有可見差異"><figcaption>圖2：藍色 x、橘色 y；ref 實線為高精度參考，Euler 虛線為1001步歐拉。數據由本包獨立重算，圖為新繪，不複製教材圖片。</figcaption></figure>
+<div class="tablewrap"><table><thead><tr><th>t=60</th><th>x</th><th>y</th></tr></thead><tbody><tr><td>高精度參考</td><td>0.659582</td><td>0.038010</td></tr><tr><td>Euler 1001步</td><td>8.283732</td><td>0.725761</td></tr></tbody></table></div>
+<p>將數值法結果與參考在同一批節點相比，所有分量與節點中的最大絕對差約8.273621；也就是使用了一千多步，仍不能由步數本身保證精度。改用較寬的參考容許誤差 rtol=10<sup>−10</sup>、atol=10<sup>−12</sup>，在601個共同取樣點的參考解最大差約4.81×10<sup>−9</sup>，只是交叉敏感度檢查，並非數學誤差上界。</p>
+<figure><img src="ecology-phase.svg" width="640" height="482" alt="參考軌跡以 x 和 y 為兩軸，標示初點及隨時間推進的箭頭"><figcaption>圖3：時間不再直接放在橫軸；每個點代表同一時間的一對值 (x(t),y(t))。箭頭示意實算的前進方向，橘色點是 t=0 的狀態。</figcaption></figure>
+<p>相平面用 x、y 為兩軸，就很容易看出兩個族群量的共同循環方向。圖中從靠近橫軸的起點逐步接近封閉形狀；原教材以極限環（limit cycle）描述此參數下的長期行為。這張有限時間的數值圖只能展示趨近的現象，本篇不以畫面單獨證明存在、唯一或吸引性。不同初值、參數與求解精度都可能改變觀察。</p>
+<div class="boundary"><strong>適用界線：</strong>這是教學用生態微分方程，不是實測族群預測。數值演算法本身也未保證非負性；若使用過大的步長，可能產生不合理的負值。局部截斷誤差的階數可推廣到平滑向量系統，但全域估計需選定向量範數、並有相應的 Lipschitz 控制；不能把純量的導數界限原樣當成矩陣或任意範數的界限。</div>
+<h2 id="order">4. 高階降成一階：不是把高階導數丟掉</h2>
+<p>現在問題換成只有一個未知函數 y(t)，但方程含高階導數。假設二階初值問題可以寫成 y″=G(t,y,y′)，並已給 y(a) 與 y′(a)。用 u₁=y、u₂=y′ 兩個狀態代替原本的一個函數。因為 u₁′=y′=u₂，原微分方程就成為 u₂′=G(t,u₁,u₂)。</p>
+<figure><img src="order-chain.svg" width="640" height="350" alt="二階方程把 y 與 y' 各立為一個狀態，前一個的導數等於後一個，最高階由原方程決定"><figcaption>圖4：新增分量是保存導數資訊；原二階內容全部留下，初始的 y 和 y′ 都必須保留。</figcaption></figure>
+<div class="formula"><div>原式：y″=G(t,y,y′)，y(a)=A，y′(a)=B</div><div>改寫：u₁′=u₂，u₂′=G(t,u₁,u₂)，u(a)=(A,B)ᵀ</div></div>
+<p>反過來，若這個一階系統有可微解，令 y=u₁，第一式保證 y′=u₂，第二式便保證 y″=G(t,y,y′)。所以在原式能解出最高導數、解具所需正則性及同一初始條件下，兩種寫法等價。</p>
+<h3>可手算的抽象例：y″+y=0</h3>
+<p>給 y(0)=1、y′(0)=0。改為 u₁′=u₂、u₂′=−u₁，初始向量 (1,0)。取 h=0.2，歐拉法的第一步從 (1,0) 得 (1,−0.2)，第二步得 (0.96,−0.4)。精確解 u₁=cos t、u₂=−sin t；因此精確相平面是一個單位圓。</p>
+<figure><img src="second-order-phase.svg" width="640" height="482" alt="精確單位圓與顯式歐拉逐步外擴的折線，位置與導數為雙軸"><figcaption>圖5：抽象二階例取 h=0.2，20步至 t=4；精確藍線在單位圓，橘色 Euler 點逐步向外。圖只比較數值性質，不涉及設備控制。</figcaption></figure>
+<p>數值更新 u₁,new=u₁+h u₂、u₂,new=u₂−h u₁，令 r²=u₁²+u₂²。平方後相加，交叉項抵消，得到：</p>
+<div class="formula"><div>r<sub>new</sub>²=(1+h²)r²</div><div>由 r₀=1，得 rₙ=(1+h²)<sup>n/2</sup></div></div>
+<p>因此 t=4、n=20 時 r₂₀=(1.04)<sup>10</sup>≈1.480244，與精確半徑1不同；Euler 並不守護本例的平方範數。縮小 h，在固定時間上會改善，但固定 h 無限步會不斷放大半徑。這和上一課「有限時間收斂不等於任意步長的長期穩定」互相呼應。</p>
+<h3>一般 k 階與多個高階函數</h3>
+<p>如果 y<sup>(k)</sup>=G(t,y,y′,…,y<sup>(k−1)</sup>)，就令 u₁=y、u₂=y′、…、uₖ=y<sup>(k−1)</sup>。前 k−1 條是 uⱼ′=uⱼ₊₁，最後一條是 uₖ′=G(t,u₁,…,uₖ)。初值向量由 y 在起點的第0至 k−1 階導數組成。如有多個函數，也依各自出現的最高階與能否求出最高導數的條件編列狀態。</p>
+<p>例如 y‴−2y″+y=t，y(0)=1、y′(0)=0、y″(0)=2：令 u=(y,y′,y″)，則 u′=(u₂,u₃,t+2u₃−u₁)、u(0)=(1,0,2)。這種寫法可以直接交給上面的向量歐拉函式。</p>
+<div class="boundary">不是所有寫成含高階導數的關係都能立刻套用。例如最高階係數在某點為零，或存在不能直接明解的代數約束時，必須先判斷適定性、可解區間與方程種類，不能直接當作一般顯式 IVP。</div>
+<h2 id="selfcheck">5. 自我檢查</h2>
+<div class="exercise"><p><strong>Q1｜同一步的兩個分量。</strong>在線性交換自編例，h=0.25，先手算兩步。第2步的 x₂+y₂ 及 x₂−y₂ 各多少？</p><details><summary>展開答案</summary><p>第一步 (0.75,0.25)，第二步斜率 (−0.5,0.5)，得到 (0.625,0.375)。總和1，差1/4。若錯誤先改 x 再算 y，這些數字不會成立。</p></details></div>
+<div class="exercise"><p><strong>Q2｜將高階式改成一階系統。</strong>y‴+y′=t+y，y(0)=2、y′(0)=−1、y″(0)=3。列向量初值、一階方程與 h=0.1 的第一步。</p><details><summary>展開答案</summary><p>u=(y,y′,y″)ᵀ，u₀=(2,−1,3)。u′=(u₂,u₃,t+u₁−u₂)ᵀ，因此 t=0 的斜率是 (−1,3,3)。一次更新 u(第1個時間步)=(1.9,−0.7,3.3)ᵀ。</p></details></div>
+<div class="exercise"><p><strong>Q3｜相平面及數值守恆。</strong>對 y″+y=0，h=0.5、初始 (1,0)。直接算兩步，並算第二步的平方半徑。它是否仍為1？為何不能單看一條 y(t) 曲線就判斷相平面完全正確？</p><details><summary>展開答案</summary><p>第一步 (1,−0.5)，第二步 (0.75,−1)。平方半徑 0.75²+1=1.5625=(1.25)²，大於1。y(t) 僅顯示一個分量，另一個 y′(t) 及兩者共同幾何位置仍須核對。</p></details></div>
+<div class="exercise"><p><strong>Q4｜非線性與初值。</strong>若 x′=x(1−0.1x)−xy/(1+0.25x)，y′=−y+xy/(1+0.25x)，起點 (1,0.01)，h=0.5，先算兩個斜率及一次更新。系統是線性嗎？</p><details><summary>展開答案</summary><p>交互項0.008，所以斜率為 (0.892,−0.002)，下一向量 (1.446,0.009)。有 x²、含兩分量乘積的分式，不能寫成僅時間依賴係數的 A(t)u+g(t)，故非線性。</p></details></div>
+<h2 id="summary">6. 帶走三件事</h2>
+<ol><li>向量初值問題是把各未知量編成同一狀態，用共同時間更新；f 的輸出分量數要吻合。</li><li>標量顯式歐拉的向量版不需要新公式，但必須在同一舊狀態算齊斜率。</li><li>顯式高階微分方程可改寫為更多一階分量，不丟掉原有初始導數；數值法的準確度、守恆與長期穩定要另核查。</li></ol>
+<p>下一章 FNC §6.4 才討論每步多次評估斜率以提高階數的 Runge–Kutta 法；本篇不將它混入現有歐拉更新。</p>
+<h2 id="sources">來源與重繪說明</h2>
+<ul class="refs"><li><a href="https://fncbook.com/python/systems/">Driscoll &amp; Braun, Fundamentals of Numerical Computation, Python §6.3 IVP systems</a>。Definition 6.3.1、(6.3.3–4)、例6.3.1–2：向量形式、分量更新、生態模型與相平面；§6.3.2：高階降成一階與初值維度、§6.3.3 練習。原章亦有其他應用，本篇只教上述一般數學概念，不聲稱涵蓋原章每個例題。</li>
+<li><a href="https://fncbook.com/python/euler/">FNC Python §6.2 Euler’s method</a>：前向更新與固定時間的收斂背景；上一節課文已另行整理。</li></ul>
+<p class="small">圖與程式均為本次新製。生態例依原章方程、參數及1001步設定重算，數值與誤差表為本課自行計算的結果；其餘線性交換、高階方程、自查皆自編。原教材圖片未下載或重用。本課僅作一般數學教學。</p>
+<p><a href="../../index.html" style="display:inline-block;padding:11px 0;min-height:44px;font-weight:700">← 回課程首頁</a></p></main></body></html>

@@ -1,0 +1,60 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>特徵分解算得對嗎？｜數值方法</title><style>
+*{box-sizing:border-box}body{margin:0;background:#edf4f7;color:#193446;font-family:"Noto Sans CJK TC","Microsoft JhengHei","PingFang TC",sans-serif;font-size:17px;line-height:1.78}main{max-width:860px;margin:auto;background:white;padding:clamp(16px,4vw,40px)}h1{font-size:clamp(1.8rem,4vw,2.4rem);line-height:1.28;color:#103f52;margin:.3em 0 .5em}h2{font-size:1.45rem;color:#14596a;line-height:1.4;margin:1.75em 0 .6em;padding-top:.6em;border-top:1px solid #d0e0e6}h3{font-size:1.1rem;line-height:1.55;color:#245662;margin:1.2em 0 .3em}p{margin:.65em 0;overflow-wrap:anywhere}a{color:#095a7a;overflow-wrap:anywhere}ul,ol{padding-inline-start:1.35em}figure{margin:1.05em 0;background:#f7fbfc;border:1px solid #d6e6ec;border-radius:12px;padding:10px;max-width:100%}img{display:block;width:100%;height:auto;max-width:100%;margin:auto}figcaption{font-size:.9rem;line-height:1.55;color:#3d5968;margin:.7em .25em 0}.eyebrow{text-transform:uppercase;font-size:.82rem;color:#2d687d;font-weight:700;letter-spacing:.05em}.lead{font-size:1.12rem;line-height:1.65}.key,.note,.boundary{padding:14px 16px;border-left:5px solid #197d85;background:#eef8f7;border-radius:7px;margin:1em 0}.boundary{border-color:#b36532;background:#fff4e9}.note{border-color:#517691;background:#eef3f8}.formula{font-family:system-ui,"Noto Sans CJK TC",sans-serif;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;background:#eaf4f8;padding:12px 14px;border-radius:6px;line-height:1.7;margin:.9em 0;font-size:1.04rem;color:#133f5b}.formula strong{font-weight:650}.formula div{margin:4px 0}.tag{display:inline-block;border-radius:999px;background:#ddf2ed;color:#1d654d;padding:.15em .7em;font-size:.82rem;font-weight:650}.tablewrap{max-width:100%;overflow-x:auto}table{width:100%;border-collapse:collapse;table-layout:auto;font-size:.95rem;font-variant-numeric:tabular-nums}th,td{padding:7px 9px;text-align:right;border-bottom:1px solid #d8e4ea;white-space:normal;overflow-wrap:anywhere}th:first-child,td:first-child{text-align:left}thead{background:#e5f1f5}details{border:1px solid #a9c8d7;border-radius:8px;padding:12px;margin:.8em 0;background:#f7fbfd}summary{cursor:pointer;color:#0e5570;font-weight:700}summary:focus-visible{outline:2px solid #e6a65a;outline-offset:2px}code{font-family:ui-monospace,monospace;background:#eef3f5;overflow-wrap:anywhere}pre{background:#173647;color:#f1fafc;padding:12px;border-radius:8px;font-size:.88em;white-space:pre-wrap;overflow-wrap:anywhere}pre code{background:none}.exercise{border:1px solid #c2d9e2;padding:14px;border-radius:9px;margin:1em 0}.exercise p:first-of-type{margin-top:.1em}.small{font-size:.88rem;color:#56707f}.refs li{margin-bottom:.45em}@media(max-width:430px){main{padding:16px}body{font-size:16px}figure{padding:5px}td,th{padding:6px 4px;font-size:.9rem}.formula{font-size:.98rem;padding:10px;}.key,.note,.boundary{padding:10px 12px}}
+</style></head><body><main><nav aria-label="課程導覽" style="padding:12px 0;border-bottom:1px solid #cbdcda;margin-bottom:20px"><a href="../../index.html" style="display:inline-block;padding:11px 0;min-height:44px;font-weight:700">← 回課程首頁</a> <small>學習版</small></nav>
+<div class="eyebrow">原理探索所 · 數值方法 · FNC §7.2</div>
+<h1>特徵分解算得對嗎？小殘差、條件數與 QR 迭代</h1>
+<p class="lead">電腦能幫我們找出特徵值與特徵向量。不過，算出兩個特徵值、兩支向量，就一定能對角化矩陣嗎？本篇從一個反例開始，學會怎麼檢查計算結果、判斷特徵值的敏感程度，再看 QR 迭代如何逐步找出特徵值。</p>
+<figure><img src="cover.svg" width="640" height="338" alt="兩道檢驗：特徵向量配對殘差與基底獨立程度"><figcaption>封面：配對接近正確是一道檢查；能不能形成穩健的基底是另一道。</figcaption></figure>
+<div class="note"><strong>先備：</strong>已學過特徵值、特徵向量、相似矩陣、QR 分解、矩陣的 2-範數與條件數即可。舊線性代數課文已處理這些定義、手算特徵多項式與正交譜定理；本篇不再完整重證，而分析數值結果。</div>
+<h2 id="pair">1. 小殘差不代表一定能對角化</h2>
+<p>若 A 為 n×n 矩陣、v<sub>j</sub>≠0，且 A v<sub>j</sub>=λ<sub>j</sub>v<sub>j</sub>，把向量排列為 V 的各欄、特徵值排成對角矩陣 D，可得：</p>
+<div class="formula">A V = V D。<br>只有 V 可逆時，才能推出 A = V D V<sup>−1</sup>。</div>
+<p>設 A = [[1, 1], [0, 1]]。特徵值只有 1，代入 (A−I)v=0，得到 v<sub>2</sub>=0。因此所有特徵向量都位於同一直線。</p>
+<p>若把兩個完全相同的特徵向量都放入 V=[[1,1],[0,0]]，再令 D=I，仍有 AV=VD；但 det(V)=0，不能進行對角化。這個反例不需要任何浮點誤差。</p>
+<div class="key"><strong>兩道診斷：</strong>先查每組 (λ,v) 的殘差 r=Av−λv，然後另查 V 是否可逆、是否病態。浮點計算中的非常小但非零殘差，不能單獨作為精確可逆的證據。</div>
+<p>若 v 已正規化為 ‖v‖₂=1，則 ‖r‖₂ 可直接描述原式偏差。比較不同大小的矩陣，也可用下式無量綱指標（分母非零時）：</p>
+<div class="formula">‖Av−λv‖₂ / ((‖A‖₂+|λ|)‖v‖₂)。</div>
+<p>這是尺度化殘差，不是特徵值的精確相對誤差。若 A、λ 均零，應直接查看殘差，不除以零。一般數值軟體不保證回傳完全獨立的特徵向量；檢查 V 的奇異值或 κ₂(V) 才能發現近乎依賴的情況。不要靠直接求 V<sup>−1</sup> 來當首選驗證。</p>
+<div class="exercise"><p><strong>自查 1。</strong>若 A=I<sub>2</sub>，V=[[1,1],[0,0]]、D=I<sub>2</sub>，AV−VD 是多少？這組 V 能否用來建立 EVD？A 本身是否可對角化？</p><details><summary>核對理由</summary><p>殘差為零，這組 V 不可逆，因此不是 EVD。但是 A 本身可對角化：例如取 V=I、D=I 就成立。應分清某次候選分解無效與整個矩陣不能對角化。</p></details></div>
+<h2 id="conditioning">2. 特徵向量的條件數：方向靠得太近會怎樣？</h2>
+<p>對於可逆 V，定義 κ₂(V)=‖V‖₂‖V<sup>−1</sup>‖₂=σ<sub>max</sub>(V)/σ<sub>min</sub>(V)。可逆不等於條件良好：若最小奇異值很小，從原座標轉進特徵向量座標時，誤差可能被放大。</p>
+<figure><img src="basis.svg" width="640" height="378" alt="正交基底的兩方向分離，近共線的兩特徵向量角度很小"><figcaption>圖 1｜角度為概念示意。每支向量已取單位長度；向量方向非常接近時，兩個方向的係數難以分辨。</figcaption></figure>
+<p>比較兩個有相同特徵值的矩陣，令 δ&gt;0：</p>
+<div class="formula">N = [[1, 0], [0, 1+δ]]；<br>C = [[1, 1], [0, 1+δ]]。</div>
+<p>N 的特徵向量可選單位正交基底，因此 κ₂(V<sub>N</sub>)=1。C 的特徵向量則可選 (1,0) 與 (1,δ)，兩者正規化後得到 v<sub>1</sub>=(1,0)、v<sub>2</sub>=(1,δ)/√(1+δ²)。</p>
+<p>直接算 V<sup>T</sup>V，它的對角線均為 1，非對角線為 c=1/√(1+δ²)。該矩陣的特徵值為 1+c 與 1−c。故</p>
+<div class="formula">κ₂(V) = √((1+c)/(1−c))。</div>
+<p>取 δ=0.01，這個 κ₂ 約 200.005；δ 逐漸接近零時，兩支向量越接近平行，條件數也越大。δ=0 的 C 正是前段的缺陷矩陣，不能套用可逆 V 的公式。</p>
+<div class="note">特徵向量的尺度與排序通常不唯一，條件數也可能隨欄位尺度改變。因此比較例子時固定欄位單位長度；不要把單次 κ(V) 當成矩陣唯一不變的特性。</div>
+<h2 id="bauer-fike">3. Bauer–Fike：矩陣改一點，特徵值最多改多少？</h2>
+<p>假設 A=VDV<sup>−1</sup> 可對角化，E 為一個同尺寸微擾矩陣。若 μ 是 A+E 的任一特徵值，原 A 的某個 λ 必在下列距離內：</p>
+<div class="formula"><strong>min<sub>j</sub> |μ−λ<sub>j</sub>| ≤ κ₂(V)‖E‖₂。</strong></div>
+<p>這是 Bauer–Fike 定理的 2-範數版本。為什麼是 κ₂(V)？令 y≠0 為擾動後的特徵向量，z=V<sup>−1</sup>y≠0。由 (A+E)y=μy 得：</p>
+<div class="formula">(D−μI)z = −V<sup>−1</sup>E V z。</div>
+<p>若 μ 已等於原 λ，左邊的最近距離為零，結論立即成立。否則 D−μI 可逆，兩邊取範數並除以 ‖z‖₂，可得</p>
+<div class="formula">1 ≤ ‖(D−μI)<sup>−1</sup>‖₂ ‖V<sup>−1</sup>‖₂ ‖E‖₂ ‖V‖₂。<br>而 ‖(D−μI)<sup>−1</sup>‖₂ = 1 / min<sub>j</sub>|λ<sub>j</sub>−μ|。</div>
+<p>整理即得上界。正規矩陣（normal matrix）可用單位正交基底對角化；若矩陣有複數，改用酉矩陣 V，V<sup>*</sup>=V<sup>−1</sup>。此時 κ₂(V)=1，上界就只剩 ‖E‖₂。這是每個新 λ 到原譜集合的絕對距離界，不承諾排序後一對一匹配，也不是每個特徵值都一定移動到最大值。</p>
+<h3>固定的二階數字例子</h3>
+<p>沿用 δ=0.01 的 N 與 C，給它們加上完全相同的 E=[[0, ε],[ε,0]]，ε=0.0001。因 E 對稱，特徵值是 ±ε，所以 ‖E‖₂=ε。</p>
+<p>手算新矩陣的特徵多項式：若上、下非對角元素分別為 a、b，則根為 1+δ/2 ± √((δ/2)²+ab)。對 N+E，ab=ε²；對 C+E，ab=ε(1+ε)。</p>
+<figure><img src="perturb.svg" width="640" height="414" alt="相同實數軸上比較原特徵值與擾動後的兩組值；近乎共線者移動較大"><figcaption>圖 2｜兩列的水平刻度完全相同。橘點向下偏移只為區分原值與新值，沒有虛部；正交基底的新舊點幾乎重合。</figcaption></figure>
+<div class="tablewrap"><table><thead><tr><th>矩陣</th><th>新 λ₁</th><th>新 λ₂</th><th>最大最近距離</th></tr></thead><tbody><tr><td>N+E</td><td>0.9999990</td><td>1.0100010</td><td>9.999×10⁻⁷</td></tr><tr><td>C+E</td><td>0.9938192</td><td>1.0161808</td><td>0.006181</td></tr></tbody></table></div>
+<p>N 的定理上界為 0.0001；C 的上界約 0.0200005。兩個實際距離都不超界，而 C 的特徵值移動多得多。上界可以很寬鬆，但警告我們：小矩陣微擾若遇到病態的特徵向量基底，不能只憑計算器顯示很多位小數就信任結果。</p>
+<div class="exercise"><p><strong>自查 2。</strong>若原矩陣可用酉矩陣對角化，且 ‖E‖₂=0.003，某個新特徵值到所有原特徵值的距離都大於 0.005，是否可能？</p><details><summary>核對理由</summary><p>不可能。κ₂(V)=1，最近距離必不超過 0.003。這不是說每個原特徵值都有唯一新值在 0.003 內。</p></details></div>
+<h2 id="qr-iteration">4. QR 迭代：為什麼重排因子能找特徵值？</h2>
+<p>小矩陣可手算特徵多項式，但大型數值問題一般不靠多項式求根來求特徵值。本篇只演示 QR 方法的核心變換：若 A=QR，Q 為酉矩陣，則</p>
+<div class="formula">RQ = Q<sup>*</sup> A Q。</div>
+<p>因此 A′=RQ 與 A 相似，特徵值保持不變。之後繼續做 A′ 的 QR 分解，再重排。這裡的目標不是一般線性代數課重新推導 Gram–Schmidt，而是了解為什麼這個重排能在保留特徵值的同時改變矩陣係數。</p>
+<p>取固定實對稱矩陣 A₀=[[4,1],[1,2]]，精確特徵值為 3±√2。每次取標準數值 QR；符號選擇可能改變非對角項的正負，故以下看絕對值 |a₁₂|。</p>
+<figure><img src="qr.svg" width="640" height="514" alt="先拆為 QR 再排 RQ，非對角絕對值隨次數的對數下降圖"><figcaption>圖 3｜自編對稱例子，不移位的 QR 重排，縱軸採對數刻度。趨近零的非對角項表示兩個特徵值正逐漸浮現在對角線上。</figcaption></figure>
+<div class="tablewrap"><table><thead><tr><th>k</th><th>a₁₁</th><th>a₂₂</th><th>|a₁₂|</th></tr></thead><tbody><tr><td>0</td><td>4</td><td>2</td><td>1</td></tr><tr><td>1</td><td>4.352941</td><td>1.647059</td><td>0.411765</td></tr><tr><td>2</td><td>4.406154</td><td>1.593846</td><td>0.150769</td></tr><tr><td>4</td><td>4.414079</td><td>1.585921</td><td>0.019513</td></tr><tr><td>8</td><td>4.414214</td><td>1.585786</td><td>0.000325</td></tr><tr><td>12</td><td>4.414214</td><td>1.585786</td><td>0.00000541</td></tr></tbody></table></div>
+<p>迭代前後的跡都是 6、行列式都是 7（浮點精度容許內），兩個 λ 理論上不變。第 12 步非對角項已縮小至約 5.41×10<sup>−6</sup>，但這是本例的行為，不是所有矩陣對所有初始條件都必然如此。</p>
+<div class="boundary">本篇只展示非移位 QR 的相似變換。實務特徵值算法還會使用 Hessenberg／三對角化、移位與收斂判斷等數值技巧。一般矩陣可能趨近三角或實 Schur 的 2×2 塊，不保證直接形成實對角矩陣；不把這段簡例冒稱為完整 Francis 實作。</div>
+<div class="exercise"><p><strong>自查 3。</strong>若 Q 為實正交矩陣且 A=QR，請用 Q<sup>T</sup>Q=I 解釋 RQ 與 A 為何有相同的特徵值。</p><details><summary>核對理由</summary><p>Q<sup>T</sup>AQ=Q<sup>T</sup>QRQ=RQ。因 Q<sup>T</sup>=Q<sup>−1</sup>，此式是相似變換，故特徵值不變。不需要假設 R 本身可逆。</p></details></div>
+<h2 id="summary">5. 把三個概念串起來</h2>
+<ul><li>特徵配對殘差小：列方程接近成立。</li><li>V 的條件數：基底轉換可能對誤差敏感，必須另查。</li><li>Bauer–Fike：已知可對角化條件下，量化微擾後特徵值到原譜的距離。</li><li>QR 重排：每次保留特徵值，特定情況下逐步讓非對角結構簡化。</li></ul>
+<div class="exercise"><p><strong>整合自查 4。</strong>若 A 的兩個計算特徵向量都幾乎沿同一方向，單位化後 AV−VD 殘差仍非常小，能否直接宣稱 A 的特徵值對微小擾動必穩健？下一個檢查是什麼？</p><details><summary>核對理由</summary><p>不能。先確認候選 V 的最小奇異值及 κ₂(V)，及適用 Bauer–Fike 的可逆條件。若 V 奇異，就不能直接套用該定理；若 κ₂(V) 很大，雖然上界不必達到，也應警覺敏感性。</p></details></div>
+<h2 id="references">教材與範圍</h2>
+<ol class="refs"><li>Driscoll & Braun, <em>Fundamentals of Numerical Computation</em>（Python 版），<a href="https://fncbook.com/python/evd/">§7.2 Eigenvalue decomposition</a>。定義 7.2.1–3、式 (7.2.6)–(7.2.8)、例 7.2.2、Bauer–Fike 定理 7.2.3 與例 7.2.3、§7.2.5 的 QR 例 7.2.4。本文原創圖與固定矩陣、推導細節、數字及題目為自編。</li><li>複數向量、相似、矩陣冪及正規矩陣完整譜定理為舊線代先備；本篇只覆蓋涉及數值 EVD 的部分。原章其他例子、完整實務演算法未作全覆蓋。</li></ol>
+<p class="small">例子只處理一般抽象矩陣；圖例和數字由本課自行重算。</p>
+<p><a href="../../index.html" style="display:inline-block;padding:11px 0;min-height:44px;font-weight:700">← 回課程首頁</a></p></main></body></html>

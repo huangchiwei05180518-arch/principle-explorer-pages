@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="390" viewBox="0 0 640 390"><rect width="640" height="390" rx="15" fill="#f1f8fa"/><g font-family="Microsoft JhengHei,Noto Sans CJK TC,sans-serif" fill="#193d50" font-size="27"><g stroke="#6c8d96" stroke-width="3"><path d="M35 320H610M50 340V45"/></g>
+<path d="M80 277Q320 270 560 110" fill="none" stroke="#187e85" stroke-width="5"/>
+<circle cx="80" cy="277" r="10" fill="#187e85"/><circle cx="320" cy="231.75" r="10" fill="#187e85"/><circle cx="560" cy="110" r="11" fill="#fff" stroke="#b56b35" stroke-width="4"/>
+<path d="M460 176.667L615 73.333" stroke="#b56b35" stroke-width="5"/>
+<text x="475" y="65" text-anchor="end" fill="#995421">新點的切線</text><text x="80" y="248">已知解</text><text x="320" y="204" text-anchor="middle">已知解</text>
+<text x="550" y="205" text-anchor="end" fill="#995421">未知解</text>
+<text x="80" y="362" text-anchor="middle">tᵢ₋₁</text><text x="320" y="362" text-anchor="middle">tᵢ</text><text x="560" y="362" text-anchor="middle">tᵢ₊₁</text></g></svg>

@@ -1,0 +1,48 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>多步法：利用歷史斜率｜數值方法</title><style>
+*{box-sizing:border-box}body{margin:0;background:#edf4f7;color:#193446;font-family:"Noto Sans CJK TC","Microsoft JhengHei","PingFang TC",sans-serif;font-size:17px;line-height:1.78}main{max-width:860px;margin:auto;background:white;padding:clamp(16px,4vw,40px)}h1{font-size:clamp(1.8rem,4vw,2.4rem);line-height:1.28;color:#103f52;margin:.3em 0 .5em}h2{font-size:1.45rem;color:#14596a;line-height:1.4;margin:1.75em 0 .6em;padding-top:.6em;border-top:1px solid #d0e0e6}h3{font-size:1.1rem;line-height:1.55;color:#245662;margin:1.2em 0 .3em}p{margin:.65em 0;overflow-wrap:anywhere}a{color:#095a7a;overflow-wrap:anywhere}ul,ol{padding-inline-start:1.35em}figure{margin:1.05em 0;background:#f7fbfc;border:1px solid #d6e6ec;border-radius:12px;padding:10px;max-width:100%}img{display:block;width:100%;height:auto;max-width:100%;margin:auto}figcaption{font-size:.9rem;line-height:1.55;color:#3d5968;margin:.7em .25em 0}.eyebrow{text-transform:uppercase;font-size:.82rem;color:#2d687d;font-weight:700;letter-spacing:.05em}.lead{font-size:1.12rem;line-height:1.65}.key,.note,.boundary{padding:14px 16px;border-left:5px solid #197d85;background:#eef8f7;border-radius:7px;margin:1em 0}.boundary{border-color:#b36532;background:#fff4e9}.note{border-color:#517691;background:#eef3f8}.formula{font-family:system-ui,"Noto Sans CJK TC",sans-serif;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;background:#eaf4f8;padding:12px 14px;border-radius:6px;line-height:1.7;margin:.9em 0;font-size:1.04rem;color:#133f5b}.formula strong{font-weight:650}.formula div{margin:4px 0}.tag{display:inline-block;border-radius:999px;background:#ddf2ed;color:#1d654d;padding:.15em .7em;font-size:.82rem;font-weight:650}.tablewrap{max-width:100%;overflow-x:auto}table{width:100%;border-collapse:collapse;table-layout:auto;font-size:.95rem;font-variant-numeric:tabular-nums}th,td{padding:7px 9px;text-align:right;border-bottom:1px solid #d8e4ea;white-space:normal;overflow-wrap:anywhere}th:first-child,td:first-child{text-align:left}thead{background:#e5f1f5}details{border:1px solid #a9c8d7;border-radius:8px;padding:12px;margin:.8em 0;background:#f7fbfd}summary{cursor:pointer;color:#0e5570;font-weight:700}summary:focus-visible{outline:2px solid #e6a65a;outline-offset:2px}code{font-family:ui-monospace,monospace;background:#eef3f5;overflow-wrap:anywhere}pre{background:#173647;color:#f1fafc;padding:12px;border-radius:8px;font-size:.88em;white-space:pre-wrap;overflow-wrap:anywhere}pre code{background:none}.exercise{border:1px solid #c2d9e2;padding:14px;border-radius:9px;margin:1em 0}.exercise p:first-of-type{margin-top:.1em}.small{font-size:.88rem;color:#56707f}.refs li{margin-bottom:.45em}@media(max-width:430px){main{padding:16px}body{font-size:16px}figure{padding:5px}td,th{padding:6px 4px;font-size:.9rem}.formula{font-size:.98rem;padding:10px;}.key,.note,.boundary{padding:10px 12px}}
+</style></head><body><main><nav aria-label="課程導覽" style="padding:12px 0;border-bottom:1px solid #cbdcda;margin-bottom:20px"><a href="../../index.html" style="display:inline-block;padding:11px 0;min-height:44px;font-weight:700">← 回課程首頁</a> <small>學習版</small></nav>
+<div class="eyebrow">原理探索所 · 數值方法 · FNC §6.6</div>
+<h1>多步法：為什麼不用每一步都重算所有斜率？</h1>
+<p class="lead">Runge–Kutta 在目前一步內評估多次右端函數。多步法改用以前算過的斜率或解值，讓我們能以較少的新評估取得高階近似。本課以 AB2、梯形 AM2 和後向差分 BD2 比較三種思路。</p>
+<figure><img src="cover.svg" alt="上一點與目前點的資料共同指向下一點"><figcaption>多步法把歷史資料保留下來，向下一個時間點推進。</figcaption></figure>
+<p class="note"><strong>先備：</strong>固定步長初值問題、泰勒展開、一次插值、定積分及隱式方程。令 tᵢ=t₀+ih、h&gt;0，fᵢ=f(tᵢ,uᵢ)。</p>
+<h2 id="history">1. 步數不等於階數</h2>
+<p>若 k 為所需的歷史解值數，一般線性多步法寫成：</p>
+<div class="formula"><div>uᵢ₊₁=aₖ₋₁uᵢ+···+a₀uᵢ₋ₖ₊₁</div><div>+h(bₖfᵢ₊₁+···+b₀fᵢ₋ₖ₊₁).</div></div>
+<p>bₖ=0 時右側全已知，是<strong>顯式</strong>；bₖ≠0 時，新解藏在 f(tᵢ₊₁,uᵢ₊₁) 裡，必須解方程，是<strong>隱式</strong>。一般非線性問題不能直接把未知解移到左側。</p>
+<p>初始條件只給 u₀；k 步還需 u₁ 到 uₖ₋₁，通常以合適精度的單步 RK 法補齊。顯式多步若保存歷史斜率，每個成熟步驟只需再評估一個 f（初始化另計）。階數衡量 h 變小時誤差收斂的速度。</p>
+<h2 id="ab">2. AB2：前兩個斜率連成直線再外推</h2>
+<p>從微分方程積分，真增量等於 f(t,u(t)) 在 [tᵢ,tᵢ₊₁] 的積分。用前一點和目前斜率近似 f，令 s=t−tᵢ：</p>
+<div class="formula"><div>p(s)=fᵢ+(s/h)(fᵢ−fᵢ₋₁)</div><div>∫₀ʰ p(s)ds=hfᵢ+(h/2)(fᵢ−fᵢ₋₁)</div><div><strong>AB2：uᵢ₊₁=uᵢ+(h/2)(3fᵢ−fᵢ₋₁).</strong></div></div>
+<figure><img src="adams.svg" alt="兩個已知斜率用直線外推，綠色為下一區間內的積分"><figcaption>右端空心點只是外推值。面積近似解增量，斜率為負須採有號積分。前斜率的負係數來自外推，不是錯誤。</figcaption></figure>
+<h2 id="am">3. AM2 與 BD2：求出未知的新點</h2>
+<h3>AM2（1 步、2 階）</h3>
+<p>把目前和未來斜率連成插值線，梯形積分為 h(fᵢ+fᵢ₊₁)/2。</p>
+<div class="formula"><strong>uᵢ₊₁=uᵢ+(h/2)(fᵢ+fᵢ₊₁).</strong></div>
+<p>只需目前的歷史解值，仍為隱式。AM1（後向 Euler）則只有新點斜率：uᵢ₊₁=uᵢ+hfᵢ₊₁。</p>
+<h3>BD2（BDF2，2 步、2 階）</h3>
+<p>改插值解 u 而非 f。取 s=(t−tᵢ₊₁)/h，通過 s=0,−1,−2 的三點。三個二次 Lagrange 基底在 s=0 的導數為 3/2、−2、1/2，轉回時間需除以 h。</p>
+<div class="formula"><div>q′(tᵢ₊₁)=(3uᵢ₊₁−4uᵢ+uᵢ₋₁)/(2h)</div><div>令 q′(tᵢ₊₁)=fᵢ₊₁</div><div><strong>uᵢ₊₁=(4uᵢ−uᵢ₋₁+2hfᵢ₊₁)/3.</strong></div></div>
+<figure><img src="backward.svg" alt="二次曲線通過三個等距解值，畫出未知點的切線"><figcaption>BD2 讓端點切線符合微分方程。空心點尚未知，不能只靠兩個歷史解直接決定。</figcaption></figure>
+<h2 id="poly">4. 生成多項式：兩個式子保存係數</h2>
+<p>定義向前移位 Z uⱼ=uⱼ₊₁，公式可寫成 ρ(Z)uᵢ₋ₖ₊₁=hσ(Z)fᵢ₋ₖ₊₁。ρ 的最高係數為1；σ 含 zᵏ 項即隱式。</p>
+<div class="tablewrap"><table><thead><tr><th>公式</th><th>ρ(z)</th><th>σ(z)</th></tr></thead><tbody><tr><td>AB2</td><td>z²−z</td><td>(3z−1)/2</td></tr><tr><td>AM2</td><td>z−1</td><td>(z+1)/2</td></tr><tr><td>BD2</td><td>z²−4z/3+1/3</td><td>2z²/3</td></tr></tbody></table></div>
+<p>例如將 BD2 的 ρ(Z) 作用於 uᵢ₋₁，得到 uᵢ₊₁−4uᵢ/3+uᵢ₋₁/3；右側只含新點斜率。這是後續分析穩定性的工具。</p>
+<h2 id="lte">5. 局部截斷誤差與全域誤差</h2>
+<p>把真解的所有歷史值（也含隱式新點）代回公式，殘差除以 h 稱 LTE，記 τ。以 AB2 在 tᵢ 展開：</p>
+<div class="formula"><div>真增量=hu′+h²u″/2+h³u‴/6+O(h⁴)</div><div>AB2增量=hu′+h²u″/2−h³u‴/4+O(h⁴)</div><div>hτ=5h³u‴/12+O(h⁴)</div><div>τ=O(h²)，所以 AB2 二階。</div></div>
+<p>對光滑真解，AM2 的 hτ 首項為 −h³u‴(tᵢ)/12；正規化 BD2 以 tᵢ₊₁ 展開首項為 −2h³u‴/9。三者皆二階。</p>
+<div class="boundary"><strong>局部階數不能直接推出全域：</strong>除了 τ→0 的一致性，還需零穩定性及足夠精確的起始值。本課三種方法符合零穩定條件；高階不代表任意步長皆穩定。變步長也不能直接沿用以上固定係數。詳細根條件後續再學。</div>
+<h2 id="example">6. 自編例：同一個衰減問題</h2>
+<p>u′=−u，u(0)=1，0≤t≤1；真解 e⁻ᵗ。h=1/n，AB2 和 BD2 使用精確 u₁=e⁻ʰ，隔離起始誤差。AM2、BD2 的隱式方程在此線性例能直接解：</p>
+<div class="formula"><div>AB2：uᵢ₊₁=(1−3h/2)uᵢ+(h/2)uᵢ₋₁</div><div>AM2：uᵢ₊₁=[(1−h/2)/(1+h/2)]uᵢ</div><div>BD2：uᵢ₊₁=(4uᵢ−uᵢ₋₁)/(3+2h)</div></div>
+<p>例如 h=.1，AM2第一步 u₁=.95/1.05=19/21≈.904762。AB2、BD2 自第二步開始。以下為自製計算的終點絕對誤差。</p>
+<div class="tablewrap"><table><thead><tr><th>n</th><th>Euler</th><th>AB2</th><th>AM2</th><th>BD2</th></tr></thead><tbody><tr><td>10</td><td>0.0192</td><td>0.00146</td><td>0.000307</td><td>0.00112</td></tr><tr><td>20</td><td>0.00939</td><td>0.000375</td><td>7.67e-05</td><td>0.000294</td></tr><tr><td>40</td><td>0.00465</td><td>9.48e-05</td><td>1.92e-05</td><td>7.52e-05</td></tr><tr><td>80</td><td>0.00231</td><td>2.38e-05</td><td>4.79e-06</td><td>1.9e-05</td></tr><tr><td>160</td><td>0.00115</td><td>5.97e-06</td><td>1.2e-06</td><td>4.77e-06</td></tr></tbody></table></div>
+<figure><img src="convergence.svg" alt="步長縮小時三種二階方法的終點誤差比Euler下降快"><figcaption>橫軸 h、縱軸 t=1 絕對誤差，皆對數尺度。h 減半，二階誤差漸近降至四分之一；Euler 約二分之一。沒有比較實際函數評估成本。</figcaption></figure>
+<h2 id="practice">7. 自查：先算再展開</h2>
+<div class="exercise"><p><strong>1.</strong> AB2 已知 uᵢ=2、fᵢ=3、fᵢ₋₁=1、h=.2。下一個 u？</p><details><summary>查看答案</summary><p>2+.2(9−1)/2=2.8。新值不需額外求根。</p></details></div>
+<div class="exercise"><p><strong>2.</strong> AM2 解 u′=−2u、u₀=3、h=.1。u₁？</p><details><summary>查看答案</summary><p>u₁=3+.05(−6−2u₁)，1.1u₁=2.7，u₁=27/11≈2.45455。</p></details></div>
+<div class="exercise"><p><strong>3.</strong> AM3 的式子為 uᵢ₊₁=uᵢ+h(5fᵢ₊₁+8fᵢ−fᵢ₋₁)/12。求 ρ、σ，判步數和隱顯式。</p><details><summary>查看答案</summary><p>ρ(z)=z²−z；σ(z)=(5z²+8z−1)/12。二步、三階、隱式；第三階來自二次斜率插值積分。</p></details></div>
+<div class="exercise"><p><strong>4.</strong> 某二階公式 h 減半，但初始值誤差仍遠大於 h²，保證終點誤差變四分之一嗎？</p><details><summary>查看答案</summary><p>不能。全域誤差還包含初始誤差傳播，依賴穩定性及是否已進入漸近區間。</p></details></div>
+<h2 id="sources">來源與範圍</h2>
+<ul class="refs"><li>Driscoll &amp; Braun, <em>Fundamentals of Numerical Computation</em>，<a href="https://fncbook.com/python/multistep/">§6.6 Multistep methods</a>：定義6.6.1–3、式6.6.2–8、表6.6.1–2、例6.6.1–4、§6.6.3。實讀公開章節；入門三法與自編衰減例，未逐題覆蓋原章較高階係數及習題。</li><li>所有圖、例題和自查為本課新製。數值圖由本課程式重算；固定步長、光滑解、一般純數學。</li></ul><p><a href="../../index.html" style="display:inline-block;padding:11px 0;min-height:44px;font-weight:700">← 回課程首頁</a></p></main></body></html>

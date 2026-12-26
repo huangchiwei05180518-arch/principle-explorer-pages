@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>三相接觸角｜材料動力學</title><style>
+:root{color-scheme:light;--ink:#183540;--muted:#435e64;--link:#075e58;--line:#cbdcda;--teal:#0c695f;--gold:#92501b}
+*{box-sizing:border-box}body{margin:0;background:#f7faf8;color:var(--ink);font:17px/1.8 system-ui,"Noto Sans CJK TC","Microsoft JhengHei",sans-serif;overflow-wrap:break-word}main{max-width:820px;margin:auto;padding:24px 24px 48px}h1{font-size:clamp(1.65rem,4.2vw,2.5rem);line-height:1.26;margin:8px 0 13px}h2{font-size:1.42rem;line-height:1.38;margin:1.7em 0 .55em;border-bottom:1px solid var(--line);padding-bottom:7px}h3{font-size:1.08rem;line-height:1.45;margin:1.2em 0 .25em}p{margin:.65em 0}a{color:var(--link);text-decoration-thickness:1px}strong{color:#084f49}small,.meta,.caption{font-size:.96rem;color:var(--muted)}.label{display:inline-block;color:#fff;background:#276d60;border-radius:6px;padding:3px 10px;font-weight:650}.hero{max-width:640px;margin:20px auto;background:white;border-radius:12px;padding:8px;border:1px solid var(--line)}img{display:block;width:100%;height:auto}figure{margin:18px auto;max-width:520px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}figcaption{margin:10px 0 0;font-size:.96rem;line-height:1.65;color:var(--muted)}.guide,.formula,.compare,.exercise{background:#fff;border:1px solid var(--line);border-radius:10px;padding:15px;margin:15px 0}.formula{font-size:1.04rem;text-align:center;font-variant-numeric:lining-nums;line-height:1.7}.formula p{margin:.3em 0}.formula .eq{white-space:normal;overflow-wrap:anywhere}.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.compare div{border-left:4px solid #257b70;padding:4px 9px}.compare div:last-child{border-color:#bb7b34}.compare h3{margin:0 0 4px}.check{display:block;background:#f2f8f4;border-left:5px solid #257b70;padding:11px 14px}.exercise h3{margin:0}.questions{padding-left:1.35em}details{border-top:1px solid var(--line);padding-top:7px;margin-top:12px}summary{cursor:pointer;color:var(--link);font-weight:700;padding:5px 0;min-height:44px;display:list-item}summary:focus-visible{outline:3px solid #9b5713;outline-offset:3px}.formula strong{color:var(--ink)}ol,ul{padding-left:1.3em}li+li{margin-top:.3em}.jump a{display:inline-block;margin:3px 9px 3px 0}
+@media(max-width:500px){main{padding:17px 16px 36px}.compare{grid-template-columns:1fr}.hero{padding:0}.exercise,.guide,.formula,.compare{padding:12px}figure{padding:7px}}
+</style></head><body><main><nav aria-label="課程導覽" style="padding:12px 0;border-bottom:1px solid #cbdcda;margin-bottom:20px"><a href="../../index.html" style="display:inline-block;padding:11px 0;min-height:44px;font-weight:700">← 回課程首頁</a> <small>學習版</small></nav><header><span class="label">基礎課文</span><h1>接觸角如何由三個界面決定？</h1>
+<p class="meta">材料動力學｜三相交界與界面自由能平衡｜約 20–30 分鐘</p>
+<p>上一節從界面面積與體相自由能競合理解成核障礙。這一節換一個問題：當新相接觸另一個固定邊界，它與周圍相的界面不再是一個完整球面的時候，交會處的角度代表什麼？本課先學會<strong>辨認三相交界、讀接觸角以及分解水平分力</strong>，不進一步計算實際成核條件。</p>
+<p class="meta">先備：上篇成核與自由能障礙；向量分解、餘弦及弧度/角度。所有例題皆抽象無量綱。</p>
+<figure class="hero"><img src="cover.svg" alt="新相N在固定平面S上，周圍相O包圍，兩端為三相接觸線截面"><figcaption>核心：固定邊界 S、周圍相 O、新相 N 共有三種界面。圖是理想三相交界示意，不指定物質或實際尺寸。</figcaption></figure></header>
+<nav class="guide jump" aria-label="本節目錄"><strong>本節目錄</strong><br><a href="#phases">辨認三相</a><a href="#angle">角的方向</a><a href="#balance">水平平衡</a><a href="#range">解的範圍</a><a href="#worked">代表例</a><a href="#selfcheck">自查</a><a href="#sources">出處</a></nav>
+<section id="phases"><h2>1. 從兩相界面，到三相交會</h2>
+<p>上一節理想化均勻母相內的球形新相，主要只有新相與母相的界面。在某些非均勻相變中，還有另一個既有邊界參與。異質成核（heterogeneous nucleation）是指新相傾向在某些特殊位置出現的情況；均質成核則沒有一類位置在模型中被特別偏好。本課只學三相相遇的局部幾何及平衡關係。</p>
+<p>想像固定的平面 S，上方是周圍相 O，其中有一塊新相 N 接觸 S。三種界面分別是：</p>
+<ul><li>S 與 O 的界面：尚未接觸 N 的固定邊界。</li><li>S 與 N 的界面：N 接觸固定邊界的位置。</li><li>O 與 N 的界面：N 與周圍相相接的位置。</li></ul>
+<p>在三維幾何中，三者相遇處是接觸線；在垂直接觸線的二維示意切面中，我們看到一個交點。接觸線與接觸面不是同一個概念。</p></section>
+<section id="angle"><h2>2. 接觸角，一定要說清楚從哪一側量</h2>
+<p>為了避免讀圖錯誤，選左側接觸點，S–N 界面沿平面向右。θ 定義為<strong>由 S–N 向右的方向轉到 N–O 界面切線</strong>，角始終量在新相 N 內。若改從周圍相 O 量，就會得到補角 180°−θ；兩個角不能放進同一式子而不換符號。</p>
+<figure><img src="angle.svg" alt="兩個理想球冠切面，從左接觸點在N內量出鈍角或銳角的方向"><figcaption>圖1　相同量法：左側接觸點向新相內部量 θ。60°、120° 為純幾何例，兩圖球冠輪廓只為示意切線和角度，不指定與真實材料相同的形狀。</figcaption></figure>
+<p>θ 是兩條方向之間的角，並非任意從機械法線量的角。以平面向右的箭頭為正 x，θ 在 0°–180° 間；N–O 界面切線的水平投影可以向右、為零或向左。</p></section>
+<section id="balance"><h2>3. 水平平衡：一條 Young 關係</h2>
+<p>原書 §6.2 式(6.5) 用三種界面張力的水平分力描述理想接觸角。我們用下列統一符號：σ<sub>SO</sub>、σ<sub>SN</sub>、σ<sub>ON</sub>，表示界面的單位面積自由能；在本簡化的各向同性界面張力描述中，其水平力的表示也可用相同數值（J/m² = N/m）。真實固體表面應力與表面自由能並不總相同，這個模型不直接套用所有固體表面。</p>
+<figure><img src="force.svg" alt="左側接觸點向左的SO張力、向右的SN張力、沿切線向上的ON張力與theta角、正水平投影"><figcaption>圖2　左側接觸點的水平分量。向右為正，橘箭以角 θ 量 N 內側，橘虛線代表 σ<sub>ON</sub> 在 x 方向的分力，並不是第四條界面張力。</figcaption></figure>
+<p>在固定平面上，取水平方向的分力和為零：</p>
+<div class="formula"><p class="eq">ΣF<sub>x</sub> = −σ<sub>SO</sub> + σ<sub>SN</sub> + σ<sub>ON</sub>cosθ = 0</p><p class="eq"><strong>σ<sub>SO</sub> − σ<sub>SN</sub> = σ<sub>ON</sub>cosθ</strong></p><p class="eq">cosθ = (σ<sub>SO</sub>−σ<sub>SN</sub>)/σ<sub>ON</sub></p></div>
+<p>上式是本課的核心，不是三個界面能的數值直接相加。界面方向不同，要先取水平分量。對 90° 以上的角，cosθ 為負，即使 σ<sub>ON</sub> 本身為正，其水平投影也可以朝左。</p>
+<p class="check">這裡只將固定平面方向的分力平衡。N–O 界面仍可能有非零垂直分量；理想固定基底負擔垂直反力與相關應力，不能額外要求圖中這三個簡化箭頭的自由向量和在兩個方向同時為零。若基底柔軟、表面各向異性、接觸線固定或存在其他效應，這個簡單角度關係有適用限制。</p></section>
+<section id="range"><h2>4. 餘弦的範圍，也是一個模型判斷</h2>
+<p>將界面自由能差與正的 σ<sub>ON</sub> 之比抽象寫成 q。對有限的理想接觸角 0°&lt;θ&lt;180°，必須有 −1&lt;q&lt;1。因 arccos 是在 0°–180° 間定義的反函數，q 正對應銳角、q 零對應直角、q 負對應鈍角。</p>
+<figure><img src="range.svg" alt="餘弦從θ等於0度時的1下降，60度為正0.5，90度為0，120度為負0.5，到180度為負1"><figcaption>圖3　純數學的 cosθ 圖，讓不同角的水平投影號誌一眼可見。它不是材料的接觸角實驗圖，也不是成核率曲線。</figcaption></figure>
+<p>如果算出的比值落在區間外，不要直接按計算機得到虛數，再任意修成某個角。它代表假定的有限角平衡不存在；q=±1 對應數學端點、也不再是有真正有限角的普通三相交界。真實系統可能需要另一個界面幾何或更完整的平衡模型。本課不由此提供改變接觸條件的方法。</p>
+<p>同樣地，看到一個接觸角只提供一條平衡關係，不能從一個角度唯一推定三個未知界面自由能。也不能把小角或大角直接換成實際相變是否會發生、成核快慢或微結構數量。</p></section>
+<section id="worked"><h2>5. 代表例：符號比角度更重要</h2>
+<div class="exercise"><h3>無量綱抽象三個量</h3><p>假設 σ<sub>SO</sub>*=3、σ<sub>SN</sub>*=2、σ<sub>ON</sub>*=2。依上述角度定義，求 θ，並把三種水平分量代回檢查。星號表示自編純數學例，不是真材料參數。</p>
+<details><summary>展開詳解</summary><p>q=(3−2)/2=0.5，所以 θ=60°。水平分量：−3、+2、2cos60°=+1，總和 −3+2+1=0。第三個分量為正，與圖2的銳角示意一致。</p><p>注意三個量的值只是抽象算例，不是由觀測或材料手冊取得。</p></details></div></section>
+<section id="selfcheck"><h2>6. 自查：角與方向不要混淆</h2>
+<div class="exercise"><h3>Q1｜補角</h3><p>如果 θ=60° 是新相內側接觸角，周圍相側的角為多少？把後者直接代入原式會發生什麼符號錯誤？</p><details><summary>核對答案</summary><p>120°。cos120°=−cos60°，將補角不作換算直接代入原式，會把第三個水平分量反向。</p></details></div>
+<div class="exercise"><h3>Q2｜負的水平投影</h3><p>另一虛構例的界面自由能差為 −1，正的 σ<sub>ON</sub>*=2，θ 為多少？第三個水平分量的符號？</p><details><summary>核對答案</summary><p>cosθ=−1/2，θ=120°。第三個水平投影為 −1，向左。界面自由能 σ<sub>ON</sub>* 本身仍正，不能把負分量說成負的界面能。</p></details></div>
+<div class="exercise"><h3>Q3｜範圍與物理模型</h3><p>若方程得到 cosθ=1.2，有沒有 0° 至 180° 內的實數解？能不能只用此式說完整的相變動力學？</p><details><summary>核對答案</summary><p>沒有。實數餘弦的值在−1至1之間，公式前提下的有限角不成立，須重新檢查假設與幾何。該式只描述局部界面平衡，沒有時間或成核率資訊。</p></details></div>
+<p class="check"><strong>你應能做到：</strong>辨認三個相與界面、從新相內讀角、用餘弦取水平分量、知道簡化平衡式的適用邊界。</p></section>
+<section id="sources"><h2>教材依據</h2><ol>
+<li>Bhadeshia／Yan（2023），<a href="https://www.phase-trans.msm.cam.ac.uk/2022/EMS523U_book.pdf#page=75">Phase Transitions §6.2</a>，印頁67式6.5、印68 Fig.6.3 文字；作者公開PDF索引 lines2675–2683、2692–2696，原圖截頁未取得。原文新相符號在敘述與式中不同，本文採 S/O/N 統一記號（S固定基底，O周圍相對應原文 L，N新相）。只涵蓋向量平衡與角度，不做原章後續能量障礙或成核位點工程應用。</li>
+<li>MIT OCW 18.357 Interfacial Phenomena，<a href="https://ocw.mit.edu/courses/18-357-interfacial-phenomena-fall-2010/04759cfc15c79928ca9f72a18b3864dd_MIT18_357F10_lec_all.pdf#page=13">Lecture 4, Young’s Law</a>，PDF13頁，式4.1與固定基底水平/垂直力的註記。此處只取基礎平衡概念。</li>
+</ol><p class="meta">所有圖均新繪，例題數值虛構、無單位，並非任何實際物質、製造規格或處理流程。</p></section><p><a href="../../index.html" style="display:inline-block;padding:11px 0;min-height:44px;font-weight:700">← 回課程首頁</a></p></main></body></html>

@@ -1,0 +1,55 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>擴散方程的兩種邊界｜材料動力學</title>
+<style>
+:root{color-scheme:light;--ink:#183540;--muted:#435e64;--link:#075e58;--line:#cbdcda;--teal:#0c695f;--gold:#92501b}
+*{box-sizing:border-box}body{margin:0;background:#f7faf8;color:var(--ink);font:17px/1.8 system-ui,"Noto Sans CJK TC","Microsoft JhengHei",sans-serif;overflow-wrap:break-word}main{max-width:820px;margin:auto;padding:24px 24px 48px}h1{font-size:clamp(1.65rem,4.2vw,2.5rem);line-height:1.26;margin:8px 0 13px}h2{font-size:1.42rem;line-height:1.38;margin:1.7em 0 .55em;border-bottom:1px solid var(--line);padding-bottom:7px}h3{font-size:1.08rem;line-height:1.45;margin:1.2em 0 .25em}p{margin:.65em 0}a{color:var(--link);text-decoration-thickness:1px}strong{color:#084f49}small,.meta,.caption{font-size:.96rem;color:var(--muted)}.label{display:inline-block;color:#fff;background:#276d60;border-radius:6px;padding:3px 10px;font-weight:650}.hero{max-width:640px;margin:20px auto;background:white;border-radius:12px;padding:8px;border:1px solid var(--line)}img{display:block;width:100%;height:auto}figure{margin:18px auto;max-width:520px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}figcaption{margin:10px 0 0;font-size:.96rem;line-height:1.65;color:var(--muted)}.guide,.formula,.compare,.exercise{background:#fff;border:1px solid var(--line);border-radius:10px;padding:15px;margin:15px 0}.formula{font-size:1.04rem;text-align:center;font-variant-numeric:lining-nums;line-height:1.7}.formula p{margin:.3em 0}.formula .eq{white-space:normal;overflow-wrap:anywhere}.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.compare div{border-left:4px solid #257b70;padding:4px 9px}.compare div:last-child{border-color:#bb7b34}.compare h3{margin:0 0 4px}.check{display:block;background:#f2f8f4;border-left:5px solid #257b70;padding:11px 14px}.exercise h3{margin:0}.questions{padding-left:1.35em}details{border-top:1px solid var(--line);padding-top:7px;margin-top:12px}summary{cursor:pointer;color:var(--link);font-weight:700;padding:5px 0;min-height:44px;display:list-item}summary:focus-visible{outline:3px solid #9b5713;outline-offset:3px}.formula strong{color:var(--ink)}ol,ul{padding-left:1.3em}li+li{margin-top:.3em}.jump a{display:inline-block;margin:3px 9px 3px 0}
+@media(max-width:500px){main{padding:17px 16px 36px}.compare{grid-template-columns:1fr}.hero{padding:0}.exercise,.guide,.formula,.compare{padding:12px}figure{padding:7px}}
+</style></head><body><main><nav aria-label="課程導覽" style="padding:12px 0;border-bottom:1px solid #cbdcda;margin-bottom:20px"><a href="../../index.html" style="display:inline-block;padding:11px 0;min-height:44px;font-weight:700">← 回課程首頁</a> <small>學習版</small></nav>
+<header><span class="label">基礎課文</span><h1>擴散方程的兩種邊界：固定總量與固定表面濃度</h1>
+<p class="meta">材料動力學　｜　K01 後續課文　｜　約 25 分鐘</p>
+<p>同一種色素在凝膠裡慢慢散開。只放一次色素，和持續讓表面接觸固定濃度的色素庫，結果為什麼不同？本節讓你從題目的供應方式選出濃度分布，並讀出擴散長度隨時間的變化。</p>
+<div class="hero"><img src="diffusion-boundaries-cover.svg" alt="兩種色素邊界：左為一次加入後停止補充，右為維持表面濃度的供應庫。"></div></header>
+<div class="guide"><h3>讀完能做什麼</h3><ul><li>辨別固定總量與固定表面濃度的初始、邊界條件。</li><li>從 Fick 第二定律檢查兩個解析解的來源與適用界線。</li><li>利用曲線及無因次位置，判斷峰值、深入程度和總量的變化。</li></ul><p><strong>先備：</strong> K01 的通量與守恆；另需會讀函數曲線、微分鏈式法則與定積分。微分、積分符號在下文就地解釋。尚不需要背誤差函數表。</p><nav class="jump" aria-label="本篇目錄"><a href="#start">基本模型</a><a href="#pulse">固定總量</a><a href="#surface">固定表面</a><a href="#choose">選法與例題</a><a href="#selfcheck">自查</a><a href="#sources">出處</a></nav></div>
+
+<section id="start"><h2>1｜同一個擴散方程，條件不同</h2>
+<p>把觀察方向取作 x，表面 x=0，內部 x&gt;0。濃度 c 表示每單位體積的物質量（mol/m³），通量 J 表示每單位面積、每秒通過的物質量（mol/(m²·s)）。D 為擴散係數，單位 m²/s。</p>
+<p>依前課的 Fick 第一定律及局部守恆，濃度梯度造成通量，通量不平衡才讓濃度改變：</p>
+<div class="formula"><p class="eq">J = −D ∂c/∂x</p><p class="eq">∂c/∂t = −∂J/∂x</p><p class="eq"><strong>∂c/∂t = D ∂²c/∂x²</strong>　（D 為常數）</p></div>
+<p>∂c/∂x 是濃度沿位置的斜率；∂²c/∂x² 是斜率的變化，也就是曲率。這裡只處理一維、D&gt;0 且固定、無內部反應、沒有整體流動的理想擴散，並將凝膠視為半無限域（另一端遠到尚未影響這次觀察）。</p>
+<p>要求濃度在某個時間、某個位置是多少，只有方程不夠。還需指定 <strong>t=0 的初始狀態，以及 x=0 和遠處兩側的條件</strong>。本節令遠處的初始背景濃度為 c₀，且 x 趨於無限遠時 c 趨於 c₀。接著比較兩種表面條件。</p></section>
+
+<section id="pulse"><h2>2｜固定總量：開始後不再添加</h2>
+<p>假想在 x=0 只加入一次極薄色素層，添加後表面不再交換物質。以超過背景的濃度 w=c−c₀ 表示；B 為每單位面積一次加入的總物質量（mol/m²）。</p>
+<ul><li>開始時內部 w(x,0)=0（x&gt;0）；理想薄層集中在 x=0。</li><li>對 t&gt;0，表面無通量 J(0,t)=0，亦即 ∂w/∂x 在 x=0 為零。</li><li>當 x→∞ 時 w→0，且積分 ∫₀∞ w dx=B 保持不變。</li></ul>
+<p>這個條件得到隨時間展寬的半高斯（指數型）分布：</p>
+<div class="formula"><p class="eq"><strong>w(x,t) = B / √(πDt)</strong></p><p class="eq"><strong>× exp[−x²/(4Dt)]</strong></p><p class="eq">c=c₀+w，t&gt;0。</p></div>
+<h3>為何是這個形式？</h3>
+<p>距離尺度要與 √(Dt) 一起變化。設 η=x/(2√(Dt))，w=t<sup>−1/2</sup>F(η)。因 ∂η/∂x=1/(2√(Dt))、∂η/∂t=−η/(2t)，把這個形式代入擴散方程，可得：</p>
+<div class="formula"><p>F″+2ηF′+2F=0</p><p>即 (F′+2ηF)′=0。</p></div>
+<p>η=0 時 F′=0（無通量），所以 F′+2ηF=0。積分得到 F=Ae<sup>−η²</sup>，A 為待定常數。再令 ∫₀∞w dx=B。以 x=2√(Dt)η 代換，並用高斯積分 ∫₀∞e<sup>−η²</sup>dη=√π/2，解得 A=B/√(πD)。因此上式的係數是半無限域的結果：不可把全實軸點源的總量係數直接搬過來。</p>
+<figure><img src="fixed-mass-profile.svg" alt="固定總量半高斯曲線：無因次時間從1增到4，曲線峰值降低、分布展寬，面積不變。"><figcaption>圖 1｜自編解析曲線，令 L 為參考長度、τ=Dt/L²，縱軸 wL/B（本圖 c₀=0，w=c）。比較 τ=1、4；同一 y 軸及 x/L 尺度。圖中只畫 x/L≤6，精確固定面積指完整半無限域的積分，不是裁切後的可見面積。</figcaption></figure>
+<p>表面峰值 w(0,t)=B/√(πDt) 隨 t<sup>−1/2</sup> 下降。曲線變寬，但物質沒有因此增加；濃度高低與總量是不同概念。</p></section>
+
+<section id="surface"><h2>3｜固定表面濃度：繼續供應</h2>
+<p>若改成表面始終接觸一個理想色素庫，表面濃度維持 cₛ，且 cₛ&gt;c₀。這不是加一次就封閉：儲庫仍可把物質送進凝膠。</p>
+<ul><li>內部初始 c(x,0)=c₀（x&gt;0），遠處 c→c₀。</li><li>對 t&gt;0，表面 c(0,t)=cₛ 固定。</li><li>令 u=(c−c₀)/(cₛ−c₀)，則表面 u=1，遠處 u=0。</li></ul>
+<p>這時合適的函數不是上節的半高斯，而是 <strong>互補誤差函數</strong> erfc。它可看作高斯曲線從某個位置起的尾端面積，並正規化使 erfc(0)=1：</p>
+<div class="formula"><p class="eq">erf(η) = (2/√π)∫₀<sup>η</sup> e<sup>−s²</sup> ds</p><p>erfc(η)=1−erf(η)</p><p class="eq"><strong>c = c₀+(cₛ−c₀) erfc(η)</strong></p><p>η=x/(2√(Dt))。</p></div>
+<h3>固定表面值如何決定解？</h3>
+<p>還是用 η=x/(2√(Dt))，但這次表面值不能下降，直接設 u=U(η) 而不加 t<sup>−1/2</sup>。代回方程得 U″+2ηU′=0。因此 U′=Ke<sup>−η²</sup>，再積分得 U=A+B′erf(η)。令 U(0)=1 ⇒ A=1；U(∞)=0 ⇒ B′=−1。於是 U=1−erf=erfc。這裡的 B′ 是積分常數，與上一節一次放入總量 B 無關。</p>
+<figure><img src="fixed-surface-profile.svg" alt="固定表面濃度 erfc 曲線：兩條在表面都等於1；時間越長，內部同一位置濃度越高。"><figcaption>圖 2｜自編解析曲線。橫軸 x/L，縱軸 u（相對表面的無因次濃度），τ=1、4。兩條曲線在 x=0 都是 1；時間較晚的虛線伸得更深。此為理想模型而非實驗量測。</figcaption></figure>
+<p>多進入凝膠的物質量 M(t)=∫₀∞(c−c₀)dx。令 x=2√(Dt)η，交換正值積分順序可得 ∫₀∞erfc(η)dη=1/√π，因此</p>
+<div class="formula"><p class="eq"><strong>M(t)=2(cₛ−c₀)√(Dt/π)</strong></p></div>
+<p>M 單位是 mol/m²，隨 √t 增加；不是上一節的固定 B。正的入流由 J(0,t)=(cₛ−c₀)√(D/(πt)) 給出，越往後供應速率越低。這是固定濃度邊界而非固定通量邊界。</p></section>
+
+<section id="choose"><h2>4｜讀題先看供應方式，再看曲線</h2>
+<div class="compare"><div><h3>固定總量</h3><p>只放一次，後續無通量。</p><p>峰值降低；完整曲線下面積不變。</p><p>選半高斯。</p></div><div><h3>固定表面</h3><p>表面濃度維持固定。</p><p>表面不變；總加入量隨時間增加。</p><p>選 erfc。</p></div></div>
+<p>兩種模型的特徵長度都與 √(Dt) 成正比。如果看的是相同的無因次濃度位置（半高斯需以當時峰值正規化），時間變成四倍時特徵長度變成兩倍。但半高斯的<strong>固定絕對濃度等值位置</strong>不一定依這個比例，因為峰值同時下降。</p>
+<div class="exercise"><h3>代表例題：讀無因次濃度</h3><p>使用圖的抽象刻度：τ=1，x/L=2。模型 A 是一次加入，求 wL/B；模型 B 維持表面濃度，求 u。已知 exp(−1)=0.3679、√π=1.7725、erfc(1)=0.1573。</p><details><summary>查看解答</summary><p>η=(x/L)/(2√τ)=1。一次加入：wL/B=exp(−1)/√π≈0.2076；固定表面：u=erfc(1)=0.1573。兩個值的正規化基準不同，不能據此說某種供應一定有較高的實際濃度。</p></details></div>
+<p class="check"><strong>不能硬套的情況：</strong>若 D 依位置或濃度而變，正確守恆式應保留 ∂(D∂c/∂x)/∂x，不可直接抽出 D。若另一端或外部環境已影響分布，就不再是半無限域；若表面濃度不是固定，也不能直接使用本節 erfc 結果。這些情況需更符合實際的初、邊界條件，不能只換 D。</p></section>
+
+<section id="selfcheck"><h2>5｜自查：先判斷，再算</h2>
+<article class="exercise" id="q1"><h3>1. 同一模型的時間尺度</h3><p>一次加入的理想半無限凝膠，D 和 B 不變；將觀察時間由 t₁ 改為 9t₁。求當時表面峰值比 w(0,9t₁)/w(0,t₁)、特徵長度比及總量比。</p><details><summary>查看解答</summary><p>依 t<sup>−1/2</sup>，峰值比 1/3；依 √t，特徵長度比 3；總量比 1。三個量的變化不同。</p></details></article>
+<article class="exercise" id="q2"><h3>2. 同一相對濃度的深度</h3><p>維持固定表面濃度，t₁ 時某深度 x₁ 的相對濃度為 u=0.1573，已知 erfc(1)=0.1573。若 t₂=16t₁、D 不變，求同一相對濃度的 x₂/x₁，以及總加入量 M(t₂)/M(t₁)。</p><details><summary>查看解答</summary><p>同一 u ⇒ η 相同，x₂/x₁=√16=4。M 比也為√16=4。表面濃度固定，但這不代表已加入總量固定。</p></details></article>
+<article class="exercise" id="q3"><h3>3. 找出不適用的條件</h3><p>一個凝膠片的 D 隨位置 x 而變，且另一端也有固定濃度，現在有人只用本篇的半無限 erfc 公式，把 D 換成 D(x)。這樣是否符合原公式的前提？請指出兩個理由，並寫出仍成立的局部守恆式。</p><details><summary>查看解答</summary><p>不符合。D 非常數，而且有限片的另一端條件不能忽略。保留守恆式 ∂c/∂t=∂(D(x)∂c/∂x)/∂x；代回具體條件另求解，不能只把常數換成函數。</p></details></article></section>
+<section id="sources"><h2>教材與圖源</h2><ul><li><a href="https://www.phase-trans.msm.cam.ac.uk/2022/EMS523U_book.pdf#page=1">Bhadeshia／Yan, Phase Transitions: An Introduction with Worked Examples</a>，作者公開 2023 原版（ISBN 9798395358547），實讀印頁 49–51，§4.2 與 §§4.2.1–4.2.2，式 (4.7)–(4.10)、Fig. 4.2–4.4。本文重新講解，兩條曲線獨立按公式繪製，未複製原圖或原題。</li><li><a href="https://ocw.mit.edu/courses/3-21-kinetic-processes-in-materials-spring-2006/24ec6cbbc778577bf710a2603c52c0a0_ls6.pdf#page=1">MIT 3.21 Kinetics of Materials (2006), Lecture 6, p.1</a>：擴散方程、條件、相似變數及點源解的交叉參考。全空間點源與半無限域解的總量正規化已區分。</li></ul><p class="caption">自製封面為供應方式的示意；圖 1、2 用無因次解析函數計算。代表例、三題自查及推導敘述為原創教學，不涉及實際材料參數、製程或設備，不宣稱整個 K02 或課程已完成。</p></section>
+<p><span aria-label="課程導覽" style="padding:12px 0;border-bottom:1px solid #cbdcda;margin-bottom:20px"><a href="../../index.html" style="display:inline-block;padding:11px 0;min-height:44px;font-weight:700">← 回課程首頁</a> <small>學習版</small></span></p></main></body></html>

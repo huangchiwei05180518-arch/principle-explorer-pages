@@ -1,0 +1,77 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>條件機率｜原稿 Markdown 閱讀</title><style>body{margin:0;background:#f9f8f2;color:#183c37;font:17px/1.8 system-ui,sans-serif}main{box-sizing:border-box;max-width:900px;margin:auto;padding:24px}a{color:#156d60;text-underline-offset:4px}a:focus-visible{outline:3px solid #b56b27;outline-offset:4px}nav{display:flex;flex-wrap:wrap;gap:12px 20px;margin-bottom:20px}nav a{display:inline-flex;min-height:44px;align-items:center}h1{font-size:clamp(1.6rem,4vw,2.35rem);line-height:1.3}p{overflow-wrap:anywhere}pre{box-sizing:border-box;max-width:100%;margin:20px 0;padding:16px;border:1px solid #c8d7cb;border-radius:10px;background:white;font:15px/1.8 ui-monospace,monospace;white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word}@media(max-width:600px){main{padding:16px}pre{padding:12px;font-size:14px}}</style></head><body><main><nav aria-label="閱讀導覽"><a href="mathematics/conditional-probability/index.html">← 回到條件機率</a><a href="mathematics/finite-probability/index.html">前一篇：有限樣本空間與等可能機率</a></nav><h1>條件機率｜原稿 Markdown 閱讀</h1><p>學習版保留原稿全文，只將前一篇的舊網址改為本站相對路徑。以下以 Markdown 原始文字呈現；上方兩個入口可直接閱讀課文，教材來源亦保留在條件機率頁。</p><pre id="source-text"># 機率入門 02｜條件機率：已知一件事後，怎麼重算機率？
+
+讀完這篇，你能從「已知什麼」決定分母，算出條件機率，並用它求兩件事同時發生的機率。
+
+## 1. 豎線右邊，決定這次從哪裡算
+
+同一個問題，多一條已知資訊，答案可能就不同。前一篇是在所有可能結果中算事件的機率；這一篇只在符合已知資訊的結果中算。
+
+寫成 $P(A\mid B)$，讀作「**已知 $B$ 發生，$A$ 發生的機率**」。右邊的 $B$ 是條件，左邊的 $A$ 是你要問的事件。既然只看 $B$，能同時算作 $A$ 的結果，就只有交集 $A\cap B$。
+
+## 2. 先留下符合條件的結果，再把總機率調回 1
+
+原來所有結果的機率加起來是 1。只留下 $B$ 裡的結果後，剩下的總機率是 $P(B)$，不一定是 1。把留下的每個結果都除以同一個 $P(B)$，它們的相對大小不變，總和則變成 $P(B)/P(B)=1$。這一步叫做**重新正規化**。
+
+因此，先把 $A\cap B$ 裡的原機率加起來，再除以 $B$ 裡的總機率：
+
+$$
+P(A\mid B)=\frac{P(A\cap B)}{P(B)},\qquad P(B)&gt;0.
+$$
+
+### 為什麼算出來的仍然是機率？
+
+固定 $B$ 後，$B$ 外的結果權重變成 0，全部機率集中在 $B$ 內，所以 $P(B\mid B)=1$。若 $A$ 和 $C$ 不重疊，它們在 $B$ 裡留下的部分也不重疊。先把兩塊的原機率相加再除以 $P(B)$，和各自除完再相加一樣：
+
+$$
+P(A\cup C\mid B)=P(A\mid B)+P(C\mid B).
+$$
+
+因此，改了條件之後，仍然能用前一課的加法規則。若 **$B$ 裡的結果原本等可能**，每項的共同機率才會在分子和分母約掉，這時才可直接數「交集裡幾項 ÷ 條件裡幾項」。
+
+**分子為零和分母為零不一樣。** 若 $P(B)&gt;0$ 但 $P(A\cap B)=0$，答案是 0。若 $P(B)=0$，這個公式沒有定義，不能把 $0/0$ 當成 0。
+
+## 3. 短例：沿用前一篇的兩次擲硬幣
+
+H 表示正面，T 表示反面。沿用同一個機率模型，各結果按**第一擲、第二擲**記錄；模型給定的是下表，不假設兩擲互不影響。
+
+| 結果 | HH | HT | TH | TT |
+|---|---:|---:|---:|---:|
+| 原機率 | 3/8 | 1/8 | 1/8 | 3/8 |
+
+問：「**已知第一擲是正面，第二擲是正面的機率是多少？**」條件 $B$ 只留下 HH、HT，兩者總機率是 $4/8$。要問的事件 $A$ 是第二擲正面；在留下的結果裡，只有 HH 符合。所以：
+
+$$
+P(A\mid B)=\frac{3/8}{4/8}=\frac34.
+$$
+
+沒給條件時，第二擲正面還包括 TH，機率是 $3/8+1/8=1/2$。加上條件後，不能用「留下兩種、命中一種」得到 $1/2$，因為 HH 和 HT 的原機率不一樣。
+
+## 4. 反過來用：從條件機率算交集
+
+若已知的是 $P(B)$ 和 $P(A\mid B)$，把定義乘回 $P(B)$，就得到**乘法法則**：
+
+$$
+P(A\cap B)=P(B)\,P(A\mid B).
+$$
+
+同一張表裡，第一擲正面的機率是 $1/2$，在這個條件下第二擲正面的機率是 $3/4$；兩擲都是正面的機率就是 $(1/2)(3/4)=3/8$。第二個因子要用**給定第一擲後**的機率，不能直接把兩次各自的正面機率相乘。
+
+若還要再加一件事 $C$，就把已發生的條件累積起來：
+
+$$
+P(B\cap A\cap C)=P(B)\,P(A\mid B)\,P(C\mid B\cap A).
+$$
+
+最後一項要以 $B\cap A$ 為條件，不能只留下最近的 $A$。只要這個交集的機率為正，式中兩個條件機率就有定義；若到某一步的交集機率已經是 0，更長的交集也只能是 0，不必再算下一個條件機率。
+
+## 自我檢查：把豎線兩邊對調
+
+還是同一張表。比較「已知第一擲正面，兩擲都是正面」和「已知兩擲都是正面，第一擲正面」。它們的分子相同嗎？分母呢？
+
+**解答。** 兩題的交集都是 HH，分子同為 $3/8$。第一題的分母是 HH 和 HT 的總機率 $4/8$，所以答案是 $3/4$；第二題已知結果就是 HH，分母為 $3/8$，所以答案是 1。**交集沒有變；交換條件，變的是分母。**
+
+再查一件事：已知第一擲是正面，兩擲都反面的機率是多少？交集是空集合，分母仍是 $1/2$，所以答案是 0。這和「已知一個機率為 0 的條件」不同；後一種不能使用這裡的分式。
+
+前一篇：[有限樣本空間與等可能機率](mathematics/finite-probability/index.html)。下一篇會沿用這張表：如果不知道第一擲的結果，怎麼把「第一擲正面」和「第一擲反面」兩條路算回同一個答案？這就是全機率定律的起點。
+
+教材依據：Bertsekas 與 Tsitsiklis，《Introduction to Probability》第 2 版 §1.3；見 [MIT 教材節錄](https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/d973b10c2587781f86ca4f2aff49098f_MITRES_6_012S18_Textbook.pdf#page=5)及 [MIT 第 2 講](https://ocw.mit.edu/courses/res-6-012-introduction-to-probability-spring-2018/pages/part-i-the-fundamentals/) L02.2、L02.4、L02.6。擲幣模型和自我檢查為本課自編。</pre><nav aria-label="文末導覽"><a href="mathematics/conditional-probability/index.html">← 回到條件機率</a></nav></main></body></html>

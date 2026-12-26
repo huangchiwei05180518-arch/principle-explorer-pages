@@ -1,0 +1,48 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>固態擴散原子機制｜材料動力學</title><style>
+:root{color-scheme:light;--ink:#183540;--muted:#435e64;--link:#075e58;--line:#cbdcda;--teal:#0c695f;--gold:#92501b}
+*{box-sizing:border-box}body{margin:0;background:#f7faf8;color:var(--ink);font:17px/1.8 system-ui,"Noto Sans CJK TC","Microsoft JhengHei",sans-serif;overflow-wrap:break-word}main{max-width:820px;margin:auto;padding:24px 24px 48px}h1{font-size:clamp(1.65rem,4.2vw,2.5rem);line-height:1.26;margin:8px 0 13px}h2{font-size:1.42rem;line-height:1.38;margin:1.7em 0 .55em;border-bottom:1px solid var(--line);padding-bottom:7px}h3{font-size:1.08rem;line-height:1.45;margin:1.2em 0 .25em}p{margin:.65em 0}a{color:var(--link);text-decoration-thickness:1px}strong{color:#084f49}small,.meta,.caption{font-size:.96rem;color:var(--muted)}.label{display:inline-block;color:#fff;background:#276d60;border-radius:6px;padding:3px 10px;font-weight:650}.hero{max-width:640px;margin:20px auto;background:white;border-radius:12px;padding:8px;border:1px solid var(--line)}img{display:block;width:100%;height:auto}figure{margin:18px auto;max-width:520px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}figcaption{margin:10px 0 0;font-size:.96rem;line-height:1.65;color:var(--muted)}.guide,.formula,.compare,.exercise{background:#fff;border:1px solid var(--line);border-radius:10px;padding:15px;margin:15px 0}.formula{font-size:1.04rem;text-align:center;font-variant-numeric:lining-nums;line-height:1.7}.formula p{margin:.3em 0}.formula .eq{white-space:normal;overflow-wrap:anywhere}.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.compare div{border-left:4px solid #257b70;padding:4px 9px}.compare div:last-child{border-color:#bb7b34}.compare h3{margin:0 0 4px}.check{display:block;background:#f2f8f4;border-left:5px solid #257b70;padding:11px 14px}.exercise h3{margin:0}.questions{padding-left:1.35em}details{border-top:1px solid var(--line);padding-top:7px;margin-top:12px}summary{cursor:pointer;color:var(--link);font-weight:700;padding:5px 0;min-height:44px;display:list-item}summary:focus-visible{outline:3px solid #9b5713;outline-offset:3px}.formula strong{color:var(--ink)}ol,ul{padding-left:1.3em}li+li{margin-top:.3em}.jump a{display:inline-block;margin:3px 9px 3px 0}
+@media(max-width:500px){main{padding:17px 16px 36px}.compare{grid-template-columns:1fr}.hero{padding:0}.exercise,.guide,.formula,.compare{padding:12px}figure{padding:7px}}
+</style></head><body><main><nav aria-label="課程導覽" style="padding:12px 0;border-bottom:1px solid #cbdcda;margin-bottom:20px"><a href="../../index.html" style="display:inline-block;padding:11px 0;min-height:44px;font-weight:700">← 回課程首頁</a> <small>學習版</small></nav><header><span class="label">基礎課文</span><h1>固態擴散的原子機制：空位與間隙位置</h1>
+<p class="meta">材料動力學　｜　Fick 擴散後續課文　｜　約 25 分鐘</p>
+<p>固體沒有像液體那樣整團流動，但其中的原子仍可能改變位置。為什麼有時原子要等旁邊空出一格，另一些時候卻可以在晶格間的空間移動？本節從原子跳躍理解擴散係數，並用無量綱圖認識<strong>活化障礙與溫度的關係</strong>。</p>
+<p class="meta">適合：學過濃度梯度、Fick 第二定律，想理解 D 從何而來的讀者。先備：材料動力學K01通量/守恆、前批擴散長度的√t量級；晶格位置、指數和對數在本節就地重述。無需知道任何真實材料參數。</p>
+<div class="hero"><img src="atom-jump-cover.svg" alt="晶格中的原子需先有可達位置，再跨過能量障礙，才完成一次跳躍"><p class="caption">概念圖：原子跳躍既需要可達位置，也需要克服能量障礙。</p></div></header>
+<nav class="guide jump" aria-label="本節目錄"><strong>本節目錄</strong><br><a href="#sites">位置與兩種跳躍</a><a href="#distance">跳躍和擴散</a><a href="#barrier">活化障礙</a><a href="#arrhenius">Arrhenius關係</a><a href="#worked">代表例</a><a href="#selfcheck">自查</a><a href="#sources">出處</a></nav>
+<section id="sites"><h2>1. 晶格中的兩種位置與兩種跳躍</h2>
+<p>理想晶體裡的原子排列有規律。把通常由原子佔據的規律位置叫作「晶格位置」。少了一個原子而形成的空位置，是<strong>空位（vacancy）</strong>；晶格位置之間原本未被佔據、也可能容納原子的幾何空間，是<strong>間隙位置（interstitial site）</strong>。兩者不是同一個缺陷。</p>
+<h3>空位機制（vacancy mechanism）</h3>
+<p>原本坐在正常晶格位置的原子向相鄰空位跳躍，跳完後原來的位置成為新的空位。可以把空位看成向反方向遷移的記帳方式，但空位並不是額外的一顆粒子。替代型溶質（占用正常晶格位置的其他原子）通常也能依靠這種機制移動。</p>
+<figure><img src="vacancy-step.svg" alt="同一個三乘三示意晶格：標記原子從中央位置跳到右方鄰近空位；跳後原位置空、原空位被填"><figcaption>圖1　橘色標記原子向右跳一格。跳躍前的空位換成原子，原位置成為空位；晶格位置數、原子數與空位數均不變。示意只表示位置關係，不是真實晶格結構。</figcaption></figure>
+<h3>間隙機制（interstitial mechanism）</h3>
+<p>若小原子位於正常原子之間的間隙位置，它可以從一個可達間隙移到另一個間隙，不必先等正常晶格上的原子離開。這裡只談直接間隙跳躍；另有牽涉正常原子協同移位的間隙協同機制，並非同一件事。</p>
+<figure><img src="interstitial-step.svg" alt="同一個三乘三示意晶格：小橘色原子在兩個相鄰間隙位置移動，灰色正常位置全部保持"><figcaption>圖2　正常晶格中的灰色原子都留在各自位置，橘色小原子從左方間隙移到相鄰右方間隙。間隙可達性取決於實際晶體幾何與能量，本圖不表示真正的材料尺寸或路徑。</figcaption></figure>
+<div class="compare"><div><h3>空位跳躍</h3>正常位置 → 鄰近缺原子的位置；跳後空位出現在舊位置。</div><div><h3>間隙跳躍</h3>間隙 → 另一個可達間隙；不必產生正常晶格空位。</div></div>
+<p>間隙遷移在不少晶體中較容易，但不能只憑畫上的空間大小斷定速度，因為頻率、能量障礙、缺陷比例和跳躍相關性同樣重要。</p></section>
+<section id="distance"><h2>2. 許多小跳躍如何形成大尺度擴散？</h2>
+<p>先看最簡潔的一維無偏抽象隨機漫步。每次移動長度 a，可向左或向右，機率各 1/2；相鄰步彼此獨立。經過 N 次，淨位移 R 是各步之和：R=Σrᵢ。每步的平均位移為0，平均平方為a²。</p>
+<div class="formula"><p>⟨R⟩=0</p><p>⟨R²⟩=Σ⟨rᵢ²⟩+2Σ<sub>i&lt;j</sub>⟨rᵢrⱼ⟩=Na²</p><p>均方根位移 = a√N</p></div>
+<p>交叉項因獨立且平均為零而消失。因此「大家平均位置沒改」不代表沒有擴散；分布寬度增加了。若 Γ 是總成功跳躍率，長時間的平均跳躍數 N=Γt，且一維均方位移為 2Dt，則有</p>
+<div class="formula"><p>一維無偏、獨立跳躍：D = Γ a²/2</p><p>三維各向同性、獨立跳躍：D = Γ a²/6</p></div>
+<p>三維式中的 a² 是每次跳躍向量的平方長度平均，並非每個坐標都採用 a²。更一般地，用相關因子 f 反映連續跳躍是否彼此關聯，D=Γ⟨a²⟩f/6（各向同性三維、適用的相關跳躍模型）。完全來回跳的淨位移不持續增大，對應 f 可為 0；遇到相關跳躍不能硬套 f=1。這連回前批√(Dt)的尺度。</p><p class="check"><strong>重點：</strong>Γ 是成功跳躍頻率，不是所有嘗試；原子能向某側跳，也不代表必然形成該方向的平均通量。</p></section>
+<section id="barrier"><h2>3. 不是有空位就一定能跳過去</h2>
+<p>即使旁邊存在可達位置，原子從穩定位置移向另一個位置時，周圍晶格也會暫時重新排列。在理想能量輪廓上，穩定位置是谷底，跳躍路徑中間存在較高的能量區域。這個能量差可用<strong>遷移活化自由能 ΔGₘ</strong>描述。</p>
+<figure><img src="energy-barrier.svg" alt="抽象能量輪廓：左右穩定位置之間有峰頂，從左穩定位置到峰頂高度為遷移障礙"><figcaption>圖3　左右谷底是兩個位置，中央峰值表示過渡狀態。ΔGₘ 是峰值相對起點的自由能差，不是兩個谷底間的能量差。此圖僅形狀示意，無真實能量單位。</figcaption></figure>
+<p>在簡化的熱活化統計模型中，令 ν₀ 是嘗試頻率，T 是絕對溫度、k<sub>B</sub> 是波茲曼常數。成功率由熱擾動跨越障礙的權重描述：</p>
+<div class="formula"><p>Γ = ν₀ exp(−ΔGₘ/(k<sub>B</sub>T))</p><p>ΔGₘ = ΔHₘ−TΔSₘ</p><p>Γ = ν₀ exp(ΔSₘ/k<sub>B</sub>) exp(−ΔHₘ/(k<sub>B</sub>T))</p></div>
+<p>在固定機制、近似固定嘗試頻率與活化焓熵的區間，較大的正活化障礙對應較小的跨越權重。對空位機制，若 Γ 表示某原子實際跳入空位的成功率，就已包含鄰位可用的機率；若 Γ 只是「已經有相鄰空位時」的條件跳躍率，還須考慮空位可得性。不能重複乘上空位比例。</p>
+<p>在熱平衡且稀薄缺陷的簡化情況，空位形成焓與遷移焓都可能反映在有效活化焓中。若空位不是熱平衡濃度，或有其他擴散機制，直接把兩種焓相加的解釋就不一定成立。</p></section>
+<section id="arrhenius"><h2>4. Arrhenius 關係如何讀？</h2>
+<p>綜合跳躍頻率與擴散係數，在固定主導機制、相關因子及前因子近似不變的範圍，可把 D 描述成</p>
+<div class="formula"><p>D = D₀ exp(−Q/(k<sub>B</sub>T))</p><p>ln(D/D₀) = −(Q/k<sub>B</sub>)·(1/T)</p></div>
+<p>Q 是<strong>每粒子</strong>有效活化能時用 k<sub>B</sub>；若定義 Q<sub>mol</sub> 為每莫耳的活化能，則指數分母改用 RT，其中 R=N<sub>A</sub>k<sub>B</sub>。不可將每莫耳的 Q 直接除以 k<sub>B</sub>T。D₀ 和 D 具相同的擴散係數單位，取比值才是無量綱對數。</p>
+<p>圖4用完全無量綱的 x=T*/T、a=Q/(k<sub>B</sub>T*) 展示 ln(D/D₀)=−a x。T* 只是符號參考溫度，不給真實數值。兩條線只對應假設的 a=1 與2，無實際材料參數；比較相同 x 和各自正規化後的比例。</p>
+<figure><img src="arrhenius-normalized.svg" alt="相同無量綱逆溫x下，正規化對數擴散係數兩直線斜率分別負一負二，較陡線在x大於零時較低"><figcaption>圖4　橫軸無量綱逆溫 x，縱軸 ln(D/D₀)；在 x&gt;0 時，a=2 的直線比 a=1 更陡、更低。兩條是抽象數學線，不是某材料量測或材料選型。若機制改變，真實 Arrhenius 圖可能不再是單一直線。</figcaption></figure>
+<p>如 D₀ 不同，相同溫度下只比較活化能不能推出兩個真實 D 的大小；本篇不以圖4預測任何材料的實際擴散。</p></section>
+<section id="worked"><h2>5. 代表例：抽象隨機漫步</h2><div class="exercise"><h3>給定</h3><p>某抽象的一維粒子從位置0出發，每次獨立向左或向右走一格、各1/2。若 N=4 與 N=16，請比較平均淨位移與均方根淨位移。若改成連續兩步必定相反，還可用同一公式嗎？</p><details><summary>展開詳解</summary><p>兩個 N 的平均淨位移皆0；均方根分別 √4=2格與√16=4格。若每兩步一定相反，偶數步位移必為0，交叉項不再為零。如果有這種相關性，不能使用獨立跳躍假設下的 Na²。</p></details></div></section>
+<section id="selfcheck"><h2>6. 自查</h2>
+<div class="exercise"><h3>自查1・數一數空位</h3><p>有9個正常晶格位置，其中8個由原子占據、1個空位。一次空位交換完成後，正常位置、原子與空位各有多少？空位移動方向相對於該次原子移動方向為何？</p><details><summary>核對答案</summary><p>仍9個位置、8個原子、1個空位。原子跳入原空位，原位置成為新空位，所以空位遷移方向相反。</p></details></div>
+<div class="exercise"><h3>自查2・讀無量綱直線</h3><p>只在圖4的抽象數學比較，令 x=2，a=1與2兩條線的縱軸 ln(D/D₀) 各是多少？哪一條更低？這能否直接判定兩個真實材料的擴散係數？</p><details><summary>核對答案</summary><p>分別 −2、−4；a=2 更低。這是正規化數學值；沒有給真實材料或 D₀，不能直接作實際材料比較。</p></details></div>
+<div class="exercise"><h3>自查3・找錯公式</h3><p>有人把每莫耳活化能 Q<sub>mol</sub> 放進 exp(−Q<sub>mol</sub>/(k<sub>B</sub>T))，並認為任何溫度下都能用同一前因子。請找出至少兩個問題。</p><details><summary>核對答案</summary><p>每莫耳能量必配 RT；每粒子能量才配 k<sub>B</sub>T。此外，固定前因子及斜率是同機制/有限區間的模型近似；機制、相關因子、缺陷濃度隨條件變化時不一定成立。</p></details></div>
+<p class="check">讀完應能用圖追一次跳躍、辨別空位與間隙、說明√t尺度及活化障礙，並指出 Arrhenius 線的單位與限制。</p></section>
+<section id="sources"><h2>教材對照與出處</h2><ul><li><a href="https://www.phase-trans.msm.cam.ac.uk/2022/EMS523U_book.pdf#page=1">Bhadeshia、Yan，Phase Transitions (2023)</a>，印51–52 §4.3 式4.11–12、圖4.5–4.6；作者公開索引原文已讀，直接 PDF 原頁圖未取得。前章印47–49的隨機步長與 Fick 為必要先備。本篇原創圖取代原圖的教學功能，而非複製圖；原書例14及圖4.7–4.8之具體材料、工件與處理參數不納入，以無量綱自編例保留基本讀圖與判斷能力。</li><li><a href="https://www.phase-trans.msm.cam.ac.uk/mphil/MP6-3.pdf">Bhadeshia，MP6 Lecture 3: Introduction to Diffusion</a>，第3頁：兩種遷移、活化自由能／焓熵及空位形成的關係。</li><li><a href="https://ocw.mit.edu/courses/3-21-kinetic-processes-in-materials-spring-2006/dcf8eccabbf30c035a728e012d59b8ef_ls10.pdf#page=1">MIT3.21 Lecture10: Activated Jump Processes</a>、<a href="https://ocw.mit.edu/courses/3-21-kinetic-processes-in-materials-spring-2006/fb4e139535f1d1dac26bffff1aca55e4_ls11.pdf#page=1">L11: Diffusion Resulting from Discrete Jumps</a>、<a href="https://ocw.mit.edu/courses/3-21-kinetic-processes-in-materials-spring-2006/bfc7694ccdac2a4768d2c8864e34b2e8_ls12.pdf#page=1">L12: Diffusion in Crystals</a>，各第1頁，跳躍、均方位移與相關性、空位/間隙機制。</li></ul>
+<p class="meta">僅民用基礎材料概念與抽象隨機漫步數學。所有位置、圖形與無量綱值是教學示意，不用來預測或設計實物、製程或特定設備。</p></section><p><a href="../../index.html" style="display:inline-block;padding:11px 0;min-height:44px;font-weight:700">← 回課程首頁</a></p></main></body></html>

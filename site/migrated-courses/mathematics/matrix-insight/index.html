@@ -1,0 +1,43 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>從矩陣讀到資訊｜數值方法</title><style>
+*{box-sizing:border-box}body{margin:0;background:#edf4f7;color:#193446;font-family:"Noto Sans CJK TC","Microsoft JhengHei","PingFang TC",sans-serif;font-size:17px;line-height:1.78}main{max-width:860px;margin:auto;background:white;padding:clamp(16px,4vw,40px)}h1{font-size:clamp(1.8rem,4vw,2.4rem);line-height:1.28;color:#103f52;margin:.3em 0 .5em}h2{font-size:1.45rem;color:#14596a;line-height:1.4;margin:1.75em 0 .6em;padding-top:.6em;border-top:1px solid #d0e0e6}h3{font-size:1.1rem;line-height:1.55;color:#245662;margin:1.2em 0 .3em}p{margin:.65em 0;overflow-wrap:anywhere}a{color:#095a7a;overflow-wrap:anywhere}ul,ol{padding-inline-start:1.35em}figure{margin:1.05em 0;background:#f7fbfc;border:1px solid #d6e6ec;border-radius:12px;padding:10px;max-width:100%}img{display:block;width:100%;height:auto;max-width:100%;margin:auto}figcaption{font-size:.9rem;line-height:1.55;color:#3d5968;margin:.7em .25em 0}.eyebrow{text-transform:uppercase;font-size:.82rem;color:#2d687d;font-weight:700;letter-spacing:.05em}.lead{font-size:1.12rem;line-height:1.65}.key,.note,.boundary{padding:14px 16px;border-left:5px solid #197d85;background:#eef8f7;border-radius:7px;margin:1em 0}.boundary{border-color:#b36532;background:#fff4e9}.note{border-color:#517691;background:#eef3f8}.formula{font-family:system-ui,"Noto Sans CJK TC",sans-serif;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;background:#eaf4f8;padding:12px 14px;border-radius:6px;line-height:1.7;margin:.9em 0;font-size:1.04rem;color:#133f5b}.formula strong{font-weight:650}.formula div{margin:4px 0}.tag{display:inline-block;border-radius:999px;background:#ddf2ed;color:#1d654d;padding:.15em .7em;font-size:.82rem;font-weight:650}.tablewrap{max-width:100%;overflow-x:auto}table{width:100%;border-collapse:collapse;table-layout:auto;font-size:.95rem;font-variant-numeric:tabular-nums}th,td{padding:7px 9px;text-align:right;border-bottom:1px solid #d8e4ea;white-space:normal;overflow-wrap:anywhere}th:first-child,td:first-child{text-align:left}thead{background:#e5f1f5}details{border:1px solid #a9c8d7;border-radius:8px;padding:12px;margin:.8em 0;background:#f7fbfd}summary{cursor:pointer;color:#0e5570;font-weight:700}summary:focus-visible{outline:2px solid #e6a65a;outline-offset:2px}code{font-family:ui-monospace,monospace;background:#eef3f5;overflow-wrap:anywhere}pre{background:#173647;color:#f1fafc;padding:12px;border-radius:8px;font-size:.88em;white-space:pre-wrap;overflow-wrap:anywhere}pre code{background:none}.exercise{border:1px solid #c2d9e2;padding:14px;border-radius:9px;margin:1em 0}.exercise p:first-of-type{margin-top:.1em}.small{font-size:.88rem;color:#56707f}.refs li{margin-bottom:.45em}@media(max-width:430px){main{padding:16px}body{font-size:16px}figure{padding:5px}td,th{padding:6px 4px;font-size:.9rem}.formula{font-size:.98rem;padding:10px;}.key,.note,.boundary{padding:10px 12px}}
+</style></head><body><main><nav aria-label="課程導覽" style="padding:12px 0;border-bottom:1px solid #cbdcda;margin-bottom:20px"><a href="../../index.html" style="display:inline-block;padding:11px 0;min-height:44px;font-weight:700">← 回課程首頁</a> <small>學習版</small></nav>
+<div class="eyebrow">原理探索所 · 數值方法 · FNC §7.1</div>
+<h1>從矩陣讀到資訊：資料怎麼變成可以計算的結構？</h1>
+<p class="lead">矩陣不一定是方程式的係數。文字的出現次數、幾個點之間的箭頭、甚至一張小小的影像都能寫成矩陣。關鍵是先弄懂每個列、欄和數值代表什麼，再選擇有意義的矩陣運算。</p>
+<figure><img src="cover.svg" alt="詞頻表、抽象圖形與像素色塊是三種不同的矩陣資料"><figcaption>同樣是二維數字表，三種資料的行欄意義不同。不能只因矩陣大小相同就拿來比較。</figcaption></figure>
+<p class="note"><strong>先備：</strong>列與欄、矩陣乘法、轉置、整數計數。FNC 第7章後續引入矩陣的特徵分解與奇異值分解；本節先了解資料表示法，使用自編文字、抽象小圖與人工色塊，不用外部實際資料。</p>
+<h2 id="table">1. 文字變成矩陣：數的是詞頻</h2>
+<p>設三份非常短的虛構文章，先把每個詞分好（本文只有三個單字詞）：</p>
+<ul><li>D1：花 花 樹</li><li>D2：樹 雲</li><li>D3：花 雲 雲</li></ul>
+<p>定義 T 的第 i 列代表一個詞，第 j 欄代表一份文章；Tᵢⱼ 是第 i 個詞在第 j 份文章中的出現次數。</p>
+<figure><img src="terms.svg" alt="三篇文字中的花樹雲次數填入三列三欄矩陣"><figcaption>例如左上格是第一篇中的「花」的次數2，不是第一篇的第一個字數值。</figcaption></figure>
+<div class="tablewrap"><table><thead><tr><th></th><th>D1</th><th>D2</th><th>D3</th></tr></thead><tbody><tr><th>花</th><td>2</td><td>0</td><td>1</td></tr><tr><th>樹</th><td>1</td><td>1</td><td>0</td></tr><tr><th>雲</th><td>0</td><td>1</td><td>2</td></tr></tbody></table></div>
+<p>D1 的詞頻向量是 (2,1,0)ᵀ。若只看 T，就已經失去原本詞語排列順序；同一組詞不同排列有相同詞頻。也要注意「實際沒有出現」得0與「尚未觀測數值」不能混為一談。FNC 介紹 SVD 能看到資料的主要模式，但不是本節的運算目標；下一章節再談分解。</p>
+<h2 id="graph">2. 點與箭頭：把抽象圖形寫成鄰接矩陣</h2>
+<p>自編一個有四個點的有向圖：箭頭 1→2、1→3、2→4、3→4、4→1。定義 Aᵢⱼ=1 表示從 i 到 j 有箭頭，否則為0。這是普通 0/1 圖形模型，不表示實際設備或網路。</p>
+<figure><img src="graph.svg" alt="四點抽象圖，1往2與3、2與3往4、4返回1"><figcaption>1→2 不代表 2→1。若每條箭頭都雙向，便是無向圖；相應的鄰接矩陣會對稱。</figcaption></figure>
+<div class="tablewrap"><table><thead><tr><th></th><th>到1</th><th>到2</th><th>到3</th><th>到4</th></tr></thead><tbody><tr><th>起1</th><td>0</td><td>1</td><td>1</td><td>0</td></tr><tr><th>起2</th><td>0</td><td>0</td><td>0</td><td>1</td></tr><tr><th>起3</th><td>0</td><td>0</td><td>0</td><td>1</td></tr><tr><th>起4</th><td>1</td><td>0</td><td>0</td><td>0</td></tr></tbody></table></div>
+<p>矩陣非對稱（如 A₁₂=1、A₂₁=0），因此這是有向圖。第2列只有1個1，代表點2的出度為1；第4欄有兩個1，代表點4的入度為2。對無向圖，矩陣對稱，入度與出度相同（此處不使用自環）。</p>
+<h2 id="walk">3. 矩陣乘法為何會數出走法？</h2>
+<p>要從點 i 經過兩條箭頭到 j，先走 i→p，再走 p→j。對每個中間點 p，兩條箭頭都存在時 AᵢₚAₚⱼ=1，否則為0。對所有 p 加總：</p>
+<div class="formula"><div>(A²)ᵢⱼ = Σₚ Aᵢₚ Aₚⱼ</div><div>恰好兩條邊的走法數，不是「最短距離」。</div></div>
+<figure><img src="walks.svg" alt="從1經2到4或經3到4兩種恰好2步的走法"><figcaption>把中間點2和3分別代入，各貢獻1；其他點貢獻0。因此 (A²)₁₄=2。</figcaption></figure>
+<div class="tablewrap"><table><thead><tr><th></th><th>到1</th><th>到2</th><th>到3</th><th>到4</th></tr></thead><tbody><tr><th>起1</th><td>0</td><td>0</td><td>0</td><td>2</td></tr><tr><th>起2</th><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><th>起3</th><td>1</td><td>0</td><td>0</td><td>0</td></tr><tr><th>起4</th><td>0</td><td>1</td><td>1</td><td>0</td></tr></tbody></table></div>
+<p>推廣到 k 步。假設 Aᵏ⁻¹ 的元素已經能數 k−1 步的走法，最後一步從 p 到 j，則 (Aᵏ)ᵢⱼ=Σₚ(Aᵏ⁻¹)ᵢₚAₚⱼ。k=1 已由定義成立，所以歸納法證成所有正整數 k。</p>
+<p>本例 A³₁₁=2，即 1→2→4→1、1→3→4→1；重複點也可出現，所以此處用的是 walk（允許重複的走法），不是要求節點彼此不同的 simple path。A² 是矩陣乘法，不是把每個元素各自平方。</p>
+<div class="boundary">上述計數定理使用 0/1 鄰接矩陣，未引入權重、時間、成本與機率；它描述抽象圖的組合計數，不是求最短路徑或實際網路模型。若元素另有意義，乘積的解釋也要重建。</div>
+<h2 id="pixels">4. 像素矩陣：位置是列欄，數值是灰階</h2>
+<p>自製一塊 3×4 人工灰階像素表 G（0 到255，0黑、255白）。約定列由上到下、欄由左往右，第一個索引指列。上下翻轉就是將列反序，而不是矩陣轉置。</p>
+<figure><img src="pixels.svg" alt="3×4人工灰階像素表，反轉列後第一列是原第三列，數值均保留"><figcaption>上段是原矩陣，下段是上下翻轉。每個像素的灰階數值不變，位置變了。圖中格子只是教學色塊，不是真照片。</figcaption></figure>
+<p>若用零起始索引的 Python 陣列 G，轉換規則例如：</p>
+<div class="formula"><div>上下翻：G[::-1, :]</div><div>左右翻：G[:, ::-1]</div><div>取左上兩列、原第2和3欄：G[:2, 1:3]</div></div>
+<p>例如裁切的 2×2 子矩陣是：</p>
+<div class="tablewrap"><table><thead><tr><th></th><th>欄2</th><th>欄3</th></tr></thead><tbody><tr><th>列1</th><td>64</td><td>128</td></tr><tr><th>列2</th><td>96</td><td>160</td></tr></tbody></table></div>
+<p>對 RGB 彩色影像，每個像素有 R、G、B 三個通道。若高 m、寬 n，數值陣列形狀為 m×n×3（三個數值平面），不是單一 m×n 純量矩陣。灰階是將色彩通道轉成一個亮度/強度值，需要指定轉換規則，不能一概當三通道簡單平均。本節只用已知的灰階表，不做影像辨認、重建或外部資料。</p>
+<h2 id="checks">5. 自查：先找到數值的意義，再算</h2>
+<div class="exercise"><p><strong>1.</strong> 若新文件為「樹 花 樹」，按花、樹、雲順序的詞頻向量？與「樹 樹 花」比較相同嗎？</p><details><summary>核對答案</summary><p>(1,2,0)ᵀ，相同。詞頻保留次數，忽略被計數詞的原始順序。</p></details></div>
+<div class="exercise"><p><strong>2.</strong> 依本節四點圖，從4出發恰好兩步能到點2幾種？中間點是誰？</p><details><summary>核對答案</summary><p>1種，4→1→2，所以 (A²)₄₂=1。</p></details></div>
+<div class="exercise"><p><strong>3.</strong> 本圖的 (A³)₄₄ 為何？可以重複起點嗎？</p><details><summary>核對答案</summary><p>2。4→1→2→4、4→1→3→4。walk 允許重複節點，所以返回起點合法。</p></details></div>
+<div class="exercise"><p><strong>4.</strong> 本節灰階表左右翻轉後，第一列何值？它是轉置嗎？</p><details><summary>核對答案</summary><p>[255,128,64,0]。左右翻轉保持3×4，轉置變4×3且交換列欄角色，不是同一運算。</p></details></div>
+<h2 id="sources">來源與範圍</h2>
+<ul class="refs"><li>Driscoll &amp; Braun, <em>Fundamentals of Numerical Computation</em>，<a href="https://fncbook.com/python/insight/">§7.1 From matrix to insight</a>，§7.1.1–3、Definition 7.1.1、Theorem 7.1.1，式7.1.1–2、例7.1.1–5。實讀公開原章；本節僅自製一般數學演示，不沿用原書資料集、例圖、外部網路或影像處理應用，未逐題覆蓋全部題目。</li><li>所有圖、文字及數值為自製。本課以獨立走法枚舉和矩陣乘法相互核對。</li></ul><p><a href="../../index.html" style="display:inline-block;padding:11px 0;min-height:44px;font-weight:700">← 回課程首頁</a></p></main></body></html>

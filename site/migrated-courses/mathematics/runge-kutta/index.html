@@ -1,0 +1,96 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Runge–Kutta 多級法｜數值方法</title><style>
+*{box-sizing:border-box}body{margin:0;background:#edf4f7;color:#193446;font-family:"Noto Sans CJK TC","Microsoft JhengHei","PingFang TC",sans-serif;font-size:17px;line-height:1.78}main{max-width:860px;margin:auto;background:white;padding:clamp(16px,4vw,40px)}h1{font-size:clamp(1.8rem,4vw,2.4rem);line-height:1.28;color:#103f52;margin:.3em 0 .5em}h2{font-size:1.45rem;color:#14596a;line-height:1.4;margin:1.75em 0 .6em;padding-top:.6em;border-top:1px solid #d0e0e6}h3{font-size:1.1rem;line-height:1.55;color:#245662;margin:1.2em 0 .3em}p{margin:.65em 0}a{color:#095a7a;overflow-wrap:anywhere}ul,ol{padding-inline-start:1.35em}figure{margin:1.05em 0;background:#f7fbfc;border:1px solid #d6e6ec;border-radius:12px;padding:10px;max-width:100%}img{display:block;width:100%;height:auto;max-width:100%;margin:auto}figcaption{font-size:.9rem;line-height:1.55;color:#3d5968;margin:.7em .25em 0}.eyebrow{text-transform:uppercase;font-size:.82rem;color:#2d687d;font-weight:700;letter-spacing:.05em}.lead{font-size:1.12rem;line-height:1.65}.key,.note,.boundary{padding:14px 16px;border-left:5px solid #197d85;background:#eef8f7;border-radius:7px;margin:1em 0}.boundary{border-color:#b36532;background:#fff4e9}.note{border-color:#517691;background:#eef3f8}.formula{font-family:system-ui,"Noto Sans CJK TC",sans-serif;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums;background:#eaf4f8;padding:12px 14px;border-radius:6px;line-height:1.7;margin:.9em 0;font-size:1.04rem;color:#133f5b}.formula strong{font-weight:650}.formula div{margin:4px 0}.tag{display:inline-block;border-radius:999px;background:#ddf2ed;color:#1d654d;padding:.15em .7em;font-size:.82rem;font-weight:650}.tablewrap{max-width:100%;overflow-x:auto}table{width:100%;border-collapse:collapse;table-layout:auto;font-size:.95rem;font-variant-numeric:tabular-nums}th,td{padding:7px 9px;text-align:right;border-bottom:1px solid #d8e4ea;white-space:normal;overflow-wrap:anywhere}th:first-child,td:first-child{text-align:left}thead{background:#e5f1f5}details{border:1px solid #a9c8d7;border-radius:8px;padding:12px;margin:.8em 0;background:#f7fbfd}summary{cursor:pointer;color:#0e5570;font-weight:700}summary:focus-visible{outline:2px solid #e6a65a;outline-offset:2px}code{font-family:ui-monospace,monospace;background:#eef3f5;overflow-wrap:anywhere}pre{background:#173647;color:#f1fafc;padding:12px;border-radius:8px;font-size:.88em;white-space:pre-wrap;overflow-wrap:anywhere}pre code{background:none}.exercise{border:1px solid #c2d9e2;padding:14px;border-radius:9px;margin:1em 0}.exercise p:first-of-type{margin-top:.1em}.small{font-size:.88rem;color:#56707f}.refs li{margin-bottom:.45em}@media(max-width:430px){main{padding:16px}body{font-size:16px}figure{padding:5px}td,th{padding:6px 4px;font-size:.9rem}.formula{font-size:.98rem;padding:10px;}.key,.note,.boundary{padding:10px 12px}}
+</style></head><body><main><nav aria-label="課程導覽" style="padding:12px 0;border-bottom:1px solid #cbdcda;margin-bottom:20px"><a href="../../index.html" style="display:inline-block;padding:11px 0;min-height:44px;font-weight:700">← 回課程首頁</a> <small>學習版</small></nav>
+<div class="eyebrow">原理探索所 · 數值方法與科學計算 · FNC §6.4</div>
+<h1>Runge–Kutta 法：在一步內多取斜率，提升精度</h1>
+<p class="lead">歐拉法只用起點斜率，所以即使步長不大，彎曲的解也很容易偏離。Runge–Kutta（RK）法不必直接算微分方程的高階導數，而是在同一時間步內試算幾個點的斜率，再決定這一步前進多少。本節從二階中點法推導，接到四階 RK4，最後用相同的斜率評估次數比較成本。</p>
+<p><span class="tag">主線</span> 二階 IE2 推導、其他二階式、Butcher 表、經典 RK4、誤差與成本。閱讀與自查約40–50分鐘。</p>
+<figure><img src="cover.svg" width="640" height="400" alt="同一步分別評估1次、2次、4次斜率；中點兩次不代表兩個不同時間步"><figcaption>首圖：圓點只計數評估次數，並非真實解上的空間位置。RK4 兩個中點階段在相同的時間，但試算狀態可能不同。</figcaption></figure>
+<div class="note"><strong>先備：</strong>§6.2 顯式歐拉法與局部／全域誤差、§6.3 向量初值問題；本篇會重述需要的步長、二階 Taylor 與鏈式微分。先會做一個純量例，再讀一般表格即可。</div>
+<h2 id="idea">1. 一步方法與多階段不矛盾</h2>
+<p>考慮純量初值問題 u′(t)=f(t,u(t))、u(a)=u₀。取 n 個等距時間步，h=(b−a)/n，tᵢ=a+ih。歐拉法 uᵢ₊₁=uᵢ+h f(tᵢ,uᵢ) 只依賴已知的 uᵢ。RK 法雖在一步內多次找斜率，最後算 uᵢ₊₁ 仍只從 uᵢ 開始，不用 uᵢ₋₁ 等歷史值，所以仍是一步方法（one-step method）。不同斜率評估稱為階段（stage）。</p>
+<p>先區分本篇符號：若斜率是 f(t,u)，本篇的 kⱼ 一律代表 <strong>h 乘上該階段斜率</strong>，已是具有 u 單位的增量。最後更新式不能再次乘 h。其他教材可能把 kⱼ 定義為斜率本身，那時最後更新確實還要乘 h，不能混用。</p>
+<div class="key">一個時間步長 h，不等於每個階段走 h。試算點是為估計斜率而造的暫時狀態；只在完成加權後保存一個真正的新節點。</div>
+<h2 id="ie2">2. 從 Taylor 展開推導二階 IE2</h2>
+<p>以 û(t) 表示解析精確解，先假設它以及 f 在所需區域足夠平滑。若從精確起點出發，展開下一個時間：</p>
+<div class="formula"><div>û(t+h)=û(t)+h û′(t)+(h²/2) û″(t)+O(h³)</div><div>û′=f(t,û)</div><div>û″=d f(t,û(t))/dt = f<sub>t</sub> + f<sub>u</sub> f</div></div>
+<p>f<sub>t</sub> 是固定 u 對時間的偏微分，f<sub>u</sub> 是固定 t 對狀態的偏微分。歐拉法只保留前兩項；若想提升精度，需要捕捉下一個二階項 (h²/2)(f<sub>t</sub>+f<sub>u</sub>f)，卻不一定要手算偏微分。從同一舊點，在時間和狀態各試走半步：</p>
+<div class="formula"><div>v = uᵢ + (h/2) f(tᵢ,uᵢ)</div><div>f(tᵢ+h/2,v)</div><div>= f + (h/2) f<sub>t</sub> + (h/2) f<sub>u</sub>f + O(h²)</div></div>
+<p>上面用到兩變量 Taylor；時間與狀態偏移量都為 O(h)，二階餘項為 O(h²)。將這個中點的斜率乘 h，恰好補出所需的二階項。因此 FNC §6.4.1 的 improved Euler（IE2）公式是：</p>
+<div class="formula"><div><strong>k₁ = h f(tᵢ,uᵢ)</strong></div><div><strong>k₂ = h f(tᵢ+h/2,uᵢ+k₁/2)</strong></div><div><strong>uᵢ₊₁ = uᵢ+k₂</strong></div></div>
+<p>由精確起點走一步，真值與上述數值更新的差 d=O(h³)。沿用 §6.2 將局部截斷誤差定義成 τ=d/h，則 τ=O(h²)。在固定求解區間、具有足夠平滑性與一致 Lipschitz 控制的情況下，§6.2 的一步法收斂分析讓全域誤差取得 O(h²)；不是只憑看見兩個 k 就判為二階。</p>
+<h3>自編手算例：u′=t+u，u(0)=1</h3>
+<p>先用 h=0.6 看中點試算：k₁=0.6，試點位於 t=0.3、v=1+0.3=1.3，這裡的 f=0.3+1.3=1.6。以這個斜率走整個 h，k₂=0.6×1.6=0.96，最終 u₁=1.96。注意不是從 1.3 再加0.96。</p>
+<figure><img src="midpoint.svg" width="640" height="510" alt="從(0,1)試半步至(0.3,1.3)，其斜率1.6，藍箭以該斜率從同一原起點行整步至(0.6,1.96)；灰線為精確曲線"><figcaption>圖1：橘箭只建立試點；綠短線表示該處 f=1.6；藍箭是從原起點使用中點斜率走整步。灰線以精確函數 2eᵗ−1−t 逐點重繪。試點不在真曲線上，也不應當成一個已接受的中間解。</figcaption></figure>
+<p>因為 u′−u=t，可解得精確 û(t)=2eᵗ−1−t；在 t=0.6 約2.044238，IE2 的一步絕對差約0.084238。普通歐拉只得到1.6，差約0.444238。這是同一方程與同一步長的一次示範，不是二階法在所有粗步長上都比歐拉好。</p>
+<h2 id="two-stage">3. 為什麼有多種二階法？</h2>
+<p>考慮一般的兩階段顯式 RK：</p>
+<div class="formula"><div>k₁=h f(tᵢ,uᵢ)</div><div>k₂=h f(tᵢ+c h,uᵢ+c k₁)</div><div>uᵢ₊₁=uᵢ+b₁k₁+b₂k₂</div></div>
+<p>兩個偏移量都是 O(h)。由 Taylor 得 k₂=h f + c h²(f<sub>t</sub>+f<sub>u</sub>f)+O(h³)。代入加權更新，再和精確展開的 h、h²項對照：</p>
+<div class="formula"><div>數值 h 項： (b₁+b₂) h f</div><div>數值 h² 項： b₂ c h²(f<sub>t</sub>+f<sub>u</sub>f)</div><div><strong>二階條件（此族）：b₁+b₂=1，b₂ c=1/2</strong></div></div>
+<p>所以有多組係數達成二階。本課依 FNC 原章命名，列三種。不同教科書對 improved、modified、Heun 等名稱可能互換，使用時應核係數而非只認名字。</p>
+<div class="tablewrap"><table><thead><tr><th>方法</th><th>c</th><th>b₁</th><th>b₂</th></tr></thead><tbody><tr><td>IE2 中點</td><td>1/2</td><td>0</td><td>1</td></tr><tr><td>ME2 端點平均</td><td>1</td><td>1/2</td><td>1/2</td></tr><tr><td>Heun（FNC）</td><td>2/3</td><td>1/4</td><td>3/4</td></tr></tbody></table></div>
+<p>每一列都滿足上述條件，雖全域皆為二階，誤差常數與對特定問題的表現可能不同。舉一個刻意簡單的例：u′=t²、u(0)=0、h=0.6，精確 u(0.6)=0.6³/3=0.072。k₁=0，三法依試算時間不同而得到：</p>
+<ul><li>IE2：t=0.3，k₂=0.6×0.09=0.054，更新0.054。</li><li>ME2：t=0.6，k₂=0.216，平均後更新0.108。</li><li>Heun：t=0.4，k₂=0.096，權重3/4，更新0.072。</li></ul>
+<p>Heun 剛好算出這一個多項式積分，不能據此認定其對一般非線性方程都是三階或精確。階數是對一族足夠平滑的方程有一致的漸近誤差行為，不由一個特殊例的巧合決定。</p>
+<h2 id="tableau">4. Butcher 表：把係數排給演算法看</h2>
+<p>一般 s 階段顯式 RK 可統一寫為 kⱼ=h f(tᵢ+cⱼh,uᵢ+Σ<sub>ℓ&lt;j</sub>aⱼℓ kℓ)，j=1,…,s；最後 uᵢ₊₁=uᵢ+Σ bⱼkⱼ。這裡使用常見從 j=1 開始的索引，第一階段 c₁=0。FNC 式6.4.10 把第一階段時間偏移省略而採不同下標，數學規則相同。</p>
+<p>表的第一欄 c 表示各階段的時間位置；中間 A 的完整形狀為 s×s，顯式法只有嚴格下三角可非零，因為每一階段僅使用已算出的 k；底列 b 是最後更新的權重。二階 IE2 的表如下：</p>
+<div class="tablewrap"><table><thead><tr><th>c</th><th>a₁</th><th>a₂</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td></tr><tr><td>1/2</td><td>1/2</td><td>0</td></tr><tr><th>b</th><td>0</td><td>1</td></tr></tbody></table></div>
+<p>讀法：第一行用舊點；第二行 t 偏 h/2，狀態偏 k₁/2；最後權重只用 k₂。遇到顯式法的 A，對角線上的0代表不必等 kⱼ 自己，沒有隱式方程要解。這個表不是時間步長控制表，h 始終在方程外另給。</p>
+<h2 id="rk4">5. 四階 RK4：兩個中點、四個增量、一次更新</h2>
+<p>經典四階 RK 法（RK4）使用起點、兩個中點試值、末點試值，然後加權。兩個中點在相同時間，卻使用不同的暫時狀態。</p>
+<figure><img src="rk4-stages.svg" width="640" height="605" alt="四階段依序以起點、中點k1/2、中點k2/2、末點k3評估，最後1、2、2、1加權除6並加回舊u"><figcaption>圖2：每個盒子的 kⱼ 都是 h·f(盒中時間,盒中狀態)。上下箭頭只指運算依賴，並非時間往後順移四次；第三階段仍在中點，最後只做一次 u 更新。</figcaption></figure>
+<div class="formula"><div>k₁=h f(tᵢ,uᵢ)</div><div>k₂=h f(tᵢ+h/2,uᵢ+k₁/2)</div><div>k₃=h f(tᵢ+h/2,uᵢ+k₂/2)</div><div>k₄=h f(tᵢ+h,uᵢ+k₃)</div><div><strong>uᵢ₊₁=uᵢ+(k₁+2k₂+2k₃+k₄)/6</strong></div></div>
+<div class="tablewrap"><table><thead><tr><th>c</th><th>a₁</th><th>a₂</th><th>a₃</th><th>a₄</th></tr></thead><tbody><tr><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>1/2</td><td>1/2</td><td>0</td><td>0</td><td>0</td></tr><tr><td>1/2</td><td>0</td><td>1/2</td><td>0</td><td>0</td></tr><tr><td>1</td><td>0</td><td>0</td><td>1</td><td>0</td></tr><tr><th>b</th><td>1/6</td><td>1/3</td><td>1/3</td><td>1/6</td></tr></tbody></table></div>
+<h3>保持同一方程，把步長改成 h=0.2</h3>
+<p>仍用 u′=t+u、u(0)=1。這次比較一步的普通歐拉、IE2 和 RK4。普通歐拉得到1.2；IE2 試點 (0.1,1.1) 的斜率1.2，得到1.24。RK4 則：</p>
+<div class="tablewrap"><table><thead><tr><th>階段</th><th>t</th><th>試值</th><th>增量</th></tr></thead><tbody><tr><td>k₁</td><td>0</td><td>1</td><td>0.2</td></tr><tr><td>k₂</td><td>0.1</td><td>1.1</td><td>0.24</td></tr><tr><td>k₃</td><td>0.1</td><td>1.12</td><td>0.244</td></tr><tr><td>k₄</td><td>0.2</td><td>1.244</td><td>0.2888</td></tr></tbody></table></div>
+<p>加權增量為 (0.2+0.48+0.488+0.2888)/6=0.2428，故 u₁=1.2428；精確 û(0.2)=2e<sup>0.2</sup>−1.2≈1.242805516。三法此步差分別約0.0428055、0.0028055、0.000005516；但此數是從精確起點走單一時間步的差，不是做很多步後的全域誤差。</p>
+<h3>為什麼說四階？</h3>
+<p>一般 RK4 的四階性來自係數匹配多變量 Taylor 的所有總階數至4項。原章不展開完整一般證明，本篇也不把單一例子的吻合冒充普遍證明。先用最簡單的檢查方程 u′=λu，令 z=hλ。按上述四階段展開，可得：</p>
+<div class="formula"><div>k₁=z uᵢ</div><div>k₂=(z+z²/2)uᵢ</div><div>k₃=(z+z²/2+z³/4)uᵢ</div><div>k₄=(z+z²+z³/2+z⁴/4)uᵢ</div><div>uᵢ₊₁=(1+z+z²/2+z³/6+z⁴/24)uᵢ</div></div>
+<p>這恰對應 eᶻ 的 Taylor 展開至四次項，說明在此檢查式從精確起點的單步差為 O(h⁵)（λ 固定）。經典 RK4 對一般足夠平滑的 IVP 也有 O(h⁵) 單步差（τ=O(h⁴)）和固定區間 O(h⁴) 全域誤差，條件包括解的平滑性、一致 Lipschitz 控制與足夠小的 h。對 λ 固定的線性方程驗算主要展示係數如何組合，不能獨立證明一般非線性四階條件。</p>
+<h2 id="implementation">6. 用同一程式算純量或向量</h2>
+<p>以下為本課自編 Python 步進函式，延續 §6.3 f(t,u) 回傳相同狀態形狀的要求。k 增量含 h，計算順序與表完全一致。每一步的 f 呼叫次數固定：Euler 1次、IE2 2次、RK4 4次。</p>
+<pre><code>import numpy as np
+def step(f, t, u, h, method):
+    k1 = h*np.asarray(f(t,u))
+    if method == "Euler":
+        return u+k1
+    k2 = h*np.asarray(f(t+h/2,u+k1/2))
+    if method == "IE2":
+        return u+k2
+    if method != "RK4":
+        raise ValueError("unknown method")
+    k3 = h*np.asarray(f(t+h/2,u+k2/2))
+    k4 = h*np.asarray(f(t+h,u+k3))
+    return u+(k1+2*k2+2*k3+k4)/6
+
+def integrate(f,a,b,u0,n,method):
+    t = np.linspace(a,b,n+1)
+    u = np.empty((len(np.atleast_1d(u0)),n+1))
+    u[:,0] = u0
+    h = (b-a)/n
+    for i in range(n):
+        u[:,i+1] = step(f,t[i],u[:,i],h,method)
+    return t,u</code></pre>
+<p>向量問題照樣適用：如 u=(x,y)，每一階段先建立完整的試向量，再求新的 f，不在 f 內將部分分量換成別的時間值。此寫法保留 n+1 個節點；每一個步驟中 k₂ 只在已算出 k₁ 後求，沒有隱式待解項。程式簡化教學版不包含錯誤輸入處理、變步長或事件偵測；n 需正整數且 a&lt;b。</p>
+<h2 id="efficiency">7. 精度應和工作量一起比較</h2>
+<p>重現 FNC 例6.4.1：u′=sin((t+u)²)、u(0)=−1、t∈[0,4]。上一課 §6.2 用同方程看歐拉法的全節點差；這裡依本節改用 <strong>終點絕對差 |uₙ−參考 u(4)|</strong>，因此兩份誤差數字口徑不同。DOP853（rtol=3×10<sup>−14</sup>、atol=10<sup>−15</sup>）算出的參考終點約−1.880750695239205，參考不是解析精確解；另一組更嚴容許誤差在1001共同點的最大差約3.02×10<sup>−13</sup>，終點差約2.22×10<sup>−16</sup>。交叉結果不是誤差的嚴格上界。</p>
+<div class="tablewrap"><table><thead><tr><th>步數 n</th><th>Euler</th><th>IE2</th><th>RK4</th></tr></thead><tbody><tr><td>2</td><td>4.149</td><td>1.769</td><td>0.821</td></tr><tr><td>6</td><td>0.02696</td><td>0.51268</td><td>0.79192</td></tr><tr><td>20</td><td>1.04e−2</td><td>2.97e−3</td><td>4.02e−5</td></tr><tr><td>63</td><td>3.33e−3</td><td>2.14e−4</td><td>3.58e−7</td></tr><tr><td>200</td><td>1.05e−3</td><td>1.95e−5</td><td>3.33e−9</td></tr><tr><td>632</td><td>3.33e−4</td><td>1.91e−6</td><td>3.27e−11</td></tr><tr><td>2000</td><td>1.05e−4</td><td>1.89e−7</td><td>3.25e−13*</td></tr></tbody></table></div>
+<p class="small">* 極細步的 RK4 差已接近參考敏感度／雙精度捨入尺度，照實保留數字但不拿它估四階斜率。所有表格皆由本包重算、顯示為四捨五入，不複製原書表格。</p>
+<figure><img src="convergence.svg" width="640" height="482" alt="橫軸斜率評估次數對數、縱軸終點差對數；Euler斜率約負一，IE2約負二、RK4約負四，極細RK4末點不納入趨勢判讀"><figcaption>圖3：從 n≥20 觀察漸近區，橫軸 f calls=sn，縱軸 |終點差|；橘 Euler、藍 IE2、綠 RK4，虛線只作 −2、−4 斜率參考。RK4 的 n=2000 點不畫入漸近斜率範圍。</figcaption></figure>
+<p>相同步數並不等成本：n=200 時 IE2 用400次 f 評估，RK4 用800次；但這兩個結果約1.95×10<sup>−5</sup>與3.33×10<sup>−9</sup>。若比較近似成本，以 IE2 n=200（400次）和 RK4 n=63（252次）為例，後者在此方程上甚至以更少 f 評估取得較小終點差。注意 n=6 的 RK4 反而比 Euler 差，顯示高階方法的漸近優勢不等於粗步長也優越。</p>
+<div class="boundary"><strong>適用限制：</strong>只將每階段的 f 評估次數當成本，是同一模型下的簡化比較。各法還有陣列操作、記憶體與求解器開銷；此結果不能成為所有問題或所有精度下的普遍速度保證。RK4 不會自動選步長，也不保證任何 h 穩定，對不平滑解、過大步長、剛性方程或捨入主導區域，理論的高階趨勢可能無法直接看見。自動調步在 §6.5，絕對穩定與剛性另章。</div>
+<h2 id="selfcheck">8. 自查：先算再展開</h2>
+<div class="exercise"><p><strong>Q1｜IE2 的原起點。</strong>u′=t+u，u(0)=1，h=0.4。算 k₁、試點 v、k₂、u₁；哪一個值不能當成最後更新的起點？</p><details><summary>核對答案</summary><p>k₁=0.4，試點 t=.2、v=1.2；f=1.4，所以 k₂=.56。u₁=1+.56=1.56。不能從 v 再加 .56；v 只為取斜率。</p></details></div>
+<div class="exercise"><p><strong>Q2｜從二階條件補係數。</strong>兩階段族令 c=3/4，a₂₁=c。找 b₁、b₂ 使其至少二階。此處若 c=0 是否可能？</p><details><summary>核對答案</summary><p>b₂ c=1/2，故 b₂=2/3、b₁=1/3；兩條條件皆成立。c=0 時 b₂c 不可能等於1/2，無法滿足此族的二階條件。</p></details></div>
+<div class="exercise"><p><strong>Q3｜RK4 的四個增量。</strong>u′=−u、u(0)=1、h=0.5。求 k₁至k₄ 與一步結果；為何不能在加權後再乘 h？</p><details><summary>核對答案</summary><p style="overflow-wrap:anywhere">k₁=−.5；k₂=−.5(1−.25)=−.375；k₃=−.5(1−.1875)=−.40625；k₄=−.5(1−.40625)=−.296875。加權後 u₁=1+(−.5−.75−.8125−.296875)/6=0.6067708333。k 已各乘 h，重乘會縮錯增量。</p></details></div>
+<div class="exercise"><p><strong>Q4｜階數不是評估次數。</strong>在漸近區若 h 減半，預期 IE2、RK4全域誤差各約縮成幾分之一？若 IE2 原 n=60 而 RK4 原 n=30，各評估多少次 f？</p><details><summary>核對答案</summary><p>IE2約1/4，RK4約1/16（誤差主項有效時）。原步數的評估次數 IE2=120、RK4=120，兩者相同；若 h 再減半且區間固定，步數和評估次數各倍增。階數描述誤差的漸近縮放，不是呼叫次數本身。</p></details></div>
+<h2 id="summary">9. 本課路線</h2>
+<ol><li>Taylor 需要二次項 → 用半步試點取中點斜率 → IE2。</li><li>不同係數達成二階條件 → 用 Butcher 表精確區分名稱和階段。</li><li>RK4 四階段一次加權 → 同成本比較終點誤差，不把粗步長與理論階數混淆。</li></ol>
+<h2 id="sources">來源與口徑</h2>
+<ul class="refs"><li><a href="https://fncbook.com/python/rk/">Driscoll &amp; Braun, Fundamentals of Numerical Computation，Python §6.4 Runge–Kutta methods</a>。§6.4.1式(6.4.1–7)、Definition6.4.1；§6.4.2式(6.4.8–9)、Function6.4.1；§6.4.3式(6.4.10–15)、Definition6.4.2及Function6.4.2、Example6.4.1；§6.4.4評估成本。原例Python程式使用終點 |u_ref(4)−u_n|，雖原圖縱軸稱 inf-norm，本稿以實作定義的終點差重新計算、標示；未把原圖當全節點誤差。</li><li><a href="https://fncbook.com/python/euler/">FNC §6.2 Euler’s method</a>：一步法收斂、τ 定義與正則性假設；<a href="https://fncbook.com/python/systems/">§6.3 IVP systems</a>：向量狀態與一階改寫。</li></ul>
+<p class="small">手算例、一般二階族係數對照、線性檢查式、程式及四題自查均自編。原書例6.4.1的模型與 n 序列明標，表格、誤差、三法曲線由本課原創程式重算；沒有下載或複製教材圖。純數學教學。下一節依FNC順序為§6.5 Adaptive Runge–Kutta。</p>
+<p><a href="../../index.html" style="display:inline-block;padding:11px 0;min-height:44px;font-weight:700">← 回課程首頁</a></p></main></body></html>

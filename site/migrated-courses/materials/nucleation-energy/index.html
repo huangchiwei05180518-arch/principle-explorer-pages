@@ -1,0 +1,45 @@
+<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>成核與自由能障礙｜材料動力學</title><style>
+:root{color-scheme:light;--ink:#183540;--muted:#435e64;--link:#075e58;--line:#cbdcda;--teal:#0c695f;--gold:#92501b}
+*{box-sizing:border-box}body{margin:0;background:#f7faf8;color:var(--ink);font:17px/1.8 system-ui,"Noto Sans CJK TC","Microsoft JhengHei",sans-serif;overflow-wrap:break-word}main{max-width:820px;margin:auto;padding:24px 24px 48px}h1{font-size:clamp(1.65rem,4.2vw,2.5rem);line-height:1.26;margin:8px 0 13px}h2{font-size:1.42rem;line-height:1.38;margin:1.7em 0 .55em;border-bottom:1px solid var(--line);padding-bottom:7px}h3{font-size:1.08rem;line-height:1.45;margin:1.2em 0 .25em}p{margin:.65em 0}a{color:var(--link);text-decoration-thickness:1px}strong{color:#084f49}small,.meta,.caption{font-size:.96rem;color:var(--muted)}.label{display:inline-block;color:#fff;background:#276d60;border-radius:6px;padding:3px 10px;font-weight:650}.hero{max-width:640px;margin:20px auto;background:white;border-radius:12px;padding:8px;border:1px solid var(--line)}img{display:block;width:100%;height:auto}figure{margin:18px auto;max-width:520px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px}figcaption{margin:10px 0 0;font-size:.96rem;line-height:1.65;color:var(--muted)}.guide,.formula,.compare,.exercise{background:#fff;border:1px solid var(--line);border-radius:10px;padding:15px;margin:15px 0}.formula{font-size:1.04rem;text-align:center;font-variant-numeric:lining-nums;line-height:1.7}.formula p{margin:.3em 0}.formula .eq{white-space:normal;overflow-wrap:anywhere}.compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.compare div{border-left:4px solid #257b70;padding:4px 9px}.compare div:last-child{border-color:#bb7b34}.compare h3{margin:0 0 4px}.check{display:block;background:#f2f8f4;border-left:5px solid #257b70;padding:11px 14px}.exercise h3{margin:0}.questions{padding-left:1.35em}details{border-top:1px solid var(--line);padding-top:7px;margin-top:12px}summary{cursor:pointer;color:var(--link);font-weight:700;padding:5px 0;min-height:44px;display:list-item}summary:focus-visible{outline:3px solid #9b5713;outline-offset:3px}.formula strong{color:var(--ink)}ol,ul{padding-left:1.3em}li+li{margin-top:.3em}.jump a{display:inline-block;margin:3px 9px 3px 0}
+@media(max-width:500px){main{padding:17px 16px 36px}.compare{grid-template-columns:1fr}.hero{padding:0}.exercise,.guide,.formula,.compare{padding:12px}figure{padding:7px}}
+</style></head><body><main><nav aria-label="課程導覽" style="padding:12px 0;border-bottom:1px solid #cbdcda;margin-bottom:20px"><a href="../../index.html" style="display:inline-block;padding:11px 0;min-height:44px;font-weight:700">← 回課程首頁</a> <small>學習版</small></nav><header><span class="label">基礎課文</span><h1>小小的新相，為什麼不一定能留下？</h1>
+<p class="meta">材料動力學｜成核與自由能障礙｜約 25–30 分鐘</p>
+<p>假設一個母相（原本的相）中出現一小塊不同相。即使新相具有較低的體相自由能，這塊小區域不一定能持續長大：它還有新界面需要付出的自由能。材料熱力學的成核（nucleation）模型，就從<strong>體相收益與界面代價</strong>的競合開始。</p>
+<p class="meta">先備：前篇化學勢、自由能與平衡；數學需球面積/球體積、一次微分與極值。本課數值例完全無量綱，不對應任何真材料。</p>
+<figure class="hero"><img src="cover.svg" alt="母相內球形新相的示意，界面是外圈，體相是填色區"><figcaption>核心概念：新相的內部與外圍界面分別貢獻不同自由能項，兩者不會隨大小增加相同倍數。</figcaption></figure></header>
+<nav class="guide jump" aria-label="本節目錄"><strong>本節目錄</strong><br><a href="#metastable">亞穩態</a><a href="#geometry">面與體</a><a href="#energy">自由能模型</a><a href="#barrier">自由能障礙</a><a href="#worked">代表例</a><a href="#selfcheck">自查</a><a href="#sources">出處</a></nav>
+<section id="metastable"><h2>1. 為什麼較穩定的相，不會立即出現？</h2>
+<p>相（phase）是一個具有一致宏觀性質的區域。母相可以是亞穩態（metastable）：在局部小擾動下仍能暫時維持，但不一定是整個系統可能達到的最低自由能狀態。局部熱擾動使新相小區域（胚核 embryonic region）不斷出現或消失。</p>
+<p>這不是說每個胚核都有一條固定的成長軌跡。熱擾動具有隨機性，熱力學模型只告訴我們哪些變化降低或提高自由能，不直接回答發生的時間、實際成核機率或每個胚核的命運。</p>
+<p class="check">上一課比較「濃度擾動是否降低自由能」，本課則看已有界面的小新相。我們先限定球形、均勻母相及各向同性界面能的經典概念模型，不把每種相變都視為相同機制。</p></section>
+<section id="geometry"><h2>2. 表面積與體積，增加速度不一樣</h2>
+<p>若新相被理想化成半徑 r 的球，面積 S=4πr²，體積 V=4πr³/3。當半徑倍增，面積增四倍，體積增八倍。因為 S/V=3/r，較小的球每單位體積所分攤的面積相對較大。</p>
+<figure><img src="geometry.svg" alt="兩球相對半徑一與二，面積相對值一與四，體積相對值一與八"><figcaption>圖1　球的幾何尺度比較（剖視以圓形示意三維球）。這是面積與體積的基本幾何，不代表實際新相必定為完全球形。</figcaption></figure>
+<p>若新相內部有較低自由能，這部分能使總自由能下降；而新界面具有額外自由能，會使總能增加。小區域時面積代價容易相對占優勢；這是成核障礙的來源。</p></section>
+<section id="energy"><h2>3. 從幾何寫成自由能模型</h2>
+<p>把母相記為 γ、新相記為 α，以形成新相前的母相為參考零點。原書 §6.1 式(6.1) 將三項自由能寫在一起：</p>
+<div class="formula"><p class="eq">ΔG(r)=VΔg<sub>chem</sub> + VΔg<sub>strain</sub> + Sσ</p><p class="eq">V = 4πr³/3　；　S = 4πr²</p></div>
+<ul><li>Δg<sub>chem</sub>：新相與母相每單位體積的化學自由能差（J/m³）；負值代表新相體相在此簡化比較中較有利。</li><li>Δg<sub>strain</sub>：每單位體積的應變能（J/m³），這個簡化模型把它當與 r 無關的常數代價；無應變時可取零。</li><li>σ：各向同性界面自由能（J/m²），乘上界面面積得到界面代價。這裡假設它為正、與 r 無關。</li></ul>
+<p>三項乘上對應幾何量後單位都是 J，才可以相加。實際混合物的轉變驅動力可能涉及成分分配與約束，不一定能由任意兩個組成的 g 差直接求得；界面與應變也可能不服從這種簡單的尺寸律。</p>
+<p>本課接下來只討論<em>淨體相項為負</em>的抽象案例，用常數 a、b&gt;0 表示正界面項 a r²、負體相項 −b r³。若淨體相項不為負且界面項為正，本模型便不會在正 r 出現下述自由能下降分支。</p>
+<figure><img src="terms.svg" alt="抽象正界面項與負體相項的符號和尺寸增長律不同"><figcaption>圖2　將兩種貢獻拆開，正的界面代價隨 r² 增加，負的淨體相項隨 r³ 的大小增加。兩圖縱軸範圍只是示意，不是實際材料數據。</figcaption></figure></section>
+<section id="barrier"><h2>4. 能量曲線上的最高點，不是最低點</h2>
+<p>為了辨認何謂障礙，我們固定一條方便手算的虛構無量綱曲線 F(ρ)=3ρ²−2ρ³，ρ≥0 是無單位的半徑變數，F 是無單位的自由能變數。它保留了經典模型的平方與立方結構，但不指定任何 σ、Δg、尺寸或溫度的實際物理值。</p>
+<div class="formula"><p class="eq">F(ρ) = 3ρ² − 2ρ³</p><p class="eq">F′(ρ) = 6ρ − 6ρ² = 6ρ(1−ρ)</p><p class="eq">F″(ρ) = 6 − 12ρ</p></div>
+<p>ρ=0 是沒有新相的基準；正半徑的唯一駐點在 ρ=1。因 F″(1)=−6&lt;0，此駐點是局部最大，F(1)=1。這個曲線峰頂代表正半徑的臨界胚核，對應原書 §6.1 的臨界大小與自由能障礙概念（式 6.2、Fig.6.1）。本課只推這條抽象多項式，不反算實際材料條件。</p>
+<figure><img src="barrier.svg" alt="自由能F從零上升至ρ=1的最大值一，之後下降並於ρ=1.5通過零"><figcaption>圖3　固定虛構的無量綱曲線，橘點是峰值 ρ=1、F=1；藍點為 F=0 的另一個交點 ρ=1.5。兩處不能混為一談。</figcaption></figure>
+<div class="compare"><div><h3>峰左側</h3><p>0&lt;ρ&lt;1，F′&gt;0。往較小 ρ 方向改變會降低 F，因此在此半徑自由能模型中，縮小方向較有利。</p></div><div><h3>峰右側</h3><p>ρ&gt;1，F′&lt;0。往較大 ρ 方向改變會降低 F，因此在此模型中，長大方向較有利。</p></div></div>
+<p>注意兩種比較：一個是<strong>相對目前大小，向哪邊變化可降低自由能</strong>（看斜率），另一個是<strong>相對原本完全沒有新相時，自由能是否已低於基準</strong>（看 F 的正負）。例如 1&lt;ρ&lt;1.5 時 F 仍為正，但斜率已為負。對這個理想模型而言，變大方向已能降低自由能。</p>
+<p>圖3僅在顯示範圍內呈現理想曲線；真系統的有限體積、組成耗盡、連續介質假設失效、非球形與界面能變異等都可能限制成長。不能把數學 F 對大半徑的無界下降當成真材料能量無限降低，也不把熱力學有利直接當成成長速率。</p></section>
+<section id="worked"><h2>5. 代表例：讀斜率，不只讀高度</h2>
+<div class="exercise"><h3>同一條虛構曲線</h3><p>若 ρ=0.5 與 ρ=1.25，F 與 F′ 分別是多少？哪一個半徑的下一個較大數值會使 F 降低？</p>
+<details><summary>展開詳解</summary><p>ρ=0.5：F=3(0.25)−2(0.125)=0.5；F′=6(0.5)(0.5)=+1.5。增加半徑會使 F 局部增加。</p><p>ρ=1.25：F=3(1.5625)−2(1.953125)=0.78125；F′=6(1.25)(−0.25)=−1.875。此時 F 仍正，但增加半徑會使 F 局部降低。</p><p>兩處皆是正 F，卻有相反斜率。這是「自由能高低」與「改變方向」必須分開判讀的例子。</p></details></div></section>
+<section id="selfcheck"><h2>6. 自查：理解幾何與障礙</h2>
+<div class="exercise"><h3>Q1｜尺寸與單位</h3><p>球的半徑由任意 r 變成 2r，面積、體積和 S/V 各變成原來多少倍？若界面自由能 σ 的單位是 J/m²，乘 S 的單位是什麼？</p><details><summary>核對答案</summary><p>面積四倍，體積八倍，S/V 變成原來一半。σS 的單位為 J。</p></details></div>
+<div class="exercise"><h3>Q2｜峰頂與零點</h3><p>對 F(ρ)=3ρ²−2ρ³，ρ=1 與 ρ=1.5 哪個是臨界胚核的概念對應？為什麼？</p><details><summary>核對答案</summary><p>ρ=1 對應局部最大，F′=0、F″&lt;0。ρ=1.5 只代表曲線再次通過基準 F=0，此時 F′=-4.5≠0。不能將零點當作峰頂。</p></details></div>
+<div class="exercise"><h3>Q3｜能量有利等於立即變化嗎？</h3><p>同學說只要新相的體相自由能較低，所有新出現的小區域都會長大。依本課模型與熱擾動指出問題。</p><details><summary>核對答案</summary><p>小區域還有正的界面代價，因此體相較有利不代表形成任意大小新相都會降低總自由能。熱力學判斷能量方向；實際成核與成長仍有隨機性和動力學因素，不能保證所有小區域都立即長大。</p></details></div>
+<p class="check"><strong>本課記住：</strong> 面積和體積不同尺寸律，界面代價與體相收益共同構成能量曲線；臨界胚核對應峰值而非零點。熱力學障礙不是實際成核時間的預測。</p></section>
+<section id="sources"><h2>教材依據</h2><ol>
+<li>Bhadeshia／Yan（2023），<a href="https://www.phase-trans.msm.cam.ac.uk/2022/EMS523U_book.pdf#page=72">Phase Transitions，§6.1</a>，印64–65、PDF72–73，式6.1–6.2與Fig.6.1。公開作者PDF索引文字逐段核，原圖未取。本文不涵蓋速率式6.3、後段特殊成核位點與應用例，僅本節基礎熱力學。</li>
+<li>MIT OCW 3.21 Kinetic Processes in Materials，<a href="https://ocw.mit.edu/courses/3-21-kinetic-processes-in-materials-spring-2006/ls24.pdf#page=1">Lecture 24 Nucleation p.1</a>：亞穩態、體相/界面能量競合、臨界大小由駐點條件找出。其以粒子數表示，本文改用半徑和抽象多項式，不引入其實際速率或材料條件。</li>
+</ol><p class="meta">首圖與圖1–3皆由本課新製；所有數字與圖形僅教學數學。</p></section><p><a href="../../index.html" style="display:inline-block;padding:11px 0;min-height:44px;font-weight:700">← 回課程首頁</a></p></main></body></html>

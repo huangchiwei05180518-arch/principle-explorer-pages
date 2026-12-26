@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" role="img" aria-labelledby="title desc">
+<title id="title">非齊次全解線是核線的平移</title><desc id="desc">抽象例 A 等於橫列零、一，b=1。虛線 y=0 是核空間且通過輸入原點 O；實線 y=1 是非齊次全解線，與核線平行且不通過 O。箭由 O 指至實線上的特解 (0,1)。</desc>
+<defs><marker id="shift-tip" markerWidth="13" markerHeight="13" refX="13" refY="6.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L13 6.5 L0 13 Z" fill="#f4c874"/></marker><marker id="axis-tip" markerWidth="9" markerHeight="9" refX="9" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9 Z" fill="#a9bfd0"/></marker></defs>
+<rect width="640" height="262" fill="#102434" rx="13"/>
+<g font-family="Noto Sans CJK TC, Microsoft JhengHei, PingFang TC, sans-serif" fill="#eef5f8" font-size="24">
+<text x="320" y="32" text-anchor="middle" font-size="27" font-weight="700">非齊次全解是核線的平移</text>
+<rect x="19" y="47" width="602" height="180" rx="10" fill="#183747"/>
+<path d="M172 210 V61" stroke="#a9bfd0" stroke-width="2.4" marker-end="url(#axis-tip)"/>
+<path id="kernel-line" d="M43 175 H420" stroke="#81a6bc" stroke-width="3.5" stroke-dasharray="11 7" fill="none"/>
+<path id="solution-line" d="M43 100 H420" stroke="#6cd6bb" stroke-width="4" stroke-linecap="round" fill="none"/>
+<circle cx="172" cy="175" r="5" fill="#eef5f8"/>
+<circle cx="172" cy="100" r="8" fill="#f4c874"/>
+<path id="particular-arrow" d="M172 175 L172 100" stroke="#f4c874" stroke-width="4" fill="none" marker-end="url(#shift-tip)"/>
+<circle cx="172" cy="175" r="4.5" fill="#eef5f8"/>
+<text x="162" y="200" text-anchor="end" font-size="23">O</text>
+<text x="186" y="76" font-size="21">y</text><text x="408" y="202" font-size="21">x</text>
+<text x="193" y="91" fill="#f9dca1" font-size="25" font-weight="600">x₀=(0,1)</text>
+<text x="193" y="149" fill="#f9dca1" font-size="23">特解</text>
+<text x="447" y="89" fill="#8be9d0" font-size="25" font-weight="700">全解</text>
+<text x="447" y="117" fill="#8be9d0" font-size="23">x₀+N(A)：y=1</text>
+<text x="447" y="167" fill="#bdd3e0" font-size="25" font-weight="700">零空間</text>
+<text x="447" y="195" fill="#bdd3e0" font-size="23">N(A)：y=0</text>
+<text x="320" y="251" text-anchor="middle" fill="#c7d9e3" font-size="24">A = [0 1]　｜　b=1≠0</text>
+</g></svg>
