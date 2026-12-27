@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<title>Map the lower theta integral above one</title>
+<rect width="640" height="262" fill="#edf4ef"/>
+<rect x="66" y="76" width="254" height="104" fill="#dce9e0"/>
+<rect x="320" y="76" width="254" height="104" fill="#bddbd0"/>
+<defs><marker id="end" markerWidth="9" markerHeight="9" refX="8" refY="4.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0 L9 4.5 L0 9Z" fill="#195a55"/></marker></defs>
+<path d="M49 180H590 M320 65V193" fill="none" stroke="#48645a" stroke-width="2"/>
+<path d="M166 148C224 97 416 97 474 148" fill="none" stroke="#195a55" stroke-width="3" marker-end="url(#end)"/>
+<path d="M165 151V180 M475 151V180" fill="none" stroke="#71968a" stroke-width="2" stroke-dasharray="4 4"/>
+<g text-anchor="middle" fill="#21453d">
+<text x="320" y="46" font-size="31" font-weight="680">u = 1/t</text>
+<text x="165" y="170" font-size="25" font-weight="630">t &lt; 1</text><text x="475" y="170" font-size="25" font-weight="630">u &gt; 1</text>
+<text x="165" y="215" font-size="24">½</text><text x="320" y="215" font-size="24">1</text><text x="475" y="215" font-size="24">2</text>
+<text x="320" y="246" font-size="19" fill="#48645a">Log scale</text>
+</g>
+</svg>

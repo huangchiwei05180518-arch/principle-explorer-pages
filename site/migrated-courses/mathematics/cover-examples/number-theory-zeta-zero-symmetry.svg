@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<title>A zero and its reflected locations</title>
+<rect width="640" height="262" fill="#edf4ef"/>
+<rect x="139" y="42" width="362" height="174" fill="#cbe4d9"/>
+<path d="M68 131H570 M139 43V216 M501 43V216" stroke="#48645a" stroke-width="2"/>
+<path d="M320 42V216" stroke="#195a55" stroke-width="3" stroke-dasharray="5 5"/>
+<path d="M246 83H394V180H246Z" stroke="#71968a" stroke-width="2" stroke-dasharray="5 6" fill="none"/>
+<g stroke="#9f5526" stroke-width="3" fill="#fff2db"><circle cx="246" cy="83" r="7"/><circle cx="394" cy="83" r="7"/><circle cx="394" cy="180" r="7"/><circle cx="246" cy="180" r="7"/></g>
+<g fill="#21453d" font-size="21" text-anchor="middle" font-weight="640">
+<text x="320" y="28">If ρ is a zero</text>
+<text x="246" y="71">ρ</text><text x="394" y="71">1 − ρ̄</text>
+<text x="246" y="208">ρ̄</text><text x="394" y="208">1 − ρ</text>
+<text x="139" y="245">0</text><text x="320" y="245">½</text><text x="501" y="245">1</text>
+</g>
+<g fill="#48645a" font-size="20"><text x="69" y="57">Im(s)</text><text x="566" y="245">Re(s)</text></g>
+</svg>
