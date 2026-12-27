@@ -1,0 +1,11 @@
+#lab fieldset{min-inline-size:0;margin:.35rem 0 .7rem}
+#lab legend{margin-bottom:.35rem}.options{display:flex;flex-wrap:wrap;gap:.4rem .6rem}
+.options label{display:inline-flex;align-items:center;gap:.4rem;box-sizing:border-box;min-block-size:44px;padding:.25rem .6rem;color:#214333;background:#fffef7;border:1px solid #8aa38e;border-radius:.35rem;cursor:pointer}
+.options label:has(input:checked){background:#deeee2;border-color:#285d43}.options input{margin:0;accent-color:#1c6044}
+.options label:focus-within{outline:3px solid #a75128;outline-offset:2px}
+.receipts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.6rem;margin-top:.65rem}
+.receipt{box-sizing:border-box;padding:.55rem .7rem;border:1px solid #afc4b5;border-inline-start:4px solid #75857d;border-radius:.4rem;background:#fffef8;overflow-wrap:anywhere}
+.receipt.first{border-inline-start-color:#176242}.receipt.again{border-inline-start-color:#786130}
+.receipt h3{font-size:1rem;margin:.1rem 0}.receipt p{margin:.18rem 0;font-size:1rem}.receipt .finding{font-weight:700}
+.note summary{min-height:44px;align-content:center}#predict li+li{margin-top:.45rem}
+@media(max-width:37rem){.receipts{grid-template-columns:1fr}.options{gap:.35rem}.options label{padding:.25rem .45rem}}

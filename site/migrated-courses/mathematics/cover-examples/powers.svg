@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="640" height="262" viewBox="0 0 640 262" font-family="system-ui, sans-serif">
+<title>Repeatedly squaring modulo 11 gives residues 7, 5, 3, and 9 for powers 1, 2, 4, and 8 of 7.</title>
+<defs><marker id="a0" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#7ce2cb" stroke-width="2"/></marker><marker id="a1" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#ff9b80" stroke-width="2"/></marker><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="12" markerHeight="12" markerUnits="userSpaceOnUse" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#f9cc8b" stroke-width="2"/></marker></defs>
+<rect x="0" y="0" width="640" height="262" fill="#10202b"/>
+<text x="320.00" y="47.00" text-anchor="middle" font-size="26" font-weight="625" fill="#acbfc6">Square mod 11</text>
+<path d="M111.00 158.00L202.00 158.00" fill="none" stroke="#7ce2cb" stroke-width="3" stroke-linecap="round" marker-end="url(#a0)"/>
+<text x="76.00" y="112.00" text-anchor="middle" font-size="29" font-weight="625" fill="#acbfc6">7¹</text>
+<text x="76.00" y="183.00" text-anchor="middle" font-size="54" font-weight="625" fill="#f1f5e9">7</text>
+<path d="M274.00 158.00L364.00 158.00" fill="none" stroke="#7ce2cb" stroke-width="3" stroke-linecap="round" marker-end="url(#a0)"/>
+<text x="239.00" y="112.00" text-anchor="middle" font-size="29" font-weight="625" fill="#acbfc6">7²</text>
+<text x="239.00" y="183.00" text-anchor="middle" font-size="54" font-weight="625" fill="#7ce2cb">5</text>
+<path d="M436.00 158.00L527.00 158.00" fill="none" stroke="#7ce2cb" stroke-width="3" stroke-linecap="round" marker-end="url(#a0)"/>
+<text x="401.00" y="112.00" text-anchor="middle" font-size="29" font-weight="625" fill="#acbfc6">7⁴</text>
+<text x="401.00" y="183.00" text-anchor="middle" font-size="54" font-weight="625" fill="#7ce2cb">3</text>
+<text x="564.00" y="112.00" text-anchor="middle" font-size="29" font-weight="625" fill="#acbfc6">7⁸</text>
+<text x="564.00" y="183.00" text-anchor="middle" font-size="54" font-weight="625" fill="#7ce2cb">9</text>
+</svg>

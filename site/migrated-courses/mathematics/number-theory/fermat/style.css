@@ -1,0 +1,13 @@
+#dial-lab svg{display:block;inline-size:min(100%,18rem);block-size:auto;margin:0 auto .4rem}
+#dial-lab .actions{justify-content:center;gap:.45rem}
+#dial-lab .actions button{min-block-size:44px;white-space:normal}
+#dial-lab button[aria-disabled=true]{color:#515e54;background:#e1e8e0;cursor:not-allowed}
+#dial-result,#trail{overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+#dial-result{border-inline-start:3px solid #3a7658;padding-inline-start:.65rem}
+.permutation{border:1px solid #a9bdb1;border-radius:.55rem;padding:.65rem .85rem;background:#fffef8}
+.permutation table{inline-size:100%;border-collapse:collapse;table-layout:fixed;font-variant-numeric:tabular-nums}
+.permutation caption{text-align:left;font-weight:700;font-size:1.04rem;padding-bottom:.4rem}
+.permutation th{width:3em;text-align:left}.permutation td{text-align:center}
+.permutation td,.permutation th{padding:.25rem .1rem;border-bottom:1px solid #c2d1c6}
+.permutation figcaption{margin-top:.45rem}.note summary{min-height:44px;align-content:center}
+@media(max-width:420px){.permutation{padding:.55rem}.permutation th{width:2.35em}#dial-lab .actions{gap:.3rem;justify-content:flex-start}#dial-lab button{padding-inline:.48rem}}
