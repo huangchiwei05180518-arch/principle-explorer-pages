@@ -51,6 +51,8 @@
     { "name": "D 應放電", "case": "pull-keeper", "why": "4.8 ns 前 D 要低於 0.18 V、O 要高於 1.62 V。舊實驗頁量到延遲 67.8 與 108.7 ps，上下各放寬 10%。", "at": { "CD": 15, "CX": 10, "WK": 0.15 }, "expect": { "d48": [-0.05, 0.18], "o48": [1.62, 1.85], "tD": [61, 74.6], "tO": [97.8, 119.6] } }
   ],
   "figures": {
+    "wiring": { "view": "schematic", "case": "hold", "large": true, "alt": "無 keeper 的模擬接線。D 和 X 分別接 15 fF、10 fF；A 控制 D 到 X，B 控制 X 往地。", "names": { "MR": "Mreset" }, "labels": { "B": "B＝0", "RST": "¬CLK" }, "file": "a5-charge-sharing-schematic.svg" },
+    "keeper": { "view": "schematic", "case": "hold-keeper", "large": true, "alt": "同一接線新增 PMOS Mkeep：源端接 VDD，汲端接 D，閘極由反相器輸出 O 回授。", "names": { "MR": "Mreset", "MK": "Mkeep" }, "labels": { "B": "B＝0", "RST": "¬CLK" }, "feedback": "MK", "file": "a5-charge-sharing-keeper-schematic.svg" },
     "compare": { "view": "wave", "cases": ["hold", "hold-keeper"], "alt": "無 keeper 時 D 停在約 1.08 V，有 keeper 時短暫下降後恢復。", "traces": ["v(D)"], "window": ["0n", "6n"] },
     "discharge": { "view": "wave", "case": "pull-keeper", "alt": "有 keeper 的放電波形，三個圓點依序標出 A 上升、D 下降及 O 上升跨過 0.9 V。", "traces": ["v(A)", "v(D)", "v(O)"], "window": ["1.95n", "2.2n"], "marks": ["tD", "tO"], "colors": { "v(D)": "green", "v(O)": "orange" } }
   }

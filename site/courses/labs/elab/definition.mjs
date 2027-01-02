@@ -273,11 +273,15 @@ function checkFigures(def,params,nets,mos,spot){
    if(figure.rows!==undefined&&figure.rows!==true)no(where+' 的 rows 要寫 true。');
    for(const mark of list(figure.marks??[],where,4))if(!def.measures?.[mark]?.from)no(`${where} 只能標示有起點和終點的量測。`);
   }else if(figure.view==='schematic'){
-   keys(figure,where,['view','alt'],['labels','gates','state','file','widthUnit']);
+   keys(figure,where,['view','alt'],['labels','gates','state','file','widthUnit','names','feedback','large']);
+   for(const key of ['gates','large'])if(figure[key]!==undefined&&figure[key]!==true)no(`${where} 的 ${key} 要寫 true。`);
+   // 元件可以換成課文裡的叫法；回授線只能接在 PMOS 的閘極。
+   const known=id=>def.parts.find(part=>part.id===id);
+   for(const [id,name] of Object.entries(object(figure.names??{},where))){if(!known(id))no(`${where} 找不到元件 ${id}。`);text(name,where,16);}
+   if(figure.feedback!==undefined&&(known(figure.feedback)?.kind!=='pmos'||figure.gates||figure.state||figure.widthUnit))no(where+' 的 feedback 要寫一顆 PMOS，而且不能和 gates、state、widthUnit 並用。');
    if(figure.widthUnit!==undefined&&(!(finite(figure.widthUnit,where)>0)||figure.gates||figure.state))no(where+' 的 widthUnit 要大於 0，而且不能和 gates、state 並用。');
    // 另外存成獨立圖檔，給圖說裡的「開原尺寸圖」這類連結用。只收檔名，資料夾由產圖腳本決定。
    if(figure.file!==undefined&&!/^[a-z0-9][a-z0-9-]{0,39}\.svg$/.test(figure.file))no(where+' 的 file 要是小寫英數字和連字號組成的 .svg 檔名。');
-   if(figure.gates!==undefined&&figure.gates!==true)no(where+' 的 gates 要寫 true。');
    if(figure.state!==undefined){
     // 導通狀態圖：每個輸入都要給 0 或 1，替代文字也要寫出同一組輸入，才不會圖文各說各的。
     const inputs=def.stimuli.filter(item=>!item.supply).map(item=>item.p), given=Object.entries(object(figure.state,where+' 的 state'));

@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runDeck, simulate} from '../../site/courses/labs/cmos/spice-session.mjs';
 import {bindingsOf, compareBindings, expected, leftovers, waiting} from './bindings.mjs';
-import {caseKeys, decode, encode, flatten, resolve, toDeck} from '../../site/courses/labs/elab/definition.mjs';
+import {COLORS, caseKeys, decode, encode, flatten, resolve, toDeck} from '../../site/courses/labs/elab/definition.mjs';
 import {checkLayout, layoutSvg, planLayout} from '../../site/courses/labs/elab/layout.mjs';
-import {chain, fraction, latch, passes, schematicSvg, switches} from '../../site/courses/labs/elab/schematic.mjs';
+import {chain, feedbackLoop, fraction, latch, passes, schematicSvg, switches} from '../../site/courses/labs/elab/schematic.mjs';
 import {measure, runTests, transient, waveform} from '../../site/courses/labs/elab/simulate.mjs';
 import {analyse} from '../../site/courses/labs/elab/topology.mjs';
 import {thin} from '../../site/courses/labs/elab/svg.mjs';
@@ -272,6 +272,34 @@ const checks = {
     // 反相器的切換點也量得到：穿越時的輸入電壓，單位 V。
     const trip = await waveform(resolve(change(d => { d.measures.half = {cross: 'v(Y) fall 0.9', unit: 'V', digits: 3}; }, pseudo))), {value} = measure(trip, 'half'), at = trip.t.findIndex(item => item >= value); assert.ok(trip.values['v(Y)'][at - 1] > .9 && trip.values['v(Y)'][at] <= .9);
   },
+  '電荷分享接線圖：接線和定義相同，綠線真的是回授，名稱和圖說一致': () => {
+    const site = new URL('../../site/', import.meta.url), page = readFileSync(new URL('digital-integrated-circuits/dynamic-charge-sharing/index.html', site), 'utf8'), {wiring, keeper} = sharing.figures;
+    const within = ([x, y], {points}) => points.slice(1).some(([bx, by], i) => { const [ax, ay] = points[i]; return x >= Math.min(ax, bx) - .01 && x <= Math.max(ax, bx) + .01 && y >= Math.min(ay, by) - .01 && y <= Math.max(ay, by) + .01; }), meet = (a, b) => a.points.some(point => within(point, b)) || b.points.some(point => within(point, a));
+    for (const [key, spec] of [['hold', wiring], ['hold-keeper', keeper]]) {
+      const circuit = resolve(sharing, {}, key), {svg} = schematicSvg(circuit, {...spec, row: 360, live: true}), wires = [...svg.matchAll(/<path d="M([^"]+)"[^>]*?data-net="([^"]+)"([^>]*)/g)].map(([, d, net, rest]) => ({net, green: rest.includes('data-feedback'), points: d.split('L').map(point => point.split(' ').map(Number))}));
+      for (const [i, a] of wires.entries()) for (const b of wires.slice(i + 1)) if (a.net !== b.net) assert.ok(!meet(a, b), `${key} ${a.net} 碰到 ${b.net}`);
+      for (const part of circuit.parts) for (const pin of part.kind === 'cap' ? ['p', 'n'] : ['d', 'g', 's']) { const at = new RegExp(`data-pin="${part.id}\\.${pin}".*?cx="(\\S+?)" cy="(\\S+?)"`).exec(svg); assert.deepEqual([...new Set(wires.filter(wire => within([Number(at[1]), Number(at[2])], wire)).map(wire => wire.net))], [part[pin]], `${key} ${part.id}.${pin}`); }
+      // 每條線自己要連成一片；D 分成兩片，各寫一次 D（第一級輸出、反相器輸入）。VDD 和地用符號表示，不算。
+      const pieces = net => { const left = wires.filter(wire => wire.net === net); let count = 0; while (left.length) { const reached = [left.shift()]; count++; for (const wire of reached) for (const next of [...left]) if (meet(wire, next)) { reached.push(next); left.splice(left.indexOf(next), 1); } } return count; };
+      assert.deepEqual(['D', 'X', 'F', 'O'].map(pieces), [2, 1, 1, 1], key); assert.equal(svg.match(/>D</g).length, 2); assert.equal(svg.match(/>O</g).length, 1);
+      const green = wires.filter(wire => wire.green); assert.equal(green.length, key === 'hold' ? 0 : 1); assert.equal(svg.includes('Mkeep'), key !== 'hold');
+      if (green.length) { const right = Math.max(...green[0].points.map(([x]) => x)); assert.equal(green[0].net, 'O'); assert.ok(wires.every(wire => wire.green || wire.points.every(([x]) => x < right - 8)), '綠線要在最右側'); assert.match(svg, new RegExp(`stroke="${COLORS.green}"[^>]*data-feedback="MK"`)); }
+      // 320 px 的手機（欄寬 288）字不小於 10 px。
+      const width = Number(/viewBox="0 0 (\S+)/.exec(svg)[1]); assert.equal(Math.min(14, ...[...svg.matchAll(/font-size="(\d+)"/g)].map(match => Number(match[1]))), 14); assert.ok(14 * 288 / width >= 10, `${width}`);
+      // 圖上的字：寬度和電容照定義，B＝0 是這個條件的真實輸入，¬CLK 在每個轉折點都和 CLK 相反。
+      for (const text of ['Mreset', 'B＝0', '¬CLK', '15 fF', '10 fF', '5 fF', '2 µm', '1 µm', ...(green.length ? ['0.15 µm'] : [])]) assert.ok(svg.includes(`>${text}<`), `${key} ${text}`);
+      const signal = id => circuit.stimuli.find(item => item.id === id), clock = signal('VCLK').pwl, reset = signal('VRST').pwl, at = (list, time) => { const ns = text => Number(String(text).replace('n', '')), next = list.findIndex(([t]) => ns(t) >= time); if (next < 0) return list.at(-1)[1]; if (!next) return list[0][1]; const [[a, u], [b, v]] = [list[next - 1], list[next]]; return u + (v - u) * (time - ns(a)) / (ns(b) - ns(a)); };
+      assert.equal(signal('VB').dc, 0); for (const time of [0, .5, 1, 1.01, 1.02, 3, 5, 5.01, 5.02, 6]) assert.ok(Math.abs(at(clock, time) + at(reset, time) - 1.8) < 1e-9, String(time));
+      assert.ok(page.includes(`data-elab="charge-sharing#${key === 'hold' ? 'wiring' : 'keeper'}"`)); assert.ok(page.includes(`/measurements/${spec.file}">開啟原尺寸圖</a>`)); const saved = readFileSync(new URL(`digital-integrated-circuits/measurements/${spec.file}`, site), 'utf8'); assert.match(saved, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="[^"]+" role="img"/); assert.equal(saved.includes('data-feedback'), key !== 'hold');
+    }
+    // 課文的字：綠線、Mkeep、Mreset、15 fF、10 fF。
+    for (const text of ['右側綠線由反相器輸出 O 接回 Mkeep 的閘極', '另有一顆 NMOS（Mreset），在預充時清除 X', '令 D 的電容為 15 fF', 'X 的電容為 10 fF', '加 0.15 µm 的 PMOS keeper']) assert.ok(page.includes(text), text);
+    // 不是一圈回授就不畫；寫錯的名稱要擋下。
+    const loop = (work, id = 'MK') => () => feedbackLoop(resolve(change(work, sharing), {}, 'hold-keeper'), id), patch = d => d.cases['hold-keeper'].parts[0];
+    assert.equal(feedbackLoop(resolve(sharing, {}, 'hold-keeper'), 'MK').to.out, 'O'); assert.throws(loop(() => {}, 'MPRE'), /沒有和後一級接成一圈/); assert.throws(loop(d => { patch(d).g = 'A'; }), /沒有和後一級接成一圈/); assert.throws(loop(d => { d.parts.find(part => part.id === 'MBN').g = 'X'; }), /沒有和後一級接成一圈/); assert.throws(loop(d => { patch(d).d = 'X'; }), /沒有和後一級接成一圈/);
+    const bad = (work, message) => assert.throws(() => resolve(change(work, sharing), {}, 'hold-keeper'), message);
+    bad(d => { d.figures.keeper.feedback = 'MU'; }, /一顆 PMOS/); bad(d => { d.figures.keeper.feedback = 'MZ'; }, /一顆 PMOS/); bad(d => { d.figures.keeper.gates = true; }, /一顆 PMOS/); bad(d => { d.figures.keeper.names.MZ = 'x'; }, /找不到元件 MZ/); bad(d => { d.figures.keeper.large = 1; }, /large 要寫 true/);
+  },
   '取樣線標在對的時刻，分列的訊號不互相蓋住': async () => {
     const single = load('pass-gate'), mux = load('tg-mux2'), marks = svg => [...svg.matchAll(/<circle cx="(\S+?)" cy="(\S+?)" r="4\.4" fill="(\S+?)"/g)].map(match => [Number(match[1]), Number(match[2]), match[3]]), at = svg => Number(/<path d="M(\S+) [^>]*data-at=/.exec(svg)[1]);
     const wave = await transient(resolve(single)), svg = waveSvg([wave], single.figures.wave).svg, axis = ticks(svg), volts = y => (axis['0.0'] - y) / (axis['0.0'] - axis['1.8']) * 1.8, x = 40 + 308 * 3 / 7;
@@ -320,7 +348,7 @@ const checks = {
       fails(html.replace(first, `<!-- ${first.replace(/<!--.*?-->/g, '')} -->`), /少了 1 個圖/); fails(html.replace(first, first + first), /多了 1 個圖/);
       if (number) fails(html.replace(number, number.replace(/>([^<]*)</, '><b>$1</b><')), /少了 1 個數字/); if (number) fails(html.replace(number, number.replace('data-elab-value="', 'data-elab-value="x')), /少了 1 個數字.*多了 1 個數字/);
     }
-    assert.equal(removed, 30 + 64 + 19); assert.match(compareBindings('new/index.html', '').join(), /沒有這一頁/);
+    assert.equal(removed, 32 + 64 + 19); assert.match(compareBindings('new/index.html', '').join(), /沒有這一頁/);
   },
   '減點後的折線不離開原本的波形，垂直突波也留著': async () => {
     for (const [def, key, trace, window] of [[sharing, 'hold-keeper', 'v(D)', ['0n', '6n']], [load('domino-cascade'), 'direct', 'v(D2)', ['0n', '6n']], [coupled(1.8, 0), undefined, 'v(Y)', ['0.95n', '1.3n']]]) {
