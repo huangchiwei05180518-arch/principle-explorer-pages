@@ -2,6 +2,7 @@
 // 每份定義的每個條件，都和舊實驗頁的網表各跑一次。時間點和每條線的電壓要逐位元相同，讀值也要和舊頁的算法相同。
 import {readFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
+import {muxDeck} from '../../site/courses/labs/cmos/device-tests/mux.mjs';
 import {simulate} from '../../site/courses/labs/cmos/spice-session.mjs';
 import {caseKeys, resolve} from '../../site/courses/labs/elab/definition.mjs';
 import {measure, transient} from '../../site/courses/labs/elab/simulate.mjs';
@@ -23,6 +24,7 @@ const share = {dMin: lowest, d48: volt('d', 4.8), o48: volt('o', 4.8), tD: delay
 const cascade = {early: volt('d2', 1.8), end: volt('d2', 4.8)}, and = {w4: volt('w', 4.8), x4: volt('x', 4.8), y4: volt('y', 4.8), z4: volt('z', 4.8), zUp: old => cross(old, 'z', .9, true) * 1e9 || undefined};
 const order = net => ({tPHL: delay(net, 'y', false), x0: volt('nint1', .99)});
 const couple = {tp: delay('a', 'y', true), yLow: old => Math.min(...old.get('v(y)').filter((_, i) => old.get('time')[i] >= .9e-9 && old.get('time')[i] <= 1.6e-9))}, sizes = {tp: delay('a', 'y', false)};
+const through = {n3: volt('yn', 3), t3: volt('yt', 3), n6: volt('yn', 6), t6: volt('yt', 6)}, mux = {y2: volt('y', 2), y5: volt('y', 5)};
 // 定義 → 條件 → [舊網表, 讀值算法, 舊網路名 → 新網路名]
 const lessons = {
   'nand-order': {'a-last': [nand('A'), order('a'), {nint1: 'X'}], 'b-last': [nand('B'), order('b'), {nint1: 'X'}], 'a-last-cx': [nand('A', true), order('a'), {nint1: 'X'}], 'b-last-cx': [nand('B', true), order('b'), {nint1: 'X'}]},
@@ -33,6 +35,8 @@ const lessons = {
   'domino-fig928': {'abc-high': [deck(a5['domino-fig928-abc-high']), and], 'c-low': [deck(a5['domino-fig928-c-low']), and]},
   'line-coupling': Object.fromEntries(['same', 'quiet', 'opposite'].map(key => [key, [deck(a4['coupling-' + key]), couple]])),
   'branch-sizing': {unit: [deck(a4['sizing-unit']), sizes], equal: [deck(a4['sizing-equal-effort']), sizes]},
+  'pass-gate': {'': [read('cmos/device-tests/pass-gate.cir'), through]},
+  'tg-mux2': {d01: [muxDeck('01'), mux], d10: [muxDeck('10'), mux]},
 };
 const problems = [];
 let cases = 0, numbers = 0, readings = 0;

@@ -187,6 +187,7 @@ const lessons = [
   {page: 'domino-cascade', figures: 1, numbers: ['1.53', '0.93', '0.07'], labs: {'domino-fig927': {'': '1.055 ns 的 X 1.53 V 1.055 ns 的 Y 0.93 V 4.8 ns 的 Y 0.07 V'}, 'domino-fig928': {'abc-high': '4.8 ns 的 X 1.800 V 4.8 ns 的 Y 0.000 V 4.8 ns 的 Z 1.800 V', 'c-low': '4.8 ns 的 Y 1.800 V 4.8 ns 的 Z 0.000 V'}, 'domino-cascade': {direct: '1.8 ns 的 D2 0.000 V 4.8 ns 的 D2 0.000 V', buffered: '1.8 ns 的 D2 1.800 V 4.8 ns 的 D2 0.000 V', idle: '1.8 ns 的 D2 1.800 V 4.8 ns 的 D2 1.800 V'}}},
   {page: 'interconnect-coupling', figures: 1, numbers: ['17.26 ps', '41.59 ps', '58.85 ps'], labs: {'line-coupling': {same: 'A 到 Y 的延遲 17.26 ps 最低的 Y 0.000 V', quiet: 'A 到 Y 的延遲 41.59 ps 最低的 Y 0.000 V', opposite: 'A 到 Y 的延遲 58.85 ps 最低的 Y -0.560 V'}}},
   {page: 'branched-gate-sizing', figures: 1, numbers: ['218.94 ps', '133.38 ps'], labs: {'branch-sizing': {unit: 'A 到 Y 的延遲 218.94 ps', equal: 'A 到 Y 的延遲 133.38 ps'}}},
+  {page: 'transmission-gate-mux', figures: 4, waves: 2, numbers: ['1.32 V', '1.80 V'], labs: {'pass-gate': {'': '3 ns 的 YN 1.32 V 3 ns 的 YT 1.80 V 6 ns 的 YN 0.00 V 6 ns 的 YT 0.00 V'}, 'tg-mux2': {d01: '2 ns 的 Y 0.00 V 5 ns 的 Y 1.80 V', d10: '2 ns 的 Y 1.80 V 5 ns 的 Y 0.00 V'}}},
 ];
 async function lesson(item, width) {
   const lost = [], ok = (name, condition, detail) => { name = `${item.page} ${width}px ${name}`; check(name, condition, detail); if (!condition) lost.push(name); };
@@ -194,7 +195,7 @@ async function lesson(item, width) {
   const squeeze = async where => { const extra = await overflow(page); ok(where + '橫溢', extra <= 0, extra); };
   await page.goto(url);
   ok('課文圖都看得到', await page.locator('[data-elab] > svg[role=img]:visible').count() === item.figures, await page.locator('[data-elab] > svg[role=img]:visible').count());
-  ok('課文圖寬與字級', fits(await sizes(page), item.figures, width), JSON.stringify(await sizes(page)));
+  ok('課文圖寬與字級', fits(await sizes(page), item.waves ?? item.figures, width), JSON.stringify(await sizes(page)));
   ok('課文數字', String(await seen(page)) === String(item.numbers), await seen(page)); await squeeze('課文');
   if (shots) for (const [index, figure] of (await page.locator('[data-elab]').all()).entries()) await figure.screenshot({path: path.join(shots, `${item.page}-figure${index + 1}-${width}.png`)});
   for (const [id, cases] of Object.entries(item.labs)) {
@@ -210,7 +211,7 @@ async function lesson(item, width) {
       ok(`${id} ${key} 測項`, /^(\d+)／\1 通過$/.test(await text(page, '#verdict')), await text(page, '#verdict') + await text(page, '#tests')); await squeeze(`${id} ${key} 測試`);
       await tab('sch'); await page.waitForTimeout(50); ok(`${id} ${key} 電路圖`, await page.locator('#schematic svg').isVisible() && !/\d{5}/.test(await text(page, '#schematic'))); await squeeze(`${id} ${key} 電路`); await snap(page, `${id}-${key || 'only'}-sch-${width}`);
     }
-    if (item.page === 'dynamic-charge-sharing') ok(id + ' 舊實驗連結跟著條件換', old.size === keys.length, [...old].join());
+    if (['charge-sharing', 'tg-mux2'].includes(id)) ok(id + ' 舊實驗連結跟著條件換', old.size === keys.length, [...old].join());
     await tab('lay'); ok(id + ' 版圖有圖或說明原因', await page.locator('#layout svg').isVisible() || /級|閘極/.test(await text(page, '#layout')), await text(page, '#layout')); await squeeze(id + ' 版圖');
     const last = keys.at(-1);
     if (last) {
@@ -248,6 +249,9 @@ async function oldPages() {
   for (const [name, wants] of Object.entries({coupling: {same: '17.26', quiet: '41.59', opposite: '58.85'}, sizing: {unit: '218.94', 'equal-effort': '133.38'}})) {
     await page.goto(`${labs}?experiment=${name}`);
     for (const [key, want] of Object.entries(wants)) { await page.selectOption('#a4-case', key); const found = await page.waitForFunction(want => document.querySelector('#a4-delay')?.textContent.includes(want), want, {timeout: 20000}).then(() => true, () => false); ok(`舊頁 ${name} ${key}`, found, await text(page, '#a4-delay')); }
+  }
+  for (const [query, box, want] of [['pass-gate&passAt=3', '#device-tests-nm', '1.3167 V'], ['pass-gate&passAt=3', '#device-tests-tg', '1.80'], ['tg-mux&muxInputs=01&muxS=0', '#device-tests-mux-reading', '讀值 0.00'], ['tg-mux&muxInputs=01&muxS=1', '#device-tests-mux-reading', '讀值 1.80'], ['tg-mux&muxInputs=10&muxS=0', '#device-tests-mux-reading', '讀值 1.80']]) {
+    await page.goto(`${labs}?experiment=${query}`); const found = await page.waitForFunction(({box, want}) => document.querySelector(box)?.textContent.includes(want), {box, want}, {timeout: 20000}).then(() => true, () => false); ok(`舊頁 ${query} ${box}`, found, await text(page, box));
   }
   await page.context().close(); console.log(`舊實驗頁讀值：${bad ? '有失敗' : '通過'}（${total} 組條件）`);
 }

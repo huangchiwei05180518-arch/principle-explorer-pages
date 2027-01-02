@@ -30,11 +30,11 @@ const solve = (id, values = {}, name) => {
   if (!waves.has(key)) waves.set(key, transient(resolve(get(id), values, name)));
   return waves.get(key);
 };
-async function figure(reference) {
+async function figure(reference, lesson) {
   const [id, name] = reference.split('#'), def = get(id), spec = def.figures?.[name];
   if (!spec) throw Error(`${id} 沒有名為 ${name} 的圖`);
   const circuit = resolve(def, {}, spec.case);
-  if (spec.view === 'schematic') return schematicSvg(circuit, {alt: spec.alt, row: ROW}).svg;
+  if (spec.view === 'schematic') return schematicSvg(circuit, {...spec, row: ROW, shown: lesson ? WAVE : 0}).svg;
   if (spec.view === 'layout') {
     const drawn = layoutSvg(circuit, spec);
     if (drawn.reason) throw Error(`${reference}：${drawn.reason}`);
@@ -81,7 +81,7 @@ for (const file of readdirSync(site, {recursive: true}).filter(name => name.ends
   try {
     let after = await replaceAll(before, /(<figure\b[^>]*\bdata-elab="([^"]+)"[^>]*>)(.*?)(<\/figure>)/gs, async ([, open, reference, inner, close]) => {
       figures++;
-      return `${open}<!-- elab:start -->${await figure(reference)}<!-- elab:end -->${inner.replace(/<!-- elab:start -->.*?<!-- elab:end -->/s, '')}${close}`;
+      return `${open}<!-- elab:start -->${await figure(reference, file.startsWith('digital-integrated-circuits'))}<!-- elab:end -->${inner.replace(/<!-- elab:start -->.*?<!-- elab:end -->/s, '')}${close}`;
     });
     after = await replaceAll(after, /(<span\b[^>]*\bdata-elab-value="([^"]+)"[^>]*>)[^<]*(<\/span>)/g, async ([whole, open, reference, close]) => {
       values++;

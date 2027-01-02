@@ -5,7 +5,7 @@ import {runDeck, simulate} from '../../site/courses/labs/cmos/spice-session.mjs'
 import {bindingsOf, compareBindings, expected, leftovers, waiting} from './bindings.mjs';
 import {caseKeys, decode, encode, flatten, resolve} from '../../site/courses/labs/elab/definition.mjs';
 import {checkLayout, layoutSvg, planLayout} from '../../site/courses/labs/elab/layout.mjs';
-import {chain, schematicSvg} from '../../site/courses/labs/elab/schematic.mjs';
+import {chain, passes, schematicSvg} from '../../site/courses/labs/elab/schematic.mjs';
 import {measure, runTests, transient} from '../../site/courses/labs/elab/simulate.mjs';
 import {thin} from '../../site/courses/labs/elab/svg.mjs';
 import {waveSvg} from '../../site/courses/labs/elab/wave.mjs';
@@ -134,16 +134,48 @@ const checks = {
     for (const parts of [[r('R1', 'A', 'Y'), r('R2', 'A', 'Z'), c('C1', 'Y')], [r('R1', 'A', 'Y'), c('C1', 'A')], [r('R1', 'A', 'Y'), c('C1', 'A', 'Y')], [r('R1', 'A', 'Y'), r('R2', 'Y', '0')], [r('R1', 'A', 'N'), c('C1', 'N')], [r('R1', 'A', 'X'), r('R2', 'X', 'Y'), r('R3', 'Y', 'A')]]) { const circuit = rc(parts); assert.equal(chain(circuit), null, JSON.stringify(parts)); for (const part of parts) assert.match(schematicSvg(circuit).svg, new RegExp(`>${part.id}<`)); }
     assert.equal(chain(resolve(load('branch-sizing'))), null);
   },
+  '傳輸閘照接線畫：並聯、共用輸出、閘極接對控制線': () => {
+    const mos = (id, d, g, s) => ({id, kind: id[1] === 'P' ? 'pmos' : 'nmos', d, g, s, b: id[1] === 'P' ? 'VDD' : '0', w: 1, l: .18}), cut = (parts, nets, work) => resolve(change(def => work?.(def), {v: 1, id: 'pass', title: 'pass', use: 'teach-180@1', parts, stimuli: [{id: 'VDD', p: 'VDD', dc: 1.8, supply: true}, ...nets.map(net => ({id: 'V' + net, p: net, dc: 0}))], runs: {tran: {step: '5p', stop: '1n'}}}));
+    const within = ([x, y], {points}) => points.slice(1).some(([bx, by], i) => { const [ax, ay] = points[i]; return x >= Math.min(ax, bx) - .01 && x <= Math.max(ax, bx) + .01 && y >= Math.min(ay, by) - .01 && y <= Math.max(ay, by) + .01; }), meet = (a, b) => a.points.some(point => within(point, b)) || b.points.some(point => within(point, a));
+    const check = (circuit, joined) => {
+      const svg = schematicSvg(circuit).svg, live = schematicSvg(circuit, {live: true}).svg, wires = [...svg.matchAll(/<path d="M([^"]+)"[^>]*data-net="([^"]+)"/g)].map(([, d, net]) => ({net, points: d.split('L').map(point => point.split(' ').map(Number))}));
+      for (const [i, a] of wires.entries()) for (const b of wires.slice(i + 1)) if (a.net !== b.net) assert.ok(!meet(a, b), `${a.net} 碰到 ${b.net}`);
+      for (const net of joined) { const own = wires.filter(wire => wire.net === net), reached = [own[0]]; for (const wire of reached) for (const next of own) if (!reached.includes(next) && meet(wire, next)) reached.push(next); assert.equal(reached.length, own.length, net + ' 斷開'); }
+      for (const part of circuit.parts) for (const pin of part.kind === 'cap' ? ['p', 'n'] : ['d', 'g', 's']) { const at = new RegExp(`data-pin="${part.id}\\.${pin}".*?cx="(\\S+?)" cy="(\\S+?)"`).exec(live); assert.ok(at, part.id + pin); assert.deepEqual([...new Set(wires.filter(wire => within([Number(at[1]), Number(at[2])], wire)).map(wire => wire.net))], [part[pin]], `${part.id}.${pin}`); }
+    };
+    const single = load('pass-gate'), mux = load('tg-mux2'); check(resolve(single), ['D', 'YN', 'YT']); for (const key of caseKeys(mux)) check(resolve(mux, {}, key), ['D0', 'D1', 'Y']);
+    assert.deepEqual(passes(resolve(mux)).map(({from, to, nmos, pmos}) => [from, to, nmos.id, pmos.id]), [['D0', 'Y', 'MN0', 'MP0'], ['D1', 'Y', 'MN1', 'MP1']]);
+    // 源極和汲極對調、只有 PMOS、三選一也畫得出來。
+    check(cut([mos('MN1', 'A', 'G', 'Y'), mos('MP1', 'Y', 'H', 'B'), mos('MN2', 'Y', 'H', 'C'), mos('MP2', 'C', 'G', 'Y')], ['A', 'B', 'C', 'G', 'H']), ['A', 'B', 'C', 'Y']);
+    // 不是這種接法就退回逐個畫，元件一個都不能少。
+    for (const [parts, nets, work] of [[[mos('MN1', 'A', 'G', 'X'), mos('MN2', 'X', 'G', 'Y')], ['A', 'G']], [[mos('MN1', 'A', 'G', 'B')], ['A', 'B', 'G']], [[mos('MN1', 'Y', 'G', '0')], ['G']], [[mos('MN1', 'A', 'G', 'Y')], ['A', 'G'], def => { def.parts[0].b = 'A'; }], [[mos('MN1', 'A', 'G', 'Y'), mos('MN2', 'B', 'G', 'Y'), mos('MN3', 'A', 'G', 'Z')], ['A', 'B', 'G']]]) { const circuit = cut(parts, nets, work); assert.equal(passes(circuit), null, JSON.stringify(parts)); for (const part of parts) assert.match(schematicSvg(circuit).svg, new RegExp(`>${part.id}<`)); }
+    for (const def of [inverter, order, sharing, shifter, load('domino-cascade')]) assert.equal(passes(resolve(def)), null, def.id);
+    const named = schematicSvg(resolve(mux), mux.figures.circuit).svg; assert.match(named, />S̄</); assert.doesNotMatch(named, />SB</); assert.match(named, /data-net="SB"/); assert.match(schematicSvg(resolve(mux)).svg, />SB</);
+  },
+  '取樣線標在對的時刻，分列的訊號不互相蓋住': async () => {
+    const single = load('pass-gate'), mux = load('tg-mux2'), marks = svg => [...svg.matchAll(/<circle cx="(\S+?)" cy="(\S+?)" r="4\.4" fill="(\S+?)"/g)].map(match => [Number(match[1]), Number(match[2]), match[3]]), at = svg => Number(/<path d="M(\S+) [^>]*data-at=/.exec(svg)[1]);
+    const wave = await transient(resolve(single)), svg = waveSvg([wave], single.figures.wave).svg, axis = ticks(svg), volts = y => (axis['0.0'] - y) / (axis['0.0'] - axis['1.8']) * 1.8, x = 40 + 308 * 3 / 7;
+    assert.ok(Math.abs(at(svg) - x) < .01); assert.deepEqual(marks(svg).map(mark => [Math.abs(mark[0] - x) < .01, mark[2]]), [[true, '#b4540a'], [true, '#1c7a5c']]);
+    for (const [index, name] of ['n3', 't3'].entries()) assert.ok(Math.abs(volts(marks(svg)[index][1]) - measure(wave, name).value) < .002); assert.match(svg, />3 ns</);
+    const dashed = trace => new RegExp(`stroke-dasharray="[^"]+" data-trace="v\\(${trace}\\)"`).test(svg); assert.deepEqual(['D', 'YN', 'YT'].map(dashed), [true, false, false]); // 圖說：只有輸入是灰色虛線
+    const rows = waveSvg([await transient(resolve(mux))], mux.figures.wave).svg, spans = ['D0', 'D1', 'S', 'Y'].map(net => { const ys = drawn(rows, `v(${net})`)[0].map(point => point[1]); return [Math.min(...ys), Math.max(...ys)]; });
+    spans.slice(1).forEach(([low], i) => assert.ok(low > spans[i][1] + 5, JSON.stringify(spans))); assert.equal(marks(rows).length, 1); for (const net of ['D0', 'D1', 'S', 'Y']) assert.match(rows, new RegExp(`>${net}<`));
+    for (const work of [def => { def.figures.wave.at = ['8n']; }, def => { def.figures.wave.rows = 1; }, def => { def.figures.wave.colors['v(D)'] = 'pink'; }, def => { def.figures.circuit.labels = {NOPE: 'x'}; }]) assert.throws(() => resolve(change(work, single)));
+  },
   '漏接或接錯會被測項抓到': async () => {
     const coupling = load('line-coupling'), sizing = load('branch-sizing'), verdict = async (def, key, work = () => {}) => { const copy = structuredClone(def); work(copy); return (await runTests(copy.tests.filter(test => test.case === key), at => resolve(copy, at, key))).every(item => item.pass); };
     for (const key of caseKeys(coupling)) assert.equal(await verdict(coupling, key), true, key); for (const key of caseKeys(sizing)) assert.equal(await verdict(sizing, key), true, key);
     assert.equal(await verdict(coupling, 'opposite', def => def.parts.splice(2, 1)), false); assert.equal(await verdict(coupling, 'opposite', def => { def.parts[2].n = '0'; }), false); assert.equal(await verdict(coupling, 'opposite', def => { delete def.cases.opposite.stimuli; }), false);
     assert.equal(await verdict(sizing, 'equal', def => { delete def.cases.equal.parts; }), false);
+    const single = load('pass-gate'), mux = load('tg-mux2'), all = async (def, key, work = () => {}) => { const copy = structuredClone(def); work(copy); return (await runTests(flatten(copy, key).tests, at => resolve(copy, at, key))).every(item => item.pass); }, part = (def, id) => def.parts.find(item => item.id === id);
+    assert.equal(await all(single), true); for (const key of caseKeys(mux)) assert.equal(await all(mux, key), true, key);
+    assert.equal(await all(single, undefined, def => { part(def, 'MP2').g = 'VDD'; }), false); assert.equal(await all(single, undefined, def => { part(def, 'MN1').kind = 'pmos'; part(def, 'MN1').g = '0'; part(def, 'MN1').b = 'VDD'; }), false);
+    for (const key of caseKeys(mux)) { assert.equal(await all(mux, key, def => { part(def, 'MN1').g = 'SB'; part(def, 'MP1').g = 'S'; }), false); assert.equal(await all(mux, key, def => { part(def, 'MP0').g = 'SB'; }), false, key); assert.equal(await all(mux, key, def => { part(def, 'MN1').s = part(def, 'MP1').s = 'D0'; }), false); }
   },
-  '有條件的定義也能放進網址': async () => { for (const def of [order, sharing, shifter, load('domino-cascade'), load('domino-fig928'), load('line-coupling'), load('branch-sizing')]) for (const key of caseKeys(def)) { const {figures, ...flat} = flatten(def, key), code = await encode(flat); assert.ok(code.length < 1900, `${def.id} ${key} ${code.length}`); assert.deepEqual(await decode(code), flat); } },
+  '有條件的定義也能放進網址': async () => { for (const def of [order, sharing, shifter, load('domino-cascade'), load('domino-fig928'), load('line-coupling'), load('branch-sizing'), load('tg-mux2')]) for (const key of caseKeys(def)) { const {figures, ...flat} = flatten(def, key), code = await encode(flat); assert.ok(code.length < 1900, `${def.id} ${key} ${code.length}`); assert.deepEqual(await decode(code), flat); } },
   '課文少了任何一個圖、數字或連結都會被擋下': () => {
     const site = new URL('../../site/', import.meta.url), figure = /<figure\b[^>]*\bdata-elab="[^"]+"[^>]*>.*?<\/figure>/gs, value = /<span\b[^>]*\bdata-elab-value="[^"]+"[^>]*>([^<]*)<\/span>/g, link = /<a\b[^>]*\/elab\/\?[^>]*>[^<]*<\/a>/g;
-    const pages = Object.keys(expected); assert.equal(pages.length, 8); let removed = 0;
+    const pages = Object.keys(expected); assert.equal(pages.length, 9); let removed = 0;
     for (const page of pages) {
       const html = readFileSync(new URL(page, site), 'utf8'), wanted = expected[page], fails = (text, message) => assert.match(compareBindings(page, text).join('；'), message, page);
       assert.deepEqual(compareBindings(page, html), []);
@@ -159,7 +191,7 @@ const checks = {
       fails(html.replace(first, `<!-- ${first.replace(/<!--.*?-->/g, '')} -->`), /少了 1 個圖/); fails(html.replace(first, first + first), /多了 1 個圖/);
       fails(html.replace(number, number.replace(/>([^<]*)</, '><b>$1</b><')), /少了 1 個數字/); fails(html.replace(number, number.replace('data-elab-value="', 'data-elab-value="x')), /少了 1 個數字.*多了 1 個數字/);
     }
-    assert.equal(removed, 16 + 49 + 10); assert.match(compareBindings('new/index.html', '').join(), /沒有這一頁/);
+    assert.equal(removed, 20 + 51 + 12); assert.match(compareBindings('new/index.html', '').join(), /沒有這一頁/);
   },
   '減點後的折線不離開原本的波形，垂直突波也留著': async () => {
     for (const [def, key, trace, window] of [[sharing, 'hold-keeper', 'v(D)', ['0n', '6n']], [load('domino-cascade'), 'direct', 'v(D2)', ['0n', '6n']], [coupled(1.8, 0), undefined, 'v(Y)', ['0.95n', '1.3n']]]) {
@@ -189,7 +221,7 @@ const checks = {
       const [, width, height, shown, tall] = /viewBox="0 0 (\S+) (\S+)" width="(\S+)" height="(\S+)"/.exec(svg).map(Number), small = Math.min(...[...svg.matchAll(/font-size="(\d+)"/g)].map(match => Number(match[1])));
       assert.equal(shown, 480, page); assert.equal(small * shown / width, 16); assert.ok(Math.abs(tall / height - shown / width) < .001); assert.match(svg, /max-width:100%/); count++;
     }
-    assert.equal(count, 14);
+    assert.equal(count, 16);
   },
   '換成平台圖後留著舊圖會被擋下，還沒對應的圖位會列出來': () => {
     const platform = '<!-- elab:start --><svg></svg><!-- elab:end -->', figure = (attr, inner) => `<figure ${attr}>${inner}<figcaption>圖說</figcaption></figure>`, bound = inner => figure('data-elab="x#y"', inner), caught = (html, why) => assert.match(leftovers(html).join(), /x#y.*舊圖/, why), clean = html => assert.deepEqual(leftovers(html), []);

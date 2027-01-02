@@ -4,9 +4,9 @@ import {analyse} from './topology.mjs';
 import {attrs,dot,esc,label,line,rect,sheet,wide,INK,MUTED} from './svg.mjs';
 const H=84,middle={'text-anchor':'middle'},end={'text-anchor':'end'};
 const amount=part=>withUnit(parseFloat(part.spice.value),part.kind==='res'?part.spice.value.endsWith('k')?'kohm':'ohm':part.spice.value.endsWith('p')?'pF':'fF');
-const show=net=>net==='0'?'地':net, sized=part=>`W ${withUnit(parseFloat(part.spice.w),'um')}`;
+const plain=net=>net==='0'?'地':net, sized=part=>`W ${withUnit(parseFloat(part.spice.w),'um')}`;
 // 通道左邊要放閘極和它的線名，右邊要放元件名和尺寸；兩顆並排時至少要隔這麼遠，字才不會疊在一起。
-const leftOf=part=>53+wide(show(part.g)), rightOf=part=>8+Math.max(wide(part.id),wide(sized(part),12));
+const rightOf=part=>8+Math.max(wide(part.id),wide(sized(part),12));
 // 並排的電容要隔多遠，才放得下名稱和容值。
 const spread=caps=>Math.max(72,...caps.map(part=>Math.ceil(34+Math.max(wide(part.id),wide(amount(part),12)))));
 // 沒有電晶體的電阻電容線：電阻從訊號源一顆接一顆排開，電容都掛在電阻後面的節點上。回傳每個節點和它的電阻、電容；不是這種接法就回傳 null。
@@ -31,9 +31,27 @@ export function chain(circuit){
  }
  return nodes;
 }
-// live=true 時加上可點的接腳（給編輯用）；文章裡的靜態圖不加。row 是一列最寬多少，放不下的級排到下一列。
-export function schematicSvg(circuit,{alt,live=false,row=Infinity}={}){
- const {stages,loose,reasons}=analyse(circuit), pins=[];
+// 傳輸電晶體：訊號從源極和汲極之間穿過。同兩端的一顆 NMOS 加一顆 PMOS 合成一條支路（傳輸閘），同一個輸出的支路排在一起。
+// 回傳由上到下的支路 {from,to,nmos,pmos}；有一顆電晶體不是這種接法就回傳 null。
+export function passes(circuit,{stages,loose}=analyse(circuit)){
+ const driven=new Set(circuit.stimuli.map(item=>item.p)), rails=new Set(['0',...circuit.supply]), outs=new Set(stages.map(stage=>stage.out)), rows=[];
+ const source=net=>driven.has(net)||outs.has(net);
+ for(const part of loose){
+  const [from,to]=source(part.d)?[part.d,part.s]:[part.s,part.d];
+  if(!source(from)||source(to)||rails.has(from)||rails.has(to)||(part.kind==='nmos'?part.b!=='0':!circuit.supply.includes(part.b)))return null;
+  const same=rows.find(row=>row.from===from&&row.to===to&&!row[part.kind]);
+  if(same)same[part.kind]=part;else rows.push({from,to,[part.kind]:part});
+ }
+ if(!rows.length)return null;
+ const order=key=>[...new Set(rows.map(row=>row[key]))], first=order('to');
+ rows.sort((a,b)=>first.indexOf(a.to)-first.indexOf(b.to));
+ // 同一個輸入的支路也要相鄰，左邊的線才不會穿過別的支路。
+ const ends=rows.map(row=>row.from);
+ return ends.some((net,index)=>ends.indexOf(net)!==index&&ends[index-1]!==net)?null:rows;
+}
+// labels 可以換掉圖上顯示的線名，例如 SB 顯示成 S̄；接線仍照原本的名字。shown 是課文裡最寬幾 px，字放大到和波形圖差不多。live=true 時加上可點的接腳（給編輯用）；文章裡的靜態圖不加。row 是一列最寬多少，放不下的級排到下一列。
+export function schematicSvg(circuit,{alt,live=false,row=Infinity,labels={},shown=0}={}){
+ const {stages,loose,reasons}=analyse(circuit), pins=[], show=net=>labels[net]??plain(net), leftOf=part=>53+wide(show(part.g));
  let W=128;
  const wire=(net,...points)=>line(points,{'data-net':net});
  const pin=(part,name,x,y)=>{if(live)pins.push(`<g class="pin" tabindex="0" role="button" data-pin="${esc(part.id+'.'+name)}" aria-label="${esc(`${part.id} ${PIN_NAMES[name]}，接 ${show(part[name])}`)}"><circle${attrs({cx:x,cy:y,r:15,fill:'transparent'})}/><circle class="pin-dot"${attrs({cx:x,cy:y,r:4.5})}/></g>`);};
@@ -145,8 +163,42 @@ export function schematicSvg(circuit,{alt,live=false,row=Infinity}={}){
   });
   body+=part;height=low;
  }
+ // 傳輸電晶體橫著畫：輸入在左、輸出在右，NMOS 的閘極朝上、PMOS 的閘極朝下。
+ const through=passes(circuit,{stages,loose});
+ if(through){
+  const edge=Math.ceil(16+Math.max(...through.map(item=>wide(show(item.from))))), bus=edge+18, enter=bus+22, center=enter+44, right=Math.ceil(28+Math.max(...through.flatMap(item=>[item.nmos,item.pmos]).filter(Boolean).flatMap(part=>[wide(part.id),wide(sized(part),12)])));
+  const leave=center+Math.max(56,right+10), join=leave+22, base=height?height+16:8;
+  const across=(part,from,to,y,x0,x1)=>{
+   const up=part.kind==='nmos'?-1:1, a=part.d===from?'d':'s', b=a==='d'?'s':'d', bar=y+up*18, gate=y+up*25, tip=y+up*(up<0?40:44);
+   pin(part,a,center-34,y);pin(part,b,center+34,y);pin(part,'g',center,tip);
+   return `<g data-part="${esc(part.id)}">`+wire(from,[x0,y],[center-18,y],[center-18,bar])+wire(to,[center+18,bar],[center+18,y],[x1,y])+line([[center-22,bar],[center+22,bar]],{'stroke-width':3.4,'data-channel':part.id})+line([[center-15,gate],[center+15,gate]],{'stroke-width':2.6})
+    +(up>0?`<circle${attrs({cx:center,cy:y+30,r:4.4,fill:'#fff',stroke:INK,'stroke-width':1.8})}/>`:'')+wire(part.g,[center,up>0?y+35:gate],[center,tip])
+    +`<path class="flow" data-flow="${esc(part.id)}" data-upper="${a}"${attrs({d:`M${x0+2} ${y}H${center-18}V${bar-up*6}H${center+18}V${y}H${x1-2}`,fill:'none',stroke:'none'})}/>`
+    +label(center-22,tip+(up<0?8:2),show(part.g),{...end})+label(center+28,y+(up<0?-22:20),part.id,{'font-weight':700})+label(center+28,y+(up<0?-7:35),sized(part),{'font-size':12,fill:MUTED})+'</g>';
+  };
+  let y=base, part='';
+  for(const item of through){
+   const both=item.nmos&&item.pmos;
+   item.top=y;item.mid=y+(both?78:item.nmos?52:26);
+   if(both){
+    const a=item.mid-26, b=item.mid+26;
+    part+=across(item.nmos,item.from,item.to,a,enter,leave)+across(item.pmos,item.from,item.to,b,enter,leave)+wire(item.from,[enter,a],[enter,b])+wire(item.to,[leave,a],[leave,b])+dot(enter,item.mid)+dot(leave,item.mid)+wire(item.from,[bus,item.mid],[enter,item.mid])+wire(item.to,[leave,item.mid],[join,item.mid]);
+   }else part+=across(item.nmos??item.pmos,item.from,item.to,item.mid,bus,join);
+   y=item.mid+(both?76:item.nmos?30:54);
+   if(through[through.indexOf(item)+1]?.to!==item.to)y=Math.max(y,item.mid+(grounded(item.to).length?78:0));
+  }
+  const bundle=(key,x)=>[...new Set(through.map(item=>item[key]))].map(net=>{const mids=through.filter(item=>item[key]===net).map(item=>item.mid), mid=(mids[0]+mids.at(-1))/2;if(mids.length>1)part+=wire(net,[x,mids[0]],[x,mids.at(-1)])+dot(x,mid);return [net,mid];});
+  for(const [net,mid] of bundle('from',bus))part+=wire(net,[edge,mid],[bus,mid])+label(edge-5,mid+5,show(net),{...end,'font-weight':700});
+  for(const [net,mid] of bundle('to',join)){
+   const caps=grounded(net), step=spread(caps), stop=join+(caps.length?30+caps.length*step-20:30);
+   part+=wire(net,[join,mid],[stop,mid])+label(stop+6,mid+5,show(net),{'font-weight':700});
+   caps.forEach((cap,i)=>{part+=hang(cap,net,join+30+i*step,mid);});
+   widest=Math.max(widest,Math.ceil(stop+18+wide(show(net))));y=Math.max(y,mid+(caps.length?78:0));
+  }
+  body+=part;height=Math.ceil(y)+4;
+ }
  // 其餘元件：一排四個，每個接腳旁寫出接到哪條線。
- const rest=[...loose,...circuit.parts.filter(part=>!part.kind.endsWith('mos')&&!attached.has(part))];
+ const rest=[...(through?[]:loose),...circuit.parts.filter(part=>!part.kind.endsWith('mos')&&!attached.has(part))];
  const mos=rest.filter(part=>part.kind.endsWith('mos')), middleAt=Math.max(72,...mos.map(part=>Math.ceil(leftOf(part)+4))), pitch=Math.max(124,...mos.map(part=>Math.ceil(middleAt+rightOf(part)+2)));
  const columns=Math.max(pitch>124?2:3,Math.floor(Math.max(widest,340)/pitch)), base=height?height+14:10;
  rest.forEach((part,index)=>{
@@ -163,5 +215,5 @@ export function schematicSvg(circuit,{alt,live=false,row=Infinity}={}){
  });
  const width=Math.max(widest,rest.length?Math.min(rest.length,columns)*pitch+14:0,300);
  height=rest.length?base+Math.ceil(rest.length/columns)*138+4:Math.max(height,60);
- return {svg:sheet(width,height,alt??circuit.title+'的電路圖',body+pins.join('')),reasons,stages};
+ return {svg:sheet(width,height,alt??circuit.title+'的電路圖',body+pins.join(''),shown?Math.min(shown,width*4/3):width),reasons,stages};
 }

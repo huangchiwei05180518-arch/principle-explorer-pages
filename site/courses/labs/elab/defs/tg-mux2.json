@@ -1,0 +1,45 @@
+{
+  "v": 1,
+  "id": "tg-mux2",
+  "title": "傳輸閘二選一多工器",
+  "note": "SB 是 S 的反相。S＝0 時 D0 那路打開，S＝1 時 D1 那路打開，兩路共用輸出 Y。",
+  "use": "teach-180@1",
+  "lesson": {"page": "transmission-gate-mux/#mux-lab", "title": "切換 S，量測完整的 2:1 多工器", "old": "?experiment=tg-mux&muxInputs=01&muxS=0"},
+  "watch": ["S", "D0", "D1", "Y"],
+  "params": {
+    "CL": {"label": "Y 的負載", "value": 20, "unit": "fF", "min": 5, "max": 80, "step": 1}
+  },
+  "parts": [
+    {"id": "MNINV", "kind": "nmos", "d": "SB", "g": "S", "s": "0", "b": "0", "w": 1, "l": 0.18},
+    {"id": "MPINV", "kind": "pmos", "d": "SB", "g": "S", "s": "VDD", "b": "VDD", "w": 2, "l": 0.18},
+    {"id": "MN0", "kind": "nmos", "d": "Y", "g": "SB", "s": "D0", "b": "0", "w": 1, "l": 0.18},
+    {"id": "MP0", "kind": "pmos", "d": "Y", "g": "S", "s": "D0", "b": "VDD", "w": 2, "l": 0.18},
+    {"id": "MN1", "kind": "nmos", "d": "Y", "g": "S", "s": "D1", "b": "0", "w": 1, "l": 0.18},
+    {"id": "MP1", "kind": "pmos", "d": "Y", "g": "SB", "s": "D1", "b": "VDD", "w": 2, "l": 0.18},
+    {"id": "CY", "kind": "cap", "p": "Y", "n": "0", "value": "{CL}"}
+  ],
+  "stimuli": [
+    {"id": "VDD", "p": "VDD", "dc": 1.8, "supply": true},
+    {"id": "VD0", "p": "D0", "dc": 0},
+    {"id": "VD1", "p": "D1", "dc": 1.8},
+    {"id": "VS", "p": "S", "pulse": {"lo": 0, "hi": 1.8, "delay": "3n", "rise": "80p", "fall": "80p", "width": "5n", "period": "15n"}}
+  ],
+  "runs": {"tran": {"step": "5p", "stop": "7n"}},
+  "measures": {
+    "y2": {"label": "2 ns 的 Y", "of": "v(Y)", "at": "2n", "unit": "V", "digits": 2},
+    "y5": {"label": "5 ns 的 Y", "of": "v(Y)", "at": "5n", "unit": "V", "digits": 2}
+  },
+  "cases": {
+    "d01": {"label": "D0＝0，D1＝1"},
+    "d10": {"label": "D0＝1，D1＝0", "stimuli": [{"id": "VD0", "dc": 1.8}, {"id": "VD1", "dc": 0}], "old": "?experiment=tg-mux&muxInputs=10&muxS=0"}
+  },
+  "tests": [
+    {"name": "八種輸入都選對", "why": "S＝0 時 Y＝D0，S＝1 時 Y＝D1；沒被選到的那一路不影響 Y。", "vectors": [{"S": 0, "D0": 0, "D1": 0, "Y": 0}, {"S": 0, "D0": 0, "D1": 1, "Y": 0}, {"S": 0, "D0": 1, "D1": 0, "Y": 1}, {"S": 0, "D0": 1, "D1": 1, "Y": 1}, {"S": 1, "D0": 0, "D1": 0, "Y": 0}, {"S": 1, "D0": 0, "D1": 1, "Y": 1}, {"S": 1, "D0": 1, "D1": 0, "Y": 0}, {"S": 1, "D0": 1, "D1": 1, "Y": 1}]},
+    {"name": "S 切換後，Y 由 D0 換成 D1", "case": "d01", "why": "2 ns 時 S 還是 0，5 ns 時 S 已經是 1。低電位要在 0.18 V 以下，高電位要在 1.62 V 以上。", "at": {"CL": 20}, "expect": {"y2": [-0.05, 0.18], "y5": [1.62, 1.85]}},
+    {"name": "兩筆資料對調，Y 也跟著對調", "case": "d10", "why": "Y 跟著被選到的資料，不是跟著 S 同方向變化。", "at": {"CL": 20}, "expect": {"y2": [1.62, 1.85], "y5": [-0.05, 0.18]}}
+  ],
+  "figures": {
+    "circuit": {"view": "schematic", "case": "d01", "alt": "D0 和 D1 各經一對並聯的 NMOS 與 PMOS 接到 Y。D0 的 n／p 閘極接 S 反相／S，D1 的 n／p 閘極接 S／S 反相；Y 接 20 fF。", "labels": {"SB": "S̄"}},
+    "wave": {"view": "wave", "case": "d01", "alt": "D0 維持 0 V，D1 維持 1.8 V；S 約在 3 ns 上升後，Y 從 0 V 上升至 1.8 V。", "traces": ["v(D0)", "v(D1)", "v(S)", "v(Y)"], "window": ["0n", "7n"], "colors": {"v(D1)": "orange", "v(S)": "purple", "v(Y)": "green"}, "at": ["5n"], "rows": true}
+  }
+}

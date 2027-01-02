@@ -1,0 +1,38 @@
+{
+  "v": 1,
+  "id": "pass-gate",
+  "title": "NMOS 與傳輸閘",
+  "note": "同一個輸入 D 分成兩路：YN 只經過一顆 NMOS，YT 經過 NMOS 和 PMOS 並聯的傳輸閘。三顆都固定導通。",
+  "use": "teach-180@1",
+  "lesson": {"page": "transmission-gate-mux/#一顆-nmos-為什麼傳不好高電位", "title": "一顆 NMOS 為什麼傳不好高電位", "old": "?experiment=pass-gate&passAt=3"},
+  "watch": ["D", "YN", "YT"],
+  "params": {
+    "CL": {"label": "每路的負載", "value": 20, "unit": "fF", "min": 5, "max": 80, "step": 1}
+  },
+  "parts": [
+    {"id": "MN1", "kind": "nmos", "d": "YN", "g": "VDD", "s": "D", "b": "0", "w": 1, "l": 0.18},
+    {"id": "MN2", "kind": "nmos", "d": "YT", "g": "VDD", "s": "D", "b": "0", "w": 1, "l": 0.18},
+    {"id": "MP2", "kind": "pmos", "d": "YT", "g": "0", "s": "D", "b": "VDD", "w": 2, "l": 0.18},
+    {"id": "CN", "kind": "cap", "p": "YN", "n": "0", "value": "{CL}"},
+    {"id": "CT", "kind": "cap", "p": "YT", "n": "0", "value": "{CL}"}
+  ],
+  "stimuli": [
+    {"id": "VDD", "p": "VDD", "dc": 1.8, "supply": true},
+    {"id": "VD", "p": "D", "pulse": {"lo": 0, "hi": 1.8, "delay": "1n", "rise": "80p", "fall": "80p", "width": "3n", "period": "7n"}}
+  ],
+  "runs": {"tran": {"step": "5p", "stop": "7n"}},
+  "measures": {
+    "n3": {"label": "3 ns 的 YN", "of": "v(YN)", "at": "3n", "unit": "V", "digits": 2},
+    "t3": {"label": "3 ns 的 YT", "of": "v(YT)", "at": "3n", "unit": "V", "digits": 2},
+    "n6": {"label": "6 ns 的 YN", "of": "v(YN)", "at": "6n", "unit": "V", "digits": 2},
+    "t6": {"label": "6 ns 的 YT", "of": "v(YT)", "at": "6n", "unit": "V", "digits": 2}
+  },
+  "tests": [
+    {"name": "高電位：NMOS 少一截，傳輸閘傳得完整", "why": "NMOS 最多傳到 1.8−0.45＝1.35 V，越接近充得越慢；平方律估 3 ns 約 1.32 V。傳輸閘的 PMOS 會把輸出拉到 1.8 V。", "at": {"CL": 20}, "expect": {"n3": [1.3, 1.35], "t3": [1.75, 1.85]}},
+    {"name": "低電位：兩路都傳得到", "why": "輸入回到 0 V 後，NMOS 的閘極比兩端高 1.8 V，兩路都能放到接近 0 V。", "at": {"CL": 20}, "expect": {"n6": [-0.05, 0.05], "t6": [-0.05, 0.05]}}
+  ],
+  "figures": {
+    "circuit": {"view": "schematic", "alt": "共用輸入 D，單一 NMOS 和並聯 NMOS／PMOS 分別接同樣的 20 fF 負載。", "labels": {"0": "GND", "YN": "YN · NMOS", "YT": "YT · 傳輸閘"}},
+    "wave": {"view": "wave", "alt": "3 ns 時，單一 NMOS 的輸出高位明顯低於傳輸閘的輸出高位。", "traces": ["v(D)", "v(YN)", "v(YT)"], "window": ["0n", "7n"], "colors": {"v(D)": "gray", "v(YN)": "orange", "v(YT)": "green"}, "at": ["3n"]}
+  }
+}
