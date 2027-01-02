@@ -1,5 +1,5 @@
 import {KINDS,LIMITS,PIN_NAMES,caseKeys,decode,encode,flatten,resolve,toDeck,withUnit,wiringNotes} from './definition.mjs';
-import {inputsOf,interpolate,measure,runTests,transient} from './simulate.mjs';
+import {inputsOf,interpolate,measure,runTests,waveform} from './simulate.mjs';
 import {schematicSvg} from './schematic.mjs';
 import {layoutSvg} from './layout.mjs';
 import {waveSvg} from './wave.mjs';
@@ -87,6 +87,8 @@ function draw(){
  invalidate();
  $('title').textContent=def.title;$('note').textContent=station?def.note??'':'這是改過的電路，和課文的原圖不同。';
  $('process').textContent=circuit.process.label;
+ // 直流掃描的橫軸是輸入電壓，沒有延遲可量。
+ $('cursor').setAttribute('aria-label',circuit.dc?`輸入 ${circuit.dc.net} 的電壓`:'時間');$('delay-hint').hidden=Boolean(circuit.dc);
  drawSchematic();drawLinks();
  drawLayout();drawParams();drawEditor();drawTests();paint();
  $('undo').disabled=!history.length;$('restore').disabled=!history.length&&station!==null;
@@ -110,7 +112,7 @@ const sourceForm=item=>item.pulse?'pulse':item.pwl?'pwl':'dc'+item.dc;
 function drawEditor(){
  const field=(part,name,unit)=>typeof part[name]==='string'?`<span class="hint">${name==='value'?'數值':name.toUpperCase()} 由滑桿決定</span>`:`<label>${name==='value'?'數值':name.toUpperCase()}（${unit.replace('um','µm').replace('ohm','Ω')}）<input type="number" data-field="${name}" value="${part[name]}" min="0.01" step="any"></label>`;
  $('parts').innerHTML=def.parts.map((part,index)=>`<fieldset data-index="${index}"><legend>${esc(part.id)} · ${KINDS[part.kind].label}</legend>${KINDS[part.kind].pins.map(pin=>`<label>${PIN_NAMES[pin]}<select data-pin-select="${pin}">${netOptions(part[pin])}</select></label>`).join('')}${Object.entries(KINDS[part.kind].fields).map(([name,unit])=>field(part,name,unit)).join('')}<button type="button" data-remove>刪除</button></fieldset>`).join('')
-  +def.stimuli.map((item,index)=>circuit.supply.includes(item.p)?'':`<fieldset data-source="${index}"><legend>${esc(item.id)} · 輸入</legend><label>接到<select data-source-net>${netOptions(item.p)}</select></label><label>訊號<select data-source-form><option value="dc0"${sourceForm(item)==='dc0'?' selected':''}>固定 0</option><option value="dc1.8"${sourceForm(item)==='dc1.8'?' selected':''}>固定 1</option><option value="pulse"${item.pulse?' selected':''}>脈波</option>${item.pwl?'<option value="pwl" selected>折線</option>':''}</select></label><button type="button" data-remove>刪除</button></fieldset>`).join('');
+  +def.stimuli.map((item,index)=>circuit.supply.includes(item.p)?'':`<fieldset data-source="${index}"><legend>${esc(item.id)} · 輸入</legend><label>接到<select data-source-net>${netOptions(item.p)}</select></label>${item.id===circuit.dc?.source?`<span class="hint">電壓由直流掃描決定，從 ${circuit.start} V 調到 ${circuit.stop} V</span></fieldset>`:`<label>訊號<select data-source-form><option value="dc0"${sourceForm(item)==='dc0'?' selected':''}>固定 0</option><option value="dc1.8"${sourceForm(item)==='dc1.8'?' selected':''}>固定 1</option><option value="pulse"${item.pulse?' selected':''}>脈波</option>${item.pwl?'<option value="pwl" selected>折線</option>':''}</select></label><button type="button" data-remove>刪除</button></fieldset>`}`).join('');
  $('wiring').innerHTML=wiringNotes(circuit).map(note=>`<li>${esc(note)}</li>`).join('');
 }
 function drawWave(){
@@ -118,10 +120,10 @@ function drawWave(){
  const all=Object.entries(circuit.measures), delays=all.filter(([,item])=>item.from);
  // 有延遲可看時，不另列算延遲用的交越時刻。
  const listed=all.filter(([,item])=>!item.cross||!delays.length);
- const traces=watched().map(net=>`v(${net})`), pair=reference?[wave,reference]:[wave];
+ const traces=watched().filter(net=>net!==circuit.dc?.net).map(net=>`v(${net})`), pair=reference?[wave,reference]:[wave];
  const seen=delays.filter(([name])=>pair.some(item=>item.circuit.measures[name]&&!measure(item,name).none));
  if(focus!=='all'&&!seen.some(([name])=>name===focus))focus=seen[0]?.[0]??'all';
- let window=['0n',def.runs.tran.stop];
+ let window=circuit.dc?[circuit.start,circuit.stop]:['0n',def.runs.tran.stop];
  if(focus!=='all'){
   const points=pair.flatMap(item=>measure(item,focus).points??[]);
   if(points.length){const from=Math.max(0,Math.min(...points)-.12e-9), to=Math.min(circuit.stop,Math.max(...points)+.22e-9);window=[(from*1e9).toFixed(3)+'n',(to*1e9).toFixed(3)+'n'];}
@@ -143,14 +145,14 @@ function outputs(){
  const named=rest.filter(net=>mentioned.includes(`v(${net})`)||mentioned.includes(`"${net}"`));
  return named.length?named:rest;
 }
-const now=()=>Number($('cursor').value)/1000*circuit.stop;
+const now=()=>circuit.start+Number($('cursor').value)/1000*(circuit.stop-circuit.start);
 
 // ── 時間軸：把同一份波形畫回電路圖 ──
 const mix=share=>{const low=[47,102,179],high=[194,65,12];return `rgb(${low.map((value,i)=>Math.round(value+(high[i]-value)*Math.min(1,Math.max(0,share)))).join()})`;};
 function paint(){
  if(!wave||wave.circuit!==circuit)return;
  const time=now(), root=$('schematic');
- $('clock').textContent=(time*1e9).toFixed(3)+' ns';
+ $('clock').textContent=circuit.dc?`${circuit.dc.net} ${time.toFixed(3)} V`:(time*1e9).toFixed(3)+' ns';
  for(const path of root.querySelectorAll('[data-net]'))path.setAttribute('stroke',mix(interpolate(wave,`v(${path.dataset.net})`,time)/circuit.process.vdd));
  const currents=[];
  for(const path of root.querySelectorAll('[data-flow]')){
@@ -162,12 +164,12 @@ function paint(){
  }
  $('live').textContent=watched().map(net=>`${net} ${interpolate(wave,`v(${net})`,time).toFixed(2).replace('-0.00','0.00')} V`).join('、')+'。電流：'+(currents.slice(0,6).join('、')||'沒有電晶體')+'。';
 }
-// 切換的那一小段放慢、等待的部分快轉，不然看不到電流。
+// 切換的那一小段放慢、等待的部分快轉，不然看不到電流。直流掃描沒有等待的部分，等速走完。
 function tick(stamp){
  if(!playing)return;
  const gone=Math.min(60,stamp-playing);playing=stamp;
  const time=now(), busy=circuit.parts.some(part=>part.kind.endsWith('mos')&&Math.abs(interpolate(wave,`id(${part.id})`,time))>2e-6);
- $('cursor').value=String(Number($('cursor').value)+gone/(busy?90:6));
+ $('cursor').value=String(Number($('cursor').value)+gone/(circuit.dc?8:busy?90:6));
  if(!calm.matches)phase=(phase+gone*.04)%13;
  paint();drawWave();
  if(Number($('cursor').value)>=1000)return stop();
@@ -185,7 +187,7 @@ async function run(){
   const job=circuit;
   say(`正在模擬：${describe()}…`,'busy');
   try{
-   const result=await transient(job);
+   const result=await waveform(job);
    if(job!==circuit){again=true;continue;}
    wave=result;settled();$('deck').textContent=toDeck(job,{title:job.id});
    say(`已由 ngspice 計算：${describe()||'目前的電路'}。`);
@@ -257,7 +259,7 @@ $('play').onclick=()=>{
  if(Number($('cursor').value)>=1000)$('cursor').value='0';
  playing=performance.now();$('play').textContent='暫停';requestAnimationFrame(tick);
 };
-$('csv').onclick=()=>{if(!ready())return;const names=Object.keys(wave.values);download(`${def.id}.csv`,'text/csv',['time_s,'+names.join(','),...wave.t.map((t,i)=>[t,...names.map(name=>wave.values[name][i])].join(','))].join('\n'));};
+$('csv').onclick=()=>{if(!ready())return;const names=Object.keys(wave.values);download(`${def.id}.csv`,'text/csv',[(circuit.dc?`sweep_${circuit.dc.net}_V,`:'time_s,')+names.join(','),...wave.t.map((t,i)=>[t,...names.map(name=>wave.values[name][i])].join(','))].join('\n'));};
 $('test').onclick=test;$('combinations').onclick=combinations;
 $('tests').onclick=event=>{
  const key=event.target.closest('[data-expect]')?.dataset.expect;

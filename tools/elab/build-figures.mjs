@@ -9,7 +9,7 @@ import {compareBindings, expected, leftovers, platformFigures, waiting} from './
 import {caseKeys, flatten, resolve} from '../../site/courses/labs/elab/definition.mjs';
 import {layoutSvg} from '../../site/courses/labs/elab/layout.mjs';
 import {schematicSvg} from '../../site/courses/labs/elab/schematic.mjs';
-import {measure, runTests, transient} from '../../site/courses/labs/elab/simulate.mjs';
+import {measure, runTests, waveform} from '../../site/courses/labs/elab/simulate.mjs';
 import {waveSvg} from '../../site/courses/labs/elab/wave.mjs';
 
 console.error = console.info = () => {}; // 引擎提示不印
@@ -27,7 +27,7 @@ for (const file of readdirSync(folder)) {
 const get = id => defs.get(id) ?? (() => { throw Error(`沒有電路定義 ${id}`); })();
 const solve = (id, values = {}, name) => {
   const key = id + '#' + (name ?? caseKeys(get(id))[0] ?? '') + JSON.stringify(Object.entries(values).sort());
-  if (!waves.has(key)) waves.set(key, transient(resolve(get(id), values, name)));
+  if (!waves.has(key)) waves.set(key, waveform(resolve(get(id), values, name)));
   return waves.get(key);
 };
 async function figure(reference, lesson) {

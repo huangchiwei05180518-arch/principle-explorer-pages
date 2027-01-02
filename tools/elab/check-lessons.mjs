@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url';
 import {muxDeck} from '../../site/courses/labs/cmos/device-tests/mux.mjs';
 import {simulate} from '../../site/courses/labs/cmos/spice-session.mjs';
 import {caseKeys, resolve} from '../../site/courses/labs/elab/definition.mjs';
-import {measure, transient} from '../../site/courses/labs/elab/simulate.mjs';
+import {measure, waveform} from '../../site/courses/labs/elab/simulate.mjs';
 
 console.error = console.info = () => {};
 const labs = fileURLToPath(new URL('../../site/courses/labs/', import.meta.url)), read = file => readFileSync(labs + file, 'utf8');
@@ -36,7 +36,9 @@ const gate = (name, bits, renamed = {pint1: 'PX', nint1: 'NX'}) => {
   const text = circuitNetlist({names, bits: Object.fromEntries(names.map((net, i) => [net, Number(bits[i])])), p, n}, {c: 20, slew: 80, width: 2, drive: 'A'}).replace(/^\.save .+$/m, line => line + [...names.slice(1), ...nodes].map(net => ` v(${net})`).join(''));
   return [text, {yHigh: volt('y', 3), yLow: volt('y', 6.5)}, renamed];
 };
-// 定義 → 條件 → [舊網表, 讀值算法, 舊網路名 → 新網路名]
+// 直流掃描：舊頁讀最後一點（輸入 1.8 V）的輸出和電源電流。
+const final = {vol: old => old.get('v(y)').at(-1), idd: old => -old.get('i(vdd)').at(-1) * 1e6};
+// 定義 → 條件 → [舊網表, 讀值算法, 舊網路名 → 新網路名]；同一個電路只改參數時，條件寫成「?參數=值」
 const lessons = {
   'nand-order': {'a-last': [nand('A'), order('a'), {nint1: 'X'}], 'b-last': [nand('B'), order('b'), {nint1: 'X'}], 'a-last-cx': [nand('A', true), order('a'), {nint1: 'X'}], 'b-last-cx': [nand('B', true), order('b'), {nint1: 'X'}]},
   'level-shifter': {v100: [deck(c['level-nominal']), level], v055: [deck(c['level-weak']), level]},
@@ -53,22 +55,24 @@ const lessons = {
   oai21: {c0: gate('oai', '110'), c1: gate('oai', '101')},
   aoi22: {split: gate('aoi22', '1010', {pint1: 'PX', nint1: 'N1', nint2: 'N2'}), pair: gate('aoi22', '1100', {pint1: 'PX', nint1: 'N1', nint2: 'N2'})},
   oai31: {d0: gate('oai31', '1110', {pint1: 'P1', pint2: 'P2', nint1: 'NX'}), d1: gate('oai31', '1001', {pint1: 'P1', pint2: 'P2', nint1: 'NX'})},
+  'pseudo-nmos': Object.fromEntries([['weak', .25], ['medium', .5], ['strong', 1]].map(([key, width]) => ['?WP=' + width, [deck(a5['pseudo-' + key]), final]])),
   'tg-mux2': {d01: [muxDeck('01'), mux], d10: [muxDeck('10'), mux]},
 };
 const problems = [];
 let cases = 0, numbers = 0, readings = 0;
 for (const [id, table] of Object.entries(lessons)) {
   const def = JSON.parse(read(`elab/defs/${id}.json`));
-  if (String(caseKeys(def)) !== String(Object.keys(table).filter(Boolean))) problems.push(`${id}：有條件沒有對應的舊網表`);
+  if (String(caseKeys(def)) !== String(Object.keys(table).filter(key => key && !key.startsWith('?')))) problems.push(`${id}：有條件沒有對應的舊網表`);
   for (const [key, [text, old, names = {}]] of Object.entries(table)) {
-    const wave = await transient(resolve(def, {}, key || undefined)), columns = new Map((await simulate(text)).result.data.map(item => [item.name.toLowerCase(), item.values]));
+    const only = key.startsWith('?'), values = Object.fromEntries([...new URLSearchParams(only ? key : '')].map(([name, value]) => [name, Number(value)]));
+    const wave = await waveform(resolve(def, values, only ? undefined : key || undefined)), columns = new Map((await simulate(text)).result.data.map(item => [item.name.toLowerCase(), item.values]));
     const where = `${id}${key && ' · ' + key}`;
     let traces = 0;
     const compare = (name, before, after) => { traces++; numbers += before.length; if (!after || before.length !== after.length || before.some((value, i) => value !== after[i])) problems.push(`${where}：${name} 和舊網表不同`); };
-    compare('時間', columns.get('time'), wave.t);
+    compare('橫軸', columns.get(wave.circuit.dc ? 'v(v-sweep)' : 'time') ?? columns.get('v-sweep'), wave.t);
     for (const [name, values] of columns) {
       const net = /^v\((.+)\)$/.exec(name)?.[1];
-      if (net) compare(name, values, wave.values[Object.keys(wave.values).find(item => item.toLowerCase() === `v(${names[net] ?? net})`.toLowerCase())]);
+      if (net && net !== 'v-sweep') compare(name, values, wave.values[Object.keys(wave.values).find(item => item.toLowerCase() === `v(${names[net] ?? net})`.toLowerCase())]);
     }
     cases++;
     const shown = [];

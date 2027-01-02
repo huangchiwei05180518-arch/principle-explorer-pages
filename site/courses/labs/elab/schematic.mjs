@@ -7,6 +7,8 @@ const H=84,middle={'text-anchor':'middle'},end={'text-anchor':'end'};
 const amount=part=>part.kind==='res'&&/^\d{5,}$/.test(part.spice.value)?withUnit(part.spice.value/1000,'kohm'):withUnit(parseFloat(part.spice.value),part.kind==='res'?part.spice.value.endsWith('k')?'kohm':'ohm':part.spice.value.endsWith('p')?'pF':'fF');
 const plain=net=>net==='0'?'地':net, sized=part=>`W ${withUnit(parseFloat(part.spice.w),'um')}`;
 // 通道左邊要放閘極和它的線名，右邊要放元件名和尺寸；兩顆並排時至少要隔這麼遠，字才不會疊在一起。
+// 相對閘寬：把寬度除以一單位的寬度，寫成分數，例如 2/3。
+export const fraction=value=>{for(let d=1;d<=24;d++){const n=Math.round(value*d);if(n>0&&Math.abs(value*d-n)<1e-9)return d===1?String(n):`${n}/${d}`;}throw Error(`相對閘寬 ${value} 寫不成簡單的分數。`);};
 const rightOf=part=>8+Math.max(wide(part.id),wide(sized(part),12));
 // 並排的電容要隔多遠，才放得下名稱和容值。
 const spread=caps=>Math.max(72,...caps.map(part=>Math.ceil(34+Math.max(wide(part.id),wide(amount(part),12)))));
@@ -75,12 +77,15 @@ export function switches(circuit,state,{stages,loose}=analyse(circuit)){
  return {on,out,value:up?1:0};
 }
 // labels 可以換掉圖上顯示的線名，例如 SB 顯示成 S̄；接線仍照原本的名字。shown 是課文裡最寬幾 px，字放大到和波形圖差不多。gates=true 改畫閘級圖：反相器畫三角形，傳輸閘畫方塊，輸出接回輸入的線也畫出來。live=true 時加上可點的接腳（給編輯用）；文章裡的靜態圖不加。row 是一列最寬多少，放不下的級排到下一列。
-export function schematicSvg(circuit,{alt,live=false,row=Infinity,labels={},shown=0,gates=false,state}={}){
+export function schematicSvg(circuit,{alt,live=false,row=Infinity,labels={},shown=0,gates=false,state,widthUnit}={}){
  const {stages,loose,reasons}=analyse(circuit), loop=latch(circuit,{stages,loose}), pins=[], show=net=>labels[net]??plain(net), logic=state&&switches(circuit,state,{stages,loose});
  // 三顆以上並排的導通狀態圖，輸入名寫在閘極線上面，欄距縮小，手機上字才夠大。
  let tight=false;
  // 導通狀態圖：輸入和輸出的線名後面寫 0 或 1，尺寸的位置改寫 ON／OFF；負載電容和內部線名不畫。
  const named=net=>logic&&(net===logic.out||Object.hasOwn(state,net))?`${show(net)}＝${state[net]??logic.value}`:show(net), leftOf=part=>(tight?34:53)+wide(named(part.g));
+ const relative=part=>`${part.kind==='pmos'?'P':'N'}：${fraction(parseFloat(part.spice.w)/widthUnit)}`;
+ // 標相對閘寬的圖，替代文字也要寫出同一種電晶體、同樣的分數，例如「PMOS 寬 2/3」。
+ if(widthUnit&&alt)for(const part of circuit.parts)if(part.kind.endsWith('mos')){const said=`${part.kind.toUpperCase()} 寬 ${relative(part).slice(2)}`;if(!alt.split(/[，；。]/).some(piece=>piece.endsWith(said)))throw Error(`${circuit.title}：替代文字要寫出「${said}」。`);}
  let W=128;
  const wire=(net,...points)=>line(points,{'data-net':net});
  const pin=(part,name,x,y)=>{if(live)pins.push(`<g class="pin" tabindex="0" role="button" data-pin="${esc(part.id+'.'+name)}" aria-label="${esc(`${part.id} ${PIN_NAMES[name]}，接 ${show(part[name])}`)}"><circle${attrs({cx:x,cy:y,r:15,fill:'transparent'})}/><circle class="pin-dot"${attrs({cx:x,cy:y,r:4.5})}/></g>`);};
@@ -94,8 +99,8 @@ export function schematicSvg(circuit,{alt,live=false,row=Infinity,labels={},show
    +(p?`<circle${attrs({cx:x-30,cy:y,r:4.4,fill:'#fff',stroke:INK,'stroke-width':1.8})}/>`:'')+wire(part.g,[stub,y],[p?x-35:x-25,y])
    +`<path class="flow" data-flow="${esc(part.id)}" data-upper="${upper}"${attrs({d:`M${x} ${y-H/2+2}V${y-16}H${x-12}V${y+16}H${x}V${y+H/2-2}`,fill:'none',stroke:'none'})}/>`
    +(logic?.on.get(part.id)?line([[x,y-16],[x-18,y-16],[x-18,y+16],[x,y+16]],{stroke:p?COLORS.green:COLORS.orange,'stroke-width':5,'data-on':part.id}):'')
-   +label(x+8,y-2,part.id,{'font-weight':700})+(logic?label(x+8,y+14,logic.on.get(part.id)?'ON':'OFF',logic.on.get(part.id)?{'font-size':tight?14:13,'font-weight':700,fill:p?COLORS.green:COLORS.orange}:{'font-size':tight?14:13,fill:MUTED}):label(x+8,y+14,sized(part),{'font-size':12,fill:MUTED}))
-   +(gate?tight?label(x-34,y-9,named(part.g),end):label(stub-5,y+5,named(part.g),end):'')+'</g>';
+   +label(x+8,y-2,part.id,{'font-weight':700})+(logic?label(x+8,y+14,logic.on.get(part.id)?'ON':'OFF',logic.on.get(part.id)?{'font-size':tight?14:13,'font-weight':700,fill:p?COLORS.green:COLORS.orange}:{'font-size':tight?14:13,fill:MUTED}):widthUnit?label(x+8,y+15,relative(part)):label(x+8,y+14,sized(part),{'font-size':12,fill:MUTED}))
+   +(gate?part.g==='0'?wire('0',[stub,y],[stub,y+12])+ground(stub,y+12):tight?label(x-34,y-9,named(part.g),end):label(stub-5,y+5,named(part.g),end):'')+'</g>';
  };
  // 閘級圖：上排由左到右是 D、傳輸閘、X、反相器、反相器、Q；下排由右到左是回授的反相器和傳輸閘，再往上接回 X。
  const overview=({into,back,first,second,third,x:store,extra})=>{

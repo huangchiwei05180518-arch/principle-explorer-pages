@@ -8,7 +8,7 @@ import {fileURLToPath} from 'node:url';
 import {startEngine} from '../../site/courses/labs/cmos/spice-core.mjs';
 import {caseKeys, encode, flatten, resolve} from '../../site/courses/labs/elab/definition.mjs';
 import {schematicSvg} from '../../site/courses/labs/elab/schematic.mjs';
-import {transient} from '../../site/courses/labs/elab/simulate.mjs';
+import {waveform} from '../../site/courses/labs/elab/simulate.mjs';
 import {decks, digest} from './compare-engines.mjs';
 
 const require = createRequire(import.meta.url);
@@ -185,6 +185,7 @@ async function spacing() {
 const lessons = [
   {page: 'nand-nor', figures: 6, waves: 4, numbers: ['1.35', '5.2', '14.6'], labs: {nor2: {b0: 'A＝1 時的 Y 0.00 V A＝0 時的 Y 1.80 V', b1: 'A＝1 時的 Y 0.00 V A＝0 時的 Y 0.00 V'}, 'nand-order': {'a-last': '下降延遲 80.6 ps', 'b-last': '下降延遲 75.4 ps', 'a-last-cx': '下降延遲 77.5 ps', 'b-last-cx': '下降延遲 92.1 ps 輸入上升前的 X 1.35 V'}}},
   {page: 'aoi-oai', figures: 4, waves: 0, numbers: [], labs: {aoi21: {c0: 'A＝1 時的 Y 0.00 V A＝0 時的 Y 1.80 V', c1: 'A＝1 時的 Y 0.00 V A＝0 時的 Y 0.00 V'}, oai21: {c0: 'A＝1 時的 Y 1.80 V A＝0 時的 Y 1.80 V', c1: 'A＝1 時的 Y 0.00 V A＝0 時的 Y 1.80 V'}, aoi22: {split: 'A＝1 時的 Y 1.80 V A＝0 時的 Y 1.80 V', pair: 'A＝1 時的 Y 0.00 V A＝0 時的 Y 1.80 V'}, oai31: {d0: 'A＝1 時的 Y 1.80 V A＝0 時的 Y 1.80 V', d1: 'A＝1 時的 Y 0.00 V A＝0 時的 Y 1.80 V'}}},
+  {page: 'pseudo-nmos', figures: 2, waves: 1, numbers: ['0.093', '74.83', '0.191', '149.11', '0.413', '295.75', '149.11'], labs: {'pseudo-nmos': {'': 'A＝1.8 V 時的 Y 0.191 V A＝1.8 V 時的供電電流 149.11 µA'}}},
   {page: 'level-shifter', figures: 2, numbers: ['0.133', '1.794', '39.75', '3.18', '1.785', '1.800', '12.71', '1.699', '3.661'], labs: {'level-shifter': {v100: 'Y 上穿 1.62 V 1.699 ns Y 下穿 0.18 V 3.661 ns', v055: 'Y 上穿 1.62 V 沒有跨越 Y 下穿 0.18 V 沒有跨越'}}},
   {page: 'dynamic-charge-sharing', figures: 2, numbers: ['1.080', '1.080', '1.237', '1.799', '58.7', '96.5', '67.8', '108.7', '12.2'], labs: {'charge-sharing': {hold: '最低的 D 1.080 V 4.8 ns 的 D 1.080 V', 'hold-keeper': '最低的 D 1.237 V 4.8 ns 的 D 1.799 V', pull: 'A 到 D 的延遲 58.7 ps A 到 O 的延遲 96.5 ps', 'pull-keeper': 'A 到 D 的延遲 67.8 ps A 到 O 的延遲 108.7 ps'}}},
   {page: 'domino-cascade', figures: 1, numbers: ['1.53', '0.93', '0.07'], labs: {'domino-fig927': {'': '1.055 ns 的 X 1.53 V 1.055 ns 的 Y 0.93 V 4.8 ns 的 Y 0.07 V'}, 'domino-fig928': {'abc-high': '4.8 ns 的 X 1.800 V 4.8 ns 的 Y 0.000 V 4.8 ns 的 Z 1.800 V', 'c-low': '4.8 ns 的 Y 1.800 V 4.8 ns 的 Z 0.000 V'}, 'domino-cascade': {direct: '1.8 ns 的 D2 0.000 V 4.8 ns 的 D2 0.000 V', buffered: '1.8 ns 的 D2 1.800 V 4.8 ns 的 D2 0.000 V', idle: '1.8 ns 的 D2 1.800 V 4.8 ns 的 D2 1.800 V'}}},
@@ -247,6 +248,7 @@ async function oldPages() {
     await page.goto(`${labs}?experiment=${id.startsWith('share') ? 'sharing' : 'domino'}&a5Case=${id}`);
     await page.waitForFunction(() => /\d (V|ps)/.test(document.querySelector('#a5-value-b')?.textContent ?? ''), null, {timeout: 20000}); const got = [await text(page, '#a5-value-a'), await text(page, '#a5-value-b')]; ok('舊頁 ' + id, String(got) === String(want), got.join());
   }
+  for (const [id, want] of Object.entries({'pseudo-weak': ['0.093 V', '74.83 µA'], 'pseudo-medium': ['0.191 V', '149.11 µA'], 'pseudo-strong': ['0.413 V', '295.75 µA']})) { await page.goto(`${labs}?experiment=pseudo&a5Case=${id}`); await page.waitForFunction(() => /\d µA/.test(document.querySelector('#a5-value-b')?.textContent ?? ''), null, {timeout: 20000}); const got = [await text(page, '#a5-value-a'), await text(page, '#a5-value-b')]; ok('舊頁 ' + id, String(got) === String(want), got.join()); }
   await page.goto(labs + '?experiment=domino&a5Case=domino-fig927-fixed'); await page.waitForFunction(() => /\d V/.test(document.querySelector('#a5-value-b')?.textContent ?? ''), null, {timeout: 20000}); ok('舊頁 domino-fig927-fixed', parseFloat(await text(page, '#a5-value-a')).toFixed(2) === '0.07' && await text(page, '#a5-value-b') === '1.800 V', await text(page, '#a5-value-a'));
   await page.goto(labs + '?experiment=level-shifter'); await page.waitForFunction(() => /1\.699/.test(document.querySelector('#c-readings')?.textContent ?? ''), null, {timeout: 20000}); ok('舊位準頁 1.0 V', /39\.75/.test(await text(page, '#c-readings')));
   await page.selectOption('#c-case', 'level-weak'); await page.waitForFunction(() => /未跨越/.test(document.querySelector('#c-readings').textContent), null, {timeout: 20000}); ok('舊位準頁 0.55 V', /1\.785 V ／ 0\.000 V/.test(await text(page, '#c-readings')) && /3\.18/.test(await text(page, '#c-readings')), await text(page, '#c-readings'));
@@ -290,8 +292,20 @@ async function switchState(width) {
   ok('可以拿掉 B 的訊號', await page.locator('#parts [data-source]').count() === before - 1 && !/沒有套用/.test(await text(page, '#picked')), await text(page, '#picked')); ok('沒有 JS 錯誤或 404', !page.errors.length, page.errors.join('；'));
   await page.context().close(); console.log(`導通圖 ${width}px：${lost.length ? '有失敗' : '通過'}`);
 }
+// 直流掃描：橫軸是輸入電壓。拉寬度、讀某一點、播放、改接線都要照常，畫面上不能再出現時間或延遲。
+async function dcSweep(width) {
+  const lost = [], ok = (name, condition, detail) => { name = `直流掃描 ${width}px ${name}`; check(name, condition, detail); if (!condition) lost.push(name); }, page = await open(width), tab = async name => { if (await page.locator(`[data-view=${name}]`).isVisible()) await page.click(`[data-view=${name}]`); };
+  await page.goto(`${lab}?def=pseudo-nmos&view=wave`); await ready(page); await page.click('#pin');
+  for (const [value, want] of [[.25, '0.093 V 對照 0.191 A＝1.8 V 時的供電電流 74.83 µA 對照 149.11'], [1, '0.413 V 對照 0.191 A＝1.8 V 時的供電電流 295.75 µA 對照 149.11']]) { await slide(page, 'WP', value); const got = (await text(page, '#measures')).replace(/\s+/g, ' '); ok(`寬度 ${value}`, got.includes(want), got); }
+  const words = (await page.locator('#wave svg text').allTextContents()).join('|'); ok('橫軸與圖例', /輸入 A（V）/.test(words) && /1 µm/.test(words) && /0\.5 µm/.test(words) && !/時間/.test(words), words); ok('沒有延遲說明', await page.locator('#delay-hint').isHidden()); ok('滑桿名稱', await page.getAttribute('#cursor', 'aria-label') === '輸入 A 的電壓');
+  await page.locator('#cursor').evaluate(node => { node.value = 1000; node.dispatchEvent(new Event('input', {bubbles: true})); }); await tab('sch'); ok('最後一點的電壓和電流', /A 1\.80 V、Y 0\.41 V。電流：MP1 296 µA、MN1 296 µA/.test(await text(page, '#live')) && await text(page, '#clock') === 'A 1.800 V', await text(page, '#live') + await text(page, '#clock'));
+  await page.click('#play'); await page.waitForTimeout(900); await page.click('#play'); const gone = await page.locator('#cursor').evaluate(node => Number(node.value)); ok('播放會往前走', gone > 0 && gone < 1000, gone);
+  await page.click('#editor summary'); const source = page.locator('#parts [data-source]').last(); ok('掃描的輸入不能改訊號或刪除', /由直流掃描決定，從 0 V 調到 1\.8 V/.test(await source.innerText()) && await source.locator('button').count() === 0 && await source.locator('select').count() === 1, await source.innerText());
+  await page.locator('#parts fieldset').first().locator('[data-pin-select=g]').selectOption('A'); await page.waitForTimeout(50); await ready(page); await tab('wave'); const fixed = (await text(page, '#measures')).replace(/\s+/g, ' '); ok('PMOS 閘極改接 A 就變回一般反相器', /時的 Y 0\.000 V A＝1\.8 V 時的供電電流 0\.00 µA/.test(fixed), fixed);
+  const extra = await overflow(page); ok('橫溢', extra <= 0, extra); ok('沒有 JS 錯誤或 404', !page.errors.length, page.errors.join('；')); await page.context().close(); console.log(`直流掃描 ${width}px：${lost.length ? '有失敗' : '通過'}`);
+}
 // 運算還沒回來時：舊波形不能釘選、不能下載、不能當成新條件的讀值。把送進 Worker 的工作扣住，才能穩定停在這個狀態。
-const csvOf = async (def, key, values) => { const wave = await transient(resolve(def, values, key)), names = Object.keys(wave.values); return ['time_s,' + names.join(','), ...wave.t.map((t, i) => [t, ...names.map(name => wave.values[name][i])].join(','))].join('\n'); };
+const csvOf = async (def, key, values) => { const wave = await waveform(resolve(def, values, key)), names = Object.keys(wave.values); return [(wave.circuit.dc ? 'sweep_A_V,' : 'time_s,') + names.join(','), ...wave.t.map((t, i) => [t, ...names.map(name => wave.values[name][i])].join(','))].join('\n'); };
 async function pending(id, width) {
   const lost = [], ok = (name, condition, detail) => { name = `${id} ${width}px ${name}`; check(name, condition, detail); if (!condition) lost.push(name); };
   const def = JSON.parse(readFileSync(path.join(site, 'courses/labs/elab/defs', id + '.json'), 'utf8')), keys = def.cases ? Object.keys(def.cases) : [undefined], page = await open(width);
@@ -340,7 +354,7 @@ async function pending(id, width) {
 }
 const waiting = readdirSync(path.join(site, 'courses/labs/elab/defs')).map(file => file.slice(0, -5)).flatMap(id => [1280, 390, 320].map(width => pending(id, width)));
 const jobs = [...waiting, walk(1280), walk(390), walk(320), fallbacks(), engines(), spacing()];
-jobs.push(...[1280, 390].map(feedback), ...[1280, 390, 320].map(switchState), ...[1280, 390, 320].map(existing), retreats(), oldPages(), ...lessons.flatMap(item => [1280, 390, 320].map(width => lesson(item, width))));
+jobs.push(...[1280, 390].map(feedback), ...[1280, 390, 320].map(switchState), ...[1280, 390, 320].map(dcSweep), ...[1280, 390, 320].map(existing), retreats(), oldPages(), ...lessons.flatMap(item => [1280, 390, 320].map(width => lesson(item, width))));
 for (const outcome of await Promise.allSettled(jobs)) if (outcome.status === 'rejected') check('流程中斷', false, outcome.reason.message.split('\n')[0]);
 await browser.close(); server.close();
 console.log(`${passed} 項通過、${failed} 項失敗`);
