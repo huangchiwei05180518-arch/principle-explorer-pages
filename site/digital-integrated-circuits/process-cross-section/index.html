@@ -4,19 +4,40 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>從反相器看製程與剖面｜原理探索所</title>
-<meta name="description" content="從反相器看製程與剖面">
+<meta name="description" content="電路圖上一條線，到了晶片上在哪一層？把同一顆反相器從上面看一次、切開看一次，追出輸出 Y 的連線。">
 <link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
 </head>
 <body data-course-subject="工程">
 <main id="main" data-article-body>
 <h1>從反相器看製程與剖面</h1>
+
+<!-- 十秒摘要：初學者先看這三行。 -->
+<div class="article-summary" data-article-summary>
+<p><strong>這篇在講：</strong>電路圖上的反相器，到了晶片上是一層疊一層的材料。從上往下看（俯視版圖）可以沿著線找端點，沿一條線切開看（剖面）可以看出各層怎麼上下接通。</p>
+<p><strong>讀完你能：</strong>說出輸入 A、輸出 Y 和電源各要到俯視版圖和剖面的哪裡找，並用本篇的圖沿兩條切線追出兩個汲極都接到同一個 Y。</p>
+<p><strong>下一步：</strong>讀〈<a href="/principle-explorer-pages/digital-integrated-circuits/cmos-process-steps/">反相器怎麼一層層做出來</a>〉，看這些層是照什麼順序做出來的。</p>
+</div>
+
 <!-- article-cover:start -->
 <div class="article-cover" data-article-cover data-compact-cover>
   <img src="/principle-explorer-pages/digital-integrated-circuits/previews/process-cross-section-cover.svg" width="520" height="152" alt="從俯視版圖沿 X 到 X′ 切線讀出剖面。" fetchpriority="high" decoding="async">
 </div>
 <!-- article-cover:end -->
-<p class="lead">在反相器電路圖上，PMOS 和 NMOS 只靠一個輸出節點 Y 相連。到了晶片上，你要從哪一層找到這條連線？先把同一顆反相器從俯視和剖面各看一次。俯視圖讓你沿著線找端點，剖面讓你看切線經過的位置有哪些材料、如何上下相接。</p>
-<section id="section-1"><h2>先認出電晶體的位置</h2><p>以常見的 n-well CMOS 為例，PMOS 做在 n-well（N 型井）內，NMOS 做在 P 型基板上。俯視圖裡，閘極跨過主動區的地方形成電晶體，兩側是源極與汲極所在的區域。翻到剖面，閘極和下方的矽之間隔著很薄的閘極介電層。閘極可以控制下方是否形成通道，輸入 A 的導線則接到兩顆的閘極。</p>
+
+<p class="lead">在反相器電路圖上，PMOS 和 NMOS 有兩處相連：兩個汲極一起接到輸出<strong>節點</strong>（電路上連在一起的一點）Y，兩個閘極一起接到輸入 A。到了晶片上，你要從哪一層找到這些連線？這篇先追 Y：把同一顆反相器從俯視和剖面各看一次。</p>
+<ul>
+<li><strong>俯視版圖</strong>：從晶片正上方往下看，各層圖形疊在一起的樣子。適合沿著線找端點。</li>
+<li><strong>剖面</strong>：沿俯視圖上畫的一條<strong>切線</strong>把晶片切開，從側面看。適合看切線經過的位置有哪些材料、如何上下相接。</li>
+</ul>
+
+<!-- ===================== 主線 ===================== -->
+
+<section id="section-1" data-reading-track="main">
+<h2 data-topic-terms="n-well|主動區|閘極介電層|接點">主線一｜先認出電晶體的位置</h2>
+<p>以常見的 n-well CMOS 為例，PMOS 做在 <strong>n-well</strong>（N 型井：在 P 型基板裡另外做出的一塊 N 型區域）內，NMOS 直接做在 <strong>P 型基板</strong>（整片晶圓底下的 P 型矽）上。</p>
+<p>俯視圖裡，閘極跨過<strong>主動區</strong>（矽表面上用來做電晶體的區域；井接點和基板接點也做在主動區上）的地方形成電晶體，兩側是源極與汲極所在的區域。翻到剖面，閘極和下方的矽之間隔著很薄的<strong>閘極介電層</strong>（一層絕緣材料）。閘極可以控制下方是否形成通道，輸入 A 的導線則接到兩顆的閘極。</p>
+<p class="key-point">在反相器裡，PMOS 和 NMOS 有兩個共同的連接：汲極都接輸出 Y（D＝Y），閘極都接輸入 A（G＝A）。源極則分開，PMOS 接 VDD、NMOS 接 GND。</p>
+<p>電路圖上的三類連線，到版圖和剖面上這樣找：</p>
 <div class="table-scroll"><table data-reading-table="standard" aria-label="電路元件在俯視與剖面中的對照">
 <thead>
 <tr>
@@ -34,21 +55,42 @@
 <td>找兩顆的汲極如何各自經接點連到同一網路。</td>
 </tr>
 <tr>
-<td>VDD 與 GND</td>
+<td>VDD 與 GND（電源與地）</td>
 <td>找源極連到哪條供電線，再辨認井接點與基板接點。</td>
 </tr>
 </tbody>
 </table></div>
-<p>接點讓不同高度的導電層接通。當兩條線在俯視圖重疊，先找有沒有接點，再決定是否相接。</p>
+<p>表裡有幾個名詞：<strong>接點</strong>讓不同高度的導電層接通，例如把上方的金屬線接到下方矽裡的汲極。<strong>網路</strong>是電路上同一個節點的所有導線。<strong>井接點</strong>、<strong>基板接點</strong>則把 N 型井和 P 型基板接到固定的電源電壓。</p>
+<p class="key-point">兩條線在俯視圖上重疊，不代表它們相接。先找有沒有接點，再決定是否相接。</p>
+<!-- 概念示意圖，不是電路模擬結果，不由電路平台產出，保留原圖。 -->
 <figure><img src="/principle-explorer-pages/digital-integrated-circuits/previews/inverter-y-sections.svg" width="540" height="370" alt="上方俯視圖標出兩條切線與共用金屬 Y。下方兩張剖面，各畫出閘極、汲極與通往 Y 的接點。"><figcaption>俯視的黑方塊是接點。沿 X–X′ 找 PMOS 的汲極，沿 Z–Z′ 找 NMOS 的汲極。剖面的藍色垂直段畫出接點如何接到同一條 Y 金屬線。剖面省略部分層與井、基板接點，尺寸僅供示意。</figcaption></figure>
-</section><section id="section-2"><h2>用同一個 Y 切兩次</h2><p>也可先用上圖，從兩條切線各追一次 Y。</p><ol>
+<p>這張圖只為追 Y 而畫，主要能讀到三件事（剖面也標出 N 井和 P 型基板）：兩顆電晶體的位置、跨過兩塊主動區的一條閘極（電路上接輸入 A，圖上沒有標 A），以及兩個汲極各經一個接點接到同一條 Y 金屬線。源極接 VDD／GND 的走線、輸入 A 的引線、井接點和基板接點都不在圖上，不能從這張圖判斷。表中 VDD 與 GND 那一列，可以到下一篇〈反相器怎麼一層層做出來〉「完成後，從電源和 Y 往下追」那一節的圖看；兩個閘極之間的走線在剖面之外，要在 Lab 的俯視版圖上追。</p>
+</section>
+
+<section id="section-2" data-reading-track="main">
+<h2>主線二｜用同一個 Y 切兩次</h2>
+<p>可以先用上圖練習：沿兩條切線各追一次 Y。再到 Lab 自己切：</p>
+<ol>
 <li>開啟 CMOS Lab 的「剖面」，切線選 PMOS，追蹤節點選 Y。在俯視版圖沿 Y 走到 PMOS 的汲極，接著找剖面上對應的接點。</li>
 <li>切成 NMOS，保留追蹤 Y。這條切線經過下方電晶體。看 NMOS 那側的汲極如何接回同一個輸出。</li>
-<li>回到電路圖確認兩個汲極都屬於 Y。切線改變的是觀察的位置，電路圖上的連線仍相同。Lab 的層與尺寸用於說明相對位置。 <a href="/principle-explorer-pages/courses/labs/cmos/?preset=inv#process-workspace">開啟反相器 Lab 的剖面</a></li>
+<li>回到電路圖確認兩個汲極都屬於 Y。</li>
 </ol>
-<p><b>自我檢查</b>　某個節點在俯視版圖上看得到，換到另一條切線卻看不到。應該怎麼判斷？先看新的切線是否經過該節點的接點或導線，再用俯視版圖追它的完整路徑。</p>
+<p>切線改變的是觀察的位置，電路圖上的連線仍相同。Lab 的層與尺寸用於說明相對位置。 <a href="/principle-explorer-pages/courses/labs/cmos/?preset=inv#process-workspace">開啟反相器 Lab 的剖面</a></p>
+</section>
+
+<section id="self-check" data-reader-check data-reading-track="main">
+<h2>自我檢查</h2>
+<p>某個節點在俯視版圖上看得到，換到另一條切線卻看不到。應該怎麼判斷？</p>
+<details><summary>看解答</summary><p>先看新的切線是否經過該節點的接點或導線，再用俯視版圖追它的完整路徑。</p></details>
+</section>
+
+<!-- ===================== 教材對照 ===================== -->
+
+<section id="references" data-reading-track="further">
+<h2>教材對照</h2>
 <p>教材對照採周世傑 A3《CMOS Processing Technology and Design Rules》，PDF 第 7–12 頁的 n-well 製程、主動區與金屬化。</p>
 </section>
+
 <nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/">返回課程</a> <a href="/principle-explorer-pages/digital-integrated-circuits/cmos-process-steps/">下一篇</a></nav>
 </main>
 <script src="/principle-explorer-pages/course-ui.js" defer></script>

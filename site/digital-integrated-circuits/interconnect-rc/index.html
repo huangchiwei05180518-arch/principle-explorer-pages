@@ -4,21 +4,37 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>連線也有電阻與電容｜原理探索所</title>
-<meta name="description" content="連線也有電阻與電容">
+<meta name="description" content="金屬線本身有電阻，也會和周圍導體形成電容。從版圖長寬估線阻，把線畫成 π 型等效電路，用 Elmore 時間比較短線和長線讓訊號晚到多少。">
 <link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
 </head>
 <body data-course-subject="工程">
 <main id="main" data-article-body>
 <h1>連線也有電阻與電容</h1>
+
+<!-- 十秒摘要：初學者先看這三行。算例數字只寫在正文與表格，摘要不重抄。 -->
+<div class="article-summary" data-article-summary>
+<p><strong>這篇在講：</strong>連接兩級電路的金屬線不是理想導線，它有電阻，也會和周圍形成電容。接收端離得越遠，線越長，訊號就可能越晚到。</p>
+<p><strong>讀完你能：</strong>用片電阻和長寬比估線阻，把一條線畫成 π 型等效電路，並用 Elmore 時間比較有沒有把線算進去的差別。</p>
+<p><strong>下一步：</strong>讀〈<a href="/principle-explorer-pages/digital-integrated-circuits/interconnect-coupling/">鄰線換一個方向，延遲為什麼變了</a>〉，看旁邊的線怎麼影響延遲。</p>
+</div>
+
 <!-- article-cover:start -->
 <div class="article-cover" data-article-cover data-compact-cover>
   <img src="/principle-explorer-pages/digital-integrated-circuits/previews/interconnect-rc-cover.svg" width="520" height="152" alt="驅動器與負載之間的金屬線具有電阻與電容。" fetchpriority="high" decoding="async">
 </div>
 <!-- article-cover:end -->
-<p class="lead">上一節把負載電容直接接到反相器的輸出。若接收端離得遠，還要算輸出走過那條線要花多久。金屬線本身有電阻，也會對周圍導體形成電容。即使接收端不變，拉長線也可能讓訊號晚到。</p>
-<section id="section-1"><h2>從版圖長寬估線阻</h2><p>同一層、同樣厚度的矩形導線，可用 <span class="math-inline">R<sub>wire</sub>=R<sub>s</sub> L/W</span> 估算。<span class="math-inline">R<sub>s</sub></span> 是片電阻，單位為 Ω／方塊。把一條長 10 µm、寬 0.5 µm 的線想成沿長度串了 20 個正方形。若練習指定 <span class="math-inline">R<sub>s</sub>=10</span> Ω／方塊，線阻就是 200 Ω。這些數字用來練習，實際參數由製程提供。</p>
-<p>線對周圍導體的電容可以先從平行板近似 <span class="math-inline">C ≈ ε A/d</span> 理解。金屬面積越大，或與參考導體距離越近，這一部分的電容越大。實際版圖還要考慮邊緣電場與鄰線耦合。因此加寬雖然會降低線阻，可能也會增加電容，不能只看一項。</p>
-</section><section id="section-2"><h2>同一顆反相器，接上同一個 20 fF</h2><p>用一個簡化模型比較短線和長線。取驅動電阻 1 kΩ，接收端負載 20 fF。長線的線阻為 200 Ω、線電容為 10 fF。把線電容的一半放在線的近端，另一半放在遠端，得到一個 π 型等效電路。</p><figure><img src="/principle-explorer-pages/digital-integrated-circuits/previews/interconnect-pi-network.svg" width="520" height="174" alt="1 kΩ 驅動電阻後接 5 fF 近端電容，再經 200 Ω 線阻接到 25 fF 遠端總電容。"><figcaption>近端是 5 fF，遠端是 5 fF 線電容加 20 fF 負載。</figcaption></figure>
+<p class="lead"><a href="/principle-explorer-pages/digital-integrated-circuits/rc-estimation/">上一篇</a>把負載電容直接接到反相器的輸出。若接收端離得遠，還要算輸出走過那條線要花多久。金屬線本身有電阻，也會對周圍導體形成電容。即使接收端不變，拉長線也可能讓訊號晚到。</p>
+
+<!-- ===================== 主線 ===================== -->
+
+<section id="section-1" data-reading-track="main"><h2 data-topic-terms="線阻|片電阻|線電容|平行板">主線一｜從版圖長寬估線阻</h2><p>同一層、同樣厚度的矩形導線，可用 <span class="math-inline">R<sub>wire</sub>=R<sub>s</sub> L/W</span> 估算。<span class="math-inline">R<sub>s</sub></span> 是<strong>片電阻</strong>，單位為 Ω／方塊，意思是同一層導線畫成一個正方形時的電阻，不管正方形多大都一樣。把一條長 10 µm、寬 0.5 µm 的線想成沿長度串了 20 個正方形。若練習指定 <span class="math-inline">R<sub>s</sub>=10</span> Ω／方塊，線阻就是 200 Ω。這些數字用來練習，實際參數由製程提供。</p>
+<p>線對周圍導體的電容可以先從平行板近似 <span class="math-inline">C ≈ ε A/d</span> 理解，ε 是絕緣層的介電常數，A 是面積，d 是距離。金屬面積越大，或與參考導體距離越近，這一部分的電容越大。實際版圖還要考慮邊緣電場（從導線側邊散出去的電場）與鄰線耦合（旁邊另一條線造成的電容）。因此加寬雖然會降低線阻，可能也會增加電容，不能只看一項。</p>
+<p class="key-point">線越長，線阻和線電容都跟著變大；線加寬，線阻變小但電容可能變大。兩項要一起看。</p>
+</section>
+
+<section id="section-2" data-reading-track="main"><h2 data-topic-terms="π 型等效電路|Elmore|遠端延遲">主線二｜同一顆反相器，接上同一個 20 fF</h2><p>用一個簡化模型比較短線和長線。取<strong>驅動電阻</strong>（代表反相器輸出電晶體的等效電阻）1 kΩ，接收端負載 20 fF。長線的線阻為 200 Ω、線電容為 10 fF。把線電容的一半放在線的近端，另一半放在遠端，得到一個 <strong>π 型等效電路</strong>（兩顆電容分站線阻兩側，畫出來像希臘字母 π）。</p><!-- 圖位：這張 π 型等效電路之後由電路平台產出或替換；電容與電阻值以正文為準。 -->
+<figure data-platform-figure="驅動電阻加 π 型線模型"><img src="/principle-explorer-pages/digital-integrated-circuits/previews/interconnect-pi-network.svg" width="520" height="174" alt="1 kΩ 驅動電阻後接 5 fF 近端電容，再經 200 Ω 線阻接到 25 fF 遠端總電容。"><figcaption>近端是 5 fF，遠端是 5 fF 線電容加 20 fF 負載。</figcaption></figure>
+<p><strong>Elmore 時間</strong>是一種快速估延遲的方法：從驅動端到要看的那一點的路徑上，每一顆電阻乘上它下游（離驅動端更遠的那一側）所有電容的總和，再把各項加起來。</p>
 <div class="table-scroll"><table data-reading-table="standard" aria-label="不同接線的遠端 Elmore 時間估計">
 <thead>
 <tr>
@@ -37,10 +53,29 @@
 </tr>
 </tbody>
 </table></div>
-<p>驅動電阻上游要提供全部 30 fF 的充電電流。線阻只承擔往遠端的部分，因此乘 25 fF。這裡算的是 RC 網路的一階矩，用來比較路徑，與上一節從波形讀取的 50% 交越時間是不同的量。</p>
-<p><b>自我檢查</b>　若只增加近端電容，哪個乘積變大？只有驅動電阻那一項，因為新增的電容位於線阻之前。</p>
+<p>驅動電阻下游有全部 30 fF，充電電流都要流過它。線阻只承擔往遠端的部分，因此乘 25 fF。</p>
+</section>
+
+<section id="self-check" data-reading-track="main">
+<h2>自我檢查</h2>
+<p>若只增加近端電容，哪個乘積變大？</p>
+<details><summary>看答案</summary><p>只有驅動電阻那一項，因為新增的電容位於線阻之前。</p></details>
+</section>
+
+<!-- ===================== 加深 ===================== -->
+
+<section id="elmore-vs-crossing" data-reading-track="deeper">
+<h2 data-topic-terms="一階矩|50% 交越">加深｜Elmore 時間和波形上的延遲是同一個量嗎？</h2>
+<p>這裡算的是 RC 網路的一階矩（電路響應在時間上的平均位置），用來比較路徑，與上一篇從波形讀取的 50% 交越時間是不同的量。Elmore 時間適合用來比較兩條路徑哪條比較慢，不等於模擬波形上量到的延遲。</p>
+</section>
+
+<!-- ===================== 教材對照 ===================== -->
+
+<section id="references" data-reading-track="further">
+<h2>教材對照</h2>
 <p>教材對照採周世傑 A4.1《Circuit Characterization and Performance Estimation》PDF 第 1、8–9 頁，互連例題與參數為本課自製。</p>
 </section>
+
 <nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/">返回課程</a> <a href="/principle-explorer-pages/digital-integrated-circuits/interconnect-coupling/">下一篇</a></nav>
 </main>
 <script src="/principle-explorer-pages/course-ui.js" defer></script>

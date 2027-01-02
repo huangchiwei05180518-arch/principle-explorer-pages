@@ -4,25 +4,38 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>鄰線換一個方向，延遲為什麼變了｜原理探索所</title>
-<meta name="description" content="同一組金屬線比較三種鄰線切換方向。">
+<meta name="description" content="兩條靠近的金屬線之間有耦合電容。鄰線跟著同向、不動或反向切換，受影響的線要搬的電荷就不同，延遲也跟著變。用 0／1／2 倍模型估，再和 ngspice 比。">
 <link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
 </head>
 <body data-course-subject="工程">
 <main id="main" data-article-body>
 <h1>鄰線換一個方向，延遲為什麼變了</h1>
+
+<!-- 十秒摘要：初學者先看這三行。延遲數字只寫在正文表格，摘要不重抄。 -->
+<div class="article-summary" data-article-summary>
+<p><strong>這篇在講：</strong>兩條金屬線靠得近，中間會有耦合電容。旁邊那條線跟著同向、不動或反向切換時，這條線要搬的電荷不一樣，延遲也就不一樣。</p>
+<p><strong>讀完你能：</strong>用兩端電壓差說明 0、1、2 倍耦合負載的由來，讀懂三種鄰線方向的模型與模擬延遲，並說明模擬為什麼和簡單模型有差距。</p>
+<p><strong>下一步：</strong>讀〈<a href="/principle-explorer-pages/digital-integrated-circuits/logical-effort/">用邏輯努力選反相器級數</a>〉，看負載很大時要接幾級來推。</p>
+</div>
+
 <!-- article-cover:start -->
 <div class="article-cover" data-article-cover data-compact-cover>
   <img src="/principle-explorer-pages/digital-integrated-circuits/previews/interconnect-coupling-cover.svg" width="520" height="152" alt="兩條平行金屬線之間有耦合電容。" fetchpriority="high" decoding="async">
 </div>
 <!-- article-cover:end -->
-<p class="lead">兩條金屬線靠得近，除了各自對地的電容，中間也有耦合電容。要估前一級得搬多少電荷，先比較兩條線各自變了多少電壓。</p>
-<section id="算兩端的電壓差" class="level2">
-<h2>算兩端的電壓差</h2>
-<p>受影響線 Y 與鄰線 N 之間有 Cc。由 Y 端看，耦合電容的電荷變化為 Cc(ΔVY−ΔVN)。假設 Y 上升，同時把鄰線的電壓變化用跟 Y 對齊的等幅變化近似。同向、靜止、反向分別讓這一項約等於 0、CcΔVY、2CcΔVY。這便是常用的 0、1、2 倍耦合負載估算。當兩條線實際斜率或到達時間不同，應回到電容的兩端波形。</p>
+<p class="lead">兩條金屬線靠得近，除了各自對地的電容，中間也有<strong>耦合電容</strong>（兩條線之間的電容，記作 Cc）。我們關心的那條線叫受影響線，旁邊同時在切換的叫鄰線。要估前一級得搬多少電荷，先比較兩條線各自變了多少電壓。</p>
+
+<!-- ===================== 主線 ===================== -->
+
+<section id="算兩端的電壓差" class="level2" data-reading-track="main">
+<h2 data-topic-terms="耦合電容|Cc|0/1/2 倍|米勒耦合因子|MCF">主線一｜算兩端的電壓差</h2>
+<p>受影響線 Y 與鄰線 N 之間有 Cc。由 Y 端看，電容要搬的電荷看的是它<strong>兩端的電壓差</strong>，所以耦合電容的電荷變化為 Cc(ΔVY−ΔVN)。假設 Y 上升，同時把鄰線的電壓變化用跟 Y 對齊的等幅變化近似。同向、靜止、反向分別讓這一項約等於 0、CcΔVY、2CcΔVY。這便是常用的 0、1、2 倍耦合負載估算，講義把這個倍數叫<strong>米勒耦合因子</strong>（MCF，Miller Coupling Factor）：鄰線同向時耦合電容好像不存在，反向時好像變成兩倍。當兩條線實際斜率或到達時間不同，應回到電容的兩端波形。</p>
+<p class="key-point">耦合電容對延遲的影響要看兩條線怎麼一起變：同向變小、靜止照算、反向加倍。</p>
 </section>
-<section id="同一電路比較三種方向" class="level2">
-<h2>同一電路比較三種方向</h2>
-<p>用 2 kΩ 驅動 Y，Y 對地為 20 fF，Y 和鄰線間為 10 fF。輸入與切換的鄰線都用 2 ps 邊緣。輸入上升跨過 0.9 V 到 Y 上升跨過 0.9 V 的時間如下。</p>
+
+<section id="同一電路比較三種方向" class="level2" data-reading-track="main">
+<h2 data-topic-terms="同向|反向|ngspice">主線二｜同一電路比較三種方向</h2>
+<p>用 2 kΩ 驅動電阻推 Y，Y 對地為 20 fF，Y 和鄰線間為 10 fF。輸入與切換的鄰線都用 2 ps 邊緣。輸入上升跨過 0.9 V 到 Y 上升跨過 0.9 V 的時間如下。ngspice 是電路模擬程式，會算出比簡單模型更完整的波形。</p>
 <div class="table-scroll"><table data-reading-table="standard" aria-label="不同鄰線切換情況的耦合模型與 ngspice 結果">
 <thead>
 <tr>
@@ -49,16 +62,35 @@
 </tr>
 </tbody>
 </table></div>
-<figure>
+<!-- 圖位：這張 ngspice 三種鄰線方向波形之後由電路平台重跑產出；延遲數字以上方表格為準。 -->
+<figure data-platform-figure="三種鄰線方向的 Y 上升波形">
 <img src="/principle-explorer-pages/digital-integrated-circuits/previews/coupling-waveforms.svg" alt="三條輸出曲線在 0.9 V 交越時間不同，反向鄰線使受影響線先下探。" />
 <figcaption aria-hidden="true">三條輸出曲線在 0.9 V 交越時間不同，反向鄰線使受影響線先下探。</figcaption>
 </figure>
-<p>鄰線由理想電壓源推動，比經電阻充電的 Y 更快。因此同向時會先把 Y 抬高，反向時會先把 Y 壓低。用近似理想階躍看這個瞬間，驅動電阻來不及提供脈衝電荷，Y 的跳幅近似 ΔVN×Cc/(20＋10)，約為 ±0.60 V。鄰線到達終值後，Y 再以 2 kΩ×30 fF＝60 ps 的時間常數充電。忽略 2 ps 的邊緣，可估同向為 60 ln(1.20/0.90)＝17.26 ps，反向為 60 ln(2.40/0.90)＝58.85 ps。</p>
-<p><strong>自查</strong>　把鄰線改成更慢的邊緣，還能拿 ±0.60 V 當起始跳幅嗎？要重看邊緣與 60 ps 時間常數的比例。邊緣若不再短，驅動電阻會在鄰線變動期間便提供顯著電流。</p>
+<p>靜止時模型和模擬相同；同向時模擬比模型快得多，反向時模擬比模型還慢。原因在加深節。</p>
 <p>可在 CMOS 電路實驗平台切換條件，直接用 ngspice 重跑。<a href="/principle-explorer-pages/courses/labs/cmos/?experiment=coupling">開啟實驗</a></p>
-<p>教材對照為交大周世傑 A4.1 PDF 第 18–19 頁。</p>
 </section>
+
+<!-- ===================== 加深 ===================== -->
+
+<section id="why-spice-differs" class="level2" data-reading-track="deeper">
+<h2 data-topic-terms="理想電壓源|時間常數">加深｜模擬為什麼和 0／1／2 倍模型不同？</h2>
+<p>鄰線由理想電壓源（電壓想變就能立刻變、不受負載拖累的電源）推動，比經電阻充電的 Y 更快。因此同向時會先把 Y 抬高，反向時會先把 Y 壓低。用近似理想階躍看這個瞬間，驅動電阻來不及提供脈衝電荷，Y 的跳幅近似 ΔVN×Cc/(20＋10)，約為 ±0.60 V。鄰線到達終值後，Y 再以 2 kΩ×30 fF＝60 ps 的時間常數充電。忽略 2 ps 的邊緣，可估同向為 60 ln(1.20/0.90)＝17.26 ps，反向為 60 ln(2.40/0.90)＝58.85 ps。</p>
+</section>
+
+<section id="self-check" class="level2" data-reading-track="deeper">
+<h2>加深自我檢查</h2>
+<p>把鄰線改成更慢的邊緣，還能拿 ±0.60 V 當起始跳幅嗎？</p>
+<details><summary>看答案</summary><p>要重看邊緣與 60 ps 時間常數的比例。邊緣若不再短，驅動電阻會在鄰線變動期間便提供顯著電流。</p></details>
+</section>
+
+<!-- ===================== 教材對照 ===================== -->
+
+<section id="references" class="level2" data-reading-track="further">
+<h2>教材對照與下載</h2>
+<p>教材對照為交大周世傑 A4.1 PDF 第 18–19 頁。</p>
 <p><a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-U3-a4-spice.zip" download>下載五組網表、暫態 CSV 與量測結果</a>。</p>
+</section>
 
 <nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/performance-estimation/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/logical-effort/">下一篇</a></nav>
 </main>
