@@ -4,44 +4,67 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>從電流平衡設計反相器切換點｜原理探索所</title>
-<meta name="description" content="從切換點規格反推 PMOS 寬度，再用轉移曲線核對。">
+<meta name="description" content="想讓反相器在某個輸入電壓切換，PMOS 要多寬？讓兩顆電晶體的電流相等，反推出寬度，再用轉移曲線核對。">
 <link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
 </head>
 <body data-course-subject="工程">
 <main id="main" data-article-body>
 <h1>從電流平衡設計反相器切換點</h1>
+
+<!-- 十秒摘要：初學者先看這三行。數字不在這裡重抄，以主線三的表格為準。 -->
+<div class="article-summary" data-article-summary>
+<p><strong>這篇在講：</strong>反相器在哪個輸入電壓「翻面」，由上拉的 PMOS 和下拉的 NMOS 誰比較強決定。NMOS 不動、只把 PMOS 加寬，切換點就往較高的輸入電壓移。</p>
+<p><strong>讀完你能：</strong>用一條電流相等的式子，從想要的切換點反推 PMOS 寬度，並知道這條式子什麼時候不能用。</p>
+<p><strong>下一步：</strong>讀〈<a href="/principle-explorer-pages/digital-integrated-circuits/inverter-delay/">用同一電路做 DC 與暫態量測</a>〉，從「輸出最後停在哪」換到「輸出多久才到」。</p>
+</div>
+
 <!-- article-cover:start -->
 <div class="article-cover" data-article-cover data-compact-cover>
   <img src="/principle-explorer-pages/digital-integrated-circuits/previews/inverter-trip-point-sizing-cover.svg" width="520" height="152" alt="PMOS 加寬後，反相器切換點向右移。" fetchpriority="high" decoding="async">
 </div>
 <!-- article-cover:end -->
-<p class="lead">兩顆反相器的穩態輸出都能靠近 0 V 或 VDD，切換時的輸入電壓卻可能不同。保持 NMOS 不動，只改 PMOS 寬度，可以先用一條式子預測切換點往哪裡移，再用同一個網表驗證。</p>
-<section id="在-vinvout-時列一次-kcl" class="level2">
-<h2>在 Vin＝Vout 時列一次 KCL</h2>
-<p>切換點 <i>V</i><sub>M</sub> 是輸入與輸出電壓相等的直流工作點。輸出端沒有外加直流負載時，PMOS 流入輸出節點的電流，等於 NMOS 從輸出流向地的電流。</p>
+
+<p class="lead">〈<a href="/principle-explorer-pages/digital-integrated-circuits/inverter-vtc/">從反相器的 VTC 讀雜訊容限</a>〉在轉移曲線上找到了<strong>切換點</strong> V<sub>M</sub>：輸入等於輸出的那一點，大約就是反相器從「輸出高」轉成「輸出低」的位置。兩顆反相器的穩態輸出都能靠近 0 V 或 V<sub>DD</sub>，切換點卻可能不同。這篇保持 NMOS 不動，只改 PMOS 寬度，先用一條式子預測切換點往哪裡移，再用同一個網表（描述電路連接與元件參數的檔案）驗證。</p>
+
+<!-- ===================== 主線 ===================== -->
+
+<section id="在-vinvout-時列一次-kcl" class="level2" data-reading-track="main">
+<h2 data-topic-terms="切換點|KCL|電流平衡">主線一｜切換點是兩顆電晶體拉成平手的地方</h2>
+<p>反相器的輸出節點上，PMOS 從電源把電流推進來（上拉），NMOS 把電流拉到地（下拉）。輸出端沒有外加直流負載時，穩定下來的輸出一定讓兩股電流相等：流進節點的電流等於流出的電流，這就是<strong>克希荷夫電流定律</strong>（KCL）。</p>
+<p>在切換點，輸入和輸出都等於 V<sub>M</sub>。只要電源電壓大於兩管<strong>臨界電壓</strong>（開始導通所需的閘源電壓）大小之和，這時兩顆電晶體都已導通，而且汲源電壓都等於各自的閘源電壓，一定超過進入飽和所需的值，所以兩顆都在<strong>飽和區</strong>（工作區的定義見〈<a href="/principle-explorer-pages/digital-integrated-circuits/mosfet-current-regions/">從偏壓算出 MOSFET 的電流</a>〉，完整推導見主線二）。把兩條飽和電流寫成相等：</p>
+<p class="key-point">①　(β<sub>n</sub>/2)(<i>V</i><sub>M</sub> − <i>V</i><sub>Tn</sub>)²<br>
+　　 ＝ (β<sub>p</sub>/2)(<i>V</i><sub>DD</sub> − <i>V</i><sub>M</sub> − |<i>V</i><sub>Tp</sub>|)²</p>
+<p>左邊是 NMOS 的電流，右邊是 PMOS 的電流；β 是驅動係數，β＝μ<i>C</i><sub>ox</sub>(<i>W</i>/<i>L</i>)，寬度越大 β 越大。這裡用長通道平方律（飽和電流與過驅電壓的平方成正比），忽略通道長度調變。</p>
+<p>從式子就看得出方向：PMOS 變寬，右邊的上拉變強，需要更高的輸入讓 NMOS 更用力、PMOS 更無力，才能重新拉平，所以 V<sub>M</sub> 往右移。</p>
+<p>V<sub>M</sub> 只是輸入等於輸出的點；雜訊容限仍要從 VTC 上斜率為 −1 的位置另求。</p>
+</section>
+
+<section id="derive-vm" class="level2" data-reading-track="main">
+<h2>主線二｜把 V<sub>M</sub> 解出來，並確認式子何時能用</h2>
 <ol>
 <li><strong>先換成各自源極為基準。</strong> NMOS 的源極在 0 V，所以 <i>V</i><sub>GS,n</sub>＝<i>V</i><sub>DS,n</sub>＝<i>V</i><sub>M</sub>。PMOS 源極在供應電壓，因此 <i>V</i><sub>SG,p</sub>＝<i>V</i><sub>SD,p</sub>＝<i>V</i><sub>DD</sub> − <i>V</i><sub>M</sub>。</li>
 <li><strong>再判工作區。</strong> 導通條件為 <i>V</i><sub>Tn</sub> &lt; <i>V</i><sub>M</sub> &lt; <i>V</i><sub>DD</sub> − |<i>V</i><sub>Tp</sub>|。在這個範圍，兩管的汲源電壓大小都等於各自的閘源電壓大小，比進入飽和所需的最小值（閘源電壓大小減臨界電壓大小）還大，所以兩管都在飽和。</li>
-<li><strong>最後把兩條電流設成相等。</strong> 用長通道平方律，忽略通道長度調變；β＝μ<i>C</i><sub>ox</sub>(<i>W</i>/<i>L</i>)。</li>
+<li><strong>最後把兩條電流設成相等</strong>，就是主線一的式 ①。</li>
 </ol>
-<p>①　(β<sub>n</sub>/2)(<i>V</i><sub>M</sub> − <i>V</i><sub>Tn</sub>)²<br>
-　　 ＝ (β<sub>p</sub>/2)(<i>V</i><sub>DD</sub> − <i>V</i><sub>M</sub> − |<i>V</i><sub>Tp</sub>|)²</p>
 <p>②　兩個括號都是正的，消掉 1/2 後取正平方根，再收集 <i>V</i><sub>M</sub>：</p>
 <p>(√β<sub>n</sub> ＋ √β<sub>p</sub>) <i>V</i><sub>M</sub><br>
 ＝ √β<sub>n</sub>·<i>V</i><sub>Tn</sub> ＋ √β<sub>p</sub>(<i>V</i><sub>DD</sub> − |<i>V</i><sub>Tp</sub>|)</p>
-<p>③　把右側除以 √β<sub>n</sub> ＋ √β<sub>p</sub>，便得到 <i>V</i><sub>M</sub>。這是兩個導通界線的加權平均；若供應電壓不大於兩個臨界電壓大小之和，就沒有兩管同時導通的區間，不能套這個式子。</p>
-<p><i>V</i><sub>M</sub> 是輸入等於輸出的點；雜訊容限仍要從 VTC 上斜率為 −1 的位置另求。</p>
+<p>③　把右側除以 √β<sub>n</sub> ＋ √β<sub>p</sub>，便得到 <i>V</i><sub>M</sub>。這是兩個導通界線的<strong>加權平均</strong>：V<sub>M</sub> 落在 NMOS 剛導通的 V<sub>Tn</sub> 和 PMOS 剛導通的 V<sub>DD</sub> − |V<sub>Tp</sub>| 之間，哪一邊的 β 大，就靠向哪一邊的界線。</p>
+<p>④　反推尺寸：要把切換點設在某個 <i>V</i><sub>M</sub>，由 ① 直接得到<br>
+<span class="reader-inline-formula">β<sub>p</sub>/β<sub>n</sub> ＝ [(<i>V</i><sub>M</sub> − <i>V</i><sub>Tn</sub>) /</span> <span class="reader-inline-formula">(<i>V</i><sub>DD</sub> − <i>V</i><sub>M</sub> − |<i>V</i><sub>Tp</sub>|)]²。</span></p>
+<p class="key-point">適用條件：若供應電壓不大於兩個臨界電壓大小之和，就沒有兩管同時導通的區間，不能套這個式子。</p>
 </section>
-<section id="只讓-pmos-變寬" class="level2">
-<h2>只讓 PMOS 變寬</h2>
-<p>固定 VDD＝1.8 V、|VT|＝0.45 V、兩管長度相同、NMOS 寬度 1 µm。Lab 的 PMOS KP 是 NMOS 的一半，所以 PMOS 寬度 2 µm 時，模型的 βn 與 βp 相等。提高 βp 會把平衡點推向較高的輸入電壓，因為需要更高的輸入才能抵銷更強的上拉。</p>
+
+<section id="只讓-pmos-變寬" class="level2" data-reading-track="main">
+<h2 data-topic-terms="PMOS 寬度|βp/βn">主線三｜只讓 PMOS 變寬，切換點移多少？</h2>
+<p>固定 V<sub>DD</sub>＝1.8 V、|V<sub>T</sub>|＝0.45 V、兩管長度相同、NMOS 寬度 1 µm。Lab 的 PMOS 製程參數 KP（β＝KP·W/L）是 NMOS 的一半，所以 PMOS 寬度 2 µm 時，模型的 β<sub>n</sub> 與 β<sub>p</sub> 相等。</p>
 <div class="table-scroll"><table data-reading-table="standard" aria-label="不同 PMOS 寬度下的驅動係數比，以及手算與 ngspice 的反相器切換點">
 <thead>
 <tr>
 <th>PMOS 寬度</th>
-<th>βp／βn</th>
-<th>手算 VM</th>
-<th>ngspice VM</th>
+<th>β<sub>p</sub>／β<sub>n</sub></th>
+<th>手算 V<sub>M</sub></th>
+<th>ngspice V<sub>M</sub></th>
 </tr>
 </thead>
 <tbody>
@@ -65,17 +88,44 @@
 </tr>
 </tbody>
 </table></div>
-<figure><img width="580" height="350" src="/principle-explorer-pages/digital-integrated-circuits/previews/inverter-trip-point-vtc.svg" alt="三種 PMOS 寬度的反相器轉移曲線，圓點標出 Vin＝Vout 的切換點。" /><figcaption>灰色虛線是 Vin＝Vout。三個圓點是 1、2、4 µm 的切換點，沿橫軸從左往右排列。</figcaption></figure>
-<p>三次 ngspice DC 掃描只改 PMOS 寬度，輸入由 0 到 1.8 V，每步 1 mV。於 Vin−Vout 變號的相鄰樣本線性內插。模擬仍使用課程 Level 1 網表的通道長度調變，手算把它省略。這組數字只代表本例的模型與參數。</p>
-<h3 id="sizing-self-check">自我檢查</h3>
-<p>沿用上表的長通道近似：<i>V</i><sub>DD</sub>＝1.8 V，兩管的臨界電壓大小都是 0.45 V，長度相同，NMOS 寬 1 µm，PMOS 的 <i>K</i><sub>P</sub> 是 NMOS 的一半，不計直流負載。要把 <i>V</i><sub>M</sub> 設為 0.95 V，需要多寬的 PMOS？請先確認兩管都導通，再算 β<sub>p</sub>/β<sub>n</sub> 及寬度。若只把電源降到 0.8 V，還能用同一條兩管同時飽和的式子求新的切換點嗎？</p>
+<p>讀表的方式：寬度每加倍一次，β<sub>p</sub>／β<sub>n</sub> 跟著加倍，切換點就往右移一段。手算（用式 ①）和模擬（ngspice，一種電路模擬軟體）幾乎一致，兩者的差別在加深說明。</p>
+<!-- 電路平台換圖：這張是三種 PMOS 寬度的 DC 掃描，之後由電路平台產出同位置的圖。圖說只描述讀法，切換點數值只寫在上表。 -->
+<figure data-platform-figure="三種 PMOS 寬度的 VTC 與切換點"><img width="580" height="350" src="/principle-explorer-pages/digital-integrated-circuits/previews/inverter-trip-point-vtc.svg" alt="三種 PMOS 寬度的反相器轉移曲線，圓點標出 Vin＝Vout 的切換點。" /><figcaption>灰色虛線是 Vin＝Vout。三個圓點是 1、2、4 µm 的切換點，沿橫軸從左往右排列。</figcaption></figure>
+</section>
+
+<section id="sizing-self-check" data-reader-check data-reading-track="main">
+<h2>自我檢查</h2>
+<p>沿用上表的長通道近似：<i>V</i><sub>DD</sub>＝1.8 V，兩管的臨界電壓大小都是 0.45 V，長度相同，NMOS 寬 1 µm，PMOS 的 <i>K</i><sub>P</sub> 是 NMOS 的一半，不計直流負載。要把 <i>V</i><sub>M</sub> 設為 0.95 V，需要多寬的 PMOS？請先確認兩管都導通，再算 β<sub>p</sub>/β<sub>n</sub> 及寬度。</p>
 <details><summary>看解答</summary>
 <p>在 0.95 V，NMOS 與 PMOS 的閘源電壓分別比各自臨界值大 0.50 V、0.40 V，所以兩管都導通。由①，β<sub>n</sub> × 0.50²＝β<sub>p</sub> × 0.40²，因此 β<sub>p</sub>/β<sub>n</sub>＝1.5625。等長時，這個比值等於 0.5 × (PMOS 寬度／1 µm)，因此 PMOS 寬度約為 3.125 µm。選定尺寸後，若規格也限制雜訊容限，就要另外掃 VTC 檢查。</p>
+</details>
+</section>
+
+<section id="low-vdd-check" data-reader-check data-reading-track="main">
+<h2>自我檢查｜電源降低時還能套式子嗎？</h2>
+<p>條件同上一題。若只把電源降到 0.8 V，還能用同一條兩管同時飽和的式子求新的切換點嗎？</p>
+<details><summary>看解答</summary>
 <p>降到 0.8 V 時，NMOS 要 <i>V</i><sub>M</sub> &gt; 0.45 V 才導通，PMOS 卻要 <i>V</i><sub>M</sub> &lt; 0.35 V；沒有同時導通的區間。此時不能套公式，這個理想模型不再給出一個由兩管電流平衡決定的唯一切換點。</p>
 </details>
+</section>
+
+<!-- ===================== 加深 ===================== -->
+
+<section id="sim-method" class="level2" data-reading-track="deeper">
+<h2 data-topic-terms="ngspice|DC 掃描|內插">加深｜模擬怎麼做，和手算有什麼不同？</h2>
+<p>三次 ngspice DC 掃描只改 PMOS 寬度，輸入由 0 到 1.8 V，每步 1 mV。於 Vin−Vout 變號的相鄰樣本線性內插（在兩個樣本之間用直線估出交點）。模擬仍使用課程 Level 1 網表的通道長度調變，手算把它省略。這組數字只代表本例的模型與參數。</p>
+<details class="evidence-links"><summary>選做｜下載</summary><p><a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-U1-vtc-sizing.zip" download>下載三種尺寸的 DC 網表與 CSV</a>。</p></details>
+</section>
+
+<!-- ===================== 教材對照與延伸閱讀 ===================== -->
+
+<section id="references" data-reading-track="further">
+<h2>教材對照與延伸閱讀</h2>
 <p>主教材：周世傑《數位積體電路》A2，§2.2.1（第 3–5 頁）、§2.6（第 12–15 頁）。另可對照 <a href="https://ocw.mit.edu/courses/6-012-microelectronic-devices-and-circuits-spring-2009/118cfea55bd035e209c3bbc649698326_MIT6_012S09_lec12.pdf#page=12">MIT 6.012 第 12 講，第 12–13 頁</a>。</p>
 </section>
-<p><a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-U1-vtc-sizing.zip" download>下載三種尺寸的 DC 網表與 CSV</a>。</p>
+
+<!-- 文末「下一篇」按鈕由 course-ui.js 自動加上，這裡不重複寫。 -->
+
 </main>
 <script src="/principle-explorer-pages/course-ui.js" defer></script>
 <script src="/principle-explorer-pages/course-tools.js" defer></script>
