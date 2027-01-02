@@ -3,7 +3,7 @@ body>header{border-bottom:1px solid var(--line)}main>header{border:0;background:
 math[display=block]{display:block;max-width:100%;overflow-x:auto;padding:4px;scrollbar-width:thin}math:focus-visible{outline:3px solid #b56b27;outline-offset:3px}main>section{min-width:0}figure svg{max-width:100%;height:auto}.lead,main p{overflow-wrap:anywhere}.hero header{border:0}.article-cover img{width:100%;max-width:520px;height:auto}
 code{overflow-wrap:anywhere;color:var(--ink)}.comb-figure svg{display:block;width:min(100%,420px);height:auto;margin:auto}.article-cover img{max-width:650px}main footer{padding:15px 0}main footer h2{margin-top:8px}li{overflow-wrap:anywhere}
 .comb-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.comb-panels svg{min-width:0;width:100%;max-width:100%;height:auto}a[data-original-href^="https://"]::after{content:"（外部出處；未連線）"}@media(max-width:600px){.comb-panels{grid-template-columns:1fr;gap:12px}}@media(max-width:360px){math[display=block]{font-size:1em;padding-inline:2px}}.la-views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.la-views figure{min-width:0;margin:0}.la-views img{display:block;width:100%;height:auto;max-width:100%}figure svg{max-width:100%;height:auto}@media(max-width:600px){.la-views{grid-template-columns:1fr}}
-[hidden]{display:none!important}.map-slot svg,.map svg,figure>img{display:block;max-width:100%;height:auto;margin-inline:auto}.map-slot{max-width:100%}.lab{max-width:100%;min-width:0}main p,main li,main td{overflow-wrap:anywhere}table th,table td{overflow-wrap:anywhere}math[display=block]{display:block;max-width:100%;overflow-x:auto}main aside{margin:18px 0;padding:12px 18px;border-left:4px solid var(--accent);background:#e7f1e9}a[data-original-href^="https://"]::after{content:"（原來源；未連線）"}main,section,figure,details,.conics-workbench,.conics-controls{min-width:0;max-width:100%}.conics-controls select{max-width:100%;font:inherit}.conics-controls output{display:block;overflow-wrap:anywhere}math[display=block],.eq,.table-scroll{max-width:100%;overflow-x:auto}figure svg{max-width:100%;height:auto}.lab .actions{display:flex;flex-wrap:wrap;gap:.45rem}.lab button{min-height:44px;max-width:100%;font:inherit;overflow-wrap:anywhere}.lab button:focus-visible,.lab input:focus-visible{outline:3px solid #b56b27;outline-offset:3px}body>main{max-width:900px}main header .ui-eyebrow a[data-original-href]::after{content:none}</style><link rel="stylesheet" href="style.css"></head><body><header><nav><a href="../../../index.html">← 課程首頁</a></nav></header><main data-article-body id="main">
+[hidden]{display:none!important}.map-slot svg,.map svg,figure>img{display:block;max-width:100%;height:auto;margin-inline:auto}.map-slot{max-width:100%}.lab{max-width:100%;min-width:0}main p,main li,main td{overflow-wrap:anywhere}table th,table td{overflow-wrap:anywhere}math[display=block]{display:block;max-width:100%;overflow-x:auto}main aside{margin:18px 0;padding:12px 18px;border-left:4px solid var(--accent);background:#e7f1e9}a[data-original-href^="https://"]::after{content:"（原來源；未連線）"}main,section,figure,details,.conics-workbench,.conics-controls{min-width:0;max-width:100%}.conics-controls select{max-width:100%;font:inherit}.conics-controls output{display:block;overflow-wrap:anywhere}math[display=block],.eq,.table-scroll{max-width:100%;overflow-x:auto}figure svg{max-width:100%;height:auto}.lab .actions{display:flex;flex-wrap:wrap;gap:.45rem}.lab button{min-height:44px;max-width:100%;font:inherit;overflow-wrap:anywhere}.lab button:focus-visible,.lab input:focus-visible{outline:3px solid #b56b27;outline-offset:3px}body>main{max-width:900px}main header .ui-eyebrow a[data-original-href]::after{content:none}</style><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="../../../zone-nav.css"></head><body><header><nav><a href="../../../index.html">← 課程首頁</a></nav></header><main data-article-body id="main">
 <header><p class="ui-eyebrow">數學 / <a aria-disabled="true" data-original-href="/principle-explorer-pages/mathematics/number-theory/">數論</a> / <a aria-disabled="true" data-original-href="/principle-explorer-pages/mathematics/units/divisibility/">整除與最大公因數</a></p>
 <h1 data-search-alias="十二格鐘面上，有幾種乘法能倒帶？">歐拉函數與歐拉定理</h1>
 <!-- article-cover:start -->
@@ -14,7 +14,7 @@ code{overflow-wrap:anywhere;color:var(--ink)}.comb-figure svg{display:block;widt
 <p class="lead">歐拉函數數的是可逆餘數，不是所有餘數。先學怎麼算個數，再證明這個數何時能用來縮指數。</p></header>
 
 <section id="sieve"><h2>單位是可逆的餘數</h2>
-<p>固定 m ≥ 2。依<a aria-disabled="true" data-original-href="/principle-explorer-pages/mathematics/number-theory/inverse/#criterion">逆元判準</a>，和 m 互質的餘數才可逆，稱為模 m 的<strong>單位</strong>。模 12 的單位是 1、5、7、11：把 2 或 3 的倍數排除即可。</p><details class="note"><summary>選讀：用乘數牌檢查模 12 的單位</summary><div class="lab tray" id="tray">
+<p>固定 m ≥ 2。依<a href="../inverse/index.html#criterion">逆元判準</a>，和 m 互質的餘數才可逆，稱為模 m 的<strong>單位</strong>。模 12 的單位是 1、5、7、11：把 2 或 3 的倍數排除即可。</p><details class="note"><summary>選讀：用乘數牌檢查模 12 的單位</summary><div class="lab tray" id="tray">
 <h3>模 12 的乘數牌</h3>
 <p id="tray-instruction">先在下面找出偶數牌，再看剩下的牌裡哪些還是 3 的倍數。最後會留下幾張？</p>
 <ol class="tiles" aria-label="按牌號排列的十二張牌" id="tiles">
@@ -26,7 +26,7 @@ code{overflow-wrap:anywhere;color:var(--ink)}.comb-figure svg{display:block;widt
 </section>
 
 <section id="totient"><h2>歐拉函數與通用計數</h2>
-<p>把模 m 的單位集合記成 U<sub>m</sub>，它的個數是<strong>φ(m)</strong>；例如 φ(12) = 4。</p><details class="note"><summary>選讀：不用列表時怎麼算 φ</summary><p><strong>質數冪：</strong>若 p 是質數、k ≥ 1，1 到 p<sup>k</sup> 中只有 p 的倍數不互質。一共 p<sup>k − 1</sup> 個，故 φ(p<sup>k</sup>) = p<sup>k</sup> − p<sup>k − 1</sup>。k = 1 就是 φ(p) = p − 1。</p><p><strong>互質才可以拆開數：</strong>若 u、v ≥ 2 且互質，φ(uv) = φ(u)φ(v)。依後面<a aria-disabled="true" data-original-href="/principle-explorer-pages/mathematics/number-theory/crt/#period">中國剩餘定理</a>，模 uv 的每一類恰對應模 u、模 v 各一類；單位恰是兩欄都可逆的配對。把互質的質數冪個數相乘就得到總數。下面的歐拉定理證明不依賴這條計數公式。</p></details>
+<p>把模 m 的單位集合記成 U<sub>m</sub>，它的個數是<strong>φ(m)</strong>；例如 φ(12) = 4。</p><details class="note"><summary>選讀：不用列表時怎麼算 φ</summary><p><strong>質數冪：</strong>若 p 是質數、k ≥ 1，1 到 p<sup>k</sup> 中只有 p 的倍數不互質。一共 p<sup>k − 1</sup> 個，故 φ(p<sup>k</sup>) = p<sup>k</sup> − p<sup>k − 1</sup>。k = 1 就是 φ(p) = p − 1。</p><p><strong>互質才可以拆開數：</strong>若 u、v ≥ 2 且互質，φ(uv) = φ(u)φ(v)。依後面<a href="../crt/index.html#period">中國剩餘定理</a>，模 uv 的每一類恰對應模 u、模 v 各一類；單位恰是兩欄都可逆的配對。把互質的質數冪個數相乘就得到總數。下面的歐拉定理證明不依賴這條計數公式。</p></details>
 </section>
 
 <section id="shuffle"><h2>模 12 的例題：單位乘法只改變排列</h2>
@@ -41,17 +41,17 @@ code{overflow-wrap:anywhere;color:var(--ink)}.comb-figure svg{display:block;widt
 <ol class="proof-check"><li><strong>乘完仍可逆。</strong>若起點 <i>u</i> 可逆，乘積 <i>au</i> 也可逆：先乘 <i>a</i> 的逆元消去 <i>a</i>，再乘 <i>u</i> 的逆元，就回到 1。</li><li><strong>不同起點的結果不同。</strong>若 <i>au</i> 與 <i>av</i> 同餘，兩邊乘 <i>a</i> 的逆元，就得到 <i>u</i> 與 <i>v</i> 同餘。於是兩個不同的起點不可能有同一個落點。</li></ol>
 <p><i>k</i> 個不同落點都在原來的 <i>k</i> 格之內，沒有一格能空著，所以新的名單只是重排。設原名單的乘積為 <i>P</i>。把新名單相乘，每項帶進一個 <i>a</i>；因為恰有 <i>k</i> 項，便得到：</p>
 <p class="eq"><i>a</i><sup>k</sup> × <i>P</i> ≡ <i>P</i>（mod <i>m</i>）。</p>
-<p>此處不能像普通除法那樣隨便約去一個數。之所以能約去 <i>P</i>，是因為它的每個因數都可逆；兩邊依次乘上各因數的逆元，最後只剩 <strong><i>a</i><sup>φ(<i>m</i>)</sup> ≡ 1（mod <i>m</i>）</strong>。這就是<strong>歐拉定理</strong>。若 <i>m</i> 是質數，把 φ(<i>m</i>) 換成 <i>m</i> − 1，就回到<a aria-disabled="true" data-original-href="/principle-explorer-pages/mathematics/number-theory/fermat/#proof">費馬小定理的互質情形</a>。</p>
-<p id="euler-inverse"><strong>已知 φ 時，也能用次方求逆元。</strong> 若 <i>m</i> ≥ 2 且 gcd(<i>a</i>, <i>m</i>) = 1，則 <i>a</i><sup>φ(<i>m</i>) − 1</sup> 是 <i>a</i> 的模 <i>m</i> 逆元代表：乘回 <i>a</i> 得 <i>a</i><sup>φ(<i>m</i>)</sup>，依歐拉定理餘 1。若只要求逆元，<a aria-disabled="true" data-original-href="/principle-explorer-pages/mathematics/number-theory/inverse/#criterion">貝祖等式的回代法</a>不必先求 φ(<i>m</i>)。見 <a aria-disabled="true" data-original-href="https://math.gordon.edu/ntic/ntic.pdf#page=148">Crisman 2024，§9.3.1（印頁 125–126）</a>。</p>
+<p>此處不能像普通除法那樣隨便約去一個數。之所以能約去 <i>P</i>，是因為它的每個因數都可逆；兩邊依次乘上各因數的逆元，最後只剩 <strong><i>a</i><sup>φ(<i>m</i>)</sup> ≡ 1（mod <i>m</i>）</strong>。這就是<strong>歐拉定理</strong>。若 <i>m</i> 是質數，把 φ(<i>m</i>) 換成 <i>m</i> − 1，就回到<a href="../fermat/index.html#proof">費馬小定理的互質情形</a>。</p>
+<p id="euler-inverse"><strong>已知 φ 時，也能用次方求逆元。</strong> 若 <i>m</i> ≥ 2 且 gcd(<i>a</i>, <i>m</i>) = 1，則 <i>a</i><sup>φ(<i>m</i>) − 1</sup> 是 <i>a</i> 的模 <i>m</i> 逆元代表：乘回 <i>a</i> 得 <i>a</i><sup>φ(<i>m</i>)</sup>，依歐拉定理餘 1。若只要求逆元，<a href="../inverse/index.html#criterion">貝祖等式的回代法</a>不必先求 φ(<i>m</i>)。見 <a aria-disabled="true" data-original-href="https://math.gordon.edu/ntic/ntic.pdf#page=148">Crisman 2024，§9.3.1（印頁 125–126）</a>。</p>
 </section>
 
 <section id="reduce"><h2>縮短指數時，兩次除法的除數不同</h2>
 <p>算 5<sup>2027</sup> 除以 12 的餘數。先檢查 5 和 12 互質，才可以用 φ(12) = 4：把<strong>指數</strong> 2,027 除以 <strong>4</strong>，寫成 2,027 = 4 × 506 ＋ 3。於是 5<sup>2027</sup> = (5<sup>4</sup>)<sup>506</sup> × 5³。每個括號在模 12 下都等於 1，只剩 5³。最後把<strong>算出的值</strong> 125 除以 <strong>12</strong>，餘 5。</p>
 <p>一般來說，把非負整數指數 <i>e</i> 寫成 <i>qk</i> ＋ <i>r</i>，其中 <i>k</i> = φ(<i>m</i>)，0 ≤ <i>r</i> &lt; <i>k</i>。只要底數和模數互質，<i>a</i><sup>e</sup> = (<i>a</i><sup>k</sup>)<sup>q</sup> × <i>a</i><sup>r</sup> ≡ <i>a</i><sup>r</sup>（mod <i>m</i>）。<strong>指數除以 φ(<i>m</i>) 取餘數，整個冪仍在模 <i>m</i> 下計算。</strong></p>
-<p>那 5 模 12 的<a aria-disabled="true" data-original-href="/principle-explorer-pages/mathematics/number-theory/order/#order">乘法階</a>也是 4 嗎？5¹ 餘 5，5² 已經餘 1。<strong>這個底數的最短回程是 2；4 則是每個可逆底數都適用的一個回程</strong>。一般而言，乘法階整除每個回程步數，當然也整除 φ(<i>m</i>)。所以這題也能直接用 2,027 的奇偶性核對：每兩步回到 1，再走一步就到 5。</p></section>
+<p>那 5 模 12 的<a href="../order/index.html#order">乘法階</a>也是 4 嗎？5¹ 餘 5，5² 已經餘 1。<strong>這個底數的最短回程是 2；4 則是每個可逆底數都適用的一個回程</strong>。一般而言，乘法階整除每個回程步數，當然也整除 φ(<i>m</i>)。所以這題也能直接用 2,027 的奇偶性核對：每兩步回到 1，再走一步就到 5。</p></section>
 
 <section id="boundary"><h2>不是互質，不能直接縮指數</h2>
-<p>未確認 gcd(a,m) = 1，不能將 a<sup>φ(m)</sup> 當成 1。仍能用<a aria-disabled="true" data-original-href="/principle-explorer-pages/mathematics/number-theory/powers/#ledger">重複平方法</a>求餘數，它不需要模逆元。</p>
+<p>未確認 gcd(a,m) = 1，不能將 a<sup>φ(m)</sup> 當成 1。仍能用<a href="../powers/index.html#ledger">重複平方法</a>求餘數，它不需要模逆元。</p>
 </section>
 
 <section id="practice"><h2>自查：模 18 時哪個底數能縮？</h2>
@@ -60,8 +60,17 @@ code{overflow-wrap:anywhere;color:var(--ink)}.comb-figure svg{display:block;widt
 
 <section id="readback"><h2>回讀與數學依據</h2>
 
-<p>若卡在「同餘式怎麼能約掉一項」，回看<a aria-disabled="true" data-original-href="/principle-explorer-pages/mathematics/number-theory/inverse/#criterion">互質與逆元</a>；若需要在底數不互質時也能算大次方，可用<a aria-disabled="true" data-original-href="/principle-explorer-pages/mathematics/number-theory/powers/#ledger">重複平方</a>，它不要求逆元。</p>
+<p>若卡在「同餘式怎麼能約掉一項」，回看<a href="../inverse/index.html#criterion">互質與逆元</a>；若需要在底數不互質時也能算大次方，可用<a href="../powers/index.html#ledger">重複平方</a>，它不要求逆元。</p>
 <details class="note"><summary>對照大學教材：可逆餘數與歐拉定理</summary><p><a aria-disabled="true" data-original-href="https://ocw.mit.edu/courses/18-781-theory-of-numbers-spring-2012/de23a8d881a615303f6d4fa665669dc9_MIT18_781S12_lec4.pdf">MIT OpenCourseWare，18.781 Theory of Numbers，第 4 講（PDF），頁 1–2</a>：模 12 的既約剩餘系、φ 的定義及重排證明。<a aria-disabled="true" data-original-href="https://www.southampton.ac.uk/~wright/1001/eulers-theorem.html">University of Southampton，MATH1001，§7.1 Euler’s Theorem</a>：單位的互質判準，以及歐拉定理和費馬小定理的關係。本文以乘數牌、指針和練習重新呈現。</p></details>
 <p><a aria-disabled="true" data-original-href="/principle-explorer-pages/mathematics/units/divisibility/#extension">回到本單元的延伸選讀</a></p><p>教材主線：<a aria-disabled="true" data-original-href="https://math.gordon.edu/ntic/ntic/ntic.html">Crisman《Number Theory》</a>（2024） §§9.1–9.2（印刷頁 122–125），定義 9.2.1、定理 9.2.5；質數冪和乘法見 §9.5 Facts 9.5.1、9.5.2（頁 130–131）。Crisman 由階與 Lagrange 定理證明；本站重排證法另見 <a aria-disabled="true" data-original-href="https://ocw.mit.edu/courses/6-042j-mathematics-for-computer-science-fall-2005/99bdcf03b1cd4507047f1a6eea37dbd9_ln6.pdf">MIT 6.042J Week 6</a> §10.3。</p>
 </section>
+<!-- zone-nav:start -->
+<nav class="zone-nav" aria-label="本區前後篇：數論 · 選讀">
+<p>數論 · 選讀 · 本區第 5／23 篇</p>
+<a class="zone-nav-prev" rel="prev" href="../finite-groups-and-element-order/index.html"><small>← 上一篇</small>有限群與元素的階：為什麼元素的階整除群大小？</a>
+<a class="zone-nav-next" rel="next" href="../mobius-inversion/index.html"><small>下一篇 →</small>莫比烏斯反演：從因數加總找回原值</a>
+<a class="zone-nav-side" href="../fundamental-theorem-of-arithmetic/index.html"><small>回主線</small>算術基本定理與唯一分解</a>
+<a class="zone-nav-up" href="../../../index.html#nav-number-theory">回本區目錄：數論</a>
+</nav>
+<!-- zone-nav:end -->
 </main><script type="module" src="app.mjs"></script></body></html>

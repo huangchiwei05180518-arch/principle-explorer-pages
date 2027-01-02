@@ -3,7 +3,7 @@ body>header{border-bottom:1px solid var(--line)}main>header{border:0;background:
 math[display=block]{display:block;max-width:100%;overflow-x:auto;padding:4px;scrollbar-width:thin}math:focus-visible{outline:3px solid #b56b27;outline-offset:3px}main>section{min-width:0}figure svg{max-width:100%;height:auto}.lead,main p{overflow-wrap:anywhere}.hero header{border:0}.article-cover img{width:100%;max-width:520px;height:auto}
 code{overflow-wrap:anywhere;color:var(--ink)}.comb-figure svg{display:block;width:min(100%,420px);height:auto;margin:auto}.article-cover img{max-width:650px}main footer{padding:15px 0}main footer h2{margin-top:8px}li{overflow-wrap:anywhere}
 .comb-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}.comb-panels svg{min-width:0;width:100%;max-width:100%;height:auto}a[data-original-href^="https://"]::after{content:"（外部出處；未連線）"}@media(max-width:600px){.comb-panels{grid-template-columns:1fr;gap:12px}}@media(max-width:360px){math[display=block]{font-size:1em;padding-inline:2px}}.la-views{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.la-views figure{min-width:0;margin:0}.la-views img{display:block;width:100%;height:auto;max-width:100%}figure svg{max-width:100%;height:auto}@media(max-width:600px){.la-views{grid-template-columns:1fr}}
-[hidden]{display:none!important}.map-slot svg,.map svg,figure>img{display:block;max-width:100%;height:auto;margin-inline:auto}.map-slot{max-width:100%}.lab{max-width:100%;min-width:0}main p,main li,main td{overflow-wrap:anywhere}table th,table td{overflow-wrap:anywhere}math[display=block]{display:block;max-width:100%;overflow-x:auto}main aside{margin:18px 0;padding:12px 18px;border-left:4px solid var(--accent);background:#e7f1e9}a[data-original-href^="https://"]::after{content:"（原來源；未連線）"}main,section,figure,details,.conics-workbench,.conics-controls{min-width:0;max-width:100%}.conics-controls select{max-width:100%;font:inherit}.conics-controls output{display:block;overflow-wrap:anywhere}math[display=block],.eq,.table-scroll{max-width:100%;overflow-x:auto}figure svg{max-width:100%;height:auto}.lab .actions{display:flex;flex-wrap:wrap;gap:.45rem}.lab button{min-height:44px;max-width:100%;font:inherit;overflow-wrap:anywhere}.lab button:focus-visible,.lab input:focus-visible{outline:3px solid #b56b27;outline-offset:3px}body>main{max-width:900px}main header .ui-eyebrow a[data-original-href]::after{content:none}</style><link rel="stylesheet" href="style.css"></head><body><header><nav><a href="../../../index.html">← 課程首頁</a></nav></header><main data-article-body id="main">
+[hidden]{display:none!important}.map-slot svg,.map svg,figure>img{display:block;max-width:100%;height:auto;margin-inline:auto}.map-slot{max-width:100%}.lab{max-width:100%;min-width:0}main p,main li,main td{overflow-wrap:anywhere}table th,table td{overflow-wrap:anywhere}math[display=block]{display:block;max-width:100%;overflow-x:auto}main aside{margin:18px 0;padding:12px 18px;border-left:4px solid var(--accent);background:#e7f1e9}a[data-original-href^="https://"]::after{content:"（原來源；未連線）"}main,section,figure,details,.conics-workbench,.conics-controls{min-width:0;max-width:100%}.conics-controls select{max-width:100%;font:inherit}.conics-controls output{display:block;overflow-wrap:anywhere}math[display=block],.eq,.table-scroll{max-width:100%;overflow-x:auto}figure svg{max-width:100%;height:auto}.lab .actions{display:flex;flex-wrap:wrap;gap:.45rem}.lab button{min-height:44px;max-width:100%;font:inherit;overflow-wrap:anywhere}.lab button:focus-visible,.lab input:focus-visible{outline:3px solid #b56b27;outline-offset:3px}body>main{max-width:900px}main header .ui-eyebrow a[data-original-href]::after{content:none}</style><link rel="stylesheet" href="style.css"><link rel="stylesheet" href="../../../zone-nav.css"></head><body><header><nav><a href="../../../index.html">← 課程首頁</a></nav></header><main data-article-body id="main">
 <header><p class="ui-eyebrow">數學 / <a aria-disabled="true" data-original-href="/principle-explorer-pages/mathematics/number-theory/">數論</a> / 同餘的應用</p>
 <h1 data-search-alias="每個點變成七個，第十三輪還餘幾個？">模冪與重複平方法</h1>
 <!-- article-cover:start -->
@@ -16,7 +16,7 @@ code{overflow-wrap:anywhere;color:var(--ink)}.comb-figure svg{display:block;widt
 <p>固定正整數模數 m ≥ 2、整數底數 a 與非負整數指數 e。目標是找 a<sup>e</sup> 在模 m 下的標準餘數，不要求底數與模數互質。</p>
 </section>
 <section id="why"><h2>平方時，指數加倍</h2>
-<p>a<sup>2k</sup> = (a<sup>k</sup>)²。若 a<sup>k</sup> 和 r 同餘，依<a aria-disabled="true" data-original-href="/principle-explorer-pages/mathematics/number-theory/congruence/#operations">同餘乘法</a>，兩邊的平方仍同餘。起始列 r₀ 是 a 的餘數；第 i 列的 rᵢ 對應 a 的 2<sup>i</sup> 次方，下一列只需把 rᵢ 平方後再取餘數。</p>
+<p>a<sup>2k</sup> = (a<sup>k</sup>)²。若 a<sup>k</sup> 和 r 同餘，依<a href="../congruence/index.html#operations">同餘乘法</a>，兩邊的平方仍同餘。起始列 r₀ 是 a 的餘數；第 i 列的 rᵢ 對應 a 的 2<sup>i</sup> 次方，下一列只需把 rᵢ 平方後再取餘數。</p>
 </section>
 <section id="split"><h2>依二進位只乘需要的列</h2>
 <p>用二進位把 e 寫成不重複的 2 的次方之和。指數相加，對應同底數次方相乘。從累積值 1 開始，位元為 1 就乘入該列後取餘數，為 0 就跳過。每一步的累積值都與「已選指數總和」所對應的次方同餘；所以取完最後一列就得到答案。e = 0 時沒有選列，依本演算法的空乘積約定為 1，底數為 0 時也用這個約定。e &gt; 0 時，平方和選乘的次數隨 e 的位元數增加。</p>
@@ -45,7 +45,16 @@ code{overflow-wrap:anywhere;color:var(--ink)}.comb-figure svg{display:block;widt
 <section id="readback"><h2>下次遇到更大的指數</h2>
 
 <p>先寫出不超過目標的 1、2、4、8……；從底數的餘數起，每次平方並取餘數，替每個指數做一列。最後只選<strong>指數和</strong>剛好等於目標的列，將它們的<strong>餘數相乘</strong>，每乘一次都可以再取餘數。這個方法叫<strong>重複平方法</strong>。只要能解釋某一列怎麼從上一列長出來，就不必背整張表。</p>
-<p>若卡在「先換餘數為什麼沒事」，回看<a aria-disabled="true" data-original-href="/principle-explorer-pages/mathematics/number-theory/congruence/#operations">為什麼加、乘之前可以先換成較小的整數？</a> <a aria-disabled="true" data-original-href="/principle-explorer-pages/mathematics/number-theory/">回數論課程</a>。</p>
+<p>若卡在「先換餘數為什麼沒事」，回看<a href="../congruence/index.html#operations">為什麼加、乘之前可以先換成較小的整數？</a> <a aria-disabled="true" data-original-href="/principle-explorer-pages/mathematics/number-theory/">回數論課程</a>。</p>
 <details class="note"><summary>數學依據與延伸閱讀</summary><p><a aria-disabled="true" data-original-href="https://mathstats-materials.uncg.edu/mat253/web/section-rep-square.html">北卡羅來納大學格林斯伯勒分校，Repeated Squaring §5.2.3</a>：比較逐次相乘與平方，並證明指數加倍時只需一次模乘。<a aria-disabled="true" data-original-href="https://crypto.stanford.edu/pbc/notes/numbertheory/exp.html">史丹佛大學，Modular Exponentiation</a>：開頭的例子示範如何選取平方後的餘數，再乘回所需因數。點陣情境、數值和練習為本課自編。</p></details><p>教材主線：<a aria-disabled="true" data-original-href="https://math.gordon.edu/ntic/ntic/ntic.html">Crisman《Number Theory》</a>（2024） §4.5.2（印刷頁 50–51），Fact 4.5.5、Algorithm 4.5.8。本站從第 0 位寫起以涵蓋奇指數，數值表為本站編排。</p>
 </section>
+<!-- zone-nav:start -->
+<nav class="zone-nav" aria-label="本區前後篇：數論 · 選讀">
+<p>數論 · 選讀 · 本區第 1／23 篇</p>
+<span class="zone-nav-end">這是本線第一篇</span>
+<a class="zone-nav-next" rel="next" href="../fermat/index.html"><small>下一篇 →</small>費馬小定理</a>
+<a class="zone-nav-side" href="../fundamental-theorem-of-arithmetic/index.html"><small>回主線</small>算術基本定理與唯一分解</a>
+<a class="zone-nav-up" href="../../../index.html#nav-number-theory">回本區目錄：數論</a>
+</nav>
+<!-- zone-nav:end -->
 </main><script type="module" src="app.mjs"></script></body></html>

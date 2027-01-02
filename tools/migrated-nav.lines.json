@@ -1,0 +1,51 @@
+{
+  "說明": "只在 migrated-courses 的 19 篇沒有主站課程順序，這裡逐對記下頁面本身的順序證據。找不到證據的兩篇之間不連。其餘 162 篇的順序直接讀 site/course-ui.js。",
+  "lines": [
+    {
+      "course": "數值方法", "track": "主線", "part": "初值問題", "directory": "nav-numerical-methods",
+      "articles": [
+        ["mathematics/euler", "頁首標 FNC §6.2"],
+        ["mathematics/ivp-systems", "頁首標 FNC §6.3；正文「上一課的歐拉法」"],
+        ["mathematics/runge-kutta", "頁首標 FNC §6.4；上一篇寫「下一章 FNC §6.4」"],
+        ["mathematics/adaptive-rk", "頁首標 FNC §6.5；上一篇寫「下一節依FNC順序為§6.5」"],
+        ["mathematics/multistep", "頁首標 FNC §6.6；上一篇寫「下一章按FNC §6.6」"],
+        ["mathematics/multistep-implementation", "頁首標 FNC §6.7；正文「上一節學了多步法公式」"],
+        ["mathematics/zero-stability", "頁首標 FNC §6.8；先備 §6.6，並引「上一節」的絕對穩定"]
+      ]
+    },
+    {
+      "course": "數值方法", "track": "主線", "part": "矩陣分析", "directory": "nav-numerical-methods",
+      "缺證": "§6.8 到 §7.1 跨章，兩頁都沒有互相指認，所以另成一線。",
+      "articles": [
+        ["mathematics/matrix-insight", "頁首標 FNC §7.1"],
+        ["mathematics/eigen-decomposition", "頁首標 FNC §7.2；上一篇寫第 7 章後續引入特徵分解與奇異值分解"],
+        ["mathematics/svd-numerical-diagnostics", "頁首標 FNC §7.3；正文「上一篇 §7.2」"]
+      ]
+    },
+    {
+      "course": "材料動力學", "track": "主線", "directory": "nav-materials-kinetics",
+      "articles": [
+        ["materials/diffusion-boundaries", "出處 Phase Transitions §4.2"],
+        ["materials/atomic-diffusion", "出處同書 §4.3；頁首「Fick 擴散後續課文」，先備「前批擴散長度」"],
+        ["materials/kirkendall", "出處同書第 5 章；先備「前篇空位交換」"],
+        ["materials/chemical-potential", "出處同書 §5.2；先備「前篇 Kirkendall 參考系」"],
+        ["materials/nucleation-energy", "出處同書 §6.1；先備「前篇化學勢」"],
+        ["materials/contact-angle", "出處同書 §6.2；先備「上篇成核與自由能障礙」"]
+      ]
+    },
+    {
+      "course": "材料動力學", "track": "選讀", "directory": "nav-materials-kinetics",
+      "after": "materials/diffusion-boundaries",
+      "articles": [
+        ["materials/finite-domain", "頁首標「加深課文」；先備「前一節《擴散方程的兩種邊界》」"]
+      ]
+    },
+    {
+      "course": "材料熱力學", "track": "主線", "directory": "nav-materials-thermodynamics",
+      "articles": [
+        ["materials/solvent-raoult", "頁首標 DeVoe §9.4.6"],
+        ["materials/dilute-partial", "頁首標 §9.4.7；先備「上一節 §9.4.6」"]
+      ]
+    }
+  ]
+}
