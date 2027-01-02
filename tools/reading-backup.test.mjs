@@ -55,4 +55,47 @@ for (const limit of [0, 1, 2, 3]) {
   assert.throws(() => restoreBackup(tight, parseBackup(text)));
   assert.deepEqual({...tight}, before, '第 ' + limit + ' 次寫入失敗');
 }
-console.log(`備份與還原通過；拒絕 ${Object.keys(bad).length} 種壞檔`);
+
+// 持續故障：從第 limit 次寫入起 setItem 一直失敗，removeItem 仍然成功。
+// 原有的鍵一個都不能消失，沒寫到的鍵完全不能碰，改不回去時錯誤必須說有變動。
+const places = {[fixed]: JSON.stringify(place('c', '丙')), [recent]: JSON.stringify(place('c', '丙'))};
+const originals = {[read]: JSON.stringify([base + 'c']), ...places};
+const attempt = (store, backup = parseBackup(text)) => { try { restoreBackup(store, backup); } catch (error) { return error; } assert.fail('應該要失敗'); };
+function faulty(values, limit, {remove = true, readFails = false, until = Infinity} = {}) {
+  const store = memory(values), {getItem, removeItem} = Object.getPrototypeOf(store), touched = new Set(); let calls = 0, broken = false;
+  Object.assign(Object.getPrototypeOf(store), {
+    setItem(key, value) { const call = calls++; if (call >= limit && call < limit + until) { broken = true; throw new Error('QuotaExceeded'); } touched.add(key); this[key] = String(value); },
+    removeItem(key) { touched.add(key); if (!remove) throw new Error('remove'); removeItem.call(this, key); },
+    getItem(key) { if (broken && readFails) throw new Error('read'); return getItem.call(this, key); },
+  });
+  return {store, touched};
+}
+const order = [fixed, recent, recent + '-number-theory', read];
+for (const values of [originals, places, {[read]: originals[read]}, {}]) for (const limit of [0, 1, 2, 3]) {
+  const {store, touched} = faulty(values, limit), error = attempt(store), label = `持續失敗，第 ${limit} 次起，原有 ${Object.keys(values).length} 鍵`;
+  for (const key of Object.keys(values)) assert.notEqual(store.getItem(key), null, label + '，被清掉 ' + key);
+  for (const key of order.slice(limit)) assert.ok(!touched.has(key) && store.getItem(key) === (values[key] ?? null), label + '，動到沒寫過的 ' + key);
+  let intact = true;
+  try { assert.deepEqual({...store}, values); } catch { intact = false; }
+  assert.equal(error.changed, !intact, label + '，回報與實際不符');
+}
+assert.equal(attempt(faulty(originals, 0).store).changed, false);
+assert.equal(attempt(faulty(originals, 1).store).changed, true);
+// 只失敗一次：完全復原。新寫入的鍵刪不掉、或寫壞後讀不回來：不能說沒有變動
+const once = faulty(originals, 2, {until: 1});
+assert.equal(attempt(once.store).changed, false);
+assert.deepEqual({...once.store}, originals);
+assert.equal(attempt(faulty({}, 1, {remove: false}).store).changed, true);
+assert.equal(attempt(faulty(originals, 1, {readFails: true}).store).changed, true);
+
+// 真的空間不足：以總字數為上限，較長的已讀清單放不下時要完全復原
+{
+  const store = memory(originals), used = () => Object.entries({...store}).reduce((sum, [key, value]) => sum + key.length + value.length, 0), cap = used() + 60;
+  Object.getPrototypeOf(store).setItem = function (key, value) {
+    if (used() - (Object.hasOwn(this, key) ? key.length + this[key].length : 0) + key.length + value.length > cap) throw new Error('QuotaExceeded');
+    this[key] = value;
+  };
+  assert.equal(attempt(store, {...parseBackup(text), completed: Array.from({length: 20}, (_, index) => base + 'long-' + index)}).changed, false);
+  assert.deepEqual({...store}, originals);
+}
+console.log(`備份與還原通過；含持續寫入失敗；拒絕 ${Object.keys(bad).length} 種壞檔`);

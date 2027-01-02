@@ -304,6 +304,7 @@ body.home-pilot .home-demo-question {
 }
 .home-resume-status:empty {display:none}
 .home-backup:not([hidden]) {display:flex;flex-wrap:wrap;gap:0 1.25rem}
+.home-backup>button[hidden] {display:none}
 .home-backup>p {flex-basis:100%}
 .home-backup-status:empty {display:none}
 .directory-areas a {display:inline-flex;align-items:center;min-height:44px;color:var(--course-action);font-size:.95rem;text-underline-offset:.2em}

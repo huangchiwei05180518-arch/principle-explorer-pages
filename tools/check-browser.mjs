@@ -182,8 +182,36 @@ async function checkBackup() {
     expect(await page.locator('[data-completed-total]').innerText() === total && total.startsWith('已讀 1／'), label + '還原後 ' + await page.locator('[data-completed-total]').innerText());
     expect(await page.locator('[data-reading-record] [data-resume-bookmark]:visible').count() === 2, label + '還原後續讀位置不足');
     expect(await saved() === before, label + '還原後內容不同');
-    const layout = await page.evaluate(() => ({wide: document.documentElement.scrollWidth - innerWidth, small: [...document.querySelectorAll('.home-backup button')].filter(button => button.getBoundingClientRect().height < 44).length}));
+    const layout = await page.evaluate(() => ({wide: document.documentElement.scrollWidth - innerWidth, small: [...document.querySelectorAll('.home-backup button')].filter(button => !button.hidden && button.getBoundingClientRect().height < 44).length}));
     expect(layout.wide <= 0 && !layout.small, label + JSON.stringify(layout));
+
+    // 寫入持續失敗、刪除仍成功：原有紀錄不能消失，訊息要和實際相符，還原前的紀錄要拿得到
+    const newer = text.replaceAll('number-theory/gcd', 'number-theory/crt'), undo = page.locator('[data-backup-before]');
+    for (const [limit, changed] of [[0, false], [1, true]]) {
+      await page.reload();
+      await page.evaluate(limit => {
+        const set = Storage.prototype.setItem; let calls = 0;
+        Storage.prototype.setItem = function (key, value) { if (calls++ >= limit) throw new DOMException('full', 'QuotaExceededError'); set.call(this, key, value); };
+      }, limit);
+      expect(!await undo.isVisible(), label + '還原前就出現下載按鈕');
+      const said = await choose('newer.json', newer), now = await saved();
+      expect(JSON.parse(now).length === JSON.parse(before).length, label + `持續失敗 ${limit}：紀錄少了 ${now}`);
+      expect((now !== before) === changed, label + `持續失敗 ${limit}：變動與預期不符`);
+      expect(said.includes('沒有變動') === !changed && said.includes('無法改回') === changed, label + `持續失敗 ${limit} 訊息 ${said}`);
+      const box = await undo.boundingBox(), wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
+      expect(box?.height >= 44 && wide <= 0, label + '下載還原前紀錄的按鈕版面');
+      // 再試一次還原，快照仍須是最早、沒混過的那份
+      await choose('newer.json', newer);
+      const [kept] = await Promise.all([page.waitForEvent('download'), undo.click()]);
+      const original = JSON.parse(await readFile(await kept.path(), 'utf8')), {completed, positions} = JSON.parse(text);
+      expect(kept.suggestedFilename().startsWith('reading-before-restore-') && JSON.stringify([original.completed, original.positions]) === JSON.stringify([completed, positions]), label + `持續失敗 ${limit}：快照不是還原前的紀錄`);
+      if (!changed) continue;
+      // 瀏覽器恢復正常後，用快照救得回續讀位置
+      await page.reload();
+      await choose('before.json', JSON.stringify(original));
+      expect(await saved() === before, label + '快照還原後與原本不同');
+    }
+
     await page.click('[data-reading-record="recent"] [data-resume-link]');
     expect(page.url().startsWith(lesson), label + '續讀連結 ' + page.url());
     await page.goto(root + 'mathematics/number-theory/');
@@ -203,7 +231,7 @@ async function checkBackup() {
     expect(await still.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0, label + 'JS 關閉時橫溢');
     await plain.close();
   }));
-  console.log('備份：1280／390／320，匯出、清空、還原、四種壞檔、JS 關閉');
+  console.log('備份：1280／390／320，匯出、清空、還原、四種壞檔、持續寫入失敗、JS 關閉');
 }
 
 async function checkCmos() {

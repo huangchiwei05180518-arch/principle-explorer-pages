@@ -54,7 +54,22 @@ export function parseBackup(text){
  return {completed:data.completed.map(normalize),positions};
 }
 
-// 已讀取聯集，續讀位置採用備份。中途寫不進去就全部復原。
+// 把已改動的鍵寫回原值，傳回是否全部回到原樣。
+// 只看實際值：沒被改到的鍵完全不碰；直接寫回舊值，不先刪除，寫不回去時至少不會變成空的。
+// 由後往前還原，每一步都回到先前放得下的狀態，不會因空間不足卡住。
+function rollBack(storage,previous){
+ let restored=true;
+ for(const [key,value] of [...previous].reverse()){
+  try{
+   if(storage.getItem(key)===value)continue;
+   if(value===null)storage.removeItem(key);else storage.setItem(key,value);
+   if(storage.getItem(key)!==value)restored=false;
+  }catch{restored=false;}
+ }
+ return restored;
+}
+
+// 已讀取聯集，續讀位置採用備份。中途寫不進去就復原；復原不了時，錯誤會帶 changed: true。
 export function restoreBackup(storage,backup){
  const current=storedValue(storage,completedKey);
  const before=Array.isArray(current)?current.filter(item=>typeof item==='string').map(normalize):[];
@@ -64,27 +79,32 @@ export function restoreBackup(storage,backup){
  const previous=changes.map(([key])=>[key,storage.getItem(key)]);
  try{for(const [key,value] of changes)storage.setItem(key,value);}
  catch(error){
-  for(const [key] of previous)storage.removeItem(key);
-  for(const [key,value] of previous)if(value!==null)storage.setItem(key,value);
-  throw error;
+  throw Object.assign(new Error('無法寫入閱讀紀錄。',{cause:error}),{changed:!rollBack(storage,previous)});
  }
  return {added:completed.size-new Set(before).size,positions:backup.positions.size};
+}
+
+function download(backup,name){
+ const now=new Date(),day=[now.getFullYear(),now.getMonth()+1,now.getDate()].map(part=>String(part).padStart(2,'0')).join('-');
+ const url=URL.createObjectURL(new Blob([JSON.stringify(backup,null,1)],{type:'application/json'})),link=document.createElement('a');
+ link.href=url;link.download=name+'-'+day+'.json';link.click();
+ setTimeout(()=>URL.revokeObjectURL(url),60_000);
 }
 
 const panel=globalThis.document?.querySelector('[data-reading-backup]');
 if(panel){
  const status=panel.querySelector('[data-backup-status]'),file=panel.querySelector('input[type=file]');
+ const undo=panel.querySelector('[data-backup-before]');
+ let snapshot=null,damaged=false;
  panel.querySelector('[data-backup-export]').addEventListener('click',()=>{
   let backup;
   try{backup=exportBackup(localStorage);}catch{status.textContent='此瀏覽器目前無法讀取閱讀紀錄。';return;}
   const positions=Object.keys(backup.positions).length;
   if(!backup.completed.length&&!positions){status.textContent='目前沒有閱讀紀錄可以備份。';return;}
-  const now=new Date(),day=[now.getFullYear(),now.getMonth()+1,now.getDate()].map(part=>String(part).padStart(2,'0')).join('-');
-  const url=URL.createObjectURL(new Blob([JSON.stringify(backup,null,1)],{type:'application/json'})),link=document.createElement('a');
-  link.href=url;link.download='reading-backup-'+day+'.json';link.click();
-  setTimeout(()=>URL.revokeObjectURL(url),60_000);
+  download(backup,'reading-backup');
   status.textContent='已產生備份：已讀 '+backup.completed.length+' 篇，'+(positions?'含':'沒有')+'續讀位置。';
  });
+ undo.addEventListener('click',()=>download(snapshot,'reading-before-restore'));
  panel.querySelector('[data-backup-import]').addEventListener('click',()=>file.click());
  file.addEventListener('change',async()=>{
   const chosen=file.files[0];
@@ -98,11 +118,20 @@ if(panel){
    return;
   }finally{file.value='';}
   try{
+   // 動手前先留一份還原前的紀錄。上次若沒能復原，就保留更早那份，不用混過的內容蓋掉。
+   if(!damaged){
+    snapshot=exportBackup(localStorage);
+    undo.hidden=!snapshot.completed.length&&!Object.keys(snapshot.positions).length;
+   }
    const {added,positions}=restoreBackup(localStorage,backup);
-   // 同一頁的已讀數與續讀連結靠 storage 事件更新；key 為 null 代表全部重讀。
-   window.dispatchEvent(new StorageEvent('storage',{key:null}));
    status.textContent='已還原：新增已讀 '+added+' 篇'+(positions?'，續讀位置已改用備份。':'。');
-  }catch{status.textContent='沒有還原：此瀏覽器目前無法儲存。現有紀錄沒有變動。';}
+  }catch(error){
+   if(!error.changed){status.textContent='沒有還原：此瀏覽器目前無法儲存。現有紀錄沒有變動。';return;}
+   damaged=true;
+   status.textContent='還原沒有完成，部分閱讀紀錄已經改變，而且無法改回。'+(undo.hidden?'':'請先下載還原前的紀錄；離開這一頁後就拿不到了。');
+  }
+  // 同一頁的已讀數與續讀連結靠 storage 事件更新；key 為 null 代表全部重讀。
+  window.dispatchEvent(new StorageEvent('storage',{key:null}));
  });
  panel.hidden=false;
 }
