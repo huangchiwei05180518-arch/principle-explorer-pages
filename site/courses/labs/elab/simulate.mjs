@@ -1,7 +1,7 @@
 // 定義 → ngspice → 波形、量測、測項結果。瀏覽器和發布前的腳本走同一份程式。
 import {simulate} from '../cmos/spice-session.mjs';
 import {crossings} from '../circuit/wave-measure.mjs';
-import {parseEdge,partName,position,toDeck} from './definition.mjs';
+import {parseEdge,partName,position,probed,toDeck} from './definition.mjs';
 let serial=0;
 async function solve(circuit,options){
  const title='elab '+(++serial), deck=toDeck(circuit,{...options,title});
@@ -15,6 +15,7 @@ async function solve(circuit,options){
  const values={};
  for(const net of circuit.nets)values[`v(${net})`]=net==='0'?null:column(`v(${net})`);
  for(const part of circuit.parts)if(part.kind.endsWith('mos'))values[`id(${part.id})`]=column(`i(@${partName(part)}[id])`);
+ if(!options?.vector)for(const part of probed(circuit))values[`i(${part.id})`]=column(`i(@${partName(part)}[i])`);
  for(const [name,list] of Object.entries(values))if(list&&!list.every(Number.isFinite))throw Error(name+' 沒有收斂。');
  return {deck,values,columns};
 }

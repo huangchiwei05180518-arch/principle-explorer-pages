@@ -6,6 +6,7 @@
   "use": "teach-180@1",
   "lesson": {"page": "transmission-gate-mux/#mux-lab", "title": "切換 S，量測完整的 2:1 多工器", "old": "?experiment=tg-mux&muxInputs=01&muxS=0"},
   "watch": ["S", "D0", "D1", "Y"],
+  "live": { "at": "3.06n" },
   "params": {
     "CL": {"label": "Y 的負載", "value": 20, "unit": "fF", "min": 5, "max": 80, "step": 1}
   },

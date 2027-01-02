@@ -156,7 +156,7 @@ export function resolve(definition,overrides={},key){
   for(const name of caseKeys(definition))resolve(flatten(definition,name));
   return resolve(flatten(definition,key),overrides);
  }
- const def=keys(definition,'定義',['v','id','title','use','parts','stimuli','runs'],['params','measures','tests','figures','note','lesson','watch']);
+ const def=keys(definition,'定義',['v','id','title','use','parts','stimuli','runs'],['params','measures','tests','figures','note','lesson','watch','live']);
  if(key!==undefined)no(`這個電路沒有條件 ${key}。`);
  if(def.lesson!==undefined)checkLesson(def.lesson);
  if(def.v!==1)no('只支援第 1 版定義。');
@@ -229,9 +229,12 @@ export function resolve(definition,overrides={},key){
  const nets=new Set(spelling.values()), mos=new Set(parts.filter(part=>part.kind.endsWith('mos')).map(part=>part.id));
  for(const [name,measure] of Object.entries(object(def.measures??{},'measures'))){if(!ID.test(name))no(`量測名 ${name} 不能用。`);checkMeasure(name,measure,nets,mos,{dc:sweep,spot});}
  for(const net of list(def.watch??[],'watch',6))if(typeof net!=='string'||!NET.test(net))no('watch 要寫網路名。'); // 改接線後可能少了其中一條，畫面會略過，不擋。
+ // 即時互動：拖滑桿就重算、滑過導線讀數字、電流動畫。at 是打開頁面時停在哪一刻。
+ const live=def.live&&{at:sweep?spot(keys(def.live,'live',['at']).at,'live at'):seconds(keys(def.live,'live',['at']).at)};
+ if(live&&!(live.at>=start&&live.at<=stop))no('live 的 at 要在模擬範圍內。');
  checkTests(def,params,nets);checkFigures(def,params,nets,mos,spot);
  const supply=stimuli.filter(item=>item.supply).map(item=>item.p);
- return {id:def.id,title:def.title,process,params,parts,stimuli,...(sweep?{dc:sweep}:{tran}),start,stop,nets:[...nets],supply,watch:def.watch,measures:def.measures??{},tests:def.tests??[],figures:def.figures??{}};
+ return {id:def.id,title:def.title,process,params,parts,stimuli,...(sweep?{dc:sweep}:{tran}),start,stop,nets:[...nets],supply,...(live&&{live}),watch:def.watch,measures:def.measures??{},tests:def.tests??[],figures:def.figures??{}};
 }
 const overridesOk=(values,params,where)=>{for(const [name,value] of Object.entries(object(values,where))){if(!Object.hasOwn(params,name))no(`${where} 用到沒有宣告的參數 ${name}。`);if(!(finite(value,where)>=params[name].min&&value<=params[name].max))no(`${where} 的 ${name} 超出範圍。`);}};
 const range=(value,where)=>{if(!Array.isArray(value)||value.length!==2||!(finite(value[0],where)<finite(value[1],where)))no(where+' 的上下限不對。');};
@@ -304,6 +307,8 @@ function checkFigures(def,params,nets,mos,spot){
 }
 // 網表。vector 有給時，把輸入固定在該組邏輯值並改算靜態工作點。
 export const sourceName=id=>'V'+id, partName=part=>KINDS[part.kind].letter+part.id;
+// 即時互動要顯示電容的充放電電流，另外請引擎存下來；不影響計算步驟。
+export const probed=circuit=>circuit.live&&!circuit.dc?circuit.parts.filter(part=>part.kind==='cap'):[];
 export function toDeck(circuit,{title='elab',vector}={}){
  const mos=circuit.parts.filter(part=>part.kind.endsWith('mos'));
  const fixed=item=>vector&&Object.hasOwn(vector,item.p)?String(vector[item.p]?circuit.process.vdd:0):item.spice;
@@ -314,7 +319,7 @@ export function toDeck(circuit,{title='elab',vector}={}){
  return [title,...circuit.stimuli.map(item=>`${sourceName(item.id)} ${item.p} 0 ${fixed(item)}`),...lines,
   `.model PMOSX ${circuit.process.pmos}`,`.model NMOSX ${circuit.process.nmos}`,`.temp ${circuit.process.temp}`,
   vector?'.op':circuit.dc?`.dc ${sourceName(circuit.dc.source)} ${circuit.dc.from} ${circuit.dc.to} ${circuit.dc.step}`:`.tran ${circuit.tran.step} ${circuit.tran.stop} 0 ${circuit.tran.step}`,
-  '.save '+[...circuit.nets.filter(net=>net!=='0').map(net=>`v(${net})`),...mos.map(part=>`@${partName(part).toLowerCase()}[id]`)].join(' '),'.end'].join('\n');
+  '.save '+[...circuit.nets.filter(net=>net!=='0').map(net=>`v(${net})`),...mos.map(part=>`@${partName(part).toLowerCase()}[id]`),...(vector?[]:probed(circuit)).map(part=>`@${partName(part).toLowerCase()}[i]`)].join(' '),'.end'].join('\n');
 }
 // 接線提醒：不擋模擬，只告訴讀者哪裡可能漏接。
 export function wiringNotes(circuit){

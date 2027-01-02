@@ -6,6 +6,7 @@
   "use": "teach-180@1",
   "lesson": { "page": "interconnect-coupling/#同一電路比較三種方向", "title": "同一電路比較三種方向", "old": "?experiment=coupling" },
   "watch": ["A", "N", "Y"],
+  "live": { "at": "1.02n" },
   "params": {
     "CC": { "label": "耦合電容", "value": 10, "unit": "fF", "min": 1, "max": 40, "step": 1 },
     "CG": { "label": "Y 對地的電容", "value": 20, "unit": "fF", "min": 5, "max": 80, "step": 1 }

@@ -1,5 +1,7 @@
 import {KINDS,LIMITS,PIN_NAMES,caseKeys,decode,encode,flatten,resolve,toDeck,withUnit,wiringNotes} from './definition.mjs';
 import {inputsOf,interpolate,measure,runTests,waveform} from './simulate.mjs';
+import {amps,currentIn,pathOf} from './flow.mjs';
+import {liveLayer} from './live.mjs';
 import {schematicSvg} from './schematic.mjs';
 import {layoutSvg} from './layout.mjs';
 import {waveSvg} from './wave.mjs';
@@ -56,14 +58,34 @@ function pickCase(key){
 }
 
 // 電路一變，舊結果立刻作廢：算完新的之前，不能釘選、下載或讀到上一個條件的波形。
+let era=0;
+const veil=()=>{for(const id of ['wave','measures'])$(id).setAttribute('aria-busy','true');};
+const unlock=()=>{for(const id of ['play','cursor','pin','csv'])$(id).disabled=!wave||gliding;};
+function expire(){stop();for(const id of ['play','cursor','pin','csv'])$(id).disabled=true;veil();$('deck').textContent='';}
 function invalidate(){
- wave=null;stop();
- for(const id of ['play','cursor','pin','csv'])$(id).disabled=true;
- for(const id of ['wave','measures'])$(id).setAttribute('aria-busy','true');
- $('deck').textContent='';$('live').textContent='正在重新計算…';
+ era++;
+ wave=null;gliding=false;held=null;clearTimeout(timer);layer.hide();stop();
+ expire();$('live').textContent='正在重新計算…';
  say('正在重新計算…','busy');
 }
-const settled=()=>{for(const id of ['wave','measures'])$(id).removeAttribute('aria-busy');};
+const settled=()=>{clearTimeout(late);for(const id of ['wave','measures'])$(id).removeAttribute('aria-busy');};
+
+// ── 即時互動（定義裡寫了 live 的電路）──
+// 拖滑桿時不等手停：每收到一次新值就重算，來不及的中間值略過，永遠接著算最新的。
+// 拖動前的結果在第一下就作廢：讀數先遮住，等這次拖動的第一份結果；對照、下載和播放要等手停下、算完才恢復。
+// 手停下來才更新網址、版圖、測試和狀態文字，免得一秒改幾十次。
+const layer=liveLayer({host:$('schematic'),bubble:$('probe'),spoken:$('spoken'),button:$('flow'),calm,clock:()=>now()});
+let gliding=false,late,held=null;
+function glide(){
+ if(!gliding){gliding=true;expire();say('正在跟著滑桿更新…','busy');drawTests();}
+ drawParams();drawSchematic();if($('layout').offsetParent)drawLayout();
+ clearTimeout(timer);timer=setTimeout(rest,250);
+ // 電腦太慢、新波形遲遲沒好時，把舊的變淡，不讓人以為是現在的結果。
+ clearTimeout(late);late=setTimeout(veil,400);
+ run();
+}
+function rest(){gliding=false;drawLayout();drawTests();address();if(ready()){finish();unlock();}}
+function finish(){$('deck').textContent=toDeck(wave.circuit,{title:wave.circuit.id});say(`已由 ngspice 計算：${describe()||'目前的電路'}。`);}
 
 // ── 畫面 ──
 // 返回課文和舊頁的連結跟著定義走；格式在 definition.mjs 檢查過。
@@ -81,6 +103,7 @@ function show(next){
  const active=wide.matches&&view==='sch'?'wave':view;
  for(const panel of document.querySelectorAll('[data-panel]'))panel.classList.toggle('active',panel.dataset.panel===active);
  for(const button of document.querySelectorAll('.tabs button'))button.setAttribute('aria-pressed',String(button.dataset.view===active));
+ layer.wake();
 }
 const put=(host,svg)=>{host.innerHTML='<figure>'+svg+'</figure>';};
 function draw(){
@@ -94,7 +117,13 @@ function draw(){
  $('undo').disabled=!history.length;$('restore').disabled=!history.length&&station!==null;
  address();
 }
-const drawSchematic=()=>put($('schematic'),schematicSvg(circuit,{live:true,row:Math.max(350,$('schematic').clientWidth*1.35)}).svg);
+function drawSchematic(){
+ const drawing=schematicSvg(circuit,{live:true,row:Math.max(350,$('schematic').clientWidth*1.35)}), host=$('schematic');
+ put(host,drawing.svg);host.classList.toggle('readable',Boolean(circuit.live));$('touch').hidden=!circuit.live;
+ if(!circuit.live){for(const name of ['tabindex','role','aria-label'])host.removeAttribute(name);return;}
+ host.tabIndex=0;host.setAttribute('role','group');host.setAttribute('aria-label','電路圖。按左右方向鍵，逐一讀導線和元件的電壓、電流。');
+ layer.draw(drawing,circuit);
+}
 function drawLayout(){
  const layout=layoutSvg(circuit,{cut});
  if(layout.reason)$('layout').innerHTML=`<p>${esc(layout.reason)}</p>`;else put($('layout'),layout.svg);
@@ -126,7 +155,10 @@ function drawWave(){
  let window=circuit.dc?[circuit.start,circuit.stop]:['0n',def.runs.tran.stop];
  if(focus!=='all'){
   const points=pair.flatMap(item=>measure(item,focus).points??[]);
-  if(points.length){const from=Math.max(0,Math.min(...points)-.12e-9), to=Math.min(circuit.stop,Math.max(...points)+.22e-9);window=[(from*1e9).toFixed(3)+'n',(to*1e9).toFixed(3)+'n'];}
+  if(points.length){const from=Math.max(0,Math.min(...points)-.12e-9), to=Math.min(circuit.stop,Math.max(...points)+.22e-9);window=[(from*1e9).toFixed(3)+'n',(to*1e9).toFixed(3)+'n'];
+   // 拖滑桿時視窗先不動，才看得出曲線往哪邊移；量測點跑出視窗才重新取。
+   if(circuit.live&&held?.focus===focus&&points.every(time=>time>held.from+.02e-9&&time<held.to-.02e-9))window=held.window;else held={focus,from,to,window};
+  }
  }
  // 只寫兩次之間不同的條件和參數。
  const fixed=new Set(Object.values(original.cases??{}).flatMap(item=>Object.keys(item.set??{})));
@@ -150,18 +182,21 @@ const now=()=>circuit.start+Number($('cursor').value)/1000*(circuit.stop-circuit
 // ── 時間軸：把同一份波形畫回電路圖 ──
 const mix=share=>{const low=[47,102,179],high=[194,65,12];return `rgb(${low.map((value,i)=>Math.round(value+(high[i]-value)*Math.min(1,Math.max(0,share)))).join()})`;};
 function paint(){
- if(!wave||wave.circuit!==circuit)return;
+ if(!wave||wave.circuit!==circuit&&!circuit.live)return;
  const time=now(), root=$('schematic');
  $('clock').textContent=circuit.dc?`${circuit.dc.net} ${time.toFixed(3)} V`:(time*1e9).toFixed(3)+' ns';
  for(const path of root.querySelectorAll('[data-net]'))path.setAttribute('stroke',mix(interpolate(wave,`v(${path.dataset.net})`,time)/circuit.process.vdd));
  const currents=[];
  for(const path of root.querySelectorAll('[data-flow]')){
-  const id=path.dataset.flow, amps=interpolate(wave,`id(${id})`,time), down=path.dataset.upper==='d'?amps:-amps, size=Math.abs(amps);
+  // 導通的 PMOS 也是正值，方向是源極到汲極。
+  const id=path.dataset.flow, amps=interpolate(wave,`id(${id})`,time), down=path.dataset.upper===pathOf(circuit.parts.find(part=>part.id===id))[0]?amps:-amps, size=Math.abs(amps);
   currents.push(`${id} ${(size*1e6).toFixed(size<1e-5?1:0)} µA`);
+  if(circuit.live)continue;
   path.setAttribute('stroke',size<1e-6?'none':'#d99a00');
   path.setAttribute('stroke-width',String(Math.min(7,1.5+5*Math.sqrt(size/6e-4))));
   path.setAttribute('stroke-dasharray','7 6');path.setAttribute('stroke-dashoffset',String(-Math.sign(down)*phase));
  }
+ if(circuit.live){layer.paint(wave);for(const part of circuit.parts)if(!part.kind.endsWith('mos')){const value=currentIn(wave,part.id,time);if(value!==null)currents.push(`${part.id} ${amps(value)}`);}}
  $('live').textContent=watched().map(net=>`${net} ${interpolate(wave,`v(${net})`,time).toFixed(2).replace('-0.00','0.00')} V`).join('、')+'。電流：'+(currents.slice(0,6).join('、')||'沒有電晶體')+'。';
 }
 // 切換的那一小段放慢、等待的部分快轉，不然看不到電流。直流掃描沒有等待的部分，等速走完。
@@ -185,16 +220,18 @@ async function run(){
  do{
   again=false;
   const job=circuit;
-  say(`正在模擬：${describe()}…`,'busy');
+  const mine=circuit.live&&gliding, born=era;
+  if(!mine)say(`正在模擬：${describe()}…`,'busy');
   try{
    const result=await waveform(job);
-   if(job!==circuit){again=true;continue;}
-   wave=result;settled();$('deck').textContent=toDeck(job,{title:job.id});
-   say(`已由 ngspice 計算：${describe()||'目前的電路'}。`);
+   // 即時互動時，滑桿又動過也照樣顯示這一份（讀數和波形同一份），接著馬上算最新的。
+   if(job!==circuit){again=true;if(!(job.live&&circuit.live&&born===era))continue;}
+   wave=result;settled();
+   if(job!==circuit||gliding){drawWave();paint();continue;}
+   finish();
   }catch(error){if(job===circuit){wave=null;settled();say('模擬未完成：'+error.message,'error');$('live').textContent='這個接線沒有可用的波形。';$('wave').innerHTML='<p>這個接線沒有可用的波形。</p>';$('measures').innerHTML='';}}
  }while(again);
- busy=false;
- for(const id of ['play','cursor','pin','csv'])$(id).disabled=!wave;
+ busy=false;unlock();
  $('test').disabled=false;
  drawWave();paint();
 }
@@ -245,10 +282,11 @@ $('case').onchange=event=>pickCase(event.target.value);
 $('params').oninput=event=>{
  const name=event.target.dataset.param;
  values={...values,[name]:Number(event.target.value)};circuit=build();
+ if(circuit.live&&wave)return glide();
  invalidate();drawParams();drawTests();clearTimeout(timer);
  timer=setTimeout(()=>{drawSchematic();drawLayout();address();run();},120);
 };
-$('windows').onclick=event=>{const button=event.target.closest('button');if(button){focus=button.dataset.focus;drawWave();$('windows').querySelector(`[data-focus="${focus}"]`).focus();}};
+$('windows').onclick=event=>{const button=event.target.closest('button');if(button){focus=button.dataset.focus;held=null;drawWave();$('windows').querySelector(`[data-focus="${focus}"]`).focus();}};
 $('cuts').onclick=event=>{const button=event.target.closest('button');if(button){cut=button.dataset.cut;drawLayout();}};
 const ready=()=>Boolean(wave)&&wave.circuit===circuit;
 $('pin').onclick=()=>{if(!ready())return;reference=wave;drawWave();};
@@ -364,6 +402,7 @@ async function start(){
  }
  circuit=build();
  view=['sch','wave','lay','test'].includes(query.get('view'))?query.get('view'):'sch';
+ if(circuit.live)$('cursor').value=String((circuit.live.at-circuit.start)/(circuit.stop-circuit.start)*1000);
  show(view);draw();
  stock=station==='inv-load'&&!Object.keys(values).length;
  if(stock)settled();else{$('wave').innerHTML='<p>波形還沒算好。</p>';$('measures').innerHTML='';}

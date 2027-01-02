@@ -1,9 +1,11 @@
 // 平台核心的單元測試：node tools/elab/test.mjs
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync, readdirSync} from 'node:fs';
 import {runDeck, simulate} from '../../site/courses/labs/cmos/spice-session.mjs';
 import {bindingsOf, compareBindings, expected, leftovers, waiting} from './bindings.mjs';
 import {COLORS, caseKeys, decode, encode, flatten, resolve, toDeck} from '../../site/courses/labs/elab/definition.mjs';
+import {amps, currentAlong, currentIn, segments} from '../../site/courses/labs/elab/flow.mjs';
+import {reading, targets} from '../../site/courses/labs/elab/live.mjs';
 import {checkLayout, layoutSvg, planLayout} from '../../site/courses/labs/elab/layout.mjs';
 import {chain, feedbackLoop, fraction, latch, passes, schematicSvg, switches} from '../../site/courses/labs/elab/schematic.mjs';
 import {interpolate, measure, runTests, transient, waveform} from '../../site/courses/labs/elab/simulate.mjs';
@@ -300,6 +302,40 @@ const checks = {
     assert.equal(feedbackLoop(resolve(sharing, {}, 'hold-keeper'), 'MK').to.out, 'O'); assert.throws(loop(() => {}, 'MPRE'), /沒有和後一級接成一圈/); assert.throws(loop(d => { patch(d).g = 'A'; }), /沒有和後一級接成一圈/); assert.throws(loop(d => { d.parts.find(part => part.id === 'MBN').g = 'X'; }), /沒有和後一級接成一圈/); assert.throws(loop(d => { patch(d).d = 'X'; }), /沒有和後一級接成一圈/); assert.throws(loop(d => { for (const part of d.parts) if (/^MB/.test(part.id)) part.g = 'X'; }), /沒有和後一級接成一圈/);
     const bad = (work, message) => assert.throws(() => resolve(change(work, sharing), {}, 'hold-keeper'), message);
     bad(d => { d.figures.keeper.feedback = 'MU'; }, /一顆 PMOS/); bad(d => { d.figures.keeper.feedback = 'MZ'; }, /一顆 PMOS/); bad(d => { d.figures.keeper.gates = true; }, /一顆 PMOS/); bad(d => { d.figures.keeper.names.MZ = 'x'; }, /找不到元件 MZ/); bad(d => { d.figures.keeper.large = 1; }, /large 要寫 true/);
+  },
+  '即時互動：每一段導線的電流都守恆，方向和數字都對': async () => {
+    const pilots = [['tg-mux2', [.5e-9, 3.04e-9, 3.06e-9, 3.1e-9, 5e-9]], ['line-coupling', [1.001e-9, 1.02e-9, 1.05e-9, 1.3e-9]], ['pseudo-nmos', [0, .5, .9, 1.8]]], seen = {};
+    for (const [id, times] of pilots) for (const key of caseKeys(load(id)).length ? caseKeys(load(id)) : [undefined]) {
+      const circuit = resolve(load(id), {}, key), wave = await waveform(circuit), drawing = schematicSvg(circuit, {live: true, row: 620}), list = segments(drawing, circuit), where = `${id} ${key ?? ''}`;
+      assert.ok(circuit.live, where); assert.ok(list.every(item => item.terms), where + ' 有推不出來的段落'); seen[where.trim()] = {circuit, wave, drawing, list};
+      for (const time of times) {
+        // 每個接點：流進的導線電流＋元件送進來的電流＝0。電源軌、地和訊號入口除外，電流從那裡進出電路圖。
+        const spots = new Map(), add = (net, at, value) => spots.set(net + at, (spots.get(net + at) ?? 0) + value);
+        for (const item of list) { const value = currentAlong(wave, item, time); add(item.net, item.from, -value); add(item.net, item.to, value); }
+        // 元件電流在這裡另外寫一次：NMOS 汲極進源極出，PMOS 源極進汲極出，電阻用歐姆定律。
+        for (const {part: name, name: pin, net, at} of drawing.pins) { const part = circuit.parts.find(item => item.id === name), v = item => interpolate(wave, `v(${item})`, time), through = part.kind === 'res' ? (v(part.p) - v(part.n)) / 2000 : part.kind === 'cap' ? interpolate(wave, `i(${name})`, time) : interpolate(wave, `id(${name})`, time), sign = {nmos: {d: -1, s: 1}, pmos: {s: -1, d: 1}}[part.kind]?.[pin] ?? {p: -1, n: 1}[pin] ?? 0; add(net, at, sign * through); }
+        for (const {net, at} of drawing.ports) spots.delete(net + at);
+        for (const [spot, rest] of spots) assert.ok(Math.abs(rest) < 2e-7, `${where} ${time} ${spot} 差 ${rest}`);
+      }
+    }
+    assert.deepEqual(Object.keys(seen), ['tg-mux2 d01', 'tg-mux2 d10', 'line-coupling same', 'line-coupling quiet', 'line-coupling opposite', 'pseudo-nmos']);
+    const say = (name, pick, time) => { const {circuit, wave, drawing} = seen[name], item = targets(drawing, circuit).find(pick), {title, note} = reading(wave, item, time); return title + '｜' + note; }, part = id => item => item.part?.id === id, wire = (net, ...at) => item => item.net === net && [item.from, item.to].map(String).sort().join('|') === at.map(String).sort().join('|');
+    // 偽 NMOS：VDD 往下流到地，兩顆都是 149 µA，和課文的 149.11 µA 同一個值；往右的輸出線沒有負載，沒有電流。
+    assert.equal(say('pseudo-nmos', part('MP1'), 1.8), 'MP1｜149 µA，VDD → Y'); assert.equal(say('pseudo-nmos', part('MN1'), 1.8), 'MN1｜149 µA，Y → 地'); assert.equal(say('pseudo-nmos', part('MP1'), 0), 'MP1｜沒有電流');
+    assert.equal(say('pseudo-nmos', wire('VDD', [92, 34], [92, 48]), 1.8), 'VDD　1.800 V｜這一段 149 µA，往下'); assert.equal(say('pseudo-nmos', wire('Y', [92, 132], [186, 132]), 1.8), 'Y　0.191 V｜這一段沒有電流');
+    // 傳輸閘：D1＝1 時電流由 D1 流到 Y；資料對調後反過來由 Y 流回 D1。Y 高過 1.35 V 後 NMOS 截止，只剩 PMOS。
+    assert.match(say('tg-mux2 d01', part('MP1'), 3.06e-9), /µA，D1 → Y$/); assert.match(say('tg-mux2 d01', part('MN1'), 3.06e-9), /µA，D1 → Y$/); assert.match(say('tg-mux2 d10', part('MN1'), 3.06e-9), /µA，Y → D1$/); assert.match(say('tg-mux2 d10', part('CY'), 3.06e-9), /µA，地 → Y$/); assert.equal(say('tg-mux2 d01', part('MN1'), 3.1e-9), 'MN1｜沒有電流');
+    // 耦合：同向時 CC 幫忙充電，反向時 CC 把 Y 的電流帶走。電容電流是 C 乘上電壓變化率，這裡用波形另外算。
+    for (const key of ['same', 'quiet', 'opposite']) { const {circuit, wave} = seen['line-coupling ' + key], time = 1.05e-9, step = 1e-12, rate = pair => (pair(time + step) - pair(time - step)) / (2 * step), v = net => at => interpolate(wave, `v(${net})`, at); for (const [id, farads, pair] of [['CG', 20e-15, v('Y')], ['CC', 10e-15, at => v('Y')(at) - v('N')(at)]]) { const want = farads * rate(pair), got = currentIn(wave, id, time); assert.ok(Math.abs(got - want) < 1e-6 && Math.abs(want) > 1e-5, `${key} ${id} ${got} ${want}`); } assert.equal(circuit.live.at, 1.02e-9); }
+    assert.deepEqual([0, 4e-8, 1.234e-6, 99.94e-6, 99.96e-6, 149.11e-6, -6.2e-3].map(amps), ['0 µA', '0 µA', '1.2 µA', '99.9 µA', '100 µA', '149 µA', '6.20 mA']);
+    // 多存電容電流不能改變計算：拿掉 live 後，同一條線逐位元相同，而且網表不多要東西。
+    for (const [id, key] of [['tg-mux2', 'd01'], ['line-coupling', 'same']]) { const plain = await waveform(resolve(change(d => { delete d.live; }, load(id)), {}, key)), {wave} = seen[`${id} ${key}`]; assert.deepEqual(plain.t, wave.t); for (const name of Object.keys(plain.values)) assert.deepEqual(plain.values[name], wave.values[name], name); assert.doesNotMatch(plain.deck, /\[i\]/); assert.match(wave.deck, /\[i\]/); }
+    // 分不出來的就不報：一圈的線，或同一條線有兩個出口。
+    const corner = {part: 'M', name: 'd', net: 'N', at: [0, 0]}, lone = {parts: [{id: 'M', kind: 'nmos'}]}, grid = points => ({wires: [{net: 'N', points}], pins: [corner], ports: []});
+    { const ring = {...grid([[0, 0], [9, 0], [9, 9], [0, 9], [0, 0]]), ports: [{net: 'N', at: [-9, 0]}]}; ring.wires.push({net: 'N', points: [[-9, 0], [0, 0]]}); const list = segments(ring, lone), tail = list.filter(item => item.from[0] < 0 || item.to[0] < 0); assert.equal(list.length, 5); assert.deepEqual(tail.map(item => item.terms), [[{part: 'M', sign: 1}]]); assert.ok(list.filter(item => !tail.includes(item)).every(item => item.terms === null)); } assert.ok(segments({...grid([[-9, 0], [0, 0], [9, 0]]), ports: [{net: 'N', at: [-9, 0]}, {net: 'N', at: [9, 0]}]}, lone).every(item => item.terms === null));
+    // 只有這三課打開；寫錯時刻會被擋下。
+    assert.deepEqual(readdirSync(new URL('../../site/courses/labs/elab/defs/', import.meta.url)).filter(name => load(name.slice(0, -5)).live).sort(), ['line-coupling.json', 'pseudo-nmos.json', 'tg-mux2.json']);
+    assert.throws(() => resolve(change(d => { d.live = {at: '9n'}; }, load('tg-mux2')), {}, 'd01'), /live 的 at/); assert.throws(() => resolve(change(d => { d.live = {at: 2}; }, load('pseudo-nmos'))), /live at 的電壓/); assert.throws(() => resolve(change(d => { d.live = {at: 1, fast: true}; }, load('pseudo-nmos'))), /live/);
   },
   '有無底部開關：接線、電流列和課文一致，溫度照舊實驗': async () => {
     const footed = load('footed'), {compare, glitch} = footed.figures, circuit = resolve(footed), page = readFileSync(new URL('../../site/digital-integrated-circuits/dynamic-charge-sharing/index.html', import.meta.url), 'utf8'), plainText = page.replace(/<svg.*?<\/svg>/gs, '').replace(/<[^>]+>/g, '');
