@@ -4,19 +4,28 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>位寬、進位與有號溢位｜原理探索所</title>
-<meta name="description" content="位寬、進位與有號溢位">
+<meta name="description" content="同一顆四位元加法器，無號數看最後的進位，有號數看進入與離開符號位的兩個進位是否不同。用三組加法分開進位與溢位，再看何時要做符號延伸。">
 <link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
 </head>
 <body data-course-subject="工程">
 <main id="main" data-article-body>
 <h1>位寬、進位與有號溢位</h1>
+
+<!-- 十秒摘要：初學者先看這三行。數字只寫在各節，摘要不重抄。 -->
+<div class="article-summary" data-article-summary>
+<p><strong>這篇在講：</strong>加法器的接線不管資料是無號還是有號；結果有沒有超出範圍，要依資料的讀法看不同的旗標。</p>
+<p><strong>讀完你能：</strong>從四位元加法的結果分別判斷無號進位和有號溢位，並說出什麼時候要先做符號延伸。</p>
+<p><strong>下一步：</strong>讀〈<a href="/principle-explorer-pages/digital-integrated-circuits/shared-twos-complement-addsub/">二補數加減器：同一條進位鏈怎麼同時算 A＋B 和 A−B？</a>〉，把減法接進同一顆加法器。</p>
+</div>
 <!-- article-cover:start -->
 <div class="article-cover" data-article-cover data-compact-cover>
   <img src="/principle-explorer-pages/digital-integrated-circuits/previews/carry-overflow-cover.svg" width="520" height="152" alt="0111 加 0001 得到 1000，沒有無號進位，但有四位元有號溢位。" fetchpriority="high" decoding="async">
 </div>
 <!-- article-cover:end -->
 <p class="lead">把 0111 與 0001 送進四位元加法器，低四位得到 1000，最高位的進位是 0。以無號數讀是 7＋1＝8。以四位元二補數讀，1000 代表 −8，已經超出有號結果可表示的範圍。接線可以一樣，判斷結果的旗標要看資料怎麼解讀。</p>
-<section id="carry-and-overflow"><h2>進位和溢位要看哪一位？</h2>
+<p><strong>無號數</strong>把四個位元都當成正的權重，可表示 0 到 15；<strong>二補數</strong>把最高位當成 −8 的權重，可表示 −8 到 +7。最高位也叫<strong>符號位</strong>。<strong>進位</strong>是某一位加完後送往更高一位的 1，最高位送出的進位 <em>c</em><sub>4</sub> 就是第 5 位；<strong>溢位</strong>是真正的結果超出了這個位寬能表示的範圍。電路另外輸出、用來指出進位或溢位的訊號叫<strong>旗標</strong>。</p>
+
+<section id="carry-and-overflow" data-reading-track="main"><h2>主線｜進位和溢位要看哪一位？</h2>
 <div class="table-scroll"><table data-reading-table="standard" aria-label="四位元加法的結果、無號進位與有號溢位">
 <thead>
 <tr>
@@ -48,10 +57,18 @@
 </tbody>
 </table></div>
 <p>無號加法以第 5 位判斷結果是否超過 15。二補數加法可檢查進入符號位的進位 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mn>3</mn></msub><annotation encoding="application/x-tex">c_3</annotation></semantics></math> 與離開符號位的進位 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>c</mi><mn>4</mn></msub><annotation encoding="application/x-tex">c_4</annotation></semantics></math>，兩者不同就溢位。也可以用符號判斷，兩個同號輸入得到異號結果時溢位。</p>
+<p class="key-point">無號數超出範圍看最後的進位 <em>c</em><sub>4</sub>；有號數超出範圍看 <em>c</em><sub>3</sub> 與 <em>c</em><sub>4</sub> 是否不同。同一組輸出，兩個旗標回答的是兩個不同的問題。</p>
 </section>
-<section id="sign-extension"><h2>自我檢查｜何時要做符號延伸？</h2>
-<p>若要輸出完整的有號和，先將兩個運算元各自符號延伸一位。以 −1＋1 為例，11111＋00001 的低五位是 00000。把兩個運算元都補 0 則是在做無號加法。</p>
-<p>教材對照採周世傑 B1 PDF 第 2–3 頁的有限位寬與 B2 第 7 頁的二補數加法。</p>
+
+<section class="level2" id="sign-extension" data-reading-track="main">
+<h2>自我檢查｜何時要做符號延伸？</h2>
+<p>想要四位元有號加法的完整和（多一位、不會溢位），兩個運算元要怎麼做<strong>符號延伸</strong>（把最高位複製到新增的一位）？以 −1＋1 為例。</p>
+<details><summary>看答案</summary><p>若要輸出完整的有號和，先將兩個運算元各自符號延伸一位。以 −1＋1 為例，11111＋00001 的低五位是 00000。把兩個運算元都補 0 則是在做無號加法。</p></details>
+</section>
+
+<section class="level2" id="references" data-reading-track="further">
+<h2>教材對照</h2>
+<p>教材對照為 Weste &amp; Harris《CMOS VLSI Design》第 4 版：單一位元的加法與進位見 §11.2.1，印刷頁 430；無號加法以最後的進位表示溢位、有號加法要另推溢位式，見第 11 章習題 11.2，印刷頁 494；有號比較時用溢位旗標修正符號，見 §11.4.1，印刷頁 462。用 <em>c</em><sub>3</sub>、<em>c</em><sub>4</sub> 比較判斷溢位的寫法與加法前的符號延伸，課本未涵蓋。</p>
 </section>
 
 <nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/arithmetic-datapath/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/shared-twos-complement-addsub/">下一篇</a></nav>

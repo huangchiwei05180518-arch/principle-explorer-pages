@@ -4,20 +4,31 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>從擺放、繞線走到簽核｜原理探索所</title>
-<meta name="description" content="從擺放、繞線走到簽核">
+<meta name="description" content="網表只說明誰接誰；實體設計還要決定元件擺哪、時鐘怎麼分、金屬線怎麼走。從擺放、時鐘樹、繞線到簽核，每一步加入網表沒有的資訊，也各有自己的檢查。">
 <link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
 </head>
 <body data-course-subject="工程">
 <main id="main" data-article-body>
 <h1>從擺放、繞線走到簽核</h1>
+
+<!-- 十秒摘要：初學者先看這三行。數字只寫在各節，摘要不重抄。 -->
+<div class="article-summary" data-article-summary>
+<p><strong>這篇在講：</strong>網表功能一樣，擺放、時鐘樹和繞線仍會改變時序；DRC、LVS、等價檢查和 STA 各回答一個不同的問題，一項通過不能代替另一項。</p>
+<p><strong>讀完你能：</strong>說出實體流程每一步加入了什麼資訊，並判斷「線太近」「漏接」「趕不上時鐘」各要看哪一種檢查。</p>
+<p><strong>下一步：</strong>讀〈<a href="/principle-explorer-pages/digital-integrated-circuits/carry-overflow/">位寬、進位與有號溢位</a>〉，進入下一個單元，從加法器的位元開始。</p>
+</div>
 <!-- article-cover:start -->
 <div class="article-cover" data-article-cover data-compact-cover>
   <img src="/principle-explorer-pages/digital-integrated-circuits/previews/physical-signoff-cover.svg" width="520" height="152" alt="同一組起終點，版圖的金屬線可以因障礙物而繞路。" fetchpriority="high" decoding="async">
 </div>
 <!-- article-cover:end -->
 <p class="lead">在網表中，四位元加法器的進位訊號只是一組相連的腳位。實體設計還要決定它們擺在哪裡、金屬線怎麼走。即使網表功能相同，線變長、負載增加或時鐘到達順序改變，都可能讓時序結果跟著變。</p>
-<section id="逐步把電路放進晶片" class="level2">
-<h2>逐步把電路放進晶片</h2>
+<p><strong>實體設計</strong>是把網表變成版圖的步驟：<strong>平面規劃</strong>先分好區域和電源，<strong>擺放</strong>決定每顆元件的位置，<strong>時鐘樹合成</strong>插入緩衝器把時鐘分到各暫存器，<strong>繞線</strong>畫出實際的金屬線，<strong>寄生抽取</strong>再從版圖估出每條線的電阻和電容。<strong>簽核</strong>（sign-off）是送去製造前的最後一輪檢查。</p>
+
+<!-- ===== 主線 ===== -->
+
+<section id="逐步把電路放進晶片" class="level2" data-reading-track="main">
+<h2>主線一｜逐步把電路放進晶片</h2>
 <div class="table-scroll"><table data-reading-table="standard" aria-label="同一加法器各實體流程階段所加入的資訊">
 <thead>
 <tr>
@@ -44,19 +55,36 @@
 </tr>
 </tbody>
 </table></div>
-</section>
-<section id="用不同的檢查回答不同的問題" class="level2">
-<h2>用不同的檢查回答不同的問題</h2>
-<p>功能或邏輯等價檢查關心兩份設計在設定條件下是否表現相同。STA 關心資料能否按時抵達與保持。DRC 查看版圖形狀是否符合製程規則。LVS 把版圖抽取成元件和連線，再與參考電路比較。進位線畫得太近要看 DRC；進位輸出漏接下一級須比對連線；連好後若仍趕不上時鐘，則看抽取寄生後的 STA。</p>
-<p><b>自我檢查</b>　如果 DRC 和 LVS 都通過，能否據此認定加法器可在 500 ps 下運作？還需查看指定條件下的 setup 與 hold。幾何合法、接線正確和時序充分，各需要自己的證據。</p>
-<p>教材對照採周世傑 A7 PDF 第 5、8–9 頁與 EnICS 83-612《Sign-off》PDF 第 3、23、25 頁。本例用來辨認流程中的產物與檢查。</p>
+<p class="key-point">每一步都加入網表沒有的資訊：元件位置、時鐘實際到達的時間、金屬線的電阻和電容。所以同一份網表，時序要到繞線、抽取寄生之後才算定。</p>
 </section>
 
-<section id="routed-adder"><h2>同一個加法器加入繞線寄生後</h2>
-<p>沿用 U7 的閘級網表，以 OpenROAD 進行擺放、時鐘樹合成、詳細繞線與寄生抽取。兩種接法都使用 Nangate45 typical、500 ps 週期和 25 ps 時鐘不確定性。繞線後的 STA 納入 SPEF，並使用已傳播的時鐘。</p>
+<section id="用不同的檢查回答不同的問題" class="level2" data-reading-track="main">
+<h2>主線二｜用不同的檢查回答不同的問題</h2>
+<p>功能或邏輯等價檢查關心兩份設計在設定條件下是否表現相同。STA 關心資料能否按時抵達與保持。DRC（設計規則檢查）查看版圖形狀是否符合製程規則。LVS（版圖對電路圖）把版圖抽取成元件和連線，再與參考電路比較。進位線畫得太近要看 DRC；進位輸出漏接下一級須比對連線；連好後若仍趕不上時鐘，則看抽取寄生後的 STA。</p>
+<p class="key-point">幾何合法看 DRC，接線正確看 LVS，兩份設計功能相同看等價檢查，時間來得及看 STA；一項通過，不能代替另一項。</p>
+</section>
+
+<section class="level2" id="self-check" data-reading-track="main">
+<h2>自我檢查</h2>
+<p>如果 DRC 和 LVS 都通過，能否據此認定加法器可在 500 ps 下運作？</p>
+<details><summary>看答案</summary><p>還需查看指定條件下的 setup 與 hold。幾何合法、接線正確和時序充分，各需要自己的證據。</p></details>
+</section>
+
+<!-- ===== 加深 ===== -->
+
+<section id="routed-adder" data-reading-track="deeper"><h2>加深｜同一個加法器加入繞線寄生後</h2>
+<p>沿用〈<a href="/principle-explorer-pages/digital-integrated-circuits/rtl-netlist/">從 RTL 追到閘級網表</a>〉的閘級網表，以 OpenROAD 進行擺放、時鐘樹合成、詳細繞線與寄生抽取。兩種接法都使用 Nangate45 typical、500 ps 週期和 25 ps 時鐘不確定性。繞線後的 STA 納入 SPEF（記錄抽出的線電阻與電容的檔案），並使用已傳播的時鐘（依時鐘樹的實際延遲計算，不再假設理想時鐘）。</p>
 <div class="table-scroll"><table data-reading-table="standard" aria-label="加法器在佈局前與繞線後的時序餘裕"><thead><tr><th scope="col">結構</th><th scope="col">佈局前 setup</th><th scope="col">繞線後 setup</th><th scope="col">繞線後 hold</th></tr></thead><tbody><tr><th scope="row">逐位進位</th><td>150.9 ps</td><td>143.5 ps</td><td>76.5 ps</td></tr><tr><th scope="row">群組進位</th><td>142.3 ps</td><td>133.9 ps</td><td>77.8 ps</td></tr></tbody></table></div>
-<p>可以用 DEF 查看幾何，用 SPEF 找線的電阻與電容，再回到時序報告查它們所在的路徑。兩種接法的詳細繞線器最終皆為零違規。這項檢查的範圍是教學案例的訊號與時鐘繞線，晶片電源網路與完整簽核另有各自的檢查。</p>
-<p><a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-U6-adder-routed.zip" download>下載兩種接法的 DEF、SPEF、時序報告與重跑腳本</a>。</p></section>
+<p>可以用 DEF（記錄元件位置與繞線幾何的檔案）查看幾何，用 SPEF 找線的電阻與電容，再回到時序報告查它們所在的路徑。兩種接法的詳細繞線器最終皆為零違規。這項檢查的範圍是教學案例的訊號與時鐘繞線，晶片電源網路與完整簽核另有各自的檢查。</p>
+<p class="key-point">繞線後的 STA 同時算進線的電阻、電容和實際的時鐘樹，兩種接法的 setup 餘裕都少了幾 ps，hold 餘裕為正；這些要到這一步才算得出來。</p>
+</section>
+
+<section class="level2" id="references" data-reading-track="further">
+<h2>教材對照與下載</h2>
+<p>教材對照為 Weste &amp; Harris《CMOS VLSI Design》第 4 版：設計驗證要分別確認功能、電路與版圖（DRC、ERC、LVS）見 §1.11 圖 1.70，印刷頁 53；DRC 見 §3.5.1，印刷頁 131；擺放、平面規劃、繞線、寄生抽取與繞線後時序分析見 §14.4.2 圖 14.22（印刷頁 642）與 §14.4.2.1–14.4.2.5（印刷頁 641–643）；時鐘樹繞線見 §14.4.2.8，印刷頁 644；LVS 的比對方式見 §14.4.3，印刷頁 645–646。DEF、SPEF 的角色見 §14.4.2.1、§14.4.2.4，印刷頁 641、643。本例用來辨認流程中的產物與檢查。OpenROAD 的操作步驟與檔案語法課本未涵蓋。</p>
+<p><a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-U6-adder-routed.zip" download>下載兩種接法的 DEF、SPEF、時序報告與重跑腳本</a>。</p>
+</section>
+
 <nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/rtl-to-layout/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/carry-overflow/">下一篇</a></nav>
 </main>
 <script src="/principle-explorer-pages/course-ui.js" defer></script>
