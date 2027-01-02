@@ -6,7 +6,7 @@ import {bindingsOf, compareBindings, expected, leftovers, waiting} from './bindi
 import {COLORS, caseKeys, decode, encode, flatten, resolve, toDeck} from '../../site/courses/labs/elab/definition.mjs';
 import {checkLayout, layoutSvg, planLayout} from '../../site/courses/labs/elab/layout.mjs';
 import {chain, feedbackLoop, fraction, latch, passes, schematicSvg, switches} from '../../site/courses/labs/elab/schematic.mjs';
-import {measure, runTests, transient, waveform} from '../../site/courses/labs/elab/simulate.mjs';
+import {interpolate, measure, runTests, transient, waveform} from '../../site/courses/labs/elab/simulate.mjs';
 import {analyse} from '../../site/courses/labs/elab/topology.mjs';
 import {thin} from '../../site/courses/labs/elab/svg.mjs';
 import {waveSvg} from '../../site/courses/labs/elab/wave.mjs';
@@ -301,6 +301,30 @@ const checks = {
     const bad = (work, message) => assert.throws(() => resolve(change(work, sharing), {}, 'hold-keeper'), message);
     bad(d => { d.figures.keeper.feedback = 'MU'; }, /一顆 PMOS/); bad(d => { d.figures.keeper.feedback = 'MZ'; }, /一顆 PMOS/); bad(d => { d.figures.keeper.gates = true; }, /一顆 PMOS/); bad(d => { d.figures.keeper.names.MZ = 'x'; }, /找不到元件 MZ/); bad(d => { d.figures.keeper.large = 1; }, /large 要寫 true/);
   },
+  '有無底部開關：接線、電流列和課文一致，溫度照舊實驗': async () => {
+    const footed = load('footed'), {compare, glitch} = footed.figures, circuit = resolve(footed), page = readFileSync(new URL('../../site/digital-integrated-circuits/dynamic-charge-sharing/index.html', import.meta.url), 'utf8'), plainText = page.replace(/<svg.*?<\/svg>/gs, '').replace(/<[^>]+>/g, '');
+    // 舊網表沒有寫溫度，引擎用 27 °C；改成 25 °C 電流會變 194 µA，和課文不符。
+    assert.match(toDeck(circuit), /^\.temp 27$/m); assert.match(toDeck(resolve(inverter)), /^\.temp 25$/m); assert.match(circuit.process.label, /27 °C/);
+    const wave = await transient(circuit), got = name => measure(wave, name).text; assert.deepEqual(['y1', 'y2', 'i1', 'i2'].map(got), ['1.800', '0.154', '0', '193']); assert.equal(measure(await transient(resolve(change(d => { d.use = 'teach-180@1'; }, footed))), 'i2').text, '194');
+    assert.match(plainText, /左、右輸出約為 1\.800 V 和 0\.154 V，對應供電電流約 0 和 193 µA/);
+    // 不靠引擎：PMOS 飽和、NMOS 在線性區，兩邊電流相等時的 Y2。
+    { const up = y => .5 * 55e-6 * .65 / .18 * 1.35 ** 2 * (1 + .04 * (1.8 - y)), down = y => 110e-6 * 1.6 / .18 * (1.35 * y - y * y / 2) * (1 + .04 * y); let lo = 0, hi = .45; for (let i = 0; i < 60; i++) { const y = (lo + hi) / 2; down(y) < up(y) ? lo = y : hi = y; } assert.ok(Math.abs(lo - measure(wave, 'y2').value) < .001); assert.ok(Math.abs(up(lo) * 1e6 - measure(wave, 'i2').value) < 1); }
+    // 無底部開關那側，上下兩顆的電流相同：真的是從 VDD 直通到地。
+    const id = part => interpolate(wave, `id(${part})`, 2e-9); assert.ok(Math.abs(Math.abs(id('MP2')) - id('MN2')) < 1e-8); assert.ok(Math.abs(id('MF1')) < 1e-9);
+    // 接線圖：左右並排，只差 MF1；每個接腳都接對，320 px 字不小於 10 px。
+    const {svg} = schematicSvg(circuit, {...compare, row: 360, live: true}), wires = [...svg.matchAll(/<path d="M([^"]+)"[^>]*?data-net="([^"]+)"/g)].map(([, d, net]) => ({net, points: d.split('L').map(point => point.split(' ').map(Number))})), within = ([x, y], {points}) => points.slice(1).some(([bx, by], i) => { const [ax, ay] = points[i]; return x >= Math.min(ax, bx) - .01 && x <= Math.max(ax, bx) + .01 && y >= Math.min(ay, by) - .01 && y <= Math.max(ay, by) + .01; });
+    const pinAt = name => /cx="(\S+?)" cy="(\S+?)"/.exec(svg.slice(svg.indexOf(`data-pin="${name}"`))).slice(1).map(Number);
+    for (const part of circuit.parts) for (const pin of part.kind === 'cap' ? ['p', 'n'] : ['d', 'g', 's']) assert.deepEqual([...new Set(wires.filter(wire => within(pinAt(`${part.id}.${pin}`), wire)).map(wire => wire.net))], [part[pin]], `${part.id}.${pin}`);
+    assert.equal(pinAt('MP1.g')[1], pinAt('MP2.g')[1]); assert.ok(pinAt('MP2.g')[0] - pinAt('MP1.g')[0] > 150); assert.ok(pinAt('MF1.g')[0] < pinAt('MP2.g')[0]); const width = Number(/viewBox="0 0 (\S+)/.exec(svg)[1]); assert.ok(14 * 288 / width >= 10, String(width));
+    const word = text => Number(new RegExp(`<text x="(\\S+?)"[^>]*>${text}<`).exec(svg)[1]); assert.ok(word('有底部開關') < word('無底部開關') && word('Y有') < word('Y無')); assert.equal(svg.match(/>φ</g).length, 3); assert.equal(svg.match(/>A</g).length, 2); assert.doesNotMatch(svg, />(CLK|Y1|Y2)</);
+    // 波形圖：六列由上到下，電流刻度 0 和 200 µA，取樣點的高度等於課文的讀值。
+    const drawing = waveSvg([wave], {...glitch, shown: 480}).svg, lanes = ['φ', 'A', 'Y有', 'Y無', 'I有', 'I無'].map(name => Number(new RegExp(`<text x="4" y="(\\S+?)"[^>]*>${name}<`).exec(drawing)[1])); assert.deepEqual([...lanes].sort((a, b) => a - b), lanes); assert.equal(drawing.match(/>200</g).length, 2); assert.match(drawing, />電壓（V）、電流（µA）</); assert.match(drawing, />2 ns</); assert.doesNotMatch(drawing, /data-trace="[^"]+"[^>]*stroke-dasharray|stroke-dasharray="[^"]*"[^>]*data-trace/);
+    const scale = top => { const levels = [...drawing.matchAll(/<text x="\S+?" y="(\S+?)"[^>]*text-anchor="end"[^>]*>(0|200|0\.0|1\.8)</g)].map(match => [Number(match[1]) - 4, Number(match[2])]); return levels.slice(top * 2, top * 2 + 2); }, spots = [...drawing.matchAll(/<circle cx="\S+?" cy="(\S+?)" r="4\.4"/g)].map(match => Number(match[1])); assert.equal(spots.length, 4);
+    { const tall = [0, 1, 2, 3, 4, 5].map(row => { const [[low], [high]] = scale(row); return Math.abs(low - high); }); assert.ok(Math.max(...tall) - Math.min(...tall) < .1 && tall[0] > 20, tall.join()); } // 六列一樣高，電流列不會被壓扁
+    for (const [index, want] of [1.8, .154, 0, 193].entries()) { const [[y0, v0], [y1, v1]] = scale(index + 2), value = v0 + (v1 - v0) * (spots[index] - y0) / (y1 - y0); assert.ok(Math.abs(value - want) < (index > 1 ? 1 : .01), `${index} ${value}`); }
+    const bad = (work, message) => assert.throws(() => resolve(change(work, footed)), message);
+    bad(d => { delete d.figures.glitch.rows; }, /rows 要寫 true/); bad(d => { d.figures.glitch.labels.ZZ = 'x'; }, /找不到 ZZ/); bad(d => { d.figures.compare.heads.ZZ = 'x'; }, /找不到網路 ZZ/); bad(d => { d.use = 'teach-180-30c@1'; }, /沒有名為/);
+  },
   '取樣線標在對的時刻，分列的訊號不互相蓋住': async () => {
     const single = load('pass-gate'), mux = load('tg-mux2'), marks = svg => [...svg.matchAll(/<circle cx="(\S+?)" cy="(\S+?)" r="4\.4" fill="(\S+?)"/g)].map(match => [Number(match[1]), Number(match[2]), match[3]]), at = svg => Number(/<path d="M(\S+) [^>]*data-at=/.exec(svg)[1]);
     const wave = await transient(resolve(single)), svg = waveSvg([wave], single.figures.wave).svg, axis = ticks(svg), volts = y => (axis['0.0'] - y) / (axis['0.0'] - axis['1.8']) * 1.8, x = 40 + 308 * 3 / 7;
@@ -330,7 +354,7 @@ const checks = {
     }
     for (const key of caseKeys(mux)) { assert.equal(await all(mux, key, def => { part(def, 'MN1').g = 'SB'; part(def, 'MP1').g = 'S'; }), false); assert.equal(await all(mux, key, def => { part(def, 'MP0').g = 'SB'; }), false, key); assert.equal(await all(mux, key, def => { part(def, 'MN1').s = part(def, 'MP1').s = 'D0'; }), false); }
   },
-  '有條件的定義也能放進網址': async () => { for (const def of [order, sharing, shifter, load('domino-cascade'), load('domino-fig928'), load('line-coupling'), load('branch-sizing'), load('tg-mux2'), load('tg-latch'), load('nor2'), load('aoi21'), load('oai21'), load('aoi22'), load('oai31'), load('pseudo-nmos')]) for (const key of def.cases ? caseKeys(def) : [undefined]) { const {figures, ...flat} = flatten(def, key), code = await encode(flat); assert.ok(code.length < 1900, `${def.id} ${key} ${code.length}`); assert.deepEqual(await decode(code), flat); } },
+  '有條件的定義也能放進網址': async () => { for (const def of [order, sharing, shifter, load('domino-cascade'), load('domino-fig928'), load('line-coupling'), load('branch-sizing'), load('tg-mux2'), load('tg-latch'), load('nor2'), load('aoi21'), load('oai21'), load('aoi22'), load('oai31'), load('pseudo-nmos'), load('footed')]) for (const key of def.cases ? caseKeys(def) : [undefined]) { const {figures, ...flat} = flatten(def, key), code = await encode(flat); assert.ok(code.length < 1900, `${def.id} ${key} ${code.length}`); assert.deepEqual(await decode(code), flat); } },
   '課文少了任何一個圖、數字或連結都會被擋下': () => {
     const site = new URL('../../site/', import.meta.url), figure = /<figure\b[^>]*\bdata-elab="[^"]+"[^>]*>.*?<\/figure>/gs, value = /<span\b[^>]*\bdata-elab-value="[^"]+"[^>]*>([^<]*)<\/span>/g, link = /<a\b[^>]*\/elab\/\?[^>]*>[^<]*<\/a>/g;
     const pages = Object.keys(expected); assert.equal(pages.length, 12); let removed = 0;
@@ -349,7 +373,7 @@ const checks = {
       fails(html.replace(first, `<!-- ${first.replace(/<!--.*?-->/g, '')} -->`), /少了 1 個圖/); fails(html.replace(first, first + first), /多了 1 個圖/);
       if (number) fails(html.replace(number, number.replace(/>([^<]*)</, '><b>$1</b><')), /少了 1 個數字/); if (number) fails(html.replace(number, number.replace('data-elab-value="', 'data-elab-value="x')), /少了 1 個數字.*多了 1 個數字/);
     }
-    assert.equal(removed, 32 + 64 + 19); assert.match(compareBindings('new/index.html', '').join(), /沒有這一頁/);
+    assert.equal(removed, 34 + 68 + 20); assert.match(compareBindings('new/index.html', '').join(), /沒有這一頁/);
   },
   '減點後的折線不離開原本的波形，垂直突波也留著': async () => {
     for (const [def, key, trace, window] of [[sharing, 'hold-keeper', 'v(D)', ['0n', '6n']], [load('domino-cascade'), 'direct', 'v(D2)', ['0n', '6n']], [coupled(1.8, 0), undefined, 'v(Y)', ['0.95n', '1.3n']]]) {
@@ -379,7 +403,7 @@ const checks = {
       const [, width, height, shown, tall] = /viewBox="0 0 (\S+) (\S+)" width="(\S+)" height="(\S+)"/.exec(svg).map(Number), small = Math.min(...[...svg.matchAll(/font-size="(\d+)"/g)].map(match => Number(match[1])));
       assert.equal(shown, 480, page); assert.equal(small * shown / width, 16); assert.ok(Math.abs(tall / height - shown / width) < .001); assert.match(svg, /max-width:100%/); count++;
     }
-    assert.equal(count, 18);
+    assert.equal(count, 19);
   },
   '換成平台圖後留著舊圖會被擋下，還沒對應的圖位會列出來': () => {
     const platform = '<!-- elab:start --><svg></svg><!-- elab:end -->', figure = (attr, inner) => `<figure ${attr}>${inner}<figcaption>圖說</figcaption></figure>`, bound = inner => figure('data-elab="x#y"', inner), caught = (html, why) => assert.match(leftovers(html).join(), /x#y.*舊圖/, why), clean = html => assert.deepEqual(leftovers(html), []);

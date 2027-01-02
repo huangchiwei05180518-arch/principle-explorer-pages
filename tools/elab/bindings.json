@@ -58,7 +58,9 @@
       "charge-sharing#wiring",
       "charge-sharing#keeper",
       "charge-sharing#compare",
-      "charge-sharing#discharge"
+      "charge-sharing#discharge",
+      "footed#compare",
+      "footed#glitch"
     ],
     "values": [
       "charge-sharing.dMin",
@@ -69,11 +71,16 @@
       "charge-sharing.tO?case=pull",
       "charge-sharing.tD?case=pull-keeper",
       "charge-sharing.tO?case=pull-keeper",
-      "charge-sharing.tO?case=pull-keeper - charge-sharing.tO?case=pull"
+      "charge-sharing.tO?case=pull-keeper - charge-sharing.tO?case=pull",
+      "footed.y1",
+      "footed.y2",
+      "footed.i1",
+      "footed.i2"
     ],
     "links": [
       "def=charge-sharing&case=hold-keeper&view=wave",
-      "def=charge-sharing&case=pull-keeper&view=wave"
+      "def=charge-sharing&case=pull-keeper&view=wave",
+      "def=footed&view=wave"
     ]
   },
   "digital-integrated-circuits/interconnect-coupling/index.html": {

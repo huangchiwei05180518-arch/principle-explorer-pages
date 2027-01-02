@@ -9,6 +9,7 @@ import {startEngine} from '../../site/courses/labs/cmos/spice-core.mjs';
 import {caseKeys, encode, flatten, resolve} from '../../site/courses/labs/elab/definition.mjs';
 import {schematicSvg} from '../../site/courses/labs/elab/schematic.mjs';
 import {waveform} from '../../site/courses/labs/elab/simulate.mjs';
+import {waveSvg} from '../../site/courses/labs/elab/wave.mjs';
 import {decks, digest} from './compare-engines.mjs';
 
 const require = createRequire(import.meta.url);
@@ -177,6 +178,7 @@ async function spacing() {
   sheets.push(['鎖存器閘級圖，課文版', schematicSvg(resolve(store, {}, 'hold'), store.figures.circuit).svg], ['鎖存器閘級圖，漏電', schematicSvg(resolve(store, {}, 'leak'), {gates: true}).svg]);
   for (const id of ['nor2', 'aoi21', 'oai21', 'aoi22', 'oai31']) { const def = JSON.parse(readFileSync(path.join(site, 'courses/labs/elab/defs', id + '.json'), 'utf8')); for (const [name, spec] of Object.entries(def.figures)) sheets.push([`導通狀態圖 ${id} ${name}`, schematicSvg(resolve(def), {...spec, row: 360}).svg]); }
   const share = JSON.parse(readFileSync(path.join(site, 'courses/labs/elab/defs/charge-sharing.json'), 'utf8')); for (const name of ['wiring', 'keeper']) sheets.push([`電荷分享 ${name}`, schematicSvg(resolve(share, {}, share.figures[name].case), {...share.figures[name], row: 360}).svg]);
+  const sides = JSON.parse(readFileSync(path.join(site, 'courses/labs/elab/defs/footed.json'), 'utf8')), both = await waveform(resolve(sides)); sheets.push(['有無底部開關 接線', schematicSvg(resolve(sides), {...sides.figures.compare, row: 360}).svg], ['有無底部開關 波形', waveSvg([both], {...sides.figures.glitch, shown: 480}).svg]);
   await page.setContent(sheets.map(([, svg]) => svg.replace('max-width:100%', '')).join(''));
   const found = await page.evaluate(() => [...document.querySelectorAll('svg')].map(svg => { const frame = svg.getBoundingClientRect(), list = [...svg.querySelectorAll('text')].map(node => [node.textContent, node.getBoundingClientRect()]); return list.flatMap(([text, a], i) => [...(a.left < frame.left || a.right > frame.right || a.top < frame.top || a.bottom > frame.bottom ? [text + ' 超出'] : []), ...list.slice(i + 1).filter(([, b]) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 5).map(([other]) => text + '×' + other)]); }));
   found.forEach((list, index) => check(`電路圖文字 ${sheets[index][0]}`, !list.length, list.join('、'))); await page.context().close();
@@ -188,7 +190,7 @@ const lessons = [
   {page: 'aoi-oai', figures: 4, waves: 0, numbers: [], labs: {aoi21: {c0: 'A＝1 時的 Y 0.00 V A＝0 時的 Y 1.80 V', c1: 'A＝1 時的 Y 0.00 V A＝0 時的 Y 0.00 V'}, oai21: {c0: 'A＝1 時的 Y 1.80 V A＝0 時的 Y 1.80 V', c1: 'A＝1 時的 Y 0.00 V A＝0 時的 Y 1.80 V'}, aoi22: {split: 'A＝1 時的 Y 1.80 V A＝0 時的 Y 1.80 V', pair: 'A＝1 時的 Y 0.00 V A＝0 時的 Y 1.80 V'}, oai31: {d0: 'A＝1 時的 Y 1.80 V A＝0 時的 Y 1.80 V', d1: 'A＝1 時的 Y 0.00 V A＝0 時的 Y 1.80 V'}}},
   {page: 'pseudo-nmos', figures: 2, waves: 1, numbers: ['0.093', '74.83', '0.191', '149.11', '0.413', '295.75', '149.11'], labs: {'pseudo-nmos': {'': 'A＝1.8 V 時的 Y 0.191 V A＝1.8 V 時的供電電流 149.11 µA'}}},
   {page: 'level-shifter', figures: 2, numbers: ['0.133', '1.794', '39.75', '3.18', '1.785', '1.800', '12.71', '1.699', '3.661'], labs: {'level-shifter': {v100: 'Y 上穿 1.62 V 1.699 ns Y 下穿 0.18 V 3.661 ns', v055: 'Y 上穿 1.62 V 沒有跨越 Y 下穿 0.18 V 沒有跨越'}}},
-  {page: 'dynamic-charge-sharing', figures: 4, waves: 2, numbers: ['1.080', '1.080', '1.237', '1.799', '58.7', '96.5', '67.8', '108.7', '12.2'], labs: {'charge-sharing': {hold: '最低的 D 1.080 V 4.8 ns 的 D 1.080 V', 'hold-keeper': '最低的 D 1.237 V 4.8 ns 的 D 1.799 V', pull: 'A 到 D 的延遲 58.7 ps A 到 O 的延遲 96.5 ps', 'pull-keeper': 'A 到 D 的延遲 67.8 ps A 到 O 的延遲 108.7 ps'}}},
+  {page: 'dynamic-charge-sharing', figures: 6, waves: 3, numbers: ['1.080', '1.080', '1.237', '1.799', '58.7', '96.5', '67.8', '108.7', '12.2', '1.800', '0.154', '0', '193'], labs: {footed: {'': '2 ns 的 Y1（有底部開關） 1.800 V 2 ns 的 Y2（無底部開關） 0.154 V 2 ns 的 MP1 電流 0 µA 2 ns 的 MP2 電流 193 µA'}, 'charge-sharing': {hold: '最低的 D 1.080 V 4.8 ns 的 D 1.080 V', 'hold-keeper': '最低的 D 1.237 V 4.8 ns 的 D 1.799 V', pull: 'A 到 D 的延遲 58.7 ps A 到 O 的延遲 96.5 ps', 'pull-keeper': 'A 到 D 的延遲 67.8 ps A 到 O 的延遲 108.7 ps'}}},
   {page: 'domino-cascade', figures: 1, numbers: ['1.53', '0.93', '0.07'], labs: {'domino-fig927': {'': '1.055 ns 的 X 1.53 V 1.055 ns 的 Y 0.93 V 4.8 ns 的 Y 0.07 V'}, 'domino-fig928': {'abc-high': '4.8 ns 的 X 1.800 V 4.8 ns 的 Y 0.000 V 4.8 ns 的 Z 1.800 V', 'c-low': '4.8 ns 的 Y 1.800 V 4.8 ns 的 Z 0.000 V'}, 'domino-cascade': {direct: '1.8 ns 的 D2 0.000 V 4.8 ns 的 D2 0.000 V', buffered: '1.8 ns 的 D2 1.800 V 4.8 ns 的 D2 0.000 V', idle: '1.8 ns 的 D2 1.800 V 4.8 ns 的 D2 1.800 V'}}},
   {page: 'interconnect-coupling', figures: 1, numbers: ['17.26 ps', '41.59 ps', '58.85 ps'], labs: {'line-coupling': {same: 'A 到 Y 的延遲 17.26 ps 最低的 Y 0.000 V', quiet: 'A 到 Y 的延遲 41.59 ps 最低的 Y 0.000 V', opposite: 'A 到 Y 的延遲 58.85 ps 最低的 Y -0.560 V'}}},
   {page: 'branched-gate-sizing', figures: 1, numbers: ['218.94 ps', '133.38 ps'], labs: {'branch-sizing': {unit: 'A 到 Y 的延遲 218.94 ps', equal: 'A 到 Y 的延遲 133.38 ps'}}},
@@ -228,9 +230,9 @@ async function lesson(item, width) {
       await act('#unpin');
     }
     // 在第一個條件改一個尺寸，分享網址要能重現，還原要回到同一個條件。
-    await tab('sch'); await act('#editor summary'); const width3 = page.locator('#parts [data-field=w]').first(), sized = await width3.count(), field = sized ? width3 : page.locator('#parts [data-field=value]').first(); await field.fill(sized ? '3' : '3000'); /* 沒有電晶體的電路改電阻值 */ await field.dispatchEvent('change'); await page.waitForTimeout(50); await ready(page);
+    await tab('sch'); await act('#editor summary'); const width3 = page.locator('#parts [data-field=w]').first(), sized = await width3.count(), field = sized ? width3 : page.locator('#parts [data-field=value]').first(); await field.fill(sized ? '3' : '3000'); /* 沒有可直接填的寬度時，改第一個電阻或電容的值 */ await field.dispatchEvent('change'); await page.waitForTimeout(50); await ready(page);
     ok(id + ' 改完變成自訂電路', /#c=1\./.test(page.url()) && !await page.locator('#cases').isVisible() && /^已由/.test(await text(page, '#status')), page.url().slice(-80) + await text(page, '#status')); await squeeze(id + ' 編輯');
-    const other = await page.context().newPage(); await other.goto(page.url()); await ready(other); ok(id + ' 分享網址重現', (sized ? /W 3 µm/ : /3000 Ω/).test(await text(other, '#schematic').catch(() => other.locator('#schematic').textContent())) && await other.locator('#back').getAttribute('href') === await page.locator('#back').getAttribute('href')); await other.close();
+    const other = await page.context().newPage(); await other.goto(page.url()); await ready(other); ok(id + ' 分享網址重現', (sized ? /W 3 µm/ : /3000 (Ω|fF)/).test(await text(other, '#schematic').catch(() => other.locator('#schematic').textContent())) && await other.locator('#back').getAttribute('href') === await page.locator('#back').getAttribute('href')); await other.close();
     await act('#restore'); await ready(page); ok(id + ' 還原', page.url().includes('def=' + id), page.url());
     await page.click('#back'); await page.waitForLoadState(); ok(id + ' 返回課文', page.url().startsWith(url) && (!page.url().includes('#') || await page.evaluate(() => Boolean(document.getElementById(decodeURIComponent(location.hash.slice(1)))))), page.url());
   }
@@ -292,6 +294,17 @@ async function switchState(width) {
   const before = await page.locator('#parts [data-source]').count(); await page.locator('#parts [data-source]').last().locator('button').last().click(); await page.waitForTimeout(50);
   ok('可以拿掉 B 的訊號', await page.locator('#parts [data-source]').count() === before - 1 && !/沒有套用/.test(await text(page, '#picked')), await text(page, '#picked')); ok('沒有 JS 錯誤或 404', !page.errors.length, page.errors.join('；'));
   await page.context().close(); console.log(`導通圖 ${width}px：${lost.length ? '有失敗' : '通過'}`);
+}
+// 有無底部開關：課文圖左右並排、字夠大；平台寫明 27 °C，拉寬度和播放照常，舊實驗頁讀值相同。
+async function footed(width) {
+  const lost = [], ok = (name, condition, detail) => { name = `底部開關 ${width}px ${name}`; check(name, condition, detail); if (!condition) lost.push(name); }, page = await open(width), tab = async name => { if (await page.locator(`[data-view=${name}]`).isVisible()) await page.click(`[data-view=${name}]`); };
+  await page.goto(`${root}/digital-integrated-circuits/dynamic-charge-sharing/`); const look = await page.locator('figure[data-elab="footed#compare"] > svg').evaluate(svg => { const box = svg.getBoundingClientRect(), at = text => [...svg.querySelectorAll('text')].find(node => node.textContent === text).getBoundingClientRect(); return {width: box.width, font: Math.min(...[...svg.querySelectorAll('text')].map(node => parseFloat(getComputedStyle(node).fontSize))) * box.width / svg.viewBox.baseVal.width, level: Math.abs(at('有底部開關').top - at('無底部開關').top), apart: at('無底部開關').left - at('有底部開關').right}; });
+  ok('左右並排、字級', look.width <= 480.5 && look.font >= 10 && look.level < 1 && look.apart > 20, JSON.stringify(look)); const rows = await page.locator('figure[data-elab="footed#glitch"] > svg text').allTextContents(); ok('六列名稱與單位', ['φ', 'A', 'Y有', 'Y無', 'I有', 'I無', '200', '電壓（V）、電流（µA）'].every(item => rows.includes(item)), rows.join());
+  await page.goto(`${lab}?def=footed&view=wave`); await ready(page); ok('寫明 27 °C', /27 °C/.test(await page.locator('#process').textContent()), await page.locator('#process').textContent());
+  await page.locator('#cursor').evaluate(node => { node.value = 250; node.dispatchEvent(new Event('input', {bubbles: true})); }); await tab('sch'); const live = await text(page, '#live'); ok('2 ns 的即時讀數', /Y1 1\.80 V、Y2 0\.15 V/.test(live) && /MP1 0\.0 µA/.test(live) && /MP2 193 µA、MN2 193 µA/.test(live), live);
+  await tab('wave'); await slide(page, 'WP', 1.3); const wider = (await text(page, '#measures')).replace(/\s+/g, ' '), amps = Number(/MP2 電流 (\d+) µA/.exec(wider)?.[1]); ok('預充 PMOS 加寬，直通電流變大', amps > 340 && amps < 400 && /MP1 電流 0 µA/.test(wider), wider); const extra = await overflow(page); ok('橫溢', extra <= 0, extra);
+  await page.goto(`${labs}footed-unfooted/`); await page.click('#run'); await page.waitForFunction(() => /取樣點通過|未完成/.test(document.querySelector('#status').textContent), null, {timeout: 30000}); const old = await page.locator('#samples tbody tr').nth(1).innerText(); ok('舊實驗頁讀值', /1\.800\s+0\.154\s+-?0\.000\s+192\.9/.test(old), old);
+  ok('沒有 JS 錯誤或 404', !page.errors.length, page.errors.join('；')); await page.context().close(); console.log(`底部開關 ${width}px：${lost.length ? '有失敗' : '通過'}`);
 }
 // 電荷分享的兩張接線圖：手機字級、回授線看得到，原尺寸圖打得開。
 async function wiring(width) {
@@ -364,7 +377,7 @@ async function pending(id, width) {
 }
 const waiting = readdirSync(path.join(site, 'courses/labs/elab/defs')).map(file => file.slice(0, -5)).flatMap(id => [1280, 390, 320].map(width => pending(id, width)));
 const jobs = [...waiting, walk(1280), walk(390), walk(320), fallbacks(), engines(), spacing()];
-jobs.push(...[1280, 390].map(feedback), ...[1280, 390, 320].map(switchState), ...[1280, 390, 320].map(dcSweep), ...[1280, 390, 320].map(wiring), ...[1280, 390, 320].map(existing), retreats(), oldPages(), ...lessons.flatMap(item => [1280, 390, 320].map(width => lesson(item, width))));
+jobs.push(...[1280, 390].map(feedback), ...[1280, 390, 320].map(switchState), ...[1280, 390, 320].map(dcSweep), ...[1280, 390, 320].map(wiring), ...[1280, 390, 320].map(footed), ...[1280, 390, 320].map(existing), retreats(), oldPages(), ...lessons.flatMap(item => [1280, 390, 320].map(width => lesson(item, width))));
 for (const outcome of await Promise.allSettled(jobs)) if (outcome.status === 'rejected') check('流程中斷', false, outcome.reason.message.split('\n')[0]);
 await browser.close(); server.close();
 console.log(`${passed} 項通過、${failed} 項失敗`);

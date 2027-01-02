@@ -13,7 +13,7 @@ import {measure, runTests, waveform} from '../../site/courses/labs/elab/simulate
 import {waveSvg} from '../../site/courses/labs/elab/wave.mjs';
 
 console.error = console.info = () => {}; // 引擎提示不印
-// 課文裡的版面：波形圖桌面寬 480 px，座標寬 360，所以刻度字剛好 16 px；手機放不下時跟著縮。電路圖一列最寬 360，多級會往下排。
+// 課文裡的版面：波形圖桌面寬 480 px，座標寬 360，所以刻度字剛好 16 px；手機放不下時跟著縮。電路圖一列最寬 360，多級會往下排；要左右對照的圖（heads）固定排成一列。
 const WAVE = 480, ROW = 360;
 const site = fileURLToPath(new URL('../../site/', import.meta.url)), folder = path.join(site, 'courses/labs/elab/defs');
 const check = process.argv.includes('--check'), defs = new Map(), waves = new Map();
