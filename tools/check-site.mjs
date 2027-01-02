@@ -1,0 +1,76 @@
+// 發佈前的靜態檢查：node tools/check-site.mjs
+// 全站站內連結與錨點、遷移區篇數與導覽、搜尋固定查詢、各課自帶的 test.mjs。
+import {spawnSync} from 'node:child_process';
+import {existsSync, readFileSync, readdirSync, statSync} from 'node:fs';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import vm from 'node:vm';
+import {catalogue, plan} from './migrated-nav.mjs';
+
+const here = path.dirname(fileURLToPath(import.meta.url)), site = path.resolve(here, '../site');
+const base = '/principle-explorer-pages/', failures = [];
+const fail = (title, items) => { if (items.length) failures.push(`${title}（${items.length}）\n  ` + items.slice(0, 20).join('\n  ')); };
+const files = readdirSync(site, {recursive: true}).map(file => file.split(path.sep).join('/'));
+const pages = files.filter(file => file.endsWith('.html'));
+const html = new Map(pages.map(page => [page, readFileSync(path.join(site, page), 'utf8')]));
+
+function resolve(pathname) {
+  const local = decodeURIComponent(pathname.slice(base.length));
+  const choices = !local || local.endsWith('/') ? [local + 'index.html'] : [local, local + '/index.html', local + '.html'];
+  return choices.find(choice => existsSync(path.join(site, choice)) && statSync(path.join(site, choice)).isFile());
+}
+
+// 1. 站內連結、圖片、樣式與程式
+const ids = new Map(), broken = [], anchors = [];
+const idsOf = page => ids.get(page) ?? ids.set(page, new Set([...html.get(page).matchAll(/\bid=["']?([^"'\s>]+)/g)].map(match => match[1]))).get(page);
+let links = 0;
+for (const [page, source] of html) {
+  const markup = source.replace(/(<script\b[^>]*>).*?<\/script>/gs, '$1');
+  for (const [, value] of markup.matchAll(/<(?:a|link|img|script|source|iframe)\b[^>]*?\s(?:href|src)="([^"]*)"/g)) {
+    const url = new URL(value.replaceAll('&amp;', '&'), 'https://site' + base + page);
+    if (url.host !== 'site') continue;
+    links++;
+    const target = url.pathname.startsWith(base) && resolve(url.pathname);
+    if (!target) broken.push(`${page} → ${value}`);
+    else if (url.hash.length > 1 && html.has(target) && !idsOf(target).has(decodeURIComponent(url.hash.slice(1)))) anchors.push(`${page} → ${value}`);
+  }
+}
+fail('站內連結或資源不存在', broken);
+fail('站內錨點不存在', anchors);
+
+// 2. 每頁都要有 viewport
+fail('缺 viewport', pages.filter(page => !/<meta[^>]*name="viewport"/.test(html.get(page))));
+
+// 3. 遷移區：目錄、檔案、標示篇數一致；導覽是最新的
+const zonePages = pages.filter(page => /^migrated-courses\/.+\/index\.html$/.test(page)).map(page => page.slice('migrated-courses/'.length, -'/index.html'.length));
+const titles = catalogue(), zoneIndex = html.get('migrated-courses/index.html');
+fail('課文不在遷移區目錄', zonePages.filter(slug => !titles.has(slug)));
+fail('目錄指向不存在的課文', [...titles.keys()].filter(slug => !zonePages.includes(slug)));
+const stated = Number(zoneIndex.match(/class="badge">(\d+) 篇/)?.[1]);
+if (stated !== zonePages.length) fail('遷移區標示篇數不符', [`標示 ${stated}，實有 ${zonePages.length}`]);
+let lines = 0;
+try { lines = plan().lines.length; } catch (error) { fail('遷移區課文順序', [error.message]); }
+const nav = spawnSync(process.execPath, [path.join(here, 'migrated-nav.mjs'), '--check'], {encoding: 'utf8'});
+if (nav.status) fail('遷移區導覽不是最新', [nav.stderr.trim().split('\n').slice(0, 20).join('\n  ')]);
+
+// 4. 搜尋固定查詢：[查詢, 前三筆必須出現的網址片段]
+const source = readFileSync(path.join(site, 'topic-finder.js'), 'utf8');
+const context = vm.createContext({document: {querySelector: () => null}});
+vm.runInContext(source.replace("const box=document.querySelector('#find-topic');", "globalThis.findTopics=findTopics;$&"), context);
+const rows = JSON.parse(readFileSync(path.join(site, 'topic-index.json'), 'utf8'));
+const queries = JSON.parse(readFileSync(path.join(here, 'search-cases.json'), 'utf8'));
+fail('搜尋固定查詢', queries.filter(([query, expected]) =>
+  !context.findTopics(rows, query).slice(0, 3).some(item => item.url.includes(expected)))
+  .map(([query, expected]) => `「${query}」前三筆沒有 ${expected}`));
+
+// 5. 課文自帶的測試
+const tests = files.filter(file => /(^|\/)test\.mjs$/.test(file));
+fail('課文測試', tests.filter(file => spawnSync(process.execPath, [path.join(site, file)], {stdio: 'ignore'}).status));
+
+// 待使用者決定，只提醒、不擋發佈
+const drafts = zonePages.filter(slug => /noindex|私樣|私有舊版|未發布/.test(html.get(`migrated-courses/${slug}/index.html`)));
+if (drafts.length) console.log(`::warning::${drafts.length} 篇遷移課文仍有 noindex 或「私有／未發布」字樣，待決定是否清除`);
+
+console.log(`${pages.length} 頁、${links} 條站內連結、遷移區 ${zonePages.length} 篇 ${lines} 線、搜尋 ${queries.length} 題、課文測試 ${tests.length} 個`);
+if (failures.length) { console.error('\n未通過：\n' + failures.join('\n')); process.exit(1); }
+console.log('全部通過');
