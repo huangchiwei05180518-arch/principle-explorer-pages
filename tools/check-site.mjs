@@ -5,7 +5,7 @@ import {existsSync, readFileSync, readdirSync, statSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import vm from 'node:vm';
-import {catalogue, plan} from './migrated-nav.mjs';
+import {catalogue, courseData, plan, slugOf} from './migrated-nav.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), site = path.resolve(here, '../site');
 const base = '/principle-explorer-pages/', failures = [];
@@ -49,7 +49,15 @@ fail('目錄指向不存在的課文', [...titles.keys()].filter(slug => !zonePa
 const stated = Number(zoneIndex.match(/class="badge">(\d+) 篇/)?.[1]);
 if (stated !== zonePages.length) fail('遷移區標示篇數不符', [`標示 ${stated}，實有 ${zonePages.length}`]);
 let lines = 0;
-try { lines = plan().lines.length; } catch (error) { fail('遷移區課文順序', [error.message]); }
+try {
+  const {lines: all, placed} = plan();
+  lines = all.length;
+  // 獨立對一次課程資料：選修單元的課文不能排進主線，必修單元的不能排進選修
+  fail('主線／選修分類不符課程資料', courseData().flatMap(course => course.units.flatMap(unit => unit.articles
+    .map(([href]) => slugOf(href))
+    .filter(slug => placed.has(slug) && (placed.get(slug).track === '選修') !== Boolean(unit.optional))
+    .map(slug => `${course.id}「${unit.title}」${slug} 標成${placed.get(slug).track}`))));
+} catch (error) { fail('遷移區課文順序', [error.message]); }
 const nav = spawnSync(process.execPath, [path.join(here, 'migrated-nav.mjs'), '--check'], {encoding: 'utf8'});
 if (nav.status) fail('遷移區導覽不是最新', [nav.stderr.trim().split('\n').slice(0, 20).join('\n  ')]);
 

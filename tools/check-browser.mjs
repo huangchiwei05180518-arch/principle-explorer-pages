@@ -68,7 +68,7 @@ async function checkNavigation() {
       for (const slug of line.articles.slice(1)) { await page.click('.zone-nav-next'); clicks++; at(slug); }
       expect(await page.locator('.zone-nav-next').count() === 0, label + ' 最後一篇不該有下一篇');
       for (const slug of line.articles.slice(0, -1).reverse()) { await page.click('.zone-nav-prev'); clicks++; at(slug); }
-      if (line.after) { await page.click('a.zone-nav-side'); at(line.after); await page.click('a.zone-nav-side'); at(line.articles[0]); }
+      if (line.after) { await page.click('a.zone-nav-side'); at(line.after); await page.locator('a.zone-nav-side', {hasText: '可另' + line.track}).click(); at(line.articles[0]); }
       await page.click('.zone-nav-up');
       expect(page.url() === zone + 'index.html#' + line.directory, label + ' 回目錄 ' + page.url());
     } catch (error) { failures.push(label + ' ' + error.message.split('\n')[0]); }

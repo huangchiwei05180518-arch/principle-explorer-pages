@@ -4,7 +4,8 @@
 //   node tools/migrated-nav.mjs          寫入
 //   node tools/migrated-nav.mjs --check  只檢查，有差異就以 1 結束
 //
-// 順序來源：162 篇讀 site/course-ui.js 的課程資料（articles＝主線，extensions＝選讀）；
+// 順序來源：162 篇讀 site/course-ui.js 的課程資料
+// （必修單元的 articles＝主線，optional 單元的 articles＝選修，extensions＝選讀）；
 // 其餘 19 篇讀 migrated-nav.lines.json。重跑不會再改動檔案。
 import {existsSync, readFileSync, writeFileSync} from 'node:fs';
 import path from 'node:path';
@@ -24,7 +25,7 @@ const directories = {
   'linear-algebra': ['線性代數', 'nav-linear-algebra'],
 };
 
-const slugOf = href => href.slice(base.length).replace(/[?#].*$/, '').replace(/(?:^|\/)index\.html$/, '').replace(/\/$/, '');
+export const slugOf = href => href.slice(base.length).replace(/[?#].*$/, '').replace(/(?:^|\/)index\.html$/, '').replace(/\/$/, '');
 const inZone = slug => Boolean(slug) && existsSync(path.join(zone, slug, 'index.html'));
 
 export function catalogue() {
@@ -35,7 +36,7 @@ export function catalogue() {
   ]));
 }
 
-function courseData() {
+export function courseData() {
   const source = readFileSync(path.join(site, 'course-ui.js'), 'utf8');
   const start = source.indexOf('const courses=[');
   const end = source.indexOf('\n];', start);
@@ -47,13 +48,15 @@ export function buildLines() {
   const lines = [];
   for (const course of courseData()) {
     const pick = list => (list ?? []).map(([href]) => slugOf(href)).filter(inZone);
-    const main = course.units.flatMap(unit => pick(unit.articles));
-    const optional = course.units.filter(unit => pick(unit.extensions).length);
-    if (!main.length && !optional.length) continue;
+    const main = course.units.filter(unit => !unit.optional).flatMap(unit => pick(unit.articles));
+    const elective = course.units.filter(unit => unit.optional).flatMap(unit => pick(unit.articles));
+    const extended = course.units.filter(unit => pick(unit.extensions).length);
+    if (!main.length && !elective.length && !extended.length) continue;
     if (!directories[course.id]) throw new Error('請在 directories 補上課程：' + course.id);
     const [name, directory] = directories[course.id];
     if (main.length) lines.push({course: name, track: '主線', directory, articles: main});
-    for (const unit of optional) {
+    if (elective.length) lines.push({course: name, track: '選修', directory, after: main.at(-1), articles: elective});
+    for (const unit of extended) {
       lines.push({course: name, track: '選讀', directory, after: pick(unit.articles).at(-1), articles: pick(unit.extensions)});
     }
   }
@@ -69,16 +72,16 @@ function renderNav(slug, line, lines, titles) {
   const link = (kind, label, target, rel = '') =>
     `<a class="zone-nav-${kind}"${rel && ` rel="${rel}"`} href="${relative(slug, target)}"><small>${label}</small>${titles.get(target)}</a>`;
   const end = text => `<span class="zone-nav-end">${text}</span>`;
-  const branch = lines.find(item => item.after === slug);
+  const branches = lines.filter(item => item.after === slug);
   const root = path.posix.relative(slug, '');
   return ['<!-- zone-nav:start -->',
     `<nav class="zone-nav" aria-label="本區前後篇：${name}">`,
     `<p>${name} · 本區第 ${at + 1}／${total} 篇</p>`,
-    ...(total === 1 ? ['<span class="zone-nav-end zone-nav-side">這條選讀只有這一篇</span>'] : [
+    ...(total === 1 ? [`<span class="zone-nav-end zone-nav-side">這條${line.track}只有這一篇</span>`] : [
       at ? link('prev', '← 上一篇', line.articles[at - 1], 'prev') : end('這是本線第一篇'),
       at < total - 1 ? link('next', '下一篇 →', line.articles[at + 1], 'next') : end('這是本線最後一篇'),
     ]),
-    ...(branch ? [link('side', '可另選讀', branch.articles[0])] : []),
+    ...branches.map(branch => link('side', '可另' + branch.track, branch.articles[0])),
     ...(line.after ? [link('side', '回主線', line.after)] : []),
     `<a class="zone-nav-up" href="${root}/index.html#${line.directory}">回本區目錄：${line.course}</a>`,
     '</nav>', '<!-- zone-nav:end -->'].join('\n');
