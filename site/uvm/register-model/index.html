@@ -422,7 +422,7 @@ endclass</code></pre>
 <h2>內建測試選擇器：指定要跑哪些暫存器和記憶體測試</h2>
 <p><code>uvm_reg_mem_built_in_seq</code> 像一張測試清單。把要測的區塊交給 <code>model</code>，再用 <code>tests</code> 選擇要啟動的子序列。預設值 <code>UVM_DO_ALL_REG_MEM_TESTS</code> 選中本版全部六項，但每項仍受跳過標記和自身前提限制。只想跑其中幾項，就用逐位元 OR（<code>|</code>）合併旗標，例如 <code>UVM_DO_REG_HW_RESET | UVM_DO_REG_ACCESS</code>。不要把這些旗標當成測試執行順序。</p>
 <p>UVM 1.2 按下列固定順序檢查是否啟動每項；不論指定旗標時先寫哪一個，順序都不變。表中「根區塊標記」指選擇器本身直接查的排除條件，還不是子序列內部的完整規則。</p>
-<table>
+<div class="table-scroll"><table data-reading-table="standard">
 <thead><tr><th scope="col">旗標</th><th scope="col">啟動的測試</th><th scope="col">選擇器另查的根區塊標記</th></tr></thead>
 <tbody>
 <tr><td><code>UVM_DO_REG_HW_RESET</code></td><td><a href="#ral-hardware-reset-sequence">硬體重設值</a></td><td><code>NO_REG_HW_RESET_TEST</code></td></tr>
@@ -432,7 +432,7 @@ endclass</code></pre>
 <tr><td><code>UVM_DO_SHARED_ACCESS</code></td><td><a href="#ral-shared-access-wrapper">暫存器與記憶體共享存取</a></td><td><code>NO_REG_SHARED_ACCESS_TEST</code></td></tr>
 <tr><td><code>UVM_DO_MEM_WALK</code></td><td><a href="#ral-memory-walk-sequence">記憶體走訪</a></td><td><code>NO_MEM_WALK_TEST</code></td></tr>
 </tbody>
-</table>
+</table></div>
 <p>六項啟動前都會另查根區塊的 <code>NO_REG_TESTS</code>；找到相符的 <code>REG::</code> bit 資源即排除，這段程式不再讀資源值判斷是 0 還是 1。子序列一旦啟動，還是各自檢查其餘排除標記。例如根區塊有 <code>NO_MEM_TESTS</code> 時，選擇器不啟動記憶體前後門測試；它仍可能啟動記憶體走訪序列，但走訪會在區塊層略過記憶體讀寫。<strong>選中、啟動、真的測到物件，是三件不同的事。</strong></p>
 <p>這個選擇器沒有單獨啟動 HDL 路徑檢查的旗標；那是表 13 的另一支序列。選擇器也不會替子序列提供缺少的硬體重設、後門或位址映射，不能只看子序列結束的訊息就認定所有能力都驗過。</p>
 <div id="check-ral-built-in-test-selection" data-reader-check>
