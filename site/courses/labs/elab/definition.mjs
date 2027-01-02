@@ -256,8 +256,15 @@ function checkFigures(def,params,nets,mos){
    if(figure.rows!==undefined&&figure.rows!==true)no(where+' 的 rows 要寫 true。');
    for(const mark of list(figure.marks??[],where,4))if(!def.measures?.[mark]?.from)no(`${where} 只能標示有起點和終點的量測。`);
   }else if(figure.view==='schematic'){
-   keys(figure,where,['view','alt'],['labels','gates']);
+   keys(figure,where,['view','alt'],['labels','gates','state']);
    if(figure.gates!==undefined&&figure.gates!==true)no(where+' 的 gates 要寫 true。');
+   if(figure.state!==undefined){
+    // 導通狀態圖：每個輸入都要給 0 或 1，替代文字也要寫出同一組輸入，才不會圖文各說各的。
+    const inputs=def.stimuli.filter(item=>!item.supply).map(item=>item.p), given=Object.entries(object(figure.state,where+' 的 state'));
+    if(figure.gates)no(where+' 的 state 和 gates 只能選一種。');
+    if(given.length!==inputs.length||!given.every(([net,value])=>inputs.includes(net)&&(value===0||value===1)))no(`${where} 的 state 要替每個輸入（${inputs.join('、')}）寫 0 或 1。`);
+    for(const [net,value] of given)if(!figure.alt.includes(`${net}＝${value}`))no(`${where} 的替代文字要寫出 ${net}＝${value}。`);
+   }
    for(const [net,name] of Object.entries(object(figure.labels??{},where))){if(!nets.has(net))no(`${where} 找不到網路 ${net}。`);text(name,where,16);}
   }
   else if(figure.view==='layout'){keys(figure,where,['view','alt'],['cut']);if(figure.cut!==undefined&&!['n','p'].includes(figure.cut))no(where+' 的剖面要是 n 或 p。');}

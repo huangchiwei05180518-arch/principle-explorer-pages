@@ -1,0 +1,42 @@
+{
+  "v": 1,
+  "id": "nor2",
+  "title": "NOR 的兩條下拉支路",
+  "note": "A 送進一個脈波，B 固定。看 B 是 0 或 1 時，A 還能不能改變 Y。",
+  "use": "teach-180@1",
+  "lesson": {"page": "nand-nor/#nor-只需要一條下拉支路", "title": "NOR 只需要一條下拉支路", "old": "?preset=nor&bits=00"},
+  "watch": ["A", "B", "Y"],
+  "params": {
+    "CL": { "label": "Y 的負載", "value": 20, "unit": "fF", "min": 2, "max": 120, "step": 1 }
+  },
+  "parts": [
+    {"id": "MP1", "kind": "pmos", "d": "PX", "g": "A", "s": "VDD", "b": "VDD", "w": 2, "l": 0.18},
+    {"id": "MP2", "kind": "pmos", "d": "Y", "g": "B", "s": "PX", "b": "VDD", "w": 2, "l": 0.18},
+    {"id": "MN1", "kind": "nmos", "d": "Y", "g": "A", "s": "0", "b": "0", "w": 1, "l": 0.18},
+    {"id": "MN2", "kind": "nmos", "d": "Y", "g": "B", "s": "0", "b": "0", "w": 1, "l": 0.18},
+    {"id": "CL", "kind": "cap", "p": "Y", "n": "0", "value": "{CL}"}
+  ],
+  "stimuli": [
+    {"id": "VDD", "p": "VDD", "dc": 1.8, "supply": true},
+    {"id": "VA", "p": "A", "pulse": {"lo": 0, "hi": 1.8, "delay": "1n", "rise": "80p", "fall": "80p", "width": "3n", "period": "7n"}},
+    {"id": "VB", "p": "B", "dc": 0}
+  ],
+  "runs": { "tran": { "step": "5p", "stop": "7n" } },
+  "measures": {
+    "yHigh": { "label": "A＝1 時的 Y", "of": "v(Y)", "at": "3n", "unit": "V", "digits": 2 },
+    "yLow": { "label": "A＝0 時的 Y", "of": "v(Y)", "at": "6.5n", "unit": "V", "digits": 2 }
+  },
+  "cases": {
+    "b0": {"label": "B＝0，A 送脈波"},
+    "b1": {"label": "B＝1，A 送脈波", "stimuli": [{"id": "VB", "dc": 1.8}], "old": "?preset=nor&bits=01"}
+  },
+  "tests": [
+    {"name": "真值表", "why": "NOR：只要有一個輸入是 1，輸出就是 0。", "vectors": [{"A": 0, "B": 0, "Y": 1}, {"A": 0, "B": 1, "Y": 0}, {"A": 1, "B": 0, "Y": 0}, {"A": 1, "B": 1, "Y": 0}]},
+    {"name": "Y 跟著 A 怎麼變", "case": "b0", "why": "B 是 0 時，A 的 NMOS 決定下拉通不通：A 是 1 則 Y 為 0，A 是 0 則 Y 為 1。", "expect": {"yHigh": [-0.01, 0.05], "yLow": [1.75, 1.81]}},
+    {"name": "Y 跟著 A 怎麼變", "case": "b1", "why": "B 是 1 時，B 的 NMOS 一直把 Y 接地，A 怎麼變 Y 都是 0。", "expect": {"yHigh": [-0.01, 0.05], "yLow": [-0.01, 0.05]}}
+  ],
+  "figures": {
+    "s00": {"view": "schematic", "state": {"A": 0, "B": 0}, "alt": "NOR，A＝0、B＝0。上方兩顆 PMOS 串聯，都導通；下方兩顆 NMOS 並聯，都截止。Y 經兩顆 PMOS 接到 VDD，Y＝1。"},
+    "s01": {"view": "schematic", "state": {"A": 0, "B": 1}, "alt": "NOR，A＝0、B＝1。B 的 PMOS 截止，切斷上拉；B 的 NMOS 導通，Y 經這一條支路接到地，Y＝0。"}
+  }
+}

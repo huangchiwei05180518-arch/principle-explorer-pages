@@ -175,6 +175,7 @@ async function spacing() {
   for (const file of readdirSync(path.join(site, 'courses/labs/elab/defs'))) { const def = JSON.parse(readFileSync(path.join(site, 'courses/labs/elab/defs', file), 'utf8')); for (const key of def.cases ? caseKeys(def) : [undefined]) samples.push([`${def.id} ${key ?? ''}`, def, key]); }
   const store = JSON.parse(readFileSync(path.join(site, 'courses/labs/elab/defs/tg-latch.json'), 'utf8')), page = await open(1280), sheets = samples.flatMap(([name, def, key]) => [Infinity, 360].map(row => [`${name} ${row === 360 ? '窄版' : '寬版'}`, schematicSvg(resolve(def, {}, key), {row}).svg]));
   sheets.push(['鎖存器閘級圖，課文版', schematicSvg(resolve(store, {}, 'hold'), store.figures.circuit).svg], ['鎖存器閘級圖，漏電', schematicSvg(resolve(store, {}, 'leak'), {gates: true}).svg]);
+  for (const id of ['nor2', 'aoi21', 'oai21']) { const def = JSON.parse(readFileSync(path.join(site, 'courses/labs/elab/defs', id + '.json'), 'utf8')); for (const [name, spec] of Object.entries(def.figures)) sheets.push([`導通狀態圖 ${id} ${name}`, schematicSvg(resolve(def), {...spec, row: 360}).svg]); }
   await page.setContent(sheets.map(([, svg]) => svg.replace('max-width:100%', '')).join(''));
   const found = await page.evaluate(() => [...document.querySelectorAll('svg')].map(svg => { const frame = svg.getBoundingClientRect(), list = [...svg.querySelectorAll('text')].map(node => [node.textContent, node.getBoundingClientRect()]); return list.flatMap(([text, a], i) => [...(a.left < frame.left || a.right > frame.right || a.top < frame.top || a.bottom > frame.bottom ? [text + ' 超出'] : []), ...list.slice(i + 1).filter(([, b]) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 5).map(([other]) => text + '×' + other)]); }));
   found.forEach((list, index) => check(`電路圖文字 ${sheets[index][0]}`, !list.length, list.join('、'))); await page.context().close();
@@ -182,7 +183,8 @@ async function spacing() {
 }
 // 課文有綁平台圖的課：課文 → 平台，每個條件的讀值，測項，返回連結，對照，改接線，JS 關閉。
 const lessons = [
-  {page: 'nand-nor', figures: 4, numbers: ['1.35', '5.2', '14.6'], labs: {'nand-order': {'a-last': '下降延遲 80.6 ps', 'b-last': '下降延遲 75.4 ps', 'a-last-cx': '下降延遲 77.5 ps', 'b-last-cx': '下降延遲 92.1 ps 輸入上升前的 X 1.35 V'}}},
+  {page: 'nand-nor', figures: 6, waves: 4, numbers: ['1.35', '5.2', '14.6'], labs: {nor2: {b0: 'A＝1 時的 Y 0.00 V A＝0 時的 Y 1.80 V', b1: 'A＝1 時的 Y 0.00 V A＝0 時的 Y 0.00 V'}, 'nand-order': {'a-last': '下降延遲 80.6 ps', 'b-last': '下降延遲 75.4 ps', 'a-last-cx': '下降延遲 77.5 ps', 'b-last-cx': '下降延遲 92.1 ps 輸入上升前的 X 1.35 V'}}},
+  {page: 'aoi-oai', figures: 2, waves: 0, numbers: [], labs: {aoi21: {c0: 'A＝1 時的 Y 0.00 V A＝0 時的 Y 1.80 V', c1: 'A＝1 時的 Y 0.00 V A＝0 時的 Y 0.00 V'}, oai21: {c0: 'A＝1 時的 Y 1.80 V A＝0 時的 Y 1.80 V', c1: 'A＝1 時的 Y 0.00 V A＝0 時的 Y 1.80 V'}}},
   {page: 'level-shifter', figures: 2, numbers: ['0.133', '1.794', '39.75', '3.18', '1.785', '1.800', '12.71', '1.699', '3.661'], labs: {'level-shifter': {v100: 'Y 上穿 1.62 V 1.699 ns Y 下穿 0.18 V 3.661 ns', v055: 'Y 上穿 1.62 V 沒有跨越 Y 下穿 0.18 V 沒有跨越'}}},
   {page: 'dynamic-charge-sharing', figures: 2, numbers: ['1.080', '1.080', '1.237', '1.799', '58.7', '96.5', '67.8', '108.7', '12.2'], labs: {'charge-sharing': {hold: '最低的 D 1.080 V 4.8 ns 的 D 1.080 V', 'hold-keeper': '最低的 D 1.237 V 4.8 ns 的 D 1.799 V', pull: 'A 到 D 的延遲 58.7 ps A 到 O 的延遲 96.5 ps', 'pull-keeper': 'A 到 D 的延遲 67.8 ps A 到 O 的延遲 108.7 ps'}}},
   {page: 'domino-cascade', figures: 1, numbers: ['1.53', '0.93', '0.07'], labs: {'domino-fig927': {'': '1.055 ns 的 X 1.53 V 1.055 ns 的 Y 0.93 V 4.8 ns 的 Y 0.07 V'}, 'domino-fig928': {'abc-high': '4.8 ns 的 X 1.800 V 4.8 ns 的 Y 0.000 V 4.8 ns 的 Z 1.800 V', 'c-low': '4.8 ns 的 Y 1.800 V 4.8 ns 的 Z 0.000 V'}, 'domino-cascade': {direct: '1.8 ns 的 D2 0.000 V 4.8 ns 的 D2 0.000 V', buffered: '1.8 ns 的 D2 1.800 V 4.8 ns 的 D2 0.000 V', idle: '1.8 ns 的 D2 1.800 V 4.8 ns 的 D2 1.800 V'}}},
@@ -213,7 +215,7 @@ async function lesson(item, width) {
       ok(`${id} ${key} 測項`, /^(\d+)／\1 通過$/.test(await text(page, '#verdict')), await text(page, '#verdict') + await text(page, '#tests')); await squeeze(`${id} ${key} 測試`);
       await tab('sch'); await page.waitForTimeout(50); ok(`${id} ${key} 電路圖`, await page.locator('#schematic svg').isVisible() && !/\d{5}/.test(await text(page, '#schematic'))); await squeeze(`${id} ${key} 電路`); await snap(page, `${id}-${key || 'only'}-sch-${width}`);
     }
-    if (['charge-sharing', 'tg-mux2'].includes(id)) ok(id + ' 舊實驗連結跟著條件換', old.size === keys.length, [...old].join());
+    if (['charge-sharing', 'tg-mux2', 'nor2', 'aoi21', 'oai21'].includes(id)) ok(id + ' 舊實驗連結跟著條件換', old.size === keys.length, [...old].join());
     await tab('lay'); ok(id + ' 版圖有圖或說明原因', await page.locator('#layout svg').isVisible() || /級|閘極/.test(await text(page, '#layout')), await text(page, '#layout')); await squeeze(id + ' 版圖');
     const last = keys.at(-1);
     if (last) {
@@ -255,6 +257,7 @@ async function oldPages() {
   for (const [query, box, want] of [['pass-gate&passAt=3', '#device-tests-nm', '1.3167 V'], ['pass-gate&passAt=3', '#device-tests-tg', '1.80'], ['tg-mux&muxInputs=01&muxS=0', '#device-tests-mux-reading', '讀值 0.00'], ['tg-mux&muxInputs=01&muxS=1', '#device-tests-mux-reading', '讀值 1.80'], ['tg-mux&muxInputs=10&muxS=0', '#device-tests-mux-reading', '讀值 1.80']]) {
     await page.goto(`${labs}?experiment=${query}`); const found = await page.waitForFunction(({box, want}) => document.querySelector(box)?.textContent.includes(want), {box, want}, {timeout: 20000}).then(() => true, () => false); ok(`舊頁 ${query} ${box}`, found, await text(page, box));
   }
+  for (const [query, want] of [['nor&bits=00', 1], ['nor&bits=01', 0], ['aoi&bits=110', 0], ['oai&bits=110', 1], ['aoi&bits=111', 0], ['oai&bits=101', 0]]) { await page.goto(`${labs}?preset=${query}`); const found = await page.waitForFunction(want => document.querySelector('#staticY')?.textContent === 'Y＝' + want, want, {timeout: 20000}).then(() => true, () => false); ok(`舊頁 ${query}`, found, await text(page, '#staticY')); }
   await page.goto(labs + '?experiment=latch&condition=hold'); const held = await page.waitForFunction(() => /D 0\.000 V ／ Q 1\.800 V/.test(document.querySelector('#latch-status')?.textContent), null, {timeout: 20000}).then(() => true, () => false); ok('舊頁 latch hold', held, await text(page, '#latch-status'));
   await page.context().close(); console.log(`舊實驗頁讀值：${bad ? '有失敗' : '通過'}（${total} 組條件）`);
 }
@@ -270,6 +273,19 @@ async function feedback(width) {
   await page.goto('about:blank'); await page.goto(`${lab}#c=${await encode(cut)}`); await ready(page); await tab('test'); await page.click('#test'); await page.waitForFunction(() => /／/.test(document.querySelector('#verdict').textContent));
   ok('剪掉回授會被抓到', /^1／2/.test(await text(page, '#verdict')) && /2\.8 ns 的 X應在 1\.7～1\.81 V/.test(await text(page, '#tests')), await text(page, '#verdict') + await text(page, '#tests')); ok('沒有 JS 錯誤或 404', !page.errors.length, page.errors.join('；'));
   await page.context().close(); console.log(`回授 ${width}px：${lost.length ? '有失敗' : '通過'}`);
+}
+// 導通狀態圖只給文章用：讀者在平台拿掉或改接輸入時，不能被它擋住。手機上圖裡的 ON／OFF 也要看得清楚。
+async function switchState(width) {
+  const lost = [], ok = (name, condition, detail) => { name = `導通圖 ${width}px ${name}`; check(name, condition, detail); if (!condition) lost.push(name); }, page = await open(width);
+  for (const [name, count] of [['nand-nor', 2], ['aoi-oai', 2]]) {
+    await page.goto(`${root}/digital-integrated-circuits/${name}/`); const found = await page.evaluate(() => [...document.querySelectorAll('[data-elab] > svg')].filter(svg => svg.querySelector('[data-on]')).map(svg => { const box = svg.getBoundingClientRect(), scale = box.width / svg.viewBox.baseVal.width; return {width: box.width, font: Math.min(...[...svg.querySelectorAll('text')].map(node => parseFloat(getComputedStyle(node).fontSize))) * scale}; }));
+    ok(name + ' 圖數與字級', found.length === count && found.every(item => item.width <= 480.5 && item.font >= 10), JSON.stringify(found));
+  }
+  await page.goto(`${lab}?def=nor2&case=b0`); await ready(page); if (await page.locator('[data-view=sch]').isVisible()) await page.click('[data-view=sch]'); await page.click('#editor summary');
+  const pick = page.locator('#parts [data-source] [data-source-net]').last(); await pick.selectOption('A').catch(() => {}); ok('兩個訊號接同一條線仍會說明', /同一條線/.test(await text(page, '#picked')), await text(page, '#picked'));
+  const before = await page.locator('#parts [data-source]').count(); await page.locator('#parts [data-source]').last().locator('button').last().click(); await page.waitForTimeout(50);
+  ok('可以拿掉 B 的訊號', await page.locator('#parts [data-source]').count() === before - 1 && !/沒有套用/.test(await text(page, '#picked')), await text(page, '#picked')); ok('沒有 JS 錯誤或 404', !page.errors.length, page.errors.join('；'));
+  await page.context().close(); console.log(`導通圖 ${width}px：${lost.length ? '有失敗' : '通過'}`);
 }
 // 運算還沒回來時：舊波形不能釘選、不能下載、不能當成新條件的讀值。把送進 Worker 的工作扣住，才能穩定停在這個狀態。
 const csvOf = async (def, key, values) => { const wave = await transient(resolve(def, values, key)), names = Object.keys(wave.values); return ['time_s,' + names.join(','), ...wave.t.map((t, i) => [t, ...names.map(name => wave.values[name][i])].join(','))].join('\n'); };
@@ -321,7 +337,7 @@ async function pending(id, width) {
 }
 const waiting = readdirSync(path.join(site, 'courses/labs/elab/defs')).map(file => file.slice(0, -5)).flatMap(id => [1280, 390, 320].map(width => pending(id, width)));
 const jobs = [...waiting, walk(1280), walk(390), walk(320), fallbacks(), engines(), spacing()];
-jobs.push(...[1280, 390].map(feedback), ...[1280, 390, 320].map(existing), retreats(), oldPages(), ...lessons.flatMap(item => [1280, 390, 320].map(width => lesson(item, width))));
+jobs.push(...[1280, 390].map(feedback), ...[1280, 390, 320].map(switchState), ...[1280, 390, 320].map(existing), retreats(), oldPages(), ...lessons.flatMap(item => [1280, 390, 320].map(width => lesson(item, width))));
 for (const outcome of await Promise.allSettled(jobs)) if (outcome.status === 'rejected') check('流程中斷', false, outcome.reason.message.split('\n')[0]);
 await browser.close(); server.close();
 console.log(`${passed} 項通過、${failed} 項失敗`);

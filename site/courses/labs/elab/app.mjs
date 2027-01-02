@@ -235,7 +235,7 @@ function combinations(){
 
 // ── 操作 ──
 const download=(name,type,text)=>{const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([text],{type}));link.download=name;link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000);};
-const edit=work=>{const next=copyOf(def);const message=work(next);if(typeof message==='string')return void($('picked').textContent=message);change(next);};
+const edit=work=>{const {figures:_,...next}=copyOf(def);const message=work(next);if(typeof message==='string')return void($('picked').textContent=message);change(next);};
 const choose=(net,target)=>target==='+'?freshNet():target;
 document.querySelector('.tabs').onclick=event=>{const button=event.target.closest('button');if(button){show(button.dataset.view);address();}};
 wide.onchange=()=>{show(view);drawSchematic();paint();drawWave();};

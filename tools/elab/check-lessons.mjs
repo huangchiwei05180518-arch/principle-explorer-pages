@@ -1,6 +1,7 @@
 // 遷移核對：node tools/elab/check-lessons.mjs [--list]
 // 每份定義的每個條件，都和舊實驗頁的網表各跑一次。時間點和每條線的電壓要逐位元相同，讀值也要和舊頁的算法相同。
 import {readFileSync} from 'node:fs';
+import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {muxDeck} from '../../site/courses/labs/cmos/device-tests/mux.mjs';
 import {simulate} from '../../site/courses/labs/cmos/spice-session.mjs';
@@ -28,6 +29,13 @@ const couple = {tp: delay('a', 'y', true), yLow: old => Math.min(...old.get('v(y
 const leaky = held.replace(/^Cq q 0 10f$/m, line => line + '\nRleak x 0 200k'), edge = (net, up) => old => cross(old, net, .9, up) * 1e9;
 const latch = {dRise: edge('d', true), enFall: edge('m', false), dFall: edge('d', false), q1: volt('q', 1), d28: volt('d', 2.8), x28: volt('xm.x', 2.8), q28: volt('q', 2.8)};
 const through = {n3: volt('yn', 3), t3: volt('yt', 3), n6: volt('yn', 6), t6: volt('yt', 6)}, mux = {y2: volt('y', 2), y5: volt('y', 5)};
+// CMOS Lab 的網表由頁面程式即時產生，這裡直接呼叫同一段程式：20 fF、80 ps、PMOS 2 µm、A 送脈波，和頁面預設相同。另外存下 B、C 和內部節點。
+const require = createRequire(import.meta.url), {presets, inputs, circuit} = require(labs + 'cmos/builder.js'), {circuitNetlist} = require(labs + 'cmos/lab.js');
+const gate = (name, bits) => {
+  const tree = presets[name](), names = inputs(tree), p = circuit(tree, 'p').devices, n = circuit(tree, 'n').devices, nodes = [...new Set([...p, ...n].flatMap(item => [item.a, item.b]))].filter(net => /int/.test(net));
+  const text = circuitNetlist({names, bits: Object.fromEntries(names.map((net, i) => [net, Number(bits[i])])), p, n}, {c: 20, slew: 80, width: 2, drive: 'A'}).replace(/^\.save .+$/m, line => line + [...names.slice(1), ...nodes].map(net => ` v(${net})`).join(''));
+  return [text, {yHigh: volt('y', 3), yLow: volt('y', 6.5)}, {pint1: 'PX', nint1: 'NX'}];
+};
 // 定義 → 條件 → [舊網表, 讀值算法, 舊網路名 → 新網路名]
 const lessons = {
   'nand-order': {'a-last': [nand('A'), order('a'), {nint1: 'X'}], 'b-last': [nand('B'), order('b'), {nint1: 'X'}], 'a-last-cx': [nand('A', true), order('a'), {nint1: 'X'}], 'b-last-cx': [nand('B', true), order('b'), {nint1: 'X'}]},
@@ -40,6 +48,9 @@ const lessons = {
   'branch-sizing': {unit: [deck(a4['sizing-unit']), sizes], equal: [deck(a4['sizing-equal-effort']), sizes]},
   'pass-gate': {'': [read('cmos/device-tests/pass-gate.cir'), through]},
   'tg-latch': Object.fromEntries([['hold', held], ['leak', leaky]].map(([key, text]) => [key, [text.replace(/^\.save .+$/m, line => line + ' v(xm.x) v(xm.xb) v(xm.loop)'), latch, {m: 'EN', 'xm.x': 'X', 'xm.xb': 'XB', 'xm.loop': 'FB'}]])),
+  nor2: {b0: gate('nor', '00'), b1: gate('nor', '01')},
+  aoi21: {c0: gate('aoi', '110'), c1: gate('aoi', '111')},
+  oai21: {c0: gate('oai', '110'), c1: gate('oai', '101')},
   'tg-mux2': {d01: [muxDeck('01'), mux], d10: [muxDeck('10'), mux]},
 };
 const problems = [];

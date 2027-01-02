@@ -11,6 +11,17 @@
     ],
     "links": []
   },
+  "digital-integrated-circuits/aoi-oai/index.html": {
+    "figures": [
+      "aoi21#s110",
+      "oai21#s110"
+    ],
+    "values": [],
+    "links": [
+      "def=aoi21&case=c0",
+      "def=oai21&case=c0"
+    ]
+  },
   "digital-integrated-circuits/branched-gate-sizing/index.html": {
     "figures": [
       "branch-sizing#compare"
@@ -123,6 +134,8 @@
   },
   "digital-integrated-circuits/nand-nor/index.html": {
     "figures": [
+      "nor2#s00",
+      "nor2#s01",
       "nand-order#aControl",
       "nand-order#bControl",
       "nand-order#aCap",
@@ -134,6 +147,7 @@
       "nand-order.tPHL?case=b-last-cx - nand-order.tPHL?case=a-last-cx"
     ],
     "links": [
+      "def=nor2&case=b1",
       "def=nand-order&case=b-last-cx&view=wave"
     ]
   },
