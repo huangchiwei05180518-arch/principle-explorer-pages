@@ -14,12 +14,16 @@
   "digital-integrated-circuits/aoi-oai/index.html": {
     "figures": [
       "aoi21#s110",
-      "oai21#s110"
+      "oai21#s110",
+      "aoi22#s1010",
+      "oai31#s1110"
     ],
     "values": [],
     "links": [
       "def=aoi21&case=c0",
-      "def=oai21&case=c0"
+      "def=oai21&case=c0",
+      "def=aoi22&case=split",
+      "def=oai31&case=d0"
     ]
   },
   "digital-integrated-circuits/branched-gate-sizing/index.html": {

@@ -77,8 +77,10 @@ export function switches(circuit,state,{stages,loose}=analyse(circuit)){
 // labels 可以換掉圖上顯示的線名，例如 SB 顯示成 S̄；接線仍照原本的名字。shown 是課文裡最寬幾 px，字放大到和波形圖差不多。gates=true 改畫閘級圖：反相器畫三角形，傳輸閘畫方塊，輸出接回輸入的線也畫出來。live=true 時加上可點的接腳（給編輯用）；文章裡的靜態圖不加。row 是一列最寬多少，放不下的級排到下一列。
 export function schematicSvg(circuit,{alt,live=false,row=Infinity,labels={},shown=0,gates=false,state}={}){
  const {stages,loose,reasons}=analyse(circuit), loop=latch(circuit,{stages,loose}), pins=[], show=net=>labels[net]??plain(net), logic=state&&switches(circuit,state,{stages,loose});
+ // 三顆以上並排的導通狀態圖，輸入名寫在閘極線上面，欄距縮小，手機上字才夠大。
+ let tight=false;
  // 導通狀態圖：輸入和輸出的線名後面寫 0 或 1，尺寸的位置改寫 ON／OFF；負載電容和內部線名不畫。
- const named=net=>logic&&(net===logic.out||Object.hasOwn(state,net))?`${show(net)}＝${state[net]??logic.value}`:show(net), leftOf=part=>53+wide(named(part.g));
+ const named=net=>logic&&(net===logic.out||Object.hasOwn(state,net))?`${show(net)}＝${state[net]??logic.value}`:show(net), leftOf=part=>(tight?34:53)+wide(named(part.g));
  let W=128;
  const wire=(net,...points)=>line(points,{'data-net':net});
  const pin=(part,name,x,y)=>{if(live)pins.push(`<g class="pin" tabindex="0" role="button" data-pin="${esc(part.id+'.'+name)}" aria-label="${esc(`${part.id} ${PIN_NAMES[name]}，接 ${show(part[name])}`)}"><circle${attrs({cx:x,cy:y,r:15,fill:'transparent'})}/><circle class="pin-dot"${attrs({cx:x,cy:y,r:4.5})}/></g>`);};
@@ -92,8 +94,8 @@ export function schematicSvg(circuit,{alt,live=false,row=Infinity,labels={},show
    +(p?`<circle${attrs({cx:x-30,cy:y,r:4.4,fill:'#fff',stroke:INK,'stroke-width':1.8})}/>`:'')+wire(part.g,[stub,y],[p?x-35:x-25,y])
    +`<path class="flow" data-flow="${esc(part.id)}" data-upper="${upper}"${attrs({d:`M${x} ${y-H/2+2}V${y-16}H${x-12}V${y+16}H${x}V${y+H/2-2}`,fill:'none',stroke:'none'})}/>`
    +(logic?.on.get(part.id)?line([[x,y-16],[x-18,y-16],[x-18,y+16],[x,y+16]],{stroke:p?COLORS.green:COLORS.orange,'stroke-width':5,'data-on':part.id}):'')
-   +label(x+8,y-2,part.id,{'font-weight':700})+(logic?label(x+8,y+14,logic.on.get(part.id)?'ON':'OFF',logic.on.get(part.id)?{'font-size':13,'font-weight':700,fill:p?COLORS.green:COLORS.orange}:{'font-size':13,fill:MUTED}):label(x+8,y+14,sized(part),{'font-size':12,fill:MUTED}))
-   +(gate?label(stub-5,y+5,named(part.g),end):'')+'</g>';
+   +label(x+8,y-2,part.id,{'font-weight':700})+(logic?label(x+8,y+14,logic.on.get(part.id)?'ON':'OFF',logic.on.get(part.id)?{'font-size':tight?14:13,'font-weight':700,fill:p?COLORS.green:COLORS.orange}:{'font-size':tight?14:13,fill:MUTED}):label(x+8,y+14,sized(part),{'font-size':12,fill:MUTED}))
+   +(gate?tight?label(x-34,y-9,named(part.g),end):label(stub-5,y+5,named(part.g),end):'')+'</g>';
  };
  // 閘級圖：上排由左到右是 D、傳輸閘、X、反相器、反相器、Q；下排由右到左是回授的反相器和傳輸閘，再往上接回 X。
  const overview=({into,back,first,second,third,x:store,extra})=>{
@@ -126,10 +128,12 @@ export function schematicSvg(circuit,{alt,live=false,row=Infinity,labels={},show
   const {art,width,height}=overview(loop);
   return {svg:sheet(width,height,alt??circuit.title+'的電路圖',art,shown?Math.min(shown,width*4/3):width),reasons,stages};
  }
+ // 兩組並聯上下相接時中間留一小段，看得出是兩組串聯。
+ const space=(list,index)=>list[index].parallel&&list[index+1]?.parallel?1/3:0;
  const size=tree=>{
   if(tree.part)return [1,1];
   const parts=(tree.series??tree.parallel).map(size), sum=i=>parts.reduce((total,item)=>total+item[i],0), max=i=>Math.max(...parts.map(item=>item[i]));
-  return tree.series?[max(0),sum(1)]:[sum(0),max(1)];
+  return tree.series?[max(0),sum(1)+tree.series.reduce((total,_,index)=>total+space(tree.series,index),0)]:[sum(0),max(1)];
  };
  // 畫一棵樹，上端 top、下端 bottom；cx 是中央導線的位置。
  function draw(tree,cx,y,top,bottom,gate){
@@ -139,7 +143,9 @@ export function schematicSvg(circuit,{alt,live=false,row=Infinity,labels={},show
    let at=y,net=top,body='';
    tree.series.forEach((child,index)=>{
     const next=index===tree.series.length-1?bottom:shared(child,tree.series[index+1],net);
-    body+=draw(child,cx,at,net,next,true);at+=size(child)[1]*H;net=next;
+    body+=draw(child,cx,at,net,next,true);at+=size(child)[1]*H;
+    if(space(tree.series,index)){body+=wire(next,[cx,at],[cx,at+space(tree.series,index)*H]);at+=space(tree.series,index)*H;}
+    net=next;
    });
    return body;
   }
@@ -169,10 +175,11 @@ export function schematicSvg(circuit,{alt,live=false,row=Infinity,labels={},show
  };
  for(const stage of stages){
   const [pw,ph]=size(stage.pull.p),[nw,nh]=size(stage.pull.n), w=Math.max(pw,nw), caps=grounded(stage.out), step=spread(caps);
+  tight=Boolean(logic)&&w>2;
   const own=[...leaves(stage.pull.p),...leaves(stage.pull.n)], single=stage.pull.p.part&&stage.pull.n.part&&stage.pull.p.part.g===stage.pull.n.part.g;
   const left=Math.max(...own.map(leftOf));
-  W=w>1?Math.max(128,Math.ceil(left+Math.max(...own.map(rightOf))+6)):128;
-  const edge=Math.max(28,Math.ceil(left+(single?16:0)+4-W/2));
+  W=w>1?Math.max(tight?100:128,Math.ceil(left+Math.max(...own.map(part=>tight?8+Math.max(28,wide(part.id)):rightOf(part)))+6)):128;
+  const edge=Math.max(tight?14:28,Math.ceil(left+(single?16:0)+4-W/2));
   if(x&&x+edge+w*W+(w>1?8:24)+caps.length*step+44>row){x=0;base0=height;}
   const cx=x+edge+w*W/2, top=base0+34, mid=top+ph*H, out=mid+14, low=out+14+nh*H;
   body+=line([[cx-26,top],[cx+26,top]],{'stroke-width':3,'data-net':stage.high})+label(cx,top-9,show(stage.high),middle)
@@ -193,6 +200,7 @@ export function schematicSvg(circuit,{alt,live=false,row=Infinity,labels={},show
   (stage.pull.n.series??[]).forEach((child,index,list)=>{
    node+=size(child)[1]*H;
    if(index===list.length-1)return;
+   node+=space(list,index)*H;
    const net=shared(child,list[index+1],before), side=cx+w*W/2+(w>1?8:24), held=grounded(net), gap=spread(held);
    before=net;
    if(!logic)body+=label(cx-7,node-6,show(net),{...end,'font-size':12,fill:MUTED});

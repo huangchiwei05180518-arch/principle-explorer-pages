@@ -1,0 +1,48 @@
+{
+  "v": 1,
+  "id": "aoi22",
+  "title": "AOI22 的兩條下拉支路",
+  "note": "A 送進一個脈波，B、C、D 固定。看哪一條下拉支路能接通。",
+  "use": "teach-180@1",
+  "lesson": {"page": "aoi-oai/#four-input-gates", "title": "四個輸入：先看括號，再沿通路走一次", "old": "?preset=aoi22&bits=1010"},
+  "watch": ["A", "B", "C", "D", "Y"],
+  "params": {
+    "CL": { "label": "Y 的負載", "value": 20, "unit": "fF", "min": 2, "max": 120, "step": 1 }
+  },
+  "parts": [
+    {"id": "MP1", "kind": "pmos", "d": "PX", "g": "A", "s": "VDD", "b": "VDD", "w": 2, "l": 0.18},
+    {"id": "MP2", "kind": "pmos", "d": "PX", "g": "B", "s": "VDD", "b": "VDD", "w": 2, "l": 0.18},
+    {"id": "MP3", "kind": "pmos", "d": "Y", "g": "C", "s": "PX", "b": "VDD", "w": 2, "l": 0.18},
+    {"id": "MP4", "kind": "pmos", "d": "Y", "g": "D", "s": "PX", "b": "VDD", "w": 2, "l": 0.18},
+    {"id": "MN1", "kind": "nmos", "d": "Y", "g": "A", "s": "N1", "b": "0", "w": 1, "l": 0.18},
+    {"id": "MN2", "kind": "nmos", "d": "N1", "g": "B", "s": "0", "b": "0", "w": 1, "l": 0.18},
+    {"id": "MN3", "kind": "nmos", "d": "Y", "g": "C", "s": "N2", "b": "0", "w": 1, "l": 0.18},
+    {"id": "MN4", "kind": "nmos", "d": "N2", "g": "D", "s": "0", "b": "0", "w": 1, "l": 0.18},
+    {"id": "CL", "kind": "cap", "p": "Y", "n": "0", "value": "{CL}"}
+  ],
+  "stimuli": [
+    {"id": "VDD", "p": "VDD", "dc": 1.8, "supply": true},
+    {"id": "VA", "p": "A", "pulse": {"lo": 0, "hi": 1.8, "delay": "1n", "rise": "80p", "fall": "80p", "width": "3n", "period": "7n"}},
+    {"id": "VB", "p": "B", "dc": 0},
+    {"id": "VC", "p": "C", "dc": 1.8},
+    {"id": "VD", "p": "D", "dc": 0}
+  ],
+  "runs": { "tran": { "step": "5p", "stop": "7n" } },
+  "measures": {
+    "yHigh": { "label": "A＝1 時的 Y", "of": "v(Y)", "at": "3n", "unit": "V", "digits": 2 },
+    "yLow": { "label": "A＝0 時的 Y", "of": "v(Y)", "at": "6.5n", "unit": "V", "digits": 2 }
+  },
+  "cases": {
+    "split": {"label": "B＝0、C＝1、D＝0，A 送脈波"},
+    "pair": {"label": "B＝1、C＝0、D＝0，A 送脈波", "stimuli": [{"id": "VB", "dc": 1.8}, {"id": "VC", "dc": 0}], "old": "?preset=aoi22&bits=1100"}
+  },
+  "tests": [
+    {"name": "真值表", "why": "AOI22：A、B 都是 1，或 C、D 都是 1，輸出就是 0。", "vectors": [{"A": 0, "B": 0, "C": 0, "D": 0, "Y": 1}, {"A": 0, "B": 0, "C": 0, "D": 1, "Y": 1}, {"A": 0, "B": 0, "C": 1, "D": 0, "Y": 1}, {"A": 0, "B": 0, "C": 1, "D": 1, "Y": 0}, {"A": 0, "B": 1, "C": 0, "D": 0, "Y": 1}, {"A": 0, "B": 1, "C": 0, "D": 1, "Y": 1}, {"A": 0, "B": 1, "C": 1, "D": 0, "Y": 1}, {"A": 0, "B": 1, "C": 1, "D": 1, "Y": 0}, {"A": 1, "B": 0, "C": 0, "D": 0, "Y": 1}, {"A": 1, "B": 0, "C": 0, "D": 1, "Y": 1}, {"A": 1, "B": 0, "C": 1, "D": 0, "Y": 1}, {"A": 1, "B": 0, "C": 1, "D": 1, "Y": 0}, {"A": 1, "B": 1, "C": 0, "D": 0, "Y": 0}, {"A": 1, "B": 1, "C": 0, "D": 1, "Y": 0}, {"A": 1, "B": 1, "C": 1, "D": 0, "Y": 0}, {"A": 1, "B": 1, "C": 1, "D": 1, "Y": 0}]},
+    {"name": "Y 跟著 A 怎麼變", "case": "split", "why": "B 和 D 都是 0，兩條下拉支路各有一顆截止，A 怎麼變 Y 都是 1。", "expect": {"yHigh": [1.75, 1.81], "yLow": [1.75, 1.81]}},
+    {"name": "Y 跟著 A 怎麼變", "case": "pair", "why": "B 是 1，A、B 這條支路由 A 決定通不通；C、D 那條斷開，所以 Y 和 A 相反。", "expect": {"yHigh": [-0.01, 0.05], "yLow": [1.75, 1.81]}}
+  ],
+  "figures": {
+    "s1010": {"view": "schematic", "state": {"A": 1, "B": 0, "C": 1, "D": 0}, "file": "aoi22-1010.svg", "alt": "AOI22，A＝1、B＝0、C＝1、D＝0。下方 A、B 一條支路，C、D 一條支路，各有一顆 NMOS 截止。上方 B、D 的 PMOS 導通，Y 接到 VDD，Y＝1。"},
+    "s0011": {"view": "schematic", "state": {"A": 0, "B": 0, "C": 1, "D": 1}, "file": "aoi22-0011.svg", "alt": "AOI22，A＝0、B＝0、C＝1、D＝1。C、D 的 NMOS 串聯導通，Y 經這一條支路接到地；上方 C、D 的 PMOS 都截止，上拉斷開，Y＝0。"}
+  }
+}
