@@ -21,7 +21,8 @@ for (const file of readdirSync(folder)) {
   const def = JSON.parse(readFileSync(path.join(folder, file), 'utf8'));
   resolve(def);
   if (def.id + '.json' !== file) throw Error(`${file} 的 id 應該和檔名相同`);
-  for (const key of def.cases ? caseKeys(def) : [undefined]) { const {nets, watch = []} = resolve(def, {}, key), lost = watch.filter(net => !nets.includes(net)); if (lost.length) throw Error(`${file} 的 watch 找不到 ${lost.join('、')}`); }
+  // 有的線只在某幾個條件裡有，例如反相器沒有 B；平台頁會略過，但至少要有一個條件用到。
+  { const nets = new Set((def.cases ? caseKeys(def) : [undefined]).flatMap(key => resolve(def, {}, key).nets)), lost = (def.watch ?? []).filter(net => !nets.has(net)); if (lost.length) throw Error(`${file} 的 watch 找不到 ${lost.join('、')}`); }
   defs.set(def.id, def);
 }
 const get = id => defs.get(id) ?? (() => { throw Error(`沒有電路定義 ${id}`); })();

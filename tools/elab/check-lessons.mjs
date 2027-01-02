@@ -5,6 +5,8 @@ import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {muxDeck} from '../../site/courses/labs/cmos/device-tests/mux.mjs';
 import {simulate} from '../../site/courses/labs/cmos/spice-session.mjs';
+import {deck as splitDeck} from '../../site/courses/labs/cmos/enhanced-keeper/model.mjs';
+import {deck as sizingDeck} from '../../site/courses/labs/cmos/footed-gate-sizing/model.mjs';
 import {cases as sides, deck as footedDeck} from '../../site/courses/labs/cmos/footed-unfooted/model.mjs';
 import {caseKeys, resolve} from '../../site/courses/labs/elab/definition.mjs';
 import {measure, waveform} from '../../site/courses/labs/elab/simulate.mjs';
@@ -39,6 +41,13 @@ const gate = (name, bits, renamed = {pint1: 'PX', nint1: 'NX'}) => {
 };
 // 直流掃描：舊頁讀最後一點（輸入 1.8 V）的輸出和電源電流。
 const final = {vol: old => old.get('v(y)').at(-1), idd: old => -old.get('i(vdd)').at(-1) * 1e6};
+// 弱上拉：舊網表從 Out、X 都是 0 V 開始（.ic 和 uic），平台從穩定狀態開始，所以這裡拿掉那兩處再比。原本的寫法在 1 ns 預充完成後讀值也要相同，另外核對。
+const weak = read('cmos/weak-pullup-sharing/weak-pullup.cir').replace(/^\.save .+$/m, line => line + ' v(tail)'), settled = weak.replace(/^\.ic .+\n/m, '').replace(/ uic$/m, '');
+const pull = {y69: volt('y', 6.9), y74: volt('y', 7.4), x74: volt('x', 7.4), y88: volt('y', 8.8), y95: volt('y', 9.5)};
+// 三種有底部開關的動態閘：舊頁用加法算時間，會印出 3.1999999999999997n 這種數字，先改回 3.2n；反相器沒有用到 B，拿掉那個沒接元件的電源。平台把 NAND、NOR 多出來的 B 寫在最後，所以舊網表的那兩行也移到同樣的位置；接線和數值都不動。
+const sizing = id => { const text = sizingDeck(id).replace(/\d+\.\d{7,}n/g, item => Number(parseFloat(item).toFixed(6)) + 'n').replace(/^\.save .+$/m, line => line + ' v(tail)' + (id === 'nand' ? ' v(mid)' : '')); if (id === 'inv') return text.replace(/^VB .+\n/m, '').replace(' v(b)', ''); const move = (text, line, after) => { const [found] = line.exec(text); return text.replace(found, '').replace(after, item => item + found); }; return move(move(text, /^VB .+\n/m, /^VP .+\n/m), /^MB .+\n/m, /^CY .+\n/m); };
+const before = {p0: volt('y', .8), p2: volt('y', 6.8), p3: volt('y', 9.8)}, four = {...before, e00: volt('y', 2.5), e01: volt('y', 5.5), e10: volt('y', 8.5), e11: volt('y', 11.5)}, toGate = {phi: 'CLK', tail: 'F', mid: 'M'};
+const keepers = Object.fromEntries(['xa', 'ya', 'xb', 'yb'].flatMap(net => [1.8, 4.5, 5.8].map((ns, i) => [net + (i + 1), volt(net, ns)])));
 // 定義 → 條件 → [舊網表, 讀值算法, 舊網路名 → 新網路名]；同一個電路只改參數時，條件寫成「?參數=值」
 const lessons = {
   'nand-order': {'a-last': [nand('A'), order('a'), {nint1: 'X'}], 'b-last': [nand('B'), order('b'), {nint1: 'X'}], 'a-last-cx': [nand('A', true), order('a'), {nint1: 'X'}], 'b-last-cx': [nand('B', true), order('b'), {nint1: 'X'}]},
@@ -59,6 +68,9 @@ const lessons = {
   'pseudo-nmos': Object.fromEntries([['weak', .25], ['medium', .5], ['strong', 1]].map(([key, width]) => ['?WP=' + width, [deck(a5['pseudo-' + key]), final]])),
   // 舊頁兩側各用一個電源量電流，平台共用一個電源、讀 PMOS 的電流；另外存下中間節點。
   footed: {'': [footedDeck().replace(/^\.save .+$/m, line => `${line} v(${sides[0].tail})`), {y1: volt('yf', 2), y2: volt('yu', 2), i1: old => -sample(old, 'i(vf)', 2e-9) * 1e6, i2: old => -sample(old, 'i(vu)', 2e-9) * 1e6, e1: volt('yf', 6), e2: volt('yu', 6), r2: volt('yu', 3.4)}, {yf: 'Y1', yu: 'Y2', nf: 'F'}]},
+  'weak-pullup': {'': [settled, pull, {phi: 'CLK', y: 'Out', tail: 'F'}]},
+  'footed-sizing': {inv: [sizing('inv'), {...before, e0: volt('y', 2.5), e1: volt('y', 8.5)}, toGate], nand: [sizing('nand'), four, toGate], nor: [sizing('nor'), four, toGate]},
+  'split-keeper': {'': [splitDeck(), keepers, {phi: 'CLK'}]},
   'tg-mux2': {d01: [muxDeck('01'), mux], d10: [muxDeck('10'), mux]},
 };
 const problems = [];
@@ -89,6 +101,8 @@ for (const [id, table] of Object.entries(lessons)) {
     if (process.argv.includes('--list')) console.log(`${where}：${wave.t.length} 點 × ${traces} 欄；${shown.join('、')}`);
   }
 }
+// 弱上拉照舊網表原本的起點再讀一次。
+{ const columns = new Map((await simulate(weak)).result.data.map(item => [item.name.toLowerCase(), item.values])), wave = await waveform(resolve(JSON.parse(read('elab/defs/weak-pullup.json')))); for (const [name, work] of Object.entries(pull)) { readings++; const want = work(columns).toFixed(3), got = measure(wave, name).text; if (want !== got) problems.push(`weak-pullup 原起點：${name} 舊頁 ${want}，平台 ${got}`); } }
 console.log(`${Object.keys(lessons).length} 份定義、${cases} 組條件，比對 ${numbers} 個模擬值、${readings} 個讀值`);
 if (problems.length) { console.log('未通過：\n  ' + problems.join('\n  ')); process.exit(1); }
 console.log('和舊實驗頁逐位元相同，讀值一致');

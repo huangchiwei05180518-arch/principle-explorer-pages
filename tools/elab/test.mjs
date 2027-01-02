@@ -390,7 +390,55 @@ const checks = {
     }
     for (const key of caseKeys(mux)) { assert.equal(await all(mux, key, def => { part(def, 'MN1').g = 'SB'; part(def, 'MP1').g = 'S'; }), false); assert.equal(await all(mux, key, def => { part(def, 'MP0').g = 'SB'; }), false, key); assert.equal(await all(mux, key, def => { part(def, 'MN1').s = part(def, 'MP1').s = 'D0'; }), false); }
   },
-  '有條件的定義也能放進網址': async () => { for (const def of [order, sharing, shifter, load('domino-cascade'), load('domino-fig928'), load('line-coupling'), load('branch-sizing'), load('tg-mux2'), load('tg-latch'), load('nor2'), load('aoi21'), load('oai21'), load('aoi22'), load('oai31'), load('pseudo-nmos'), load('footed')]) for (const key of def.cases ? caseKeys(def) : [undefined]) { const {figures, ...flat} = flatten(def, key), code = await encode(flat); assert.ok(code.length < 1900, `${def.id} ${key} ${code.length}`); assert.deepEqual(await decode(code), flat); } },
+  '電荷分享其餘四個圖位：接線、尺寸、回授和波形都照定義': async () => {
+    const weak = load('weak-pullup'), sizing = load('footed-sizing'), split = load('split-keeper'), page = readFileSync(new URL('../../site/digital-integrated-circuits/dynamic-charge-sharing/index.html', import.meta.url), 'utf8');
+    const within = ([x, y], {points}) => points.slice(1).some(([bx, by], i) => { const [ax, ay] = points[i]; return x >= Math.min(ax, bx) - .01 && x <= Math.max(ax, bx) + .01 && y >= Math.min(ay, by) - .01 && y <= Math.max(ay, by) + .01; });
+    // 畫一張圖，逐個接腳核對接到哪條線，再看圖上該有和不該有的字。回傳圖和量寬度、找字用的工具。
+    const look = (def, name, key) => {
+      const circuit = resolve(def, {}, key), figure = def.figures[name], drawing = schematicSvg(circuit, {...figure, row: 360, live: true}), {svg} = drawing, wires = [...svg.matchAll(/<path d="M([^"]+)"[^>]*?data-net="([^"]+)"/g)].map(([, d, net]) => ({net, points: d.split('L').map(point => point.split(' ').map(Number))}));
+      const at = pin => { const from = svg.indexOf(`data-pin="${pin}"`); assert.ok(from > 0, pin); return /cx="(\S+?)" cy="(\S+?)"/.exec(svg.slice(from)).slice(1).map(Number); };
+      // 同名的線要全部連成一片，才算真的接起來；閘極和輸出靠線名相認的除外。
+      const shown = new Set([...svg.matchAll(/data-pin="([^".]+)\./g)].map(match => match[1])), parts = circuit.parts.filter(part => shown.has(part.id));
+      for (const part of parts) for (const pin of part.kind === 'cap' ? ['p', 'n'] : ['d', 'g', 's']) assert.deepEqual([...new Set(wires.filter(wire => within(at(`${part.id}.${pin}`), wire)).map(wire => wire.net))], [part[pin]], `${name} ${part.id}.${pin}`);
+      const width = Number(/viewBox="0 0 (\S+)/.exec(svg)[1]), texts = [...svg.matchAll(/<text x="(\S+?)" y="(\S+?)"[^>]*>([^<]+)</g)].map(match => ({x: Number(match[1]), y: Number(match[2]), text: match[3]}));
+      // 元件旁邊的尺寸：在名稱正下方 16 到 31 單位內、同一個 x。
+      const sizes = id => { const own = texts.find(item => item.text === (figure.names?.[id] ?? id)); return texts.filter(item => item.x === own.x && item.y > own.y && item.y <= own.y + 32).map(item => item.text); };
+      return {...drawing, circuit, width, texts: texts.map(item => item.text), at, sizes, parts: parts.map(part => part.id), wires};
+    };
+    // 弱上拉：閘極接地、從 VDD 接到 Out，長度 3 µm 要寫出來；其他顆都是最短，不寫。
+    { const {svg, sizes, width, texts, at, circuit} = look(weak, 'wiring'); assert.deepEqual(sizes('MWEAK'), ['W 0.25 µm', 'L 3 µm']); assert.deepEqual(sizes('MPRE'), ['1 µm']); assert.equal(svg.match(/>L /g).length, 1); assert.ok(14 * 288 / width >= 10, String(width)); assert.ok(at('MPRE.g')[0] < at('MWEAK.g')[0]); assert.deepEqual(['COUT', '15 fF', 'CX', '10 fF', 'Out', 'φ'].filter(item => !texts.includes(item)), []); assert.doesNotMatch(svg, />CLK</);
+      assert.match(schematicSvg(resolve(weak, {LW: 1.5}), {...weak.figures.wiring, row: 360}).svg, />L 1\.5 µm</);
+      const wave = await transient(circuit), y = measure(wave, 'y74').value; assert.ok(y > 1.8 * 15 / 25 && y < 1.2, y); // 只靠兩個電容分電荷是 1.08 V
+      // 7.4 到 8.8 ns 補進的電荷，等於弱上拉在這段時間的電流累積：不靠引擎的電壓，改用電流積分核對。
+      const held = time => 15e-15 * interpolate(wave, 'v(Out)', time) + 10e-15 * interpolate(wave, 'v(X)', time); let sum = 0; for (let i = 0; i < 1400; i++) sum += Math.abs(interpolate(wave, 'id(MWEAK)', 7.4e-9 + (i + .5) * 1e-12)) * 1e-12; assert.ok(Math.abs(sum / (held(8.8e-9) - held(7.4e-9)) - 1) < .03, String(sum / (held(8.8e-9) - held(7.4e-9)))); assert.ok(page.includes(`7.4 ns 約 ${measure(wave, 'y74').text} V`)); }
+    // 三種動態閘：圖上的寬度、最弱路徑和課文的表一致；輸出電容不是這張圖要比的，不畫。
+    { const units = {inv: {neq: 2, g: '2/3', p: '1＋2 → 3/3'}, nand: {neq: 3, g: '3/3', p: '1＋3 → 4/3'}, nor: {neq: 2, g: '2/3', p: '1＋2＋2 → 5/3'}}, rows = [...page.slice(page.indexOf('最弱下拉路徑與估算值')).matchAll(/<tr><td>([^<]+)<\/td><td>([^<]+)<\/td><td>([^<]+)<\/td><\/tr>/g)].slice(0, 3).map(match => match.slice(1));
+      for (const [index, [key, {neq, g, p}]] of Object.entries(units).entries()) {
+        const {parts, sizes, texts, circuit, stages, width} = look(sizing, key, key), nmos = circuit.parts.filter(part => part.kind === 'nmos'); assert.deepEqual(sizes('MP'), ['P：1']); for (const part of nmos) assert.deepEqual(sizes(part.id), ['N：' + neq]); assert.ok(!parts.includes('CY') && !texts.includes('CY')); assert.equal(texts[0], sizing.figures[key].title); assert.equal(stages.length, 1);
+        const worst = tree => tree.part ? .5 / parseFloat(tree.part.spice.w) : tree.series ? tree.series.map(worst).reduce((a, b) => a + b) : Math.max(...tree.parallel.map(worst)); assert.ok(Math.abs(worst(stages[0].pull.n) - 1) < 1e-9, key); const touch = circuit.parts.filter(part => part.kind.endsWith('mos') && part.d === 'Y').map(part => parseFloat(part.spice.w) / .5);
+        assert.deepEqual(rows[index].slice(1), [g, p]); assert.equal(`${touch.join('＋')} → ${touch.reduce((a, b) => a + b)}/3`, p); assert.ok(14 * (key === 'nor' ? 288 : 138) / width >= 10, `${key} ${width}`);
+      }
+      // 換成絕對寬度時照常畫電容。
+      assert.match(schematicSvg(resolve(sizing, {}, 'nor'), {...sizing.figures.nor, widthUnit: undefined, row: 360}).svg, />CY</); }
+    // keeper：每張只畫自己那一組；綠線從 Y 接回 Mkeep 的閘極；串聯那組由上到下是限流、K、Mkeep。
+    { const one = look(split, 'single'), two = look(split, 'series'); assert.deepEqual(one.parts.sort(), ['CXA', 'CYA', 'MDA', 'MFA', 'MINA', 'MIPA', 'MKA', 'MPA']); assert.deepEqual(two.parts.sort(), ['CXB', 'CYB', 'MDB', 'MFB', 'MINB', 'MIPB', 'MKB', 'MLB', 'MPB']);
+      assert.deepEqual(one.sizes('MKA'), ['W 0.5 µm', 'L 1.8 µm']); assert.deepEqual(two.sizes('MLB'), ['W 0.5 µm', 'L 1.62 µm']); assert.deepEqual(two.sizes('MKB'), ['W 0.5 µm', 'L 0.18 µm']); assert.ok(two.at('MLB.d')[1] < two.at('MKB.s')[1] && two.at('MLB.d')[0] === two.at('MKB.s')[0]);
+      for (const [{svg, width, wires, at, texts}, keeper, out, title] of [[one, 'MKA', 'YA', '(a) 單顆 keeper'], [two, 'MKB', 'YB', '(b) 串聯 keeper']]) { const green = [...svg.matchAll(/<path d="M([^"]+)"[^>]*data-feedback="([^"]+)"/g)]; assert.equal(green.length, 1); assert.equal(green[0][2], keeper); const last = green[0][1].split('L').at(-1).split(' ').map(Number), [gx, gy] = at(keeper + '.g'); assert.ok(last[1] === gy && last[0] <= gx && last[0] >= gx - 14, String(last)); assert.ok(wires.some(wire => wire.net === out && within(green[0][1].split('L')[0].split(' ').map(Number), wire))); assert.ok(14 * 288 / width >= 10, String(width)); assert.equal(texts[0], title); assert.equal(texts.filter(item => item === 'K').length, keeper === 'MKB' ? 1 : 0); assert.ok(!texts.some(item => /^[XYF][AB]$/.test(item))); }
+      assert.ok(two.wires.filter(wire => wire.net === '0').some(wire => within(two.at('MLB.g'), wire)));
+      assert.deepEqual(feedbackLoop(two.circuit, 'MKB', {stages: analyse(two.circuit).stages.filter(stage => /B$/.test(stage.out))}).branch.map(part => part.id), ['MLB', 'MKB']);
+      assert.throws(() => schematicSvg(resolve(split), {only: ['K']}), /找不到輸出是 K/); assert.throws(() => schematicSvg(resolve(split), {only: ['XA', 'YA'], feedback: 'MKB'}), /沒有和後一級接成一圈/); assert.throws(() => schematicSvg(resolve(split), {only: ['XB', 'YB'], feedback: 'MLB'}), /沒有和後一級接成一圈/); }
+    // 波形：列的順序、各列實線、取樣點的高度等於讀值。
+    for (const [def, names] of [[weak, ['φ', 'A', 'B', 'Out', 'X']], [split, ['φ', 'A', 'X單', 'X串', 'Y單', 'Y串', 'K']]]) {
+      const wave = await transient(resolve(def)), {svg} = waveSvg([wave], {...def.figures.wave, shown: 480}), lanes = names.map(name => Number(new RegExp(`<text x="4" y="(\\S+?)"[^>]*>${name}<`).exec(svg)[1])); assert.deepEqual([...lanes].sort((a, b) => a - b), lanes); assert.doesNotMatch(svg, /data-trace="[^"]+"[^>]*stroke-dasharray|stroke-dasharray="[^"]*"[^>]*data-trace/);
+      const grid = [...svg.matchAll(/<text x="\S+?" y="(\S+?)"[^>]*text-anchor="end"[^>]*>(0\.0|1\.8)</g)].map(match => Number(match[1]) - 4), dots = [...svg.matchAll(/<circle cx="\S+?" cy="(\S+?)" r="4\.4"/g)].map(match => Number(match[1])), times = def.figures.wave.at.length; assert.equal(grid.length, names.length * 2); assert.equal(dots.length, (names.length - def.figures.wave.traces.filter(trace => def.stimuli.some(item => `v(${item.p})` === trace)).length) * times);
+      // 圓點先排同一時刻的每一列，再換下一個時刻；量圓點在那一列的高度，要等於那時的電壓。
+      const outputs = dots.length / times; for (const [index, y] of dots.entries()) { const row = names.length - outputs + index % outputs, trace = def.figures.wave.traces[row], low = Math.max(grid[row * 2], grid[row * 2 + 1]), high = Math.min(grid[row * 2], grid[row * 2 + 1]), volt = 1.8 * (low - y) / (low - high), want = interpolate(wave, trace, Number.parseFloat(def.figures.wave.at[Math.floor(index / outputs)]) * 1e-9); assert.ok(Math.abs(volt - want) < .01, `${trace} ${volt} ${want}`); }
+    }
+    // 寫錯會被擋下。
+    const bad = (work, message, from = split) => assert.throws(() => resolve(change(work, from)), message); bad(d => { d.figures.single.only = ['ZZ']; }, /找不到網路 ZZ/); bad(d => { d.figures.single.only = 'XA'; }, /應該是清單/); bad(d => { d.figures.single.title = 5; }, /單行文字/); bad(d => { d.figures.single = {view: 'schematic', alt: 'x', only: ['XA'], gates: true}; }, /only 不能/); bad(d => { d.figures.wave.traces.push('v(FA)', 'v(FB)'); }, /最多 8/); bad(d => { delete d.figures.wave.rows; }, /最多 6/);
+    for (const [id, [from, to]] of Object.entries({'weak-pullup': [weak, 'Out'], 'split-keeper': [split, 'K']})) assert.ok(from.stimuli && resolve(from).nets.includes(to), id);
+  },
+  '有條件的定義也能放進網址': async () => { for (const def of [order, sharing, shifter, load('domino-cascade'), load('domino-fig928'), load('line-coupling'), load('branch-sizing'), load('tg-mux2'), load('tg-latch'), load('nor2'), load('aoi21'), load('oai21'), load('aoi22'), load('oai31'), load('pseudo-nmos'), load('footed'), load('weak-pullup'), load('footed-sizing'), load('split-keeper')]) for (const key of def.cases ? caseKeys(def) : [undefined]) { const {figures, ...flat} = flatten(def, key), code = await encode(flat); assert.ok(code.length < 1900, `${def.id} ${key} ${code.length}`); assert.deepEqual(await decode(code), flat); } },
   '課文少了任何一個圖、數字或連結都會被擋下': () => {
     const site = new URL('../../site/', import.meta.url), figure = /<figure\b[^>]*\bdata-elab="[^"]+"[^>]*>.*?<\/figure>/gs, value = /<span\b[^>]*\bdata-elab-value="[^"]+"[^>]*>([^<]*)<\/span>/g, link = /<a\b[^>]*\/elab\/\?[^>]*>[^<]*<\/a>/g;
     const pages = Object.keys(expected); assert.equal(pages.length, 12); let removed = 0;
@@ -409,7 +457,7 @@ const checks = {
       fails(html.replace(first, `<!-- ${first.replace(/<!--.*?-->/g, '')} -->`), /少了 1 個圖/); fails(html.replace(first, first + first), /多了 1 個圖/);
       if (number) fails(html.replace(number, number.replace(/>([^<]*)</, '><b>$1</b><')), /少了 1 個數字/); if (number) fails(html.replace(number, number.replace('data-elab-value="', 'data-elab-value="x')), /少了 1 個數字.*多了 1 個數字/);
     }
-    assert.equal(removed, 34 + 68 + 20); assert.match(compareBindings('new/index.html', '').join(), /沒有這一頁/);
+    assert.equal(removed, 42 + 68 + 23); assert.match(compareBindings('new/index.html', '').join(), /沒有這一頁/);
   },
   '減點後的折線不離開原本的波形，垂直突波也留著': async () => {
     for (const [def, key, trace, window] of [[sharing, 'hold-keeper', 'v(D)', ['0n', '6n']], [load('domino-cascade'), 'direct', 'v(D2)', ['0n', '6n']], [coupled(1.8, 0), undefined, 'v(Y)', ['0.95n', '1.3n']]]) {
@@ -439,7 +487,7 @@ const checks = {
       const [, width, height, shown, tall] = /viewBox="0 0 (\S+) (\S+)" width="(\S+)" height="(\S+)"/.exec(svg).map(Number), small = Math.min(...[...svg.matchAll(/font-size="(\d+)"/g)].map(match => Number(match[1])));
       assert.equal(shown, 480, page); assert.equal(small * shown / width, 16); assert.ok(Math.abs(tall / height - shown / width) < .001); assert.match(svg, /max-width:100%/); count++;
     }
-    assert.equal(count, 19);
+    assert.equal(count, 21);
   },
   '換成平台圖後留著舊圖會被擋下，還沒對應的圖位會列出來': () => {
     const platform = '<!-- elab:start --><svg></svg><!-- elab:end -->', figure = (attr, inner) => `<figure ${attr}>${inner}<figcaption>圖說</figcaption></figure>`, bound = inner => figure('data-elab="x#y"', inner), caught = (html, why) => assert.match(leftovers(html).join(), /x#y.*舊圖/, why), clean = html => assert.deepEqual(leftovers(html), []);
