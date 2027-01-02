@@ -4,22 +4,29 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>用時鐘約束讀懂 STA 報告｜原理探索所</title>
-<meta name="description" content="用時鐘約束讀懂 STA 報告">
+<meta name="description" content="用四位元註冊加法器的一條暫存器到暫存器路徑，練習讀靜態時序分析（STA）報告：先認出起點、終點、時鐘與檢查類型，再核對 setup 和 hold 的到達時間、要求時間與餘裕。">
 <link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
 </head>
 <body data-course-subject="工程">
 <main id="main" data-article-body>
 <h1>用時鐘約束讀懂 STA 報告</h1>
+<!-- 十秒摘要：初學者先看這三行。時間數字只寫在表格，摘要不重抄。 -->
+<div class="article-summary" data-article-summary>
+<p><strong>這篇在講：</strong>功能測試每一拍都對，不代表時序就過關。靜態時序分析（STA）報告會逐條路徑列出最慢、最快資料何時到、約束要求何時到，以及兩者的差（餘裕）。</p>
+<p><strong>讀完你能：</strong>在一份報告裡先找出路徑的起點、終點、時鐘和檢查類型，再核對 setup、hold 兩列的到達時間、要求時間與餘裕。</p>
+<p><strong>下一步：</strong>讀〈<a href="/principle-explorer-pages/digital-integrated-circuits/sdc-constraints-and-slack/">時序約束 SDC：從時鐘與 I/O 預算讀出 STA 餘裕</a>〉，看這些時鐘與介面約束怎麼寫。</p>
+</div>
 <!-- article-cover:start -->
 <div class="article-cover" data-article-cover data-compact-cover>
   <img src="/principle-explorer-pages/digital-integrated-circuits/previews/sta-report-cover.svg" width="520" height="152" alt="同一條暫存器路徑，用最慢到達時間檢查 setup，用最快到達時間檢查 hold。" fetchpriority="high" decoding="async">
 </div>
 <!-- article-cover:end -->
 <p class="lead">在四位元註冊加法器中，從 a_q 或 b_q 的 Q 經過加法邏輯，到 result 的 D，是一條暫存器到暫存器的資料路徑。即使功能測試逐拍正確，這條路徑仍要在時鐘約束下檢查最慢與最快的到達時間。</p>
-<section id="先從時鐘和路徑端點讀起" class="level2">
-<h2>先從時鐘和路徑端點讀起</h2>
-<p>在設計約束中定義 clk 的週期，工具才能找出相鄰的取樣邊緣。板外輸入、輸出若也要分析，還需要依介面規格設定對應延遲。讀報告時，先認出 startpoint、endpoint、時鐘與檢查類型，再沿著時鐘路徑、clock-to-Q、組合元件和連線的各欄找出到達時間。</p>
-<p>沿用 U5 的手算條件。週期 500 ps，後級時鐘比前級晚 30 ps。把前級發送邊緣定為 0 ps，便能像讀報告一樣核對以下兩列。</p>
+<section id="先從時鐘和路徑端點讀起" class="level2" data-reading-track="main">
+<h2>主線一｜先從時鐘和路徑端點讀起</h2>
+<p>在設計約束中定義 clk 的週期，工具才能找出相鄰的取樣邊緣。板外輸入、輸出若也要分析，還需要依介面規格設定對應延遲。讀報告時，先認出路徑起點（startpoint）、終點（endpoint）、時鐘與檢查類型，再沿著時鐘路徑、clock-to-Q、組合元件和連線的各欄找出到達時間。</p>
+<p>這裡用到的三個時間：<strong>setup</strong> 是取樣邊緣前資料必須先穩定的時間，<strong>hold</strong> 是邊緣後舊資料還要維持不變的時間，<strong>clock-to-Q</strong> 是從時鐘邊緣到暫存器輸出變化的時間。</p>
+<p>沿用〈<a href="/principle-explorer-pages/digital-integrated-circuits/setup-hold-skew/">用兩個時鐘邊緣理解 Setup 與 Hold</a>〉的手算條件。週期 500 ps，後級時鐘比前級晚 30 ps。把前級發送邊緣定為 0 ps，便能像讀報告一樣核對以下兩列。</p>
 <div class="table-scroll"><table data-reading-table="standard" aria-label="時序報告各路徑的到達、要求與餘裕">
 <thead>
 <tr>
@@ -45,11 +52,21 @@
 </tbody>
 </table></div>
 <p>這是手算的教學報告摘要。實際報告還會帶製程角落、時鐘不確定性及實際的延遲來源。看到數字前也要確認路徑受正確約束。沒有被時鐘約束的路徑，不能由報告中其他路徑的正餘裕推論安全。</p>
-<p><b>自我檢查</b>　把週期調長 40 ps，哪一項改善？在這組假設下，setup 餘裕增加 40 ps，hold 不變。</p>
-<p>教材對照採周世傑 A7 PDF 第 8–9 頁與 EnICS 83-612《STA》PDF 第 7、14、21 頁。</p>
+<p class="key-point">讀 STA 報告要先確認這條路徑有被正確的時鐘約束到，再看數字：setup 看最慢的到達，hold 看最快的到達，兩項各有一個餘裕：setup 是要求減到達，hold 是到達減要求，負值就是違反。</p>
 </section>
 
-<p>練習讀過手算摘要後，可到 <a href="/principle-explorer-pages/digital-integrated-circuits/registered-adder/#rtl-download">U7 的加法器實作</a>對照實際合成網表與 OpenSTA 報告。</p>
+<section id="self-check" class="level2" data-reading-track="main">
+<h2>自我檢查</h2>
+<p>把週期調長 40 ps，哪一項改善？</p>
+<details><summary>看答案</summary><p>在這組假設下，setup 餘裕增加 40 ps，hold 不變。</p></details>
+</section>
+
+<section id="references" class="level2" data-reading-track="further">
+<h2>實作對照與教材</h2>
+<p>練習讀過手算摘要後，可到〈驗證一拍的四位元註冊加法器〉的<a href="/principle-explorer-pages/digital-integrated-circuits/registered-adder/#rtl-download">加法器實作</a>對照實際合成網表與 OpenSTA 報告。</p>
+<p>教材對照採 Weste &amp; Harris《CMOS VLSI Design》第 4 版：靜態時序分析在設計流程中的位置見 §14.4.1.4，印刷頁 640；到達時間、要求時間與 slack 的定義見 §4.1.1，印刷頁 142；正反器路徑的 setup、hold 約束與時鐘偏斜見 §10.2.2、§10.2.3、§10.2.5，印刷頁 379–391。本例的 30 ps 是已知、固定的後級延後，直接加進要求時間；課本 §10.2.5 把偏斜當成不確定量、取最壞情況，兩種寫法用途不同。另參考 EnICS 83-612《STA》PDF 第 7、14、21 頁。</p>
+</section>
+
 <nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/rtl-to-layout/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/sdc-constraints-and-slack/">下一篇</a></nav>
 </main>
 <script src="/principle-explorer-pages/course-ui.js" defer></script>

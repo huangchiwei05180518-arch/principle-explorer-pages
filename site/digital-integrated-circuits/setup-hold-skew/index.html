@@ -4,31 +4,49 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>用兩個時鐘邊緣理解 Setup 與 Hold｜原理探索所</title>
-<meta name="description" content="用兩個時鐘邊緣理解 Setup 與 Hold">
+<meta name="description" content="同一條暫存器到暫存器的路徑，setup 看最晚到的資料能不能趕在下一拍之前，hold 看最早到的新資料會不會在同一拍就闖進來。用一組自製數字算出兩項檢查，看時鐘偏斜與週期各影響哪一項。">
 <link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
 </head>
 <body data-course-subject="工程">
 <main id="main" data-article-body>
 <h1>用兩個時鐘邊緣理解 Setup 與 Hold</h1>
+<!-- 十秒摘要：初學者先看這三行。時間數字只寫在各節，摘要不重抄。 -->
+<div class="article-summary" data-article-summary>
+<p><strong>這篇在講：</strong>資料從前級暫存器出發、經過組合邏輯到後級。setup 檢查最晚到的資料能不能趕在下一拍邊緣之前，hold 檢查最早到的新資料會不會在同一拍邊緣剛過就把舊資料蓋掉。</p>
+<p><strong>讀完你能：</strong>用最大延遲算 setup、用最小延遲算 hold，並說出後級時鐘晚到和拉長週期各自改善哪一項。</p>
+<p><strong>下一步：</strong>讀〈<a href="/principle-explorer-pages/digital-integrated-circuits/timing-slack/">算出同一條路徑的時序餘裕</a>〉，把這兩項檢查寫成 slack。</p>
+</div>
 <!-- article-cover:start -->
 <div class="article-cover" data-article-cover data-compact-cover>
   <img src="/principle-explorer-pages/digital-integrated-circuits/previews/setup-hold-skew-cover.svg" width="520" height="152" alt="前級在 0 ps 送出，後級同拍在 30 ps 取樣，下一拍在 530 ps 取樣。" fetchpriority="high" decoding="async">
 </div>
 <!-- article-cover:end -->
-<p class="lead">讓前級暫存器的 Q 經過組合邏輯，接到後級暫存器的 D。把前級送出新資料的邊緣定為 0 ps。若後級同一拍的邊緣晚到 30 ps，定義偏斜 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mo>=</mo><msub><mi>t</mi><mrow><mi>c</mi><mi>a</mi><mi>p</mi><mi>t</mi><mi>u</mi><mi>r</mi><mi>e</mi></mrow></msub><mo>−</mo><msub><mi>t</mi><mrow><mi>l</mi><mi>a</mi><mi>u</mi><mi>n</mi><mi>c</mi><mi>h</mi></mrow></msub><mo>=</mo><mi>+</mi><mn>30</mn></mrow><annotation encoding="application/x-tex">\Delta=t_{capture}-t_{launch}=+30</annotation></semantics></math> ps。週期若為 500 ps，後級兩個相關的邊緣分別在 30 和 530 ps。</p>
-<section id="setup-看最晚的一筆" class="level2">
-<h2>Setup 看最晚的一筆</h2>
+<p class="lead">讓前級暫存器的 Q 經過組合邏輯，接到後級暫存器的 D。前級送出新資料的時鐘邊緣叫<strong>發射</strong>（launch），後級收下資料的邊緣叫<strong>擷取</strong>（capture）。同一拍時鐘到達前級與後級的時間差叫<strong>偏斜</strong>（skew）。把前級送出新資料的邊緣定為 0 ps。若後級同一拍的邊緣晚到 30 ps，定義偏斜 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi mathvariant="normal">Δ</mi><mo>=</mo><msub><mi>t</mi><mrow><mi>c</mi><mi>a</mi><mi>p</mi><mi>t</mi><mi>u</mi><mi>r</mi><mi>e</mi></mrow></msub><mo>−</mo><msub><mi>t</mi><mrow><mi>l</mi><mi>a</mi><mi>u</mi><mi>n</mi><mi>c</mi><mi>h</mi></mrow></msub><mo>=</mo><mi>+</mi><mn>30</mn></mrow><annotation encoding="application/x-tex">\Delta=t_{capture}-t_{launch}=+30</annotation></semantics></math> ps。週期若為 500 ps，後級兩個相關的邊緣分別在 30 和 530 ps。</p>
+<p>上一篇量過的三個時間在這裡直接用：<strong>setup</strong> 是取樣邊緣前資料必須先穩定的時間，<strong>hold</strong> 是取樣邊緣後舊資料還要維持不變的時間，<strong>clock-to-Q</strong> 是從時鐘邊緣到 Q 變化的時間。</p>
+<section id="setup-看最晚的一筆" class="level2" data-reading-track="main">
+<h2>主線一｜Setup 看最晚的一筆</h2>
 <p>以下是同頻率、同極性時鐘的單週期路徑，先忽略時鐘不確定性。令 T 為時鐘週期。以發射邊緣為零點，後級同拍邊緣在 Δ，下一拍在 T＋Δ。把組合路徑的延遲記為 t<sub>data</sub>，含邏輯與連線。</p>
 <ul><li>Setup 用最大延遲。<span class="math-inline">t<sub>CQ,max</sub> ＋ t<sub>data,max</sub> ≤ T ＋ Δ − t<sub>setup</sub></span>。</li>
 <li>Hold 用最小延遲。<span class="math-inline">t<sub>CQ,min</sub> ＋ t<sub>data,min</sub> ≥ Δ ＋ t<sub>hold</sub></span>。</li></ul>
 <p>由於 setup 時間是 60 ps，要在後級的下一拍被取樣，新資料必須在 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>530</mn><mo>−</mo><mn>60</mn><mo>=</mo><mn>470</mn></mrow><annotation encoding="application/x-tex">530-60=470</annotation></semantics></math> ps 前到達。前級 clock-to-Q 最慢需 80 ps，組合邏輯最慢需 410 ps，最晚到達是 490 ps。資料晚了 20 ps。</p>
+<p class="key-point">setup 看最慢的那一條：最晚到的資料要在下一拍邊緣前 setup 時間就到。</p>
 </section>
-<section id="hold-看最早的一筆" class="level2">
-<h2>Hold 看最早的一筆</h2>
+<section id="hold-看最早的一筆" class="level2" data-reading-track="main">
+<h2>主線二｜Hold 看最早的一筆</h2>
 <p>後級在 30 ps 的邊緣取樣本拍的舊資料，還需要舊資料再穩定 40 ps。新資料最早可以在 70 ps 到達。若前級 clock-to-Q 最快只要 35 ps，組合路徑最快只要 20 ps，新資料 55 ps 就可能到達，提早了 15 ps。</p>
 <p>這個例子用同一條資料路徑的最大、最小延遲分別檢查。當其他條件固定，後級時鐘再晚一點會放寬 setup，卻讓 hold 要求更嚴格。拉長週期會移動下一拍的邊緣，這個同拍的 hold 檢查不會因此改善。</p>
-<p><b>自我檢查</b>　若後級偏斜改成 0，setup 到達期限變為 440 ps，hold 最早可改變時刻變為 40 ps。分別和 490、55 ps 比較，setup 更吃緊，hold 則通過。</p>
-<p>教材對照採周世傑 A6 PDF 第 2–5 頁。時序數字是本課自製練習。</p>
+<p class="key-point">hold 看最快的那一條：最早到的新資料不能在同一拍邊緣後 hold 時間內就到。後級時鐘晚到會放寬 setup、收緊 hold；拉長週期只幫得到 setup。</p>
+</section>
+
+<section id="self-check" class="level2" data-reading-track="main">
+<h2>自我檢查</h2>
+<p>若後級偏斜改成 0，setup 的到達期限和 hold 的最早可改變時刻各變成多少？分別和 490、55 ps 比較，哪一項更吃緊？</p>
+<details><summary>看答案</summary><p>setup 到達期限變為 440 ps，hold 最早可改變時刻變為 40 ps。分別和 490、55 ps 比較，setup 更吃緊，hold 則通過。</p></details>
+</section>
+
+<section id="references" class="level2" data-reading-track="further">
+<h2>教材對照</h2>
+<p>教材對照採 Weste &amp; Harris《CMOS VLSI Design》第 4 版 §10.2.2、§10.2.3 與 §10.2.5，印刷頁 379–391：正反器的最大延遲約束見式 (10.1) 與圖 10.5，最小延遲約束見式 (10.7) 與圖 10.9，時鐘偏斜見式 (10.12)、(10.13) 與圖 10.15。時序數字是本課自製練習。</p>
 </section>
 
 <nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/sequential-timing/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/timing-slack/">下一篇</a></nav>

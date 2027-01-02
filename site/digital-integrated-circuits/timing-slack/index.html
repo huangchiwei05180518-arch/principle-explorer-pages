@@ -4,18 +4,27 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>算出同一條路徑的時序餘裕｜原理探索所</title>
-<meta name="description" content="算出同一條路徑的時序餘裕">
+<meta name="description" content="把 setup 與 hold 兩項檢查寫成 slack：正值有餘裕，負值違反。再看加一段延遲或放慢時鐘後，兩項 slack 各怎麼變，為什麼放慢時鐘救不了 hold。">
 <link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
 </head>
 <body data-course-subject="工程">
 <main id="main" data-article-body>
 <h1>算出同一條路徑的時序餘裕</h1>
+<!-- 十秒摘要：初學者先看這三行。時間數字只寫在各節，摘要不重抄。 -->
+<div class="article-summary" data-article-summary>
+<p><strong>這篇在講：</strong>靜態時序分析（STA）把每項時序檢查寫成一個時間差 slack：正值表示有餘裕，負值表示違反。同一條路徑的 setup 和 hold 要各算一次。</p>
+<p><strong>讀完你能：</strong>從到達時間和要求時間算出 setup、hold 兩項 slack，並判斷加延遲或放慢時鐘各會救到哪一項。</p>
+<p><strong>下一步：</strong>讀下一單元的〈<a href="/principle-explorer-pages/digital-integrated-circuits/rtl-netlist/">從 RTL 追到閘級網表</a>〉，看這些路徑是從哪裡來的。</p>
+</div>
 <!-- article-cover:start -->
 <div class="article-cover" data-article-cover data-compact-cover>
   <img src="/principle-explorer-pages/digital-integrated-circuits/previews/timing-slack-cover.svg" width="520" height="152" alt="這個 setup 示意中，資料比要求時間早到，兩點間的距離是正餘裕。" fetchpriority="high" decoding="async">
 </div>
 <!-- article-cover:end -->
 <p class="lead">沿用前篇的暫存器路徑。靜態時序分析（STA）根據時鐘、延遲模型與約束檢查資料是否來得及，並給每條被檢查的路徑一個時間差，稱為 slack。正值表示有餘裕，負值表示違反該項約束。</p>
+<p><strong>到達時間</strong>是資料實際到達後級的時刻，<strong>要求時間</strong>是約束給的界線：setup 是最晚期限，hold 是最早可以到的時刻。下表沿用上一篇〈<a href="/principle-explorer-pages/digital-integrated-circuits/setup-hold-skew/">用兩個時鐘邊緣理解 Setup 與 Hold</a>〉算出的數字，要求時間已含後級時鐘晚到的偏斜。</p>
+<section id="slack-table" class="level2" data-reading-track="main">
+<h2>主線一｜setup 與 hold 各算一次</h2>
 <div class="table-scroll"><table data-reading-table="standard" aria-label="時序到達時間、要求時間與餘裕">
 <thead>
 <tr>
@@ -41,12 +50,24 @@
 </tbody>
 </table></div>
 <p>setup 的到達時間越小越有利，所以用要求減到達。hold 的到達時間越大越有利，所以用到達減要求。這組練習已把時鐘偏斜列入要求時間，先省略時鐘不確定性與更完整的製程角落。實際報告需確認這些項目如何計入。</p>
-<section id="改完一項重新算兩項" class="level2">
-<h2>改完一項，重新算兩項</h2>
+<p class="key-point">slack 一律用「應該比較大的減應該比較小的」：setup 的要求時間應該比到達時間大，所以是要求減到達；hold 的到達時間應該比要求時間大，所以是到達減要求。算出負值，就是那一項違反。</p>
+</section>
+<section id="改完一項重新算兩項" class="level2" data-reading-track="main">
+<h2>主線二｜改完一項，重新算兩項</h2>
 <p>假設加一段延遲讓資料路徑的最小延遲增加 20 ps，最大延遲增加 30 ps。hold 的最早到達變為 75 ps，餘裕變成 +5 ps。setup 的最晚到達則變為 520 ps，原週期下的餘裕成了 −50 ps。</p>
 <p>再把週期從 500 ps 調為 560 ps。setup 的要求時間變成 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mn>560</mn><mo>+</mo><mn>30</mn><mo>−</mo><mn>60</mn><mo>=</mo><mn>530</mn></mrow><annotation encoding="application/x-tex">560+30-60=530</annotation></semantics></math> ps，餘裕為 +10 ps。時鐘偏斜與最小延遲維持相同，hold 餘裕仍是 +5 ps。這些延遲是練習假設，實際改線或加緩衝器後，要按新網表與寄生重跑分析。</p>
-<p><b>自我檢查</b>　若只放慢時鐘而不增加資料延遲，哪一項仍失敗？hold 仍是 −15 ps。最早到達以及同一拍的要求時間都沒移動。</p>
-<p>教材對照採周世傑 A6 PDF 第 3–5 頁的最大與最小延遲約束。</p>
+<p class="key-point">修一項時序要回頭把兩項都重算：加延遲救得了 hold 卻可能弄壞 setup，放慢時鐘只救得了 setup。</p>
+</section>
+
+<section id="self-check" class="level2" data-reading-track="main">
+<h2>自我檢查</h2>
+<p>若只放慢時鐘而不增加資料延遲，哪一項仍失敗？</p>
+<details><summary>看答案</summary><p>hold 仍是 −15 ps。最早到達以及同一拍的要求時間都沒移動。</p></details>
+</section>
+
+<section id="references" class="level2" data-reading-track="further">
+<h2>教材對照</h2>
+<p>教材對照採 Weste &amp; Harris《CMOS VLSI Design》第 4 版 §10.2.2–10.2.3，印刷頁 379–385 的最大與最小延遲約束（式 (10.1)、(10.7)）；時鐘偏斜計入要求時間的方式見 §10.2.5，印刷頁 389–390，式 (10.12)、(10.13) 與圖 10.15；到達時間、要求時間與 slack 的定義見 §4.1.1，印刷頁 142。</p>
 </section>
 
 <nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/sequential-timing/">返回單元</a> <a href="/principle-explorer-pages/digital-integrated-circuits/rtl-netlist/">下一篇</a></nav>
