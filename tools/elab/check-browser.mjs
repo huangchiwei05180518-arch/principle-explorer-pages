@@ -173,7 +173,8 @@ async function spacing() {
   const samples = [['NAND，一個輸入接 VDD', circuit([cmos('M3', 'pmos', 'Q', 'PHIB', 'VDD', 14.536964), cmos('M4', 'pmos', 'Q', 'VDD', 'VDD', 14.536964), cmos('M5', 'nmos', 'Q', 'PHIB', 'X', 2), cmos('M6', 'nmos', 'X', 'VDD', '0', 2)], ['PHIB'])],
     ['反相器，線名長', circuit([cmos('M1', 'pmos', 'CLKOUT', 'CLKBAR', 'VDD', 2), cmos('M2', 'nmos', 'CLKOUT', 'CLKBAR', '0', 1)], ['CLKBAR'])], ['傳輸閘', circuit([cmos('MN1', 'nmos', 'YN', 'VDD', 'D', 1), cmos('MN2', 'nmos', 'YT', 'VDD', 'D', 1), cmos('MP2', 'pmos', 'YT', '0', 'D', 2)], ['D'])]];
   for (const file of readdirSync(path.join(site, 'courses/labs/elab/defs'))) { const def = JSON.parse(readFileSync(path.join(site, 'courses/labs/elab/defs', file), 'utf8')); for (const key of def.cases ? caseKeys(def) : [undefined]) samples.push([`${def.id} ${key ?? ''}`, def, key]); }
-  const page = await open(1280), sheets = samples.flatMap(([name, def, key]) => [Infinity, 360].map(row => [`${name} ${row === 360 ? '窄版' : '寬版'}`, schematicSvg(resolve(def, {}, key), {row}).svg]));
+  const store = JSON.parse(readFileSync(path.join(site, 'courses/labs/elab/defs/tg-latch.json'), 'utf8')), page = await open(1280), sheets = samples.flatMap(([name, def, key]) => [Infinity, 360].map(row => [`${name} ${row === 360 ? '窄版' : '寬版'}`, schematicSvg(resolve(def, {}, key), {row}).svg]));
+  sheets.push(['鎖存器閘級圖，課文版', schematicSvg(resolve(store, {}, 'hold'), store.figures.circuit).svg], ['鎖存器閘級圖，漏電', schematicSvg(resolve(store, {}, 'leak'), {gates: true}).svg]);
   await page.setContent(sheets.map(([, svg]) => svg.replace('max-width:100%', '')).join(''));
   const found = await page.evaluate(() => [...document.querySelectorAll('svg')].map(svg => { const frame = svg.getBoundingClientRect(), list = [...svg.querySelectorAll('text')].map(node => [node.textContent, node.getBoundingClientRect()]); return list.flatMap(([text, a], i) => [...(a.left < frame.left || a.right > frame.right || a.top < frame.top || a.bottom > frame.bottom ? [text + ' 超出'] : []), ...list.slice(i + 1).filter(([, b]) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 5).map(([other]) => text + '×' + other)]); }));
   found.forEach((list, index) => check(`電路圖文字 ${sheets[index][0]}`, !list.length, list.join('、'))); await page.context().close();
@@ -188,6 +189,7 @@ const lessons = [
   {page: 'interconnect-coupling', figures: 1, numbers: ['17.26 ps', '41.59 ps', '58.85 ps'], labs: {'line-coupling': {same: 'A 到 Y 的延遲 17.26 ps 最低的 Y 0.000 V', quiet: 'A 到 Y 的延遲 41.59 ps 最低的 Y 0.000 V', opposite: 'A 到 Y 的延遲 58.85 ps 最低的 Y -0.560 V'}}},
   {page: 'branched-gate-sizing', figures: 1, numbers: ['218.94 ps', '133.38 ps'], labs: {'branch-sizing': {unit: 'A 到 Y 的延遲 218.94 ps', equal: 'A 到 Y 的延遲 133.38 ps'}}},
   {page: 'transmission-gate-mux', figures: 4, waves: 2, numbers: ['1.32 V', '1.80 V'], labs: {'pass-gate': {'': '3 ns 的 YN 1.32 V 3 ns 的 YT 1.80 V 6 ns 的 YN 0.00 V 6 ns 的 YT 0.00 V'}, 'tg-mux2': {d01: '2 ns 的 Y 0.00 V 5 ns 的 Y 1.80 V', d10: '2 ns 的 Y 1.80 V 5 ns 的 Y 0.00 V'}}},
+  {page: 'static-transmission-gate-latch', figures: 2, waves: 1, numbers: ['2.000 ns', '0.600 ns', '2.400 ns', '1.800 V', '0.000 V', '1.800 V'], labs: {'tg-latch': {hold: '1 ns 的 Q 1.800 V 2.8 ns 的 D 0.000 V 2.8 ns 的 X 1.800 V 2.8 ns 的 Q 1.800 V', leak: '2.8 ns 的 X 1.778 V 2.8 ns 的 Q 1.800 V'}}},
 ];
 async function lesson(item, width) {
   const lost = [], ok = (name, condition, detail) => { name = `${item.page} ${width}px ${name}`; check(name, condition, detail); if (!condition) lost.push(name); };
@@ -253,7 +255,21 @@ async function oldPages() {
   for (const [query, box, want] of [['pass-gate&passAt=3', '#device-tests-nm', '1.3167 V'], ['pass-gate&passAt=3', '#device-tests-tg', '1.80'], ['tg-mux&muxInputs=01&muxS=0', '#device-tests-mux-reading', '讀值 0.00'], ['tg-mux&muxInputs=01&muxS=1', '#device-tests-mux-reading', '讀值 1.80'], ['tg-mux&muxInputs=10&muxS=0', '#device-tests-mux-reading', '讀值 1.80']]) {
     await page.goto(`${labs}?experiment=${query}`); const found = await page.waitForFunction(({box, want}) => document.querySelector(box)?.textContent.includes(want), {box, want}, {timeout: 20000}).then(() => true, () => false); ok(`舊頁 ${query} ${box}`, found, await text(page, box));
   }
+  await page.goto(labs + '?experiment=latch&condition=hold'); const held = await page.waitForFunction(() => /D 0\.000 V ／ Q 1\.800 V/.test(document.querySelector('#latch-status')?.textContent), null, {timeout: 20000}).then(() => true, () => false); ok('舊頁 latch hold', held, await text(page, '#latch-status'));
   await page.context().close(); console.log(`舊實驗頁讀值：${bad ? '有失敗' : '通過'}（${total} 組條件）`);
+}
+// 鎖存器：圖上的回授線跟著電壓變色；剪掉回授後，有漏電的條件要測不過。
+async function feedback(width) {
+  const lost = [], ok = (name, condition, detail) => { name = `回授 ${width}px ${name}`; check(name, condition, detail); if (!condition) lost.push(name); }, page = await open(width), tab = async name => { if (await page.locator(`[data-view=${name}]`).isVisible()) await page.click(`[data-view=${name}]`); };
+  const def = JSON.parse(readFileSync(path.join(site, 'courses/labs/elab/defs/tg-latch.json'), 'utf8')), cut = flatten(def, 'leak'); Object.assign(cut.parts.find(part => part.id === 'MNFB'), {g: '0'}); Object.assign(cut.parts.find(part => part.id === 'MPFB'), {g: 'VDD'});
+  await page.goto(`${lab}?def=tg-latch&case=hold`); await ready(page); await tab('sch');
+  const colours = async ns => { await page.locator('#cursor').evaluate((node, value) => { node.value = value; node.dispatchEvent(new Event('input', {bubbles: true})); }, ns); await page.waitForTimeout(80); return page.evaluate(() => Object.fromEntries(['X', 'XB', 'FB', 'D'].map(net => [net, [...new Set([...document.querySelectorAll(`#schematic [data-net="${net}"]`)].map(node => node.getAttribute('stroke')))]]))); };
+  const top = await page.locator('#cursor').evaluate(node => Number(node.max)), early = await colours(0), late = await colours(Math.round(top * 2.8 / 3.4));
+  ok('同一條線同色', [early, late].every(set => Object.values(set).every(list => list.length === 1)), JSON.stringify([early, late]));
+  ok('2.8 ns 時 X 和回授端同為高、D 已降低', late.X[0] === late.FB[0] && late.X[0] === early.XB[0] && late.D[0] === early.D[0] && late.X[0] !== late.D[0], JSON.stringify([early, late]));
+  await page.goto('about:blank'); await page.goto(`${lab}#c=${await encode(cut)}`); await ready(page); await tab('test'); await page.click('#test'); await page.waitForFunction(() => /／/.test(document.querySelector('#verdict').textContent));
+  ok('剪掉回授會被抓到', /^1／2/.test(await text(page, '#verdict')) && /2\.8 ns 的 X應在 1\.7～1\.81 V/.test(await text(page, '#tests')), await text(page, '#verdict') + await text(page, '#tests')); ok('沒有 JS 錯誤或 404', !page.errors.length, page.errors.join('；'));
+  await page.context().close(); console.log(`回授 ${width}px：${lost.length ? '有失敗' : '通過'}`);
 }
 // 運算還沒回來時：舊波形不能釘選、不能下載、不能當成新條件的讀值。把送進 Worker 的工作扣住，才能穩定停在這個狀態。
 const csvOf = async (def, key, values) => { const wave = await transient(resolve(def, values, key)), names = Object.keys(wave.values); return ['time_s,' + names.join(','), ...wave.t.map((t, i) => [t, ...names.map(name => wave.values[name][i])].join(','))].join('\n'); };
@@ -305,7 +321,7 @@ async function pending(id, width) {
 }
 const waiting = readdirSync(path.join(site, 'courses/labs/elab/defs')).map(file => file.slice(0, -5)).flatMap(id => [1280, 390, 320].map(width => pending(id, width)));
 const jobs = [...waiting, walk(1280), walk(390), walk(320), fallbacks(), engines(), spacing()];
-jobs.push(...[1280, 390, 320].map(existing), retreats(), oldPages(), ...lessons.flatMap(item => [1280, 390, 320].map(width => lesson(item, width))));
+jobs.push(...[1280, 390].map(feedback), ...[1280, 390, 320].map(existing), retreats(), oldPages(), ...lessons.flatMap(item => [1280, 390, 320].map(width => lesson(item, width))));
 for (const outcome of await Promise.allSettled(jobs)) if (outcome.status === 'rejected') check('流程中斷', false, outcome.reason.message.split('\n')[0]);
 await browser.close(); server.close();
 console.log(`${passed} 項通過、${failed} 項失敗`);

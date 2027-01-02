@@ -9,7 +9,7 @@ import {measure, transient} from '../../site/courses/labs/elab/simulate.mjs';
 
 console.error = console.info = () => {};
 const labs = fileURLToPath(new URL('../../site/courses/labs/', import.meta.url)), read = file => readFileSync(labs + file, 'utf8');
-const a4 = JSON.parse(read('cmos/a4/decks.json')), a5 = JSON.parse(read('cmos/a5/decks.json')), c = JSON.parse(read('cmos/c/decks.json')), deck = item => item.deck ?? item;
+const a4 = JSON.parse(read('cmos/a4/decks.json')), a5 = JSON.parse(read('cmos/a5/decks.json')), c = JSON.parse(read('cmos/c/decks.json')), held = JSON.parse(read('cmos/latch/decks.json')).hold, deck = item => item.deck ?? item;
 // 舊頁 nand-input-order/run.mjs 也是這樣加上 X 的電容。
 const nand = (drive, cap) => read(`cmos/nand-input-order/drive-${drive}.cir`).replace(/^\.save .+$/m, line => line + ' v(Nint1)').replace(/^Cload Y 0 20f$/m, line => cap ? line + `\nCinternal Nint1 0 ${20 / 3}f` : line);
 // 舊頁的算法：在 [from, to) 內找第一次交越；取樣和交越都用直線內插。
@@ -24,6 +24,9 @@ const share = {dMin: lowest, d48: volt('d', 4.8), o48: volt('o', 4.8), tD: delay
 const cascade = {early: volt('d2', 1.8), end: volt('d2', 4.8)}, and = {w4: volt('w', 4.8), x4: volt('x', 4.8), y4: volt('y', 4.8), z4: volt('z', 4.8), zUp: old => cross(old, 'z', .9, true) * 1e9 || undefined};
 const order = net => ({tPHL: delay(net, 'y', false), x0: volt('nint1', .99)});
 const couple = {tp: delay('a', 'y', true), yLow: old => Math.min(...old.get('v(y)').filter((_, i) => old.get('time')[i] >= .9e-9 && old.get('time')[i] <= 1.6e-9))}, sizes = {tp: delay('a', 'y', false)};
+// 舊頁只有沒漏電的網表；漏電條件是在同一份網表的 X 對地加一顆 200 kΩ。
+const leaky = held.replace(/^Cq q 0 10f$/m, line => line + '\nRleak x 0 200k'), edge = (net, up) => old => cross(old, net, .9, up) * 1e9;
+const latch = {dRise: edge('d', true), enFall: edge('m', false), dFall: edge('d', false), q1: volt('q', 1), d28: volt('d', 2.8), x28: volt('xm.x', 2.8), q28: volt('q', 2.8)};
 const through = {n3: volt('yn', 3), t3: volt('yt', 3), n6: volt('yn', 6), t6: volt('yt', 6)}, mux = {y2: volt('y', 2), y5: volt('y', 5)};
 // 定義 → 條件 → [舊網表, 讀值算法, 舊網路名 → 新網路名]
 const lessons = {
@@ -36,6 +39,7 @@ const lessons = {
   'line-coupling': Object.fromEntries(['same', 'quiet', 'opposite'].map(key => [key, [deck(a4['coupling-' + key]), couple]])),
   'branch-sizing': {unit: [deck(a4['sizing-unit']), sizes], equal: [deck(a4['sizing-equal-effort']), sizes]},
   'pass-gate': {'': [read('cmos/device-tests/pass-gate.cir'), through]},
+  'tg-latch': Object.fromEntries([['hold', held], ['leak', leaky]].map(([key, text]) => [key, [text.replace(/^\.save .+$/m, line => line + ' v(xm.x) v(xm.xb) v(xm.loop)'), latch, {m: 'EN', 'xm.x': 'X', 'xm.xb': 'XB', 'xm.loop': 'FB'}]])),
   'tg-mux2': {d01: [muxDeck('01'), mux], d10: [muxDeck('10'), mux]},
 };
 const problems = [];

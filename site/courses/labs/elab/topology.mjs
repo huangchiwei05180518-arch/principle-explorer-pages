@@ -47,19 +47,30 @@ export function analyse(circuit){
   groups.push({devices:group,nets});
  }
  const stages=[],loose=[],reasons=[];
- for(const {devices,nets} of groups){
+ const sort=({devices,nets})=>{
   const names=devices.map(part=>part.id).join('、');
   const fail=why=>{loose.push(...devices);reasons.push(`${names}：${why}`);};
   const p=devices.filter(part=>part.kind==='pmos'), n=devices.filter(part=>part.kind==='nmos');
+  // 傳輸閘接在某一級的輸出上時，兩邊會連成一組。先把傳輸閘拿開，剩下的若分得出完整的級，就分開處理。
+  const gates=devices.filter(part=>![part.d,part.s].some(net=>rails.has(net))&&devices.some(other=>other.kind!==part.kind&&(other.d===part.d&&other.s===part.s||other.d===part.s&&other.s===part.d)));
+  if(gates.length&&gates.length<devices.length){
+   const rest=analyse({...circuit,parts:devices.filter(part=>!gates.includes(part))});
+   if(rest.stages.length){
+    stages.push(...rest.stages);loose.push(...rest.loose,...gates);reasons.push(...rest.reasons,`${gates.map(part=>part.id).join('、')}：是傳輸閘，不是上拉和下拉組成的閘。`);
+    return;
+   }
+  }
   const high=p.flatMap(part=>[part.d,part.s]).find(net=>circuit.supply.includes(net));
   const outs=[...nets].filter(net=>p.some(part=>part.d===net||part.s===net)&&n.some(part=>part.d===net||part.s===net));
-  if(!high||outs.length!==1){fail('不是一組上拉接 VDD、下拉接地、中間共用一個輸出的閘。');continue;}
-  if(driven.has(outs[0])){fail('輸出同時接了訊號源。');continue;}
-  if(p.some(part=>part.b!==high)||n.some(part=>part.b!=='0')){fail('基板沒有接到 VDD 或地。');continue;}
+  if(!high||outs.length!==1){fail('不是一組上拉接 VDD、下拉接地、中間共用一個輸出的閘。');return;}
+  if(driven.has(outs[0])){fail('輸出同時接了訊號源。');return;}
+  if(p.some(part=>part.b!==high)||n.some(part=>part.b!=='0')){fail('基板沒有接到 VDD 或地。');return;}
   const pull={p:seriesParallel(p,high,outs[0]),n:seriesParallel(n,outs[0],'0')};
-  if(!pull.p||!pull.n){fail('上拉或下拉不是單純的串並聯。');continue;}
+  if(!pull.p||!pull.n){fail('上拉或下拉不是單純的串並聯。');return;}
   stages.push({out:outs[0],high,pull,devices});
- }
+ };
+ groups.forEach(sort);
+ stages.sort((a,b)=>mos.indexOf(a.devices[0])-mos.indexOf(b.devices[0]));
  return {stages,loose,reasons};
 }
 // 版圖的閘極排列：同一條多晶矽跨過一顆 PMOS 和一顆 NMOS，找擴散區斷口最少的順序。

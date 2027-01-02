@@ -137,6 +137,23 @@
       "def=nand-order&case=b-last-cx&view=wave"
     ]
   },
+  "digital-integrated-circuits/static-transmission-gate-latch/index.html": {
+    "figures": [
+      "tg-latch#circuit",
+      "tg-latch#wave"
+    ],
+    "values": [
+      "tg-latch.enFall",
+      "tg-latch.dRise",
+      "tg-latch.dFall",
+      "tg-latch.q1",
+      "tg-latch.d28",
+      "tg-latch.q28"
+    ],
+    "links": [
+      "def=tg-latch&case=hold&view=wave"
+    ]
+  },
   "digital-integrated-circuits/transmission-gate-mux/index.html": {
     "figures": [
       "pass-gate#circuit",
