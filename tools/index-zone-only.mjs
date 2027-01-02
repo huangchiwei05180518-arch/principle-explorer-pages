@@ -13,7 +13,7 @@ const site = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../site
 const file = path.join(site, 'topic-index.json'), prefix = '/principle-explorer-pages/migrated-courses/';
 const domains = {mathematics: '數學', materials: '材料科學'};
 const entities = {amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' '};
-const text = html => html.replace(/<[^>]+>/g, '').replace(/&(#x?[\da-f]+|\w+);/gi, (whole, name) =>
+export const text = html => html.replace(/<[^>]+>/g, '').replace(/&(#x?[\da-f]+|\w+);/gi, (whole, name) =>
   name[0] === '#' ? String.fromCodePoint(Number(name[1].toLowerCase() === 'x' ? '0' + name.slice(1) : name.slice(1))) : entities[name] ?? whole)
   .replace(/\s+/g, ' ').trim();
 
@@ -43,5 +43,5 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
   const after = JSON.stringify(rows) + '\n', stale = after !== before;
   if (stale && !process.argv.includes('--check')) writeFileSync(file, after);
   console.log(`索引 ${rows.length} 筆，其中遷移區獨有 ${added.length} 篇${stale ? '' : '；已是最新'}`);
-  if (stale && process.argv.includes('--check')) { console.error('索引缺遷移區課文，請執行 node tools/index-zone-only.mjs'); process.exit(1); }
+  if (stale && process.argv.includes('--check')) { console.error('索引的遷移區列和課文不一致，或整份順序不對，請執行 node tools/index-zone-only.mjs'); process.exit(1); }
 }

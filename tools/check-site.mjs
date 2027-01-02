@@ -5,6 +5,7 @@ import {existsSync, readFileSync, readdirSync, statSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import vm from 'node:vm';
+import {text} from './index-zone-only.mjs';
 import {catalogue, courseData, plan, slugOf} from './migrated-nav.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), site = path.resolve(here, '../site');
@@ -61,11 +62,24 @@ try {
 const nav = spawnSync(process.execPath, [path.join(here, 'migrated-nav.mjs'), '--check'], {encoding: 'utf8'});
 if (nav.status) fail('遷移區導覽不是最新', [nav.stderr.trim().split('\n').slice(0, 20).join('\n  ')]);
 
-// 4. 搜尋固定查詢：[查詢, 前三筆必須出現的網址片段]
+// 4. 搜尋索引要和課文一致，再跑固定查詢：[查詢, 前三筆必須出現的網址片段]
 const source = readFileSync(path.join(site, 'topic-finder.js'), 'utf8');
 const context = vm.createContext({document: {querySelector: () => null}});
 vm.runInContext(source.replace("const box=document.querySelector('#find-topic');", "globalThis.findTopics=findTopics;$&"), context);
 const rows = JSON.parse(readFileSync(path.join(site, 'topic-index.json'), 'utf8'));
+const zoneRows = spawnSync(process.execPath, [path.join(here, 'index-zone-only.mjs'), '--check'], {encoding: 'utf8'});
+if (zoneRows.status) fail('搜尋索引與遷移區課文不符', [zoneRows.stderr.trim()]);
+const listed = rows.map(([url]) => url), known = new Set(listed), squeeze = value => value.replace(/\s+/g, '');
+fail('搜尋索引重複', listed.filter((url, index) => listed.indexOf(url) !== index));
+fail('搜尋索引漏收課程資料裡的頁面', [...new Set(courseData().flatMap(course => [course.href, ...course.units.flatMap(unit =>
+  [unit.href, ...[...unit.articles, ...(unit.extensions ?? [])].map(([href]) => href)])]).map(href => href.replace(/[?#].*$/, '')))].filter(href => !known.has(href)));
+fail('搜尋索引與頁面不符', rows.flatMap(([url, title, , , sections]) => {
+  const page = resolve(url);
+  if (!html.has(page)) return [`${url} 沒有這一頁`];
+  const heading = text(html.get(page).match(/<h1\b[^>]*>(.*?)<\/h1>/s)?.[1] ?? '');
+  return [...(squeeze(heading) === squeeze(title) ? [] : [`${url} 索引標題「${title}」，頁面是「${heading}」`]),
+    ...sections.filter(([id]) => !idsOf(page).has(id)).map(([id]) => `${url} 沒有小節 #${id}`)];
+}));
 const queries = JSON.parse(readFileSync(path.join(here, 'search-cases.json'), 'utf8'));
 fail('搜尋固定查詢', queries.filter(([query, expected]) =>
   !context.findTopics(rows, query).slice(0, 3).some(item => item.url.includes(expected)))
@@ -79,6 +93,6 @@ fail('課文測試', tests.filter(file => spawnSync(process.execPath, [path.join
 const drafts = zonePages.filter(slug => /noindex|私樣|私有舊版|未發布/.test(html.get(`migrated-courses/${slug}/index.html`)));
 if (drafts.length) console.log(`::warning::${drafts.length} 篇遷移課文仍有 noindex 或「私有／未發布」字樣，待決定是否清除`);
 
-console.log(`${pages.length} 頁、${links} 條站內連結、遷移區 ${zonePages.length} 篇 ${lines} 線、搜尋 ${queries.length} 題、課文測試 ${tests.length} 個`);
+console.log(`${pages.length} 頁、${links} 條站內連結、遷移區 ${zonePages.length} 篇 ${lines} 線、搜尋索引 ${rows.length} 筆、固定查詢 ${queries.length} 題、課文測試 ${tests.length} 個`);
 if (failures.length) { console.error('\n未通過：\n' + failures.join('\n')); process.exit(1); }
 console.log('全部通過');
