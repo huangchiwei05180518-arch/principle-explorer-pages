@@ -83,7 +83,7 @@ node tools/elab/build-figures.mjs --check
 
 每一頁該有哪些圖、數字和平台連結，逐項寫在 `tools/elab/bindings.json`。課文少一個或多一個，`--check` 都會失敗，只留下連結也不行。要增減綁定時，同一個 PR 裡一起改這份清單。
 
-換上平台圖時，要把原本的 `<img>` 或 `<svg>` 拿掉；同一個 `figure` 裡留著舊圖，`--check` 會失敗。改寫課文時可以先寫 `<figure data-platform-figure="想要的圖">` 標出圖位，還沒接上電路定義的會列在 `--check` 的輸出裡，不擋發布。
+換上平台圖時，要把原本的 `<img>` 或 `<svg>` 拿掉；最外層的 `figure` 裡任何一層留著舊圖，`--check` 都會失敗。改寫課文時可以先寫 `<figure data-platform-figure="想要的圖">` 標出圖位，還沒接上電路定義的會列在 `--check` 的輸出裡，不擋發布。
 
 ### 圖的大小
 

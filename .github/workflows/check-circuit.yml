@@ -1,7 +1,7 @@
 name: Check circuit platform
 on:
   pull_request:
-    paths: ['site/**', 'tools/elab/**', '.github/workflows/check-circuit.yml']
+    paths: ['site/**', 'tools/elab/**', 'tools/html-tags.mjs', '.github/workflows/check-circuit.yml']
   workflow_call: # publish-pages.yml 發布前會先跑這一份
 permissions:
   contents: read

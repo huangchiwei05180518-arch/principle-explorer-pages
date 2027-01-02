@@ -5,7 +5,7 @@
 import {existsSync, readFileSync, readdirSync, writeFileSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {compareBindings, expected, leftovers, waiting} from './bindings.mjs';
+import {compareBindings, expected, leftovers, platformFigures, waiting} from './bindings.mjs';
 import {caseKeys, flatten, resolve} from '../../site/courses/labs/elab/definition.mjs';
 import {layoutSvg} from '../../site/courses/labs/elab/layout.mjs';
 import {schematicSvg} from '../../site/courses/labs/elab/schematic.mjs';
@@ -76,7 +76,7 @@ let figures = 0, values = 0, pages = 0;
 for (const file of readdirSync(site, {recursive: true}).filter(name => name.endsWith('.html')).sort()) {
   const before = readFileSync(path.join(site, file), 'utf8');
   open.push(...waiting(before).map(name => `${file}：${name}`));
-  if (!before.includes('data-elab')) continue;
+  if (!/data-elab/i.test(before)) continue;
   pages++; bound.set(file, before);
   try {
     let after = await replaceAll(before, /(<figure\b[^>]*\bdata-elab="([^"]+)"[^>]*>)(.*?)(<\/figure>)/gs, async ([, open, reference, inner, close]) => {
@@ -87,7 +87,7 @@ for (const file of readdirSync(site, {recursive: true}).filter(name => name.ends
       values++;
       return open + await value(reference.replaceAll('&amp;', '&'), /\bdata-elab-unit\b/.test(open)) + close;
     });
-    if ((after.match(/\bdata-elab="/g)?.length ?? 0) !== (after.match(/elab:start/g)?.length ?? 0)) throw Error('有 data-elab 沒有寫在 figure 上');
+    if (platformFigures(after).length !== (after.match(/elab:start/g)?.length ?? 0)) throw Error('有平台圖沒有填進去：要寫成小寫的 <figure data-elab="定義#圖名">，屬性值用雙引號');
     bound.set(file, after); problems.push(...leftovers(after).map(text => `${file}：${text}`));
     if (after !== before) { stale.push(file); if (!check) writeFileSync(path.join(site, file), after); }
   } catch (error) { problems.push(`${file}：${error.message}`); }

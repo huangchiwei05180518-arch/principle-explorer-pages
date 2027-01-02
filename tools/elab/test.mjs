@@ -166,12 +166,16 @@ const checks = {
     assert.equal(count, 12);
   },
   '換成平台圖後留著舊圖會被擋下，還沒對應的圖位會列出來': () => {
-    const platform = '<!-- elab:start --><svg></svg><!-- elab:end -->', figure = (attr, inner) => `<figure ${attr}>${inner}<figcaption>圖說</figcaption></figure>`;
-    for (const old of ['<img src="a.svg">', '<svg></svg>', '<picture><source></picture>', '<a href="x"><img src="a.svg"></a>']) { assert.match(leftovers(figure('data-elab="x#y"', platform + old)).join(), /x#y.*1 個舊圖/); assert.match(leftovers(figure('data-elab="x#y"', old + platform)).join(), /舊圖/); }
-    assert.deepEqual(leftovers(figure('data-elab="x#y"', platform + '<!-- <img src="a.svg"> -->')), []); assert.deepEqual(leftovers(figure('', '<img src="a.svg">')), []);
-    // 外層 figure 有自己的圖，不算在裡面那張平台圖頭上。
-    assert.deepEqual(leftovers(`<figure><img src="a.svg">${figure('data-elab="x#y"', platform)}</figure>`), []);
-    assert.deepEqual(waiting(figure('data-platform-figure="三條曲線"', '<img>') + figure('data-platform-figure="已換" data-elab="x#y"', platform) + `<!-- ${figure('data-platform-figure="註解"', '')} -->`), ['三條曲線']);
+    const platform = '<!-- elab:start --><svg></svg><!-- elab:end -->', figure = (attr, inner) => `<figure ${attr}>${inner}<figcaption>圖說</figcaption></figure>`, bound = inner => figure('data-elab="x#y"', inner), caught = (html, why) => assert.match(leftovers(html).join(), /x#y.*舊圖/, why), clean = html => assert.deepEqual(leftovers(html), []);
+    for (const old of ['<img src="a.svg">', '<IMG SRC="a.svg">', '<Img\nsrc=a.svg>', '<svg></svg>', '<SVG viewBox="0 0 1 1"></SVG>', '<picture><source><img></picture>', '<a href="x"><img src="a.svg"></a>', '<img alt="a > b" src="a.svg">', '<object data="a.svg"></object>']) {
+      caught(bound(platform + old), old); caught(bound(old + platform), old);
+      // 舊圖在裡面那層、外面那層，或隔壁那個 figure，都會和平台圖一起出現。
+      caught(bound(platform + figure('', old)), '內層 ' + old); caught(bound(figure('', old) + platform), '內層在前 ' + old); caught(figure('', old + bound(platform)), '外層 ' + old); caught(figure('', bound(platform) + old), '外層在後 ' + old);
+      caught(figure('', bound(platform) + figure('', figure('', old))), '隔壁兩層 ' + old); caught(bound(platform + old).replaceAll('figure', 'FIGURE'), '大寫 figure ' + old);
+      clean(bound(platform + `<!-- ${old} -->`)); clean(figure('', old)); clean(figure('', old) + bound(platform) + figure('', old)); // 註解掉的、沒有平台圖的、前後各自獨立的都不算
+    }
+    clean(figure('', bound(platform) + bound(platform))); clean(bound(platform) + '<img src="a.svg">'); clean(bound(platform + '<p title="<img>">字</p>'));
+    assert.deepEqual(waiting(figure('data-platform-figure="三條曲線"', '<img>') + `<FIGURE DATA-PLATFORM-FIGURE='大寫'></FIGURE>` + figure('data-platform-figure="外層"', figure('data-platform-figure="內層 a > b"', '')) + figure('data-platform-figure="已換" data-elab="x#y"', platform) + `<!-- ${figure('data-platform-figure="註解"', '')} -->`), ['三條曲線', '大寫', '外層', '內層 a > b']);
   },
   '文字放進圖面前會跳脫': () => { const svg = schematicSvg(resolve(inverter), {alt: '"><script>'}).svg; assert.ok(!svg.includes('<script>')); },
 };
