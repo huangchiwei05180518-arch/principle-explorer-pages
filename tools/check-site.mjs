@@ -5,7 +5,7 @@ import {existsSync, readFileSync, readdirSync, statSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import vm from 'node:vm';
-import {attributeValues, sectionHeadings, text} from './index-zone-only.mjs';
+import {headings, tags} from './html-tags.mjs';
 import {catalogue, courseData, plan, slugOf} from './migrated-nav.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), site = path.resolve(here, '../site');
@@ -20,6 +20,7 @@ const fail = (title, items) => { if (items.length) failures.push(`${title}（${i
 const files = readdirSync(site, {recursive: true}).map(file => file.split(path.sep).join('/'));
 const pages = files.filter(file => file.endsWith('.html'));
 const html = new Map(pages.map(page => [page, readFileSync(path.join(site, page), 'utf8')]));
+const marks = new Map([...html].map(([page, source]) => [page, tags(source)]));
 
 function resolve(pathname) {
   if (typeof pathname !== 'string' || !pathname.startsWith(base) || /[?#]/.test(pathname)) return undefined;
@@ -31,12 +32,13 @@ function resolve(pathname) {
 
 // 1. 站內連結、圖片、樣式與程式
 const ids = new Map(), broken = [], anchors = [];
-const idsOf = page => ids.get(page) ?? ids.set(page, new Set(attributeValues(html.get(page), 'id'))).get(page);
+const idsOf = page => ids.get(page) ?? ids.set(page, new Set(marks.get(page).map(tag => tag.attributes.get('id')))).get(page);
 let links = 0;
-for (const [page, source] of html) {
-  const markup = source.replace(/(<script\b[^>]*>).*?<\/script>/gs, '$1');
-  for (const value of [...markup.matchAll(/<(?:a|link|img|script|source|iframe)\b[^>]*>/gi)].flatMap(([tag]) => attributeValues(tag, 'href|src').slice(0, 1))) {
-    const url = new URL(value.replaceAll('&amp;', '&'), 'https://site' + base + page);
+for (const [page, found] of marks) {
+  for (const {name, close, attributes} of found) {
+    const value = attributes.get('href') ?? attributes.get('src');
+    if (close || value === undefined || !/^(?:a|link|img|script|source|iframe)$/.test(name)) continue;
+    const url = new URL(value, 'https://site' + base + page);
     if (url.host !== 'site') continue;
     links++;
     const target = url.pathname.startsWith(base) && resolve(url.pathname);
@@ -48,7 +50,7 @@ fail('站內連結或資源不存在', broken);
 fail('站內錨點不存在', anchors);
 
 // 2. 每頁都要有 viewport
-fail('缺 viewport', pages.filter(page => !/<meta[^>]*name="viewport"/.test(html.get(page))));
+fail('缺 viewport', pages.filter(page => !marks.get(page).some(tag => tag.name === 'meta' && tag.attributes.get('name') === 'viewport')));
 
 // 3. 遷移區：目錄、檔案、標示篇數一致；導覽是最新的
 const zonePages = pages.filter(page => /^migrated-courses\/.+\/index\.html$/.test(page)).map(page => page.slice('migrated-courses/'.length, -'/index.html'.length));
@@ -83,12 +85,6 @@ const titleAllowed = (url, title, heading) => {
   const entry = indexExceptions.titleExceptions?.[url];
   return Boolean(entry && squeeze(entry.index ?? '') === squeeze(title) && squeeze(entry.page ?? '') === squeeze(heading));
 };
-function pageSectionAnchors(pageHtml) {
-  let body = (pageHtml.match(/<main\b[^>]*>(.*)<\/main>/s)?.[1] ?? pageHtml)
-    .replace(/<script\b[^>]*>.*?<\/script>/gs, '').replace(/<!--.*?-->/gs, '');
-  for (let prev; prev !== body;) { prev = body; body = body.replace(/<details\b[^>]*>(?:(?!<details\b).)*?<\/details>/gs, ''); }
-  return [...new Set(sectionHeadings(body).map(([id]) => id).filter(Boolean))];
-}
 fail('搜尋索引重複', listed.filter((url, index) => listed.indexOf(url) !== index));
 fail('搜尋索引漏收課程資料裡的頁面', [...new Set(courseData().flatMap(course => [course.href, ...course.units.flatMap(unit =>
   [unit.href, ...[...unit.articles, ...(unit.extensions ?? [])].map(([href]) => href), ...(unit.labs ?? []).map(({href}) => href)])])
@@ -96,13 +92,12 @@ fail('搜尋索引漏收課程資料裡的頁面', [...new Set(courseData().flat
 fail('搜尋索引與頁面不符', rows.flatMap(([url, title, kind, , sections = []]) => {
   const page = resolve(url);
   if (!html.has(page)) return [`${url} 沒有這一頁`];
-  const pageHtml = html.get(page);
-  const heading = text(pageHtml.match(/<h1\b[^>]*>(.*?)<\/h1>/s)?.[1] ?? '');
+  const found = headings(html.get(page), marks.get(page)), heading = found.find(({level}) => level === 'h1')?.label ?? '';
   const titleOk = squeeze(heading) === squeeze(title) || titleAllowed(url, title, heading);
   const sectionIds = new Set(sections.map(([id]) => id));
   const allowedMissing = new Set(indexExceptions.unindexedSectionAnchors?.[url] ?? []);
   const missingSections = kind === '文章' && !url.startsWith(`${base}migrated-courses/`)
-    ? pageSectionAnchors(pageHtml).filter(id => !sectionIds.has(id) && !allowedMissing.has(id)) : [];
+    ? [...new Set(found.filter(({level, id, hidden}) => level === 'h2' && id && !hidden).map(({id}) => id))].filter(id => !sectionIds.has(id) && !allowedMissing.has(id)) : [];
   return [...(titleOk ? [] : [`${url} 索引標題「${title}」，頁面是「${heading}」`]),
     ...sections.filter(([id]) => !idsOf(page).has(id)).map(([id]) => `${url} 沒有小節 #${id}`),
     ...(kind === '文章' && !sections.length ? [`${url} 索引沒有任何小節`] : []),

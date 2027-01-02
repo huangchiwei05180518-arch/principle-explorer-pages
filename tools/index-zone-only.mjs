@@ -8,30 +8,12 @@
 import {existsSync, readFileSync, readdirSync, writeFileSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {decode, headings} from './html-tags.mjs';
 
 const site = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../site');
 const file = path.join(site, 'topic-index.json'), prefix = '/principle-explorer-pages/migrated-courses/';
 const domains = {mathematics: '數學', materials: '材料科學'};
-const entities = {amp: '&', lt: '<', gt: '>', quot: '"', nbsp: ' '};
-export const text = html => html.replace(/<[^>]+>/g, '').replace(/&(#x?[\da-f]+|\w+);/gi, (whole, name) =>
-  name[0] === '#' ? String.fromCodePoint(Number(name[1].toLowerCase() === 'x' ? '0' + name.slice(1) : name.slice(1))) : entities[name] ?? whole)
-  .replace(/\s+/g, ' ').trim();
-
-// HTML 的屬性值可以用雙引號、單引號，或不加引號，三種都要認得。
-const inTag = `(?:"[^"]*"|'[^']*'|[^'">])*`;
-export const attributeValues = (html, names) => [...html.matchAll(new RegExp(`\\s(?:${names})\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`, 'gi'))]
-  .map(([, double, single, bare]) => double ?? single ?? bare);
-// 每個 h2 的 [錨點, 標題]；錨點在 h2 本身，或在包著它的 section。
-export function sectionHeadings(html) {
-  const found = [];
-  let outer;
-  for (const [, , section, heading, label] of html.matchAll(new RegExp(`<(section\\b(${inTag})|h2\\b(${inTag})>(.*?)</h2)>`, 'gis'))) {
-    const [id] = attributeValues(section ?? heading, 'id');
-    if (heading === undefined) outer = id;
-    else { found.push([id || outer, text(label)]); outer = undefined; }
-  }
-  return found;
-}
+export const text = html => decode(html.replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
 
 export function zoneOnlyRows() {
   const zone = path.join(site, 'migrated-courses');
@@ -41,9 +23,9 @@ export function zoneOnlyRows() {
     .map(slug => {
       const html = readFileSync(path.join(zone, slug, 'index.html'), 'utf8');
       const [alias, course] = text(html.match(/<title>(.*?)<\/title>/s)[1]).split('｜');
-      const title = text(html.match(/<h1\b[^>]*>(.*?)<\/h1>/s)[1]), domain = domains[slug.split('/')[0]];
+      const found = headings(html), title = found.find(({level}) => level === 'h1').label, domain = domains[slug.split('/')[0]];
       if (!domain || !course) throw new Error(slug + ' 看不出領域或課程');
-      const sections = sectionHeadings(html);
+      const sections = found.filter(({level}) => level === 'h2').map(({id, label}) => [id, label]);
       if (!sections.length || sections.some(([id]) => !id)) throw new Error(slug + ' 有小節沒有錨點');
       const trail = [domain, '數學與材料學習區', course];
       return [`${prefix}${slug}/`, title, '文章', trail.join(' / '), sections, alias === title ? [] : [alias],
