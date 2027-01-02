@@ -1,6 +1,6 @@
 // 發佈前的靜態檢查：node tools/check-site.mjs
 // 全站站內連結與錨點、遷移區篇數與導覽、搜尋固定查詢、各課自帶的 test.mjs。
-import {spawnSync} from 'node:child_process';
+import {spawnSync as spawn} from 'node:child_process';
 import {existsSync, readFileSync, readdirSync, statSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -10,6 +10,12 @@ import {catalogue, courseData, plan, slugOf} from './migrated-nav.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), site = path.resolve(here, '../site');
 const base = '/principle-explorer-pages/', failures = [];
+// 子程序被中斷、輸出過大或根本沒啟動時，status 是 null 而不是 0；一律當成失敗，並寫出原因。
+const spawnSync = (...call) => {
+  const result = spawn(...call);
+  if (result.status !== null) return result;
+  return {...result, status: 1, stderr: `${result.stderr ?? ''}\n檢查沒有跑完：${result.error?.message ?? result.signal}`};
+};
 const fail = (title, items) => { if (items.length) failures.push(`${title}（${items.length}）\n  ` + items.slice(0, 20).join('\n  ')); };
 const files = readdirSync(site, {recursive: true}).map(file => file.split(path.sep).join('/'));
 const pages = files.filter(file => file.endsWith('.html'));
