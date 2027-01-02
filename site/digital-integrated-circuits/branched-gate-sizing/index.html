@@ -74,23 +74,23 @@
 <td>單位閘</td>
 <td>4、3 fF</td>
 <td style="text-align: right;">39.67</td>
-<td style="text-align: right;">218.94 ps</td>
+<td style="text-align: right;"><span data-elab-value="branch-sizing.tp?case=unit" data-elab-unit>218.94 ps</span></td>
 </tr>
 <tr>
 <td>等 effort</td>
 <td>6.60、21.81 fF</td>
 <td style="text-align: right;">17.21</td>
-<td style="text-align: right;">133.38 ps</td>
+<td style="text-align: right;"><span data-elab-value="branch-sizing.tp?case=equal" data-elab-unit>133.38 ps</span></td>
 </tr>
 </tbody>
 </table></div>
-<!-- 圖位：這張 ngspice 兩種尺寸方案的波形之後由電路平台重跑產出；延遲數字以上方表格為準。 -->
-<figure data-platform-figure="單位閘與等 effort 的輸出下降波形">
-<img src="/principle-explorer-pages/digital-integrated-circuits/previews/sizing-waveforms.svg" alt="相同的輸入邊緣下，等 effort 方案的輸出先下降並穿越 0.9 V。" />
+<!-- 圖位：這張已經綁定電路平台（data-elab），由平台產出，表格裡的 ngspice 數字也是；手算數字不綁。 -->
+<figure data-platform-figure="單位閘與等 effort 的輸出下降波形" data-elab="branch-sizing#compare"><!-- elab:start --><svg viewBox="0 0 360 252" width="480" height="336" role="img" aria-label="相同的輸入邊緣下，等 effort 方案的輸出先下降並穿越 0.9 V。" font-family="system-ui,'Noto Sans TC',sans-serif" font-size="14" style="display:block;max-width:100%;height:auto;margin-inline:auto"><rect x="0" y="0" width="360" height="252" fill="#f7fcf9" rx="6"/><path d="M40 207.8L348 207.8" fill="none" stroke="#d9e2dd" stroke-width="1" stroke-linejoin="round"/><text x="34" y="211.8" fill="#5c6f6a" text-anchor="end" font-size="12">0.0</text><path d="M40 134L348 134" fill="none" stroke="#8995a6" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 4"/><text x="34" y="138" fill="#5c6f6a" text-anchor="end" font-size="12">0.9</text><path d="M40 60.2L348 60.2" fill="none" stroke="#d9e2dd" stroke-width="1" stroke-linejoin="round"/><text x="34" y="64.2" fill="#5c6f6a" text-anchor="end" font-size="12">1.8</text><path d="M81.62 216L81.62 220" fill="none" stroke="#5c6f6a" stroke-width="1" stroke-linejoin="round"/><text x="81.62" y="233" fill="#5c6f6a" text-anchor="middle" font-size="12">0</text><path d="M164.86 216L164.86 220" fill="none" stroke="#5c6f6a" stroke-width="1" stroke-linejoin="round"/><text x="164.86" y="233" fill="#5c6f6a" text-anchor="middle" font-size="12">100</text><path d="M248.11 216L248.11 220" fill="none" stroke="#5c6f6a" stroke-width="1" stroke-linejoin="round"/><text x="248.11" y="233" fill="#5c6f6a" text-anchor="middle" font-size="12">200</text><path d="M331.35 216L331.35 220" fill="none" stroke="#5c6f6a" stroke-width="1" stroke-linejoin="round"/><text x="331.35" y="233" fill="#5c6f6a" text-anchor="middle" font-size="12">300</text><text x="348" y="247" fill="#5c6f6a" text-anchor="end" font-size="12">相對輸入穿越 0.9 V（ps）</text><text x="40" y="247" fill="#5c6f6a" font-size="12">教學參數，非製程資料</text><text x="4" y="16" fill="#5c6f6a" font-size="12">電壓（V）</text><path d="M40 207.8L73.3 207.8L89.95 60.2L348 60.2" fill="none" stroke="#4b6a9b" stroke-width="2.4" stroke-linejoin="round" data-trace="v(A)"/><path d="M40 60.2L116.38 60.2L120.95 60.25L125.12 60.5L128.86 61.01L132.61 61.85L136.35 63.02L140.1 64.47L144.26 66.34L148.84 68.63L154.67 71.78L166.32 78.43L210.44 104.34L230.42 115.85L240.82 121.68L250.81 127.13L260.39 132.19L269.54 136.88L279.53 141.81L289.52 146.52L299.51 151.01L309.08 155.09L318.66 158.97L328.65 162.78L338.22 166.21L348 169.51" fill="none" stroke="#b4540a" stroke-width="2.4" stroke-linejoin="round" data-trace="v(Y)"/><path d="M40 60.2L138.85 60.23L143.01 60.46L146.34 60.94L148.01 61.32L149.67 61.81L152.59 62.99L155.08 64.36L157.16 65.79L159.66 67.9L161.74 70.01L163.82 72.47L165.91 75.26L167.99 78.38L170.48 82.52L172.98 87.06L175.48 92L177.98 97.3L180.47 102.95L182.97 108.9L185.47 115.15L194.21 138.08L198.37 148.6L202.53 158.33L204.61 162.81L206.69 167.02L209.19 171.69L211.69 175.95L214.19 179.81L217.1 183.82L219.6 186.85L222.51 189.96L225.42 192.66L228.34 194.97L231.67 197.22L235 199.09L238.74 200.82L242.49 202.21L246.65 203.45L251.23 204.5L256.22 205.36L261.64 206.05L267.46 206.57L273.71 206.96L280.78 207.26L289.11 207.47L310.33 207.71L348 207.79" fill="none" stroke="#7a2f8f" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="8 4" data-trace="v(Y)"/><circle cx="81.62" cy="134" r="4.4" fill="#4b6a9b" stroke="#fff" stroke-width="1.4"/><circle cx="263.88" cy="134" r="4.4" fill="#b4540a" stroke="#fff" stroke-width="1.4"/><circle cx="81.62" cy="134" r="4.4" fill="#4b6a9b" stroke="#fff" stroke-width="1.4"/><circle cx="192.65" cy="134" r="4.4" fill="#7a2f8f" stroke="#fff" stroke-width="1.4"/><path d="M78 12L98 12" fill="none" stroke="#4b6a9b" stroke-width="2.6" stroke-linejoin="round"/><text x="103" y="16" fill="#234f48" font-size="13">A</text><path d="M124.2 12L144.2 12" fill="none" stroke="#b4540a" stroke-width="2.6" stroke-linejoin="round"/><text x="149.2" y="16" fill="#234f48" font-size="13">Y · 單位閘</text><path d="M78 30L98 30" fill="none" stroke="#7a2f8f" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="8 4"/><text x="103" y="34" fill="#234f48" font-size="13">Y · 等 effort</text></svg><!-- elab:end -->
 <figcaption aria-hidden="true">相同的輸入邊緣下，等 effort 方案的輸出先下降並穿越 0.9 V。</figcaption>
 </figure>
 <p>等 effort 在這兩個方案中較快。正規化延遲和 ps 分別來自兩個模型，數值比例也不同。若支路改成固定 4 fF，分支努力會跟 x 一起改，就不能先把 B 鎖成 2。若閘尺寸離散或線路負載大，手算後還要比較可用的相鄰尺寸與實際時序。</p>
 <p>可在 CMOS 電路實驗平台切換條件，直接用 ngspice 重跑。<a href="/principle-explorer-pages/courses/labs/cmos/?experiment=sizing">開啟實驗</a></p>
+<p class="elab-open"><a href="/principle-explorer-pages/courses/labs/elab/?def=branch-sizing&amp;case=equal&amp;view=wave">動手改這個電路</a></p>
 </section>
 
 <!-- ===================== 教材對照 ===================== -->

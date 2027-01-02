@@ -5,7 +5,7 @@ import {runDeck, simulate} from '../../site/courses/labs/cmos/spice-session.mjs'
 import {bindingsOf, compareBindings, expected, leftovers, waiting} from './bindings.mjs';
 import {caseKeys, decode, encode, flatten, resolve} from '../../site/courses/labs/elab/definition.mjs';
 import {checkLayout, layoutSvg, planLayout} from '../../site/courses/labs/elab/layout.mjs';
-import {schematicSvg} from '../../site/courses/labs/elab/schematic.mjs';
+import {chain, schematicSvg} from '../../site/courses/labs/elab/schematic.mjs';
 import {measure, runTests, transient} from '../../site/courses/labs/elab/simulate.mjs';
 import {thin} from '../../site/courses/labs/elab/svg.mjs';
 import {waveSvg} from '../../site/courses/labs/elab/wave.mjs';
@@ -114,10 +114,36 @@ const checks = {
     const svg = schematicSvg(resolve(order, {}, 'b-last-cx')).svg; assert.match(svg, />6\.67 fF</); assert.doesNotMatch(svg, /6\.666/); assert.equal(svg.split('>CX<').length, 2); assert.equal(svg.split('>X<').length, 2);
     const tall = schematicSvg(resolve(shifter), {row: 350}).svg, flat = schematicSvg(resolve(shifter)).svg, size = text => /viewBox="0 0 (\S+) (\S+)"/.exec(text).slice(1).map(Number); assert.ok(size(tall)[0] <= 350 && size(tall)[1] > size(flat)[1] * 2);
   },
-  '有條件的定義也能放進網址': async () => { for (const def of [order, sharing, shifter, load('domino-cascade'), load('domino-fig928')]) for (const key of caseKeys(def)) { const {figures, ...flat} = flatten(def, key), code = await encode(flat); assert.ok(code.length < 1900, `${def.id} ${key} ${code.length}`); assert.deepEqual(await decode(code), flat); } },
+  '電阻電容線照接線畫成連在一起的電路': () => {
+    const rc = (parts, nets = ['A', 'N']) => resolve({v: 1, id: 'rc', title: 'rc', use: 'teach-180@1', parts, stimuli: nets.map(net => ({id: 'V' + net, p: net, dc: 0})), runs: {tran: {step: '1p', stop: '1n'}}}), r = (id, p, n) => ({id, kind: 'res', p, n, value: 2000}), c = (id, p, n = '0') => ({id, kind: 'cap', p, n, value: 10});
+    // 從圖上的導線還原接線：同一條線要連得起來，不同的線不能碰到；每個元件的兩端要落在定義寫的線上。
+    const check = circuit => {
+      const svg = schematicSvg(circuit).svg, wires = [...svg.matchAll(/<path d="M([^"]+)"[^>]*data-net="([^"]+)"/g)].map(([, d, net]) => ({net, points: d.split('L').map(point => point.split(' ').map(Number))}));
+      const on = ([x, y], {points}) => points.slice(1).some(([bx, by], i) => { const [ax, ay] = points[i]; return x >= Math.min(ax, bx) - .01 && x <= Math.max(ax, bx) + .01 && y >= Math.min(ay, by) - .01 && y <= Math.max(ay, by) + .01; }), touch = (a, b) => a.points.some(point => on(point, b)) || b.points.some(point => on(point, a));
+      for (const [i, a] of wires.entries()) for (const b of wires.slice(i + 1)) if (a.net !== b.net) assert.ok(!touch(a, b), `${a.net} 碰到 ${b.net}`);
+      for (const net of new Set(wires.map(wire => wire.net))) if (net !== '0') { const own = wires.filter(wire => wire.net === net), reached = [own[0]]; for (const wire of reached) for (const next of own) if (!reached.includes(next) && touch(wire, next)) reached.push(next); assert.equal(reached.length, own.length, net + ' 斷開'); }
+      const live = schematicSvg(circuit, {live: true}).svg;
+      for (const part of circuit.parts) for (const pin of ['p', 'n']) { const at = new RegExp(`data-pin="${part.id}\\.${pin}".*?cx="(\\S+?)" cy="(\\S+?)"`).exec(live); assert.ok(at, part.id + pin); const hit = wires.filter(wire => on([Number(at[1]), Number(at[2])], wire)).map(wire => wire.net); assert.deepEqual([...new Set(hit)], [part[pin]], `${part.id}.${pin}`); }
+      return svg;
+    };
+    const coupling = load('line-coupling'), y = svg => Number(/data-part="CC".*?<circle cx="\S+" cy="(\S+?)"/.exec(svg)[1]), far = svg => Number(/data-part="CC".*data-net="N"[^>]*>/.exec(svg)?.[0].match(/L\S+ (\S+?)" /g)?.at(-1).match(/ (\S+?)"/)[1]);
+    for (const key of caseKeys(coupling)) { const svg = check(resolve(coupling, {}, key)); assert.ok(far(svg) < y(svg)); assert.equal(chain(resolve(coupling, {}, key)).length, 1); }
+    check(rc([r('R1', 'A', 'X'), r('R2', 'Y', 'X'), c('C1', 'X'), c('C2', '0', 'Y'), c('CLONGNAME', 'Y'), c('CC', 'N', 'Y')])); check(rc([r('RD', 'A', 'Y'), c('CG', 'Y'), c('CC', 'Y')], ['A']));
+    // 接到別處時，圖要跟著變；不是一條線的接法就退回逐個畫。
+    assert.notEqual(check(rc([r('RD', 'A', 'Y'), c('CG', 'Y'), c('CC', 'Y')], ['A'])), check(rc([r('RD', 'A', 'Y'), c('CG', 'Y'), c('CC', 'Y', 'N')])));
+    for (const parts of [[r('R1', 'A', 'Y'), r('R2', 'A', 'Z'), c('C1', 'Y')], [r('R1', 'A', 'Y'), c('C1', 'A')], [r('R1', 'A', 'Y'), c('C1', 'A', 'Y')], [r('R1', 'A', 'Y'), r('R2', 'Y', '0')], [r('R1', 'A', 'N'), c('C1', 'N')], [r('R1', 'A', 'X'), r('R2', 'X', 'Y'), r('R3', 'Y', 'A')]]) { const circuit = rc(parts); assert.equal(chain(circuit), null, JSON.stringify(parts)); for (const part of parts) assert.match(schematicSvg(circuit).svg, new RegExp(`>${part.id}<`)); }
+    assert.equal(chain(resolve(load('branch-sizing'))), null);
+  },
+  '漏接或接錯會被測項抓到': async () => {
+    const coupling = load('line-coupling'), sizing = load('branch-sizing'), verdict = async (def, key, work = () => {}) => { const copy = structuredClone(def); work(copy); return (await runTests(copy.tests.filter(test => test.case === key), at => resolve(copy, at, key))).every(item => item.pass); };
+    for (const key of caseKeys(coupling)) assert.equal(await verdict(coupling, key), true, key); for (const key of caseKeys(sizing)) assert.equal(await verdict(sizing, key), true, key);
+    assert.equal(await verdict(coupling, 'opposite', def => def.parts.splice(2, 1)), false); assert.equal(await verdict(coupling, 'opposite', def => { def.parts[2].n = '0'; }), false); assert.equal(await verdict(coupling, 'opposite', def => { delete def.cases.opposite.stimuli; }), false);
+    assert.equal(await verdict(sizing, 'equal', def => { delete def.cases.equal.parts; }), false);
+  },
+  '有條件的定義也能放進網址': async () => { for (const def of [order, sharing, shifter, load('domino-cascade'), load('domino-fig928'), load('line-coupling'), load('branch-sizing')]) for (const key of caseKeys(def)) { const {figures, ...flat} = flatten(def, key), code = await encode(flat); assert.ok(code.length < 1900, `${def.id} ${key} ${code.length}`); assert.deepEqual(await decode(code), flat); } },
   '課文少了任何一個圖、數字或連結都會被擋下': () => {
     const site = new URL('../../site/', import.meta.url), figure = /<figure\b[^>]*\bdata-elab="[^"]+"[^>]*>.*?<\/figure>/gs, value = /<span\b[^>]*\bdata-elab-value="[^"]+"[^>]*>([^<]*)<\/span>/g, link = /<a\b[^>]*\/elab\/\?[^>]*>[^<]*<\/a>/g;
-    const pages = Object.keys(expected); assert.equal(pages.length, 6); let removed = 0;
+    const pages = Object.keys(expected); assert.equal(pages.length, 8); let removed = 0;
     for (const page of pages) {
       const html = readFileSync(new URL(page, site), 'utf8'), wanted = expected[page], fails = (text, message) => assert.match(compareBindings(page, text).join('；'), message, page);
       assert.deepEqual(compareBindings(page, html), []);
@@ -133,7 +159,7 @@ const checks = {
       fails(html.replace(first, `<!-- ${first.replace(/<!--.*?-->/g, '')} -->`), /少了 1 個圖/); fails(html.replace(first, first + first), /多了 1 個圖/);
       fails(html.replace(number, number.replace(/>([^<]*)</, '><b>$1</b><')), /少了 1 個數字/); fails(html.replace(number, number.replace('data-elab-value="', 'data-elab-value="x')), /少了 1 個數字.*多了 1 個數字/);
     }
-    assert.equal(removed, 14 + 44 + 8); assert.match(compareBindings('new/index.html', '').join(), /沒有這一頁/);
+    assert.equal(removed, 16 + 49 + 10); assert.match(compareBindings('new/index.html', '').join(), /沒有這一頁/);
   },
   '減點後的折線不離開原本的波形，垂直突波也留著': async () => {
     for (const [def, key, trace, window] of [[sharing, 'hold-keeper', 'v(D)', ['0n', '6n']], [load('domino-cascade'), 'direct', 'v(D2)', ['0n', '6n']], [coupled(1.8, 0), undefined, 'v(Y)', ['0.95n', '1.3n']]]) {
@@ -163,7 +189,7 @@ const checks = {
       const [, width, height, shown, tall] = /viewBox="0 0 (\S+) (\S+)" width="(\S+)" height="(\S+)"/.exec(svg).map(Number), small = Math.min(...[...svg.matchAll(/font-size="(\d+)"/g)].map(match => Number(match[1])));
       assert.equal(shown, 480, page); assert.equal(small * shown / width, 16); assert.ok(Math.abs(tall / height - shown / width) < .001); assert.match(svg, /max-width:100%/); count++;
     }
-    assert.equal(count, 12);
+    assert.equal(count, 14);
   },
   '換成平台圖後留著舊圖會被擋下，還沒對應的圖位會列出來': () => {
     const platform = '<!-- elab:start --><svg></svg><!-- elab:end -->', figure = (attr, inner) => `<figure ${attr}>${inner}<figcaption>圖說</figcaption></figure>`, bound = inner => figure('data-elab="x#y"', inner), caught = (html, why) => assert.match(leftovers(html).join(), /x#y.*舊圖/, why), clean = html => assert.deepEqual(leftovers(html), []);

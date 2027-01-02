@@ -7,6 +7,30 @@ const amount=part=>withUnit(parseFloat(part.spice.value),part.kind==='res'?part.
 const show=net=>net==='0'?'地':net, sized=part=>`W ${withUnit(parseFloat(part.spice.w),'um')}`;
 // 通道左邊要放閘極和它的線名，右邊要放元件名和尺寸；兩顆並排時至少要隔這麼遠，字才不會疊在一起。
 const leftOf=part=>53+wide(show(part.g)), rightOf=part=>8+Math.max(wide(part.id),wide(sized(part),12));
+// 並排的電容要隔多遠，才放得下名稱和容值。
+const spread=caps=>Math.max(72,...caps.map(part=>Math.ceil(34+Math.max(wide(part.id),wide(amount(part),12)))));
+// 沒有電晶體的電阻電容線：電阻從訊號源一顆接一顆排開，電容都掛在電阻後面的節點上。回傳每個節點和它的電阻、電容；不是這種接法就回傳 null。
+export function chain(circuit){
+ const resistors=circuit.parts.filter(part=>part.kind==='res'), caps=circuit.parts.filter(part=>part.kind==='cap');
+ if(!resistors.length||resistors.length+caps.length!==circuit.parts.length)return null;
+ const touching=net=>resistors.filter(part=>part.p===net||part.n===net), starts=circuit.stimuli.map(item=>item.p).filter(net=>touching(net).length);
+ if(starts.length!==1)return null;
+ const seen=new Set([starts[0],'0']), used=new Set(), nodes=[];
+ for(let net=starts[0];;){
+  const next=touching(net).filter(part=>!used.has(part));
+  if(!next.length)break;
+  const [part]=next, to=part.p===net?part.n:part.p;
+  if(next.length>1||seen.has(to))return null;
+  used.add(part);seen.add(to);nodes.push({net:to,from:net,part,down:[],up:[]});net=to;
+ }
+ if(used.size!==resistors.length)return null;
+ for(const part of caps){
+  const node=nodes.find(item=>item.net===part.p||item.net===part.n), other=node&&(node.net===part.p?part.n:part.p);
+  if(!node||other!=='0'&&seen.has(other))return null;
+  (other==='0'?node.down:node.up).push(part);
+ }
+ return nodes;
+}
 // live=true 時加上可點的接腳（給編輯用）；文章裡的靜態圖不加。row 是一列最寬多少，放不下的級排到下一列。
 export function schematicSvg(circuit,{alt,live=false,row=Infinity}={}){
  const {stages,loose,reasons}=analyse(circuit), pins=[];
@@ -63,12 +87,12 @@ export function schematicSvg(circuit,{alt,live=false,row=Infinity}={}){
    +wire('0',[ox,cap+7],[ox,cap+28])+ground(ox,cap+28)+label(ox+16,cap-4,part.id,{'font-weight':700})+label(ox+16,cap+12,amount(part),{'font-size':12,fill:MUTED})+'</g>';
  };
  for(const stage of stages){
-  const [pw,ph]=size(stage.pull.p),[nw,nh]=size(stage.pull.n), w=Math.max(pw,nw), caps=grounded(stage.out);
+  const [pw,ph]=size(stage.pull.p),[nw,nh]=size(stage.pull.n), w=Math.max(pw,nw), caps=grounded(stage.out), step=spread(caps);
   const own=[...leaves(stage.pull.p),...leaves(stage.pull.n)], single=stage.pull.p.part&&stage.pull.n.part&&stage.pull.p.part.g===stage.pull.n.part.g;
   const left=Math.max(...own.map(leftOf));
   W=w>1?Math.max(128,Math.ceil(left+Math.max(...own.map(rightOf))+6)):128;
   const edge=Math.max(28,Math.ceil(left+(single?16:0)+4-W/2));
-  if(x&&x+edge+w*W+(w>1?8:24)+caps.length*72+44>row){x=0;base0=height;}
+  if(x&&x+edge+w*W+(w>1?8:24)+caps.length*step+44>row){x=0;base0=height;}
   const cx=x+edge+w*W/2, top=base0+34, mid=top+ph*H, out=mid+14, low=out+14+nh*H;
   body+=line([[cx-26,top],[cx+26,top]],{'stroke-width':3,'data-net':stage.high})+label(cx,top-9,show(stage.high),middle)
    +draw(stage.pull.p,cx,top,stage.high,stage.out,!single)+wire(stage.out,[cx,mid],[cx,out+14])+draw(stage.pull.n,cx,out+14,stage.out,'0',!single)+wire('0',[cx,low],[cx,low+8])+ground(cx,low+8);
@@ -78,9 +102,9 @@ export function schematicSvg(circuit,{alt,live=false,row=Infinity}={}){
   }
   // 接在輸出和地之間的電容畫在輸出線上。
   let ox=cx+w*W/2+(w>1?8:24);
-  body+=wire(stage.out,[cx,out],[ox+caps.length*72+6,out])+dot(cx,out);
+  body+=wire(stage.out,[cx,out],[ox+caps.length*step+6,out])+dot(cx,out);
   for(const part of caps){
-   ox+=30;body+=hang(part,stage.out,ox,out);ox+=42;
+   ox+=30;body+=hang(part,stage.out,ox,out);ox+=step-30;
   }
   body+=label(ox+12,out+5,show(stage.out),{'font-weight':700});
   // 下拉串聯中間的節點：標出名稱；有接地電容就接在那個節點上。
@@ -88,13 +112,38 @@ export function schematicSvg(circuit,{alt,live=false,row=Infinity}={}){
   (stage.pull.n.series??[]).forEach((child,index,list)=>{
    node+=size(child)[1]*H;
    if(index===list.length-1)return;
-   const net=shared(child,list[index+1],before), side=cx+w*W/2+(w>1?8:24), held=grounded(net);
+   const net=shared(child,list[index+1],before), side=cx+w*W/2+(w>1?8:24), held=grounded(net), gap=spread(held);
    before=net;
    body+=label(cx-7,node-6,show(net),{...end,'font-size':12,fill:MUTED});
-   if(held.length)body+=wire(net,[cx,node],[side+held.length*72-42,node])+dot(cx,node)+held.map((part,i)=>hang(part,net,side+30+i*72,node)).join('');
-   ox=Math.max(ox,side+held.length*72);
+   if(held.length)body+=wire(net,[cx,node],[side+30+(held.length-1)*gap,node])+dot(cx,node)+held.map((part,i)=>hang(part,net,side+30+i*gap,node)).join('');
+   ox=Math.max(ox,side+held.length*gap);
   });
   x=ox+Math.max(44,Math.ceil(18+wide(show(stage.out))));widest=Math.max(widest,x);height=Math.max(height,low+30);
+ }
+ // 電阻電容線：主線由左到右，對地電容往下，接到別條線的電容往上。
+ const nodes=chain(circuit);
+ if(nodes){
+  const lead=nodes[0].from, trunk=nodes.some(item=>item.up.length)?104:52;
+  let at=Math.ceil(14+wide(show(lead))), low=trunk+20, part='';
+  part+=label(at-6,trunk+5,show(lead),{...end,'font-weight':700});
+  nodes.forEach(({net,from,part:res,down,up},index)=>{
+   const last=index===nodes.length-1, box=at+Math.max(34,Math.ceil(wide(res.id)/2)), stop=box+44, node=stop+Math.max(44,Math.ceil(wide(amount(res),12)-30)), gap=spread([...down,...up]), tail=node+Math.max(0,Math.max(down.length,up.length)-1)*gap+(last?Math.max(54,gap-18):gap-20);
+   attached.add(res);
+   part+=`<g data-part="${esc(res.id)}">`+wire(from,[at,trunk],[box,trunk])+rect(box,trunk-8,44,16,{fill:'#fff',stroke:INK,'stroke-width':2.2})+label(box+4,trunk-34,res.id,{'font-weight':700})+label(box+4,trunk-18,amount(res),{'font-size':12,fill:MUTED})+'</g>'+wire(net,[stop,trunk],[tail,trunk]);
+   pin(res,res.p===from?'p':'n',box-12,trunk);pin(res,res.p===from?'n':'p',stop+12,trunk);
+   down.forEach((cap,i)=>{part+=hang(cap,net,node+i*gap,trunk);low=Math.max(low,trunk+82);});
+   up.forEach((cap,i)=>{
+    const ox=node+i*gap, near=cap.p===net?'p':'n', far=near==='p'?'n':'p', plate=trunk-34;
+    attached.add(cap);pin(cap,near,ox,trunk-12);pin(cap,far,ox,plate-22);
+    part+=`<g data-part="${esc(cap.id)}">`+dot(ox,trunk)+wire(net,[ox,trunk],[ox,plate])+line([[ox-12,plate],[ox+12,plate]],{'stroke-width':3})+line([[ox-12,plate-7],[ox+12,plate-7]],{'stroke-width':3})+wire(cap[far],[ox,plate-7],[ox,plate-38])
+     +label(ox,plate-46,show(cap[far]),{...middle,'font-weight':700})+label(ox+16,plate-7,cap.id,{'font-weight':700})+label(ox+16,plate+9,amount(cap),{'font-size':12,fill:MUTED})+'</g>';
+   });
+   if(last)part+=label(tail+6,trunk+5,show(net),{'font-weight':700});
+   else part+=label(node-8,trunk+18,show(net),{...end,'font-size':12,fill:MUTED});
+   at=tail;
+   if(last)widest=Math.ceil(tail+18+wide(show(net)));
+  });
+  body+=part;height=low;
  }
  // 其餘元件：一排四個，每個接腳旁寫出接到哪條線。
  const rest=[...loose,...circuit.parts.filter(part=>!part.kind.endsWith('mos')&&!attached.has(part))];

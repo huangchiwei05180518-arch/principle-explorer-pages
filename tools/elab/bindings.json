@@ -11,6 +11,18 @@
     ],
     "links": []
   },
+  "digital-integrated-circuits/branched-gate-sizing/index.html": {
+    "figures": [
+      "branch-sizing#compare"
+    ],
+    "values": [
+      "branch-sizing.tp?case=unit",
+      "branch-sizing.tp?case=equal"
+    ],
+    "links": [
+      "def=branch-sizing&case=equal&view=wave"
+    ]
+  },
   "digital-integrated-circuits/domino-cascade/index.html": {
     "figures": [
       "domino-cascade#compare"
@@ -45,6 +57,19 @@
     "links": [
       "def=charge-sharing&case=hold-keeper&view=wave",
       "def=charge-sharing&case=pull-keeper&view=wave"
+    ]
+  },
+  "digital-integrated-circuits/interconnect-coupling/index.html": {
+    "figures": [
+      "line-coupling#compare"
+    ],
+    "values": [
+      "line-coupling.tp?case=same",
+      "line-coupling.tp?case=quiet",
+      "line-coupling.tp?case=opposite"
+    ],
+    "links": [
+      "def=line-coupling&case=opposite&view=wave"
     ]
   },
   "digital-integrated-circuits/inverter-delay/index.html": {
