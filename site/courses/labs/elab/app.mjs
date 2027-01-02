@@ -55,6 +55,16 @@ function pickCase(key){
  circuit=build();picked=null;$('picked').textContent='';draw();run();
 }
 
+// 電路一變，舊結果立刻作廢：算完新的之前，不能釘選、下載或讀到上一個條件的波形。
+function invalidate(){
+ wave=null;stop();
+ for(const id of ['play','cursor','pin','csv'])$(id).disabled=true;
+ for(const id of ['wave','measures'])$(id).setAttribute('aria-busy','true');
+ $('deck').textContent='';$('live').textContent='正在重新計算…';
+ say('正在重新計算…','busy');
+}
+const settled=()=>{for(const id of ['wave','measures'])$(id).removeAttribute('aria-busy');};
+
 // ── 畫面 ──
 // 返回課文和舊頁的連結跟著定義走；格式在 definition.mjs 檢查過。
 function drawLinks(){
@@ -74,6 +84,7 @@ function show(next){
 }
 const put=(host,svg)=>{host.innerHTML='<figure>'+svg+'</figure>';};
 function draw(){
+ invalidate();
  $('title').textContent=def.title;$('note').textContent=station?def.note??'':'這是改過的電路，和課文的原圖不同。';
  $('process').textContent=circuit.process.label;
  drawSchematic();drawLinks();
@@ -176,9 +187,9 @@ async function run(){
   try{
    const result=await transient(job);
    if(job!==circuit){again=true;continue;}
-   wave=result;$('deck').textContent=toDeck(job,{title:job.id});
+   wave=result;settled();$('deck').textContent=toDeck(job,{title:job.id});
    say(`已由 ngspice 計算：${describe()||'目前的電路'}。`);
-  }catch(error){if(job===circuit){wave=null;say('模擬未完成：'+error.message,'error');$('live').textContent='這個接線沒有可用的波形。';$('wave').innerHTML='<p>這個接線沒有可用的波形。</p>';$('measures').innerHTML='';}}
+  }catch(error){if(job===circuit){wave=null;settled();say('模擬未完成：'+error.message,'error');$('live').textContent='這個接線沒有可用的波形。';$('wave').innerHTML='<p>這個接線沒有可用的波形。</p>';$('measures').innerHTML='';}}
  }while(again);
  busy=false;
  for(const id of ['play','cursor','pin','csv'])$(id).disabled=!wave;
@@ -232,20 +243,21 @@ $('case').onchange=event=>pickCase(event.target.value);
 $('params').oninput=event=>{
  const name=event.target.dataset.param;
  values={...values,[name]:Number(event.target.value)};circuit=build();
- drawParams();clearTimeout(timer);
- timer=setTimeout(()=>{drawSchematic();drawLayout();drawTests();address();run();},120);
+ invalidate();drawParams();drawTests();clearTimeout(timer);
+ timer=setTimeout(()=>{drawSchematic();drawLayout();address();run();},120);
 };
 $('windows').onclick=event=>{const button=event.target.closest('button');if(button){focus=button.dataset.focus;drawWave();$('windows').querySelector(`[data-focus="${focus}"]`).focus();}};
 $('cuts').onclick=event=>{const button=event.target.closest('button');if(button){cut=button.dataset.cut;drawLayout();}};
-$('pin').onclick=()=>{reference=wave;drawWave();};
-$('unpin').onclick=()=>{reference=null;drawWave();$('pin').focus();};
+const ready=()=>Boolean(wave)&&wave.circuit===circuit;
+$('pin').onclick=()=>{if(!ready())return;reference=wave;drawWave();};
+$('unpin').onclick=()=>{reference=null;$('unpin').hidden=true;drawWave();$('pin').focus();};
 $('cursor').oninput=()=>{stop();paint();drawWave();};
 $('play').onclick=()=>{
  if(playing)return stop();
  if(Number($('cursor').value)>=1000)$('cursor').value='0';
  playing=performance.now();$('play').textContent='暫停';requestAnimationFrame(tick);
 };
-$('csv').onclick=()=>{const names=Object.keys(wave.values);download(`${def.id}.csv`,'text/csv',['time_s,'+names.join(','),...wave.t.map((t,i)=>[t,...names.map(name=>wave.values[name][i])].join(','))].join('\n'));};
+$('csv').onclick=()=>{if(!ready())return;const names=Object.keys(wave.values);download(`${def.id}.csv`,'text/csv',['time_s,'+names.join(','),...wave.t.map((t,i)=>[t,...names.map(name=>wave.values[name][i])].join(','))].join('\n'));};
 $('test').onclick=test;$('combinations').onclick=combinations;
 $('tests').onclick=event=>{
  const key=event.target.closest('[data-expect]')?.dataset.expect;
@@ -327,6 +339,7 @@ $('open').onchange=async event=>{
 };
 
 // ── 開始 ──
+let stock=true; // 頁面裡預先算好的圖是反相器的預設條件
 async function start(){
  let notice='';
  const load=async id=>{
@@ -350,10 +363,12 @@ async function start(){
  circuit=build();
  view=['sch','wave','lay','test'].includes(query.get('view'))?query.get('view'):'sch';
  show(view);draw();
+ stock=station==='inv-load'&&!Object.keys(values).length;
+ if(stock)settled();else{$('wave').innerHTML='<p>波形還沒算好。</p>';$('measures').innerHTML='';}
  say('正在下載模擬引擎（約 2 MB）…','busy');
  await loadEngine();
  await run();
  if(notice)say(notice+' '+$('status').textContent,'error');
 }
 window.onhashchange=()=>location.reload();
-start().catch(error=>say('平台沒有啟動：'+error.message+'下面的波形是預設條件預先算好的。','error'));
+start().catch(error=>say('平台沒有啟動：'+error.message+(stock?'下面的波形是預設條件預先算好的。':''),'error'));

@@ -2,6 +2,7 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runDeck, simulate} from '../../site/courses/labs/cmos/spice-session.mjs';
+import {bindingsOf, compareBindings, expected} from './bindings.mjs';
 import {caseKeys, decode, encode, flatten, resolve} from '../../site/courses/labs/elab/definition.mjs';
 import {checkLayout, layoutSvg, planLayout} from '../../site/courses/labs/elab/layout.mjs';
 import {schematicSvg} from '../../site/courses/labs/elab/schematic.mjs';
@@ -106,6 +107,26 @@ const checks = {
     const tall = schematicSvg(resolve(shifter), {row: 350}).svg, flat = schematicSvg(resolve(shifter)).svg, size = text => /viewBox="0 0 (\S+) (\S+)"/.exec(text).slice(1).map(Number); assert.ok(size(tall)[0] <= 350 && size(tall)[1] > size(flat)[1] * 2);
   },
   '有條件的定義也能放進網址': async () => { for (const def of [order, sharing, shifter, load('domino-cascade'), load('domino-fig928')]) for (const key of caseKeys(def)) { const {figures, ...flat} = flatten(def, key), code = await encode(flat); assert.ok(code.length < 1900, `${def.id} ${key} ${code.length}`); assert.deepEqual(await decode(code), flat); } },
+  '課文少了任何一個圖、數字或連結都會被擋下': () => {
+    const site = new URL('../../site/', import.meta.url), figure = /<figure\b[^>]*\bdata-elab="[^"]+"[^>]*>.*?<\/figure>/gs, value = /<span\b[^>]*\bdata-elab-value="[^"]+"[^>]*>([^<]*)<\/span>/g, link = /<a\b[^>]*\/elab\/\?[^>]*>[^<]*<\/a>/g;
+    const pages = Object.keys(expected); assert.equal(pages.length, 6); let removed = 0;
+    for (const page of pages) {
+      const html = readFileSync(new URL(page, site), 'utf8'), wanted = expected[page], fails = (text, message) => assert.match(compareBindings(page, text).join('；'), message, page);
+      assert.deepEqual(compareBindings(page, html), []);
+      // 保留連結，圖和數字全部刪掉；數字留著字、只拿掉標記也一樣。
+      const stripped = html.replace(figure, '').replace(value, '$1'); assert.deepEqual(bindingsOf(stripped).links, wanted.links);
+      fails(stripped, new RegExp(`少了 ${wanted.figures.length} 個圖.*少了 ${wanted.values.length} 個數字`));
+      fails(html.replace(figure, ''), /少了 \d+ 個圖/); fails(html.replace(value, '$1'), /少了 \d+ 個數字/); if (wanted.links.length) fails(html.replace(link, ''), /少了 \d+ 個平台連結/);
+      // 一次只拿掉一個。
+      for (const [pattern, name] of [[figure, '圖'], [value, '數字'], [link, '平台連結']]) for (const match of html.matchAll(pattern)) {
+        fails(html.slice(0, match.index) + html.slice(match.index + match[0].length), new RegExp(`少了 \\d 個${name}`)); removed++;
+      }
+      const [first] = html.match(figure), [number] = html.match(value);
+      fails(html.replace(first, `<!-- ${first.replace(/<!--.*?-->/g, '')} -->`), /少了 1 個圖/); fails(html.replace(first, first + first), /多了 1 個圖/);
+      fails(html.replace(number, number.replace(/>([^<]*)</, '><b>$1</b><')), /少了 1 個數字/); fails(html.replace(number, number.replace('data-elab-value="', 'data-elab-value="x')), /少了 1 個數字.*多了 1 個數字/);
+    }
+    assert.equal(removed, 14 + 44 + 8); assert.match(compareBindings('new/index.html', '').join(), /沒有這一頁/);
+  },
   '文字放進圖面前會跳脫': () => { const svg = schematicSvg(resolve(inverter), {alt: '"><script>'}).svg; assert.ok(!svg.includes('<script>')); },
 };
 let failed = 0;

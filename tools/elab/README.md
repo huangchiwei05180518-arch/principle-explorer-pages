@@ -81,7 +81,7 @@ node tools/elab/build-figures.mjs --check
 
 第一行放圖，第二行放數字；`data-elab-unit` 會連單位一起寫。條件寫成 `?case=hold-keeper`，兩個量測中間放「 - 」會寫差值。內容都由腳本填，不要手改。
 
-定義寫了 `lesson` 時，那篇課文必須用到它，也要有平台連結。整頁改寫課文而漏掉綁定，`--check` 會失敗。
+每一頁該有哪些圖、數字和平台連結，逐項寫在 `tools/elab/bindings.json`。課文少一個或多一個，`--check` 都會失敗，只留下連結也不行。要增減綁定時，同一個 PR 裡一起改這份清單。
 
 ## 引擎
 

@@ -1,12 +1,13 @@
 // 瀏覽器實走：node tools/elab/check-browser.mjs [截圖資料夾]。需要 Playwright。
 // 1280／390／320 三種寬度，JS 開與關；反相器和批 2 前四課都走一遍，並對照舊實驗頁的讀值；另測兩個既有實驗、Worker 各種失敗、引擎下載失敗、全部網表在瀏覽器的結果。
-import {existsSync, readFileSync, statSync} from 'node:fs';
+import {existsSync, readFileSync, readdirSync, statSync} from 'node:fs';
 import http from 'node:http';
 import {createRequire} from 'node:module';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {startEngine} from '../../site/courses/labs/cmos/spice-core.mjs';
-import {encode} from '../../site/courses/labs/elab/definition.mjs';
+import {encode, flatten, resolve} from '../../site/courses/labs/elab/definition.mjs';
+import {transient} from '../../site/courses/labs/elab/simulate.mjs';
 import {decks, digest} from './compare-engines.mjs';
 
 const require = createRequire(import.meta.url);
@@ -225,7 +226,56 @@ async function oldPages() {
   await page.selectOption('#c-case', 'level-weak'); await page.waitForFunction(() => /未跨越/.test(document.querySelector('#c-readings').textContent), null, {timeout: 20000}); ok('舊位準頁 0.55 V', /1\.785 V ／ 0\.000 V/.test(await text(page, '#c-readings')) && /3\.18/.test(await text(page, '#c-readings')), await text(page, '#c-readings'));
   await page.context().close(); console.log(`舊實驗頁讀值：${bad ? '有失敗' : '通過'}（${total} 組條件）`);
 }
-const jobs = [walk(1280), walk(390), walk(320), fallbacks(), engines()];
+// 運算還沒回來時：舊波形不能釘選、不能下載、不能當成新條件的讀值。把送進 Worker 的工作扣住，才能穩定停在這個狀態。
+const csvOf = async (def, key, values) => { const wave = await transient(resolve(def, values, key)), names = Object.keys(wave.values); return ['time_s,' + names.join(','), ...wave.t.map((t, i) => [t, ...names.map(name => wave.values[name][i])].join(','))].join('\n'); };
+async function pending(id, width) {
+  const lost = [], ok = (name, condition, detail) => { name = `${id} ${width}px ${name}`; check(name, condition, detail); if (!condition) lost.push(name); };
+  const def = JSON.parse(readFileSync(path.join(site, 'courses/labs/elab/defs', id + '.json'), 'utf8')), keys = def.cases ? Object.keys(def.cases) : [undefined], page = await open(width);
+  await page.addInitScript(() => {
+    const Real = window.Worker, make = URL.createObjectURL; window.files = [];
+    window.Worker = class extends Real { postMessage(data) { window.held ? window.held.push(() => super.postMessage(data)) : super.postMessage(data); } };
+    URL.createObjectURL = blob => { window.files.push(blob); return make.call(URL, blob); };
+  });
+  const hold = () => page.evaluate(() => { window.held = []; }), release = async () => { await page.evaluate(() => { const list = window.held; window.held = null; list.forEach(send => send()); }); await ready(page); };
+  // 真的按一次（停用的按鈕不會動作），再直接呼叫處理函式，兩種都不能留下舊結果。
+  const attempt = () => page.evaluate(() => {
+    const at = name => document.getElementById(name), before = window.files.length, disabled = ['pin', 'csv', 'play', 'cursor'].filter(name => at(name).disabled);
+    for (const name of ['pin', 'csv']) { at(name).click(); at(name).onclick(); }
+    return {disabled: disabled.join(), files: window.files.length - before, pinned: !at('unpin').hidden, shown: [...document.querySelectorAll('#measures dd')].some(node => getComputedStyle(node).visibility !== 'hidden'), busy: at('wave').getAttribute('aria-busy'), deck: at('deck').textContent, status: at('status').dataset.state};
+  });
+  const blocked = (name, got) => ok(name + '：舊結果不能用', got.disabled === 'pin,csv,play,cursor' && !got.files && !got.pinned && !got.shown && got.busy === 'true' && !got.deck && got.status === 'busy', JSON.stringify(got));
+  const fresh = async (name, key, values = {}) => {
+    const state = await page.evaluate(async () => { const at = name => document.getElementById(name); at('csv').click(); return {csv: await window.files.at(-1).text(), busy: at('wave').hasAttribute('aria-busy') || at('measures').hasAttribute('aria-busy'), off: ['pin', 'csv', 'play', 'cursor'].filter(name => at(name).disabled).join()}; });
+    ok(name + '：CSV 是目前條件的波形', state.csv === await csvOf(def, key, values) && !state.busy && !state.off, state.csv.slice(0, 80) + state.off);
+  };
+  const choose = key => page.selectOption('#case', key);
+  await page.goto(`${lab}?def=${id}&view=wave`); await ready(page); await fresh('一開始', keys[0]);
+  for (const key of keys.slice(1)) { await hold(); await choose(key); blocked(`換到 ${key}`, await attempt()); await release(); await fresh(`換到 ${key}`, key); }
+  if (keys.length > 1) {
+    const last = keys.at(-1), name = key => def.cases[key].label;
+    // 連續切換，最後停在 last：中間那次的結果不能冒出來。
+    await hold(); await choose(keys[0]); await choose(last); await choose(keys[0]); await choose(last); blocked('連續切換', await attempt()); await release(); await fresh('連續切換', last);
+    // 算完再釘選，換條件時對照保留，圖例寫的是當初釘的那一個。
+    await page.click('#pin'); await hold(); await choose(keys[0]);
+    const mid = await page.evaluate(() => { document.getElementById('pin').onclick(); document.querySelector('#windows button:last-child')?.click(); return document.querySelector('#wave').getAttribute('aria-busy'); }); ok('等待時按別的鈕，畫面仍標為過期', mid === 'true', mid);
+    await release(); const labels = (await page.locator('#wave svg text').allTextContents()).join('|'); ok('釘選的是算完的條件', labels.includes(name(last)) && labels.includes(name(keys[0])), labels); await fresh('釘選後', keys[0]);
+    await hold(); await choose(last); await page.evaluate(() => document.getElementById('unpin').onclick()); await release(); ok('等待時可以清除對照', await page.locator('#unpin').isHidden()); await choose(keys[0]); await ready(page);
+  }
+  const param = Object.keys(def.params ?? {}).find(name => JSON.stringify(flatten(def, keys[0]).params).includes(`"${name}"`));
+  if (param) {
+    const {min, max, step} = def.params[param], next = step ? max : (min + max) / 2; await hold();
+    await page.locator('#p-' + param).evaluate((node, value) => { node.value = value; node.dispatchEvent(new Event('input', {bubbles: true})); }, next);
+    blocked('拖滑桿後馬上', await attempt()); await page.waitForTimeout(200); blocked('拖滑桿後等待中', await attempt()); await release(); await page.waitForTimeout(50); await ready(page);
+    await fresh('拖滑桿', keys[0], {[param]: Number(await page.locator('#p-' + param).inputValue())});
+  }
+  ok('沒有 JS 錯誤', !page.errors.length, page.errors.join('；')); await page.context().close();
+  // 從別的條件開網址，還沒算完前不能看到頁面內建的反相器波形。
+  const cold = await open(width); await cold.route('**/*.wasm.gz', route => route.abort()); await cold.goto(`${lab}?def=${id}${keys.length > 1 ? '&case=' + keys.at(-1) : ''}&view=wave`); await ready(cold);
+  const built = await cold.locator('#wave svg').count(), message = await text(cold, '#status'); ok('引擎沒下載時不拿反相器的圖頂替', id === 'inv-load' ? built === 1 && /預先算好/.test(message) : built === 0 && !/預先算好/.test(message), built + message); await cold.context().close();
+  console.log(`運算等待中 ${id} ${width}px：${lost.length ? '有失敗' : '通過'}`);
+}
+const waiting = readdirSync(path.join(site, 'courses/labs/elab/defs')).map(file => file.slice(0, -5)).flatMap(id => [1280, 390, 320].map(width => pending(id, width)));
+const jobs = [...waiting, walk(1280), walk(390), walk(320), fallbacks(), engines()];
 jobs.push(...[1280, 390, 320].map(existing), retreats(), oldPages(), ...lessons.flatMap(item => [1280, 390, 320].map(width => lesson(item, width))));
 for (const outcome of await Promise.allSettled(jobs)) if (outcome.status === 'rejected') check('流程中斷', false, outcome.reason.message.split('\n')[0]);
 await browser.close(); server.close();

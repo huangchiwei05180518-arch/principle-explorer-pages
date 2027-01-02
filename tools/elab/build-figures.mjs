@@ -5,6 +5,7 @@
 import {existsSync, readFileSync, readdirSync, writeFileSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {compareBindings, expected} from './bindings.mjs';
 import {caseKeys, flatten, resolve} from '../../site/courses/labs/elab/definition.mjs';
 import {layoutSvg} from '../../site/courses/labs/elab/layout.mjs';
 import {schematicSvg} from '../../site/courses/labs/elab/schematic.mjs';
@@ -68,12 +69,12 @@ async function replaceAll(text, pattern, work) {
   for (const match of text.matchAll(pattern)) { output += text.slice(last, match.index) + await work(match); last = match.index + match[0].length; }
   return output + text.slice(last);
 }
-const problems = [], stale = [];
+const problems = [], stale = [], bound = new Map();
 let figures = 0, values = 0, pages = 0;
 for (const file of readdirSync(site, {recursive: true}).filter(name => name.endsWith('.html')).sort()) {
   const before = readFileSync(path.join(site, file), 'utf8');
   if (!before.includes('data-elab')) continue;
-  pages++;
+  pages++; bound.set(file, before);
   try {
     let after = await replaceAll(before, /(<figure\b[^>]*\bdata-elab="([^"]+)"[^>]*>)(.*?)(<\/figure>)/gs, async ([, open, reference, inner, close]) => {
       figures++;
@@ -84,17 +85,18 @@ for (const file of readdirSync(site, {recursive: true}).filter(name => name.ends
       return open + await value(reference.replaceAll('&amp;', '&'), /\bdata-elab-unit\b/.test(open)) + close;
     });
     if ((after.match(/\bdata-elab="/g)?.length ?? 0) !== (after.match(/elab:start/g)?.length ?? 0)) throw Error('有 data-elab 沒有寫在 figure 上');
+    bound.set(file, after);
     if (after !== before) { stale.push(file); if (!check) writeFileSync(path.join(site, file), after); }
   } catch (error) { problems.push(`${file}：${error.message}`); }
 }
-// 課文要真的用到這份定義，平台的「返回課文」也要連得到。整頁改寫時漏掉綁定，會在這裡擋下。
+// 每頁的圖、數字和連結要和 bindings.json 一模一樣，少一個或多一個都不行；有 lesson 的定義，那篇課文一定要在清單裡。
+for (const page of new Set([...Object.keys(expected), ...bound.keys()])) problems.push(...(bound.has(page) || existsSync(path.join(site, page)) ? compareBindings(page, bound.get(page) ?? readFileSync(path.join(site, page), 'utf8')) : [`${page} 不存在，但 bindings.json 有這一頁`]));
 for (const [id, {lesson}] of defs) {
   if (!lesson) continue;
-  const [folder, anchor] = lesson.page.split('#'), file = path.join(site, 'digital-integrated-circuits', folder, 'index.html');
-  const page = existsSync(file) ? readFileSync(file, 'utf8') : '';
+  const [folder, anchor] = lesson.page.split('#'), name = path.posix.join('digital-integrated-circuits', folder, 'index.html'), file = path.join(site, name);
+  const page = existsSync(file) ? readFileSync(file, 'utf8') : '', listed = expected[name];
   if (anchor ? !page.includes(`id="${anchor}"`) : !page) problems.push(`${id} 的返回連結 ${lesson.page} 不存在`);
-  if (!page.includes(`data-elab="${id}#`) && !page.includes(`data-elab-value="${id}.`) && !page.includes(`/elab/?def=${id}`)) problems.push(`${folder} 的課文沒有用到 ${id}；改寫時可能漏了 data-elab`);
-  if (!page.includes(`/elab/?def=${id}`)) problems.push(`${folder} 的課文沒有連到平台的 ${id}`);
+  if (!listed?.links.some(link => new URLSearchParams(link).get('def') === id)) problems.push(`bindings.json 沒有 ${name} 連到 ${id} 的平台連結`);
 }
 let tests = 0;
 for (const [id, def] of defs) for (const key of def.cases ? caseKeys(def) : [undefined]) for (const item of await runTests(flatten(def, key).tests ?? [], at => resolve(def, at, key))) {
