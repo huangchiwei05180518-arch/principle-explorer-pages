@@ -1,0 +1,64 @@
+// 遷移核對：node tools/elab/check-lessons.mjs [--list]
+// 每份定義的每個條件，都和舊實驗頁的網表各跑一次。時間點和每條線的電壓要逐位元相同，讀值也要和舊頁的算法相同。
+import {readFileSync} from 'node:fs';
+import {fileURLToPath} from 'node:url';
+import {simulate} from '../../site/courses/labs/cmos/spice-session.mjs';
+import {caseKeys, resolve} from '../../site/courses/labs/elab/definition.mjs';
+import {measure, transient} from '../../site/courses/labs/elab/simulate.mjs';
+
+console.error = console.info = () => {};
+const labs = fileURLToPath(new URL('../../site/courses/labs/', import.meta.url)), read = file => readFileSync(labs + file, 'utf8');
+const a5 = JSON.parse(read('cmos/a5/decks.json')), c = JSON.parse(read('cmos/c/decks.json')), deck = item => item.deck ?? item;
+// 舊頁 nand-input-order/run.mjs 也是這樣加上 X 的電容。
+const nand = (drive, cap) => read(`cmos/nand-input-order/drive-${drive}.cir`).replace(/^\.save .+$/m, line => line + ' v(Nint1)').replace(/^Cload Y 0 20f$/m, line => cap ? line + `\nCinternal Nint1 0 ${20 / 3}f` : line);
+// 舊頁的算法：在 [from, to) 內找第一次交越；取樣和交越都用直線內插。
+const cross = (old, net, level, up, from = 0, to = Infinity) => { const t = old.get('time'), v = old.get(`v(${net})`); for (let i = 1; i < t.length; i++) if (up ? v[i - 1] < level && v[i] >= level : v[i - 1] > level && v[i] <= level) { const at = t[i - 1] + (t[i] - t[i - 1]) * (level - v[i - 1]) / (v[i] - v[i - 1]); if (at >= from && at < to) return at; } };
+const sample = (old, name, time) => { const t = old.get('time'), v = old.get(name), i = t.findIndex(item => item >= time); return v[i - 1] + (v[i] - v[i - 1]) * (time - t[i - 1]) / (t[i] - t[i - 1]); };
+const volt = (net, ns) => old => sample(old, `v(${net})`, ns * 1e-9);
+const delay = (from, to, up) => old => { const start = cross(old, from, .9, true, 1e-9), stop = cross(old, to, .9, up, 1e-9); return stop === undefined ? undefined : (stop - start) * 1e12; };
+const lowest = old => Math.min(...old.get('v(d)').filter((_, i) => old.get('time')[i] >= 1.9e-9 && old.get('time')[i] <= 4.9e-9));
+const level = {x: volt('x', 2.5), y: volt('y', 2.5), d: volt('d', 2.5), iD: old => -sample(old, 'i(vd)', 2.5e-9) * 1e6, iL: old => -sample(old, 'i(vh)', 2.5e-9) * 1e6,
+  yUp: old => cross(old, 'y', 1.62, true, .96e-9, 2.96e-9) * 1e9 || undefined, yDown: old => cross(old, 'y', .18, false, 2.96e-9) * 1e9 || undefined};
+const share = {dMin: lowest, d48: volt('d', 4.8), o48: volt('o', 4.8), tD: delay('a', 'd', false), tO: delay('a', 'o', true)};
+const cascade = {early: volt('d2', 1.8), end: volt('d2', 4.8)}, and = {w4: volt('w', 4.8), x4: volt('x', 4.8), y4: volt('y', 4.8), z4: volt('z', 4.8), zUp: old => cross(old, 'z', .9, true) * 1e9 || undefined};
+const order = net => ({tPHL: delay(net, 'y', false), x0: volt('nint1', .99)});
+// 定義 → 條件 → [舊網表, 讀值算法, 舊網路名 → 新網路名]
+const lessons = {
+  'nand-order': {'a-last': [nand('A'), order('a'), {nint1: 'X'}], 'b-last': [nand('B'), order('b'), {nint1: 'X'}], 'a-last-cx': [nand('A', true), order('a'), {nint1: 'X'}], 'b-last-cx': [nand('B', true), order('b'), {nint1: 'X'}]},
+  'level-shifter': {v100: [deck(c['level-nominal']), level], v055: [deck(c['level-weak']), level]},
+  'charge-sharing': {hold: [deck(a5['share-floating']), share], 'hold-keeper': [deck(a5['share-keeper']), share], pull: [deck(a5['share-floating-discharge']), share], 'pull-keeper': [deck(a5['share-keeper-discharge']), share]},
+  'domino-cascade': {direct: [deck(a5['domino-bare']), cascade], buffered: [deck(a5['domino-buffered']), cascade], idle: [deck(a5['domino-buffered-idle']), cascade]},
+  'domino-fig927': {'': [deck(a5['domino-fig927-fixed']), {x1: volt('d1', 1.055), y1: volt('d2', 1.055), y4: volt('d2', 4.8), x5: volt('d1', 5.8), y5: volt('d2', 5.8)}, {d1: 'X', d2: 'Y'}]},
+  'domino-fig928': {'abc-high': [deck(a5['domino-fig928-abc-high']), and], 'c-low': [deck(a5['domino-fig928-c-low']), and]},
+};
+const problems = [];
+let cases = 0, numbers = 0, readings = 0;
+for (const [id, table] of Object.entries(lessons)) {
+  const def = JSON.parse(read(`elab/defs/${id}.json`));
+  if (String(caseKeys(def)) !== String(Object.keys(table).filter(Boolean))) problems.push(`${id}：有條件沒有對應的舊網表`);
+  for (const [key, [text, old, names = {}]] of Object.entries(table)) {
+    const wave = await transient(resolve(def, {}, key || undefined)), columns = new Map((await simulate(text)).result.data.map(item => [item.name.toLowerCase(), item.values]));
+    const where = `${id}${key && ' · ' + key}`;
+    let traces = 0;
+    const compare = (name, before, after) => { traces++; numbers += before.length; if (!after || before.length !== after.length || before.some((value, i) => value !== after[i])) problems.push(`${where}：${name} 和舊網表不同`); };
+    compare('時間', columns.get('time'), wave.t);
+    for (const [name, values] of columns) {
+      const net = /^v\((.+)\)$/.exec(name)?.[1];
+      if (net) compare(name, values, wave.values[Object.keys(wave.values).find(item => item.toLowerCase() === `v(${names[net] ?? net})`.toLowerCase())]);
+    }
+    cases++;
+    const shown = [];
+    for (const name of Object.keys(wave.circuit.measures)) {
+      const want = old[name]?.(columns), got = measure(wave, name), spec = wave.circuit.measures[name];
+      readings++;
+      const text = want === undefined ? '沒有跨越' : want.toFixed(spec.digits).replace(/^-(?=0(\.0*)?$)/, '');
+      if (!old[name] || (want === undefined ? !got.none : got.text !== text)) problems.push(`${where}：${name} 舊頁 ${text}，平台 ${got.text ?? got.error}`);
+      shown.push(`${spec.label} ${text}${want === undefined ? '' : ' ' + spec.unit}`);
+    }
+    if (process.argv.includes('--list')) console.log(`${where}：${wave.t.length} 點 × ${traces} 欄；${shown.join('、')}`);
+  }
+}
+console.log(`${Object.keys(lessons).length} 份定義、${cases} 組條件，比對 ${numbers} 個模擬值、${readings} 個讀值`);
+if (problems.length) { console.log('未通過：\n  ' + problems.join('\n  ')); process.exit(1); }
+console.log('和舊實驗頁逐位元相同，讀值一致');
+process.exit(0);
