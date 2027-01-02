@@ -1,0 +1,57 @@
+{
+  "v": 1,
+  "id": "tg-latch",
+  "title": "靜態傳輸閘鎖存器",
+  "note": "EN＝1 時，D 經 TG IN 到 X，再到 Q。EN＝0 時，TG IN 關上、TG FB 打開，兩顆反相器的輸出接回 X。",
+  "use": "teach-180@1",
+  "lesson": {"page": "static-transmission-gate-latch/#先預測再看波形", "title": "先預測，再看波形", "old": "?experiment=latch&condition=hold"},
+  "watch": ["D", "EN", "X", "Q"],
+  "params": {
+    "CL": {"label": "Q 的負載", "value": 10, "unit": "fF", "min": 2, "max": 80, "step": 1}
+  },
+  "parts": [
+    {"id": "MNIN", "kind": "nmos", "d": "D", "g": "EN", "s": "X", "b": "0", "w": 1, "l": 0.18},
+    {"id": "MPIN", "kind": "pmos", "d": "D", "g": "ENB", "s": "X", "b": "VDD", "w": 2, "l": 0.18},
+    {"id": "MP1", "kind": "pmos", "d": "XB", "g": "X", "s": "VDD", "b": "VDD", "w": 2, "l": 0.18},
+    {"id": "MN1", "kind": "nmos", "d": "XB", "g": "X", "s": "0", "b": "0", "w": 1, "l": 0.18},
+    {"id": "MP2", "kind": "pmos", "d": "FB", "g": "XB", "s": "VDD", "b": "VDD", "w": 2, "l": 0.18},
+    {"id": "MN2", "kind": "nmos", "d": "FB", "g": "XB", "s": "0", "b": "0", "w": 1, "l": 0.18},
+    {"id": "MNFB", "kind": "nmos", "d": "FB", "g": "ENB", "s": "X", "b": "0", "w": 1, "l": 0.18},
+    {"id": "MPFB", "kind": "pmos", "d": "FB", "g": "EN", "s": "X", "b": "VDD", "w": 2, "l": 0.18},
+    {"id": "MP3", "kind": "pmos", "d": "Q", "g": "XB", "s": "VDD", "b": "VDD", "w": 2, "l": 0.18},
+    {"id": "MN3", "kind": "nmos", "d": "Q", "g": "XB", "s": "0", "b": "0", "w": 1, "l": 0.18},
+    {"id": "CX", "kind": "cap", "p": "X", "n": "0", "value": 3},
+    {"id": "CXB", "kind": "cap", "p": "XB", "n": "0", "value": 3},
+    {"id": "CFB", "kind": "cap", "p": "FB", "n": "0", "value": 3},
+    {"id": "CQ", "kind": "cap", "p": "Q", "n": "0", "value": "{CL}"}
+  ],
+  "stimuli": [
+    {"id": "VDD", "p": "VDD", "dc": 1.8, "supply": true},
+    {"id": "VD", "p": "D", "pwl": [["0n", 0], ["0.59n", 0], ["0.61n", 1.8], ["2.39n", 1.8], ["2.41n", 0]]},
+    {"id": "VEN", "p": "EN", "pwl": [["0n", 1.8], ["1.99n", 1.8], ["2.01n", 0]]},
+    {"id": "VENB", "p": "ENB", "pwl": [["0n", 0], ["1.99n", 0], ["2.01n", 1.8]]}
+  ],
+  "runs": {"tran": {"step": "2p", "stop": "3.4n"}},
+  "measures": {
+    "dRise": {"label": "D 上升", "cross": "v(D) rise 0.9", "unit": "ns", "digits": 3},
+    "enFall": {"label": "EN 關閉", "cross": "v(EN) fall 0.9", "unit": "ns", "digits": 3},
+    "dFall": {"label": "D 下降", "cross": "v(D) fall 0.9", "unit": "ns", "digits": 3},
+    "q1": {"label": "1 ns 的 Q", "of": "v(Q)", "at": "1n", "unit": "V", "digits": 3},
+    "d28": {"label": "2.8 ns 的 D", "of": "v(D)", "at": "2.8n", "unit": "V", "digits": 3},
+    "x28": {"label": "2.8 ns 的 X", "of": "v(X)", "at": "2.8n", "unit": "V", "digits": 3},
+    "q28": {"label": "2.8 ns 的 Q", "of": "v(Q)", "at": "2.8n", "unit": "V", "digits": 3}
+  },
+  "cases": {
+    "hold": {"label": "單級保持"},
+    "leak": {"label": "X 多接漏電 200 kΩ", "parts": [{"id": "RLEAK", "kind": "res", "p": "X", "n": "0", "value": 200000}]}
+  },
+  "tests": [
+    {"name": "EN＝1 時，Q 跟著 D", "why": "TG IN 導通，D 直接到 X；X 反相一次是 XB，再反相一次是 FB 和 Q。", "vectors": [{"D": 0, "EN": 1, "ENB": 0, "X": 0, "XB": 1, "FB": 0, "Q": 0}, {"D": 1, "EN": 1, "ENB": 0, "X": 1, "XB": 0, "FB": 1, "Q": 1}]},
+    {"name": "EN 關閉後，D 變了 Q 也不變", "case": "hold", "why": "D 在 2.4 ns 降到 0，EN 在 2 ns 已關閉。只看這項分不出回授有沒有接：模型沒有漏電，X 的電容也撐得住。", "at": {"CL": 10}, "expect": {"q1": [1.62, 1.85], "d28": [-0.05, 0.18], "q28": [1.62, 1.85]}},
+    {"name": "X 有漏電時，靠回授維持", "case": "leak", "why": "200 kΩ 配 3 fF，沒有回授時 0.8 ns 會掉到約 0.47 V。回授接通時只差一點點。", "at": {"CL": 10}, "expect": {"q1": [1.62, 1.85], "x28": [1.7, 1.81], "q28": [1.62, 1.85]}}
+  ],
+  "figures": {
+    "circuit": {"view": "schematic", "case": "hold", "gates": true, "alt": "D 經 TG IN 接到 X，X 經反相器到 X 反相，再經反相器到 Q。X 反相另經一顆反相器和 TG FB 接回 X。TG IN 的 NMOS／PMOS 閘極接 EN／EN 反相，TG FB 相反。", "labels": {"XB": "X̅", "ENB": "EN̅", "FB": "回授端"}},
+    "wave": {"view": "wave", "case": "hold", "alt": "D 在 0.6 ns 上升時 EN 為高，Q 隨後上升到 1.8 V。EN 在 2 ns 下降，D 在 2.4 ns 下降；2.8 ns 時 D 是 {d28} V，Q 仍是 {q28} V。", "traces": ["v(D)", "v(EN)", "v(Q)"], "window": ["0.25n", "3.25n"], "colors": {"v(EN)": "purple", "v(Q)": "green"}, "at": ["1n", "2.8n"], "rows": true}
+  }
+}

@@ -256,7 +256,8 @@ function checkFigures(def,params,nets,mos){
    if(figure.rows!==undefined&&figure.rows!==true)no(where+' 的 rows 要寫 true。');
    for(const mark of list(figure.marks??[],where,4))if(!def.measures?.[mark]?.from)no(`${where} 只能標示有起點和終點的量測。`);
   }else if(figure.view==='schematic'){
-   keys(figure,where,['view','alt'],['labels']);
+   keys(figure,where,['view','alt'],['labels','gates']);
+   if(figure.gates!==undefined&&figure.gates!==true)no(where+' 的 gates 要寫 true。');
    for(const [net,name] of Object.entries(object(figure.labels??{},where))){if(!nets.has(net))no(`${where} 找不到網路 ${net}。`);text(name,where,16);}
   }
   else if(figure.view==='layout'){keys(figure,where,['view','alt'],['cut']);if(figure.cut!==undefined&&!['n','p'].includes(figure.cut))no(where+' 的剖面要是 n 或 p。');}
