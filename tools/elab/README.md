@@ -62,6 +62,11 @@ node tools/elab/build-figures.mjs --check
 - `engine.mjs` 是原版，保留作比對和退路。`engine-slim.mjs` 與 `spice-*.wasm.gz` 由 `slim-engine.mjs` 產生，不要手改。
 - 要退回原版，把 `spice-core.mjs` 的 `SLIM` 改成 `./engine.mjs`。
 - 瀏覽器不支援解壓縮時會自動用原版；不支援模組 Worker 時改在頁面內執行。
+- Worker 建構失敗、啟動途中當掉，或遲遲沒有就緒（程式 15 秒沒回應、引擎 2 分鐘沒載完），也改在頁面內執行；就緒之後才壞掉，則下一次模擬重新啟動 Worker。
+
+## 發布前檢查
+
+`publish-pages.yml` 會先跑 `check-circuit.yml`，沒過就不會發布。瀏覽器檢查 `check-browser.mjs` 不在 CI 裡，改引擎或平台時要在本機跑。
 
 ## 目前的限制
 

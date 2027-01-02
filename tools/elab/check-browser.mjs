@@ -1,5 +1,5 @@
 // 瀏覽器實走：node tools/elab/check-browser.mjs [截圖資料夾]。需要 Playwright。
-// 1280／390／320 三種寬度，JS 開與關；另測 Worker 失效、引擎下載失敗、69 份網表在瀏覽器的結果。
+// 1280／390／320 三種寬度，JS 開與關；另測兩個既有實驗、Worker 各種失敗、引擎下載失敗、全部網表在瀏覽器的結果。
 import {existsSync, readFileSync, statSync} from 'node:fs';
 import http from 'node:http';
 import {createRequire} from 'node:module';
@@ -94,20 +94,74 @@ async function fallbacks() { // 鍵盤接線、錯誤網址、退路
   const slow = await open(390); await slow.goto(lab); await ready(slow);
   const recovered = await slow.evaluate(async url => { const {simulate} = await import(url); const deck = 'x\nV1 a 0 PULSE(0 1 0 1p 1p 1n 2n)\nR1 a b 1k\nC1 b 0 1p\n'; const late = await simulate(deck + '.tran 1p 2u\n.save v(b)\n.end', {timeout: 5}).then(() => '沒有逾時', error => error.message); const next = await simulate(deck + '.tran 10p 4n\n.save v(b)\n.end'); return [late, next.result.numPoints > 100]; }, root + '/courses/labs/cmos/spice-session.mjs');
   ok('模擬逾時會停止並重新啟動', /已停止/.test(recovered[0]) && recovered[1], recovered.join()); await slow.context().close();
-  const noWorker = await open(390); await noWorker.addInitScript(() => { window.Worker = class { constructor() { setTimeout(() => this.onerror?.(new Event('error', {cancelable: true})), 5); } terminate() {} postMessage() {} }; });
-  await noWorker.goto(lab); await ready(noWorker); ok('Worker 不能用時改在頁面內跑', /^已由 ngspice/.test(await text(noWorker, '#status')) && noWorker.workers().length === 0, await text(noWorker, '#status')); await noWorker.context().close();
   const offline = await open(390); await offline.route('**/*.wasm.gz', route => route.abort()); await offline.goto(lab); await ready(offline);
   ok('引擎下載失敗時保留靜態圖', /沒有啟動/.test(await text(offline, '#status')) && await offline.locator('#schematic svg').isVisible(), await text(offline, '#status')); await offline.context().close();
   console.log(`退路與鍵盤：${lost.length ? '有失敗' : '通過'}`);
 }
-async function engines() { // 瀏覽器 Worker 與 Node 的 69 份網表
+// 兩個要按鈕才會模擬的既有實驗：新引擎和原版引擎各跑一次，畫面、CSV、匯出圖都要相同。
+const labs = root + '/courses/labs/cmos/';
+const useOriginal = page => page.route('**/spice-core.mjs', async route => { const response = await route.fetch(); await route.fulfill({response, body: (await response.text()).replace("SLIM='./engine-slim.mjs'", "SLIM='./engine.mjs'")}); });
+const finished = page => page.waitForFunction(() => { const button = document.querySelector('#run'), status = document.querySelector('#status').textContent; return !button.disabled && /完成|均符合|未完成|尚未驗證/.test(status); }, null, {timeout: 30000});
+const runStack = async page => {
+  await page.click('#run'); await finished(page);
+  return page.evaluate(async () => ({status: document.querySelector('#status').textContent, table: document.querySelector('#case-data').innerText, files: await Promise.all([...document.querySelectorAll('#case-data a, #wave a')].map(async link => link.download + '\n' + await (await fetch(link.href)).text()))}));
+};
+const runFooted = async (page, gate) => {
+  await page.selectOption('#gate', gate); await page.click('#run'); await finished(page);
+  return page.evaluate(() => ({status: document.querySelector('#status').textContent, table: document.querySelector('#values').innerText}));
+};
+async function existing(width) {
+  const lost = [], ok = (name, condition, detail) => { check(name, condition, detail); if (!condition) lost.push(name); }, seen = [];
+  for (const original of [false, true]) {
+    const page = await open(width), loaded = []; page.on('request', request => { if (/engine(-slim)?\.mjs/.test(request.url())) loaded.push(request.url().split('/').pop()); });
+    if (original) await useOriginal(page);
+    await page.goto(labs + 'dynamic-stack-sizing/'); const stack = await runStack(page); ok(`${width}px 動態堆疊橫溢`, await overflow(page) <= 0, await overflow(page)); if (!original) await snap(page, `stack-${width}`);
+    await page.goto(labs + 'footed-gate-sizing/'); const footed = []; for (const gate of ['inv', 'nand', 'nor']) footed.push(await runFooted(page, gate)); ok(`${width}px 底部開關橫溢`, await overflow(page) <= 0, await overflow(page)); if (!original) await snap(page, `footed-${width}`);
+    ok(`${width}px 用對引擎`, loaded.length && loaded.every(name => name === (original ? 'engine.mjs' : 'engine-slim.mjs')), loaded.join()); ok(`${width}px 沒有錯誤`, !page.errors.length, page.errors.join());
+    seen.push({stack, footed}); await page.context().close();
+  }
+  ok(`${width}px 動態堆疊三組都算完`, /^三組模擬完成/.test(seen[0].stack.status) && seen[0].stack.files.length === 7, seen[0].stack.status);
+  ok(`${width}px 底部開關三種閘都符合接線`, seen[0].footed.every(item => /均符合接線/.test(item.status)), seen[0].footed.map(item => item.status).join());
+  ok(`${width}px 兩個實驗和原版引擎相同`, JSON.stringify(seen[0]) === JSON.stringify(seen[1]));
+  if (width === 1280) console.log('  ' + seen[0].stack.table.replace(/\s+/g, ' ') + '\n  ' + seen[0].footed.map(item => item.table.replace(/\s+/g, ' ')).join('\n  '));
+  console.log(`既有實驗 ${width}px：${lost.length ? '有失敗' : '通過'}`);
+}
+// 每種 Worker 失敗都要能繼續用。假 Worker 在頁面載入前換上。
+const broken = {
+  '建構時丟例外': {fake: () => { window.Worker = class { constructor() { throw Error('blocked'); } }; }},
+  '不支援模組 Worker': {fake: () => { window.Worker = class { constructor() { setTimeout(() => this.onerror(new Event('error', {cancelable: true})), 5); } terminate() {} postMessage() {} }; }},
+  '啟動途中當掉': {fake: () => { window.Worker = class { constructor() { setTimeout(() => { this.onmessage({data: {type: 'alive'}}); this.onmessage({data: {type: 'crashed', message: 'x'}}); }, 5); } terminate() {} postMessage() {} }; }},
+  '完全沒有回應': {fake: () => { window.Worker = class { terminate() {} postMessage() {} }; }, skip: 15001},
+  '有回應但一直沒就緒': {fake: () => { window.Worker = class { constructor() { setTimeout(() => this.onmessage({data: {type: 'alive'}}), 5); } terminate() {} postMessage() {} }; }, skip: 120001},
+};
+async function retreats() {
+  const lost = [], ok = (name, condition, detail) => { check(name, condition, detail); if (!condition) lost.push(name); };
+  await Promise.all(Object.entries(broken).map(async ([name, {fake, skip}]) => {
+    const page = await open(390); if (skip) await page.clock.install(); await page.addInitScript(fake);
+    await page.goto(labs + 'dynamic-stack-sizing/'); await page.click('#run');
+    if (skip) { await page.waitForTimeout(500); ok(name + '：時限前先等', await page.locator('#run').isDisabled()); await page.clock.fastForward(skip); }
+    await finished(page); ok(name + '：既有實驗改在頁面內算完', /^三組模擬完成/.test(await text(page, '#status')) && page.workers().length === 0, await text(page, '#status'));
+    if (!skip) { await page.goto(lab); await ready(page); ok(name + '：平台照常', /^已由 ngspice/.test(await text(page, '#status')), await text(page, '#status')); }
+    await page.context().close();
+  }));
+  const page = await open(390); await page.addInitScript(() => { const Real = window.Worker; window.Worker = class extends Real { constructor(...args) { super(...args); (window.made ??= []).push(this); } }; });
+  await page.goto(labs + 'dynamic-stack-sizing/'); const before = await runStack(page);
+  await page.evaluate(() => window.made[0].dispatchEvent(new ErrorEvent('error', {message: 'idle', cancelable: true}))); const after = await runStack(page);
+  ok('閒置時壞掉：下一次重新啟動且結果相同', JSON.stringify(before) === JSON.stringify(after) && await page.evaluate(() => window.made.length) === 2); await page.context().close();
+  const offline = await open(390); let blocked = true; await offline.route('**/*.wasm.gz', route => blocked ? route.abort() : route.continue());
+  await offline.goto(labs + 'dynamic-stack-sizing/'); await offline.click('#run'); await finished(offline); ok('下載失敗會說明，不會卡住', /未完成/.test(await text(offline, '#status')), await text(offline, '#status'));
+  blocked = false; await offline.click('#run'); await offline.waitForFunction(() => /^三組模擬完成/.test(document.querySelector('#status').textContent), null, {timeout: 20000}).then(() => ok('網路恢復後再按就能算', true), () => ok('網路恢復後再按就能算', false)); await offline.context().close();
+  console.log(`Worker 各種失敗：${lost.length ? '有失敗' : '通過'}`);
+}
+async function engines() { // 瀏覽器 Worker 與 Node 的全部網表
   const run = await startEngine('./engine.mjs'), expected = []; for (const deck of decks) expected.push(digest((await run(deck)).result));
   const page = await open(390); await page.goto(lab); await ready(page);
   const results = await page.evaluate(async ({url, list}) => { const {runDeck} = await import(url); const out = []; for (const deck of list) out.push(await runDeck(deck)); return out.map(({dataType, data}) => ({dataType, data: data.map(({name, type, values}) => ({name, type, values: values.map(value => Object.is(value, -0) ? '-0' : value)}))})); }, {url: root + '/courses/labs/cmos/spice-session.mjs', list: decks});
   const same = results.filter((result, index) => digest({...result, data: result.data.map(column => ({...column, values: column.values.map(value => value === '-0' ? -0 : value)}))}) === expected[index]).length;
-  check('69 份網表在瀏覽器 Worker 與原版引擎相同', same === decks.length, `${same}/${decks.length}`); console.log(`瀏覽器 Worker 對原版引擎：${same}/${decks.length} 逐位元相同`);
+  check('全部網表在瀏覽器 Worker 與原版引擎相同', same === decks.length, `${same}/${decks.length}`); console.log(`瀏覽器 Worker 對原版引擎：${same}/${decks.length} 逐位元相同`);
 }
 const jobs = [walk(1280), walk(390), walk(320), fallbacks(), engines()];
+jobs.push(...[1280, 390, 320].map(existing), retreats());
 for (const outcome of await Promise.allSettled(jobs)) if (outcome.status === 'rejected') check('流程中斷', false, outcome.reason.message.split('\n')[0]);
 await browser.close(); server.close();
 console.log(`${passed} 項通過、${failed} 項失敗`);

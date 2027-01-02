@@ -5,4 +5,5 @@ let run;
 addEventListener('message',async({data})=>{
  try{postMessage({type:'done',...await run(data)});}catch(error){fail(error);}
 });
-startEngine().then(ready=>{run=ready;postMessage({type:'ready'});},error=>postMessage({type:'failed',message:String(error?.message??error)}));
+postMessage({type:'alive'});
+startEngine().then(ready=>{run=ready;postMessage({type:'ready'});},fail);
