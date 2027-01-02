@@ -20,6 +20,8 @@ jobs:
           test -s site/courses/index.html
           test -s site/courses/labs/circuit/index.html
           test -s site/courses/labs/workspace/index.html
+      - name: Check links, catalogue, navigation and search
+        run: node tools/check-site.mjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
@@ -32,7 +34,25 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - name: Deploy to GitHub Pages
         uses: actions/deploy-pages@v4
         id: deploy
+  verify:
+    needs: deploy
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare published pages with this commit
+        env:
+          SITE: ${{ needs.deploy.outputs.page_url }}
+        run: |
+          for page in courses/index.html migrated-courses/index.html migrated-courses/mathematics/euler/index.html; do
+            for attempt in 1 2 3 4 5 6; do
+              if curl -fsS "${SITE%/}/$page?commit=$GITHUB_SHA" | cmp -s - "site/$page"; then echo "same: $page"; continue 2; fi
+              sleep 20
+            done
+            echo "::error::正式站的 $page 和這個 commit 不一致"; exit 1
+          done

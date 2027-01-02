@@ -295,9 +295,6 @@ body.home-pilot .home-demo-question {
 .home-resume-slot p {margin:0;line-height:1.55;overflow-wrap:anywhere}
 .home-resume-slot .home-progress-note {margin:.55rem 0 0;font-size:.88rem;color:var(--fg-muted)}
 .home-progress-note strong {color:var(--fg-ink)}
-.home-sync {display:flex;flex-wrap:wrap;align-items:center;gap:.35rem .9rem;margin:.5rem 0 .85rem}
-.home-sync p {flex-basis:100%;margin:0;color:var(--fg-muted);font-size:.9rem}
-.home-sync [hidden] {display:none}
 .home-record-destination {
   display:grid;gap:.15rem;min-height:44px;padding-block:.3rem;
   color:var(--course-action);text-underline-offset:.2em;

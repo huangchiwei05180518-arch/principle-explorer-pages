@@ -90,6 +90,8 @@ if(hub){
   panel.querySelector('[data-clear-bookmark]').onclick=()=>{
    try{
     if(fixed||!window.readingSync?.setPosition(null))localStorage.removeItem(storageKey);
+    // 各課程頁的「繼續閱讀」另存一份，要一起清掉。
+    if(!fixed)for(const item of Object.keys(localStorage))if(item.startsWith(recentKey+'-'))localStorage.removeItem(item);
     refresh();
     empty.focus({preventScroll:true});
     notice.textContent=fixed?'已清除固定續讀位置。':'已清除最近閱讀。';

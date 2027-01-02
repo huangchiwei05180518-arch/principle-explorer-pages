@@ -203,7 +203,17 @@ function migrateSystemVerilogReads(){
   localStorage.setItem(key,'1');
  }catch{}
 }
-if(typeof localStorage!=='undefined')migrateSystemVerilogReads();
+// 已讀紀錄讀不出來時，先留一份原值，後面的改寫才不會把它蓋掉。
+function keepDamagedReads(){
+ try{
+  const raw=localStorage.getItem(completedKey);
+  if(raw===null)return;
+  try{if(Array.isArray(JSON.parse(raw)))return;}catch{}
+  localStorage.setItem(completedKey+'-damaged',raw);
+ }catch{}
+}
+keepDamagedReads();
+migrateSystemVerilogReads();
 // A completed single-page logic lesson stays completed after the split.
 function migrateSplitLogicReads(){
  try{
@@ -217,7 +227,7 @@ function migrateSplitLogicReads(){
   localStorage.setItem(key,'1');
  }catch{}
 }
-if(typeof localStorage!=='undefined')migrateSplitLogicReads();
+migrateSplitLogicReads();
 function refreshOnStorage(key,update){
  window.addEventListener('storage',event=>{if(event.key===key||event.key===null)update();});
  window.addEventListener('pageshow',event=>{if(event.persisted)update();});
@@ -277,8 +287,12 @@ function activityOrigin(route,from){
 }
 if(atlasRole){document.body.dataset.atlas=atlasRole;document.body.dataset.atlasDomain=course?domainId(course.domain):'overview'}
 if(course&&atlasRole)document.body.dataset.courseId=course.id;
-if(atlasRole)window.readingSyncReady=import('/principle-explorer-pages/courses/reading-sync.mjs')
- .then(module=>module.readingSync.setNextLesson(nextUnreadLesson)).catch(()=>null);
+// GitHub Pages 沒有閱讀進度伺服器，進度只存在這個瀏覽器。接上後端時再改成 true。
+const hasReadingServer=false;
+if(atlasRole)window.readingSyncReady=hasReadingServer
+ ?import('/principle-explorer-pages/courses/reading-sync.mjs')
+  .then(module=>module.readingSync.setNextLesson(nextUnreadLesson)).catch(()=>null)
+ :Promise.resolve(null);
 const labView=main?.classList.contains('sv-practice');
 const activityQuery=new URLSearchParams(location.search);
 const sourceArticle=diagnostic||labView||curriculumLab?activityOrigin(path,activityQuery.get('from')):null;
