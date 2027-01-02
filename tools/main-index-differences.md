@@ -2,7 +2,7 @@
 
 由 `node tools/build-main-index.mjs --out <資料夾>` 產生，不要手改。
 
-重建 900 列，現有 900 列；826 列完全相同，74 列有差異，共 230 筆。
+重建 900 列，現有 900 列；830 列完全相同，70 列有差異，共 205 筆。
 
 | 類別 | 筆數 | 頁數 | 說明 |
 |---|--:|--:|---|
@@ -13,8 +13,8 @@
 | 人工位置名稱 | 12 | 12 | 索引的位置文字和課程資料的單元名稱不同，同一列的 path 仍是課程資料的名稱。 |
 | 跨單元 Lab | 1 | 1 | 這個 Lab 橫跨多個單元。Lab 清單只記一個單元，其餘是索引手寫。 |
 | 人工起點說明 | 1 | 1 | Lab 的開始說明是手寫的，清單裡沒有。 |
-| 索引漏收小節 | 73 | 19 | 頁面有錨點、也符合收錄規則的小節，現有索引沒有。這類是索引落後，不是刻意不同。 |
-| 頁面已改、索引沒跟上 | 11 | 4 | 標題、小節文字、錨點或教學用語和頁面不一致。 |
+| 索引漏收小節 | 59 | 15 | 頁面有錨點、也符合收錄規則的小節，現有索引沒有。這類是索引落後，不是刻意不同。 |
+| 頁面已改、索引沒跟上 | 0 | 0 | 標題、小節文字、錨點或教學用語和頁面不一致。 |
 | 列數不同 | 0 | 0 | 只有一邊有這一列。 |
 | 列順序不同 | 0 | 0 | 兩邊都有這幾列，但排列順序和重建結果不一致。 |
 | 未分類 | 0 | 0 | 不屬於以上任何一類，要先查清楚。 |
@@ -200,7 +200,7 @@
 |---|---|---|---|
 | materials/phase-stability/regular-solution-lab/ | 起點 | 可直接開始，頁內提供切換溫度和讀圖的步驟 | 可直接開始 |
 
-## 索引漏收小節（73）
+## 索引漏收小節（59）
 
 | 頁面 | 欄位 | 現有索引 | 重建 |
 |---|---|---|---|
@@ -210,20 +210,6 @@
 | algorithms/minimum-spanning-tree/ | #mst-safe-edge-contraction | — | 最小生成樹的安全邊收縮：先接好一條邊，再解小一點的圖 |
 | algorithms/network-flow/ | #split-antiparallel-edge | — | 雙向原邊：用中繼點拆開 |
 | digital-integrated-circuits/domino-cascade/ | #modl-shared-carry | — | 同一條進位網路，可以讀出四個輸出嗎？ |
-| digital-integrated-circuits/inverter-delay/ | #what-is-delay | — | 主線一｜延遲怎麼定義？ |
-| digital-integrated-circuits/inverter-delay/ | #recompute | — | 加深一｜這些延遲可以自己重算嗎？ |
-| digital-integrated-circuits/inverter-delay/ | #threshold-vs-vm | — | 加深二｜0.9 V 門檻和切換點 VM 是同一件事嗎？ |
-| digital-integrated-circuits/inverter-trip-point-sizing/ | #derive-vm | — | 主線二｜把 VM 解出來，並確認式子何時能用 |
-| digital-integrated-circuits/inverter-trip-point-sizing/ | #sizing-self-check | — | 自我檢查 |
-| digital-integrated-circuits/inverter-trip-point-sizing/ | #low-vdd-check | — | 自我檢查｜電源降低時還能套式子嗎？ |
-| digital-integrated-circuits/inverter-trip-point-sizing/ | #sim-method | — | 加深｜模擬怎麼做，和手算有什麼不同？ |
-| digital-integrated-circuits/inverter-trip-point-sizing/ | #references | — | 教材對照與延伸閱讀 |
-| digital-integrated-circuits/mosfet-current-regions/ | #main-self-check | — | 自我檢查 |
-| digital-integrated-circuits/mosfet-current-regions/ | #region-boundary | — | 加深一｜為什麼兩條公式剛好在 VDS＝Vov 接上？ |
-| digital-integrated-circuits/mosfet-current-regions/ | #clm-self-check | — | 自查｜飽和區裡的電流差多少？ |
-| digital-integrated-circuits/mosfet-current-regions/ | #references | — | 教材對照與延伸閱讀 |
-| digital-integrated-circuits/overview/ | #one-addition | — | 主線一｜先把問題縮小成一筆加法 |
-| digital-integrated-circuits/overview/ | #references | — | 教材對照與延伸閱讀 |
 | digital-integrated-circuits/transmission-gate-mux/ | #bidirectional-transmission-gate | — | 同一顆傳輸閘可以往哪邊傳？ |
 | digital-integrated-circuits/transmission-gate-mux/ | #inverting-mux-fig49 | — | 講義圖 9.49：反相多工器的兩種畫法 |
 | digital-integrated-circuits/transmission-gate-mux/ | #mux-layout-fig950 | — | 圖 9.50：版圖上哪兩條線把中間節點接在一起？ |
@@ -277,19 +263,3 @@
 | vlsi-design/resource-constrained-scheduling/ | #lecture-ilp-start-occupancy-p45-p49 | — | 整數排程：分清「開始拍」和「占用拍」 |
 | vlsi-design/resource-constrained-scheduling/ | #lecture-ilp-constraints-p50-p54 | — | 整數排程：相依、資源上限與最短完成時間 |
 | vlsi-design/resource-constrained-scheduling/ | #lecture-mr-lcs-p55 | — | 固定期限的最小資源成本排程（MR-LCS） |
-
-## 頁面已改、索引沒跟上（11）
-
-| 頁面 | 欄位 | 現有索引 | 重建 |
-|---|---|---|---|
-| digital-integrated-circuits/inverter-delay/ | #measure-delay | 在 Lab 裡量兩次、暫態延遲、tPHL、tPLH、propagation delay | measure-delay、主線二｜在 Lab 裡量兩次、暫態延遲、負載電容 |
-| digital-integrated-circuits/inverter-delay/ | #load-and-delay | 負載變大，為什麼輸出走得比較慢？、負載電容、Cload | load-and-delay、主線三｜負載變大，為什麼輸出走得比較慢？、負載電容、Cload |
-| digital-integrated-circuits/inverter-trip-point-sizing/ | #在-vinvout-時列一次-kcl | 在 Vin＝Vout 時列一次 KCL | 在-vinvout-時列一次-kcl、主線一｜切換點是兩顆電晶體拉成平手的地方、切換點、KCL、電流平衡 |
-| digital-integrated-circuits/inverter-trip-point-sizing/ | #只讓-pmos-變寬 | 只讓 PMOS 變寬 | 只讓-pmos-變寬、主線三｜只讓 PMOS 變寬，切換點移多少？、PMOS 寬度、βp/βn |
-| digital-integrated-circuits/mosfet-current-regions/ | #先判工作區 | 先判工作區 | 先判工作區、主線一｜先判斷電晶體在哪一區、工作區、截止、三極區、飽和區、過驅電壓 |
-| digital-integrated-circuits/mosfet-current-regions/ | #算同一顆反相器的下拉電流 | 算同一顆反相器的下拉電流 | 算同一顆反相器的下拉電流、主線二｜算同一顆反相器的下拉電流、下拉電流、β、KP |
-| digital-integrated-circuits/mosfet-current-regions/ | #channel-length-modulation | 進入飽和後，電流還會增加嗎？ | channel-length-modulation、加深二｜進入飽和後，電流還會增加嗎？、通道長度調變、λ |
-| digital-integrated-circuits/mosfet-current-regions/ | #接回課程裡的-1755-kω | 接回課程裡的 1.755 kΩ | 接回課程裡的-1755-kω、主線三｜後面 RC 課文用的 1.755 kΩ 從哪來、等效電阻、工作點 |
-| digital-integrated-circuits/overview/ | #section-1 | 把同一筆加法看成四個問題 | section-1、主線二｜把同一筆加法看成四個問題、RTL、合成、閘級網表、擺放和繞線 |
-| digital-integrated-circuits/overview/ | #section-2 | 先分清楚算得對與來得及 | section-2、主線三｜先分清楚算得對與來得及、功能模擬、時序、速度、功耗、面積 |
-| digital-integrated-circuits/overview/ | #capstone | 結課實作｜從反相器到四位元註冊加法器 | capstone、延伸｜結課實作：從反相器到四位元註冊加法器 |
