@@ -71,7 +71,15 @@ async function replaceAll(text, pattern, work) {
   for (const match of text.matchAll(pattern)) { output += text.slice(last, match.index) + await work(match); last = match.index + match[0].length; }
   return output + text.slice(last);
 }
-const problems = [], stale = [], bound = new Map(), open = [];
+// 圖可以另存成獨立圖檔，放在課文的 measurements 資料夾；內容和課文裡的圖來自同一份定義。不寫固定寬高，直接打開時才會配合視窗大小。
+async function file(id, name) {
+  const svg = (await figure(`${id}#${name}`, false)).replace(/^<svg (viewBox="[^"]+") width="[^"]+" height="[^"]+"(.*?) style="[^"]*">/, '<svg xmlns="http://www.w3.org/2000/svg" $1$2>') + '\n', target = path.posix.join('digital-integrated-circuits/measurements', get(id).figures[name].file), full = path.join(site, target);
+  if (files.has(target)) throw Error(`${target} 有兩張圖要寫入`);
+  files.add(target);
+  if (existsSync(full) && readFileSync(full, 'utf8') === svg) return;
+  stale.push(target); if (!check) writeFileSync(full, svg);
+}
+const problems = [], stale = [], files = new Set(), bound = new Map(), open = [];
 let figures = 0, values = 0, pages = 0;
 for (const file of readdirSync(site, {recursive: true}).filter(name => name.endsWith('.html')).sort()) {
   const before = readFileSync(path.join(site, file), 'utf8');
@@ -92,6 +100,7 @@ for (const file of readdirSync(site, {recursive: true}).filter(name => name.ends
     if (after !== before) { stale.push(file); if (!check) writeFileSync(path.join(site, file), after); }
   } catch (error) { problems.push(`${file}：${error.message}`); }
 }
+for (const [id, def] of defs) for (const [name, spec] of Object.entries(def.figures ?? {})) if (spec.file) await file(id, name).catch(error => problems.push(`${id}#${name} 的圖檔：${error.message}`));
 // 每頁的圖、數字和連結要和 bindings.json 一模一樣，少一個或多一個都不行；有 lesson 的定義，那篇課文一定要在清單裡。
 for (const page of new Set([...Object.keys(expected), ...bound.keys()])) problems.push(...(bound.has(page) || existsSync(path.join(site, page)) ? compareBindings(page, bound.get(page) ?? readFileSync(path.join(site, page), 'utf8')) : [`${page} 不存在，但 bindings.json 有這一頁`]));
 for (const [id, {lesson}] of defs) {
@@ -107,7 +116,7 @@ for (const [id, def] of defs) for (const key of def.cases ? caseKeys(def) : [und
   if (!item.pass) problems.push(`${id}${key ? ' · ' + key : ''} 的測項「${item.name}」未通過：${item.detail}`);
 }
 if (check) for (const file of stale) problems.push(`${file} 的圖或數字和電路定義不一致，請執行 node tools/elab/build-figures.mjs`);
-console.log(`${defs.size} 份定義、${tests} 組測項；${pages} 頁引用 ${figures} 張圖、${values} 個數值${check ? '' : `，更新 ${stale.length} 頁：${stale.join('、') || '無'}`}`);
+console.log(`${defs.size} 份定義、${tests} 組測項；${pages} 頁引用 ${figures} 張圖、${values} 個數值；另存 ${files.size} 個圖檔${check ? '' : `，更新 ${stale.length} 個檔案：${stale.join('、') || '無'}`}`);
 if (problems.length) { console.log('未通過：\n  ' + problems.join('\n  ')); process.exit(1); }
 if (open.length) console.log(`還沒對應到電路定義的圖位 ${open.length} 個（只列出，不擋發布）：\n  ` + open.join('\n  '));
 console.log('全部一致');

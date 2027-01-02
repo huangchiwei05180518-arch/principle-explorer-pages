@@ -256,7 +256,9 @@ function checkFigures(def,params,nets,mos){
    if(figure.rows!==undefined&&figure.rows!==true)no(where+' 的 rows 要寫 true。');
    for(const mark of list(figure.marks??[],where,4))if(!def.measures?.[mark]?.from)no(`${where} 只能標示有起點和終點的量測。`);
   }else if(figure.view==='schematic'){
-   keys(figure,where,['view','alt'],['labels','gates','state']);
+   keys(figure,where,['view','alt'],['labels','gates','state','file']);
+   // 另外存成獨立圖檔，給圖說裡的「開原尺寸圖」這類連結用。只收檔名，資料夾由產圖腳本決定。
+   if(figure.file!==undefined&&!/^[a-z0-9][a-z0-9-]{0,39}\.svg$/.test(figure.file))no(where+' 的 file 要是小寫英數字和連字號組成的 .svg 檔名。');
    if(figure.gates!==undefined&&figure.gates!==true)no(where+' 的 gates 要寫 true。');
    if(figure.state!==undefined){
     // 導通狀態圖：每個輸入都要給 0 或 1，替代文字也要寫出同一組輸入，才不會圖文各說各的。

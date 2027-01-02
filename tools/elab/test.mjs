@@ -199,7 +199,7 @@ const checks = {
     // 只看圖面：每個元件那一組裡的文字和粗線，加上輸入、輸出旁寫的 0／1。
     const read = svg => ({on: Object.fromEntries([...svg.matchAll(/<g data-part="([^"]+)">(.*?)<\/g>/g)].map(([, id, body]) => { const word = />(ON|OFF)</.exec(body)[1]; assert.equal(body.includes(`data-on="${id}"`), word === 'ON', id); return [id, [word === 'ON', />(\w+＝[01])</.exec(body)?.[1]]]; })), y: />Y＝([01])</.exec(svg)?.[1]});
     const within = ([x, y], {points}) => points.slice(1).some(([bx, by], i) => { const [ax, ay] = points[i]; return x >= Math.min(ax, bx) - .01 && x <= Math.max(ax, bx) + .01 && y >= Math.min(ay, by) - .01 && y <= Math.max(ay, by) + .01; }), meet = (a, b) => a.points.some(point => within(point, b)) || b.points.some(point => within(point, a));
-    for (const id of ['nor2', 'aoi21', 'oai21']) {
+    for (const id of ['nor2', 'aoi21', 'oai21', 'aoi22', 'oai31']) {
       const def = load(id), circuit = resolve(def), mos = circuit.parts.filter(part => part.kind.endsWith('mos')), rows = def.tests.find(test => test.vectors).vectors; assert.equal(rows.length, 2 ** circuit.stimuli.filter(item => !item.supply).length);
       for (const {Y, ...state} of rows) { // 真值表另外用模擬驗過，所以圖上的 Y 等於這裡的 Y，就等於模擬結果。
         const got = read(schematicSvg(circuit, {state}).svg); assert.equal(got.y, String(Y), id + JSON.stringify(state));
@@ -217,6 +217,21 @@ const checks = {
       const html = readFileSync(new URL(Object.keys(expected).find(page => expected[page].figures.includes(reference)), site), 'utf8'), [, slot, caption] = new RegExp(`data-platform-figure="([^"]+)" data-elab="${reference}".*?<figcaption>(.*?)</figcaption>`, 's').exec(html), bits = Object.values(spec.state);
       assert.ok(slot.includes(bits.join('')) || slot.includes(Object.entries(spec.state).map(([net, value]) => `${net}＝${value}`).join('、')), slot); const said = /輸出為 ([01])/.exec(caption)?.[1] ?? (/通到 GND/.test(caption) ? '0' : /接到 VDD/.test(caption) ? '1' : undefined); assert.equal(said, got.y, caption); assert.ok(spec.alt.includes(`Y＝${got.y}`), spec.alt);
     }
+    // AOI22、OAI31 的四張舊圖已經被平台圖檔取代，開關狀態抄在這裡（順序是 P1–P4、N1–N4）。圖檔要和課文的圖來自同一份定義，圖說的連結要連得到對應的輸入。
+    const four = readFileSync(new URL('digital-integrated-circuits/aoi-oai/index.html', site), 'utf8'), plainText = four.replace(/<svg.*?<\/svg>/gs, '').replace(/<[^>]+>/g, '');
+    for (const [id, bits, was] of [['aoi22', '1010', '01011010'], ['aoi22', '0011', '11000011'], ['oai31', '1110', '00011110'], ['oai31', '0011', '11000011']]) {
+      const def = load(id), circuit = resolve(def), spec = def.figures['s' + bits], saved = readFileSync(new URL(`digital-integrated-circuits/measurements/${spec.file}`, site), 'utf8'), got = read(saved), order = ['MP1', 'MP2', 'MP3', 'MP4', 'MN1', 'MN2', 'MN3', 'MN4'];
+      assert.equal(order.map(part => Number(got.on[part][0])).join(''), was, id + bits); assert.equal(spec.file, `${id}-${bits}.svg`); assert.equal(Object.values(spec.state).join(''), bits); assert.ok(spec.alt.includes(`Y＝${got.y}`)); assert.match(saved, /^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" viewBox="[^"]+" role="img" /);
+      assert.deepEqual(got, read(schematicSvg(circuit, spec).svg)); assert.ok(four.includes(`/measurements/${spec.file}">${spec.file.endsWith('0011.svg') ? '看 0011 的下拉' : '開原尺寸圖'}</a>`), spec.file);
+      const part = plainText.slice(plainText.indexOf(id.toUpperCase() + ' 做的是')), said = new RegExp(`${bits}[^。]*?Y＝([01])`).exec(part)?.[1]; assert.equal(said, got.y, id + bits + ' 正文');
+    }
+    for (const [name, spec] of Object.entries(load('aoi22').figures).concat(Object.entries(load('oai31').figures))) if (name !== 's0011') assert.match(four, new RegExp(`data-platform-figure="\\w+ 的 ${Object.values(spec.state).join('')} 導通狀態" data-elab="\\w+#${name}"`));
+    // 自查題的四組答案也要和真值表相同。
+    for (const [id, bits, y] of [['aoi22', '1001', 1], ['aoi22', '1100', 0], ['oai31', '0001', 1], ['oai31', '0101', 0]]) { const row = load(id).tests[0].vectors.find(item => [item.A, item.B, item.C, item.D].join('') === bits); assert.equal(row.Y, y); assert.match(plainText, new RegExp(`${id.toUpperCase()}：[^\n]*${bits} 時[^。；]*Y＝${y}`)); }
+    // 兩組並聯串在一起時中間要留一段；三顆並排時欄距縮小，寬度放得進手機。
+    const level = (svg, id) => Number(new RegExp(`data-part="${id}".*?data-channel="${id}"`).exec(svg)[0].match(/<path d="M\S+ (\S+?)L/g).at(-1).match(/ (\S+?)L/)[1]), pair = schematicSvg(resolve(load('aoi22')), load('aoi22').figures.s1010).svg; assert.equal(level(pair, 'MP3') - level(pair, 'MP1'), 112); assert.equal(level(pair, 'MN2') - level(pair, 'MN1'), 84);
+    assert.ok(Number(/viewBox="0 0 (\S+)/.exec(schematicSvg(resolve(load('oai31')), load('oai31').figures.s1110).svg)[1]) <= 403);
+    for (const name of ['../x.svg', 'x.html', 'a/b.svg', 'X.svg', 1]) assert.throws(() => resolve(change(d => { d.figures.s1010.file = name; }, load('aoi22'))), /file/);
     // 並聯支路照定義的先後由左排到右：AOI21 的 A、B 在左，C 在右，和舊圖相同。
     const spot = (svg, id) => Number(new RegExp(`data-part="${id}".*?data-channel="${id}"`).exec(svg)[0].match(/<path d="M(\S+) /g).at(-1).slice(10)), and = schematicSvg(resolve(load('aoi21')), load('aoi21').figures.s110).svg; assert.ok(spot(and, 'MN1') < spot(and, 'MN3') && spot(and, 'MN2') < spot(and, 'MN3'));
     // 寫錯的圖要擋下。
@@ -250,13 +265,13 @@ const checks = {
     assert.equal(await all(store, 'hold', cut), true); assert.equal(await all(store, 'leak', cut), false);
     const dry = structuredClone(store); cut(dry); assert.ok(Math.abs(measure(await transient(resolve(dry, {}, 'leak')), 'x28').value - .47) < .02); // 測項理由裡寫的 0.47 V
     for (const [why, work] of Object.entries({'輸入閘控制接反': def => { part(def, 'MNIN').g = 'ENB'; part(def, 'MPIN').g = 'EN'; }, '回授只繞一級': def => { part(def, 'MNFB').d = part(def, 'MPFB').d = 'XB'; }, 'Q 接在 X 後面': def => { part(def, 'MP3').g = part(def, 'MN3').g = 'X'; }})) assert.equal(await all(store, 'hold', work), false, why);
-    for (const id of ['nor2', 'aoi21', 'oai21']) { // 串並聯接錯一處，真值表就不過
+    for (const id of ['nor2', 'aoi21', 'oai21', 'aoi22', 'oai31']) { // 串並聯接錯一處，真值表就不過
       const gate = load(id); for (const key of caseKeys(gate)) assert.equal(await all(gate, key), true, id + key);
       for (const [name, work] of Object.entries({'少一顆 PMOS': def => { def.parts = def.parts.filter(item => item.id !== 'MP2'); }, '少一顆 NMOS': def => { def.parts = def.parts.filter(item => item.id !== 'MN2'); }, '閘極接錯': def => { part(def, 'MN2').g = 'A'; }, '並聯改到別的節點': def => { part(def, 'MN1').s = part(def, 'MN1').s === '0' ? 'PX' : '0'; }})) assert.equal(await all(gate, caseKeys(gate)[0], work), false, id + name);
     }
     for (const key of caseKeys(mux)) { assert.equal(await all(mux, key, def => { part(def, 'MN1').g = 'SB'; part(def, 'MP1').g = 'S'; }), false); assert.equal(await all(mux, key, def => { part(def, 'MP0').g = 'SB'; }), false, key); assert.equal(await all(mux, key, def => { part(def, 'MN1').s = part(def, 'MP1').s = 'D0'; }), false); }
   },
-  '有條件的定義也能放進網址': async () => { for (const def of [order, sharing, shifter, load('domino-cascade'), load('domino-fig928'), load('line-coupling'), load('branch-sizing'), load('tg-mux2'), load('tg-latch'), load('nor2'), load('aoi21'), load('oai21')]) for (const key of caseKeys(def)) { const {figures, ...flat} = flatten(def, key), code = await encode(flat); assert.ok(code.length < 1900, `${def.id} ${key} ${code.length}`); assert.deepEqual(await decode(code), flat); } },
+  '有條件的定義也能放進網址': async () => { for (const def of [order, sharing, shifter, load('domino-cascade'), load('domino-fig928'), load('line-coupling'), load('branch-sizing'), load('tg-mux2'), load('tg-latch'), load('nor2'), load('aoi21'), load('oai21'), load('aoi22'), load('oai31')]) for (const key of caseKeys(def)) { const {figures, ...flat} = flatten(def, key), code = await encode(flat); assert.ok(code.length < 1900, `${def.id} ${key} ${code.length}`); assert.deepEqual(await decode(code), flat); } },
   '課文少了任何一個圖、數字或連結都會被擋下': () => {
     const site = new URL('../../site/', import.meta.url), figure = /<figure\b[^>]*\bdata-elab="[^"]+"[^>]*>.*?<\/figure>/gs, value = /<span\b[^>]*\bdata-elab-value="[^"]+"[^>]*>([^<]*)<\/span>/g, link = /<a\b[^>]*\/elab\/\?[^>]*>[^<]*<\/a>/g;
     const pages = Object.keys(expected); assert.equal(pages.length, 11); let removed = 0;
@@ -275,7 +290,7 @@ const checks = {
       fails(html.replace(first, `<!-- ${first.replace(/<!--.*?-->/g, '')} -->`), /少了 1 個圖/); fails(html.replace(first, first + first), /多了 1 個圖/);
       if (number) fails(html.replace(number, number.replace(/>([^<]*)</, '><b>$1</b><')), /少了 1 個數字/); if (number) fails(html.replace(number, number.replace('data-elab-value="', 'data-elab-value="x')), /少了 1 個數字.*多了 1 個數字/);
     }
-    assert.equal(removed, 26 + 57 + 16); assert.match(compareBindings('new/index.html', '').join(), /沒有這一頁/);
+    assert.equal(removed, 28 + 57 + 18); assert.match(compareBindings('new/index.html', '').join(), /沒有這一頁/);
   },
   '減點後的折線不離開原本的波形，垂直突波也留著': async () => {
     for (const [def, key, trace, window] of [[sharing, 'hold-keeper', 'v(D)', ['0n', '6n']], [load('domino-cascade'), 'direct', 'v(D2)', ['0n', '6n']], [coupled(1.8, 0), undefined, 'v(Y)', ['0.95n', '1.3n']]]) {

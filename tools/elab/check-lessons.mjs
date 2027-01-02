@@ -31,10 +31,10 @@ const latch = {dRise: edge('d', true), enFall: edge('m', false), dFall: edge('d'
 const through = {n3: volt('yn', 3), t3: volt('yt', 3), n6: volt('yn', 6), t6: volt('yt', 6)}, mux = {y2: volt('y', 2), y5: volt('y', 5)};
 // CMOS Lab 的網表由頁面程式即時產生，這裡直接呼叫同一段程式：20 fF、80 ps、PMOS 2 µm、A 送脈波，和頁面預設相同。另外存下 B、C 和內部節點。
 const require = createRequire(import.meta.url), {presets, inputs, circuit} = require(labs + 'cmos/builder.js'), {circuitNetlist} = require(labs + 'cmos/lab.js');
-const gate = (name, bits) => {
+const gate = (name, bits, renamed = {pint1: 'PX', nint1: 'NX'}) => {
   const tree = presets[name](), names = inputs(tree), p = circuit(tree, 'p').devices, n = circuit(tree, 'n').devices, nodes = [...new Set([...p, ...n].flatMap(item => [item.a, item.b]))].filter(net => /int/.test(net));
   const text = circuitNetlist({names, bits: Object.fromEntries(names.map((net, i) => [net, Number(bits[i])])), p, n}, {c: 20, slew: 80, width: 2, drive: 'A'}).replace(/^\.save .+$/m, line => line + [...names.slice(1), ...nodes].map(net => ` v(${net})`).join(''));
-  return [text, {yHigh: volt('y', 3), yLow: volt('y', 6.5)}, {pint1: 'PX', nint1: 'NX'}];
+  return [text, {yHigh: volt('y', 3), yLow: volt('y', 6.5)}, renamed];
 };
 // 定義 → 條件 → [舊網表, 讀值算法, 舊網路名 → 新網路名]
 const lessons = {
@@ -51,6 +51,8 @@ const lessons = {
   nor2: {b0: gate('nor', '00'), b1: gate('nor', '01')},
   aoi21: {c0: gate('aoi', '110'), c1: gate('aoi', '111')},
   oai21: {c0: gate('oai', '110'), c1: gate('oai', '101')},
+  aoi22: {split: gate('aoi22', '1010', {pint1: 'PX', nint1: 'N1', nint2: 'N2'}), pair: gate('aoi22', '1100', {pint1: 'PX', nint1: 'N1', nint2: 'N2'})},
+  oai31: {d0: gate('oai31', '1110', {pint1: 'P1', pint2: 'P2', nint1: 'NX'}), d1: gate('oai31', '1001', {pint1: 'P1', pint2: 'P2', nint1: 'NX'})},
   'tg-mux2': {d01: [muxDeck('01'), mux], d10: [muxDeck('10'), mux]},
 };
 const problems = [];
