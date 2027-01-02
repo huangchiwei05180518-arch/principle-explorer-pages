@@ -5,6 +5,7 @@ import {createRequire} from 'node:module';
 import {fileURLToPath} from 'node:url';
 import {muxDeck} from '../../site/courses/labs/cmos/device-tests/mux.mjs';
 import {simulate} from '../../site/courses/labs/cmos/spice-session.mjs';
+import {cases as sides, deck as footedDeck} from '../../site/courses/labs/cmos/footed-unfooted/model.mjs';
 import {caseKeys, resolve} from '../../site/courses/labs/elab/definition.mjs';
 import {measure, waveform} from '../../site/courses/labs/elab/simulate.mjs';
 
@@ -56,6 +57,8 @@ const lessons = {
   aoi22: {split: gate('aoi22', '1010', {pint1: 'PX', nint1: 'N1', nint2: 'N2'}), pair: gate('aoi22', '1100', {pint1: 'PX', nint1: 'N1', nint2: 'N2'})},
   oai31: {d0: gate('oai31', '1110', {pint1: 'P1', pint2: 'P2', nint1: 'NX'}), d1: gate('oai31', '1001', {pint1: 'P1', pint2: 'P2', nint1: 'NX'})},
   'pseudo-nmos': Object.fromEntries([['weak', .25], ['medium', .5], ['strong', 1]].map(([key, width]) => ['?WP=' + width, [deck(a5['pseudo-' + key]), final]])),
+  // 舊頁兩側各用一個電源量電流，平台共用一個電源、讀 PMOS 的電流；另外存下中間節點。
+  footed: {'': [footedDeck().replace(/^\.save .+$/m, line => `${line} v(${sides[0].tail})`), {y1: volt('yf', 2), y2: volt('yu', 2), i1: old => -sample(old, 'i(vf)', 2e-9) * 1e6, i2: old => -sample(old, 'i(vu)', 2e-9) * 1e6, e1: volt('yf', 6), e2: volt('yu', 6), r2: volt('yu', 3.4)}, {yf: 'Y1', yu: 'Y2', nf: 'F'}]},
   'tg-mux2': {d01: [muxDeck('01'), mux], d10: [muxDeck('10'), mux]},
 };
 const problems = [];

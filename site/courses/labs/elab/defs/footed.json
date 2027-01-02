@@ -1,0 +1,47 @@
+{
+  "v": 1,
+  "id": "footed",
+  "title": "有無底部開關的動態閘",
+  "note": "Y1 那一側有底部開關，Y2 沒有，其餘相同。約 1.4–2.3 ns 還在預充（CLK＝0），A 卻變成 1。",
+  "use": "teach-180-27c@1",
+  "lesson": { "page": "dynamic-charge-sharing/#a5-footed-unfooted", "title": "有無底部開關", "old": "footed-unfooted/" },
+  "watch": ["CLK", "A", "Y1", "Y2"],
+  "params": {
+    "WP": { "label": "預充 PMOS 寬度", "value": 0.65, "unit": "um", "min": 0.2, "max": 2, "step": 0.05 },
+    "WN": { "label": "NMOS 寬度", "value": 1.6, "unit": "um", "min": 0.4, "max": 4, "step": 0.1 }
+  },
+  "parts": [
+    { "id": "MP1", "kind": "pmos", "d": "Y1", "g": "CLK", "s": "VDD", "b": "VDD", "w": "{WP}", "l": 0.18 },
+    { "id": "MN1", "kind": "nmos", "d": "Y1", "g": "A", "s": "F", "b": "0", "w": "{WN}", "l": 0.18 },
+    { "id": "MF1", "kind": "nmos", "d": "F", "g": "CLK", "s": "0", "b": "0", "w": "{WN}", "l": 0.18 },
+    { "id": "C1", "kind": "cap", "p": "Y1", "n": "0", "value": 12 },
+    { "id": "MP2", "kind": "pmos", "d": "Y2", "g": "CLK", "s": "VDD", "b": "VDD", "w": "{WP}", "l": 0.18 },
+    { "id": "MN2", "kind": "nmos", "d": "Y2", "g": "A", "s": "0", "b": "0", "w": "{WN}", "l": 0.18 },
+    { "id": "C2", "kind": "cap", "p": "Y2", "n": "0", "value": 12 }
+  ],
+  "stimuli": [
+    { "id": "VDD", "p": "VDD", "dc": 1.8, "supply": true },
+    { "id": "VCLK", "p": "CLK", "pwl": [["0", 0], ["4.5n", 0], ["4.55n", 1.8], ["6.5n", 1.8], ["6.55n", 0]] },
+    { "id": "VA", "p": "A", "pwl": [["0", 0], ["1.4n", 0], ["1.45n", 1.8], ["2.3n", 1.8], ["2.35n", 0], ["4.8n", 0], ["4.85n", 1.8], ["6.4n", 1.8], ["6.45n", 0]] }
+  ],
+  "runs": { "tran": { "step": "5p", "stop": "8n" } },
+  "measures": {
+    "y1": { "label": "2 ns 的 Y1（有底部開關）", "of": "v(Y1)", "at": "2n", "unit": "V", "digits": 3 },
+    "y2": { "label": "2 ns 的 Y2（無底部開關）", "of": "v(Y2)", "at": "2n", "unit": "V", "digits": 3 },
+    "i1": { "label": "2 ns 的 MP1 電流", "of": "id(MP1)", "at": "2n", "unit": "uA", "digits": 0 },
+    "i2": { "label": "2 ns 的 MP2 電流", "of": "id(MP2)", "at": "2n", "unit": "uA", "digits": 0 },
+    "e1": { "label": "6 ns 的 Y1", "of": "v(Y1)", "at": "6n", "unit": "V", "digits": 3 },
+    "e2": { "label": "6 ns 的 Y2", "of": "v(Y2)", "at": "6n", "unit": "V", "digits": 3 },
+    "r2": { "label": "3.4 ns 的 Y2", "of": "v(Y2)", "at": "3.4n", "unit": "V", "digits": 3 }
+  },
+  "tests": [
+    { "name": "預充時 A 跳高，有底部開關的一側不受影響", "why": "底部 NMOS 關閉，A 打開也不能接地，所以 Y1 維持高，也沒有持續電流。", "at": { "WP": 0.65, "WN": 1.6 }, "expect": { "y1": [1.74, 1.85], "i1": [-1, 1] } },
+    { "name": "預充時 A 跳高，無底部開關的一側上下同時導通", "why": "舊實驗頁量到 0.154 V 和 193 µA，上下各放寬 10%。", "at": { "WP": 0.65, "WN": 1.6 }, "expect": { "y2": [0.139, 0.169], "i2": [174, 212] } },
+    { "name": "評估時兩側都放電，突波後都恢復", "why": "CLK＝1 時底部開關打開，兩側都能拉低；A 回到 0 後，預充把 Y2 充回 1.8 V。", "at": { "WP": 0.65, "WN": 1.6 }, "expect": { "e1": [-0.05, 0.06], "e2": [-0.05, 0.06], "r2": [1.74, 1.85] } },
+    { "name": "預充 PMOS 越寬，穿過兩顆的電流越大", "why": "上拉越強，從電源流到地的電流越大。", "trend": { "measure": "i2", "param": "WP", "values": [0.4, 0.65, 1] } }
+  ],
+  "figures": {
+    "compare": { "view": "schematic", "large": true, "alt": "有底部開關的左圖，下拉路是輸出、A 控制的 NMOS、φ 控制的 NMOS、地；右圖沒有第二顆 NMOS。兩邊頂部 PMOS 都由 φ 控制。", "labels": { "CLK": "φ", "Y1": "Y有", "Y2": "Y無" }, "heads": { "Y1": "有底部開關", "Y2": "無底部開關" } },
+    "glitch": { "view": "wave", "rows": true, "alt": "約 2 ns 時 φ 為低而 A 為高，有底部開關輸出仍高，無底部開關輸出降低且供電電流上升；後續兩案都正常評估與重新預充。", "traces": ["v(CLK)", "v(A)", "v(Y1)", "v(Y2)", "id(MP1)", "id(MP2)"], "window": ["0n", "8n"], "at": ["2n"], "labels": { "CLK": "φ", "Y1": "Y有", "Y2": "Y無", "MP1": "I有", "MP2": "I無" }, "colors": { "v(Y1)": "green", "id(MP1)": "green", "v(Y2)": "orange", "id(MP2)": "orange" } }
+  }
+}

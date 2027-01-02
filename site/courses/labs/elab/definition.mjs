@@ -3,6 +3,9 @@
 export const PROCESSES={
  'teach-180@1':{label:'教學參數（Level 1，1.8 V，25 °C），非製程資料',vdd:1.8,temp:25,
   nmos:'NMOS (LEVEL=1 VTO=0.45 KP=110u LAMBDA=0.04)',pmos:'PMOS (LEVEL=1 VTO=-0.45 KP=55u LAMBDA=0.04)'},
+ // 有些舊實驗的網表沒有寫溫度，引擎用的是 27 °C。換平台時照原本的溫度算，課文的數字才不會變。
+ 'teach-180-27c@1':{label:'教學參數（Level 1，1.8 V，27 °C），非製程資料',vdd:1.8,temp:27,
+  nmos:'NMOS (LEVEL=1 VTO=0.45 KP=110u LAMBDA=0.04)',pmos:'PMOS (LEVEL=1 VTO=-0.45 KP=55u LAMBDA=0.04)'},
 };
 export const LIMITS={cases:8,parts:128,stimuli:16,params:8,points:20000,json:65536,url:2000};
 export const KINDS={
@@ -262,7 +265,10 @@ function checkFigures(def,params,nets,mos,spot){
   object(figure,where);
   text(figure.alt,where+' 的替代文字',200);
   if(figure.view==='wave'){
-   keys(figure,where,['view','alt','traces','window'],['sweep','marks','title','relative','colors','at','rows']);
+   keys(figure,where,['view','alt','traces','window'],['sweep','marks','title','relative','colors','at','rows','labels']);
+   // 電流只能畫在分列的圖裡：它有自己的刻度，不能和電壓共用一條軸。
+   if(!figure.rows&&figure.traces.some(trace=>parseTrace(trace).part))no(where+' 要畫電流時，rows 要寫 true。');
+   for(const [id,name] of Object.entries(object(figure.labels??{},where))){if(!nets.has(id)&&!mos.has(id))no(`${where} 找不到 ${id}。`);text(name,where,16);}
    for(const trace of list(figure.traces,where,6)){const parsed=parseTrace(trace);if(!(parsed.net?nets:mos).has(parsed.net??parsed.part))no(`${where} 找不到 ${trace}。`);}
    if(list(figure.window,where,2).length!==2||!(spot(figure.window[0],where)<spot(figure.window[1],where)))no(where+' 的範圍不對。');
    for(const [param,values] of Object.entries(object(figure.sweep??{},where)))for(const value of list(values,where,4))overridesOk({[param]:value},params,where);
@@ -273,7 +279,8 @@ function checkFigures(def,params,nets,mos,spot){
    if(figure.rows!==undefined&&figure.rows!==true)no(where+' 的 rows 要寫 true。');
    for(const mark of list(figure.marks??[],where,4))if(!def.measures?.[mark]?.from)no(`${where} 只能標示有起點和終點的量測。`);
   }else if(figure.view==='schematic'){
-   keys(figure,where,['view','alt'],['labels','gates','state','file','widthUnit','names','feedback','large']);
+   keys(figure,where,['view','alt'],['labels','gates','state','file','widthUnit','names','feedback','large','heads']);
+   for(const [net,name] of Object.entries(object(figure.heads??{},where))){if(!nets.has(net))no(`${where} 找不到網路 ${net}。`);text(name,where,16);}
    for(const key of ['gates','large'])if(figure[key]!==undefined&&figure[key]!==true)no(`${where} 的 ${key} 要寫 true。`);
    // 元件可以換成課文裡的叫法；回授線只能接在 PMOS 的閘極。
    const known=id=>def.parts.find(part=>part.id===id);
