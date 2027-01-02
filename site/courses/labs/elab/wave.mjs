@@ -21,7 +21,7 @@ export function waveSvg(waves,{traces,window,marks=[],alt,names=[''],title,relat
   const isInput=inputs.has(trace), own=isInput?input++:color++, same=isInput&&waves.every(wave=>spice(wave,trace)===spice(waves[0],trace));
   return waves.slice(0,same?1:undefined).map((wave,index)=>{
    const turn=waves.length===1?own:index; // 比較多次、又有多個輸出時：顏色分訊號，線型分哪一次。
-   const gray=colors[trace]==='gray', stroke=gray?GRAY:isInput&&!colors[trace]?INPUTS[own%INPUTS.length]:COLORS[colors[trace]]??OUTPUTS[(several?own:turn)%OUTPUTS.length], dash=gray?'5 4':same||faint||flows?undefined:DASH[turn%DASH.length];
+   const gray=colors[trace]==='gray', stroke=gray?GRAY:isInput&&!colors[trace]?INPUTS[own%INPUTS.length]:COLORS[colors[trace]]??OUTPUTS[(several?own:turn)%OUTPUTS.length], dash=gray?'5 4':same||faint||rows&&waves.length===1?undefined:DASH[turn%DASH.length];
    if(!split)place(nameOf(trace)+(same||!names[index]?'':' · '+names[index]),stroke,dash);
    else if(!index)place(nameOf(trace),stroke);
    return {trace,wave,stroke,dash};

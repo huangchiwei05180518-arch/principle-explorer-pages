@@ -1,0 +1,47 @@
+{
+  "v": 1,
+  "id": "weak-pullup",
+  "title": "弱上拉的動態閘",
+  "note": "B 一直是 0，所以沒有接地的路。第二次評估（CLK＝1）時 A 約在 7 ns 變成 1，把 Out 和 X 接通。",
+  "use": "teach-180-27c@1",
+  "lesson": { "page": "dynamic-charge-sharing/#a5-weak-pullup-sharing", "title": "弱上拉能補一點電", "old": "weak-pullup-sharing/" },
+  "watch": ["CLK", "A", "B", "Out", "X"],
+  "params": {
+    "LW": { "label": "弱 PMOS 通道長度", "value": 3, "unit": "um", "min": 0.5, "max": 10, "step": 0.1 },
+    "COUT": { "label": "Out 的電容", "value": 15, "unit": "fF", "min": 5, "max": 60, "step": 1 },
+    "CX": { "label": "X 的電容", "value": 10, "unit": "fF", "min": 1, "max": 40, "step": 1 }
+  },
+  "parts": [
+    { "id": "MPRE", "kind": "pmos", "d": "Out", "g": "CLK", "s": "VDD", "b": "VDD", "w": 1, "l": 0.18 },
+    { "id": "MWEAK", "kind": "pmos", "d": "Out", "g": "0", "s": "VDD", "b": "VDD", "w": 0.25, "l": "{LW}" },
+    { "id": "MA", "kind": "nmos", "d": "Out", "g": "A", "s": "X", "b": "0", "w": 1, "l": 0.18 },
+    { "id": "MB", "kind": "nmos", "d": "X", "g": "B", "s": "F", "b": "0", "w": 1, "l": 0.18 },
+    { "id": "MF", "kind": "nmos", "d": "F", "g": "CLK", "s": "0", "b": "0", "w": 1, "l": 0.18 },
+    { "id": "COUT", "kind": "cap", "p": "Out", "n": "0", "value": "{COUT}" },
+    { "id": "CX", "kind": "cap", "p": "X", "n": "0", "value": "{CX}" }
+  ],
+  "stimuli": [
+    { "id": "VDD", "p": "VDD", "dc": 1.8, "supply": true },
+    { "id": "VCLK", "p": "CLK", "pwl": [["0", 0], ["2n", 0], ["2.05n", 1.8], ["3.95n", 1.8], ["4n", 0], ["6n", 0], ["6.05n", 1.8], ["8.95n", 1.8], ["9n", 0], ["11n", 0]] },
+    { "id": "VA", "p": "A", "pwl": [["0", 0], ["7n", 0], ["7.05n", 1.8], ["9.9n", 1.8], ["9.95n", 0], ["11n", 0]] },
+    { "id": "VB", "p": "B", "dc": 0 }
+  ],
+  "runs": { "tran": { "step": "5p", "stop": "11n" } },
+  "measures": {
+    "y69": { "label": "6.9 ns 的 Out（A 還沒打開）", "of": "v(Out)", "at": "6.9n", "unit": "V", "digits": 3 },
+    "y74": { "label": "7.4 ns 的 Out", "of": "v(Out)", "at": "7.4n", "unit": "V", "digits": 3 },
+    "x74": { "label": "7.4 ns 的 X", "of": "v(X)", "at": "7.4n", "unit": "V", "digits": 3 },
+    "y88": { "label": "8.8 ns 的 Out", "of": "v(Out)", "at": "8.8n", "unit": "V", "digits": 3 },
+    "y95": { "label": "9.5 ns 的 Out（重新預充）", "of": "v(Out)", "at": "9.5n", "unit": "V", "digits": 3 }
+  },
+  "tests": [
+    { "name": "A 沒打開前，Out 維持高", "why": "CLK＝1 但 A＝0，Out 沒有接到 X，也沒有接地的路。", "at": { "LW": 3, "COUT": 15, "CX": 10 }, "expect": { "y69": [1.74, 1.86] } },
+    { "name": "A 打開後 Out 立刻下沉", "why": "15 fF 和 10 fF 分電荷會落在 1.8×15/25＝1.08 V，弱上拉只能再往上補一點，所以 7.4 ns 在 1.08 到 1.24 V。", "at": { "LW": 3, "COUT": 15, "CX": 10 }, "expect": { "y74": [1.08, 1.24], "x74": [1.0, 1.24] } },
+    { "name": "弱上拉慢慢補電，預充才完全恢復", "why": "8.8 ns 要比 7.4 ns 高，但還沒回到 1.8 V；CLK 變 0 後，寬的預充管把 Out 拉回。", "at": { "LW": 3, "COUT": 15, "CX": 10 }, "expect": { "y88": [1.25, 1.65], "y95": [1.74, 1.86] } },
+    { "name": "X 的電容越小，下沉越少", "why": "分走的電荷比較少。", "trend": { "measure": "y74", "param": "CX", "values": [20, 10, 5] } }
+  ],
+  "figures": {
+    "wiring": { "view": "schematic", "large": true, "alt": "預充 PMOS 由 φ 控制。另一顆長通道 PMOS 的閘極接地，也從 VDD 接到 Out。Out 往下依序是 A、B、φ 控制的三顆 NMOS 和地，A 和 B 之間是內部節點 X。", "labels": { "CLK": "φ" }, "names": { "MWEAK": "M弱" } },
+    "wave": { "view": "wave", "rows": true, "alt": "第二次評估時 A 上升而 B 仍低，Out 快速下沉，7.4 ns 約 {y74} V，之後緩升，下一次預充恢復；X 同時被充高。", "traces": ["v(CLK)", "v(A)", "v(B)", "v(Out)", "v(X)"], "window": ["0n", "11n"], "at": ["7.4n"], "labels": { "CLK": "φ" }, "colors": { "v(Out)": "green", "v(X)": "purple" } }
+  }
+}

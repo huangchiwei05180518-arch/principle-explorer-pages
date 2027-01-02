@@ -74,19 +74,25 @@ export function switches(circuit,state,{stages,loose}=analyse(circuit)){
 }
 // 回授：這顆電晶體的閘極由後一級的輸出控制，後一級的輸入又是這顆電晶體所在那一級的輸出，剛好一圈。不是這種接法就報錯，不畫假的線。
 export function feedbackLoop(circuit,id,{stages}=analyse(circuit)){
- const branches=stage=>stage.pull.p.parallel??[], from=stages.find(stage=>branches(stage).some(tree=>tree.part?.id===id)), part=circuit.parts.find(item=>item.id===id), to=stages.find(stage=>stage.out===part?.g);
+ const own=tree=>(tree.series??[tree]).map(item=>item.part), branches=stage=>(stage.pull.p.parallel??[]).map(own), from=stages.find(stage=>branches(stage).some(list=>list.some(item=>item?.id===id))), part=circuit.parts.find(item=>item.id===id), to=stages.find(stage=>stage.out===part?.g);
  const input=to?.pull.n.part?.g;
  if(!from||!to||from===to||input!==from.out||to.pull.p.part?.g!==input||stages.length!==2)throw Error(`${circuit.title}：${id} 沒有和後一級接成一圈，畫不出回授線。`);
- return {part,from,to};
+ return {part,from,to,branch:branches(from).find(list=>list.includes(part))};
 }
-// labels 可以換掉圖上顯示的線名，例如 SB 顯示成 S̄；接線仍照原本的名字。names 換掉元件名。feedback 寫一顆 PMOS，會把它的閘極朝右，用綠線接回後一級的輸出。large=true 時尺寸和元件名一樣大。heads 替每一級寫標題（用輸出的線名指定），並把各級排緊、排成一列，方便左右對照。shown 是課文裡最寬幾 px，字放大到和波形圖差不多。gates=true 改畫閘級圖：反相器畫三角形，傳輸閘畫方塊，輸出接回輸入的線也畫出來。live=true 時加上可點的接腳（給編輯用）；文章裡的靜態圖不加。row 是一列最寬多少，放不下的級排到下一列。
-export function schematicSvg(circuit,{alt,live=false,row=Infinity,labels={},shown=0,gates=false,state,widthUnit,names={},feedback,large=false,heads}={}){
+// labels 可以換掉圖上顯示的線名，例如 SB 顯示成 S̄；接線仍照原本的名字。names 換掉元件名。feedback 寫一顆 PMOS，會把它的閘極朝右，用綠線接回後一級的輸出。large=true 時尺寸和元件名一樣大。title 是整張圖的標題。only 只畫列出的這幾級（用輸出的線名指定），給一份定義裡放兩種接法時分開畫。heads 替每一級寫標題（用輸出的線名指定），並把各級排緊、排成一列，方便左右對照。shown 是課文裡最寬幾 px，字放大到和波形圖差不多。gates=true 改畫閘級圖：反相器畫三角形，傳輸閘畫方塊，輸出接回輸入的線也畫出來。live=true 時加上可點的接腳（給編輯用）；文章裡的靜態圖不加。row 是一列最寬多少，放不下的級排到下一列。
+export function schematicSvg(circuit,{alt,live=false,row=Infinity,labels={},shown=0,gates=false,state,widthUnit,names={},feedback,large=false,heads,title,only}={}){
+ if(only){
+  const {stages}=analyse(circuit), kept=only.map(net=>stages.find(stage=>stage.out===net)??(()=>{throw Error(`${circuit.title}：找不到輸出是 ${net} 的那一級。`);})()), devices=kept.flatMap(stage=>stage.devices), nets=new Set(devices.flatMap(part=>[part.d,part.s]).filter(net=>net!=='0'&&!circuit.supply.includes(net)));
+  circuit={...circuit,parts:circuit.parts.filter(part=>devices.includes(part)||!part.kind.endsWith('mos')&&(nets.has(part.p)||nets.has(part.n)))};
+ }
  const {stages,loose,reasons}=analyse(circuit), loop=latch(circuit,{stages,loose}), pins=[], show=net=>labels[net]??plain(net), logic=state&&switches(circuit,state,{stages,loose});
  // 三顆以上並排的導通狀態圖，輸入名寫在閘極線上面，欄距縮小，手機上字才夠大。
  let tight=false;
- const SMALL=large?14:12, called=part=>names[part.id]??part.id, back=feedback?feedbackLoop(circuit,feedback,{stages}):null;let turn=null;
+ const SMALL=large?14:12, called=part=>names[part.id]??part.id, back=feedback?feedbackLoop(circuit,feedback,{stages}):null, flipped=back?.branch??[];let turn=null;
+ // 通道比最短的長時，多寫一行 L；回授支路裡有長有短時，每顆都寫。
+ const lengths=circuit.parts.filter(part=>part.kind.endsWith('mos')).map(part=>parseFloat(part.spice.l)), shortest=Math.min(...lengths), long=part=>parseFloat(part.spice.l)>shortest, lengthy=part=>long(part)||flipped.includes(part)&&flipped.some(long), lengthOf=part=>`L ${withUnit(parseFloat(part.spice.l),'um')}`;
  // 通道左邊要放閘極和它的線名，右邊要放元件名和尺寸；兩顆並排時至少要隔這麼遠，字才不會疊在一起。
- const sizeOf=part=>large?sized(part).slice(2):sized(part), rightOf=part=>8+Math.max(wide(called(part)),wide(sizeOf(part),SMALL));
+ const sizeOf=part=>large&&!lengthy(part)?sized(part).slice(2):sized(part), rightOf=part=>8+Math.max(wide(called(part)),...[sizeOf(part),...(lengthy(part)?[lengthOf(part)]:[])].map(text=>wide(text,SMALL)));
  // 並排的電容要隔多遠，才放得下名稱和容值。
  const spread=caps=>Math.max(72,...caps.map(part=>Math.ceil(34+Math.max(wide(called(part)),wide(amount(part),SMALL)))));
  // 導通狀態圖：輸入和輸出的線名後面寫 0 或 1，尺寸的位置改寫 ON／OFF；負載電容和內部線名不畫。
@@ -103,19 +109,20 @@ export function schematicSvg(circuit,{alt,live=false,row=Infinity,labels={},show
  // 通道畫在 x，閘極在左邊；top/bottom 是上下兩端接的網路。
  const transistor=(part,x,y,top,bottom,gate=true)=>{
   const upper=part.d===top&&part.s===bottom?'d':'s', lower=upper==='d'?'s':'d', p=part.kind==='pmos', stub=x-48;
-  pin(part,upper,x,y-28);pin(part,lower,x,y+28);pin(part,'g',part===back?.part?x+48:stub,y);
-  // 回授那顆左右翻過來：閘極朝右，名稱和尺寸寫在左邊。閘極的線等後一級畫好再接。
-  if(part===back?.part){
-   turn={x:x+48,y};
+  pin(part,upper,x,y-28);pin(part,lower,x,y+28);pin(part,'g',flipped.includes(part)?x+48:stub,y);
+  // 回授那條支路左右翻過來：閘極朝右，名稱和尺寸寫在左邊。接回授的那顆，閘極的線等後一級畫好再接；同一支路的其他顆照實接。
+  if(flipped.includes(part)){
+   if(part===back.part)turn={x:x+48,y};
    return `<g data-part="${esc(part.id)}">`+wire(top,[x,y-H/2],[x,y-16],[x+18,y-16])+wire(bottom,[x,y+H/2],[x,y+16],[x+18,y+16])+line([[x+18,y-20],[x+18,y+20]],{'stroke-width':3.4,'data-channel':part.id})+line([[x+25,y-14],[x+25,y+14]],{'stroke-width':2.6})
-    +`<circle${attrs({cx:x+30,cy:y,r:4.4,fill:'#fff',stroke:INK,'stroke-width':1.8})}/>`+label(x-8,y-2,called(part),{...end,'font-weight':700})+label(x-8,y+14,sizeOf(part),{...end,'font-size':SMALL,fill:MUTED})+'</g>';
+    +`<circle${attrs({cx:x+30,cy:y,r:4.4,fill:'#fff',stroke:INK,'stroke-width':1.8})}/>`+label(x-8,y-2,called(part),{...end,'font-weight':700})+label(x-8,y+14,sizeOf(part),{...end,'font-size':SMALL,fill:MUTED})+(lengthy(part)?label(x-8,y+29,lengthOf(part),{...end,'font-size':SMALL,fill:MUTED}):'')
+    +(part===back.part?'':part.g==='0'?wire('0',[x+35,y],[x+48,y],[x+48,y+12])+ground(x+48,y+12):wire(part.g,[x+35,y],[x+48,y])+label(x+53,y+5,show(part.g)))+(part===flipped.at(-1)?'':label(x+8,y+H/2+5,show(bottom),{'font-size':SMALL,fill:MUTED}))+'</g>';
   }
   return `<g data-part="${esc(part.id)}">`+wire(top,[x,y-H/2],[x,y-16],[x-18,y-16])+wire(bottom,[x,y+H/2],[x,y+16],[x-18,y+16])
    +line([[x-18,y-20],[x-18,y+20]],{'stroke-width':3.4,'data-channel':part.id})+line([[x-25,y-14],[x-25,y+14]],{'stroke-width':2.6})
    +(p?`<circle${attrs({cx:x-30,cy:y,r:4.4,fill:'#fff',stroke:INK,'stroke-width':1.8})}/>`:'')+wire(part.g,[stub,y],[p?x-35:x-25,y])
    +`<path class="flow" data-flow="${esc(part.id)}" data-upper="${upper}"${attrs({d:`M${x} ${y-H/2+2}V${y-16}H${x-12}V${y+16}H${x}V${y+H/2-2}`,fill:'none',stroke:'none'})}/>`
    +(logic?.on.get(part.id)?line([[x,y-16],[x-18,y-16],[x-18,y+16],[x,y+16]],{stroke:p?COLORS.green:COLORS.orange,'stroke-width':5,'data-on':part.id}):'')
-   +label(x+8,y-2,called(part),{'font-weight':700})+(logic?label(x+8,y+14,logic.on.get(part.id)?'ON':'OFF',logic.on.get(part.id)?{'font-size':tight?14:13,'font-weight':700,fill:p?COLORS.green:COLORS.orange}:{'font-size':tight?14:13,fill:MUTED}):widthUnit?label(x+8,y+15,relative(part)):label(x+8,y+14,sizeOf(part),{'font-size':SMALL,fill:MUTED}))
+   +label(x+8,y-2,called(part),{'font-weight':700})+(logic?label(x+8,y+14,logic.on.get(part.id)?'ON':'OFF',logic.on.get(part.id)?{'font-size':tight?14:13,'font-weight':700,fill:p?COLORS.green:COLORS.orange}:{'font-size':tight?14:13,fill:MUTED}):widthUnit?label(x+8,y+15,relative(part)):label(x+8,y+14,sizeOf(part),{'font-size':SMALL,fill:MUTED})+(lengthy(part)?label(x+8,y+29,lengthOf(part),{'font-size':SMALL,fill:MUTED}):''))
    +(gate?part.g==='0'?wire('0',[stub,y],[stub,y+12])+ground(stub,y+12):tight?label(x-34,y-9,named(part.g),end):label(stub-5,y+5,named(part.g),end):'')+'</g>';
  };
  // 閘級圖：上排由左到右是 D、傳輸閘、X、反相器、反相器、Q；下排由右到左是回授的反相器和傳輸閘，再往上接回 X。
@@ -184,8 +191,9 @@ export function schematicSvg(circuit,{alt,live=false,row=Infinity,labels={},show
  const shared=(a,b,before)=>nets(a).find(net=>net!==before&&nets(b).includes(net));
  let body='',x=0,height=0,widest=0,base0=0;
  // 平台頁先放閘級圖看整圈回授，下面再畫每顆電晶體，接腳可以改。
+ if(title){body+=label(12,20,title,{'font-weight':700});base0=height=22;}
  if(loop){const {art,...area}=overview(loop);body+=art;widest=area.width;base0=height=area.height+8;}
- const attached=new Set(), grounded=net=>logic?[]:circuit.parts.filter(part=>part.kind==='cap'&&!attached.has(part)&&(part.p===net&&part.n==='0'||part.n===net&&part.p==='0'));
+ const attached=new Set(), grounded=net=>logic||widthUnit?[]:circuit.parts.filter(part=>part.kind==='cap'&&!attached.has(part)&&(part.p===net&&part.n==='0'||part.n===net&&part.p==='0'));
  // 從 (ox,from) 往下畫一顆接地電容。
  const hang=(part,net,ox,from)=>{
   attached.add(part);
@@ -199,7 +207,7 @@ export function schematicSvg(circuit,{alt,live=false,row=Infinity,labels={},show
   tight=logic?w>2:large&&w>1;
   const own=[...leaves(stage.pull.p),...leaves(stage.pull.n)], single=stage.pull.p.part&&stage.pull.n.part&&stage.pull.p.part.g===stage.pull.n.part.g;
   // 翻面的那顆左邊是字、右邊是閘極，和左鄰之間只要放得下兩邊的字。
-  const upright=own.filter(part=>part!==back?.part), left=Math.max(...upright.map(leftOf)), facing=upright.length<own.length?Math.ceil(Math.max(...leaves(stage.pull.p).filter(part=>upright.includes(part)).map(rightOf))+rightOf(back.part)+6):0;
+  const upright=own.filter(part=>!flipped.includes(part)), left=Math.max(...upright.map(leftOf)), facing=upright.length<own.length?Math.ceil(Math.max(...leaves(stage.pull.p).filter(part=>upright.includes(part)).map(rightOf))+Math.max(...flipped.map(rightOf))+(flipped.some(lengthy)?14:6)):0;
   W=w>1?Math.max(tight?100:128,Math.ceil(left+Math.max(...upright.map(part=>tight&&!large?8+Math.max(28,wide(part.id)):rightOf(part)))+6),facing):128;
   const edge=Math.max(heads?0:tight?14:28,Math.ceil(left+(single?16:0)+4-W/2));
   if(x&&!heads&&(back||x+edge+w*W+(w>1?8:24)+caps.length*step+44>row)){x=0;base0=height;}
@@ -298,7 +306,7 @@ export function schematicSvg(circuit,{alt,live=false,row=Infinity,labels={},show
   body+=part;height=Math.ceil(y)+4;
  }
  // 其餘元件：一排四個，每個接腳旁寫出接到哪條線。
- const rest=[...(through?[]:loose),...circuit.parts.filter(part=>!logic&&!part.kind.endsWith('mos')&&!attached.has(part))];
+ const rest=[...(through?[]:loose),...circuit.parts.filter(part=>!logic&&!(widthUnit&&part.kind==='cap')&&!part.kind.endsWith('mos')&&!attached.has(part))];
  const mos=rest.filter(part=>part.kind.endsWith('mos')), middleAt=Math.max(72,...mos.map(part=>Math.ceil(leftOf(part)+4))), pitch=Math.max(124,...mos.map(part=>Math.ceil(middleAt+rightOf(part)+2)));
  const columns=Math.max(pitch>124?2:3,Math.floor(Math.max(widest,340)/pitch)), base=height?height+14:10;
  rest.forEach((part,index)=>{
@@ -313,7 +321,7 @@ export function schematicSvg(circuit,{alt,live=false,row=Infinity,labels={},show
    pin(part,'p',cx,y-28);pin(part,'n',cx,y+28);
   }
  });
- const width=Math.max(widest,rest.length?Math.min(rest.length,columns)*pitch+14:0,300);
+ const width=Math.max(widest,rest.length?Math.min(rest.length,columns)*pitch+14:0,title?Math.ceil(24+wide(title)):300);
  height=rest.length?base+Math.ceil(rest.length/columns)*138+4:Math.max(height,60);
  return {svg:sheet(width,height,alt??circuit.title+'的電路圖',body+pins.join(''),shown?Math.min(shown,width*4/3):width),reasons,stages,wires,pins:pinned,ports};
 }

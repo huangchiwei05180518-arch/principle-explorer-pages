@@ -1,0 +1,65 @@
+{
+  "v": 1,
+  "id": "split-keeper",
+  "title": "單顆與串聯 keeper",
+  "note": "XA、YA 那組用單顆長通道 keeper，XB、YB 那組拆成限流和回授兩顆，其餘相同。A 在 2 ns 變成 1。",
+  "use": "teach-180-27c@1",
+  "lesson": { "page": "dynamic-charge-sharing/#a5-fig834-enhanced-keeper", "title": "把 keeper 分成兩顆", "old": "enhanced-keeper/" },
+  "watch": ["CLK", "A", "XA", "XB", "YA", "YB"],
+  "params": {
+    "WK": { "label": "keeper 寬度", "value": 0.5, "unit": "um", "min": 0.2, "max": 2, "step": 0.05 },
+    "LA": { "label": "單顆 keeper 長度", "value": 1.8, "unit": "um", "min": 0.18, "max": 4, "step": 0.02 },
+    "LB": { "label": "限流 PMOS 長度", "value": 1.62, "unit": "um", "min": 0.18, "max": 4, "step": 0.02 },
+    "CX": { "label": "X 的電容", "value": 18, "unit": "fF", "min": 5, "max": 60, "step": 1 },
+    "CY": { "label": "Y 的電容", "value": 7, "unit": "fF", "min": 2, "max": 40, "step": 1 }
+  },
+  "parts": [
+    { "id": "MPA", "kind": "pmos", "d": "XA", "g": "CLK", "s": "VDD", "b": "VDD", "w": 0.5, "l": 0.18 },
+    { "id": "MDA", "kind": "nmos", "d": "XA", "g": "A", "s": "FA", "b": "0", "w": 1, "l": 0.18 },
+    { "id": "MFA", "kind": "nmos", "d": "FA", "g": "CLK", "s": "0", "b": "0", "w": 1, "l": 0.18 },
+    { "id": "MIPA", "kind": "pmos", "d": "YA", "g": "XA", "s": "VDD", "b": "VDD", "w": 1.5, "l": 0.18 },
+    { "id": "MINA", "kind": "nmos", "d": "YA", "g": "XA", "s": "0", "b": "0", "w": 0.5, "l": 0.18 },
+    { "id": "MKA", "kind": "pmos", "d": "XA", "g": "YA", "s": "VDD", "b": "VDD", "w": "{WK}", "l": "{LA}" },
+    { "id": "CXA", "kind": "cap", "p": "XA", "n": "0", "value": "{CX}" },
+    { "id": "CYA", "kind": "cap", "p": "YA", "n": "0", "value": "{CY}" },
+    { "id": "MPB", "kind": "pmos", "d": "XB", "g": "CLK", "s": "VDD", "b": "VDD", "w": 0.5, "l": 0.18 },
+    { "id": "MDB", "kind": "nmos", "d": "XB", "g": "A", "s": "FB", "b": "0", "w": 1, "l": 0.18 },
+    { "id": "MFB", "kind": "nmos", "d": "FB", "g": "CLK", "s": "0", "b": "0", "w": 1, "l": 0.18 },
+    { "id": "MIPB", "kind": "pmos", "d": "YB", "g": "XB", "s": "VDD", "b": "VDD", "w": 1.5, "l": 0.18 },
+    { "id": "MINB", "kind": "nmos", "d": "YB", "g": "XB", "s": "0", "b": "0", "w": 0.5, "l": 0.18 },
+    { "id": "MLB", "kind": "pmos", "d": "K", "g": "0", "s": "VDD", "b": "VDD", "w": "{WK}", "l": "{LB}" },
+    { "id": "MKB", "kind": "pmos", "d": "XB", "g": "YB", "s": "K", "b": "VDD", "w": "{WK}", "l": 0.18 },
+    { "id": "CXB", "kind": "cap", "p": "XB", "n": "0", "value": "{CX}" },
+    { "id": "CYB", "kind": "cap", "p": "YB", "n": "0", "value": "{CY}" }
+  ],
+  "stimuli": [
+    { "id": "VDD", "p": "VDD", "dc": 1.8, "supply": true },
+    { "id": "VCLK", "p": "CLK", "pwl": [["0", 0], ["1n", 0], ["1.02n", 1.8], ["5n", 1.8], ["5.02n", 0], ["6n", 0]] },
+    { "id": "VA", "p": "A", "pwl": [["0", 0], ["2n", 0], ["2.02n", 1.8], ["4.8n", 1.8], ["4.82n", 0], ["6n", 0]] }
+  ],
+  "runs": { "tran": { "step": "2p", "stop": "6n" } },
+  "measures": {
+    "xa1": { "label": "1.8 ns 的 XA", "of": "v(XA)", "at": "1.8n", "unit": "V", "digits": 3 },
+    "ya1": { "label": "1.8 ns 的 YA", "of": "v(YA)", "at": "1.8n", "unit": "V", "digits": 3 },
+    "xb1": { "label": "1.8 ns 的 XB", "of": "v(XB)", "at": "1.8n", "unit": "V", "digits": 3 },
+    "yb1": { "label": "1.8 ns 的 YB", "of": "v(YB)", "at": "1.8n", "unit": "V", "digits": 3 },
+    "xa2": { "label": "4.5 ns 的 XA", "of": "v(XA)", "at": "4.5n", "unit": "V", "digits": 3 },
+    "ya2": { "label": "4.5 ns 的 YA", "of": "v(YA)", "at": "4.5n", "unit": "V", "digits": 3 },
+    "xb2": { "label": "4.5 ns 的 XB", "of": "v(XB)", "at": "4.5n", "unit": "V", "digits": 3 },
+    "yb2": { "label": "4.5 ns 的 YB", "of": "v(YB)", "at": "4.5n", "unit": "V", "digits": 3 },
+    "xa3": { "label": "5.8 ns 的 XA", "of": "v(XA)", "at": "5.8n", "unit": "V", "digits": 3 },
+    "ya3": { "label": "5.8 ns 的 YA", "of": "v(YA)", "at": "5.8n", "unit": "V", "digits": 3 },
+    "xb3": { "label": "5.8 ns 的 XB", "of": "v(XB)", "at": "5.8n", "unit": "V", "digits": 3 },
+    "yb3": { "label": "5.8 ns 的 YB", "of": "v(YB)", "at": "5.8n", "unit": "V", "digits": 3 }
+  },
+  "tests": [
+    { "name": "A＝0 時兩種接法都守住 X", "why": "沒有接地的路。門檻照舊實驗頁：高於 1.65 V 算高，低於 0.15 V 算低。", "expect": { "xa1": [1.65, 1.85], "ya1": [-0.05, 0.15], "xb1": [1.65, 1.85], "yb1": [-0.05, 0.15] } },
+    { "name": "A＝1 時兩種接法都能放電", "why": "下拉比 keeper 強，X 放低、Y 升高後 keeper 關閉。門檻同上。", "expect": { "xa2": [-0.05, 0.15], "ya2": [1.65, 1.85], "xb2": [-0.05, 0.15], "yb2": [1.65, 1.85] } },
+    { "name": "重新預充後都恢復", "why": "CLK＝0 時預充管把 X 拉高，Y 回到低。門檻同上。", "expect": { "xa3": [1.65, 1.85], "ya3": [-0.05, 0.15], "xb3": [1.65, 1.85], "yb3": [-0.05, 0.15] } }
+  ],
+  "figures": {
+    "single": { "view": "schematic", "large": true, "only": ["XA", "YA"], "title": "(a) 單顆 keeper", "feedback": "MKA", "labels": { "CLK": "φ", "XA": "X", "YA": "Y", "FA": "F" }, "names": { "MPA": "MP", "MDA": "MA", "MFA": "MF", "MIPA": "MIP", "MINA": "MIN", "CXA": "CX", "CYA": "CY", "MKA": "Mkeep" }, "alt": "單顆 keeper：一顆長通道 PMOS 從 VDD 接到 X，閘極由反相器輸出 Y 控制。" },
+    "series": { "view": "schematic", "large": true, "only": ["XB", "YB"], "title": "(b) 串聯 keeper", "feedback": "MKB", "labels": { "CLK": "φ", "XB": "X", "YB": "Y", "FB": "F" }, "names": { "MPB": "MP", "MDB": "MA", "MFB": "MF", "MIPB": "MIP", "MINB": "MIN", "CXB": "CX", "CYB": "CY", "MKB": "Mkeep", "MLB": "M限流" }, "alt": "串聯 keeper：從 VDD 經閘極接地的長通道 PMOS 到 K，再經 Y 控制的短通道 PMOS 到 X。" },
+    "wave": { "view": "wave", "rows": true, "alt": "兩種 keeper 使用相同的 A 與時鐘；A 低時 X 維持高，A 高後 X 降低、Y 上升；串聯型另可觀察兩顆 PMOS 之間的 K。", "traces": ["v(CLK)", "v(A)", "v(XA)", "v(XB)", "v(YA)", "v(YB)", "v(K)"], "window": ["0n", "6n"], "at": ["1.8n", "4.5n", "5.8n"], "labels": { "CLK": "φ", "XA": "X單", "XB": "X串", "YA": "Y單", "YB": "Y串" }, "colors": { "v(XA)": "green", "v(YA)": "green", "v(XB)": "purple", "v(YB)": "purple", "v(K)": "orange" } }
+  }
+}
