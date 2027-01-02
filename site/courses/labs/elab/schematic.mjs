@@ -1,13 +1,16 @@
 // 由定義自動畫電路圖。認得的 CMOS 級用導線畫；其餘元件逐個畫出，靠網路名稱相連。
 import {KINDS,PIN_NAMES,withUnit} from './definition.mjs';
 import {analyse} from './topology.mjs';
-import {attrs,dot,esc,label,line,rect,sheet,INK,MUTED} from './svg.mjs';
-const W=128,H=84,middle={'text-anchor':'middle'},end={'text-anchor':'end'};
+import {attrs,dot,esc,label,line,rect,sheet,wide,INK,MUTED} from './svg.mjs';
+const H=84,middle={'text-anchor':'middle'},end={'text-anchor':'end'};
 const amount=part=>withUnit(parseFloat(part.spice.value),part.kind==='res'?part.spice.value.endsWith('k')?'kohm':'ohm':part.spice.value.endsWith('p')?'pF':'fF');
-const show=net=>net==='0'?'地':net;
+const show=net=>net==='0'?'地':net, sized=part=>`W ${withUnit(parseFloat(part.spice.w),'um')}`;
+// 通道左邊要放閘極和它的線名，右邊要放元件名和尺寸；兩顆並排時至少要隔這麼遠，字才不會疊在一起。
+const leftOf=part=>53+wide(show(part.g)), rightOf=part=>8+Math.max(wide(part.id),wide(sized(part),12));
 // live=true 時加上可點的接腳（給編輯用）；文章裡的靜態圖不加。row 是一列最寬多少，放不下的級排到下一列。
 export function schematicSvg(circuit,{alt,live=false,row=Infinity}={}){
  const {stages,loose,reasons}=analyse(circuit), pins=[];
+ let W=128;
  const wire=(net,...points)=>line(points,{'data-net':net});
  const pin=(part,name,x,y)=>{if(live)pins.push(`<g class="pin" tabindex="0" role="button" data-pin="${esc(part.id+'.'+name)}" aria-label="${esc(`${part.id} ${PIN_NAMES[name]}，接 ${show(part[name])}`)}"><circle${attrs({cx:x,cy:y,r:15,fill:'transparent'})}/><circle class="pin-dot"${attrs({cx:x,cy:y,r:4.5})}/></g>`);};
  const ground=(x,y)=>line([[x-10,y],[x+10,y]])+line([[x-6,y+5],[x+6,y+5]])+line([[x-2,y+10],[x+2,y+10]]);
@@ -19,7 +22,7 @@ export function schematicSvg(circuit,{alt,live=false,row=Infinity}={}){
    +line([[x-18,y-20],[x-18,y+20]],{'stroke-width':3.4,'data-channel':part.id})+line([[x-25,y-14],[x-25,y+14]],{'stroke-width':2.6})
    +(p?`<circle${attrs({cx:x-30,cy:y,r:4.4,fill:'#fff',stroke:INK,'stroke-width':1.8})}/>`:'')+wire(part.g,[stub,y],[p?x-35:x-25,y])
    +`<path class="flow" data-flow="${esc(part.id)}" data-upper="${upper}"${attrs({d:`M${x} ${y-H/2+2}V${y-16}H${x-12}V${y+16}H${x}V${y+H/2-2}`,fill:'none',stroke:'none'})}/>`
-   +label(x+8,y-2,part.id,{'font-weight':700})+label(x+8,y+14,`W ${withUnit(parseFloat(part.spice.w),'um')}`,{'font-size':12,fill:MUTED})
+   +label(x+8,y-2,part.id,{'font-weight':700})+label(x+8,y+14,sized(part),{'font-size':12,fill:MUTED})
    +(gate?label(stub-5,y+5,show(part.g),end):'')+'</g>';
  };
  const size=tree=>{
@@ -47,7 +50,7 @@ export function schematicSvg(circuit,{alt,live=false,row=Infinity}={}){
   const span=[Math.min(cx,centers[0]),Math.max(cx,centers.at(-1))];
   return body+wire(top,[span[0],y],[span[1],y])+wire(bottom,[span[0],y+h*H],[span[1],y+h*H])+dot(cx,y)+dot(cx,y+h*H);
  }
- const nets=tree=>tree.part?[tree.part.d,tree.part.s]:(tree.series??tree.parallel).flatMap(nets);
+ const leaves=tree=>tree.part?[tree.part]:(tree.series??tree.parallel).flatMap(leaves), nets=tree=>tree.part?[tree.part.d,tree.part.s]:(tree.series??tree.parallel).flatMap(nets);
  const shared=(a,b,before)=>nets(a).find(net=>net!==before&&nets(b).includes(net));
  let body='',x=0,height=0,widest=0,base0=0;
  const attached=new Set(), grounded=net=>circuit.parts.filter(part=>part.kind==='cap'&&!attached.has(part)&&(part.p===net&&part.n==='0'||part.n===net&&part.p==='0'));
@@ -61,9 +64,12 @@ export function schematicSvg(circuit,{alt,live=false,row=Infinity}={}){
  };
  for(const stage of stages){
   const [pw,ph]=size(stage.pull.p),[nw,nh]=size(stage.pull.n), w=Math.max(pw,nw), caps=grounded(stage.out);
-  if(x&&x+28+w*W+(w>1?8:24)+caps.length*72+44>row){x=0;base0=height;}
-  const cx=x+28+w*W/2, top=base0+34, mid=top+ph*H, out=mid+14, low=out+14+nh*H;
-  const single=stage.pull.p.part&&stage.pull.n.part&&stage.pull.p.part.g===stage.pull.n.part.g;
+  const own=[...leaves(stage.pull.p),...leaves(stage.pull.n)], single=stage.pull.p.part&&stage.pull.n.part&&stage.pull.p.part.g===stage.pull.n.part.g;
+  const left=Math.max(...own.map(leftOf));
+  W=w>1?Math.max(128,Math.ceil(left+Math.max(...own.map(rightOf))+6)):128;
+  const edge=Math.max(28,Math.ceil(left+(single?16:0)+4-W/2));
+  if(x&&x+edge+w*W+(w>1?8:24)+caps.length*72+44>row){x=0;base0=height;}
+  const cx=x+edge+w*W/2, top=base0+34, mid=top+ph*H, out=mid+14, low=out+14+nh*H;
   body+=line([[cx-26,top],[cx+26,top]],{'stroke-width':3,'data-net':stage.high})+label(cx,top-9,show(stage.high),middle)
    +draw(stage.pull.p,cx,top,stage.high,stage.out,!single)+wire(stage.out,[cx,mid],[cx,out+14])+draw(stage.pull.n,cx,out+14,stage.out,'0',!single)+wire('0',[cx,low],[cx,low+8])+ground(cx,low+8);
   if(single){
@@ -88,13 +94,14 @@ export function schematicSvg(circuit,{alt,live=false,row=Infinity}={}){
    if(held.length)body+=wire(net,[cx,node],[side+held.length*72-42,node])+dot(cx,node)+held.map((part,i)=>hang(part,net,side+30+i*72,node)).join('');
    ox=Math.max(ox,side+held.length*72);
   });
-  x=ox+44;widest=Math.max(widest,x);height=Math.max(height,low+30);
+  x=ox+Math.max(44,Math.ceil(18+wide(show(stage.out))));widest=Math.max(widest,x);height=Math.max(height,low+30);
  }
  // 其餘元件：一排四個，每個接腳旁寫出接到哪條線。
  const rest=[...loose,...circuit.parts.filter(part=>!part.kind.endsWith('mos')&&!attached.has(part))];
- const columns=Math.max(3,Math.floor(Math.max(widest,340)/124)), base=height?height+14:10;
+ const mos=rest.filter(part=>part.kind.endsWith('mos')), middleAt=Math.max(72,...mos.map(part=>Math.ceil(leftOf(part)+4))), pitch=Math.max(124,...mos.map(part=>Math.ceil(middleAt+rightOf(part)+2)));
+ const columns=Math.max(pitch>124?2:3,Math.floor(Math.max(widest,340)/pitch)), base=height?height+14:10;
  rest.forEach((part,index)=>{
-  const cx=(index%columns)*124+72, y=base+Math.floor(index/columns)*138+66;
+  const cx=(index%columns)*pitch+middleAt, y=base+Math.floor(index/columns)*138+66;
   if(part.kind.endsWith('mos')){
    const top=part.kind==='pmos'?'s':'d', bottom=top==='s'?'d':'s';
    body+=transistor(part,cx,y,part[top],part[bottom])+label(cx,y-H/2-6,show(part[top]),middle)+label(cx,y+H/2+15,show(part[bottom]),middle);
@@ -105,7 +112,7 @@ export function schematicSvg(circuit,{alt,live=false,row=Infinity}={}){
    pin(part,'p',cx,y-28);pin(part,'n',cx,y+28);
   }
  });
- const width=Math.max(widest,rest.length?Math.min(rest.length,columns)*124+14:0,300);
+ const width=Math.max(widest,rest.length?Math.min(rest.length,columns)*pitch+14:0,300);
  height=rest.length?base+Math.ceil(rest.length/columns)*138+4:Math.max(height,60);
  return {svg:sheet(width,height,alt??circuit.title+'的電路圖',body+pins.join('')),reasons,stages};
 }

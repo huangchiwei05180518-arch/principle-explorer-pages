@@ -6,7 +6,8 @@ import {createRequire} from 'node:module';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {startEngine} from '../../site/courses/labs/cmos/spice-core.mjs';
-import {encode, flatten, resolve} from '../../site/courses/labs/elab/definition.mjs';
+import {caseKeys, encode, flatten, resolve} from '../../site/courses/labs/elab/definition.mjs';
+import {schematicSvg} from '../../site/courses/labs/elab/schematic.mjs';
 import {transient} from '../../site/courses/labs/elab/simulate.mjs';
 import {decks, digest} from './compare-engines.mjs';
 
@@ -26,7 +27,8 @@ const root = `http://127.0.0.1:${server.address().port}${base}`, lab = root + '/
 const browser = await playwright.chromium.launch();
 let failed = 0, passed = 0;
 const check = (name, condition, detail = '') => { condition ? passed++ : failed++; if (!condition) console.log(`  FAIL ${name} ${detail}`); };
-const ready = page => page.waitForFunction(() => /已由 ngspice|未完成|沒有啟動/.test(document.querySelector('#status').textContent), null, {timeout: 20000});
+// 剛點連結時新頁可能還沒出來，#status 不在就繼續等，逾時才算失敗。
+const ready = page => page.waitForFunction(() => /已由 ngspice|未完成|沒有啟動/.test(document.querySelector('#status')?.textContent), null, {timeout: 20000});
 const overflow = page => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 const text = (page, selector) => page.locator(selector).innerText();
 const slide = async (page, id, value) => { await page.locator('#p-' + id).evaluate((node, next) => { node.value = next; node.dispatchEvent(new Event('input', {bubbles: true})); }, value); await page.waitForTimeout(150); await ready(page); };
@@ -43,10 +45,14 @@ const nand = {v: 1, id: 'nand2', title: 'NAND2', use: 'teach-180@1',
   stimuli: [{id: 'VDD', p: 'VDD', dc: 1.8, supply: true}, {id: 'VA', p: 'A', pulse: {lo: 0, hi: 1.8, delay: '1n', rise: '80p', fall: '80p', width: '3n', period: '7n'}}, {id: 'VB', p: 'B', dc: 1.8}],
   runs: {tran: {step: '5p', stop: '7n'}}, tests: [{name: '真值表', why: 'NAND：兩個輸入都是 1 才輸出 0。', vectors: [[0, 0, 1], [0, 1, 1], [1, 0, 1], [1, 1, 0]].map(([A, B, Y]) => ({A, B, Y}))}]};
 
+// 課文波形圖：桌面寬 480、刻度字 16；手機跟著欄寬縮：320 px 的課文欄寬 288，字是 9.6。
+const sizes = page => page.evaluate(() => [...document.querySelectorAll('[data-elab] > svg')].filter(svg => svg.querySelector('[data-trace]')).map(svg => { const box = svg.getBoundingClientRect(), scale = box.width / svg.viewBox.baseVal.width; return {width: box.width, room: svg.parentElement.clientWidth, font: Math.min(...[...svg.querySelectorAll('text')].map(node => parseFloat(getComputedStyle(node).fontSize))) * scale, off: Math.abs(box.left + box.width / 2 - svg.parentElement.getBoundingClientRect().left - svg.parentElement.clientWidth / 2)}; }));
+const fits = (list, count, width) => list.length === count && list.every(item => item.off < 1 && (width === 1280 ? Math.abs(item.width - 480) < .5 && Math.abs(item.font - 16) < .1 : Math.abs(item.width - Math.min(480, item.room)) < .5 && item.font >= 9.5));
 async function walk(width) {
   const lost = [], ok = (name, condition, detail) => { check(name, condition, detail); if (!condition) lost.push(name); }, page = await open(width), act = selector => width < 700 ? page.tap(selector) : page.click(selector), tab = async name => { if (await page.locator(`[data-view=${name}]`).isVisible()) await act(`[data-view=${name}]`); };
   await page.goto(article);
   ok('文章兩張平台圖', await page.locator('#measured-delay svg[role=img]').count() === 2);
+  ok('文章圖寬與字級', fits(await sizes(page), 2, width), JSON.stringify(await sizes(page)));
   ok('文章橫溢', await overflow(page) <= 0, await overflow(page)); await snap(page, `article-${width}`);
   await page.getByRole('link', {name: '動手改這個電路'}).click(); await ready(page);
   ok('從文章帶入 80 fF', /144\.3 ps/.test(await text(page, '#measures')) && /80 fF/.test(await text(page, '#status')), await text(page, '#measures'));
@@ -161,6 +167,18 @@ async function engines() { // 瀏覽器 Worker 與 Node 的全部網表
   const same = results.filter((result, index) => digest({...result, data: result.data.map(column => ({...column, values: column.values.map(value => value === '-0' ? -0 : value)}))}) === expected[index]).length;
   check('全部網表在瀏覽器 Worker 與原版引擎相同', same === decks.length, `${same}/${decks.length}`); console.log(`瀏覽器 Worker 對原版引擎：${same}/${decks.length} 逐位元相同`);
 }
+// 電路圖的字不能疊在一起，也不能超出圖框。現有定義全部畫過，再加三個線名長、尺寸長的電路。
+async function spacing() {
+  const cmos = (id, kind, d, g, s, w) => ({id, kind, d, g, s, b: kind === 'pmos' ? 'VDD' : '0', w, l: .18}), circuit = (parts, inputs) => ({v: 1, id: 'sample', title: 'sample', use: 'teach-180@1', parts, stimuli: [{id: 'VDD', p: 'VDD', dc: 1.8, supply: true}, ...inputs.map(net => ({id: 'V' + net, p: net, dc: 0}))], runs: {tran: {step: '5p', stop: '1n'}}});
+  const samples = [['NAND，一個輸入接 VDD', circuit([cmos('M3', 'pmos', 'Q', 'PHIB', 'VDD', 14.536964), cmos('M4', 'pmos', 'Q', 'VDD', 'VDD', 14.536964), cmos('M5', 'nmos', 'Q', 'PHIB', 'X', 2), cmos('M6', 'nmos', 'X', 'VDD', '0', 2)], ['PHIB'])],
+    ['反相器，線名長', circuit([cmos('M1', 'pmos', 'CLKOUT', 'CLKBAR', 'VDD', 2), cmos('M2', 'nmos', 'CLKOUT', 'CLKBAR', '0', 1)], ['CLKBAR'])], ['傳輸閘', circuit([cmos('MN1', 'nmos', 'YN', 'VDD', 'D', 1), cmos('MN2', 'nmos', 'YT', 'VDD', 'D', 1), cmos('MP2', 'pmos', 'YT', '0', 'D', 2)], ['D'])]];
+  for (const file of readdirSync(path.join(site, 'courses/labs/elab/defs'))) { const def = JSON.parse(readFileSync(path.join(site, 'courses/labs/elab/defs', file), 'utf8')); for (const key of def.cases ? caseKeys(def) : [undefined]) samples.push([`${def.id} ${key ?? ''}`, def, key]); }
+  const page = await open(1280), sheets = samples.flatMap(([name, def, key]) => [Infinity, 360].map(row => [`${name} ${row === 360 ? '窄版' : '寬版'}`, schematicSvg(resolve(def, {}, key), {row}).svg]));
+  await page.setContent(sheets.map(([, svg]) => svg.replace('max-width:100%', '')).join(''));
+  const found = await page.evaluate(() => [...document.querySelectorAll('svg')].map(svg => { const frame = svg.getBoundingClientRect(), list = [...svg.querySelectorAll('text')].map(node => [node.textContent, node.getBoundingClientRect()]); return list.flatMap(([text, a], i) => [...(a.left < frame.left || a.right > frame.right || a.top < frame.top || a.bottom > frame.bottom ? [text + ' 超出'] : []), ...list.slice(i + 1).filter(([, b]) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 5).map(([other]) => text + '×' + other)]); }));
+  found.forEach((list, index) => check(`電路圖文字 ${sheets[index][0]}`, !list.length, list.join('、'))); await page.context().close();
+  console.log(`電路圖文字：${found.some(list => list.length) ? '有失敗' : '通過'}（${sheets.length} 張）`);
+}
 // 批 2 前四課：課文 → 平台，每個條件的讀值，測項，返回連結，對照，改接線，JS 關閉。
 const lessons = [
   {page: 'nand-nor', figures: 4, numbers: ['1.35', '5.2', '14.6'], labs: {'nand-order': {'a-last': '下降延遲 80.6 ps', 'b-last': '下降延遲 75.4 ps', 'a-last-cx': '下降延遲 77.5 ps', 'b-last-cx': '下降延遲 92.1 ps 輸入上升前的 X 1.35 V'}}},
@@ -174,6 +192,7 @@ async function lesson(item, width) {
   const squeeze = async where => { const extra = await overflow(page); ok(where + '橫溢', extra <= 0, extra); };
   await page.goto(url);
   ok('課文圖都看得到', await page.locator('[data-elab] > svg[role=img]:visible').count() === item.figures, await page.locator('[data-elab] > svg[role=img]:visible').count());
+  ok('課文圖寬與字級', fits(await sizes(page), item.figures, width), JSON.stringify(await sizes(page)));
   ok('課文數字', String(await seen(page)) === String(item.numbers), await seen(page)); await squeeze('課文');
   if (shots) for (const [index, figure] of (await page.locator('[data-elab]').all()).entries()) await figure.screenshot({path: path.join(shots, `${item.page}-figure${index + 1}-${width}.png`)});
   for (const [id, cases] of Object.entries(item.labs)) {
@@ -275,7 +294,7 @@ async function pending(id, width) {
   console.log(`運算等待中 ${id} ${width}px：${lost.length ? '有失敗' : '通過'}`);
 }
 const waiting = readdirSync(path.join(site, 'courses/labs/elab/defs')).map(file => file.slice(0, -5)).flatMap(id => [1280, 390, 320].map(width => pending(id, width)));
-const jobs = [...waiting, walk(1280), walk(390), walk(320), fallbacks(), engines()];
+const jobs = [...waiting, walk(1280), walk(390), walk(320), fallbacks(), engines(), spacing()];
 jobs.push(...[1280, 390, 320].map(existing), retreats(), oldPages(), ...lessons.flatMap(item => [1280, 390, 320].map(width => lesson(item, width))));
 for (const outcome of await Promise.allSettled(jobs)) if (outcome.status === 'rejected') check('流程中斷', false, outcome.reason.message.split('\n')[0]);
 await browser.close(); server.close();

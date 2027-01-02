@@ -2,11 +2,12 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runDeck, simulate} from '../../site/courses/labs/cmos/spice-session.mjs';
-import {bindingsOf, compareBindings, expected} from './bindings.mjs';
+import {bindingsOf, compareBindings, expected, leftovers, waiting} from './bindings.mjs';
 import {caseKeys, decode, encode, flatten, resolve} from '../../site/courses/labs/elab/definition.mjs';
 import {checkLayout, layoutSvg, planLayout} from '../../site/courses/labs/elab/layout.mjs';
 import {schematicSvg} from '../../site/courses/labs/elab/schematic.mjs';
 import {measure, runTests, transient} from '../../site/courses/labs/elab/simulate.mjs';
+import {thin} from '../../site/courses/labs/elab/svg.mjs';
 import {waveSvg} from '../../site/courses/labs/elab/wave.mjs';
 
 console.error = console.info = () => {};
@@ -20,6 +21,13 @@ const table = (inputs, logic) => Array.from({length: 2 ** inputs.length}, (_, i)
 const nand = gate([['P1', 'Y', 'A', 'VDD'], ['P2', 'Y', 'B', 'VDD'], ['N1', 'Y', 'A', 'X'], ['N2', 'X', 'B', '0']], ['A', 'B'], table(['A', 'B'], row => !(row.A && row.B)));
 const nor = gate([['P1', 'M', 'A', 'VDD'], ['P2', 'Y', 'B', 'M'], ['N1', 'Y', 'A', '0'], ['N2', 'Y', 'B', '0']], ['A', 'B'], table(['A', 'B'], row => !(row.A || row.B)));
 const aoi = gate([['P1', 'M', 'A', 'VDD'], ['P2', 'M', 'B', 'VDD'], ['P3', 'Y', 'C', 'M'], ['P4', 'Y', 'D', 'M'], ['N1', 'Y', 'A', 'X1'], ['N2', 'X1', 'B', '0'], ['N3', 'Y', 'C', 'X2'], ['N4', 'X2', 'D', '0']], ['A', 'B', 'C', 'D'], table(['A', 'B', 'C', 'D'], row => !(row.A && row.B || row.C && row.D)));
+// 每個原始點到折線的最短距離，取最大值。另外寫一份，不借用減點自己的算法。
+const astray = (points, kept) => Math.max(...points.map(([x, y]) => Math.min(...kept.slice(1).map(([c, d], i) => { const [a, b] = kept[i], u = c - a, v = d - b, t = Math.min(1, Math.max(0, ((x - a) * u + (y - b) * v) / (u * u + v * v || 1))); return Math.hypot(x - a - t * u, y - b - t * v); }))));
+const drawn = (svg, trace) => [...svg.matchAll(/<path d="M([^"]+)"[^>]*data-trace="([^"]+)"/g)].filter(match => match[2] === trace).map(match => match[1].split('L').map(point => point.split(' ').map(Number)));
+const ticks = svg => Object.fromEntries([...svg.matchAll(/<text x="34" y="([\d.]+)"[^>]*text-anchor="end"[^>]*>([^<]+)</g)].map(match => [match[2], Number(match[1]) - 4]));
+// 電阻串到 Y，鄰線經電容耦合：鄰線往下時 Y 會低於 0 V，往上時會高過電源。
+const coupled = (from, to) => ({v: 1, id: 'coupled', title: 'coupled', use: 'teach-180@1', parts: [{id: 'R1', kind: 'res', p: 'A', n: 'Y', value: 2000}, {id: 'C1', kind: 'cap', p: 'Y', n: '0', value: 20}, {id: 'C2', kind: 'cap', p: 'Y', n: 'N', value: 10}],
+  stimuli: [{id: 'VA', p: 'A', dc: to ? 1.8 : 0}, {id: 'VN', p: 'N', pwl: [['0', from], ['1n', from], ['1.002n', to]]}], runs: {tran: {step: '0.5p', stop: '1.6n'}}});
 const checks = {
   '平台波形和舊頁網表逐位元相同（20 與 80 fF）': async () => {
     for (const CL of [20, 80]) {
@@ -126,6 +134,48 @@ const checks = {
       fails(html.replace(number, number.replace(/>([^<]*)</, '><b>$1</b><')), /少了 1 個數字/); fails(html.replace(number, number.replace('data-elab-value="', 'data-elab-value="x')), /少了 1 個數字.*多了 1 個數字/);
     }
     assert.equal(removed, 14 + 44 + 8); assert.match(compareBindings('new/index.html', '').join(), /沒有這一頁/);
+  },
+  '減點後的折線不離開原本的波形，垂直突波也留著': async () => {
+    for (const [def, key, trace, window] of [[sharing, 'hold-keeper', 'v(D)', ['0n', '6n']], [load('domino-cascade'), 'direct', 'v(D2)', ['0n', '6n']], [coupled(1.8, 0), undefined, 'v(Y)', ['0.95n', '1.3n']]]) {
+      const wave = await transient(resolve(def, {}, key)), from = Number(window[0].slice(0, -1)) * 1e-9, to = Number(window[1].slice(0, -1)) * 1e-9;
+      const points = wave.t.map((t, i) => [(t - from) / (to - from) * 308, wave.values[trace][i] * 90]).filter(([x]) => x >= 0 && x <= 308), kept = thin(points);
+      assert.ok(points.length > 500 && kept.length < points.length / 5, `${def.id} ${points.length} → ${kept.length}`); assert.ok(astray(points, kept) <= .0501, `${def.id} ${astray(points, kept)}`);
+      assert.ok(astray(points, thin(points, .5)) > .06); // 放寬到 0.5 就會被這個核對抓到
+    }
+    // 起點和終點幾乎同一個時刻，中間衝出去又回來。
+    const spike = [[0, 0], [.005, 60], [.01, 10], [50, 10]]; assert.deepEqual(thin(spike), spike); assert.deepEqual(thin([[0, 0], [1, 1], [2, 2]]), [[0, 0], [2, 2]]); assert.deepEqual(thin([[0, 0], [0, 0]]), [[0, 0], [0, 0]]);
+  },
+  '電壓低於 0 V 或高過電源時，軸會延伸，不截平': async () => {
+    const draw = async def => { const wave = await transient(resolve(def)); return {wave, svg: waveSvg([wave], {traces: ['v(Y)'], window: ['0.95n', '1.3n']}).svg}; }, plain = await transient(resolve(inverter));
+    for (const [from, to, sign, name, edge] of [[1.8, 0, -1, '−0.5', 0], [0, 1.8, 1, '2.3', 1.8]]) {
+      const {wave, svg} = await draw(coupled(from, to)), at = ticks(svg), [points] = drawn(svg, 'v(Y)'), volts = y => (at['0.0'] - y) / (at['0.0'] - at['1.8']) * 1.8;
+      const peak = wave.values['v(Y)'].reduce((a, b) => sign < 0 ? Math.min(a, b) : Math.max(a, b)), shown = points.map(point => volts(point[1])).reduce((a, b) => sign < 0 ? Math.min(a, b) : Math.max(a, b));
+      assert.ok(Math.abs(peak - edge) > .5, String(peak)); assert.ok(Math.abs(peak - shown) < .005, `${peak} 畫成 ${shown}`); assert.ok(Math.abs(volts(at[name]) - Number(name.replace('−', '-'))) < .01, Object.keys(at).join());
+      assert.ok(points.every(([, y]) => y >= 34 && y <= 216));
+    }
+    // 沒有超出的波形，刻度位置和以前一樣。
+    assert.deepEqual(ticks(waveSvg([plain], {traces: ['v(A)', 'v(Y)'], window: ['0n', '7n']}).svg), {'0.0': 206.9, '0.9': 125, '1.8': 43.1});
+  },
+  '課文波形圖寬 480、刻度字 16 px': () => {
+    let count = 0;
+    for (const page of Object.keys(expected)) for (const [, svg] of readFileSync(new URL('../../site/' + page, import.meta.url), 'utf8').matchAll(/<!-- elab:start -->(<svg.*?<\/svg>)<!-- elab:end -->/gs)) {
+      if (!svg.includes('data-trace')) continue;
+      const [, width, height, shown, tall] = /viewBox="0 0 (\S+) (\S+)" width="(\S+)" height="(\S+)"/.exec(svg).map(Number), small = Math.min(...[...svg.matchAll(/font-size="(\d+)"/g)].map(match => Number(match[1])));
+      assert.equal(shown, 480, page); assert.equal(small * shown / width, 16); assert.ok(Math.abs(tall / height - shown / width) < .001); assert.match(svg, /max-width:100%/); count++;
+    }
+    assert.equal(count, 12);
+  },
+  '換成平台圖後留著舊圖會被擋下，還沒對應的圖位會列出來': () => {
+    const platform = '<!-- elab:start --><svg></svg><!-- elab:end -->', figure = (attr, inner) => `<figure ${attr}>${inner}<figcaption>圖說</figcaption></figure>`, bound = inner => figure('data-elab="x#y"', inner), caught = (html, why) => assert.match(leftovers(html).join(), /x#y.*舊圖/, why), clean = html => assert.deepEqual(leftovers(html), []);
+    for (const old of ['<img src="a.svg">', '<IMG SRC="a.svg">', '<Img\nsrc=a.svg>', '<svg></svg>', '<SVG viewBox="0 0 1 1"></SVG>', '<picture><source><img></picture>', '<a href="x"><img src="a.svg"></a>', '<img alt="a > b" src="a.svg">', '<object data="a.svg"></object>']) {
+      caught(bound(platform + old), old); caught(bound(old + platform), old);
+      // 舊圖在裡面那層、外面那層，或隔壁那個 figure，都會和平台圖一起出現。
+      caught(bound(platform + figure('', old)), '內層 ' + old); caught(bound(figure('', old) + platform), '內層在前 ' + old); caught(figure('', old + bound(platform)), '外層 ' + old); caught(figure('', bound(platform) + old), '外層在後 ' + old);
+      caught(figure('', bound(platform) + figure('', figure('', old))), '隔壁兩層 ' + old); caught(bound(platform + old).replaceAll('figure', 'FIGURE'), '大寫 figure ' + old);
+      clean(bound(platform + `<!-- ${old} -->`)); clean(figure('', old)); clean(figure('', old) + bound(platform) + figure('', old)); // 註解掉的、沒有平台圖的、前後各自獨立的都不算
+    }
+    clean(figure('', bound(platform) + bound(platform))); clean(bound(platform) + '<img src="a.svg">'); clean(bound(platform + '<p title="<img>">字</p>'));
+    assert.deepEqual(waiting(figure('data-platform-figure="三條曲線"', '<img>') + `<FIGURE DATA-PLATFORM-FIGURE='大寫'></FIGURE>` + figure('data-platform-figure="外層"', figure('data-platform-figure="內層 a > b"', '')) + figure('data-platform-figure="已換" data-elab="x#y"', platform) + `<!-- ${figure('data-platform-figure="註解"', '')} -->`), ['三條曲線', '大寫', '外層', '內層 a > b']);
   },
   '文字放進圖面前會跳脫': () => { const svg = schematicSvg(resolve(inverter), {alt: '"><script>'}).svg; assert.ok(!svg.includes('<script>')); },
 };
