@@ -1,11 +1,11 @@
 // 文章產圖：node tools/elab/build-figures.mjs [--check]
 // 掃描 site/ 內所有 HTML，把電路定義的圖和數字填進去。--check 只比對，內容過期就失敗。
 //   <figure data-elab="定義#圖名">…作者寫的圖說…</figure>   圖放在 elab 註解標記之間
-//   <span data-elab-value="定義.量測名?CL=80"></span>        加 data-elab-unit 會連單位一起寫
-import {readFileSync, readdirSync, writeFileSync} from 'node:fs';
+//   <span data-elab-value="定義.量測名?CL=80"></span>        加 data-elab-unit 會連單位一起寫；條件寫 ?case=名稱；兩個量測中間放「 - 」會寫差值
+import {existsSync, readFileSync, readdirSync, writeFileSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {resolve} from '../../site/courses/labs/elab/definition.mjs';
+import {caseKeys, flatten, resolve} from '../../site/courses/labs/elab/definition.mjs';
 import {layoutSvg} from '../../site/courses/labs/elab/layout.mjs';
 import {schematicSvg} from '../../site/courses/labs/elab/schematic.mjs';
 import {measure, runTests, transient} from '../../site/courses/labs/elab/simulate.mjs';
@@ -18,37 +18,50 @@ for (const file of readdirSync(folder)) {
   const def = JSON.parse(readFileSync(path.join(folder, file), 'utf8'));
   resolve(def);
   if (def.id + '.json' !== file) throw Error(`${file} 的 id 應該和檔名相同`);
+  for (const key of def.cases ? caseKeys(def) : [undefined]) { const {nets, watch = []} = resolve(def, {}, key), lost = watch.filter(net => !nets.includes(net)); if (lost.length) throw Error(`${file} 的 watch 找不到 ${lost.join('、')}`); }
   defs.set(def.id, def);
 }
 const get = id => defs.get(id) ?? (() => { throw Error(`沒有電路定義 ${id}`); })();
-const solve = (id, values = {}) => {
-  const key = id + JSON.stringify(Object.entries(values).sort());
-  if (!waves.has(key)) waves.set(key, transient(resolve(get(id), values)));
+const solve = (id, values = {}, name) => {
+  const key = id + '#' + (name ?? caseKeys(get(id))[0] ?? '') + JSON.stringify(Object.entries(values).sort());
+  if (!waves.has(key)) waves.set(key, transient(resolve(get(id), values, name)));
   return waves.get(key);
 };
 async function figure(reference) {
   const [id, name] = reference.split('#'), def = get(id), spec = def.figures?.[name];
   if (!spec) throw Error(`${id} 沒有名為 ${name} 的圖`);
-  const circuit = resolve(def);
+  const circuit = resolve(def, {}, spec.case);
   if (spec.view === 'schematic') return schematicSvg(circuit, {alt: spec.alt}).svg;
   if (spec.view === 'layout') {
     const drawn = layoutSvg(circuit, spec);
     if (drawn.reason) throw Error(`${reference}：${drawn.reason}`);
     return drawn.svg;
   }
+  // 替代文字裡的 {量測名} 換成這張圖第一個條件的讀值。
+  const first = spec.cases?.[0] ?? spec.case, lead = await solve(id, {}, first);
+  const alt = spec.alt.replace(/\{(\w+)\}/g, (_, item) => { const got = lead.circuit.measures[item] ? measure(lead, item) : {error: '沒有量測 ' + item}; if (got.error) throw Error(`${reference} 的替代文字：${got.error}`); return got.text; });
   let cases = [{}];
   for (const [param, values] of Object.entries(spec.sweep ?? {})) cases = cases.flatMap(item => values.map(value => ({...item, [param]: value})));
-  const names = cases.map(item => Object.entries(item).map(([param, value]) => `${value} ${def.params[param].unit.replace('um', 'µm')}`).join('、'));
+  const shapes = spec.cases ?? [spec.case], names = shapes.flatMap(shape => cases.map(item => [...(spec.cases ? [def.cases[shape].label] : []), ...Object.entries(item).map(([param, value]) => `${value} ${def.params[param].unit.replace('um', 'µm')}`)].join('、')));
   const results = [];
-  for (const item of cases) results.push(await solve(id, item));
-  return waveSvg(results, {...spec, names}).svg;
+  for (const shape of shapes) for (const item of cases) results.push(await solve(id, item, shape));
+  return waveSvg(results, {...spec, alt, names}).svg;
 }
 async function value(reference, unit) {
+  const sides = [];
+  for (const side of reference.split(' - ')) sides.push(await reading(side));
+  if (sides.length === 1) return sides[0].text + (unit ? ' ' + sides[0].unit : '');
+  const [a, b] = sides;
+  if (sides.length !== 2 || a.unit !== b.unit) throw Error(`${reference}：只能相減兩個單位相同的數值`);
+  return (a.value - b.value).toFixed(a.digits) + (unit ? ' ' + a.unit : '');
+}
+async function reading(reference) {
   const [, id, name, query] = /^([a-z0-9-]+)\.([A-Za-z0-9_]+)(?:\?(.+))?$/.exec(reference) ?? (() => { throw Error(`數值引用寫法不對：${reference}`); })();
-  if (!Object.hasOwn(get(id).measures ?? {}, name)) throw Error(`${id} 沒有量測 ${name}`);
-  const got = measure(await solve(id, Object.fromEntries([...new URLSearchParams(query)].map(([key, item]) => [key, Number(item)]))), name);
+  const {case: shape, ...rest} = Object.fromEntries(new URLSearchParams(query)), wave = await solve(id, Object.fromEntries(Object.entries(rest).map(([key, item]) => [key, Number(item)])), shape);
+  if (!Object.hasOwn(wave.circuit.measures ?? {}, name)) throw Error(`${id} 沒有量測 ${name}`);
+  const got = measure(wave, name);
   if (got.error) throw Error(`${reference}：${got.error}`);
-  return got.text + (unit ? ' ' + got.unit : '');
+  return {...got, digits: wave.circuit.measures[name].digits ?? 1};
 }
 async function replaceAll(text, pattern, work) {
   let output = '', last = 0;
@@ -74,10 +87,19 @@ for (const file of readdirSync(site, {recursive: true}).filter(name => name.ends
     if (after !== before) { stale.push(file); if (!check) writeFileSync(path.join(site, file), after); }
   } catch (error) { problems.push(`${file}：${error.message}`); }
 }
+// 課文要真的用到這份定義，平台的「返回課文」也要連得到。整頁改寫時漏掉綁定，會在這裡擋下。
+for (const [id, {lesson}] of defs) {
+  if (!lesson) continue;
+  const [folder, anchor] = lesson.page.split('#'), file = path.join(site, 'digital-integrated-circuits', folder, 'index.html');
+  const page = existsSync(file) ? readFileSync(file, 'utf8') : '';
+  if (anchor ? !page.includes(`id="${anchor}"`) : !page) problems.push(`${id} 的返回連結 ${lesson.page} 不存在`);
+  if (!page.includes(`data-elab="${id}#`) && !page.includes(`data-elab-value="${id}.`) && !page.includes(`/elab/?def=${id}`)) problems.push(`${folder} 的課文沒有用到 ${id}；改寫時可能漏了 data-elab`);
+  if (!page.includes(`/elab/?def=${id}`)) problems.push(`${folder} 的課文沒有連到平台的 ${id}`);
+}
 let tests = 0;
-for (const [id, def] of defs) for (const item of await runTests(def.tests ?? [], at => resolve(def, at))) {
+for (const [id, def] of defs) for (const key of def.cases ? caseKeys(def) : [undefined]) for (const item of await runTests(flatten(def, key).tests ?? [], at => resolve(def, at, key))) {
   tests++;
-  if (!item.pass) problems.push(`${id} 的測項「${item.name}」未通過：${item.detail}`);
+  if (!item.pass) problems.push(`${id}${key ? ' · ' + key : ''} 的測項「${item.name}」未通過：${item.detail}`);
 }
 if (check) for (const file of stale) problems.push(`${file} 的圖或數字和電路定義不一致，請執行 node tools/elab/build-figures.mjs`);
 console.log(`${defs.size} 份定義、${tests} 組測項；${pages} 頁引用 ${figures} 張圖、${values} 個數值${check ? '' : `，更新 ${stale.length} 頁：${stale.join('、') || '無'}`}`);

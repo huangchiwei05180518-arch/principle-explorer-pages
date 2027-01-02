@@ -1,0 +1,53 @@
+{
+  "v": 1,
+  "id": "domino-fig928",
+  "title": "圖 9.28：兩級 Domino AND",
+  "note": "W、Y 是動態節點，X、Z 是反相器輸出。CLK 變 1 後依序看 W、X、Y、Z。",
+  "use": "teach-180@1",
+  "lesson": { "page": "domino-cascade/#a5-fig928-domino-and", "title": "兩級 Domino AND 讓第二級等到有效輸入", "old": "?experiment=domino" },
+  "watch": ["CLK", "W", "X", "Y", "Z"],
+  "params": {
+    "CD": { "label": "W、Y 的電容", "value": 18, "unit": "fF", "min": 5, "max": 60, "step": 1 }
+  },
+  "parts": [
+    { "id": "MP1", "kind": "pmos", "d": "W", "g": "CLK", "s": "VDD", "b": "VDD", "w": 2, "l": 0.18 },
+    { "id": "MA", "kind": "nmos", "d": "W", "g": "A", "s": "N1", "b": "0", "w": 1, "l": 0.18 },
+    { "id": "MB", "kind": "nmos", "d": "N1", "g": "B", "s": "F1", "b": "0", "w": 1, "l": 0.18 },
+    { "id": "MF1", "kind": "nmos", "d": "F1", "g": "CLK", "s": "0", "b": "0", "w": 1, "l": 0.18 },
+    { "id": "MB1P", "kind": "pmos", "d": "X", "g": "W", "s": "VDD", "b": "VDD", "w": 3, "l": 0.18 },
+    { "id": "MB1N", "kind": "nmos", "d": "X", "g": "W", "s": "0", "b": "0", "w": 1, "l": 0.18 },
+    { "id": "MP2", "kind": "pmos", "d": "Y", "g": "CLK", "s": "VDD", "b": "VDD", "w": 2, "l": 0.18 },
+    { "id": "MX", "kind": "nmos", "d": "Y", "g": "X", "s": "N2", "b": "0", "w": 1, "l": 0.18 },
+    { "id": "MC", "kind": "nmos", "d": "N2", "g": "C", "s": "F2", "b": "0", "w": 1, "l": 0.18 },
+    { "id": "MF2", "kind": "nmos", "d": "F2", "g": "CLK", "s": "0", "b": "0", "w": 1, "l": 0.18 },
+    { "id": "MB2P", "kind": "pmos", "d": "Z", "g": "Y", "s": "VDD", "b": "VDD", "w": 3, "l": 0.18 },
+    { "id": "MB2N", "kind": "nmos", "d": "Z", "g": "Y", "s": "0", "b": "0", "w": 1, "l": 0.18 },
+    { "id": "CW", "kind": "cap", "p": "W", "n": "0", "value": "{CD}" },
+    { "id": "CY", "kind": "cap", "p": "Y", "n": "0", "value": "{CD}" },
+    { "id": "CX", "kind": "cap", "p": "X", "n": "0", "value": 5 },
+    { "id": "CZ", "kind": "cap", "p": "Z", "n": "0", "value": 5 }
+  ],
+  "stimuli": [
+    { "id": "VDD", "p": "VDD", "dc": 1.8, "supply": true },
+    { "id": "VCLK", "p": "CLK", "pwl": [["0", 0], ["1n", 0], ["1.02n", 1.8], ["5n", 1.8], ["5.02n", 0]] },
+    { "id": "VA", "p": "A", "dc": 1.8 },
+    { "id": "VB", "p": "B", "dc": 1.8 },
+    { "id": "VC", "p": "C", "dc": 1.8 }
+  ],
+  "runs": { "tran": { "step": "2p", "stop": "6n" } },
+  "measures": {
+    "w4": { "label": "4.8 ns 的 W", "of": "v(W)", "at": "4.8n", "unit": "V", "digits": 3 },
+    "x4": { "label": "4.8 ns 的 X", "of": "v(X)", "at": "4.8n", "unit": "V", "digits": 3 },
+    "y4": { "label": "4.8 ns 的 Y", "of": "v(Y)", "at": "4.8n", "unit": "V", "digits": 3 },
+    "z4": { "label": "4.8 ns 的 Z", "of": "v(Z)", "at": "4.8n", "unit": "V", "digits": 3 },
+    "zUp": { "label": "Z 上穿 0.9 V", "cross": "v(Z) rise 0.9", "unit": "ns", "digits": 3 }
+  },
+  "cases": {
+    "abc-high": { "label": "A、B、C 都是 1", "old": "?experiment=domino&a5Case=domino-fig928-abc-high" },
+    "c-low": { "label": "只有 C 是 0", "stimuli": [{ "id": "VC", "dc": 0 }], "old": "?experiment=domino&a5Case=domino-fig928-c-low" }
+  },
+  "tests": [
+    { "name": "評估後 X 和 Z 都高", "case": "abc-high", "why": "X＝A·B＝1，Z＝X·C＝1。", "at": { "CD": 18 }, "expect": { "w4": [-0.05, 0.18], "x4": [1.62, 1.85], "y4": [-0.05, 0.18], "z4": [1.62, 1.85] } },
+    { "name": "評估後 X 高、Z 低", "case": "c-low", "why": "X＝A·B＝1，但 C 是 0，Z＝X·C＝0，不會上升。", "at": { "CD": 18 }, "expect": { "w4": [-0.05, 0.18], "x4": [1.62, 1.85], "y4": [1.62, 1.85], "z4": [-0.05, 0.18], "zUp": null } }
+  ]
+}

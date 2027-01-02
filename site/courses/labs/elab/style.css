@@ -10,6 +10,7 @@ button:hover:enabled,.file:hover{border-color:var(--accent)}button:disabled{colo
 button[aria-pressed=true],.primary:enabled{background:var(--accent);border-color:var(--accent);color:#fff}
 :focus-visible{outline:3px solid #d08700;outline-offset:2px}
 .file{display:inline-flex;align-items:center;position:relative;cursor:pointer}.file input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}.file:focus-within{outline:3px solid #d08700}
+#case{max-width:100%}[hidden]{display:none!important}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 #status{min-height:1.6em;font-size:.92rem;color:var(--muted)}#status[data-state=error]{color:#a02015;font-weight:600}
 figure{margin:0;overflow-x:auto}figure svg{margin-inline:auto}

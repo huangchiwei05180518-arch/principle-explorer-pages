@@ -1,0 +1,49 @@
+{
+  "v": 1,
+  "id": "nand-order",
+  "title": "NAND 輸入順序",
+  "note": "一個輸入先固定為 1，看另一個輸入最後上升時，Y 多久後下降。",
+  "use": "teach-180@1",
+  "lesson": { "page": "nand-nor/#nand-pin-delay", "title": "NAND 輸入順序與傳播延遲", "old": "nand-input-order/" },
+  "watch": ["A", "B", "Y", "X"],
+  "params": {
+    "CL": { "label": "Y 的負載", "value": 20, "unit": "fF", "min": 5, "max": 80, "step": 1 },
+    "CX": { "label": "X 的電容", "value": 6.666666666666667, "unit": "fF", "min": 0.5, "max": 40 }
+  },
+  "parts": [
+    { "id": "MP1", "kind": "pmos", "d": "Y", "g": "A", "s": "VDD", "b": "VDD", "w": 2, "l": 0.18 },
+    { "id": "MP2", "kind": "pmos", "d": "Y", "g": "B", "s": "VDD", "b": "VDD", "w": 2, "l": 0.18 },
+    { "id": "MN1", "kind": "nmos", "d": "Y", "g": "A", "s": "X", "b": "0", "w": 1, "l": 0.18 },
+    { "id": "MN2", "kind": "nmos", "d": "X", "g": "B", "s": "0", "b": "0", "w": 1, "l": 0.18 },
+    { "id": "CL", "kind": "cap", "p": "Y", "n": "0", "value": "{CL}" }
+  ],
+  "stimuli": [
+    { "id": "VDD", "p": "VDD", "dc": 1.8, "supply": true },
+    { "id": "VA", "p": "A", "pulse": { "lo": 0, "hi": 1.8, "delay": "1n", "rise": "80p", "fall": "80p", "width": "3n", "period": "7n" } },
+    { "id": "VB", "p": "B", "dc": 1.8 }
+  ],
+  "runs": { "tran": { "step": "5p", "stop": "7n" } },
+  "measures": {
+    "tPHL": { "label": "下降延遲", "from": "v(A) rise 0.9", "to": "v(Y) fall 0.9", "unit": "ps", "digits": 1 },
+    "x0": { "label": "輸入上升前的 X", "of": "v(X)", "at": "0.99n", "unit": "V", "digits": 2 }
+  },
+  "cases": {
+    "a-last": { "label": "A 最後，X 不加電容" },
+    "b-last": { "label": "B 最後，X 不加電容", "stimuli": [{ "id": "VA", "dc": 1.8 }, { "id": "VB", "pulse": { "lo": 0, "hi": 1.8, "delay": "1n", "rise": "80p", "fall": "80p", "width": "3n", "period": "7n" } }], "measures": { "tPHL": { "label": "下降延遲", "unit": "ps", "digits": 1, "from": "v(B) rise 0.9", "to": "v(Y) fall 0.9" } } },
+    "a-last-cx": { "label": "A 最後，X 加電容", "parts": [{ "id": "CX", "kind": "cap", "p": "X", "n": "0", "value": "{CX}" }] },
+    "b-last-cx": { "label": "B 最後，X 加電容", "parts": [{ "id": "CX", "kind": "cap", "p": "X", "n": "0", "value": "{CX}" }], "stimuli": [{ "id": "VA", "dc": 1.8 }, { "id": "VB", "pulse": { "lo": 0, "hi": 1.8, "delay": "1n", "rise": "80p", "fall": "80p", "width": "3n", "period": "7n" } }], "measures": { "tPHL": { "label": "下降延遲", "unit": "ps", "digits": 1, "from": "v(B) rise 0.9", "to": "v(Y) fall 0.9" } } }
+  },
+  "tests": [
+    { "name": "真值表", "why": "NAND：兩個輸入都是 1 才輸出 0。", "vectors": [{ "A": 0, "B": 0, "Y": 1 }, { "A": 0, "B": 1, "Y": 1 }, { "A": 1, "B": 0, "Y": 1 }, { "A": 1, "B": 1, "Y": 0 }] },
+    { "name": "下降延遲", "case": "a-last", "why": "舊實驗頁量到 80.6 ps，上下各放寬 10%。", "at": { "CL": 20 }, "expect": { "tPHL": [72.5, 88.7] } },
+    { "name": "下降延遲", "case": "b-last", "why": "舊實驗頁量到 75.4 ps，上下各放寬 10%。", "at": { "CL": 20 }, "expect": { "tPHL": [67.9, 82.9] } },
+    { "name": "下降延遲", "case": "a-last-cx", "why": "舊實驗頁量到 77.5 ps，上下各放寬 10%。", "at": { "CL": 20, "CX": 6.666666666666667 }, "expect": { "tPHL": [69.8, 85.3] } },
+    { "name": "下降延遲", "case": "b-last-cx", "why": "舊實驗頁量到 92.1 ps，上下各放寬 10%。", "at": { "CL": 20, "CX": 6.666666666666667 }, "expect": { "tPHL": [82.9, 101.3] } }
+  ],
+  "figures": {
+    "aControl": { "view": "wave", "case": "a-last", "title": "A 最後上升", "alt": "未加額外 X 電容，A 上升後 Y 在 {tPHL} ps 穿越 0.9 V。", "traces": ["v(A)", "v(Y)", "v(X)"], "window": ["0.995n", "1.22n"], "marks": ["tPHL"], "relative": true, "colors": { "v(Y)": "green", "v(X)": "orange" } },
+    "bControl": { "view": "wave", "case": "b-last", "title": "B 最後上升", "alt": "未加額外 X 電容，B 上升後 Y 在 {tPHL} ps 穿越 0.9 V。", "traces": ["v(B)", "v(Y)", "v(X)"], "window": ["0.995n", "1.22n"], "marks": ["tPHL"], "relative": true, "colors": { "v(Y)": "green", "v(X)": "orange" } },
+    "aCap": { "view": "wave", "case": "a-last-cx", "title": "A 最後上升｜Cx＝6.67 fF", "alt": "X 加 6.67 fF，A 最後上升時 X 起初接近地，Y 在 {tPHL} ps 穿越 0.9 V。", "traces": ["v(A)", "v(Y)", "v(X)"], "window": ["0.995n", "1.22n"], "marks": ["tPHL"], "relative": true, "colors": { "v(Y)": "green", "v(X)": "orange" } },
+    "bCap": { "view": "wave", "case": "b-last-cx", "title": "B 最後上升｜Cx＝6.67 fF", "alt": "X 加 6.67 fF，B 最後上升時 X 起初約 {x0} V，Y 在 {tPHL} ps 穿越 0.9 V。", "traces": ["v(B)", "v(Y)", "v(X)"], "window": ["0.995n", "1.22n"], "marks": ["tPHL"], "relative": true, "colors": { "v(Y)": "green", "v(X)": "orange" } }
+  }
+}

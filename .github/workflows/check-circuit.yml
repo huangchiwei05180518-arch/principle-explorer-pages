@@ -18,6 +18,8 @@ jobs:
         run: node tools/elab/slim-engine.mjs --check
       - name: 75 netlists match the original engine bit for bit
         run: node tools/elab/compare-engines.mjs
+      - name: Lesson circuits match the old lab pages bit for bit
+        run: node tools/elab/check-lessons.mjs
       - name: Platform unit tests
         run: node tools/elab/test.mjs
       - name: Article figures and numbers match the circuit definitions

@@ -1,0 +1,39 @@
+{
+  "v": 1,
+  "id": "domino-fig927",
+  "title": "圖 9.27：A 固定為 1 的兩級動態閘",
+  "note": "第一級輸出 X 直接接到第二級。CLK 變 1 時 X 還沒降下來，Y 就先放電。",
+  "use": "teach-180@1",
+  "lesson": { "page": "domino-cascade/#a5-fig927-fixed-input", "title": "A 固定為 1，第二級為什麼仍會放錯？", "old": "?experiment=domino&a5Case=domino-fig927-fixed" },
+  "watch": ["CLK", "X", "Y"],
+  "params": {
+    "CX": { "label": "X 的電容", "value": 45, "unit": "fF", "min": 5, "max": 90, "step": 1 },
+    "CY": { "label": "Y 的電容", "value": 12, "unit": "fF", "min": 5, "max": 90, "step": 1 }
+  },
+  "parts": [
+    { "id": "MP1", "kind": "pmos", "d": "X", "g": "CLK", "s": "VDD", "b": "VDD", "w": 2, "l": 0.18 },
+    { "id": "ME1", "kind": "nmos", "d": "X", "g": "A", "s": "F1", "b": "0", "w": 1, "l": 0.18 },
+    { "id": "MF1", "kind": "nmos", "d": "F1", "g": "CLK", "s": "0", "b": "0", "w": 1, "l": 0.18 },
+    { "id": "MP2", "kind": "pmos", "d": "Y", "g": "CLK", "s": "VDD", "b": "VDD", "w": 2, "l": 0.18 },
+    { "id": "ME2", "kind": "nmos", "d": "Y", "g": "X", "s": "F2", "b": "0", "w": 1, "l": 0.18 },
+    { "id": "MF2", "kind": "nmos", "d": "F2", "g": "CLK", "s": "0", "b": "0", "w": 1, "l": 0.18 },
+    { "id": "CX", "kind": "cap", "p": "X", "n": "0", "value": "{CX}" },
+    { "id": "CY", "kind": "cap", "p": "Y", "n": "0", "value": "{CY}" }
+  ],
+  "stimuli": [
+    { "id": "VDD", "p": "VDD", "dc": 1.8, "supply": true },
+    { "id": "VCLK", "p": "CLK", "pwl": [["0", 0], ["1n", 0], ["1.02n", 1.8], ["5n", 1.8], ["5.02n", 0]] },
+    { "id": "VA", "p": "A", "dc": 1.8 }
+  ],
+  "runs": { "tran": { "step": "2p", "stop": "6n" } },
+  "measures": {
+    "x1": { "label": "1.055 ns 的 X", "of": "v(X)", "at": "1.055n", "unit": "V", "digits": 2 },
+    "y1": { "label": "1.055 ns 的 Y", "of": "v(Y)", "at": "1.055n", "unit": "V", "digits": 2 },
+    "y4": { "label": "4.8 ns 的 Y", "of": "v(Y)", "at": "4.8n", "unit": "V", "digits": 2 },
+    "x5": { "label": "5.8 ns 的 X", "of": "v(X)", "at": "5.8n", "unit": "V", "digits": 1 },
+    "y5": { "label": "5.8 ns 的 Y", "of": "v(Y)", "at": "5.8n", "unit": "V", "digits": 1 }
+  },
+  "tests": [
+    { "name": "Y 誤放電，下次預充才恢復", "why": "評估開始時 X 還高於 NMOS 的開啟門檻，Y 已開始下降；評估期間沒有路徑把 Y 拉回去。", "at": { "CX": 45, "CY": 12 }, "expect": { "x1": [1.2, 1.85], "y1": [-0.05, 1.25], "y4": [-0.05, 0.18], "x5": [1.62, 1.85], "y5": [1.62, 1.85] } }
+  ]
+}
