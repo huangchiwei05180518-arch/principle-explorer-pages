@@ -48,27 +48,27 @@
 <tr>
 <td>同向上升</td>
 <td style="text-align: right;">27.73 ps</td>
-<td style="text-align: right;">17.26 ps</td>
+<td style="text-align: right;"><span data-elab-value="line-coupling.tp?case=same" data-elab-unit>17.26 ps</span></td>
 </tr>
 <tr>
 <td>固定 0 V</td>
 <td style="text-align: right;">41.59 ps</td>
-<td style="text-align: right;">41.59 ps</td>
+<td style="text-align: right;"><span data-elab-value="line-coupling.tp?case=quiet" data-elab-unit>41.59 ps</span></td>
 </tr>
 <tr>
 <td>反向下降</td>
 <td style="text-align: right;">55.45 ps</td>
-<td style="text-align: right;">58.85 ps</td>
+<td style="text-align: right;"><span data-elab-value="line-coupling.tp?case=opposite" data-elab-unit>58.85 ps</span></td>
 </tr>
 </tbody>
 </table></div>
-<!-- 圖位：這張 ngspice 三種鄰線方向波形之後由電路平台重跑產出；延遲數字以上方表格為準。 -->
-<figure data-platform-figure="三種鄰線方向的 Y 上升波形">
-<img src="/principle-explorer-pages/digital-integrated-circuits/previews/coupling-waveforms.svg" alt="三條輸出曲線在 0.9 V 交越時間不同，反向鄰線使受影響線先下探。" />
+<!-- 圖位：這張已經綁定電路平台（data-elab），由平台產出，表格裡的 ngspice 數字也是；手算數字不綁。 -->
+<figure data-platform-figure="三種鄰線方向的 Y 上升波形" data-elab="line-coupling#compare"><!-- elab:start --><svg viewBox="0 0 360 270" width="480" height="360" role="img" aria-label="三條輸出曲線在 0.9 V 交越時間不同，反向鄰線使受影響線先下探。" font-family="system-ui,'Noto Sans TC',sans-serif" font-size="14" style="display:block;max-width:100%;height:auto;margin-inline:auto"><rect x="0" y="0" width="360" height="270" fill="#f7fcf9" rx="6"/><path d="M40 194.12L348 194.12" fill="none" stroke="#d9e2dd" stroke-width="1" stroke-linejoin="round"/><text x="34" y="198.12" fill="#5c6f6a" text-anchor="end" font-size="12">0.0</text><path d="M40 135.33L348 135.33" fill="none" stroke="#8995a6" stroke-width="1" stroke-linejoin="round" stroke-dasharray="5 4"/><text x="34" y="139.33" fill="#5c6f6a" text-anchor="end" font-size="12">0.9</text><path d="M40 76.53L348 76.53" fill="none" stroke="#d9e2dd" stroke-width="1" stroke-linejoin="round"/><text x="34" y="80.53" fill="#5c6f6a" text-anchor="end" font-size="12">1.8</text><path d="M40 226.79L348 226.79" fill="none" stroke="#d9e2dd" stroke-width="1" stroke-linejoin="round"/><text x="34" y="230.79" fill="#5c6f6a" text-anchor="end" font-size="12">−0.5</text><path d="M61.17 234L61.17 238" fill="none" stroke="#5c6f6a" stroke-width="1" stroke-linejoin="round"/><text x="61.17" y="251" fill="#5c6f6a" text-anchor="middle" font-size="12">0</text><path d="M157.42 234L157.42 238" fill="none" stroke="#5c6f6a" stroke-width="1" stroke-linejoin="round"/><text x="157.42" y="251" fill="#5c6f6a" text-anchor="middle" font-size="12">50</text><path d="M253.68 234L253.68 238" fill="none" stroke="#5c6f6a" stroke-width="1" stroke-linejoin="round"/><text x="253.68" y="251" fill="#5c6f6a" text-anchor="middle" font-size="12">100</text><text x="348" y="265" fill="#5c6f6a" text-anchor="end" font-size="12">相對輸入穿越 0.9 V（ps）</text><text x="40" y="265" fill="#5c6f6a" font-size="12">教學參數，非製程資料</text><text x="4" y="16" fill="#5c6f6a" font-size="12">電壓（V）</text><path d="M40 194.12L59.25 194.12L63.1 76.53L348 76.53" fill="none" stroke="#4b6a9b" stroke-width="2.4" stroke-linejoin="round" data-trace="v(A)"/><path d="M40 194.12L59.25 194.12L63.1 153.63L70.99 148.54L79.46 143.45L87.93 138.72L96.79 134.13L105.64 129.88L114.88 125.78L124.51 121.84L134.13 118.22L144.14 114.76L154.54 111.47L165.32 108.35L176.48 105.42L188.03 102.67L199.97 100.11L212.29 97.72L224.99 95.51L238.08 93.48L251.94 91.56L266.19 89.82L281.2 88.2L296.99 86.71L313.16 85.38L330.1 84.17L348 83.08" fill="none" stroke="#b4540a" stroke-width="2.4" stroke-linejoin="round" data-trace="v(Y)"/><path d="M40 194.12L59.37 194.12L60.21 194L61.37 193.53L62.14 193.03L62.91 192.37L69.84 185.63L77.15 178.93L83.31 173.62L89.47 168.57L96.4 163.21L103.33 158.17L110.65 153.16L117.96 148.45L125.66 143.82L133.36 139.48L141.45 135.22L149.53 131.25L158 127.38L166.47 123.79L175.33 120.3L184.57 116.94L192.65 114.2L201.12 111.54L209.98 108.96L218.83 106.56L228.07 104.26L237.31 102.12L246.94 100.08L256.95 98.12L267.34 96.26L277.74 94.57L288.52 92.96L299.68 91.45L311.23 90.03L323.17 88.7L335.49 87.47L348 86.35" fill="none" stroke="#7a2f8f" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="8 4" data-trace="v(Y)"/><path d="M40 194.12L59.25 194.12L60.98 211.23L63.1 230.73L69.45 222.48L75.61 214.9L81.77 207.72L88.32 200.49L94.86 193.66L101.79 186.84L108.72 180.41L115.65 174.37L122.97 168.36L130.28 162.73L137.6 157.44L145.3 152.22L153 147.34L161.08 142.55L169.17 138.09L177.64 133.73L186.11 129.69L194.96 125.77L203.82 122.13L213.06 118.63L222.68 115.26L232.31 112.17L242.32 109.21L252.71 106.39L263.49 103.73L274.27 101.31L285.44 99.03L296.99 96.89L308.92 94.89L321.63 92.98L334.72 91.21L348 89.62" fill="none" stroke="#1c7a5c" stroke-width="2.4" stroke-linejoin="round" stroke-dasharray="2 4" data-trace="v(Y)"/><circle cx="61.17" cy="135.33" r="4.4" fill="#4b6a9b" stroke="#fff" stroke-width="1.4"/><circle cx="94.41" cy="135.33" r="4.4" fill="#b4540a" stroke="#fff" stroke-width="1.4"/><circle cx="61.17" cy="135.33" r="4.4" fill="#4b6a9b" stroke="#fff" stroke-width="1.4"/><circle cx="141.24" cy="135.33" r="4.4" fill="#7a2f8f" stroke="#fff" stroke-width="1.4"/><circle cx="61.17" cy="135.33" r="4.4" fill="#4b6a9b" stroke="#fff" stroke-width="1.4"/><circle cx="174.47" cy="135.33" r="4.4" fill="#1c7a5c" stroke="#fff" stroke-width="1.4"/><path d="M78 12L98 12" fill="none" stroke="#4b6a9b" stroke-width="2.6" stroke-linejoin="round"/><text x="103" y="16" fill="#234f48" font-size="13">A</text><path d="M124.2 12L144.2 12" fill="none" stroke="#b4540a" stroke-width="2.6" stroke-linejoin="round"/><text x="149.2" y="16" fill="#234f48" font-size="13">Y · 鄰線同向上升</text><path d="M78 30L98 30" fill="none" stroke="#7a2f8f" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="8 4"/><text x="103" y="34" fill="#234f48" font-size="13">Y · 鄰線固定 0 V</text><path d="M78 48L98 48" fill="none" stroke="#1c7a5c" stroke-width="2.6" stroke-linejoin="round" stroke-dasharray="2 4"/><text x="103" y="52" fill="#234f48" font-size="13">Y · 鄰線反向下降</text></svg><!-- elab:end -->
 <figcaption aria-hidden="true">三條輸出曲線在 0.9 V 交越時間不同，反向鄰線使受影響線先下探。</figcaption>
 </figure>
 <p>靜止時模型和模擬相同；同向時模擬比模型快得多，反向時模擬比模型還慢。原因在加深節。</p>
 <p>可在 CMOS 電路實驗平台切換條件，直接用 ngspice 重跑。<a href="/principle-explorer-pages/courses/labs/cmos/?experiment=coupling">開啟實驗</a></p>
+<p class="elab-open"><a href="/principle-explorer-pages/courses/labs/elab/?def=line-coupling&amp;case=opposite&amp;view=wave">動手改這個電路</a></p>
 </section>
 
 <!-- ===================== 加深 ===================== -->

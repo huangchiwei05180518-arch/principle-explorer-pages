@@ -179,12 +179,14 @@ async function spacing() {
   found.forEach((list, index) => check(`電路圖文字 ${sheets[index][0]}`, !list.length, list.join('、'))); await page.context().close();
   console.log(`電路圖文字：${found.some(list => list.length) ? '有失敗' : '通過'}（${sheets.length} 張）`);
 }
-// 批 2 前四課：課文 → 平台，每個條件的讀值，測項，返回連結，對照，改接線，JS 關閉。
+// 課文有綁平台圖的課：課文 → 平台，每個條件的讀值，測項，返回連結，對照，改接線，JS 關閉。
 const lessons = [
   {page: 'nand-nor', figures: 4, numbers: ['1.35', '5.2', '14.6'], labs: {'nand-order': {'a-last': '下降延遲 80.6 ps', 'b-last': '下降延遲 75.4 ps', 'a-last-cx': '下降延遲 77.5 ps', 'b-last-cx': '下降延遲 92.1 ps 輸入上升前的 X 1.35 V'}}},
   {page: 'level-shifter', figures: 2, numbers: ['0.133', '1.794', '39.75', '3.18', '1.785', '1.800', '12.71', '1.699', '3.661'], labs: {'level-shifter': {v100: 'Y 上穿 1.62 V 1.699 ns Y 下穿 0.18 V 3.661 ns', v055: 'Y 上穿 1.62 V 沒有跨越 Y 下穿 0.18 V 沒有跨越'}}},
   {page: 'dynamic-charge-sharing', figures: 2, numbers: ['1.080', '1.080', '1.237', '1.799', '58.7', '96.5', '67.8', '108.7', '12.2'], labs: {'charge-sharing': {hold: '最低的 D 1.080 V 4.8 ns 的 D 1.080 V', 'hold-keeper': '最低的 D 1.237 V 4.8 ns 的 D 1.799 V', pull: 'A 到 D 的延遲 58.7 ps A 到 O 的延遲 96.5 ps', 'pull-keeper': 'A 到 D 的延遲 67.8 ps A 到 O 的延遲 108.7 ps'}}},
   {page: 'domino-cascade', figures: 1, numbers: ['1.53', '0.93', '0.07'], labs: {'domino-fig927': {'': '1.055 ns 的 X 1.53 V 1.055 ns 的 Y 0.93 V 4.8 ns 的 Y 0.07 V'}, 'domino-fig928': {'abc-high': '4.8 ns 的 X 1.800 V 4.8 ns 的 Y 0.000 V 4.8 ns 的 Z 1.800 V', 'c-low': '4.8 ns 的 Y 1.800 V 4.8 ns 的 Z 0.000 V'}, 'domino-cascade': {direct: '1.8 ns 的 D2 0.000 V 4.8 ns 的 D2 0.000 V', buffered: '1.8 ns 的 D2 1.800 V 4.8 ns 的 D2 0.000 V', idle: '1.8 ns 的 D2 1.800 V 4.8 ns 的 D2 1.800 V'}}},
+  {page: 'interconnect-coupling', figures: 1, numbers: ['17.26 ps', '41.59 ps', '58.85 ps'], labs: {'line-coupling': {same: 'A 到 Y 的延遲 17.26 ps 最低的 Y 0.000 V', quiet: 'A 到 Y 的延遲 41.59 ps 最低的 Y 0.000 V', opposite: 'A 到 Y 的延遲 58.85 ps 最低的 Y -0.560 V'}}},
+  {page: 'branched-gate-sizing', figures: 1, numbers: ['218.94 ps', '133.38 ps'], labs: {'branch-sizing': {unit: 'A 到 Y 的延遲 218.94 ps', equal: 'A 到 Y 的延遲 133.38 ps'}}},
 ];
 async function lesson(item, width) {
   const lost = [], ok = (name, condition, detail) => { name = `${item.page} ${width}px ${name}`; check(name, condition, detail); if (!condition) lost.push(name); };
@@ -219,9 +221,9 @@ async function lesson(item, width) {
       await act('#unpin');
     }
     // 在第一個條件改一個尺寸，分享網址要能重現，還原要回到同一個條件。
-    await tab('sch'); await act('#editor summary'); const field = page.locator('#parts [data-field=w]').first(); await field.fill('3'); await field.dispatchEvent('change'); await page.waitForTimeout(50); await ready(page);
+    await tab('sch'); await act('#editor summary'); const width3 = page.locator('#parts [data-field=w]').first(), sized = await width3.count(), field = sized ? width3 : page.locator('#parts [data-field=value]').first(); await field.fill(sized ? '3' : '3000'); /* 沒有電晶體的電路改電阻值 */ await field.dispatchEvent('change'); await page.waitForTimeout(50); await ready(page);
     ok(id + ' 改完變成自訂電路', /#c=1\./.test(page.url()) && !await page.locator('#cases').isVisible() && /^已由/.test(await text(page, '#status')), page.url().slice(-80) + await text(page, '#status')); await squeeze(id + ' 編輯');
-    const other = await page.context().newPage(); await other.goto(page.url()); await ready(other); ok(id + ' 分享網址重現', /W 3 µm/.test(await text(other, '#schematic').catch(() => other.locator('#schematic').textContent())) && await other.locator('#back').getAttribute('href') === await page.locator('#back').getAttribute('href')); await other.close();
+    const other = await page.context().newPage(); await other.goto(page.url()); await ready(other); ok(id + ' 分享網址重現', (sized ? /W 3 µm/ : /3000 Ω/).test(await text(other, '#schematic').catch(() => other.locator('#schematic').textContent())) && await other.locator('#back').getAttribute('href') === await page.locator('#back').getAttribute('href')); await other.close();
     await act('#restore'); await ready(page); ok(id + ' 還原', page.url().includes('def=' + id), page.url());
     await page.click('#back'); await page.waitForLoadState(); ok(id + ' 返回課文', page.url().startsWith(url) && (!page.url().includes('#') || await page.evaluate(() => Boolean(document.getElementById(decodeURIComponent(location.hash.slice(1)))))), page.url());
   }
@@ -243,6 +245,10 @@ async function oldPages() {
   await page.goto(labs + '?experiment=domino&a5Case=domino-fig927-fixed'); await page.waitForFunction(() => /\d V/.test(document.querySelector('#a5-value-b')?.textContent ?? ''), null, {timeout: 20000}); ok('舊頁 domino-fig927-fixed', parseFloat(await text(page, '#a5-value-a')).toFixed(2) === '0.07' && await text(page, '#a5-value-b') === '1.800 V', await text(page, '#a5-value-a'));
   await page.goto(labs + '?experiment=level-shifter'); await page.waitForFunction(() => /1\.699/.test(document.querySelector('#c-readings')?.textContent ?? ''), null, {timeout: 20000}); ok('舊位準頁 1.0 V', /39\.75/.test(await text(page, '#c-readings')));
   await page.selectOption('#c-case', 'level-weak'); await page.waitForFunction(() => /未跨越/.test(document.querySelector('#c-readings').textContent), null, {timeout: 20000}); ok('舊位準頁 0.55 V', /1\.785 V ／ 0\.000 V/.test(await text(page, '#c-readings')) && /3\.18/.test(await text(page, '#c-readings')), await text(page, '#c-readings'));
+  for (const [name, wants] of Object.entries({coupling: {same: '17.26', quiet: '41.59', opposite: '58.85'}, sizing: {unit: '218.94', 'equal-effort': '133.38'}})) {
+    await page.goto(`${labs}?experiment=${name}`);
+    for (const [key, want] of Object.entries(wants)) { await page.selectOption('#a4-case', key); const found = await page.waitForFunction(want => document.querySelector('#a4-delay')?.textContent.includes(want), want, {timeout: 20000}).then(() => true, () => false); ok(`舊頁 ${name} ${key}`, found, await text(page, '#a4-delay')); }
+  }
   await page.context().close(); console.log(`舊實驗頁讀值：${bad ? '有失敗' : '通過'}（${total} 組條件）`);
 }
 // 運算還沒回來時：舊波形不能釘選、不能下載、不能當成新條件的讀值。把送進 Worker 的工作扣住，才能穩定停在這個狀態。

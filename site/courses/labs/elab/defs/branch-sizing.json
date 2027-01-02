@@ -1,0 +1,56 @@
+{
+  "v": 1,
+  "id": "branch-sizing",
+  "title": "有分支的三級路徑",
+  "note": "主路徑是 A、P、Q、Y。COFF 代表支路那顆 NAND2 的輸入電容，NAND2 的另一個輸入固定接 VDD。",
+  "use": "teach-180@1",
+  "lesson": { "page": "branched-gate-sizing/#把尺寸放回同一份教學模型", "title": "把尺寸放回同一份教學模型", "old": "?experiment=sizing" },
+  "watch": ["A", "P", "Q", "Y"],
+  "params": {
+    "CL": { "label": "末端負載", "value": 96, "unit": "fF", "min": 10, "max": 200, "step": 1 }
+  },
+  "parts": [
+    { "id": "M1", "kind": "pmos", "d": "P", "g": "A", "s": "VDD", "b": "VDD", "w": 2, "l": 0.18 },
+    { "id": "M2", "kind": "nmos", "d": "P", "g": "A", "s": "0", "b": "0", "w": 1, "l": 0.18 },
+    { "id": "M3", "kind": "pmos", "d": "Q", "g": "P", "s": "VDD", "b": "VDD", "w": 2, "l": 0.18 },
+    { "id": "M4", "kind": "pmos", "d": "Q", "g": "VDD", "s": "VDD", "b": "VDD", "w": 2, "l": 0.18 },
+    { "id": "M5", "kind": "nmos", "d": "Q", "g": "P", "s": "STACK", "b": "0", "w": 2, "l": 0.18 },
+    { "id": "M6", "kind": "nmos", "d": "STACK", "g": "VDD", "s": "0", "b": "0", "w": 2, "l": 0.18 },
+    { "id": "M7", "kind": "pmos", "d": "Y", "g": "Q", "s": "VDD", "b": "VDD", "w": 2, "l": 0.18 },
+    { "id": "M8", "kind": "nmos", "d": "Y", "g": "Q", "s": "0", "b": "0", "w": 1, "l": 0.18 },
+    { "id": "CPATH", "kind": "cap", "p": "P", "n": "0", "value": 4 },
+    { "id": "COFF", "kind": "cap", "p": "P", "n": "0", "value": 4 },
+    { "id": "CNEXT", "kind": "cap", "p": "Q", "n": "0", "value": 3 },
+    { "id": "COUT", "kind": "cap", "p": "Y", "n": "0", "value": "{CL}" },
+    { "id": "CPAR1", "kind": "cap", "p": "P", "n": "0", "value": 3 },
+    { "id": "CPAR2", "kind": "cap", "p": "Q", "n": "0", "value": 6 },
+    { "id": "CPAR3", "kind": "cap", "p": "Y", "n": "0", "value": 3 }
+  ],
+  "stimuli": [
+    { "id": "VDD", "p": "VDD", "dc": 1.8, "supply": true },
+    { "id": "VA", "p": "A", "pwl": [["0", 0], ["1n", 0], ["1.020n", 1.8]] }
+  ],
+  "runs": { "tran": { "step": "0.5p", "stop": "3n" } },
+  "measures": {
+    "tp": { "label": "A 到 Y 的延遲", "from": "v(A) rise 0.9", "to": "v(Y) fall 0.9", "unit": "ps", "digits": 2 }
+  },
+  "cases": {
+    "unit": { "label": "單位閘" },
+    "equal": {
+      "label": "等 effort",
+      "parts": [
+        { "id": "M3", "w": 3.3019272488946267 }, { "id": "M4", "w": 3.3019272488946267 }, { "id": "M5", "w": 3.3019272488946267 }, { "id": "M6", "w": 3.3019272488946267 },
+        { "id": "M7", "w": 14.536964742657117 }, { "id": "M8", "w": 7.268482371328559 },
+        { "id": "CPATH", "value": 6.6038544977892535 }, { "id": "COFF", "value": 6.6038544977892535 }, { "id": "CNEXT", "value": 21.805447113985675 },
+        { "id": "CPAR2", "value": 9.90578174668388 }, { "id": "CPAR3", "value": 21.805447113985675 }
+      ]
+    }
+  },
+  "tests": [
+    { "name": "單位閘推不動大負載", "case": "unit", "why": "最後一級 NMOS 寬 1 µm，就算全程用最大電流 0.597 mA，把 99 fF 放掉 0.9 V 也要 149 ps，前兩級還要時間。上限 300 ps 只用來抓異常。", "at": { "CL": 96 }, "expect": { "tp": [149, 300] } },
+    { "name": "等 effort 比單位閘的極限還快", "case": "equal", "why": "同樣的輸入和末端負載，要快過單位閘最後一級自己就要花的 149 ps。下限是最後一級加寬後的同一種估算：24 ps。", "at": { "CL": 96 }, "expect": { "tp": [24, 149] } }
+  ],
+  "figures": {
+    "compare": { "view": "wave", "cases": ["unit", "equal"], "alt": "相同的輸入邊緣下，等 effort 方案的輸出先下降並穿越 0.9 V。", "traces": ["v(A)", "v(Y)"], "window": ["0.96n", "1.33n"], "marks": ["tp"], "relative": true }
+  }
+}

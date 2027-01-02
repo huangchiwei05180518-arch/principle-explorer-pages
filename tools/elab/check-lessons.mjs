@@ -8,7 +8,7 @@ import {measure, transient} from '../../site/courses/labs/elab/simulate.mjs';
 
 console.error = console.info = () => {};
 const labs = fileURLToPath(new URL('../../site/courses/labs/', import.meta.url)), read = file => readFileSync(labs + file, 'utf8');
-const a5 = JSON.parse(read('cmos/a5/decks.json')), c = JSON.parse(read('cmos/c/decks.json')), deck = item => item.deck ?? item;
+const a4 = JSON.parse(read('cmos/a4/decks.json')), a5 = JSON.parse(read('cmos/a5/decks.json')), c = JSON.parse(read('cmos/c/decks.json')), deck = item => item.deck ?? item;
 // 舊頁 nand-input-order/run.mjs 也是這樣加上 X 的電容。
 const nand = (drive, cap) => read(`cmos/nand-input-order/drive-${drive}.cir`).replace(/^\.save .+$/m, line => line + ' v(Nint1)').replace(/^Cload Y 0 20f$/m, line => cap ? line + `\nCinternal Nint1 0 ${20 / 3}f` : line);
 // 舊頁的算法：在 [from, to) 內找第一次交越；取樣和交越都用直線內插。
@@ -22,6 +22,7 @@ const level = {x: volt('x', 2.5), y: volt('y', 2.5), d: volt('d', 2.5), iD: old 
 const share = {dMin: lowest, d48: volt('d', 4.8), o48: volt('o', 4.8), tD: delay('a', 'd', false), tO: delay('a', 'o', true)};
 const cascade = {early: volt('d2', 1.8), end: volt('d2', 4.8)}, and = {w4: volt('w', 4.8), x4: volt('x', 4.8), y4: volt('y', 4.8), z4: volt('z', 4.8), zUp: old => cross(old, 'z', .9, true) * 1e9 || undefined};
 const order = net => ({tPHL: delay(net, 'y', false), x0: volt('nint1', .99)});
+const couple = {tp: delay('a', 'y', true), yLow: old => Math.min(...old.get('v(y)').filter((_, i) => old.get('time')[i] >= .9e-9 && old.get('time')[i] <= 1.6e-9))}, sizes = {tp: delay('a', 'y', false)};
 // 定義 → 條件 → [舊網表, 讀值算法, 舊網路名 → 新網路名]
 const lessons = {
   'nand-order': {'a-last': [nand('A'), order('a'), {nint1: 'X'}], 'b-last': [nand('B'), order('b'), {nint1: 'X'}], 'a-last-cx': [nand('A', true), order('a'), {nint1: 'X'}], 'b-last-cx': [nand('B', true), order('b'), {nint1: 'X'}]},
@@ -30,6 +31,8 @@ const lessons = {
   'domino-cascade': {direct: [deck(a5['domino-bare']), cascade], buffered: [deck(a5['domino-buffered']), cascade], idle: [deck(a5['domino-buffered-idle']), cascade]},
   'domino-fig927': {'': [deck(a5['domino-fig927-fixed']), {x1: volt('d1', 1.055), y1: volt('d2', 1.055), y4: volt('d2', 4.8), x5: volt('d1', 5.8), y5: volt('d2', 5.8)}, {d1: 'X', d2: 'Y'}]},
   'domino-fig928': {'abc-high': [deck(a5['domino-fig928-abc-high']), and], 'c-low': [deck(a5['domino-fig928-c-low']), and]},
+  'line-coupling': Object.fromEntries(['same', 'quiet', 'opposite'].map(key => [key, [deck(a4['coupling-' + key]), couple]])),
+  'branch-sizing': {unit: [deck(a4['sizing-unit']), sizes], equal: [deck(a4['sizing-equal-effort']), sizes]},
 };
 const problems = [];
 let cases = 0, numbers = 0, readings = 0;

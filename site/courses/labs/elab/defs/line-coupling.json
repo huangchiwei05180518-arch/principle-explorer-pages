@@ -1,0 +1,40 @@
+{
+  "v": 1,
+  "id": "line-coupling",
+  "title": "鄰線耦合",
+  "note": "Y 是受影響線，N 是鄰線，中間接耦合電容 CC。三種條件只差鄰線怎麼切換。",
+  "use": "teach-180@1",
+  "lesson": { "page": "interconnect-coupling/#同一電路比較三種方向", "title": "同一電路比較三種方向", "old": "?experiment=coupling" },
+  "watch": ["A", "N", "Y"],
+  "params": {
+    "CC": { "label": "耦合電容", "value": 10, "unit": "fF", "min": 1, "max": 40, "step": 1 },
+    "CG": { "label": "Y 對地的電容", "value": 20, "unit": "fF", "min": 5, "max": 80, "step": 1 }
+  },
+  "parts": [
+    { "id": "RD", "kind": "res", "p": "A", "n": "Y", "value": 2000 },
+    { "id": "CG", "kind": "cap", "p": "Y", "n": "0", "value": "{CG}" },
+    { "id": "CC", "kind": "cap", "p": "Y", "n": "N", "value": "{CC}" }
+  ],
+  "stimuli": [
+    { "id": "VA", "p": "A", "pwl": [["0", 0], ["1n", 0], ["1.002n", 1.8]] },
+    { "id": "VN", "p": "N", "pwl": [["0", 0], ["1n", 0], ["1.002n", 1.8]] }
+  ],
+  "runs": { "tran": { "step": "0.2p", "stop": "1.6n" } },
+  "measures": {
+    "tp": { "label": "A 到 Y 的延遲", "from": "v(A) rise 0.9", "to": "v(Y) rise 0.9", "unit": "ps", "digits": 2 },
+    "yLow": { "label": "最低的 Y", "min": "v(Y)", "within": ["0.9n", "1.6n"], "unit": "V", "digits": 3 }
+  },
+  "cases": {
+    "same": { "label": "鄰線同向上升" },
+    "quiet": { "label": "鄰線固定 0 V", "stimuli": [{ "id": "VN", "dc": 0 }] },
+    "opposite": { "label": "鄰線反向下降", "stimuli": [{ "id": "VN", "pwl": [["0", 1.8], ["1n", 1.8], ["1.002n", 0]] }] }
+  },
+  "tests": [
+    { "name": "同向時比較快", "case": "same", "why": "Y 先被抬高約 0.60 V，再以 60 ps 的時間常數充電：60 ln(1.20/0.90)＝17.26 ps，上下各留 1 ps。", "at": { "CC": 10, "CG": 20 }, "expect": { "tp": [16.26, 18.26], "yLow": [-0.05, 0.05] } },
+    { "name": "鄰線不動時照 RC 充電", "case": "quiet", "why": "CC 和 CG 都算進負載：60 ln 2＝41.59 ps，上下各留 1 ps。", "at": { "CC": 10, "CG": 20 }, "expect": { "tp": [40.59, 42.59], "yLow": [-0.05, 0.05] } },
+    { "name": "反向時比較慢，而且先下探", "case": "opposite", "why": "Y 先被壓低，理想跳幅是 −0.60 V，2 ps 邊緣會讓它淺一點。延遲 60 ln(2.40/0.90)＝58.85 ps，上下各留 1 ps。", "at": { "CC": 10, "CG": 20 }, "expect": { "tp": [57.85, 59.85], "yLow": [-0.6, -0.5] } }
+  ],
+  "figures": {
+    "compare": { "view": "wave", "cases": ["same", "quiet", "opposite"], "alt": "三條輸出曲線在 0.9 V 交越時間不同，反向鄰線使受影響線先下探。", "traces": ["v(A)", "v(Y)"], "window": ["0.99n", "1.15n"], "marks": ["tp"], "relative": true }
+  }
+}
