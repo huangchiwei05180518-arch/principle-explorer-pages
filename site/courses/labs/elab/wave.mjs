@@ -2,22 +2,23 @@
 import {COLORS,parseEdge,seconds} from './definition.mjs';
 import {interpolate,measure} from './simulate.mjs';
 import {dot,label,line,sheet,thin,MUTED} from './svg.mjs';
-const INPUT='#4b6a9b', INPUTS=[INPUT,'#2a9fb8','#9aa4b2'], OUTPUTS=Object.values(COLORS), DASH=[undefined,'8 4','2 4','10 3 2 3'];
+const INPUT='#4b6a9b', INPUTS=[INPUT,'#2a9fb8','#9aa4b2'], OUTPUTS=Object.values(COLORS), GRAY='#77837f', DASH=[undefined,'8 4','2 4','10 3 2 3'];
 const short=text=>text.replace(/^v\(|^id\(|\)$/g,'');
-export function waveSvg(waves,{traces,window,marks=[],alt,names=[''],title,relative,colors={},width=360,height=252,shown,cursor}={}){
+export function waveSvg(waves,{traces,window,marks=[],alt,names=[''],title,relative,colors={},width=360,height=252,shown,cursor,at=[],rows=false}={}){
  const [from,to]=window.map(seconds), circuit=waves[0].circuit, vdd=circuit.process.vdd;
  const head=title?20:0, inputs=new Set(circuit.stimuli.map(item=>`v(${item.p})`)), volts=traces.filter(trace=>trace.startsWith('v('));
  // 圖例放不下就換行，繪圖區往下讓。
  const key=[], wide=text=>38+[...text].reduce((sum,char)=>sum+(char>'\u2e7f'?13.2:8.2),0);
  let keyX=78,keyRow=0;
- const place=(text,stroke,dash)=>{if(keyX>78&&keyX+wide(text)>width){keyX=78;keyRow++;}key.push({text,stroke,dash,x:keyX,y:12+head+keyRow*18});keyX+=wide(text);};
+ const place=(text,stroke,dash)=>{if(rows)return;if(keyX>78&&keyX+wide(text)>width){keyX=78;keyRow++;}key.push({text,stroke,dash,x:keyX,y:12+head+keyRow*18});keyX+=wide(text);};
  const spice=(wave,trace)=>wave.circuit.stimuli.find(item=>`v(${item.p})`===trace)?.spice, several=volts.filter(trace=>!inputs.has(trace)).length>1, split=several&&waves.length>1;
  let color=0,input=0;
+ const faint=waves.length===1&&Object.values(colors).includes('gray'); // 輸入畫成灰色虛線時，輸出都用實線，才不會混淆。
  const curves=volts.flatMap(trace=>{
   const isInput=inputs.has(trace), own=isInput?input++:color++, same=isInput&&waves.every(wave=>spice(wave,trace)===spice(waves[0],trace));
   return waves.slice(0,same?1:undefined).map((wave,index)=>{
    const turn=waves.length===1?own:index; // 比較多次、又有多個輸出時：顏色分訊號，線型分哪一次。
-   const stroke=isInput?INPUTS[own%INPUTS.length]:COLORS[colors[trace]]??OUTPUTS[(several?own:turn)%OUTPUTS.length], dash=same?undefined:DASH[turn%DASH.length];
+   const gray=colors[trace]==='gray', stroke=gray?GRAY:isInput&&!colors[trace]?INPUTS[own%INPUTS.length]:COLORS[colors[trace]]??OUTPUTS[(several?own:turn)%OUTPUTS.length], dash=gray?'5 4':same||faint?undefined:DASH[turn%DASH.length];
    if(!split)place(short(trace)+(same||!names[index]?'':' · '+names[index]),stroke,dash);
    else if(!index)place(short(trace),stroke);
    return {trace,wave,stroke,dash};
@@ -26,7 +27,9 @@ export function waveSvg(waves,{traces,window,marks=[],alt,names=[''],title,relat
  // 訊號和條件都不只一個時，圖例分兩段：先列顏色代表的訊號，再列線型代表的條件。
  if(split)waves.forEach((_,index)=>{if(names[index])place(names[index],MUTED,DASH[index%DASH.length]);});
  height+=Math.max(0,keyRow-1)*18;
- const left=40,right=width-12,top=34+head+keyRow*18,bottom=height-36, X=t=>left+(right-left)*(t-from)/(to-from);
+ if(rows)height=Math.max(height,head+70+volts.length*52);
+ const above=at.length&&!rows?14:0;height+=above;
+ const left=rows?40+Math.max(...volts.map(trace=>short(trace).length))*10:40,right=width-12,top=34+head+keyRow*18+above,bottom=height-36, X=t=>left+(right-left)*(t-from)/(to-from);
  // 電壓軸平常是 −0.1 V 到電源加 0.1 V；波形超出就往外延，不把下探或過衝截平。
  let least=0,most=vdd;
  const samples=curves.map(({trace,wave})=>[[from,interpolate(wave,trace,from)],...Array.from(wave.t,(t,i)=>[t,wave.values[trace][i]]).filter(([t])=>t>from&&t<to),[to,interpolate(wave,trace,to)]]);
@@ -35,15 +38,24 @@ export function waveSvg(waves,{traces,window,marks=[],alt,names=[''],title,relat
  const Y=v=>bottom-(bottom-top)*(v-low)/(high-low), levels=[0,vdd/2,vdd];
  for(let v=-.5;v>=low;v-=.5)levels.push(v);
  for(let v=vdd+.5;v<=high;v+=.5)levels.push(v);
+ // 分列時每條訊號各有自己的一列和 0 V、電源兩條刻度，不互相蓋住。
+ const pitch=(bottom-top)/volts.length, lane=(trace,v)=>top+pitch*(volts.indexOf(trace)+1)-10-(pitch-20)*(v-Math.min(0,least))/(Math.max(vdd,most)-Math.min(0,least)), spot=(trace,v)=>rows?lane(trace,v):Y(v);
  const span=to-from, NS=relative?1e12:1e9, zero=relative?measure(waves[0],marks[0]).points[0]:0;
  const rough=span/4, power=10**Math.floor(Math.log10(rough)), step=[1,2,2.5,5,10].map(k=>k*power).find(value=>value>=rough*.999);
  const digits=Math.max(0,-Math.floor(Math.log10(step*NS)+1e-9)+(step/power===2.5?1:0));
  let body='',ticks='';
- for(const v of levels)body+=line([[left,Y(v)],[right,Y(v)]],{stroke:v===vdd/2?'#8995a6':'#d9e2dd','stroke-width':1,'stroke-dasharray':v===vdd/2?'5 4':undefined})+label(left-6,Y(v)+4,v.toFixed(1).replace('-','−'),{'text-anchor':'end','font-size':12,fill:MUTED});
+ if(rows)for(const trace of volts){body+=label(4,(lane(trace,0)+lane(trace,vdd))/2+5,short(trace),{'font-weight':700});for(const v of [0,vdd])body+=line([[left,lane(trace,v)],[right,lane(trace,v)]],{stroke:'#d9e2dd','stroke-width':1})+label(left-6,lane(trace,v)+4,v.toFixed(1),{'text-anchor':'end','font-size':12,fill:MUTED});}
+ else for(const v of levels)body+=line([[left,Y(v)],[right,Y(v)]],{stroke:v===vdd/2?'#8995a6':'#d9e2dd','stroke-width':1,'stroke-dasharray':v===vdd/2?'5 4':undefined})+label(left-6,Y(v)+4,v.toFixed(1).replace('-','−'),{'text-anchor':'end','font-size':12,fill:MUTED});
  for(let t=zero+Math.ceil((from-zero)/step-1e-6)*step;t<=to+step*1e-6;t+=step)ticks+=line([[X(t),bottom],[X(t),bottom+4]],{stroke:MUTED,'stroke-width':1})+label(X(t),bottom+17,((t-zero)*NS).toFixed(digits).replace(/^-(?=0(\.0*)?$)/,''),{'text-anchor':'middle','font-size':12,fill:MUTED});
  body+=ticks+label(right,height-5,relative?'相對輸入穿越 0.9 V（ps）':'時間（ns）',{'text-anchor':'end','font-size':12,fill:MUTED})+label(left,height-5,'教學參數，非製程資料',{'font-size':12,fill:MUTED})+label(4,16+head,'電壓（V）',{'font-size':12,fill:MUTED})+(title?label(4,15,title,{'font-weight':700}):'');
  for(const [index,{trace,stroke,dash}] of curves.entries()){
-  body+=line(thin(samples[index].map(([time,volt])=>[X(time),Y(volt)])),{stroke,'stroke-width':2.4,'stroke-dasharray':dash,'data-trace':trace});
+  body+=line(thin(samples[index].map(([time,volt])=>[X(time),spot(trace,volt)])),{stroke,'stroke-width':2.4,'stroke-dasharray':dash,'data-trace':trace});
+ }
+ // 取樣時刻：直的虛線，加上輸出當時的電壓。
+ for(const time of at){
+  const t=seconds(time);
+  body+=line([[X(t),top-4],[X(t),bottom]],{stroke:MUTED,'stroke-width':1.4,'stroke-dasharray':'4 4','data-at':time})+label(X(t),top-9,`${Number((t*1e9).toFixed(3))} ns`,{'text-anchor':'middle','font-size':12,fill:MUTED});
+  for(const {trace,wave,stroke} of curves)if(!inputs.has(trace))body+=dot(X(t),spot(trace,interpolate(wave,trace,t)),{r:4.4,fill:stroke,stroke:'#fff','stroke-width':1.4});
  }
  const values=[], strokeOf=(edge,index)=>{const own=curves.filter(curve=>curve.trace===`v(${parseEdge(edge).net})`);return (own.find(curve=>curve.wave===waves[index])??own[0])?.stroke??INPUT;};
  for(const mark of marks)waves.forEach((wave,index)=>{

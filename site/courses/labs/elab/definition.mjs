@@ -245,15 +245,20 @@ function checkFigures(def,params,nets,mos){
   object(figure,where);
   text(figure.alt,where+' 的替代文字',200);
   if(figure.view==='wave'){
-   keys(figure,where,['view','alt','traces','window'],['sweep','marks','title','relative','colors']);
+   keys(figure,where,['view','alt','traces','window'],['sweep','marks','title','relative','colors','at','rows']);
    for(const trace of list(figure.traces,where,6)){const parsed=parseTrace(trace);if(!(parsed.net?nets:mos).has(parsed.net??parsed.part))no(`${where} 找不到 ${trace}。`);}
    if(list(figure.window,where,2).length!==2||!(seconds(figure.window[0])<seconds(figure.window[1])))no(where+' 的時間範圍不對。');
    for(const [param,values] of Object.entries(object(figure.sweep??{},where)))for(const value of list(values,where,4))overridesOk({[param]:value},params,where);
    if(figure.title!==undefined)text(figure.title,where,40);
-   for(const [trace,color] of Object.entries(object(figure.colors??{},where)))if(!figure.traces.includes(trace)||!Object.hasOwn(COLORS,color))no(`${where} 的顏色設定 ${trace} 不對。`);
+   for(const [trace,color] of Object.entries(object(figure.colors??{},where)))if(!figure.traces.includes(trace)||!(Object.hasOwn(COLORS,color)||color==='gray'))no(`${where} 的顏色設定 ${trace} 不對。`);
    if(figure.relative!==undefined&&!(figure.relative===true&&figure.marks?.length))no(where+' 的 relative 要寫 true，而且要有 marks。');
+   for(const time of list(figure.at??[],where,4))if(!(seconds(time)>=seconds(figure.window[0])&&seconds(time)<=seconds(figure.window[1])))no(where+' 的取樣時刻要在時間範圍內。');
+   if(figure.rows!==undefined&&figure.rows!==true)no(where+' 的 rows 要寫 true。');
    for(const mark of list(figure.marks??[],where,4))if(!def.measures?.[mark]?.from)no(`${where} 只能標示有起點和終點的量測。`);
-  }else if(figure.view==='schematic')keys(figure,where,['view','alt']);
+  }else if(figure.view==='schematic'){
+   keys(figure,where,['view','alt'],['labels']);
+   for(const [net,name] of Object.entries(object(figure.labels??{},where))){if(!nets.has(net))no(`${where} 找不到網路 ${net}。`);text(name,where,16);}
+  }
   else if(figure.view==='layout'){keys(figure,where,['view','alt'],['cut']);if(figure.cut!==undefined&&!['n','p'].includes(figure.cut))no(where+' 的剖面要是 n 或 p。');}
   else no(where+' 的 view 要是 wave、schematic 或 layout。');
  }

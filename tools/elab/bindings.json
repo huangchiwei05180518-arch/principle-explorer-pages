@@ -136,5 +136,21 @@
     "links": [
       "def=nand-order&case=b-last-cx&view=wave"
     ]
+  },
+  "digital-integrated-circuits/transmission-gate-mux/index.html": {
+    "figures": [
+      "pass-gate#circuit",
+      "pass-gate#wave",
+      "tg-mux2#circuit",
+      "tg-mux2#wave"
+    ],
+    "values": [
+      "pass-gate.n3",
+      "pass-gate.t3"
+    ],
+    "links": [
+      "def=pass-gate&view=wave",
+      "def=tg-mux2&case=d01&view=wave"
+    ]
   }
 }
