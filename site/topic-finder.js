@@ -47,14 +47,27 @@ function rankedTopics(rows,query,scope,type){
   if(points)out.push({url:url+(id?'#'+encodeURIComponent(id):''),title,kind,context,metadata,heading,points,sectionIndex})}
  return out.sort((a,b)=>b.points-a.points||a.title.length-b.title.length||a.url.localeCompare(b.url,'en'));
 }
+// 查無結果時才用：常見簡體字，以及本站採用的譯名。右邊的詞都在索引裡。
+const traditional=new Map([...'征徵阵陣数數线線图圖论論机機组組离離随隨变變间間维維对對称稱单單电電体體结結构構积積极極发發热熱动動扩擴计計统統码碼递遞归歸树樹边邊点點环環连連无無质質导導级級欧歐费費马馬验驗证證逻邏辑輯测測试試时時处處设設总總应應关關权權输輸网網络絡层層优優贪貪规規划劃压壓缩縮错錯误誤检檢叶葉贝貝标標准準协協颜顏着著为為与與国國余餘类類径徑态態换換据據复複杂雜扫掃链鏈储儲块塊队隊轴軸滤濾视視觉覺编編调調频頻谱譜号號转轉双雙题題']
+ .reduce((pairs,letter,index,all)=>index%2?[...pairs,[all[index-1],letter]]:pairs,[]));
+const preferredTerms=[['貝葉斯','貝氏'],['中國餘數','中國剩餘'],['概率','機率'],['最小二乘','最小平方'],['協方差','共變異'],['方差','變異數'],['摺積','卷積'],['尤拉','歐拉'],['馬爾可夫','馬可夫'],['馬爾科夫','馬可夫'],['傅里葉','傅立葉'],['哈希','雜湊'],['隊列','佇列'],['晶體管','電晶體'],['數據','資料']];
+function localTerms(query){
+ const letters=[...query].map(letter=>traditional.get(letter)||letter).join('');
+ return norm(preferredTerms.reduce((text,[from,to])=>text.replaceAll(from,to),letters).replace(/(?<=\p{Script=Han})的(?=\p{Script=Han})/gu,' '));
+}
 function findTopics(rows,input,scope='',type=''){
  const query=norm(input);
  const exact=rankedTopics(rows,query,scope,type);
  if(exact.length||!query)return exact;
- // Accept common pasted separators and compact Chinese/Latin terms after the exact pass.
+ // Accept common pasted separators and compact Chinese/Latin or Chinese/Greek terms after the exact pass.
  const separated=norm(query.replace(/[\/_\p{Pd}、,;:|]+/gu,' ')
-  .replace(/([a-z])(?=\p{Script=Han})|(\p{Script=Han})(?=[a-z])/gu,'$1$2 '));
- return separated&&separated!==query?rankedTopics(rows,separated,scope,type):exact;
+  .replace(/([a-z\p{Script=Greek}])(?=\p{Script=Han})|(\p{Script=Han})(?=[a-z\p{Script=Greek}])/gu,'$1$2 '));
+ for(const attempt of new Set([separated,localTerms(separated)])){
+  if(!attempt||attempt===query)continue;
+  const found=rankedTopics(rows,attempt,scope,type);
+  if(found.length)return found;
+ }
+ return exact;
 }
 function transposedTopic(rows,input,scope,type){
  const query=norm(input);
