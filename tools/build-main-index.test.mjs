@@ -4,7 +4,7 @@ import {spawnSync} from 'node:child_process';
 import {readFileSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {build, compare, currentRows, readPage} from './build-main-index.mjs';
+import {build, compare, currentRows, failureTypes, pageIds, readIds, readPage} from './build-main-index.mjs';
 
 // 讀頁規則
 assert.deepEqual(readPage(`<main id="main"><h1 data-search-alias="甲|乙 &amp; 丙">大<em>標題</em></h1>
@@ -16,11 +16,14 @@ assert.deepEqual(readPage(`<main id="main"><h1 data-search-alias="甲|乙 &amp; 
   title: '大標題', aliases: ['甲', '乙 & 丙'],
   sections: [['a', '外層 id'], ['b', '標了用語', ['詞一', '詞二']], ['c', '不進目錄但標了用語', ['詞三']], ['e', '自己的 id']],
 });
+assert.deepEqual(readIds(`<section id="keep"><p id=bare title='x id="fake"'></p><div data-id="skip" ID="upper"></div>
+  <!-- <p id="in-comment"></p> --><script>"<p id='in-script'></p>"</script><template><p id="in-tpl"></p></template></section>`),
+  new Set(['keep', 'bare', 'upper']));
 
 const index = new URL('../site/topic-index.json', import.meta.url), before = readFileSync(index, 'utf8');
 const rebuilt = build(), current = currentRows(), found = compare(rebuilt, current);
 assert.deepEqual(rebuilt.map(([url]) => url), current.map(([url]) => url), '網址與順序要一致');
-assert.deepEqual(found.filter(item => item.type === 'other' || item.type === 'rows'), []);
+assert.deepEqual(found.filter(item => failureTypes.has(item.type)), []);
 
 // 清單沒有漏列：從兩邊各自拿掉清單寫到的項目後，其餘要逐字相同
 const fields = {prerequisite: ['pre', 'start'], units: ['units', 'path'], start: ['start']};
@@ -44,6 +47,7 @@ const broken = (change, type) => {
   const rows = structuredClone(current), result = change(rows.find(item => item[0] === url), rows) ?? rows;
   const extra = compare(rebuilt, result).filter(item => !found.some(known => JSON.stringify(known) === JSON.stringify(item)));
   assert.deepEqual([...new Set(extra.map(item => item.type))], [type], change.toString());
+  return extra;
 };
 const cases = [
   [(item, rows) => rows.filter(other => other !== item), 'rows'],
@@ -60,8 +64,36 @@ const cases = [
   [item => { item[6].status = '選修'; }, 'other'],
   [item => { item[6].start = '別的起點'; }, 'other'],
   [item => { item[6].course = 'other-course'; }, 'other'],
+  [(item, rows) => { const i = rows.indexOf(item), j = i ? i - 1 : 1; [rows[i], rows[j]] = [rows[j], rows[i]]; }, 'order'],
+  [(_, rows) => { rows.find(row => row[4].some(section => section[3]))[4].find(section => section[3])[0] = 'missing-anchor'; }, 'stale'],
 ];
 for (const [change, type] of cases) broken(change, type);
+
+// 驗證回報細節：整列對調要列出移動的網址與舊／新位置；人工段落詞錨點失效要列出頁面、詞彙與失連錨點
+{
+  const swapped = broken((_, rows) => { [rows[0], rows[1]] = [rows[1], rows[0]]; }, 'order');
+  assert.deepEqual(swapped, [
+    {type: 'order', url: current[1][0], field: '列順序', current: '第 1 列', rebuilt: '第 2 列'},
+    {type: 'order', url: current[0][0], field: '列順序', current: '第 2 列', rebuilt: '第 1 列'},
+  ]);
+  const manualRow = current.find(row => row[4].some(section => section[3]));
+  const [, manualLabel] = manualRow[4].find(section => section[3]);
+  const missingManual = broken((_, rows) => {
+    rows.find(row => row[0] === manualRow[0])[4].find(section => section[3])[0] = 'missing-anchor';
+  }, 'stale');
+  assert.deepEqual(missingManual, [{type: 'stale', url: manualRow[0], field: '#missing-anchor', current: manualLabel, rebuilt: '頁面無此錨點'}]);
+  const condProb = '/principle-explorer-pages/mathematics/conditional-probability/';
+  const pageChanged = compare(rebuilt, current, undefined, target => {
+    const ids = new Set(pageIds(target));
+    if (target === condProb) ids.delete('zero');
+    return ids;
+  }).filter(item => item.type === 'stale');
+  assert.equal(pageChanged.length, 2);
+  assert.deepEqual(pageChanged.map(item => [item.url, item.field, item.rebuilt]), [
+    [condProb, '#zero', '頁面無此錨點'],
+    [condProb, '#zero', '頁面無此錨點'],
+  ]);
+}
 
 // 不碰現有索引，也不准輸出到 site/
 const tool = fileURLToPath(new URL('./build-main-index.mjs', import.meta.url)), site = path.dirname(fileURLToPath(index));

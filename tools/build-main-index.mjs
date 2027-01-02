@@ -3,7 +3,7 @@
 //   node tools/build-main-index.mjs               只印差異統計
 //   node tools/build-main-index.mjs --out <資料夾>  另存重建結果 rows.json 與差異清單 differences.md
 //
-// 出現「未分類」差異時以 1 結束。
+// 出現「頁面已改、索引沒跟上」「列數不同」「列順序不同」「未分類」差異時以 1 結束。
 // 不會改 site/topic-index.json，也拒絕把結果寫進 site/。
 // 重建只讀頁面、course-ui.js、Lab 清單；現有索引只用來比對，不參與重建。
 import {existsSync, mkdirSync, readFileSync, statSync, writeFileSync} from 'node:fs';
@@ -18,13 +18,15 @@ const decode = value => value.replace(/&(#x?[\da-f]+|\w+);/gi, (whole, name) => 
   : String.fromCodePoint(name[1].toLowerCase() === 'x' ? parseInt(name.slice(2), 16) : Number(name.slice(1))));
 const textOf = html => decode(html.replace(/<(script|style)\b.*?<\/\1>/gs, '').replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
 const attribute = (attributes, name) => {
-  const match = attributes.match(new RegExp(`\\s${name}=(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`));
-  return match && decode(match[1] ?? match[2] ?? match[3]);
+  for (const [, key, eq, a, b, c] of attributes.matchAll(/\s([a-z][\w:-]*)(?:(\s*=\s*)(?:"([^"]*)"|'([^']*)'|([^\s>/]+)))?/gi))
+    if (eq && key.toLowerCase() === name) return decode(a ?? b ?? c) || null;
+  return null;
 };
 const omitted = attributes => /\sdata-toc-omit(?![-\w])/.test(attributes);
 const list = value => value ? value.split('|').map(item => item.trim()).filter(Boolean) : [];
 const bare = href => href.replace(/[?#].*$/, '');
 const json = file => JSON.parse(readFileSync(path.join(site, file), 'utf8'));
+const strip = html => html.replace(/<!--.*?-->|<(script|style|template)\b.*?<\/\1>/gis, '');
 
 function pageFile(url) {
   const local = decodeURIComponent(bare(url).slice(base.length));
@@ -34,10 +36,19 @@ function pageFile(url) {
   return path.join(site, file);
 }
 
+export function readIds(html) {
+  const ids = new Set();
+  for (const [, attributes] of strip(html).matchAll(/<[a-z][\w:-]*\b((?:"[^"]*"|'[^']*'|[^>"'])*)>/gi)) {
+    const id = attribute(attributes, 'id');
+    if (id) ids.add(id);
+  }
+  return ids;
+}
+
 // 一頁裡搜尋會用到的部分：大標題、別名，以及小節（每個 h2，加上標了教學用語的 h3 以下標題）。
 // 錨點取標題自己的 id，沒有就取最近一層有 id 的容器；只能落在整頁 main 的不收，點了等於回到頁首。
 export function readPage(html) {
-  const source = html.replace(/<!--.*?-->|<(script|style|template)\b.*?<\/\1>/gs, '');
+  const source = strip(html);
   const open = [], sections = [];
   let title = null, aliases = [];
   for (const match of source.matchAll(/<(\/?)(section|article|div|details|aside|main|figure|header|nav|h[1-6])\b((?:"[^"]*"|'[^']*'|[^>"'])*)>/g)) {
@@ -121,17 +132,34 @@ export const classes = {
   missing: ['索引漏收小節', '頁面有錨點、也符合收錄規則的小節，現有索引沒有。這類是索引落後，不是刻意不同。'],
   stale: ['頁面已改、索引沒跟上', '標題、小節文字、錨點或教學用語和頁面不一致。'],
   rows: ['列數不同', '只有一邊有這一列。'],
+  order: ['列順序不同', '兩邊都有這幾列，但排列順序和重建結果不一致。'],
   other: ['未分類', '不屬於以上任何一類，要先查清楚。'],
 };
+export const failureTypes = new Set(['stale', 'rows', 'order', 'other']);
 
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 
 const squeeze = value => value.replace(/\s+/g, '');
 const pageText = url => squeeze(textOf(readFileSync(pageFile(url), 'utf8')));
+export const pageIds = url => readIds(readFileSync(pageFile(url), 'utf8'));
 
-export function compare(rebuilt, current, textAt = pageText) {
+export function compare(rebuilt, current, textAt = pageText, idsAt = pageIds) {
   const fresh = new Map(rebuilt.map(item => [item[0], item])), known = new Set(current.map(([url]) => url)), found = [];
+  const rebuiltPos = new Map(rebuilt.map(([url], index) => [url, index]));
+  const idsCache = new Map(), idsOf = url => idsCache.get(url) ?? idsCache.set(url, idsAt(url)).get(url);
   for (const item of rebuilt) if (!known.has(item[0])) found.push({type: 'rows', url: item[0], field: '整列', current: null, rebuilt: item[1]});
+  const currentOrder = [], seen = new Set();
+  for (const [index, [url]] of current.entries()) {
+    if (seen.has(url) || !fresh.has(url)) continue;
+    seen.add(url);
+    currentOrder.push({url, index});
+  }
+  const rebuiltOrder = rebuilt.filter(([url]) => seen.has(url));
+  for (let i = 0; i < currentOrder.length; i++) {
+    const {url, index} = currentOrder[i];
+    if (url !== rebuiltOrder[i][0])
+      found.push({type: 'order', url, field: '列順序', current: `第 ${index + 1} 列`, rebuilt: `第 ${rebuiltPos.get(url) + 1} 列`});
+  }
   for (const [index, old] of current.entries()) {
     const url = old[0], now = fresh.get(url), note = (type, field, before, after) => found.push({type, url, field, current: before ?? null, rebuilt: after ?? null});
     if (!now || current.findIndex(([href]) => href === url) !== index) { note('rows', '整列', old[1], null); continue; }
@@ -139,8 +167,10 @@ export function compare(rebuilt, current, textAt = pageText) {
     if (old[2] !== now[2]) note('other', '類型', old[2], now[2]);
 
     const fixed = old[4].filter(section => !section[3]), pages = [...now[4]];
-    for (const [id, label, , assigned] of old[4]) if (assigned)
-      note(textAt(url).includes(squeeze(label)) ? 'phrase' : 'term', '#' + id, label, pages.find(section => section[0] === id)?.[1]);
+    for (const [id, label, , assigned] of old[4]) if (assigned) {
+      if (!idsOf(url).has(id)) note('stale', '#' + id, label, '頁面無此錨點');
+      else note(textAt(url).includes(squeeze(label)) ? 'phrase' : 'term', '#' + id, label, pages.find(section => section[0] === id)?.[1]);
+    }
     const kept = [];
     for (const section of pages) {
       if (fixed.some(item => same(item, section))) kept.push(section);
@@ -193,5 +223,11 @@ if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.me
     writeFileSync(path.join(out, 'rows.json'), JSON.stringify(rebuilt) + '\n');
     writeFileSync(path.join(out, 'differences.md'), text);
   }
-  if (found.some(item => item.type === 'other')) process.exit(1);
+  const problems = found.filter(item => failureTypes.has(item.type));
+  if (problems.length) {
+    for (const item of problems.slice(0, 20))
+      console.error(`${classes[item.type][0]} | ${item.url.slice(base.length)} | ${show(item.field)} | 現有: ${show(item.current)} | 重建: ${show(item.rebuilt)}`);
+    if (problems.length > 20) console.error(`... 另有 ${problems.length - 20} 筆`);
+    process.exit(1);
+  }
 }
