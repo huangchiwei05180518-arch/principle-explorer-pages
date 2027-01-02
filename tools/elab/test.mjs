@@ -2,13 +2,16 @@
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {runDeck, simulate} from '../../site/courses/labs/cmos/spice-session.mjs';
-import {decode, encode, resolve} from '../../site/courses/labs/elab/definition.mjs';
+import {bindingsOf, compareBindings, expected} from './bindings.mjs';
+import {caseKeys, decode, encode, flatten, resolve} from '../../site/courses/labs/elab/definition.mjs';
 import {checkLayout, layoutSvg, planLayout} from '../../site/courses/labs/elab/layout.mjs';
 import {schematicSvg} from '../../site/courses/labs/elab/schematic.mjs';
 import {measure, runTests, transient} from '../../site/courses/labs/elab/simulate.mjs';
+import {waveSvg} from '../../site/courses/labs/elab/wave.mjs';
 
 console.error = console.info = () => {};
-const inverter = JSON.parse(readFileSync(new URL('../../site/courses/labs/elab/defs/inv-load.json', import.meta.url), 'utf8'));
+const load = id => JSON.parse(readFileSync(new URL(`../../site/courses/labs/elab/defs/${id}.json`, import.meta.url), 'utf8'));
+const inverter = load('inv-load'), order = load('nand-order'), sharing = load('charge-sharing'), shifter = load('level-shifter');
 const change = (work, from = inverter) => { const copy = structuredClone(from); work(copy); return copy; };
 const gate = (mos, inputs, vectors = []) => ({v: 1, id: 'gate', title: 'gate', use: 'teach-180@1',
   parts: [...mos.map(([id, d, g, s]) => ({id, kind: id[0] === 'P' ? 'pmos' : 'nmos', d, g, s, b: id[0] === 'P' ? 'VDD' : '0', w: id[0] === 'P' ? 2 : 1, l: .18})), {id: 'CL', kind: 'cap', p: 'Y', n: '0', value: 20}],
@@ -72,6 +75,58 @@ const checks = {
     const {result} = await simulate('bad deck\nM1 a b c\n.op\n.end'); assert.doesNotMatch(result.header, /bad deck/);
   },
   '沒填的預期值不算通過': async () => { const blank = change(def => { def.tests = [{name: 't', why: 'w', vectors: [{A: 0, Y: null}]}]; }); assert.equal((await runTests(blank.tests, () => resolve(blank)))[0].pass, false); },
+  '條件只改它寫到的地方': () => {
+    const base = flatten(order), swapped = flatten(order, 'b-last-cx');
+    assert.equal(base.cases, undefined); assert.deepEqual(Object.keys(base.params), ['CL']); assert.deepEqual(Object.keys(swapped.params), ['CL', 'CX']); assert.deepEqual(swapped.parts.slice(0, base.parts.length), base.parts);
+    const source = id => swapped.stimuli.find(item => item.id === id); assert.equal(source('VA').dc, 1.8); assert.equal(source('VA').pulse, undefined); assert.ok(source('VB').pulse); assert.equal(source('VB').dc, undefined);
+    assert.equal(resolve(shifter, {}, 'v055').params.VL.value, .55); assert.equal(resolve(shifter, {VL: .7}, 'v055').params.VL.value, .7); assert.equal(order.cases['a-last'].label, 'A 最後，X 不加電容');
+  },
+  '拒絕不合格式的條件': () => {
+    const bad = [[def => { def.cases = {}; }, /1 到 8/], [def => { def.cases['x y'] = {label: 'x'}; }, /不能用/], [def => { delete def.cases.v055.label; }, /缺少 label/], [def => { def.cases.v055.set.NO = 1; }, /沒有宣告/], [def => { def.cases.v055.set.VL = 9; }, /之間/], [def => { def.cases.v055.parts = [{id: 'MNL', g: 'bad net'}]; }, /網路名/], [def => { def.cases.v055.parts = [{g: 'A'}]; }, /要有 id/], [def => { def.tests[0].case = 'zz'; }, /沒有的條件/], [def => { def.figures.v055.cases = ['zz']; }, /沒有的條件/],
+      [def => { def.lesson.page = '//evil.example/'; }, /page/], [def => { def.lesson.page = 'javascript:alert(1)'; }, /page/], [def => { def.lesson.old = '../../x'; }, /old/], [def => { def.measures.x = {min: 'v(X)', unit: 'V'}; }, /within|清單/], [def => { def.watch = ['<b>']; }, /watch/]];
+    for (const [work, message] of bad) assert.throws(() => resolve(change(work, shifter)), message);
+    assert.throws(() => resolve(shifter, {}, 'zz'), /沒有條件/); assert.throws(() => resolve(inverter, {}, 'zz'), /沒有條件/); assert.throws(() => resolve(shifter, {}, 'constructor'), /沒有條件/);
+  },
+  '時間窗最低值和逐點找的最低點相同': async () => {
+    const wave = await transient(resolve(sharing, {}, 'hold-keeper')), slow = Math.min(...wave.t.map((t, i) => t >= 1.9e-9 && t <= 4.9e-9 ? wave.values['v(D)'][i] : Infinity));
+    assert.equal(measure(wave, 'dMin').value, slow); assert.ok(measure(wave, 'dMin').value < measure(wave, 'd48').value - .5);
+    const late = await transient(resolve(change(def => { def.measures.dMin.within = ['3n', '4.9n']; }, sharing), {}, 'hold-keeper')); assert.ok(measure(late, 'dMin').value > slow + .3);
+  },
+  '沒有跨越可以是正確結果，跨越了就不通過': async () => {
+    const quiet = [{name: 't', why: 'w', expect: {yUp: null}}], run = key => runTests(quiet, () => resolve(shifter, {}, key));
+    assert.equal((await run('v055'))[0].pass, true); const [crossed] = await run('v100'); assert.equal(crossed.pass, false); assert.match(crossed.detail, /應該沒有跨越/);
+    const twice = change(def => { def.measures.yUp.cross = 'v(A) rise 0.3'; def.stimuli[1].pwl = [['0', 0], ['1n', 1], ['2n', 0], ['3n', 1]]; }, shifter); const got = measure(await transient(resolve(twice)), 'yUp'); assert.match(got.error, /2 次/); assert.equal(got.none, undefined);
+  },
+  '跨電路比較圖：輸入不同時各畫一條，相同時只畫一條': async () => {
+    const count = (svg, trace) => svg.split(`data-trace="v(${trace})"`).length - 1, draw = async (def, keys, traces) => waveSvg(await Promise.all(keys.map(async key => transient(resolve(def, {}, key)))), {traces: traces.map(net => `v(${net})`), window: ['0n', '6n'], names: keys}).svg;
+    const swapped = await draw(order, ['a-last', 'b-last'], ['A', 'Y']); assert.equal(count(swapped, 'A'), 2); assert.equal(count(swapped, 'Y'), 2);
+    const keeper = await draw(sharing, ['hold', 'hold-keeper'], ['A', 'D']); assert.equal(count(keeper, 'A'), 1); assert.equal(count(keeper, 'D'), 2);
+  },
+  '內部節點的電容接在節點上，長小數會縮短': () => {
+    const svg = schematicSvg(resolve(order, {}, 'b-last-cx')).svg; assert.match(svg, />6\.67 fF</); assert.doesNotMatch(svg, /6\.666/); assert.equal(svg.split('>CX<').length, 2); assert.equal(svg.split('>X<').length, 2);
+    const tall = schematicSvg(resolve(shifter), {row: 350}).svg, flat = schematicSvg(resolve(shifter)).svg, size = text => /viewBox="0 0 (\S+) (\S+)"/.exec(text).slice(1).map(Number); assert.ok(size(tall)[0] <= 350 && size(tall)[1] > size(flat)[1] * 2);
+  },
+  '有條件的定義也能放進網址': async () => { for (const def of [order, sharing, shifter, load('domino-cascade'), load('domino-fig928')]) for (const key of caseKeys(def)) { const {figures, ...flat} = flatten(def, key), code = await encode(flat); assert.ok(code.length < 1900, `${def.id} ${key} ${code.length}`); assert.deepEqual(await decode(code), flat); } },
+  '課文少了任何一個圖、數字或連結都會被擋下': () => {
+    const site = new URL('../../site/', import.meta.url), figure = /<figure\b[^>]*\bdata-elab="[^"]+"[^>]*>.*?<\/figure>/gs, value = /<span\b[^>]*\bdata-elab-value="[^"]+"[^>]*>([^<]*)<\/span>/g, link = /<a\b[^>]*\/elab\/\?[^>]*>[^<]*<\/a>/g;
+    const pages = Object.keys(expected); assert.equal(pages.length, 6); let removed = 0;
+    for (const page of pages) {
+      const html = readFileSync(new URL(page, site), 'utf8'), wanted = expected[page], fails = (text, message) => assert.match(compareBindings(page, text).join('；'), message, page);
+      assert.deepEqual(compareBindings(page, html), []);
+      // 保留連結，圖和數字全部刪掉；數字留著字、只拿掉標記也一樣。
+      const stripped = html.replace(figure, '').replace(value, '$1'); assert.deepEqual(bindingsOf(stripped).links, wanted.links);
+      fails(stripped, new RegExp(`少了 ${wanted.figures.length} 個圖.*少了 ${wanted.values.length} 個數字`));
+      fails(html.replace(figure, ''), /少了 \d+ 個圖/); fails(html.replace(value, '$1'), /少了 \d+ 個數字/); if (wanted.links.length) fails(html.replace(link, ''), /少了 \d+ 個平台連結/);
+      // 一次只拿掉一個。
+      for (const [pattern, name] of [[figure, '圖'], [value, '數字'], [link, '平台連結']]) for (const match of html.matchAll(pattern)) {
+        fails(html.slice(0, match.index) + html.slice(match.index + match[0].length), new RegExp(`少了 \\d 個${name}`)); removed++;
+      }
+      const [first] = html.match(figure), [number] = html.match(value);
+      fails(html.replace(first, `<!-- ${first.replace(/<!--.*?-->/g, '')} -->`), /少了 1 個圖/); fails(html.replace(first, first + first), /多了 1 個圖/);
+      fails(html.replace(number, number.replace(/>([^<]*)</, '><b>$1</b><')), /少了 1 個數字/); fails(html.replace(number, number.replace('data-elab-value="', 'data-elab-value="x')), /少了 1 個數字.*多了 1 個數字/);
+    }
+    assert.equal(removed, 14 + 44 + 8); assert.match(compareBindings('new/index.html', '').join(), /沒有這一頁/);
+  },
   '文字放進圖面前會跳脫': () => { const svg = schematicSvg(resolve(inverter), {alt: '"><script>'}).svg; assert.ok(!svg.includes('<script>')); },
 };
 let failed = 0;

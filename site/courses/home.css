@@ -303,6 +303,10 @@ body.home-pilot .home-demo-question {
   padding:.25rem 0;border:0;background:transparent;font-family:inherit;cursor:pointer;
 }
 .home-resume-status:empty {display:none}
+.home-backup:not([hidden]) {display:flex;flex-wrap:wrap;gap:0 1.25rem}
+.home-backup>button[hidden] {display:none}
+.home-backup>p {flex-basis:100%}
+.home-backup-status:empty {display:none}
 .directory-areas a {display:inline-flex;align-items:center;min-height:44px;color:var(--course-action);font-size:.95rem;text-underline-offset:.2em}
 .home-practice-link {display:inline-flex;align-items:center;min-height:44px;color:var(--course-action);text-underline-offset:.18em;font-size:.94rem}
 body.home-pilot[data-guide=cover] main > :is(.topic-finder,.home-fold,.home-resume-options,.try-entry,.about-reading) {

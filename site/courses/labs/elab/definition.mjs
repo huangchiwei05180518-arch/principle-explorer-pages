@@ -4,13 +4,17 @@ export const PROCESSES={
  'teach-180@1':{label:'教學參數（Level 1，1.8 V，25 °C），非製程資料',vdd:1.8,temp:25,
   nmos:'NMOS (LEVEL=1 VTO=0.45 KP=110u LAMBDA=0.04)',pmos:'PMOS (LEVEL=1 VTO=-0.45 KP=55u LAMBDA=0.04)'},
 };
-export const LIMITS={parts:128,stimuli:16,params:8,points:20000,json:65536,url:2000};
+export const LIMITS={cases:8,parts:128,stimuli:16,params:8,points:20000,json:65536,url:2000};
 export const KINDS={
  nmos:{letter:'M',label:'NMOS',pins:['d','g','s','b'],fields:{w:'um',l:'um'}},
  pmos:{letter:'M',label:'PMOS',pins:['d','g','s','b'],fields:{w:'um',l:'um'}},
  cap:{letter:'C',label:'電容',pins:['p','n'],fields:{value:'fF'}},
  res:{letter:'R',label:'電阻',pins:['p','n'],fields:{value:'ohm'}},
 };
+// 圖上和畫面上的數字只留到看得懂的位數；網表仍用原值。
+export const short=value=>String(Math.abs(value)>=.1?Number(value.toFixed(2)):Number(value.toPrecision(2)));
+export const UNIT_TEXT={um:'µm',ohm:'Ω',kohm:'kΩ'};
+export const withUnit=(value,unit)=>`${short(value)} ${UNIT_TEXT[unit]??unit}`;
 export const PIN_NAMES={d:'汲極',g:'閘極',s:'源極',b:'基板',p:'一端',n:'另一端'};
 // 顯示單位 → [物理量, SPICE 字尾]
 const UNITS={um:['length','u'],fF:['cap','f'],pF:['cap','p'],ohm:['res',''],kohm:['res','k'],ps:['time','p'],ns:['time','n'],V:['volt','']};
@@ -65,16 +69,17 @@ function source(stimulus,params,where){
 }
 function checkMeasure(name,measure,nets,mos){
  const where='量測 '+name, edge=value=>{const parsed=parseEdge(value);if(!nets.has(parsed.net))no(`${where} 找不到網路 ${parsed.net}。`);};
- keys(measure,where,['unit'],['label','digits','from','to','cross','at','of','peak']);
+ keys(measure,where,['unit'],['label','digits','from','to','cross','at','of','peak','min','within']);
  if(!['ps','ns','V','uA'].includes(measure.unit))no(where+' 的單位要是 ps、ns、V 或 uA。');
  if(measure.digits!==undefined&&!(Number.isInteger(measure.digits)&&measure.digits>=0&&measure.digits<=6))no(where+' 的小數位數不對。');
  if(measure.label!==undefined)text(measure.label,where);
  if(measure.from&&measure.to){edge(measure.from);edge(measure.to);}
  else if(measure.cross)edge(measure.cross);
  else {
-  const trace=parseTrace(measure.of??measure.peak??'');
+  const trace=parseTrace(measure.of??measure.peak??measure.min??'');
   if(!(trace.net?nets:mos).has(trace.net??trace.part))no(where+' 找不到要量的訊號。');
   if(measure.of)seconds(measure.at);
+  if(measure.min&&!(list(measure.within,where,2).length===2&&seconds(measure.within[0])<seconds(measure.within[1])))no(where+' 要用 within 寫時間範圍。');
  }
 }
 // "v(Y)" 或 "id(MN1)"
@@ -87,9 +92,66 @@ export function parseEdge(value){
  const match=/^v\(([A-Za-z0-9_]+)\) (rise|fall) (\d+(?:\.\d+)?)$/.exec(value)??no(`交越點 ${value} 的寫法不對，例如 v(A) rise 0.9。`);
  return {net:match[1],direction:match[2],level:Number(match[3])};
 }
-// 檢查整份定義並代入參數。overrides 只能改已宣告的參數，且要在上下限內。
-export function resolve(definition,overrides={}){
- const def=keys(definition,'定義',['v','id','title','use','parts','stimuli','runs'],['params','measures','tests','figures','note']);
+// 一份定義可以有幾個具名條件。每個條件只寫和主電路不同的地方；flatten 把其中一個條件攤成沒有 cases 的普通定義。
+const merge=(base,patch=[])=>{
+ const rest=new Map(patch.map(item=>[item.id,item]));
+ const forms=['dc','pulse','pwl'];
+ const joined=base.map(item=>{
+  const change=rest.get(item.id);
+  if(!change)return item;
+  rest.delete(item.id);
+  const kept={...item};
+  if(forms.some(form=>Object.hasOwn(change,form)))for(const form of forms)delete kept[form];
+  return {...kept,...change};
+ });
+ return [...joined,...rest.values()];
+};
+export const caseKeys=def=>Object.keys(def.cases??{});
+export function flatten(def,key){
+ if(!def.cases){if(key!==undefined)no(`這個電路沒有條件 ${key}。`);return def;}
+ const first=caseKeys(def)[0], name=key??first;
+ if(!Object.hasOwn(def.cases,name))no(`這個電路沒有條件 ${name}。`);
+ const {cases,...base}=def, patch=cases[name];
+ const flat={...base,parts:merge(base.parts,patch.parts),stimuli:merge(base.stimuli,patch.stimuli),measures:{...base.measures,...patch.measures}};
+ if(patch.old!==undefined)flat.lesson={...base.lesson,old:patch.old};
+ // 這個條件用不到的參數不留，免得出現拉了沒反應的滑桿。
+ const used=JSON.stringify([flat.parts,flat.stimuli]);
+ flat.params=Object.fromEntries(Object.entries(base.params??{}).filter(([param])=>used.includes(`"{${param}}"`)).map(([param,item])=>[param,{...item,value:patch.set?.[param]??item.value}]));
+ flat.tests=(base.tests??[]).filter(test=>(test.case??name)===name).map(({case:_,...test})=>test);
+ flat.figures=Object.fromEntries(Object.entries(base.figures??{}).filter(([,figure])=>(figure.cases??[figure.case??first]).includes(name)).map(([id,{case:_,cases:__,...figure}])=>[id,figure]));
+ return flat;
+}
+function checkCases(def){
+ const names=Object.keys(object(def.cases,'cases'));
+ if(!names.length||names.length>LIMITS.cases)no(`條件要有 1 到 ${LIMITS.cases} 個。`);
+ for(const name of names){
+  if(!/^[a-z0-9][a-z0-9-]{0,23}$/.test(name))no(`條件名 ${name} 不能用。`);
+  const where='條件 '+name, patch=keys(def.cases[name],where,['label'],['set','parts','stimuli','measures','old']);
+  text(patch.label,where,24);
+  for(const key of ['parts','stimuli'])for(const item of list(patch[key]??[],where,LIMITS[key]))if(typeof object(item,where).id!=='string')no(where+' 的每一項都要有 id。');
+  for(const param of Object.keys(object(patch.set??{},where)))if(!Object.hasOwn(def.params??{},param))no(`${where} 用到沒有宣告的參數 ${param}。`);
+  object(patch.measures??{},where);
+ }
+ const known=(name,where)=>{if(!names.includes(name))no(`${where} 用到沒有的條件 ${name}。`);};
+ for(const test of list(def.tests??[],'tests',32))if(object(test,'測項').case!==undefined)known(test.case,'測項 '+test.name);
+ for(const [id,figure] of Object.entries(object(def.figures??{},'figures')))for(const name of list(object(figure,id).cases??(figure.case===undefined?[]:[figure.case]),'圖 '+id,4))known(name,'圖 '+id);
+}
+// 返回課文和舊實驗頁的連結。定義可能來自別人給的網址，所以只收本站課文的短路徑。
+function checkLesson(lesson){
+ keys(lesson,'lesson',['page','title'],['old']);text(lesson.title,'lesson',40);
+ if(!/^[a-z0-9-]+\/(#[\p{L}\p{N}-]+)?$/u.test(lesson.page))no('lesson 的 page 寫法不對。');
+ if(lesson.old!==undefined&&!/^([a-z0-9-]+\/)?(\?[A-Za-z0-9=&-]*)?$/.test(lesson.old))no('lesson 的 old 寫法不對。');
+}
+// 檢查整份定義並代入參數。overrides 只能改已宣告的參數，且要在上下限內。有 cases 時檢查每個條件，回傳 key 那一個。
+export function resolve(definition,overrides={},key){
+ if(Object.hasOwn(object(definition,'定義'),'cases')){
+  list(definition.parts,'parts',LIMITS.parts);list(definition.stimuli,'stimuli',LIMITS.stimuli);checkCases(definition);
+  for(const name of caseKeys(definition))resolve(flatten(definition,name));
+  return resolve(flatten(definition,key),overrides);
+ }
+ const def=keys(definition,'定義',['v','id','title','use','parts','stimuli','runs'],['params','measures','tests','figures','note','lesson','watch']);
+ if(key!==undefined)no(`這個電路沒有條件 ${key}。`);
+ if(def.lesson!==undefined)checkLesson(def.lesson);
  if(def.v!==1)no('只支援第 1 版定義。');
  if(!/^[a-z0-9][a-z0-9-]{0,39}$/.test(def.id))no('id 只能用小寫英數字和連字號。');
  text(def.title,'title');if(def.note!==undefined)text(def.note,'note',200);
@@ -98,7 +160,7 @@ export function resolve(definition,overrides={}){
  const declared=Object.entries(object(def.params??{},'params'));
  if(declared.length>LIMITS.params)no(`參數最多 ${LIMITS.params} 個。`);
  for(const [name,param] of declared){
-  if(!/^[A-Za-z][A-Za-z0-9]{0,11}$/.test(name)||['def','view'].includes(name))no(`參數名 ${name} 不能用。`);
+  if(!/^[A-Za-z][A-Za-z0-9]{0,11}$/.test(name)||['def','view','case'].includes(name))no(`參數名 ${name} 不能用。`);
   keys(param,'參數 '+name,['value','unit','min','max'],['label','step']);
   if(!Object.hasOwn(UNITS,param.unit))no(`參數 ${name} 的單位不認得。`);
   const value=overrides[name]??param.value;
@@ -146,9 +208,10 @@ export function resolve(definition,overrides={}){
  if(!(step>0&&stop>step&&stop/step<=LIMITS.points))no(`暫態分析最多 ${LIMITS.points} 點。`);
  const nets=new Set(spelling.values()), mos=new Set(parts.filter(part=>part.kind.endsWith('mos')).map(part=>part.id));
  for(const [name,measure] of Object.entries(object(def.measures??{},'measures'))){if(!ID.test(name))no(`量測名 ${name} 不能用。`);checkMeasure(name,measure,nets,mos);}
+ for(const net of list(def.watch??[],'watch',6))if(typeof net!=='string'||!NET.test(net))no('watch 要寫網路名。'); // 改接線後可能少了其中一條，畫面會略過，不擋。
  checkTests(def,params,nets);checkFigures(def,params,nets,mos);
  const supply=stimuli.filter(item=>item.supply).map(item=>item.p);
- return {id:def.id,title:def.title,process,params,parts,stimuli,tran,stop,nets:[...nets],supply,measures:def.measures??{},tests:def.tests??[],figures:def.figures??{}};
+ return {id:def.id,title:def.title,process,params,parts,stimuli,tran,stop,nets:[...nets],supply,watch:def.watch,measures:def.measures??{},tests:def.tests??[],figures:def.figures??{}};
 }
 const overridesOk=(values,params,where)=>{for(const [name,value] of Object.entries(object(values,where))){if(!Object.hasOwn(params,name))no(`${where} 用到沒有宣告的參數 ${name}。`);if(!(finite(value,where)>=params[name].min&&value<=params[name].max))no(`${where} 的 ${name} 超出範圍。`);}};
 const range=(value,where)=>{if(!Array.isArray(value)||value.length!==2||!(finite(value[0],where)<finite(value[1],where)))no(where+' 的上下限不對。');};
@@ -164,7 +227,7 @@ function checkTests(def,params,nets){
    if(![0,1,null].includes(value))no(where+' 的向量只能填 0、1；還沒填的預期值用 null。');
   }
   const known=name=>{if(!Object.hasOwn(def.measures??{},name))no(`${where} 找不到量測 ${name}。`);};
-  if(test.expect)for(const [name,limits] of Object.entries(object(test.expect,where))){known(name);range(limits,where);}
+  if(test.expect)for(const [name,limits] of Object.entries(object(test.expect,where))){known(name);if(limits!==null)range(limits,where);}
   if(test.trend){
    const {measure,param,values,ratio}=keys(test.trend,where,['measure','param','values'],['ratio']);
    known(measure);if(!Object.hasOwn(params,param))no(where+' 的參數沒有宣告。');
@@ -174,6 +237,7 @@ function checkTests(def,params,nets){
   }
  }
 }
+export const COLORS={orange:'#b4540a',purple:'#7a2f8f',green:'#1c7a5c',red:'#8a1f3c'};
 function checkFigures(def,params,nets,mos){
  for(const [name,figure] of Object.entries(object(def.figures??{},'figures'))){
   const where='圖 '+name;
@@ -181,10 +245,13 @@ function checkFigures(def,params,nets,mos){
   object(figure,where);
   text(figure.alt,where+' 的替代文字',200);
   if(figure.view==='wave'){
-   keys(figure,where,['view','alt','traces','window'],['sweep','marks']);
+   keys(figure,where,['view','alt','traces','window'],['sweep','marks','title','relative','colors']);
    for(const trace of list(figure.traces,where,6)){const parsed=parseTrace(trace);if(!(parsed.net?nets:mos).has(parsed.net??parsed.part))no(`${where} 找不到 ${trace}。`);}
    if(list(figure.window,where,2).length!==2||!(seconds(figure.window[0])<seconds(figure.window[1])))no(where+' 的時間範圍不對。');
    for(const [param,values] of Object.entries(object(figure.sweep??{},where)))for(const value of list(values,where,4))overridesOk({[param]:value},params,where);
+   if(figure.title!==undefined)text(figure.title,where,40);
+   for(const [trace,color] of Object.entries(object(figure.colors??{},where)))if(!figure.traces.includes(trace)||!Object.hasOwn(COLORS,color))no(`${where} 的顏色設定 ${trace} 不對。`);
+   if(figure.relative!==undefined&&!(figure.relative===true&&figure.marks?.length))no(where+' 的 relative 要寫 true，而且要有 marks。');
    for(const mark of list(figure.marks??[],where,4))if(!def.measures?.[mark]?.from)no(`${where} 只能標示有起點和終點的量測。`);
   }else if(figure.view==='schematic')keys(figure,where,['view','alt']);
   else if(figure.view==='layout'){keys(figure,where,['view','alt'],['cut']);if(figure.cut!==undefined&&!['n','p'].includes(figure.cut))no(where+' 的剖面要是 n 或 p。');}
@@ -241,5 +308,5 @@ export async function decode(code){
   parsed=JSON.parse(new TextDecoder().decode(await pipe(bytes,new DecompressionStream('deflate-raw'),LIMITS.json)));
  }catch(error){no(/太大/.test(error.message)?error.message:'網址裡的電路讀不出來，可能複製時少了一段。');}
  resolve(parsed);
- return parsed;
+ return flatten(parsed);
 }

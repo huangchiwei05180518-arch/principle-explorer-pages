@@ -8,7 +8,7 @@
 node tools/elab/build-figures.mjs
 ```
 
-這會把定義產生的圖和數字寫回文章。PR 檢查會跑下面四項，任何一項不過就是紅燈：
+這會把定義產生的圖和數字寫回文章。PR 檢查會跑下面五項，任何一項不過就是紅燈：
 
 ```bash
 node tools/elab/slim-engine.mjs --check
@@ -16,6 +16,10 @@ node tools/elab/slim-engine.mjs --check
 
 ```bash
 node tools/elab/compare-engines.mjs
+```
+
+```bash
+node tools/elab/check-lessons.mjs
 ```
 
 ```bash
@@ -39,14 +43,34 @@ node tools/elab/build-figures.mjs --check
 | `parts` | 元件，種類有 `nmos`、`pmos`、`cap`、`res`。接腳填線的名稱，接地寫 `0` |
 | `stimuli` | 訊號源，`dc`、`pulse`、`pwl` 三選一。電源要寫 `supply: true` |
 | `runs.tran` | 暫態分析的步長和結束時間 |
-| `measures` | 延遲寫 `from`／`to`，交越時刻寫 `cross`，某時刻的值寫 `of`／`at`，峰值寫 `peak` |
+| `measures` | 延遲寫 `from`／`to`，交越時刻寫 `cross`，某時刻的值寫 `of`／`at`，峰值寫 `peak`，一段時間的最低值寫 `min`／`within` |
 | `tests` | `vectors` 真值表、`expect` 上下限、`trend` 趨勢。每項都要寫 `why` |
+| `cases` | 具名條件，見下一節 |
+| `lesson` | 返回課文的位置 `page`、顯示文字 `title`、舊實驗頁 `old` |
+| `watch` | 波形和讀數要列出的線，最多 6 條 |
 | `figures` | 文章用的圖：`wave`、`schematic`、`layout`，都要寫替代文字 `alt` |
 
 - 尺寸用 µm，電容用 fF，電阻用 Ω，電壓用 V；時間寫成 `80p`、`1n`。
 - 數值可以寫 `"{CL}"`，代表用參數 `CL`。
 - 測項的上下限由作者依理由填寫，不要拿目前算出的結果回填。
 - 不認得的欄位會直接報錯，也不接受原始 SPICE 文字，因為網址可能是別人給的。
+
+## 一份定義，幾個條件
+
+同一課要比較不同接法或輸入時，用 `cases`。每個條件只寫和主電路不同的地方，第一個條件是預設：
+
+```json
+"cases": {
+  "hold": { "label": "B＝0，無 keeper" },
+  "hold-keeper": { "label": "B＝0，有 keeper", "parts": [{ "id": "MK", "kind": "pmos", "d": "D", "g": "O", "s": "VDD", "b": "VDD", "w": 0.15, "l": 0.18 }] }
+}
+```
+
+- `parts`、`stimuli` 用 `id` 對應：已有的改寫列出的欄位，沒有的就新增。`measures` 用名稱對應。`set` 改參數預設值，`old` 換舊實驗頁的連結。
+- 測項和圖寫 `case` 指定條件。測項沒寫 `case` 時，每個條件都會測；圖沒寫時用第一個條件。
+- 圖寫 `cases: ["hold", "hold-keeper"]` 會把幾種接法疊在同一張圖。
+- 測項的範圍寫 `null`，代表「沒有跨越門檻」才是對的。
+- 波形圖可以加 `title`、`colors`；`relative: true` 會把第一個 `marks` 的起點當成 0 ps。替代文字裡的 `{量測名}` 會換成讀值。
 
 ## 文章怎麼引用
 
@@ -55,7 +79,9 @@ node tools/elab/build-figures.mjs --check
 <span data-elab-value="inv-load.tpHL?CL=80" data-elab-unit></span>
 ```
 
-第一行放圖，第二行放數字；`data-elab-unit` 會連單位一起寫。內容都由腳本填，不要手改。
+第一行放圖，第二行放數字；`data-elab-unit` 會連單位一起寫。條件寫成 `?case=hold-keeper`，兩個量測中間放「 - 」會寫差值。內容都由腳本填，不要手改。
+
+每一頁該有哪些圖、數字和平台連結，逐項寫在 `tools/elab/bindings.json`。課文少一個或多一個，`--check` 都會失敗，只留下連結也不行。要增減綁定時，同一個 PR 裡一起改這份清單。
 
 ## 引擎
 
@@ -71,4 +97,5 @@ node tools/elab/build-figures.mjs --check
 ## 目前的限制
 
 - 版圖一次只畫一級靜態 CMOS 閘，最多 8 對電晶體；畫不出時會說明原因。
+- 動態電路和位準轉換器的輸出要看先前狀態，所以不提供靜態真值表。
 - 還沒有直流掃描、開關、受控源、子電路和舊 JSON 匯入，留給後續批次。
