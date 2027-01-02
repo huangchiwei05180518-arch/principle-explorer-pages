@@ -186,7 +186,7 @@ async function checkBackup() {
     expect(layout.wide <= 0 && !layout.small, label + JSON.stringify(layout));
 
     // 寫入持續失敗、刪除仍成功：原有紀錄不能消失，訊息要和實際相符，還原前的紀錄要拿得到
-    const newer = text.replaceAll('number-theory/gcd', 'number-theory/crt'), undo = page.locator('[data-backup-before]');
+    const newer = text.replaceAll('number-theory/gcd', 'number-theory/crt'), undo = page.locator('[data-backup-before]:visible');
     for (const [limit, changed] of [[0, false], [1, true]]) {
       await page.reload();
       await page.evaluate(limit => {
@@ -212,6 +212,36 @@ async function checkBackup() {
       expect(await saved() === before, label + '快照還原後與原本不同');
     }
 
+    // 連續還原：故障後，不論有沒有先成功復原，新的閱讀紀錄都要留得住
+    for (const healed of [true, false]) {
+      await page.reload();
+      await page.evaluate(() => {
+        const set = Storage.prototype.setItem; window.allowed = Infinity;
+        Storage.prototype.setItem = function (key, value) { if (window.allowed-- <= 0) throw new DOMException('full', 'QuotaExceededError'); set.call(this, key, value); };
+      });
+      const allow = writes => page.evaluate(count => { window.allowed = count; }, writes);
+      await allow(1); await choose('newer.json', newer); await allow(Infinity);
+      if (healed) await choose('before.json', text);
+      await page.evaluate(([read, recent]) => {
+        localStorage.setItem(read, JSON.stringify([...JSON.parse(localStorage.getItem(read)), '/principle-explorer-pages/later']));
+        localStorage.setItem(recent, JSON.stringify({path: '/principle-explorer-pages/later/#a', title: '後來讀的'}));
+      }, [read, recent]);
+      await allow(1); await choose('newer.json', newer); await allow(Infinity);
+      const files = [];
+      for (let index = 0; index < await undo.count(); index++) {
+        const [kept] = await Promise.all([page.waitForEvent('download'), undo.nth(index).click()]);
+        files.push(JSON.parse(await readFile(await kept.path(), 'utf8')));
+      }
+      const later = files.at(-1);
+      expect(files.length === (healed ? 1 : 2), label + `連續還原（${healed ? '有' : '沒有'}先復原）留下 ${files.length} 份`);
+      expect(later?.completed.some(href => href.endsWith('/later')) && later.positions.recent.title === '後來讀的', label + `連續還原（${healed ? '有' : '沒有'}先復原）漏掉後來讀的`);
+      if (!healed) expect(JSON.stringify(files[0].positions) === JSON.stringify(JSON.parse(text).positions), label + '連續還原後最早那份不見了');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0, label + '連續還原後橫溢');
+      await page.evaluate(entries => { localStorage.clear(); for (const [key, value] of entries) localStorage.setItem(key, value); }, JSON.parse(before));
+      expect(await saved() === before, label + '測試沒有還原成原狀');
+    }
+    await page.reload();
+
     await page.click('[data-reading-record="recent"] [data-resume-link]');
     expect(page.url().startsWith(lesson), label + '續讀連結 ' + page.url());
     await page.goto(root + 'mathematics/number-theory/');
@@ -231,7 +261,7 @@ async function checkBackup() {
     expect(await still.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0, label + 'JS 關閉時橫溢');
     await plain.close();
   }));
-  console.log('備份：1280／390／320，匯出、清空、還原、四種壞檔、持續寫入失敗、JS 關閉');
+  console.log('備份：1280／390／320，匯出、清空、還原、四種壞檔、持續寫入失敗、連續還原、JS 關閉');
 }
 
 async function checkCmos() {

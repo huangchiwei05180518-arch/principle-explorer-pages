@@ -84,6 +84,32 @@ export function restoreBackup(storage,backup){
  return {added:completed.size-new Set(before).size,positions:backup.positions.size};
 }
 
+// 每次還原前都先留一份當下的紀錄，放在 kept，由舊到新。
+// 平常只留最近一份。上次沒能復原時，再試不會用混過的內容蓋掉它；若期間又有新紀錄，就兩份都留。
+export function restoreKeeper(){
+ const kept=[];
+ let left=null; // 上次沒能復原時留下的狀態；null 代表目前的紀錄是完整的
+ const look=storage=>{
+  const backup=exportBackup(storage);
+  return {backup,state:JSON.stringify([backup.completed,Object.entries(backup.positions).sort(([a],[b])=>a<b?-1:1)])};
+ };
+ return {kept,restore(storage,backup){
+  const before=look(storage);
+  if(before.state!==left){
+   if(left===null)kept.length=0;
+   if(before.backup.completed.length||Object.keys(before.backup.positions).length)kept.push(before.backup);
+  }
+  try{
+   const result=restoreBackup(storage,backup);
+   left=null;
+   return result;
+  }catch(error){
+   if(error.changed||left!==null)left=look(storage).state;
+   throw error;
+  }
+ }};
+}
+
 function download(backup,name){
  const now=new Date(),day=[now.getFullYear(),now.getMonth()+1,now.getDate()].map(part=>String(part).padStart(2,'0')).join('-');
  const url=URL.createObjectURL(new Blob([JSON.stringify(backup,null,1)],{type:'application/json'})),link=document.createElement('a');
@@ -95,7 +121,18 @@ const panel=globalThis.document?.querySelector('[data-reading-backup]');
 if(panel){
  const status=panel.querySelector('[data-backup-status]'),file=panel.querySelector('input[type=file]');
  const undo=panel.querySelector('[data-backup-before]');
- let snapshot=null,damaged=false;
+ const keeper=restoreKeeper();
+ // 面板裡那顆按鈕只當範本，每份留下的紀錄各有一顆。
+ const showKept=()=>{
+  for(const button of panel.querySelectorAll('[data-backup-before]:not([hidden])'))button.remove();
+  undo.after(...keeper.kept.map((backup,index)=>{
+   const button=undo.cloneNode(true),many=keeper.kept.length>1;
+   button.hidden=false;
+   if(many)button.textContent='下載還原前的紀錄（第 '+(index+1)+' 份'+(index?'':'，最早')+'）';
+   button.addEventListener('click',()=>download(backup,'reading-before-restore'+(many?'-'+(index+1):'')));
+   return button;
+  }));
+ };
  panel.querySelector('[data-backup-export]').addEventListener('click',()=>{
   let backup;
   try{backup=exportBackup(localStorage);}catch{status.textContent='此瀏覽器目前無法讀取閱讀紀錄。';return;}
@@ -104,7 +141,6 @@ if(panel){
   download(backup,'reading-backup');
   status.textContent='已產生備份：已讀 '+backup.completed.length+' 篇，'+(positions?'含':'沒有')+'續讀位置。';
  });
- undo.addEventListener('click',()=>download(snapshot,'reading-before-restore'));
  panel.querySelector('[data-backup-import]').addEventListener('click',()=>file.click());
  file.addEventListener('change',async()=>{
   const chosen=file.files[0];
@@ -118,18 +154,12 @@ if(panel){
    return;
   }finally{file.value='';}
   try{
-   // 動手前先留一份還原前的紀錄。上次若沒能復原，就保留更早那份，不用混過的內容蓋掉。
-   if(!damaged){
-    snapshot=exportBackup(localStorage);
-    undo.hidden=!snapshot.completed.length&&!Object.keys(snapshot.positions).length;
-   }
-   const {added,positions}=restoreBackup(localStorage,backup);
+   const {added,positions}=keeper.restore(localStorage,backup);
    status.textContent='已還原：新增已讀 '+added+' 篇'+(positions?'，續讀位置已改用備份。':'。');
   }catch(error){
    if(!error.changed){status.textContent='沒有還原：此瀏覽器目前無法儲存。現有紀錄沒有變動。';return;}
-   damaged=true;
-   status.textContent='還原沒有完成，部分閱讀紀錄已經改變，而且無法改回。'+(undo.hidden?'':'請先下載還原前的紀錄；離開這一頁後就拿不到了。');
-  }
+   status.textContent='還原沒有完成，部分閱讀紀錄已經改變，而且無法改回。'+(keeper.kept.length?'請先下載還原前的紀錄；離開這一頁後就拿不到了。':'');
+  }finally{showKept();}
   // 同一頁的已讀數與續讀連結靠 storage 事件更新；key 為 null 代表全部重讀。
   window.dispatchEvent(new StorageEvent('storage',{key:null}));
  });

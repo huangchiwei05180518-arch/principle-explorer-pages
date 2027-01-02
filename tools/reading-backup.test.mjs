@@ -1,6 +1,6 @@
 // 本機續讀備份：node tools/reading-backup.test.mjs
 import assert from 'node:assert/strict';
-import {exportBackup, parseBackup, restoreBackup} from '../site/courses/reading-backup.mjs';
+import {exportBackup, parseBackup, restoreBackup, restoreKeeper} from '../site/courses/reading-backup.mjs';
 
 const base = '/principle-explorer-pages/', read = 'principle-lab-completed-v1', fixed = 'principle-lab-reading-place-v1', recent = 'principle-lab-recent-reading-v1';
 function memory(values = {}, limit = Infinity) {
@@ -98,4 +98,30 @@ assert.equal(attempt(faulty(originals, 1, {readFails: true}).store).changed, tru
   assert.equal(attempt(store, {...parseBackup(text), completed: Array.from({length: 20}, (_, index) => base + 'long-' + index)}).changed, false);
   assert.deepEqual({...store}, originals);
 }
-console.log(`備份與還原通過；含持續寫入失敗；拒絕 ${Object.keys(bad).length} 種壞檔`);
+
+// 連續還原：每次都要留得住當下的紀錄。fail() 之後只放行 1 次寫入，heal() 恢復正常。
+function session(values = originals) {
+  const store = memory(values), proto = Object.getPrototypeOf(store), keeper = restoreKeeper(); let allowed = Infinity;
+  proto.setItem = function (key, value) { if (allowed-- <= 0) throw new Error('QuotaExceeded'); this[key] = String(value); };
+  const attempt = (backup = parseBackup(text)) => { try { keeper.restore(store, backup); return '成功'; } catch (error) { return error.changed ? '有變動' : '沒變動'; } };
+  return {store, keeper, attempt, fail: (writes = 1) => { allowed = writes; }, heal: () => { allowed = Infinity; },
+    read: slug => { store[read] = JSON.stringify([...JSON.parse(store[read]), base + slug]); store[recent] = JSON.stringify(place(slug, slug)); },
+    kept: () => keeper.kept.map(item => item.completed.map(href => href.slice(base.length)).join() + '/' + item.positions.recent?.title)};
+}
+// 故障 → 用快照成功復原 → 新閱讀 → 再故障：留下的是第二次還原前的紀錄
+let run = session(); run.fail();
+assert.equal(run.attempt(), '有變動'); assert.deepEqual(run.kept(), ['c/丙']);
+run.heal(); assert.equal(run.attempt(parseBackup(JSON.stringify(run.keeper.kept[0]))), '成功');
+run.read('new'); run.fail(); assert.equal(run.attempt(), '有變動'); assert.deepEqual(run.kept(), ['c,new/new']);
+// 故障 → 直接重試兩次（一次有變動、一次沒變動）：仍是最早那份，不會被混過的內容蓋掉
+run = session(); run.fail(); run.attempt(); run.fail(2); assert.equal(run.attempt(), '有變動'); run.fail(0); assert.equal(run.attempt(), '沒變動'); assert.deepEqual(run.kept(), ['c/丙']);
+// 故障 → 沒復原就有新閱讀 → 再故障（或沒變動）→ 又重試：兩份都在，不重複
+for (const writes of [1, 0]) {
+  run = session(); run.fail(); run.attempt(); run.read('new'); run.fail(writes); run.attempt(); run.fail(writes); run.attempt();
+  assert.deepEqual(run.kept(), ['c/丙', 'c,new/new']);
+}
+// 沒有故障時只留最近一份；沒變動的失敗也會換成最新的；原本沒有紀錄就不留
+run = session(); run.attempt(); run.read('new'); run.attempt(); assert.deepEqual(run.kept(), ['c,a,b,new/new']);
+run = session(); run.fail(0); run.attempt(); run.read('new'); run.fail(0); run.attempt(); assert.deepEqual(run.kept(), ['c,new/new']);
+run = session({}); run.attempt(); assert.deepEqual(run.kept(), []);
+console.log(`備份與還原通過；含持續寫入失敗與連續還原；拒絕 ${Object.keys(bad).length} 種壞檔`);
