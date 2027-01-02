@@ -1,0 +1,80 @@
+// 平台核心的單元測試：node tools/elab/test.mjs
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {runDeck, simulate} from '../../site/courses/labs/cmos/spice-session.mjs';
+import {decode, encode, resolve} from '../../site/courses/labs/elab/definition.mjs';
+import {checkLayout, layoutSvg, planLayout} from '../../site/courses/labs/elab/layout.mjs';
+import {schematicSvg} from '../../site/courses/labs/elab/schematic.mjs';
+import {measure, runTests, transient} from '../../site/courses/labs/elab/simulate.mjs';
+
+console.error = console.info = () => {};
+const inverter = JSON.parse(readFileSync(new URL('../../site/courses/labs/elab/defs/inv-load.json', import.meta.url), 'utf8'));
+const change = (work, from = inverter) => { const copy = structuredClone(from); work(copy); return copy; };
+const gate = (mos, inputs, vectors = []) => ({v: 1, id: 'gate', title: 'gate', use: 'teach-180@1',
+  parts: [...mos.map(([id, d, g, s]) => ({id, kind: id[0] === 'P' ? 'pmos' : 'nmos', d, g, s, b: id[0] === 'P' ? 'VDD' : '0', w: id[0] === 'P' ? 2 : 1, l: .18})), {id: 'CL', kind: 'cap', p: 'Y', n: '0', value: 20}],
+  stimuli: [{id: 'VDD', p: 'VDD', dc: 1.8, supply: true}, ...inputs.map(net => ({id: 'V' + net, p: net, dc: 1.8}))], runs: {tran: {step: '5p', stop: '2n'}}, tests: [{name: '真值表', why: '測試', vectors}]});
+const table = (inputs, logic) => Array.from({length: 2 ** inputs.length}, (_, i) => { const row = Object.fromEntries(inputs.map((net, k) => [net, i >> k & 1])); return {...row, Y: Number(logic(row))}; });
+const nand = gate([['P1', 'Y', 'A', 'VDD'], ['P2', 'Y', 'B', 'VDD'], ['N1', 'Y', 'A', 'X'], ['N2', 'X', 'B', '0']], ['A', 'B'], table(['A', 'B'], row => !(row.A && row.B)));
+const nor = gate([['P1', 'M', 'A', 'VDD'], ['P2', 'Y', 'B', 'M'], ['N1', 'Y', 'A', '0'], ['N2', 'Y', 'B', '0']], ['A', 'B'], table(['A', 'B'], row => !(row.A || row.B)));
+const aoi = gate([['P1', 'M', 'A', 'VDD'], ['P2', 'M', 'B', 'VDD'], ['P3', 'Y', 'C', 'M'], ['P4', 'Y', 'D', 'M'], ['N1', 'Y', 'A', 'X1'], ['N2', 'X1', 'B', '0'], ['N3', 'Y', 'C', 'X2'], ['N4', 'X2', 'D', '0']], ['A', 'B', 'C', 'D'], table(['A', 'B', 'C', 'D'], row => !(row.A && row.B || row.C && row.D)));
+const checks = {
+  '平台波形和舊頁網表逐位元相同（20 與 80 fF）': async () => {
+    for (const CL of [20, 80]) {
+      const old = await runDeck(`CMOS inverter teaching model\nVdd VDD 0 1.8\nVin A 0 PULSE(0 1.8 1n 80p 80p 3n 7n)\nMP1 Y A VDD VDD PDEV L=0.18u W=2u\nMN1 Y A 0 0 NDEV L=0.18u W=1u\nCload Y 0 ${CL}f\n.model PDEV PMOS (LEVEL=1 VTO=-0.45 KP=55u LAMBDA=0.04)\n.model NDEV NMOS (LEVEL=1 VTO=0.45 KP=110u LAMBDA=0.04)\n.temp 25\n.tran 5p 7n 0 5p\n.save v(a) v(y)\n.end`);
+      const now = await transient(resolve(inverter, {CL})), column = name => old.data.find(item => item.name === name).values;
+      assert.deepEqual(now.t, column('time')); assert.deepEqual(now.values['v(Y)'], column('v(y)')); assert.deepEqual(now.values['v(A)'], column('v(a)'));
+    }
+  },
+  '網址編碼可還原，且在 2,000 字內': async () => {
+    for (const def of [inverter, nand, aoi]) { const code = await encode(def); assert.deepEqual(await decode(code), def); assert.ok(code.length < 2000, code.length); }
+  },
+  '擋下壞網址和過大的解壓內容': async () => {
+    await assert.rejects(decode('2.abc')); await assert.rejects(decode('1.abcd')); await assert.rejects(decode('1.' + 'A'.repeat(9000)));
+    await assert.rejects(encode({junk: 'x'.repeat(3e6)}).then(decode), /太大/);
+  },
+  '拒絕不合格式的定義': () => {
+    const bad = [
+      [def => { def.parts[0].d = 'Y\n.include /x'; }, /網路名/], [def => { def.parts[0].d = 'gnd'; }, /接地請寫 0/], [def => { def.parts[0].d = 'y'; }, /大小寫/],
+      [def => { def.parts[0].w = '1u W=9'; }, /數字/], [def => { def.parts[0].w = '{NOPE}'; }, /沒有宣告/], [def => { def.parts[0].w = '{CL}'; }, /單位不對/], [def => { def.parts[0].w = -1; }, /範圍/],
+      [def => { def.parts[1].id = 'mp1'; }, /重複/], [def => { def.parts[0].kind = 'subckt'; }, /不支援/], [def => { def.parts[0].extra = 1; }, /不認得/], [def => { def.parts[0].kind = '__proto__'; }, /不支援/],
+      [def => { def.use = 'sky130'; }, /電晶體參數/], [def => { def.runs.tran.stop = '1m'; }, /最多/], [def => { def.stimuli[1].pulse.rise = '80p)'; }, /時間/], [def => { def.stimuli[1].p = 'VDD'; }, /兩個訊號源/],
+      [def => { def.measures.tpHL.to = 'v(Q) fall 0.9'; }, /找不到網路/], [def => { def.tests[1].expect = {nope: [1, 2]}; }, /找不到量測/], [def => { delete def.tests[0].why; }, /缺少 why/], [def => { def.figures.fall.window = ['2n', '1n']; }, /時間範圍/],
+      [def => { def.parts = Array(129).fill(def.parts[0]); }, /最多 128/], [def => { def.stimuli[0].dc = 1.2; }, /supply/],
+    ];
+    for (const [work, message] of bad) assert.throws(() => resolve(change(work)), message);
+    assert.throws(() => resolve(inverter, {CL: 999}), /2 到 120/); assert.throws(() => resolve(inverter, {ZZ: 1}), /沒有參數/); assert.throws(() => resolve(inverter, {CL: NaN}), /數字/);
+  },
+  'NAND、NOR、AOI22 的真值表與版圖': async () => {
+    for (const def of [nand, nor, aoi]) {
+      const circuit = resolve(def); assert.deepEqual((await runTests(def.tests, () => circuit)).map(item => item.detail), [undefined]);
+      const plan = planLayout(circuit); assert.equal(plan.reason, undefined); assert.deepEqual(checkLayout(plan), []); assert.equal(plan.order.breaks, 0); assert.match(layoutSvg(circuit).svg, /^<svg/);
+    }
+  },
+  '版圖畫錯時核對會失敗': () => {
+    for (const def of [inverter, nand, aoi]) {
+      const circuit = resolve(def), {shapes} = planLayout(circuit);
+      shapes.forEach((shape, index) => {
+        if (!['metal1', 'metal2', 'contact', 'via'].includes(shape.layer)) return;
+        const plan = planLayout(circuit); plan.shapes.splice(index, 1);
+        const stub = shape.x2 === plan.width - 34; // 只通往輸出標籤的短線，少了不影響接線
+        if (!stub) assert.notDeepEqual(checkLayout(plan), [], `${def.id} 少了第 ${index} 塊 ${shape.layer} 卻沒發現`);
+      });
+      const shorted = planLayout(circuit); shorted.shapes.push({layer: 'metal1', x1: 20, y1: 14, x2: 34, y2: shorted.height - 14}); assert.match(checkLayout(shorted).join(), /短路/);
+    }
+  },
+  '畫不出的版圖會說明原因': () => {
+    const pass = gate([['N1', 'Y', 'G', 'A']], ['A', 'G']); assert.match(layoutSvg(resolve(pass)).reason, /沒有可以自動排版圖/); assert.match(schematicSvg(resolve(pass)).svg, /data-part="N1"/);
+  },
+  '接錯的電路不會通過，也不會交回上一次的波形': async () => {
+    await transient(resolve(inverter));
+    const broken = change(def => { def.parts[1].g = '0'; }), report = await runTests(broken.tests, at => resolve(broken, at));
+    assert.ok(report.every(item => !item.pass)); assert.match(report[0].detail, /A＝1 時，Y 應為 0/); assert.match(measure(await transient(resolve(broken)), 'tpHL').error, /0 次/);
+    const {result} = await simulate('bad deck\nM1 a b c\n.op\n.end'); assert.doesNotMatch(result.header, /bad deck/);
+  },
+  '沒填的預期值不算通過': async () => { const blank = change(def => { def.tests = [{name: 't', why: 'w', vectors: [{A: 0, Y: null}]}]; }); assert.equal((await runTests(blank.tests, () => resolve(blank)))[0].pass, false); },
+  '文字放進圖面前會跳脫': () => { const svg = schematicSvg(resolve(inverter), {alt: '"><script>'}).svg; assert.ok(!svg.includes('<script>')); },
+};
+let failed = 0;
+for (const [name, check] of Object.entries(checks)) try { await check(); console.log('通過 ' + name); } catch (error) { failed++; console.log(`失敗 ${name}\n  ${error.message}`); }
+console.log(`${Object.keys(checks).length - failed}／${Object.keys(checks).length} 通過`);
+process.exit(failed ? 1 : 0);

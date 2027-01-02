@@ -10,7 +10,10 @@ concurrency:
   group: principle-explorer-pages
   cancel-in-progress: false
 jobs:
+  circuit:
+    uses: ./.github/workflows/check-circuit.yml
   build:
+    needs: circuit
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
