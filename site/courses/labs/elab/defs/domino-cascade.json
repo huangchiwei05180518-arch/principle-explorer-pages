@@ -1,0 +1,51 @@
+{
+  "v": 1,
+  "id": "domino-cascade",
+  "title": "兩級動態閘串接",
+  "note": "兩級共用 CLK。A 到 2 ns 才上升，看第二級的 D2 會不會在那之前就放電。",
+  "use": "teach-180@1",
+  "lesson": { "page": "domino-cascade/#把第一級輸入延到-2-ns", "title": "把第一級輸入延到 2 ns", "old": "?experiment=domino" },
+  "watch": ["CLK", "A", "D1", "O1", "D2"],
+  "params": {
+    "CD": { "label": "D1、D2 的電容", "value": 18, "unit": "fF", "min": 5, "max": 60, "step": 1 }
+  },
+  "parts": [
+    { "id": "MP1", "kind": "pmos", "d": "D1", "g": "CLK", "s": "VDD", "b": "VDD", "w": 2, "l": 0.18 },
+    { "id": "ME1", "kind": "nmos", "d": "D1", "g": "A", "s": "F1", "b": "0", "w": 1, "l": 0.18 },
+    { "id": "MF1", "kind": "nmos", "d": "F1", "g": "CLK", "s": "0", "b": "0", "w": 1, "l": 0.18 },
+    { "id": "MB1P", "kind": "pmos", "d": "O1", "g": "D1", "s": "VDD", "b": "VDD", "w": 2, "l": 0.18 },
+    { "id": "MB1N", "kind": "nmos", "d": "O1", "g": "D1", "s": "0", "b": "0", "w": 1, "l": 0.18 },
+    { "id": "MP2", "kind": "pmos", "d": "D2", "g": "CLK", "s": "VDD", "b": "VDD", "w": 2, "l": 0.18 },
+    { "id": "ME2", "kind": "nmos", "d": "D2", "g": "D1", "s": "F2", "b": "0", "w": 1, "l": 0.18 },
+    { "id": "MF2", "kind": "nmos", "d": "F2", "g": "CLK", "s": "0", "b": "0", "w": 1, "l": 0.18 },
+    { "id": "MB2P", "kind": "pmos", "d": "O2", "g": "D2", "s": "VDD", "b": "VDD", "w": 2, "l": 0.18 },
+    { "id": "MB2N", "kind": "nmos", "d": "O2", "g": "D2", "s": "0", "b": "0", "w": 1, "l": 0.18 },
+    { "id": "CD1", "kind": "cap", "p": "D1", "n": "0", "value": "{CD}" },
+    { "id": "CD2", "kind": "cap", "p": "D2", "n": "0", "value": "{CD}" },
+    { "id": "CO1", "kind": "cap", "p": "O1", "n": "0", "value": 5 },
+    { "id": "CO2", "kind": "cap", "p": "O2", "n": "0", "value": 5 }
+  ],
+  "stimuli": [
+    { "id": "VDD", "p": "VDD", "dc": 1.8, "supply": true },
+    { "id": "VCLK", "p": "CLK", "pwl": [["0", 0], ["1n", 0], ["1.02n", 1.8], ["5n", 1.8], ["5.02n", 0]] },
+    { "id": "VA", "p": "A", "pwl": [["0", 0], ["2n", 0], ["2.02n", 1.8]] }
+  ],
+  "runs": { "tran": { "step": "2p", "stop": "6n" } },
+  "measures": {
+    "early": { "label": "1.8 ns 的 D2", "of": "v(D2)", "at": "1.8n", "unit": "V", "digits": 3 },
+    "end": { "label": "4.8 ns 的 D2", "of": "v(D2)", "at": "4.8n", "unit": "V", "digits": 3 }
+  },
+  "cases": {
+    "direct": { "label": "直接串接，A 上升", "old": "?experiment=domino&a5Case=domino-bare" },
+    "buffered": { "label": "加反相器，A 上升", "parts": [{ "id": "ME2", "g": "O1" }], "old": "?experiment=domino&a5Case=domino-buffered" },
+    "idle": { "label": "加反相器，A 保持 0", "parts": [{ "id": "ME2", "g": "O1" }], "stimuli": [{ "id": "VA", "dc": 0 }], "old": "?experiment=domino&a5Case=domino-buffered-idle" }
+  },
+  "tests": [
+    { "name": "D2 提早放電", "case": "direct", "why": "A 還沒上升，第二級就先看到預充留下的高電位；失去的電荷補不回來。", "at": { "CD": 18 }, "expect": { "early": [-0.05, 0.18], "end": [-0.05, 0.18] } },
+    { "name": "D2 等 A 上升才放電", "case": "buffered", "why": "預充後 O1 是低電位，第二級要等 O1 上升才會放電。", "at": { "CD": 18 }, "expect": { "early": [1.62, 1.85], "end": [-0.05, 0.18] } },
+    { "name": "D2 保持高", "case": "idle", "why": "A 一直為 0，兩級都不該放電。", "at": { "CD": 18 }, "expect": { "early": [1.62, 1.85], "end": [1.62, 1.85] } }
+  ],
+  "figures": {
+    "compare": { "view": "wave", "cases": ["direct", "buffered", "idle"], "alt": "直接串接約在 1 ns 後過早放電，插入反相器的電路等待 2 ns 後的輸入。", "traces": ["v(D2)"], "window": ["0n", "6n"] }
+  }
+}

@@ -1,0 +1,57 @@
+{
+  "v": 1,
+  "id": "charge-sharing",
+  "title": "電荷分享與 keeper",
+  "note": "CLK 變 1 後開始評估，A 約在 2 ns 上升，把 D 和內部節點 X 接通。",
+  "use": "teach-180@1",
+  "lesson": { "page": "dynamic-charge-sharing/#用小-pmos-補回電荷", "title": "用小 PMOS 補回電荷", "old": "?experiment=sharing" },
+  "watch": ["CLK", "A", "D", "X", "O"],
+  "params": {
+    "CD": { "label": "D 的電容", "value": 15, "unit": "fF", "min": 5, "max": 60, "step": 1 },
+    "CX": { "label": "X 的電容", "value": 10, "unit": "fF", "min": 1, "max": 40, "step": 1 },
+    "WK": { "label": "keeper 寬度", "value": 0.15, "unit": "um", "min": 0.05, "max": 2, "step": 0.05 }
+  },
+  "parts": [
+    { "id": "MPRE", "kind": "pmos", "d": "D", "g": "CLK", "s": "VDD", "b": "VDD", "w": 2, "l": 0.18 },
+    { "id": "MU", "kind": "nmos", "d": "D", "g": "A", "s": "X", "b": "0", "w": 1, "l": 0.18 },
+    { "id": "ML", "kind": "nmos", "d": "X", "g": "B", "s": "F", "b": "0", "w": 1, "l": 0.18 },
+    { "id": "MF", "kind": "nmos", "d": "F", "g": "CLK", "s": "0", "b": "0", "w": 1, "l": 0.18 },
+    { "id": "MR", "kind": "nmos", "d": "X", "g": "RST", "s": "0", "b": "0", "w": 1, "l": 0.18 },
+    { "id": "MBP", "kind": "pmos", "d": "O", "g": "D", "s": "VDD", "b": "VDD", "w": 2, "l": 0.18 },
+    { "id": "MBN", "kind": "nmos", "d": "O", "g": "D", "s": "0", "b": "0", "w": 1, "l": 0.18 },
+    { "id": "CD", "kind": "cap", "p": "D", "n": "0", "value": "{CD}" },
+    { "id": "CX", "kind": "cap", "p": "X", "n": "0", "value": "{CX}" },
+    { "id": "CO", "kind": "cap", "p": "O", "n": "0", "value": 5 }
+  ],
+  "stimuli": [
+    { "id": "VDD", "p": "VDD", "dc": 1.8, "supply": true },
+    { "id": "VCLK", "p": "CLK", "pwl": [["0", 0], ["1n", 0], ["1.02n", 1.8], ["5n", 1.8], ["5.02n", 0]] },
+    { "id": "VA", "p": "A", "pwl": [["0", 0], ["2n", 0], ["2.02n", 1.8]] },
+    { "id": "VB", "p": "B", "dc": 0 },
+    { "id": "VRST", "p": "RST", "pwl": [["0", 1.8], ["1n", 1.8], ["1.02n", 0], ["5n", 0], ["5.02n", 1.8]] }
+  ],
+  "runs": { "tran": { "step": "2p", "stop": "6n" } },
+  "measures": {
+    "dMin": { "label": "1.9–4.9 ns 最低的 D", "min": "v(D)", "within": ["1.9n", "4.9n"], "unit": "V", "digits": 3 },
+    "d48": { "label": "4.8 ns 的 D", "of": "v(D)", "at": "4.8n", "unit": "V", "digits": 3 },
+    "o48": { "label": "4.8 ns 的 O", "of": "v(O)", "at": "4.8n", "unit": "V", "digits": 3 },
+    "tD": { "label": "A 到 D 的延遲", "from": "v(A) rise 0.9", "to": "v(D) fall 0.9", "unit": "ps", "digits": 1 },
+    "tO": { "label": "A 到 O 的延遲", "from": "v(A) rise 0.9", "to": "v(O) rise 0.9", "unit": "ps", "digits": 1 }
+  },
+  "cases": {
+    "hold": { "label": "B＝0，無 keeper", "old": "?experiment=sharing&a5Case=share-floating" },
+    "hold-keeper": { "label": "B＝0，有 keeper", "parts": [{ "id": "MK", "kind": "pmos", "d": "D", "g": "O", "s": "VDD", "b": "VDD", "w": "{WK}", "l": 0.18 }], "old": "?experiment=sharing&a5Case=share-keeper" },
+    "pull": { "label": "B＝1，無 keeper", "stimuli": [{ "id": "VB", "pwl": [["0", 0], ["1.5n", 0], ["1.52n", 1.8]] }], "old": "?experiment=sharing&a5Case=share-floating-discharge" },
+    "pull-keeper": { "label": "B＝1，有 keeper", "parts": [{ "id": "MK", "kind": "pmos", "d": "D", "g": "O", "s": "VDD", "b": "VDD", "w": "{WK}", "l": 0.18 }], "stimuli": [{ "id": "VB", "pwl": [["0", 0], ["1.5n", 0], ["1.52n", 1.8]] }], "old": "?experiment=sharing&a5Case=share-keeper-discharge" }
+  },
+  "tests": [
+    { "name": "D 應保持高", "case": "hold", "why": "沒有接地路徑，O 不應上升。舊實驗頁量到最低 1.080 V、4.8 ns 時 1.080 V，上下各放寬 5%。", "at": { "CD": 15, "CX": 10 }, "expect": { "dMin": [1.026, 1.134], "d48": [1.026, 1.134], "tO": null } },
+    { "name": "D 應保持高", "case": "hold-keeper", "why": "沒有接地路徑，O 不應上升。舊實驗頁量到最低 1.237 V、4.8 ns 時 1.799 V，上下各放寬 5%。", "at": { "CD": 15, "CX": 10, "WK": 0.15 }, "expect": { "dMin": [1.175, 1.299], "d48": [1.709, 1.889], "tO": null } },
+    { "name": "D 應放電", "case": "pull", "why": "4.8 ns 前 D 要低於 0.18 V、O 要高於 1.62 V。舊實驗頁量到延遲 58.7 與 96.5 ps，上下各放寬 10%。", "at": { "CD": 15, "CX": 10 }, "expect": { "d48": [-0.05, 0.18], "o48": [1.62, 1.85], "tD": [52.8, 64.6], "tO": [86.9, 106.2] } },
+    { "name": "D 應放電", "case": "pull-keeper", "why": "4.8 ns 前 D 要低於 0.18 V、O 要高於 1.62 V。舊實驗頁量到延遲 67.8 與 108.7 ps，上下各放寬 10%。", "at": { "CD": 15, "CX": 10, "WK": 0.15 }, "expect": { "d48": [-0.05, 0.18], "o48": [1.62, 1.85], "tD": [61, 74.6], "tO": [97.8, 119.6] } }
+  ],
+  "figures": {
+    "compare": { "view": "wave", "cases": ["hold", "hold-keeper"], "alt": "無 keeper 時 D 停在約 1.08 V，有 keeper 時短暫下降後恢復。", "traces": ["v(D)"], "window": ["0n", "6n"] },
+    "discharge": { "view": "wave", "case": "pull-keeper", "alt": "有 keeper 的放電波形，三個圓點依序標出 A 上升、D 下降及 O 上升跨過 0.9 V。", "traces": ["v(A)", "v(D)", "v(O)"], "window": ["1.95n", "2.2n"], "marks": ["tD", "tO"], "colors": { "v(D)": "green", "v(O)": "orange" } }
+  }
+}

@@ -247,7 +247,7 @@ root.addEventListener('circuit-change',refresh);
 controls.forEach(b=>b.disabled=true);
 refresh();
 change();
-// 引擎壓縮後約 5.7 MB。只有自組電路用得到這裡的波形，其他實驗需要時自己載入。
+// 引擎壓縮後約 2 MB。只有自組電路用得到這裡的波形，其他實驗需要時自己載入。
 let started=false;
 function start(){
  if(started)return;

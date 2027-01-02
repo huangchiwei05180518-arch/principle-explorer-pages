@@ -1,0 +1,52 @@
+{
+  "v": 1,
+  "id": "level-shifter",
+  "title": "位準轉換器",
+  "note": "低壓輸入 A 同時送進直連反相器和位準轉換器，看 D 和 Y 能不能到達 1.8 V 域的高低電位。",
+  "use": "teach-180@1",
+  "lesson": { "page": "level-shifter/", "title": "位準轉換器", "old": "?experiment=level-shifter" },
+  "watch": ["A", "X", "Y", "D"],
+  "params": {
+    "VL": { "label": "輸入高電位", "value": 1, "unit": "V", "min": 0.4, "max": 1.8, "step": 0.05 },
+    "WN": { "label": "轉換器 NMOS 寬度", "value": 4, "unit": "um", "min": 1, "max": 16, "step": 0.5 }
+  },
+  "parts": [
+    { "id": "MPL", "kind": "pmos", "d": "X", "g": "Y", "s": "VDD", "b": "VDD", "w": 2, "l": 0.18 },
+    { "id": "MPR", "kind": "pmos", "d": "Y", "g": "X", "s": "VDD", "b": "VDD", "w": 2, "l": 0.18 },
+    { "id": "MNL", "kind": "nmos", "d": "X", "g": "A", "s": "0", "b": "0", "w": "{WN}", "l": 0.18 },
+    { "id": "MNR", "kind": "nmos", "d": "Y", "g": "AB", "s": "0", "b": "0", "w": "{WN}", "l": 0.18 },
+    { "id": "CX", "kind": "cap", "p": "X", "n": "0", "value": 20 },
+    { "id": "CY", "kind": "cap", "p": "Y", "n": "0", "value": 20 },
+    { "id": "MPD", "kind": "pmos", "d": "D", "g": "A", "s": "VDD", "b": "VDD", "w": 2, "l": 0.18 },
+    { "id": "MND", "kind": "nmos", "d": "D", "g": "A", "s": "0", "b": "0", "w": 1, "l": 0.18 },
+    { "id": "CD", "kind": "cap", "p": "D", "n": "0", "value": 20 }
+  ],
+  "stimuli": [
+    { "id": "VDD", "p": "VDD", "dc": 1.8, "supply": true },
+    { "id": "VA", "p": "A", "pwl": [["0", 0], ["0.96n", 0], ["1.04n", "{VL}"], ["2.96n", "{VL}"], ["3.04n", 0], ["5n", 0]] },
+    { "id": "VAB", "p": "AB", "pwl": [["0", 1], ["0.2n", 1], ["0.28n", "{VL}"], ["0.96n", "{VL}"], ["1.04n", 0], ["2.96n", 0], ["3.04n", "{VL}"], ["5n", "{VL}"]] }
+  ],
+  "runs": { "tran": { "step": "2p", "stop": "5n" } },
+  "measures": {
+    "yUp": { "label": "Y 上穿 1.62 V", "cross": "v(Y) rise 1.62", "unit": "ns", "digits": 3 },
+    "yDown": { "label": "Y 下穿 0.18 V", "cross": "v(Y) fall 0.18", "unit": "ns", "digits": 3 },
+    "x": { "label": "2.5 ns 的 X", "of": "v(X)", "at": "2.5n", "unit": "V", "digits": 3 },
+    "y": { "label": "2.5 ns 的 Y", "of": "v(Y)", "at": "2.5n", "unit": "V", "digits": 3 },
+    "d": { "label": "2.5 ns 的 D", "of": "v(D)", "at": "2.5n", "unit": "V", "digits": 3 },
+    "iD": { "label": "直連反相器電流", "of": "id(MPD)", "at": "2.5n", "unit": "uA", "digits": 2 },
+    "iL": { "label": "轉換器左側電流", "of": "id(MPL)", "at": "2.5n", "unit": "uA", "digits": 2 }
+  },
+  "cases": {
+    "v100": { "label": "1.0 V 輸入", "old": "?experiment=level-shifter" },
+    "v055": { "label": "0.55 V 輸入", "set": { "VL": 0.55 } }
+  },
+  "tests": [
+    { "name": "1.0 V 輸入可以翻轉", "case": "v100", "why": "X 被拉到低電位，Y 到達 1.8 V 的 90% 以上，也能降回 10% 以下。", "at": { "VL": 1, "WN": 4 }, "expect": { "x": [-0.05, 0.18], "y": [1.62, 1.85], "yUp": [1.04, 2.96], "yDown": [3.04, 5] } },
+    { "name": "0.55 V 輸入不會翻轉", "case": "v055", "why": "左側 NMOS 拉不過原本的 PMOS，X 高於 1.35 V，Y 不會跨過 1.62 V。", "at": { "VL": 0.55, "WN": 4 }, "expect": { "x": [1.35, 1.85], "y": [-0.05, 0.18], "yUp": null } },
+    { "name": "直連反相器有電流", "case": "v100", "why": "舊實驗頁量到 39.75 µA，上下各放寬 10%。", "at": { "VL": 1, "WN": 4 }, "expect": { "iD": [35.77, 43.73] } }
+  ],
+  "figures": {
+    "v100": { "view": "wave", "case": "v100", "title": "1.0 V 輸入", "alt": "1.0 V 輸入。A 上升後 X 降到接近 0 V，Y 升到 1.8 V，直連輸出 D 停在約 0.13 V。", "traces": ["v(A)", "v(X)", "v(Y)", "v(D)"], "window": ["0.7n", "2.75n"], "colors": { "v(X)": "purple", "v(Y)": "green", "v(D)": "orange" } },
+    "v055": { "view": "wave", "case": "v055", "title": "0.55 V 輸入", "alt": "0.55 V 輸入。A 上升後 X 只稍微降低，Y 維持接近 0 V，直連輸出 D 仍接近 1.8 V。", "traces": ["v(A)", "v(X)", "v(Y)", "v(D)"], "window": ["0.7n", "2.75n"], "colors": { "v(X)": "purple", "v(Y)": "green", "v(D)": "orange" } }
+  }
+}
