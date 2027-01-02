@@ -12,7 +12,7 @@
     <nav class="home-entry-actions" aria-label="課程導覽">
       <a class="home-explore" href="#explore-domains">瀏覽課程 <span aria-hidden="true">↓</span></a>
       <a href="/principle-explorer-pages/courses/labs/">實驗平台</a>
-      <a href="#reading-resume">閱讀紀錄</a>
+      <a href="#reading-resume">本機續讀</a>
       <a href="/principle-explorer-pages/migrated-courses/">遷移課文（181 篇）</a>
       <a class="home-search-link" href="#find-topic" aria-keyshortcuts="Control+K Meta+K">搜尋 <kbd data-topic-hotkey aria-hidden="true">Ctrl + K</kbd></a>
     </nav>
@@ -228,7 +228,8 @@
   <button class="topic-more" data-more type="button" hidden>再看 5 筆</button>
 </details>
 <details id="reading-resume" class="home-resume-slot home-resume-options" data-resume-slot>
-  <summary id="reading-resume-title">閱讀紀錄</summary>
+  <summary id="reading-resume-title">本機續讀</summary>
+  <noscript><p>要開啟 JavaScript 才能記錄和顯示閱讀進度；課文仍可正常閱讀。</p></noscript>
   <div class="home-reading-records">
     <section data-reading-record="fixed">
       <h3>固定續讀位置</h3>
@@ -253,8 +254,15 @@
       </div>
     </section>
   </div>
-  <p class="home-progress-note"><strong data-completed-total hidden></strong> 閱讀位置與已讀紀錄只存在這個瀏覽器，不會同步到其他裝置。</p>
+  <p class="home-progress-note"><strong data-completed-total hidden></strong> 閱讀位置與已讀紀錄只存在這個瀏覽器，換裝置不會自動同步；清除瀏覽器資料也會一併清掉。</p>
+  <div class="home-backup" data-reading-backup hidden>
+    <p class="home-progress-note">要換裝置或留底，可以下載備份，再到另一個瀏覽器還原。還原時，已讀會合併，續讀位置改用備份裡的。備份不含練習作答。</p>
+    <button class="home-record-clear" type="button" data-backup-export>下載備份</button>
+    <button class="home-record-clear" type="button" data-backup-import>從備份還原</button>
+    <input type="file" accept=".json,application/json" aria-label="選擇閱讀備份檔" hidden>
+    <p class="home-backup-status" role="status" data-backup-status></p>
+  </div>
   <p class="home-resume-status" role="status" data-resume-error></p>
 </details>
 <p class="try-entry" id="try-one"><a href="/principle-explorer-pages/courses/try/"><strong>試做一題</strong><span>選材料、數學或資工，做一個短練習。</span></a></p>
-<details class="about-reading"><summary>閱讀方式與進度</summary><p>開啟文章的「本頁目錄」可直接跳到需要的段落。最近閱讀會隨後續瀏覽更新，固定位置則在下次按「記住這一節」時才更新。各練習會說明作答能否保存。</p></details></main><script src="/principle-explorer-pages/courses/directory.js" defer></script><script src="/principle-explorer-pages/courses/reading-times.js" defer></script><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script><script src="/principle-explorer-pages/home-pilot.js" defer></script><script src="/principle-explorer-pages/courses/recommendations.js" type="module"></script><script src="/principle-explorer-pages/topic-finder.js" defer></script></body></html>
+<details class="about-reading"><summary>閱讀方式與進度</summary><p>開啟文章的「本頁目錄」可直接跳到需要的段落。最近閱讀會隨後續瀏覽更新，固定位置則在下次按「記住這一節」時才更新。各練習會說明作答能否保存。</p></details></main><script src="/principle-explorer-pages/courses/directory.js" defer></script><script src="/principle-explorer-pages/courses/reading-times.js" defer></script><script src="/principle-explorer-pages/course-ui.js" defer></script><script src="/principle-explorer-pages/course-tools.js" defer></script><script src="/principle-explorer-pages/home-pilot.js" defer></script><script src="/principle-explorer-pages/courses/recommendations.js" type="module"></script><script src="/principle-explorer-pages/courses/reading-backup.mjs" type="module"></script><script src="/principle-explorer-pages/topic-finder.js" defer></script></body></html>

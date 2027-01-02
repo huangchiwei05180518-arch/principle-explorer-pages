@@ -1,4 +1,4 @@
-// 瀏覽器實走：node tools/check-browser.mjs [nav] [home] [cmos]（不給就全跑）
+// 瀏覽器實走：node tools/check-browser.mjs [nav] [home] [backup] [cmos]（不給就全跑）
 // 本機以正式站的路徑前綴重建 site/，用 Chromium 模擬寬度；不是實機，也不連正式站。
 import http from 'node:http';
 import {createRequire} from 'node:module';
@@ -132,6 +132,80 @@ async function checkHome() {
   console.log('首頁、進度、搜尋與三頁橫溢：1280／390／320');
 }
 
+async function checkBackup() {
+  const read = 'principle-lab-completed-v1', recent = 'principle-lab-recent-reading-v1', fixed = 'principle-lab-reading-place-v1';
+  const hub = root + 'courses/#reading-resume', lesson = root + 'mathematics/number-theory/gcd/';
+  await Promise.all([1280, 390, 320].map(async width => {
+    const context = await browser.newContext(size(width)), page = await context.newPage(), failed = [], errors = [];
+    context.on('request', request => { if (/\/api\/|sign(in|out)-with|chatgpt/.test(request.url())) failed.push(request.url()); });
+    context.on('response', response => { if (response.status() >= 400) failed.push(response.status() + ' ' + response.url()); });
+    page.on('pageerror', error => errors.push(error.message));
+    const label = `備份 ${width}px `, status = page.locator('[data-backup-status]');
+    const saved = () => page.evaluate(() => JSON.stringify(Object.entries(localStorage).filter(([key]) => /completed|reading-place|recent-reading/.test(key)).sort()));
+    const choose = async (name, text) => {
+      await status.evaluate(node => { node.textContent = ''; });
+      const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('[data-backup-import]')]);
+      await chooser.setFiles({name, mimeType: 'application/json', buffer: Buffer.from(text)});
+      await page.waitForFunction(() => document.querySelector('[data-backup-status]').textContent);
+      return status.innerText();
+    };
+
+    await page.goto(hub);
+    await page.evaluate(key => localStorage.setItem(key, '[]'), read);
+    await page.click('[data-backup-export]');
+    expect((await status.innerText()).includes('沒有閱讀紀錄'), label + '空白時的訊息 ' + await status.innerText());
+
+    // 真的讀一課：自動留下續讀位置，捲到文末記為已讀；再記一個固定位置
+    await page.goto(lesson);
+    await page.waitForFunction(key => localStorage.getItem(key + '-number-theory'), recent);
+    await page.locator('.article-completion').scrollIntoViewIfNeeded();
+    await page.waitForFunction(key => localStorage.getItem(key)?.includes('number-theory/gcd'), read);
+    await page.evaluate(([from, to]) => localStorage.setItem(to, localStorage.getItem(from)), [recent, fixed]);
+    await page.goto(hub);
+    const before = await saved(), total = await page.locator('[data-completed-total]').innerText();
+    const [download] = await Promise.all([page.waitForEvent('download'), page.click('[data-backup-export]')]);
+    const text = await readFile(await download.path(), 'utf8');
+    expect(/^reading-backup-\d{4}-\d\d-\d\d\.json$/.test(download.suggestedFilename()), label + '檔名 ' + download.suggestedFilename());
+
+    for (const [name, content] of [['壞檔', text.slice(0, -30)], ['別的 JSON', '{"a":1}'], ['外站路徑', text.replaceAll('/principle-explorer-pages/', 'https://evil.example/')], ['過大', ' '.repeat(1_000_001)]]) {
+      const message = await choose('bad.json', content);
+      expect(message.startsWith('沒有還原') && message.includes('沒有變動'), label + name + ' 訊息 ' + message);
+      expect(await saved() === before, label + name + ' 動到現有進度');
+    }
+
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    expect(await page.locator('[data-reading-record] [data-resume-bookmark]:visible').count() === 0, label + '清空後仍有續讀');
+    const message = await choose('reading-backup.json', text);
+    expect(message.startsWith('已還原'), label + '還原訊息 ' + message);
+    // 不重新整理就要看到已讀數與兩個續讀位置
+    expect(await page.locator('[data-completed-total]').innerText() === total && total.startsWith('已讀 1／'), label + '還原後 ' + await page.locator('[data-completed-total]').innerText());
+    expect(await page.locator('[data-reading-record] [data-resume-bookmark]:visible').count() === 2, label + '還原後續讀位置不足');
+    expect(await saved() === before, label + '還原後內容不同');
+    const layout = await page.evaluate(() => ({wide: document.documentElement.scrollWidth - innerWidth, small: [...document.querySelectorAll('.home-backup button')].filter(button => button.getBoundingClientRect().height < 44).length}));
+    expect(layout.wide <= 0 && !layout.small, label + JSON.stringify(layout));
+    await page.click('[data-reading-record="recent"] [data-resume-link]');
+    expect(page.url().startsWith(lesson), label + '續讀連結 ' + page.url());
+    await page.goto(root + 'mathematics/number-theory/');
+    expect(await page.locator('[data-course-resume]:visible').count() === 1, label + '課程頁沒有繼續閱讀');
+    await page.waitForTimeout(16000);
+    expect(!failed.length, label + '失敗或同步請求 ' + failed[0]);
+    expect(!errors.length, label + '錯誤 ' + errors[0]);
+    await context.close();
+
+    // 關閉 JS：沒有按了沒反應的按鈕，也沒有登入連結
+    const plain = await browser.newContext({...size(width), javaScriptEnabled: false}), still = await plain.newPage();
+    await still.goto(hub);
+    if (!await still.locator('#reading-resume').evaluate(node => node.open)) await still.click('#reading-resume > summary');
+    expect(await still.locator('#reading-resume noscript').isVisible(), label + 'JS 關閉時沒有說明');
+    expect(!await still.locator('[data-reading-backup]').isVisible(), label + 'JS 關閉時仍有備份按鈕');
+    expect(await still.locator('a[href*="signin"],a[href*="signout"]').count() === 0, label + '仍有登入連結');
+    expect(await still.evaluate(() => document.documentElement.scrollWidth - innerWidth) <= 0, label + 'JS 關閉時橫溢');
+    await plain.close();
+  }));
+  console.log('備份：1280／390／320，匯出、清空、還原、四種壞檔、JS 關閉');
+}
+
 async function checkCmos() {
   await Promise.all([1280, 390, 320].map(async width => {
     const lab = root + 'courses/labs/cmos/', engine = /\/cmos\/engine\.mjs/;
@@ -167,7 +241,7 @@ async function checkCmos() {
   }));
 }
 
-await Promise.all([group('nav', checkNavigation), group('home', checkHome), group('cmos', checkCmos)]);
+await Promise.all([group('nav', checkNavigation), group('home', checkHome), group('backup', checkBackup), group('cmos', checkCmos)]);
 await browser.close();
 server.close();
 if (failures.length) { console.error(`\n未通過 ${failures.length} 項：\n` + failures.slice(0, 40).join('\n')); process.exit(1); }
