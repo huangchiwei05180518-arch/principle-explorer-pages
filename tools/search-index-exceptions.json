@@ -1,0 +1,87 @@
+{
+  "說明": "搜尋索引與頁面核對的明確例外清單：避免刻意差異誤擋發佈，同時鎖住既有缺漏，不讓新的漂移溜過。",
+  "titleExceptions": {},
+  "titleExceptions說明": "刻意讓索引標題不同於頁面 h1 時加入：鍵為索引網址，值為 {\"index\": \"索引標題\", \"page\": \"頁面 h1\", \"reason\": \"原因\"}。兩邊任一端之後再改動仍會報錯。",
+  "unindexedSectionAnchors": {
+    "/principle-explorer-pages/algorithms/bellman-ford/": [
+      "negative-cycle-from-witness"
+    ],
+    "/principle-explorer-pages/algorithms/dijkstra-shortest-path/": [
+      "zero-weight-cycle-order",
+      "dijkstra-queue-costs"
+    ],
+    "/principle-explorer-pages/algorithms/minimum-spanning-tree/": [
+      "mst-safe-edge-contraction"
+    ],
+    "/principle-explorer-pages/algorithms/network-flow/": [
+      "split-antiparallel-edge"
+    ],
+    "/principle-explorer-pages/digital-integrated-circuits/domino-cascade/": [
+      "modl-shared-carry"
+    ],
+    "/principle-explorer-pages/digital-integrated-circuits/transmission-gate-mux/": [
+      "bidirectional-transmission-gate",
+      "inverting-mux-fig49",
+      "mux-layout-fig950",
+      "four-pole-tg-nmos",
+      "and-or-hierarchical-selector-p18",
+      "pass-transistor-function-p18",
+      "complementary-pass-transistor-p19",
+      "cpl-fig3a-and-or",
+      "cpl-fig3a-xor-mux",
+      "cpl-fig3b-and-or",
+      "cpl-fig3b-xor",
+      "cpl-fig4-sum-buffer",
+      "logic-families-fig847-static-comparison",
+      "logic-families-fig847-domino",
+      "logic-families-fig847-pass-restoration",
+      "a5-logic-style-criteria"
+    ],
+    "/principle-explorer-pages/systemverilog/uvm-agent/": [
+      "uvm-agent-config-object"
+    ],
+    "/principle-explorer-pages/uvm/coverage-regression/": [
+      "uvm-monitor-covergroup-sampling",
+      "uvm-monitor-cross-coverage"
+    ],
+    "/principle-explorer-pages/uvm/environment-phases/": [
+      "uvm-env-topology",
+      "uvm-sequence-explicit-objection",
+      "uvm-phase-ready-to-end",
+      "uvm-objection-drain-time"
+    ],
+    "/principle-explorer-pages/uvm/transactions/": [
+      "uvm-sequence-class",
+      "uvm-sequence-callback-order",
+      "uvm-inline-constraints",
+      "uvm-inline-subsequence",
+      "uvm-default-sequence",
+      "uvm-transaction-factory-scope",
+      "uvm-tlm-driver-get-peek",
+      "uvm-monitor-checks-coverage",
+      "uvm-monitor-switch-config",
+      "uvm-interface-assert-assume",
+      "uvm-interface-check-control"
+    ],
+    "/principle-explorer-pages/vlsi-design/resource-binding-datapath/": [
+      "lecture-binding-graph-numbers-p9-p13",
+      "lecture-binding-comparability-interval-p15-p18",
+      "lecture-binding-ilp-p22",
+      "lecture-binding-hierarchy-branch-p23-p25",
+      "lecture-register-lifetimes-p26-p28",
+      "lecture-register-circular-lifetimes-p29-p31",
+      "lecture-multiport-memory-binding-p32-p35",
+      "lecture-bus-sharing-p36-p37"
+    ],
+    "/principle-explorer-pages/vlsi-design/resource-constrained-scheduling/": [
+      "lecture-force-directed-p30-p32",
+      "lecture-force-score-p33-p39",
+      "lecture-force-repeat-p40-p41",
+      "lecture-lp-and-milp-p42-p44",
+      "lecture-ilp-start-occupancy-p45-p49",
+      "lecture-ilp-constraints-p50-p54",
+      "lecture-mr-lcs-p55"
+    ]
+  },
+  "unindexedSectionAnchors說明": "既有主站課文尚未收進 site/topic-index.json 的頂層 h2 錨點（12 頁共 55 個）。補進索引後不需同步改這裡也不會報錯，之後可逐步移除；其餘所有主站課文的頂層 h2 錨點若從索引被刪或漏收都會擋發佈。"
+}

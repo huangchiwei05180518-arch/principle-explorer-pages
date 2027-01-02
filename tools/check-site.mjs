@@ -16,7 +16,9 @@ const pages = files.filter(file => file.endsWith('.html'));
 const html = new Map(pages.map(page => [page, readFileSync(path.join(site, page), 'utf8')]));
 
 function resolve(pathname) {
-  const local = decodeURIComponent(pathname.slice(base.length));
+  if (typeof pathname !== 'string' || !pathname.startsWith(base) || /[?#]/.test(pathname)) return undefined;
+  let local;
+  try { local = decodeURIComponent(pathname.slice(base.length)); } catch { return undefined; }
   const choices = !local || local.endsWith('/') ? [local + 'index.html'] : [local, local + '/index.html', local + '.html'];
   return choices.find(choice => existsSync(path.join(site, choice)) && statSync(path.join(site, choice)).isFile());
 }
@@ -70,15 +72,36 @@ const rows = JSON.parse(readFileSync(path.join(site, 'topic-index.json'), 'utf8'
 const zoneRows = spawnSync(process.execPath, [path.join(here, 'index-zone-only.mjs'), '--check'], {encoding: 'utf8'});
 if (zoneRows.status) fail('搜尋索引與遷移區課文不符', [zoneRows.stderr.trim()]);
 const listed = rows.map(([url]) => url), known = new Set(listed), squeeze = value => value.replace(/\s+/g, '');
+const indexExceptions = JSON.parse(readFileSync(path.join(here, 'search-index-exceptions.json'), 'utf8'));
+const titleAllowed = (url, title, heading) => {
+  const entry = indexExceptions.titleExceptions?.[url];
+  return Boolean(entry && squeeze(entry.index ?? '') === squeeze(title) && squeeze(entry.page ?? '') === squeeze(heading));
+};
+function pageSectionAnchors(pageHtml) {
+  let body = (pageHtml.match(/<main\b[^>]*>(.*)<\/main>/s)?.[1] ?? pageHtml)
+    .replace(/<script\b[^>]*>.*?<\/script>/gs, '').replace(/<!--.*?-->/gs, '');
+  for (let prev; prev !== body;) { prev = body; body = body.replace(/<details\b[^>]*>(?:(?!<details\b).)*?<\/details>/gs, ''); }
+  return [...new Set([...body.matchAll(/(?:<section\b[^>]*?\sid="([^"]+)"[^>]*>(?:(?!<section\b|<h2\b).)*)?<h2\b([^>]*)>(.*?)<\/h2>/gs)]
+    .map(([, outer, attrs]) => attrs.match(/\sid="([^"]+)"/)?.[1] ?? outer).filter(Boolean))];
+}
 fail('搜尋索引重複', listed.filter((url, index) => listed.indexOf(url) !== index));
 fail('搜尋索引漏收課程資料裡的頁面', [...new Set(courseData().flatMap(course => [course.href, ...course.units.flatMap(unit =>
-  [unit.href, ...[...unit.articles, ...(unit.extensions ?? [])].map(([href]) => href)])]).map(href => href.replace(/[?#].*$/, '')))].filter(href => !known.has(href)));
-fail('搜尋索引與頁面不符', rows.flatMap(([url, title, , , sections]) => {
+  [unit.href, ...[...unit.articles, ...(unit.extensions ?? [])].map(([href]) => href), ...(unit.labs ?? []).map(({href}) => href)])])
+  .map(href => href.replace(/[?#].*$/, '')))].filter(href => !known.has(href)));
+fail('搜尋索引與頁面不符', rows.flatMap(([url, title, kind, , sections = []]) => {
   const page = resolve(url);
   if (!html.has(page)) return [`${url} 沒有這一頁`];
-  const heading = text(html.get(page).match(/<h1\b[^>]*>(.*?)<\/h1>/s)?.[1] ?? '');
-  return [...(squeeze(heading) === squeeze(title) ? [] : [`${url} 索引標題「${title}」，頁面是「${heading}」`]),
-    ...sections.filter(([id]) => !idsOf(page).has(id)).map(([id]) => `${url} 沒有小節 #${id}`)];
+  const pageHtml = html.get(page);
+  const heading = text(pageHtml.match(/<h1\b[^>]*>(.*?)<\/h1>/s)?.[1] ?? '');
+  const titleOk = squeeze(heading) === squeeze(title) || titleAllowed(url, title, heading);
+  const sectionIds = new Set(sections.map(([id]) => id));
+  const allowedMissing = new Set(indexExceptions.unindexedSectionAnchors?.[url] ?? []);
+  const missingSections = kind === '文章' && !url.startsWith(`${base}migrated-courses/`)
+    ? pageSectionAnchors(pageHtml).filter(id => !sectionIds.has(id) && !allowedMissing.has(id)) : [];
+  return [...(titleOk ? [] : [`${url} 索引標題「${title}」，頁面是「${heading}」`]),
+    ...sections.filter(([id]) => !idsOf(page).has(id)).map(([id]) => `${url} 沒有小節 #${id}`),
+    ...(kind === '文章' && !sections.length ? [`${url} 索引沒有任何小節`] : []),
+    ...missingSections.map(id => `${url} 索引漏收小節 #${id}`)];
 }));
 const queries = JSON.parse(readFileSync(path.join(here, 'search-cases.json'), 'utf8'));
 fail('搜尋固定查詢', queries.filter(([query, expected]) =>
