@@ -4,20 +4,46 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>從四位元加法器看晶片設計｜原理探索所</title>
-<meta name="description" content="從四位元加法器看晶片設計">
+<meta name="description" content="同一個加法器，算得對不代表來得及。用一筆四位元加法，看晶片設計從規格、邏輯、電路到實際接線各要回答什麼問題。">
 <link rel="stylesheet" href="/principle-explorer-pages/course-ui.css"><link rel="stylesheet" href="/principle-explorer-pages/article-template.css">
 </head>
 <body data-course-subject="工程">
 <main id="main" data-article-body>
 <h1>從四位元加法器看晶片設計</h1>
+
+<!-- 十秒摘要：初學者先看這三行。 -->
+<div class="article-summary" data-article-summary>
+<p><strong>這篇在講：</strong>在同步數位晶片（暫存器在時脈邊緣更新）裡，加法器不只要「算得對」，還要「來得及」：結果必須在下一次取樣前穩定下來。這門課從電晶體、電路一路追到實際接線，回答「來不來得及」，也一起比較速度、功耗與面積。</p>
+<p><strong>讀完你能：</strong>說出晶片設計的四個層次各自回答什麼問題，並分清功能測試（核對輸出位元對不對）和時序檢查（核對結果來不來得及）各在證明什麼。</p>
+<p><strong>下一步：</strong>讀〈<a href="/principle-explorer-pages/digital-integrated-circuits/mosfet-switch/">MOSFET 怎麼當開關</a>〉，從最底層的電晶體開始。</p>
+</div>
+
 <!-- article-cover:start -->
 <div class="article-cover" data-article-cover data-compact-cover>
   <img src="/principle-explorer-pages/digital-integrated-circuits/previews/overview-cover.svg" width="520" height="152" alt="四位元加法的結果 1000 必須趕上暫存器的取樣時刻。" fetchpriority="high" decoding="async">
 </div>
 <!-- article-cover:end -->
-<p class="lead">想像一個靠小電池運作的感測器。大部分時間它在等，收到訊號後才讀取資料、計算並傳送結果。設計這顆晶片時，得同時回答兩個問題。事件來了要多快回應？一直開著這些電路又會消耗多少電？這些條件會一路影響電路和版圖的選擇。</p>
-<p>先把規模縮小到一個算式。兩個 4 位元無號數送進加法器，下一次時脈取樣時，輸出暫存器要記下它們的和與進位。以 0111 加 0001 為例，和是 1000，最高位的輸出進位是 0。接著要問的是，這個結果會在什麼時候穩定？要回答它，就得從算式往下看到邏輯、電路和實際接線。</p>
-<section id="section-1"><h2>把同一筆加法看成四個問題</h2><div class="table-scroll"><table data-reading-table="standard" aria-label="晶片設計各層的閱讀問題">
+
+<p class="lead">想像一個靠小電池運作的感測器。大部分時間它在等，收到訊號後才讀取資料、計算並傳送結果。設計這顆晶片時，得同時回答兩個問題。事件來了要多快回應？一直開著這些電路又會消耗多少電？這些條件會一路影響電路和<strong>版圖</strong>（晶片上每一層圖形的實際形狀與位置）的選擇。</p>
+
+<!-- ===================== 主線 ===================== -->
+
+<section id="one-addition" data-reading-track="main">
+<h2 data-topic-terms="時脈|暫存器|無號數|進位">主線一｜先把問題縮小成一筆加法</h2>
+<p>本課的時序討論以<strong>同步數位電路</strong>為前提：暫存器跟著<strong>時脈</strong>在邊緣更新，本篇說的「來不來得及」都是指資料能否在下一個時脈邊緣前穩定。時脈是一個固定節拍、一高一低反覆的訊號，它跳變的瞬間叫<strong>時脈邊緣</strong>。本課的<strong>暫存器</strong>在時脈從低跳到高的那一刻（上升緣）把輸入端當下的值記下來，這個動作叫<strong>取樣</strong>。</p>
+<p>兩個 4 位元<strong>無號數</strong>（只表示 0 以上的整數，沒有正負號）送進加法器，下一次時脈取樣時，輸出暫存器要記下它們的和與<strong>進位</strong>（某一位相加滿二時，送到更高一位的那個值；最高位送出去的叫輸出進位）。以 0111 加 0001 為例，和是 1000，最高位的輸出進位是 0。</p>
+<p class="key-point">接著要問的是，這個結果會在什麼時候穩定？要回答它，就得從算式往下看到邏輯、電路和實際接線。</p>
+</section>
+
+<section id="section-1" data-reading-track="main">
+<h2 data-topic-terms="RTL|合成|閘級網表|擺放和繞線">主線二｜把同一筆加法看成四個問題</h2>
+<p>晶片設計是一層一層往下落實的。先認識表中會用到的幾個名詞：</p>
+<ul>
+<li><strong>RTL</strong>：描述暫存器及其資料如何更新的硬體程式。</li>
+<li><strong>合成</strong>：把 RTL 描述轉成相連的邏輯元件，產物稱為<strong>閘級網表</strong>。</li>
+<li><strong>擺放和繞線</strong>：替元件安排在晶片上的位置，再用金屬線完成連接。</li>
+</ul>
+<div class="table-scroll"><table data-reading-table="standard" aria-label="晶片設計各層的閱讀問題">
 <thead>
 <tr>
 <th>看哪一層</th>
@@ -43,31 +69,62 @@
 </tr>
 </tbody>
 </table></div>
-<p>RTL 是描述暫存器及其資料如何更新的硬體程式。合成會把這些描述轉成相連的邏輯元件，產物稱為閘級網表。擺放和繞線再替元件安排位置、用金屬線完成連接。每往下一層，就能回答一個上一層尚未指定的問題。</p>
-</section><section id="section-2"><h2>先分清楚算得對與來得及</h2><p>在逐位傳遞進位的接法中，0111 加 0001 從最低位產生進位，接下來兩位繼續把它往上傳，第四位才得到最後的和位元。功能模擬可以核對輸出是否為 1000。要判斷它能否趕上下一個取樣邊緣，還要看進位經過的閘與接線要花多少時間，以及接收暫存器需要資料提早穩定多久。</p>
-<p>即使兩種加法器的輸出完全相同，採用的閘數、連線與進位路徑也可能不同。因此比較晶片設計時，會同時看速度、功耗與面積。接下來先用一顆反相器量「一個閘切換要多久」，後面再把這個問題放回加法器的進位路徑。</p>
-</section><section id="section-3"><h2>自我檢查</h2><p>若測試程式對每一組輸入都算出正確的和，能直接說晶片在指定時脈下會可靠運作嗎？</p>
-<p>還需要時序證據。功能測試核對的是位元結果，時序分析則要確認資料經過閘和連線後，能在接收暫存器要求的時間內到達並穩定。</p>
-<p>教材對照見周世傑《Introduction》PDF 第 4–13 頁的課程定位和應用，以及第 14、17–19 頁的功率密度、低功耗感測與邊緣 AI。四位元加法器為本課自製例子。</p>
-<p><a href="https://pages.hmc.edu/harris/cmosvlsi/4e/lect/lect2.pdf#page=6">延伸閱讀《CMOS VLSI Design》第 2 講，第 6、20–22 頁</a> · <a href="https://ocw.mit.edu/courses/6-374-analysis-and-design-of-digital-integrated-circuits-fall-2003/pages/lecture-notes/">MIT 6.374 第 1 講課程安排</a></p>
+<p>每往下一層，就能回答一個上一層尚未指定的問題。</p>
 </section>
-<section id="capstone" class="level2">
-<h2>結課實作｜從反相器到四位元註冊加法器</h2>
+
+<section id="section-2" data-reading-track="main">
+<h2 data-topic-terms="功能模擬|時序|速度|功耗|面積">主線三｜先分清楚算得對與來得及</h2>
+<p>在逐位傳遞進位的接法中，0111 加 0001 從最低位產生進位，接下來兩位繼續把它往上傳，第四位才得到最後的和位元。</p>
+<ul>
+<li><strong>算得對</strong>：<strong>功能模擬</strong>（用程式餵輸入、檢查輸出位元）可以核對輸出是否為 1000。</li>
+<li><strong>來得及</strong>：要判斷它能否趕上下一個取樣邊緣，還要看進位經過的閘與接線要花多少時間，以及接收暫存器需要資料提早穩定多久。這類檢查叫<strong>時序</strong>分析。</li>
+</ul>
+<p class="key-point">兩種檢查回答不同的問題，不能互相代替：功能模擬通過，不代表在指定時脈下來得及；時序分析通過，也不代表輸出的位元是對的。</p>
+<p>即使兩種加法器的輸出完全相同，採用的閘數、連線與進位路徑也可能不同。因此比較晶片設計時，會同時看速度、功耗與面積（佔用的晶片大小）。接下來先用一顆<strong>反相器</strong>（輸入高就輸出低、輸入低就輸出高的最簡單邏輯閘）量「一個閘切換要多久」，後面再把這個問題放回加法器的進位路徑。</p>
+</section>
+
+<section id="section-3" data-reader-check data-reading-track="main">
+<h2>自我檢查</h2>
+<p>若測試程式對每一組輸入都算出正確的和，能直接說晶片在指定時脈下會可靠運作嗎？</p>
+<details><summary>看解答</summary>
+<p>還需要時序證據。功能測試核對的是位元結果，時序分析則要確認資料經過閘和連線後，能在接收暫存器要求的時間內到達並穩定。</p>
+</details>
+</section>
+
+<!-- ===================== 延伸 ===================== -->
+
+<section id="capstone" class="level2" data-reading-track="further">
+<h2>延伸｜結課實作：從反相器到四位元註冊加法器</h2>
+<p><strong>第一次讀可以先跳過。</strong>這題要用到整門課的內容，建議讀完各單元再回來做。先認識題目裡的三個名詞：</p>
+<ul>
+<li><strong>時鐘不確定性</strong>（時鐘就是主線說的時脈）：時脈邊緣實際到達的時間可能比預期早或晚，設計時要預留的這段誤差。</li>
+<li><strong>setup 餘裕</strong>：資料在取樣邊緣之前必須先穩定，這個期限之前還多出多少時間。</li>
+<li><strong>hold 餘裕</strong>：取樣之後資料還必須保持不變一段時間，實際保持的時間比要求多出多少。</li>
+</ul>
 <p>你要替一個每拍接收一筆資料的加法器選接法。固定時鐘週期 500 ps、時鐘不確定性 25 ps。這題另要求繞線後 setup 餘裕至少 140 ps、hold 餘裕至少 75 ps。最後交三項證據：反相器的兩個延遲、一拍介面的功能檢查、兩種實作的時序判定。</p>
 <h3>先量一個閘在不同負載下的延遲</h3>
-<p>在 <a href="/principle-explorer-pages/courses/labs/cmos/">CMOS 電路實驗</a>用反相器，固定電源 1.8 V、輸入邊緣 80 ps。選「看下降」，只把負載由 20 fF 改到 80 fF。先記表中 SPICE 欄的「下降」延遲。若要自己重算，展開「模擬設定和下載」取得 CSV，用交越前後兩點做線性內插，求 A 上升和 Y 下降各自跨過 0.9 V 的時間，再用輸出時間減輸入時間。再到<a href="/principle-explorer-pages/digital-integrated-circuits/rc-estimation/#section-2">反相器 RC 比較</a>核對波形。這一步量的是 1.8 V 教學電路，後面的加法器用另一個元件庫，不能把這個延遲直接乘閘數。</p>
+<p>在 <a href="/principle-explorer-pages/courses/labs/cmos/">CMOS 電路實驗</a>用反相器，固定電源 1.8 V、輸入邊緣 80 ps。選「看下降」，只把負載由 20 fF 改到 80 fF。先記表中 SPICE（電路模擬軟體）欄的「下降」延遲。若要自己重算，展開「模擬設定和下載」取得 CSV，用交越前後兩點做線性內插，求 A 上升和 Y 下降各自跨過 0.9 V 的時間，再用輸出時間減輸入時間。再到<a href="/principle-explorer-pages/digital-integrated-circuits/rc-estimation/#section-2">反相器 RC 比較</a>核對波形。這一步量的是 1.8 V 教學電路，後面的加法器用另一個元件庫，不能把這個延遲直接乘閘數。</p>
 <h3>確認一拍介面沒有漏掉最後一筆</h3>
-<p>用同一拍的 A、B、cin 預測下一拍的五位元輸出。先算兩筆連續輸入：A＝7、B＝1、cin＝0，接著 A＝15、B＝0、cin＝1。寫下各自的 result 與更新拍數，再用<a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-U7-adder-rtl.zip" download>註冊加法器 RTL 與測試包</a>重跑完整 512 組。解壓後在有 Icarus Verilog 的環境執行：</p>
+<p>用同一拍的 A、B、cin（輸入進位）預測下一拍的五位元輸出。先算兩筆連續輸入：A＝7、B＝1、cin＝0，接著 A＝15、B＝0、cin＝1。寫下各自的 result 與更新拍數，再用<a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-U7-adder-rtl.zip" download>註冊加法器 RTL 與測試包</a>重跑完整 512 組。解壓後在有 Icarus Verilog 的環境執行：</p>
 <pre data-language="bash" aria-label="編譯並重跑加法器測試"><code>iverilog -g2012 -s adder4_tb -o adder.vvp adder4.sv adder4_tb.sv
 vvp adder.vvp</code></pre>
 <p>兩種接法都要通過，並多跑一個上升緣取出最後一筆。可對照<a href="/principle-explorer-pages/digital-integrated-circuits/registered-adder/#rtl-download">課文的功能測試與佈局前報告</a>。</p>
+<p>這個測試包的時脈週期是 10 ns，RTL 模擬也不含閘和連線的延遲，所以它只證明每一拍的位元結果正確，不代表電路在 500 ps 的時脈下來得及；反過來，下面的 STA（靜態時序分析）在 500 ps 時脈約束下檢查 setup 與 hold 餘裕，只看時間、不檢查位元結果，也不能代替功能測試。兩項證據要分開交，不能拿其中一項宣稱另一項也通過。</p>
 <h3>用繞線後報告選一種接法</h3>
 <p>打開<a href="/principle-explorer-pages/digital-integrated-circuits/measurements/CMOS-U6-adder-routed.zip" download>繞線後證據包</a>，分別讀 <code>physical/ripple/</code> 與 <code>physical/lookahead/</code> 的 <code>setup.rpt</code>、<code>hold.rpt</code>。記下兩份報告的最差餘裕，將 ns 換為 ps，再逐項和題目門檻比。再和 RTL 測試包中的 <code>ripple-sta.txt</code>、<code>lookahead-sta.txt</code> 對照，找出哪個判定在繞線後改變。需要確認寄生與時鐘條件時，回到<a href="/principle-explorer-pages/digital-integrated-circuits/physical-signoff/#routed-adder">四位元加法器的繞線後比較</a>。</p>
 <details><summary>核對數值和設計決策</summary>
+<!-- 下一句的兩個延遲與〈用同一電路做 DC 與暫態量測〉的 tPHL 表同值（rc-estimation、low-power-tradeoffs 也寫了同值）；電路平台換掉那張表的數值後，這幾處要一起改。 -->
 <p>20／80 fF 的 SPICE 下降延遲約為 51.3／144.3 ps。兩筆 RTL 輸入在各自下一個上升緣得到 <code>01000</code> 和 <code>10000</code>。第二筆的低四位是 0，無號進位是 1。</p>
 <p>佈局前，逐位和群組進位的 setup 餘裕分別為 150.9、142.3 ps，兩者的 hold 都是 77.1 ps。繞線後，逐位進位為 setup 143.5、hold 76.5 ps，兩項通過；群組進位為 setup 133.9、hold 77.8 ps，setup 少 6.1 ps。按這一題選逐位進位。群組進位仍有正餘裕，只是低於本題加設的門檻。這個結論適用於附件的 Nangate45 typical 角落與約束。</p>
 </details>
 </section>
+
+<section id="references" data-reading-track="further">
+<h2>教材對照與延伸閱讀</h2>
+<p>教材對照見周世傑《Introduction》PDF 第 4–13 頁的課程定位和應用，以及第 14、17–19 頁的功率密度、低功耗感測與邊緣 AI。四位元加法器為本課自製例子。</p>
+<p><a href="https://pages.hmc.edu/harris/cmosvlsi/4e/lect/lect2.pdf#page=6">延伸閱讀《CMOS VLSI Design》第 2 講，第 6、20–22 頁</a> · <a href="https://ocw.mit.edu/courses/6-374-analysis-and-design-of-digital-integrated-circuits-fall-2003/pages/lecture-notes/">MIT 6.374 第 1 講課程安排</a></p>
+</section>
+
 <nav aria-label="課程導覽"><a href="/principle-explorer-pages/digital-integrated-circuits/">返回課程</a> <a href="/principle-explorer-pages/digital-integrated-circuits/mosfet-switch/">下一篇</a></nav>
 </main>
 <script src="/principle-explorer-pages/course-ui.js" defer></script>
