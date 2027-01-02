@@ -1,0 +1,24 @@
+name: Check circuit platform
+on:
+  pull_request:
+    paths: ['site/**', 'tools/elab/**', '.github/workflows/check-circuit.yml']
+  workflow_call: # publish-pages.yml 發布前會先跑這一份
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Slim engine is reproducible and under 2.1 MB
+        run: node tools/elab/slim-engine.mjs --check
+      - name: 75 netlists match the original engine bit for bit
+        run: node tools/elab/compare-engines.mjs
+      - name: Platform unit tests
+        run: node tools/elab/test.mjs
+      - name: Article figures and numbers match the circuit definitions
+        run: node tools/elab/build-figures.mjs --check
