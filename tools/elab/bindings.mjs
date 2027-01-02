@@ -14,6 +14,14 @@ export function bindingsOf(html) {
     links: all(text, /<a\b[^>]*\bhref="\/principle-explorer-pages\/courses\/labs\/elab\/\?([^"]+)"[^>]*>[^<]+<\/a>/g),
   };
 }
+const figuresOf = html => html.match(/<figure\b(?:(?!<figure\b).)*?<\/figure>/gs) ?? [], tagOf = figure => /^<figure\b[^>]*>/.exec(figure)[0];
+// 換成平台圖後，同一個 figure 裡不能還留著舊圖，不然讀者會看到兩張。
+export const leftovers = html => figuresOf(html).filter(figure => /\bdata-elab="/.test(tagOf(figure))).flatMap(figure => {
+  const rest = figure.replace(/<!-- elab:start -->.*?<!-- elab:end -->/gs, '').replace(/<!--.*?-->/gs, ''), found = rest.match(/<(?:img|svg|picture|canvas|object)\b/g);
+  return found ? [`${/data-elab="([^"]+)"/.exec(figure)[1]} 這張圖裡還有 ${found.length} 個舊圖，會變成兩張`] : [];
+});
+// 改寫課文時用 data-platform-figure 標出想要的圖；還沒接上電路定義的列出來。
+export const waiting = html => [...html.replace(/<!--.*?-->/gs, '').matchAll(/<figure\b[^>]*>/g)].map(match => match[0]).filter(tag => /\bdata-platform-figure="/.test(tag) && !/\bdata-elab="/.test(tag)).map(tag => /data-platform-figure="([^"]*)"/.exec(tag)[1]);
 const minus = (list, other) => { const rest = [...other]; return list.filter(item => { const at = rest.indexOf(item); if (at < 0) return true; rest.splice(at, 1); return false; }); };
 export function compareBindings(page, html, wanted = expected[page]) {
   if (!wanted) return [`${page} 用了平台的圖或數字，但 tools/elab/bindings.json 沒有這一頁`];

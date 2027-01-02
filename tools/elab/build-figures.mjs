@@ -5,7 +5,7 @@
 import {existsSync, readFileSync, readdirSync, writeFileSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
-import {compareBindings, expected} from './bindings.mjs';
+import {compareBindings, expected, leftovers, waiting} from './bindings.mjs';
 import {caseKeys, flatten, resolve} from '../../site/courses/labs/elab/definition.mjs';
 import {layoutSvg} from '../../site/courses/labs/elab/layout.mjs';
 import {schematicSvg} from '../../site/courses/labs/elab/schematic.mjs';
@@ -13,6 +13,8 @@ import {measure, runTests, transient} from '../../site/courses/labs/elab/simulat
 import {waveSvg} from '../../site/courses/labs/elab/wave.mjs';
 
 console.error = console.info = () => {}; // 引擎提示不印
+// 課文裡的版面：波形圖桌面寬 480 px，座標寬 360，所以刻度字剛好 16 px；手機放不下時跟著縮。電路圖一列最寬 360，多級會往下排。
+const WAVE = 480, ROW = 360;
 const site = fileURLToPath(new URL('../../site/', import.meta.url)), folder = path.join(site, 'courses/labs/elab/defs');
 const check = process.argv.includes('--check'), defs = new Map(), waves = new Map();
 for (const file of readdirSync(folder)) {
@@ -32,7 +34,7 @@ async function figure(reference) {
   const [id, name] = reference.split('#'), def = get(id), spec = def.figures?.[name];
   if (!spec) throw Error(`${id} 沒有名為 ${name} 的圖`);
   const circuit = resolve(def, {}, spec.case);
-  if (spec.view === 'schematic') return schematicSvg(circuit, {alt: spec.alt}).svg;
+  if (spec.view === 'schematic') return schematicSvg(circuit, {alt: spec.alt, row: ROW}).svg;
   if (spec.view === 'layout') {
     const drawn = layoutSvg(circuit, spec);
     if (drawn.reason) throw Error(`${reference}：${drawn.reason}`);
@@ -46,7 +48,7 @@ async function figure(reference) {
   const shapes = spec.cases ?? [spec.case], names = shapes.flatMap(shape => cases.map(item => [...(spec.cases ? [def.cases[shape].label] : []), ...Object.entries(item).map(([param, value]) => `${value} ${def.params[param].unit.replace('um', 'µm')}`)].join('、')));
   const results = [];
   for (const shape of shapes) for (const item of cases) results.push(await solve(id, item, shape));
-  return waveSvg(results, {...spec, alt, names}).svg;
+  return waveSvg(results, {...spec, alt, names, shown: WAVE}).svg;
 }
 async function value(reference, unit) {
   const sides = [];
@@ -69,10 +71,11 @@ async function replaceAll(text, pattern, work) {
   for (const match of text.matchAll(pattern)) { output += text.slice(last, match.index) + await work(match); last = match.index + match[0].length; }
   return output + text.slice(last);
 }
-const problems = [], stale = [], bound = new Map();
+const problems = [], stale = [], bound = new Map(), open = [];
 let figures = 0, values = 0, pages = 0;
 for (const file of readdirSync(site, {recursive: true}).filter(name => name.endsWith('.html')).sort()) {
   const before = readFileSync(path.join(site, file), 'utf8');
+  open.push(...waiting(before).map(name => `${file}：${name}`));
   if (!before.includes('data-elab')) continue;
   pages++; bound.set(file, before);
   try {
@@ -85,7 +88,7 @@ for (const file of readdirSync(site, {recursive: true}).filter(name => name.ends
       return open + await value(reference.replaceAll('&amp;', '&'), /\bdata-elab-unit\b/.test(open)) + close;
     });
     if ((after.match(/\bdata-elab="/g)?.length ?? 0) !== (after.match(/elab:start/g)?.length ?? 0)) throw Error('有 data-elab 沒有寫在 figure 上');
-    bound.set(file, after);
+    bound.set(file, after); problems.push(...leftovers(after).map(text => `${file}：${text}`));
     if (after !== before) { stale.push(file); if (!check) writeFileSync(path.join(site, file), after); }
   } catch (error) { problems.push(`${file}：${error.message}`); }
 }
@@ -106,5 +109,6 @@ for (const [id, def] of defs) for (const key of def.cases ? caseKeys(def) : [und
 if (check) for (const file of stale) problems.push(`${file} 的圖或數字和電路定義不一致，請執行 node tools/elab/build-figures.mjs`);
 console.log(`${defs.size} 份定義、${tests} 組測項；${pages} 頁引用 ${figures} 張圖、${values} 個數值${check ? '' : `，更新 ${stale.length} 頁：${stale.join('、') || '無'}`}`);
 if (problems.length) { console.log('未通過：\n  ' + problems.join('\n  ')); process.exit(1); }
+if (open.length) console.log(`還沒對應到電路定義的圖位 ${open.length} 個（只列出，不擋發布）：\n  ` + open.join('\n  '));
 console.log('全部一致');
 process.exit(0);
