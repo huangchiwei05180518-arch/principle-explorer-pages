@@ -285,7 +285,9 @@
   .comparison-grid:not([data-visible="1"]) :is(.wave-load-row,.wave-slew) input { display: block; min-height: 19px; }
   .comparison-grid:not([data-visible="1"]) .wave-load-row .presets { display: none; }
   .comparison-grid:not([data-visible="1"]) #waveView:has(.wave-more[aria-expanded="true"]) .wave-load-row .presets { display: flex; }
-  .comparison-grid:not([data-visible="1"]) #waveExtras { grid-column: 1 / -1; }
+  .comparison-grid:not([data-visible="1"]) :is(#waveExtras,.wave-controls #status) { grid-column: 1 / -1; }
+  .comparison-grid:not([data-visible="1"]) .wave-controls #status { margin: 0; font-size: .78rem; line-height: 1.35; }
+  .comparison-grid:not([data-visible="1"]) #waveView:has(.wave-more[aria-expanded="false"]) #status[data-state="done"] { display: none; }
   .comparison-grid:not([data-visible="1"]) #waveView:has(.wave-more[aria-expanded="false"]) :is(#waveExtras,.foot) { display: none; }
   .comparison-grid:not([data-visible="1"]) :is(.wave-more,.process-picture) {
     display: inline-block; min-height: 30px; padding: .15rem .3rem; font-size: .72rem; white-space: nowrap;

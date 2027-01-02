@@ -137,6 +137,8 @@ root.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{
 const simButton=$('simulate'),range=$('load'),status=$('status'),slewControl=$('slew'),widthControl=$('width'),driveInput=$('driveInput');
 const figure=$('wave').closest('figure');
 let session=null,busy=false,slewTimer;
+// 手機版收合設定時，只有 done 會隱藏；載入中、待更新和失敗都要看得到。
+const say=(text,state)=>{status.textContent=text;status.dataset.state=state;};
 const settings=()=>({drive:driveInput.value,c:Number(range.value),slew:Number(slewControl.value),width:Number(widthControl.value)});
 const describe=o=>`${o.c} fF、${o.slew} ps、PMOS ${o.width.toFixed(1)} µm`+`、輸入 ${o.drive}`;
 function showDelays(result){
@@ -159,8 +161,8 @@ function change({auto=false}={}){
   const matches=describe(last.o)===describe(o);
   showDelays(matches?last:null);
   figure.setAttribute('aria-busy',String(!matches));
-  if(matches)status.textContent='已由 ngspice 計算：'+describe(o)+'。';
-  else status.textContent=auto?'正在更新輸入邊緣…':'波形仍是上次的結果。按「執行模擬」更新。';
+  if(matches)say('已由 ngspice 計算：'+describe(o)+'。','done');
+  else say(auto?'正在更新輸入邊緣…':'波形仍是上次的結果。按「執行模擬」更新。',auto?'busy':'stale');
  }
 }
 function drawReference(){
@@ -200,7 +202,7 @@ async function run(){
  controls.forEach(b=>b.disabled=true);
  showDelays(null);
  figure.setAttribute('aria-busy','true');
- status.textContent='正在模擬 '+describe(o)+'…';
+ say('正在模擬 '+describe(o)+'…','busy');
  try{
    const text=circuitNetlist(model,o), d=measure(await session.runDeck(text),{...o,steady});
    if(!isCurrent())return;
@@ -208,8 +210,8 @@ async function run(){
    showDelays(last);
    $('measureHint').textContent=d.fall===null?`其餘輸入固定時，Y 保持在邏輯 ${steady}，沒有可量的傳播延遲。`:`延遲從 ${o.drive} 跨過 0.9 V 算到 Y 跨過 0.9 V。`;
    $('pin').disabled=false;$('download').disabled=false;
-   drawReference();status.textContent='已由 ngspice 計算：'+describe(o)+'。';
- }catch(e){if(isCurrent())status.textContent='模擬未完成：'+e.message;}
+   drawReference();say('已由 ngspice 計算：'+describe(o)+'。','done');
+ }catch(e){if(isCurrent())say('模擬未完成：'+e.message,'error');}
  finally{
   busy=false;controls.forEach(b=>b.disabled=false);simButton.disabled=false;
   if(isCurrent())figure.setAttribute('aria-busy','false');
@@ -245,13 +247,21 @@ root.addEventListener('circuit-change',refresh);
 controls.forEach(b=>b.disabled=true);
 refresh();
 change();
-loadSession().then(async module=>{
- await module.loadEngine();
- session=module;
- return run();
-}).catch(()=>{
- status.textContent='無法啟動模擬引擎。請重新整理頁面。';
-});
+// 引擎壓縮後約 5.7 MB。只有自組電路用得到這裡的波形，其他實驗需要時自己載入。
+let started=false;
+function start(){
+ if(started)return;
+ started=true;
+ loadSession().then(async module=>{
+  await module.loadEngine();
+  session=module;
+  return run();
+ }).catch(()=>{
+  say('無法啟動模擬引擎。請重新整理頁面。','error');
+ });
+}
+root.addEventListener('lab-layout',()=>{if(root.dataset.labMode==='builder')start();});
+if(!new URLSearchParams(location.search).has('experiment'))start();
 }
 window.CmosLab={mount:mountWave};
 })();
