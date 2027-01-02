@@ -1,0 +1,35 @@
+{
+  "v": 1,
+  "id": "pseudo-nmos",
+  "title": "偽 NMOS 反相器的低電位",
+  "note": "PMOS 閘極接地，一直導通。把輸入 A 從 0 V 慢慢調到 1.8 V，看 Y 最後停在哪裡。",
+  "use": "teach-180@1",
+  "lesson": { "page": "pseudo-nmos/#只改-pmos-寬度", "title": "只改 PMOS 寬度", "old": "?experiment=pseudo" },
+  "watch": ["A", "Y"],
+  "params": {
+    "WP": { "label": "PMOS 寬度", "value": 0.5, "unit": "um", "min": 0.1, "max": 2, "step": 0.05 }
+  },
+  "parts": [
+    { "id": "MP1", "kind": "pmos", "d": "Y", "g": "0", "s": "VDD", "b": "VDD", "w": "{WP}", "l": 0.18 },
+    { "id": "MN1", "kind": "nmos", "d": "Y", "g": "A", "s": "0", "b": "0", "w": 1, "l": 0.18 }
+  ],
+  "stimuli": [
+    { "id": "VDD", "p": "VDD", "dc": 1.8, "supply": true },
+    { "id": "VA", "p": "A", "dc": 0 }
+  ],
+  "runs": { "dc": { "source": "VA", "from": 0, "to": 1.8, "step": 0.001 } },
+  "measures": {
+    "vol": { "label": "A＝1.8 V 時的 Y", "of": "v(Y)", "at": 1.8, "unit": "V", "digits": 3 },
+    "idd": { "label": "A＝1.8 V 時的供電電流", "of": "id(MP1)", "at": 1.8, "unit": "uA", "digits": 2 }
+  },
+  "tests": [
+    { "name": "反相", "why": "低電位不是 0，但 PMOS 寬 0.5 µm 時仍低於 0.2 倍電源，讀得出 0。", "at": { "WP": 0.5 }, "vectors": [{ "A": 0, "Y": 1 }, { "A": 1, "Y": 0 }] },
+    { "name": "0.5 µm 的低電位和電流", "why": "舊實驗頁量到 0.191 V 與 149.11 µA，上下各放寬 10%。", "at": { "WP": 0.5 }, "expect": { "vol": [0.172, 0.21], "idd": [134.2, 164] } },
+    { "name": "PMOS 越寬，低電位越高", "why": "上拉越強，輸出停在越高的位置。", "trend": { "measure": "vol", "param": "WP", "values": [0.25, 0.5, 1] } },
+    { "name": "PMOS 越寬，靜態電流越大", "why": "PMOS 大多在飽和區，電流和寬度接近成正比：寬度四倍，電流應接近四倍。", "trend": { "measure": "idd", "param": "WP", "values": [0.25, 0.5, 1], "ratio": [3.8, 4] } }
+  ],
+  "figures": {
+    "vtc": { "view": "wave", "alt": "三種 PMOS 寬度的輸出對輸入曲線。輸入到 1.8 V 時，PMOS 越寬，輸出停住的低電位越高，都沒有到 0 V。", "traces": ["v(Y)"], "window": [0, 1.8], "sweep": { "WP": [0.25, 0.5, 1] } },
+    "effort": { "view": "schematic", "widthUnit": 0.75, "alt": "上方 PMOS 寬 2/3，源極接 VDD、閘極接地；下方 NMOS 寬 4/3，源極接地、閘極接 A。兩個汲極在 Y 相接。" }
+  }
+}

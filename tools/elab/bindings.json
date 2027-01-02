@@ -155,6 +155,24 @@
       "def=nand-order&case=b-last-cx&view=wave"
     ]
   },
+  "digital-integrated-circuits/pseudo-nmos/index.html": {
+    "figures": [
+      "pseudo-nmos#vtc",
+      "pseudo-nmos#effort"
+    ],
+    "values": [
+      "pseudo-nmos.vol?WP=0.25",
+      "pseudo-nmos.idd?WP=0.25",
+      "pseudo-nmos.vol?WP=0.5",
+      "pseudo-nmos.idd?WP=0.5",
+      "pseudo-nmos.vol?WP=1",
+      "pseudo-nmos.idd?WP=1",
+      "pseudo-nmos.idd?WP=0.5"
+    ],
+    "links": [
+      "def=pseudo-nmos&view=wave"
+    ]
+  },
   "digital-integrated-circuits/static-transmission-gate-latch/index.html": {
     "figures": [
       "tg-latch#circuit",

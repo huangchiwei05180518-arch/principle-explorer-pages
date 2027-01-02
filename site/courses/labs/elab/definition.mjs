@@ -33,6 +33,9 @@ const text=(value,where,max=80)=>typeof value==='string'&&value.length<=max&&!/[
 const finite=(value,where)=>typeof value==='number'&&Number.isFinite(value)?value:no(where+' 應該是數字。');
 export const seconds=value=>{const match=NUMBER.exec(value);return match?Number(match[1])*SCALE[match[2]]:no(`時間 ${value} 的寫法不對，例如 80p、1n。`);};
 
+// 橫軸上的位置：暫態是時間（寫成 1n），直流掃描是輸入電壓（直接寫數字，單位 V）。
+export const position=(circuit,value)=>circuit.dc?value:seconds(value);
+
 // 欄位值可以是數字（用該欄位的預設單位）或 "{參數名}"。回傳 SPICE 寫法。
 function spiceValue(raw,unit,params,where,{positive=false}={}){
  const quantity=UNITS[unit][0], reference=typeof raw==='string'&&/^\{([A-Za-z0-9]+)\}$/.exec(raw);
@@ -67,10 +70,11 @@ function source(stimulus,params,where){
   return [time,spiceValue(point[1],'V',params,where)];
  }).join(' ')})`;
 }
-function checkMeasure(name,measure,nets,mos){
+function checkMeasure(name,measure,nets,mos,{dc,spot}){
  const where='量測 '+name, edge=value=>{const parsed=parseEdge(value);if(!nets.has(parsed.net))no(`${where} 找不到網路 ${parsed.net}。`);};
  keys(measure,where,['unit'],['label','digits','from','to','cross','at','of','peak','min','within']);
  if(!['ps','ns','V','uA'].includes(measure.unit))no(where+' 的單位要是 ps、ns、V 或 uA。');
+ if(dc&&(measure.from||!['V','uA'].includes(measure.unit)))no(where+' 用在直流掃描時不能量時間，單位要是 V 或 uA。');
  if(measure.digits!==undefined&&!(Number.isInteger(measure.digits)&&measure.digits>=0&&measure.digits<=6))no(where+' 的小數位數不對。');
  if(measure.label!==undefined)text(measure.label,where);
  if(measure.from&&measure.to){edge(measure.from);edge(measure.to);}
@@ -78,8 +82,8 @@ function checkMeasure(name,measure,nets,mos){
  else {
   const trace=parseTrace(measure.of??measure.peak??measure.min??'');
   if(!(trace.net?nets:mos).has(trace.net??trace.part))no(where+' 找不到要量的訊號。');
-  if(measure.of)seconds(measure.at);
-  if(measure.min&&!(list(measure.within,where,2).length===2&&seconds(measure.within[0])<seconds(measure.within[1])))no(where+' 要用 within 寫時間範圍。');
+  if(measure.of)spot(measure.at,where);
+  if(measure.min&&!(list(measure.within,where,2).length===2&&spot(measure.within[0],where)<spot(measure.within[1],where)))no(where+' 要用 within 寫範圍。');
  }
 }
 // "v(Y)" 或 "id(MN1)"
@@ -202,16 +206,29 @@ export function resolve(definition,overrides={},key){
   return {...stimulus,spice:source(stimulus,params,stimulus.id)};
  });
  if(new Set(stimuli.map(item=>item.p)).size!==stimuli.length)no('同一條線不能接兩個訊號源。');
- const {tran}=keys(def.runs,'runs',['tran']);
- keys(tran,'tran',['step','stop']);
- const step=seconds(tran.step), stop=seconds(tran.stop);
- if(!(step>0&&stop>step&&stop/step<=LIMITS.points))no(`暫態分析最多 ${LIMITS.points} 點。`);
+ const {tran,dc}=keys(def.runs,'runs',[],['tran','dc']);
+ if(Boolean(tran)===Boolean(dc))no('runs 要在 tran、dc 之中選一種。');
+ let start=0,stop,sweep;
+ if(tran){
+  keys(tran,'tran',['step','stop']);
+  const step=seconds(tran.step);stop=seconds(tran.stop);
+  if(!(step>0&&stop>step&&stop/step<=LIMITS.points))no(`暫態分析最多 ${LIMITS.points} 點。`);
+ }else{
+  // 直流掃描：把一個固定電壓的輸入從 from 調到 to，每一點都解穩定狀態。
+  keys(dc,'dc',['source','from','to','step']);
+  const item=stimuli.find(item=>item.id===dc.source);
+  if(!item||item.supply||!Object.hasOwn(item,'dc'))no(`直流掃描的 ${dc.source} 要是固定電壓的輸入。`);
+  for(const key of ['from','to','step'])if(Math.abs(finite(dc[key],'dc '+key))>100)no(`dc ${key} 超出可用範圍。`);
+  if(!(dc.step>0&&dc.to>dc.from&&(dc.to-dc.from)/dc.step<=LIMITS.points))no(`直流掃描最多 ${LIMITS.points} 點，to 要大於 from。`);
+  start=dc.from;stop=dc.to;sweep={...dc,net:item.p};
+ }
+ const spot=(value,where)=>{if(!sweep)return seconds(value);if(!(finite(value,where)>=start&&value<=stop))no(`${where} 的電壓要在 ${start} 到 ${stop} V 之間。`);return value;};
  const nets=new Set(spelling.values()), mos=new Set(parts.filter(part=>part.kind.endsWith('mos')).map(part=>part.id));
- for(const [name,measure] of Object.entries(object(def.measures??{},'measures'))){if(!ID.test(name))no(`量測名 ${name} 不能用。`);checkMeasure(name,measure,nets,mos);}
+ for(const [name,measure] of Object.entries(object(def.measures??{},'measures'))){if(!ID.test(name))no(`量測名 ${name} 不能用。`);checkMeasure(name,measure,nets,mos,{dc:sweep,spot});}
  for(const net of list(def.watch??[],'watch',6))if(typeof net!=='string'||!NET.test(net))no('watch 要寫網路名。'); // 改接線後可能少了其中一條，畫面會略過，不擋。
- checkTests(def,params,nets);checkFigures(def,params,nets,mos);
+ checkTests(def,params,nets);checkFigures(def,params,nets,mos,spot);
  const supply=stimuli.filter(item=>item.supply).map(item=>item.p);
- return {id:def.id,title:def.title,process,params,parts,stimuli,tran,stop,nets:[...nets],supply,watch:def.watch,measures:def.measures??{},tests:def.tests??[],figures:def.figures??{}};
+ return {id:def.id,title:def.title,process,params,parts,stimuli,...(sweep?{dc:sweep}:{tran}),start,stop,nets:[...nets],supply,watch:def.watch,measures:def.measures??{},tests:def.tests??[],figures:def.figures??{}};
 }
 const overridesOk=(values,params,where)=>{for(const [name,value] of Object.entries(object(values,where))){if(!Object.hasOwn(params,name))no(`${where} 用到沒有宣告的參數 ${name}。`);if(!(finite(value,where)>=params[name].min&&value<=params[name].max))no(`${where} 的 ${name} 超出範圍。`);}};
 const range=(value,where)=>{if(!Array.isArray(value)||value.length!==2||!(finite(value[0],where)<finite(value[1],where)))no(where+' 的上下限不對。');};
@@ -238,7 +255,7 @@ function checkTests(def,params,nets){
  }
 }
 export const COLORS={orange:'#b4540a',purple:'#7a2f8f',green:'#1c7a5c',red:'#8a1f3c'};
-function checkFigures(def,params,nets,mos){
+function checkFigures(def,params,nets,mos,spot){
  for(const [name,figure] of Object.entries(object(def.figures??{},'figures'))){
   const where='圖 '+name;
   if(!ID.test(name))no(where+' 的名稱不能用。');
@@ -247,16 +264,17 @@ function checkFigures(def,params,nets,mos){
   if(figure.view==='wave'){
    keys(figure,where,['view','alt','traces','window'],['sweep','marks','title','relative','colors','at','rows']);
    for(const trace of list(figure.traces,where,6)){const parsed=parseTrace(trace);if(!(parsed.net?nets:mos).has(parsed.net??parsed.part))no(`${where} 找不到 ${trace}。`);}
-   if(list(figure.window,where,2).length!==2||!(seconds(figure.window[0])<seconds(figure.window[1])))no(where+' 的時間範圍不對。');
+   if(list(figure.window,where,2).length!==2||!(spot(figure.window[0],where)<spot(figure.window[1],where)))no(where+' 的範圍不對。');
    for(const [param,values] of Object.entries(object(figure.sweep??{},where)))for(const value of list(values,where,4))overridesOk({[param]:value},params,where);
    if(figure.title!==undefined)text(figure.title,where,40);
    for(const [trace,color] of Object.entries(object(figure.colors??{},where)))if(!figure.traces.includes(trace)||!(Object.hasOwn(COLORS,color)||color==='gray'))no(`${where} 的顏色設定 ${trace} 不對。`);
    if(figure.relative!==undefined&&!(figure.relative===true&&figure.marks?.length))no(where+' 的 relative 要寫 true，而且要有 marks。');
-   for(const time of list(figure.at??[],where,4))if(!(seconds(time)>=seconds(figure.window[0])&&seconds(time)<=seconds(figure.window[1])))no(where+' 的取樣時刻要在時間範圍內。');
+   for(const time of list(figure.at??[],where,4))if(!(spot(time,where)>=spot(figure.window[0],where)&&spot(time,where)<=spot(figure.window[1],where)))no(where+' 的取樣位置要在圖的範圍內。');
    if(figure.rows!==undefined&&figure.rows!==true)no(where+' 的 rows 要寫 true。');
    for(const mark of list(figure.marks??[],where,4))if(!def.measures?.[mark]?.from)no(`${where} 只能標示有起點和終點的量測。`);
   }else if(figure.view==='schematic'){
-   keys(figure,where,['view','alt'],['labels','gates','state','file']);
+   keys(figure,where,['view','alt'],['labels','gates','state','file','widthUnit']);
+   if(figure.widthUnit!==undefined&&(!(finite(figure.widthUnit,where)>0)||figure.gates||figure.state))no(where+' 的 widthUnit 要大於 0，而且不能和 gates、state 並用。');
    // 另外存成獨立圖檔，給圖說裡的「開原尺寸圖」這類連結用。只收檔名，資料夾由產圖腳本決定。
    if(figure.file!==undefined&&!/^[a-z0-9][a-z0-9-]{0,39}\.svg$/.test(figure.file))no(where+' 的 file 要是小寫英數字和連字號組成的 .svg 檔名。');
    if(figure.gates!==undefined&&figure.gates!==true)no(where+' 的 gates 要寫 true。');
@@ -284,7 +302,7 @@ export function toDeck(circuit,{title='elab',vector}={}){
  });
  return [title,...circuit.stimuli.map(item=>`${sourceName(item.id)} ${item.p} 0 ${fixed(item)}`),...lines,
   `.model PMOSX ${circuit.process.pmos}`,`.model NMOSX ${circuit.process.nmos}`,`.temp ${circuit.process.temp}`,
-  vector?'.op':`.tran ${circuit.tran.step} ${circuit.tran.stop} 0 ${circuit.tran.step}`,
+  vector?'.op':circuit.dc?`.dc ${sourceName(circuit.dc.source)} ${circuit.dc.from} ${circuit.dc.to} ${circuit.dc.step}`:`.tran ${circuit.tran.step} ${circuit.tran.stop} 0 ${circuit.tran.step}`,
   '.save '+[...circuit.nets.filter(net=>net!=='0').map(net=>`v(${net})`),...mos.map(part=>`@${partName(part).toLowerCase()}[id]`)].join(' '),'.end'].join('\n');
 }
 // 接線提醒：不擋模擬，只告訴讀者哪裡可能漏接。

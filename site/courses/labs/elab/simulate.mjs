@@ -1,7 +1,7 @@
 // 定義 → ngspice → 波形、量測、測項結果。瀏覽器和發布前的腳本走同一份程式。
 import {simulate} from '../cmos/spice-session.mjs';
 import {crossings} from '../circuit/wave-measure.mjs';
-import {parseEdge,partName,seconds,toDeck} from './definition.mjs';
+import {parseEdge,partName,position,toDeck} from './definition.mjs';
 let serial=0;
 async function solve(circuit,options){
  const title='elab '+(++serial), deck=toDeck(circuit,{...options,title});
@@ -25,6 +25,14 @@ export async function transient(circuit){
  for(const net of circuit.nets)values[`v(${net})`]??=t.map(()=>0);
  return {circuit,deck,t,values};
 }
+// 直流掃描的結果和波形同一個形狀，只是橫軸 t 放的是輸入電壓。
+async function sweep(circuit){
+ const {deck,values,columns}=await solve(circuit), {step}=circuit.dc, t=columns.get('v-sweep')??columns.get('v(v-sweep)');
+ if(!t||Math.abs(t[0]-circuit.start)>step/2||Math.abs(t.at(-1)-circuit.stop)>step/2)throw Error('直流掃描提早停止，曲線不完整。');
+ for(const net of circuit.nets)values[`v(${net})`]??=t.map(()=>0);
+ return {circuit,deck,t,values};
+}
+export const waveform=circuit=>circuit.dc?sweep(circuit):transient(circuit);
 export function interpolate(wave,trace,time){
  const {t}=wave, values=wave.values[trace];
  let lo=0,hi=t.length-1;
@@ -35,7 +43,7 @@ export function interpolate(wave,trace,time){
 const UNIT={ps:1e12,ns:1e9,V:1,uA:1e6};
 // 交越點必須剛好一個；沒有或太多都算量不到，不挑一個充數。
 function crossing(wave,edge){
- const {net,direction,level}=parseEdge(edge), found=crossings(wave.t,wave.values[`v(${net})`],level,direction,0,wave.circuit.stop);
+ const {net,direction,level}=parseEdge(edge), found=crossings(wave.t,wave.values[`v(${net})`],level,direction,wave.circuit.start,wave.circuit.stop);
  if(found.length!==1)throw Object.assign(Error(`${net} 在 ${level} V ${direction==='rise'?'上升':'下降'}交越 ${found.length} 次，應該剛好一次。`),{none:!found.length});
  return found[0];
 }
@@ -46,9 +54,9 @@ export function measure(wave,name){
   let value,points=[];
   if(spec.from){points=[crossing(wave,spec.from),crossing(wave,spec.to)];value=points[1]-points[0];}
   else if(spec.cross){points=[crossing(wave,spec.cross)];value=points[0];}
-  else if(spec.of)value=interpolate(wave,spec.of,seconds(spec.at));
+  else if(spec.of)value=interpolate(wave,spec.of,position(wave.circuit,spec.at));
   else if(spec.min){
-   const [from,to]=spec.within.map(seconds);
+   const [from,to]=spec.within.map(value=>position(wave.circuit,value));
    value=Math.min(interpolate(wave,spec.min,from),interpolate(wave,spec.min,to),...wave.values[spec.min].filter((_,i)=>wave.t[i]>=from&&wave.t[i]<=to));
   }
   else value=wave.values[spec.peak].reduce((peak,item)=>Math.abs(item)>Math.abs(peak)?item:peak,0);
@@ -83,16 +91,16 @@ export async function runTests(tests,build){
     const bad=entry.rows.find(row=>!row.pass), check=bad?.checks.find(item=>!item.pass);
     if(bad)entry.detail=`${Object.entries(bad.vector).map(([net,value])=>`${net}＝${value}`).join('、')} 時，`+(!check?'沒有要檢查的輸出。':check.want===null?`${check.net} 還沒填預期值。`:`${check.net} 應為 ${check.want}，實際 ${check.got??'未定'}（${check.volt.toFixed(2)} V）。`);
    }else if(test.expect){
-    const wave=await transient(build(test.at));
+    const wave=await waveform(build(test.at));
     entry.rows=Object.entries(test.expect).map(([name,limits])=>{const got=measure(wave,name), label=wave.circuit.measures[name].label??name;return limits?{name:label,lo:limits[0],hi:limits[1],...got,pass:!got.error&&got.value>=limits[0]&&got.value<=limits[1]}:{name:label,quiet:true,...got,pass:got.none===true};});
     const bad=entry.rows.find(row=>!row.pass);
     if(bad)entry.detail=bad.quiet?`${bad.name}應該沒有跨越。`+(bad.error??`實際 ${bad.text} ${bad.unit}。`):bad.error??`${bad.name}應在 ${bad.lo}～${bad.hi} ${bad.unit}，實際 ${bad.text} ${bad.unit}。`;
    }else{
     const {measure:name,param,values,ratio}=test.trend;
-    for(const value of values){const got=measure(await transient(build({...test.at,[param]:value})),name);entry.rows.push({at:value,...got,pass:!got.error&&(!entry.rows.length||got.value>entry.rows.at(-1).value)});}
+    for(const value of values){const got=measure(await waveform(build({...test.at,[param]:value})),name);entry.rows.push({at:value,...got,pass:!got.error&&(!entry.rows.length||got.value>entry.rows.at(-1).value)});}
     const bad=entry.rows.find(row=>!row.pass), times=entry.rows.at(-1).value/entry.rows[0].value;
     entry.ratio=times;
-    if(bad)entry.detail=bad.error??`${param}＝${bad.at} 時延遲沒有變大。`;
+    if(bad)entry.detail=bad.error??`${param}＝${bad.at} 時量到的值沒有變大。`;
     else if(ratio&&!(times>=ratio[0]&&times<=ratio[1]))entry.detail=`頭尾相差 ${times.toFixed(2)} 倍，應在 ${ratio[0]}～${ratio[1]} 倍。`;
    }
    entry.pass=!entry.detail;
