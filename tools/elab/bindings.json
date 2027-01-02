@@ -1,0 +1,115 @@
+{
+  "courses/labs/elab/index.html": {
+    "figures": [
+      "inv-load#sch",
+      "inv-load#wave",
+      "inv-load#lay"
+    ],
+    "values": [
+      "inv-load.tpHL",
+      "inv-load.tpLH"
+    ],
+    "links": []
+  },
+  "digital-integrated-circuits/domino-cascade/index.html": {
+    "figures": [
+      "domino-cascade#compare"
+    ],
+    "values": [
+      "domino-fig927.x1",
+      "domino-fig927.y1",
+      "domino-fig927.y4"
+    ],
+    "links": [
+      "def=domino-fig927&view=wave",
+      "def=domino-fig928&view=wave",
+      "def=domino-cascade&view=wave"
+    ]
+  },
+  "digital-integrated-circuits/dynamic-charge-sharing/index.html": {
+    "figures": [
+      "charge-sharing#compare",
+      "charge-sharing#discharge"
+    ],
+    "values": [
+      "charge-sharing.dMin",
+      "charge-sharing.d48",
+      "charge-sharing.dMin?case=hold-keeper",
+      "charge-sharing.d48?case=hold-keeper",
+      "charge-sharing.tD?case=pull",
+      "charge-sharing.tO?case=pull",
+      "charge-sharing.tD?case=pull-keeper",
+      "charge-sharing.tO?case=pull-keeper",
+      "charge-sharing.tO?case=pull-keeper - charge-sharing.tO?case=pull"
+    ],
+    "links": [
+      "def=charge-sharing&case=hold-keeper&view=wave",
+      "def=charge-sharing&case=pull-keeper&view=wave"
+    ]
+  },
+  "digital-integrated-circuits/inverter-delay/index.html": {
+    "figures": [
+      "inv-load#fall",
+      "inv-load#rise"
+    ],
+    "values": [
+      "inv-load.aRise",
+      "inv-load.yFall",
+      "inv-load.tpHL",
+      "inv-load.aRise?CL=80",
+      "inv-load.yFall?CL=80",
+      "inv-load.tpHL?CL=80",
+      "inv-load.aFall",
+      "inv-load.yRise",
+      "inv-load.tpLH",
+      "inv-load.aFall?CL=80",
+      "inv-load.yRise?CL=80",
+      "inv-load.tpLH?CL=80",
+      "inv-load.yFall",
+      "inv-load.aRise",
+      "inv-load.tpHL",
+      "inv-load.aFall?CL=80",
+      "inv-load.yRise?CL=80",
+      "inv-load.tpLH?CL=80"
+    ],
+    "links": [
+      "def=inv-load&CL=80&view=wave"
+    ]
+  },
+  "digital-integrated-circuits/level-shifter/index.html": {
+    "figures": [
+      "level-shifter#v100",
+      "level-shifter#v055"
+    ],
+    "values": [
+      "level-shifter.d?case=v100",
+      "level-shifter.d?case=v055",
+      "level-shifter.iD?case=v100",
+      "level-shifter.iD?case=v055",
+      "level-shifter.x?case=v055",
+      "level-shifter.y?case=v100",
+      "level-shifter.iL?case=v055",
+      "level-shifter.yUp",
+      "level-shifter.yDown"
+    ],
+    "links": [
+      "def=level-shifter&view=wave"
+    ]
+  },
+  "digital-integrated-circuits/nand-nor/index.html": {
+    "figures": [
+      "nand-order#aControl",
+      "nand-order#bControl",
+      "nand-order#aCap",
+      "nand-order#bCap"
+    ],
+    "values": [
+      "nand-order.x0?case=b-last-cx",
+      "nand-order.tPHL - nand-order.tPHL?case=b-last",
+      "nand-order.tPHL?case=b-last-cx - nand-order.tPHL?case=a-last-cx"
+    ],
+    "links": [
+      "def=nand-order&case=b-last-cx&view=wave"
+    ]
+  }
+}

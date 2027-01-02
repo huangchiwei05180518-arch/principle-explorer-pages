@@ -114,7 +114,7 @@ fail('搜尋固定查詢', queries.filter(([query, expected]) =>
   .map(([query, expected]) => `「${query}」前三筆沒有 ${expected}`));
 
 // 5. 課文自帶的測試
-const tests = files.filter(file => /(^|\/)test\.mjs$/.test(file));
+const tests = [...files.filter(file => /(^|\/)test\.mjs$/.test(file)), '../tools/reading-backup.test.mjs'];
 fail('課文測試', tests.filter(file => spawnSync(process.execPath, [path.join(site, file)], {stdio: 'ignore'}).status));
 
 // 待使用者決定，只提醒、不擋發佈

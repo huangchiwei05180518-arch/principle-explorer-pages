@@ -1,12 +1,13 @@
 // 瀏覽器實走：node tools/elab/check-browser.mjs [截圖資料夾]。需要 Playwright。
-// 1280／390／320 三種寬度，JS 開與關；另測兩個既有實驗、Worker 各種失敗、引擎下載失敗、全部網表在瀏覽器的結果。
-import {existsSync, readFileSync, statSync} from 'node:fs';
+// 1280／390／320 三種寬度，JS 開與關；反相器和批 2 前四課都走一遍，並對照舊實驗頁的讀值；另測兩個既有實驗、Worker 各種失敗、引擎下載失敗、全部網表在瀏覽器的結果。
+import {existsSync, readFileSync, readdirSync, statSync} from 'node:fs';
 import http from 'node:http';
 import {createRequire} from 'node:module';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {startEngine} from '../../site/courses/labs/cmos/spice-core.mjs';
-import {encode} from '../../site/courses/labs/elab/definition.mjs';
+import {encode, flatten, resolve} from '../../site/courses/labs/elab/definition.mjs';
+import {transient} from '../../site/courses/labs/elab/simulate.mjs';
 import {decks, digest} from './compare-engines.mjs';
 
 const require = createRequire(import.meta.url);
@@ -160,8 +161,122 @@ async function engines() { // 瀏覽器 Worker 與 Node 的全部網表
   const same = results.filter((result, index) => digest({...result, data: result.data.map(column => ({...column, values: column.values.map(value => value === '-0' ? -0 : value)}))}) === expected[index]).length;
   check('全部網表在瀏覽器 Worker 與原版引擎相同', same === decks.length, `${same}/${decks.length}`); console.log(`瀏覽器 Worker 對原版引擎：${same}/${decks.length} 逐位元相同`);
 }
-const jobs = [walk(1280), walk(390), walk(320), fallbacks(), engines()];
-jobs.push(...[1280, 390, 320].map(existing), retreats());
+// 批 2 前四課：課文 → 平台，每個條件的讀值，測項，返回連結，對照，改接線，JS 關閉。
+const lessons = [
+  {page: 'nand-nor', figures: 4, numbers: ['1.35', '5.2', '14.6'], labs: {'nand-order': {'a-last': '下降延遲 80.6 ps', 'b-last': '下降延遲 75.4 ps', 'a-last-cx': '下降延遲 77.5 ps', 'b-last-cx': '下降延遲 92.1 ps 輸入上升前的 X 1.35 V'}}},
+  {page: 'level-shifter', figures: 2, numbers: ['0.133', '1.794', '39.75', '3.18', '1.785', '1.800', '12.71', '1.699', '3.661'], labs: {'level-shifter': {v100: 'Y 上穿 1.62 V 1.699 ns Y 下穿 0.18 V 3.661 ns', v055: 'Y 上穿 1.62 V 沒有跨越 Y 下穿 0.18 V 沒有跨越'}}},
+  {page: 'dynamic-charge-sharing', figures: 2, numbers: ['1.080', '1.080', '1.237', '1.799', '58.7', '96.5', '67.8', '108.7', '12.2'], labs: {'charge-sharing': {hold: '最低的 D 1.080 V 4.8 ns 的 D 1.080 V', 'hold-keeper': '最低的 D 1.237 V 4.8 ns 的 D 1.799 V', pull: 'A 到 D 的延遲 58.7 ps A 到 O 的延遲 96.5 ps', 'pull-keeper': 'A 到 D 的延遲 67.8 ps A 到 O 的延遲 108.7 ps'}}},
+  {page: 'domino-cascade', figures: 1, numbers: ['1.53', '0.93', '0.07'], labs: {'domino-fig927': {'': '1.055 ns 的 X 1.53 V 1.055 ns 的 Y 0.93 V 4.8 ns 的 Y 0.07 V'}, 'domino-fig928': {'abc-high': '4.8 ns 的 X 1.800 V 4.8 ns 的 Y 0.000 V 4.8 ns 的 Z 1.800 V', 'c-low': '4.8 ns 的 Y 1.800 V 4.8 ns 的 Z 0.000 V'}, 'domino-cascade': {direct: '1.8 ns 的 D2 0.000 V 4.8 ns 的 D2 0.000 V', buffered: '1.8 ns 的 D2 1.800 V 4.8 ns 的 D2 0.000 V', idle: '1.8 ns 的 D2 1.800 V 4.8 ns 的 D2 1.800 V'}}},
+];
+async function lesson(item, width) {
+  const lost = [], ok = (name, condition, detail) => { name = `${item.page} ${width}px ${name}`; check(name, condition, detail); if (!condition) lost.push(name); };
+  const url = `${root}/digital-integrated-circuits/${item.page}/`, seen = page => page.evaluate(() => [...document.querySelectorAll('[data-elab-value]')].map(node => node.textContent)), page = await open(width), act = selector => width < 700 ? page.tap(selector) : page.click(selector), tab = async name => { if (await page.locator(`[data-view=${name}]`).isVisible()) await act(`[data-view=${name}]`); };
+  const squeeze = async where => { const extra = await overflow(page); ok(where + '橫溢', extra <= 0, extra); };
+  await page.goto(url);
+  ok('課文圖都看得到', await page.locator('[data-elab] > svg[role=img]:visible').count() === item.figures, await page.locator('[data-elab] > svg[role=img]:visible').count());
+  ok('課文數字', String(await seen(page)) === String(item.numbers), await seen(page)); await squeeze('課文');
+  if (shots) for (const [index, figure] of (await page.locator('[data-elab]').all()).entries()) await figure.screenshot({path: path.join(shots, `${item.page}-figure${index + 1}-${width}.png`)});
+  for (const [id, cases] of Object.entries(item.labs)) {
+    await page.goto(url); await page.locator(`.elab-open a[href*="def=${id}&"]`).first().click(); await ready(page);
+    ok(id + ' 從課文進得來', page.url().includes('def=' + id) && /^已由 ngspice/.test(await text(page, '#status')), page.url() + await text(page, '#status'));
+    const keys = Object.keys(cases), old = new Set();
+    for (const key of keys) {
+      if (key) { await page.selectOption('#case', key); await page.waitForTimeout(50); await ready(page); }
+      await tab('wave'); const got = (await text(page, '#measures')).replace(/\s+/g, ' ');
+      ok(`${id} ${key} 讀值`, got.includes(cases[key]), got); await squeeze(`${id} ${key} 波形`); await snap(page, `${id}-${key || 'only'}-wave-${width}`);
+      old.add(await page.locator('#old').getAttribute('href'));
+      await tab('test'); await act('#test'); await page.waitForFunction(() => /／/.test(document.querySelector('#verdict').textContent));
+      ok(`${id} ${key} 測項`, /^(\d+)／\1 通過$/.test(await text(page, '#verdict')), await text(page, '#verdict') + await text(page, '#tests')); await squeeze(`${id} ${key} 測試`);
+      await tab('sch'); await page.waitForTimeout(50); ok(`${id} ${key} 電路圖`, await page.locator('#schematic svg').isVisible() && !/\d{5}/.test(await text(page, '#schematic'))); await squeeze(`${id} ${key} 電路`); await snap(page, `${id}-${key || 'only'}-sch-${width}`);
+    }
+    if (item.page === 'dynamic-charge-sharing') ok(id + ' 舊實驗連結跟著條件換', old.size === keys.length, [...old].join());
+    await tab('lay'); ok(id + ' 版圖有圖或說明原因', await page.locator('#layout svg').isVisible() || /級|閘極/.test(await text(page, '#layout')), await text(page, '#layout')); await squeeze(id + ' 版圖');
+    const last = keys.at(-1);
+    if (last) {
+      const names = await page.locator('#case option').evaluateAll(list => Object.fromEntries(list.map(node => [node.value, node.textContent])));
+      await page.reload(); await ready(page); ok(id + ' 重新整理後條件還在', await page.locator('#case').inputValue() === last, page.url());
+      await tab('wave'); await act('#pin'); await page.selectOption('#case', keys[0]); await page.waitForTimeout(50); await ready(page);
+      const labels = await page.locator('#wave svg text').allTextContents(); ok(id + ' 兩個條件疊圖', [last, keys[0]].every(key => labels.some(label => label.includes(names[key]))) && await page.locator('#wave svg').evaluate(svg => { const [low, high] = ['0.0', '1.8'].map(value => [...svg.querySelectorAll('text')].find(node => node.textContent === value).getBoundingClientRect().top); return low - high > 100; }) && /對照/.test(await text(page, '#measures')), labels.join('|')); await squeeze(id + ' 疊圖'); await snap(page, `${id}-compare-${width}`);
+      await act('#unpin');
+    }
+    // 在第一個條件改一個尺寸，分享網址要能重現，還原要回到同一個條件。
+    await tab('sch'); await act('#editor summary'); const field = page.locator('#parts [data-field=w]').first(); await field.fill('3'); await field.dispatchEvent('change'); await page.waitForTimeout(50); await ready(page);
+    ok(id + ' 改完變成自訂電路', /#c=1\./.test(page.url()) && !await page.locator('#cases').isVisible() && /^已由/.test(await text(page, '#status')), page.url().slice(-80) + await text(page, '#status')); await squeeze(id + ' 編輯');
+    const other = await page.context().newPage(); await other.goto(page.url()); await ready(other); ok(id + ' 分享網址重現', /W 3 µm/.test(await text(other, '#schematic').catch(() => other.locator('#schematic').textContent())) && await other.locator('#back').getAttribute('href') === await page.locator('#back').getAttribute('href')); await other.close();
+    await act('#restore'); await ready(page); ok(id + ' 還原', page.url().includes('def=' + id), page.url());
+    await page.click('#back'); await page.waitForLoadState(); ok(id + ' 返回課文', page.url().startsWith(url) && (!page.url().includes('#') || await page.evaluate(() => Boolean(document.getElementById(decodeURIComponent(location.hash.slice(1)))))), page.url());
+  }
+  ok('沒有 JS 錯誤或 404', !page.errors.length, page.errors.join('；')); await page.context().close();
+  const plain = await open(width, {javaScriptEnabled: false}); await plain.goto(url);
+  ok('JS 關閉：圖和數字', await plain.locator('[data-elab] > svg:visible').count() === item.figures && String(await plain.locator('[data-elab-value]').allTextContents()) === String(item.numbers)); ok('JS 關閉：橫溢', await overflow(plain) <= 0, await overflow(plain)); await plain.context().close();
+  console.log(`${item.page} ${width}px：${lost.length ? '有失敗' : '通過'}`);
+}
+// 舊實驗頁的畫面讀值和平台對一次；舊頁有自己的程式，不經過平台。
+async function oldPages() {
+  let total = 0, bad = 0; const page = await open(1280), ok = (name, condition, detail) => { total++; if (!condition) bad++; check(name, condition, detail); };
+  await page.goto(labs + 'nand-input-order/'); await page.click('#run'); await page.waitForFunction(() => /完成四組|Error/.test(document.querySelector('#out').textContent), null, {timeout: 20000});
+  const nandText = await text(page, '#results'); for (const [cap, drive, want] of [['control', 'A', '80.6'], ['control', 'B', '75.4'], ['cap', 'A', '77.5'], ['cap', 'B', '92.1']]) ok(`舊 NAND 頁 ${drive} ${cap}`, [...nandText.matchAll(/傳播延遲 ([\d.]+) ps/g)].some(match => Number(match[1]).toFixed(1) === want), nandText);
+  const wanted = {'share-floating': ['1.080 V', '1.080 V'], 'share-keeper': ['1.237 V', '1.799 V'], 'share-floating-discharge': ['58.7 ps', '96.5 ps'], 'share-keeper-discharge': ['67.8 ps', '108.7 ps'], 'domino-bare': ['0.000 V', '0.000 V'], 'domino-buffered': ['1.800 V', '0.000 V'], 'domino-buffered-idle': ['1.800 V', '1.800 V'], 'domino-fig928-abc-high': ['1.800 V', '1.800 V'], 'domino-fig928-c-low': ['1.800 V', '0.000 V']};
+  for (const [id, want] of Object.entries(wanted)) {
+    await page.goto(`${labs}?experiment=${id.startsWith('share') ? 'sharing' : 'domino'}&a5Case=${id}`);
+    await page.waitForFunction(() => /\d (V|ps)/.test(document.querySelector('#a5-value-b')?.textContent ?? ''), null, {timeout: 20000}); const got = [await text(page, '#a5-value-a'), await text(page, '#a5-value-b')]; ok('舊頁 ' + id, String(got) === String(want), got.join());
+  }
+  await page.goto(labs + '?experiment=domino&a5Case=domino-fig927-fixed'); await page.waitForFunction(() => /\d V/.test(document.querySelector('#a5-value-b')?.textContent ?? ''), null, {timeout: 20000}); ok('舊頁 domino-fig927-fixed', parseFloat(await text(page, '#a5-value-a')).toFixed(2) === '0.07' && await text(page, '#a5-value-b') === '1.800 V', await text(page, '#a5-value-a'));
+  await page.goto(labs + '?experiment=level-shifter'); await page.waitForFunction(() => /1\.699/.test(document.querySelector('#c-readings')?.textContent ?? ''), null, {timeout: 20000}); ok('舊位準頁 1.0 V', /39\.75/.test(await text(page, '#c-readings')));
+  await page.selectOption('#c-case', 'level-weak'); await page.waitForFunction(() => /未跨越/.test(document.querySelector('#c-readings').textContent), null, {timeout: 20000}); ok('舊位準頁 0.55 V', /1\.785 V ／ 0\.000 V/.test(await text(page, '#c-readings')) && /3\.18/.test(await text(page, '#c-readings')), await text(page, '#c-readings'));
+  await page.context().close(); console.log(`舊實驗頁讀值：${bad ? '有失敗' : '通過'}（${total} 組條件）`);
+}
+// 運算還沒回來時：舊波形不能釘選、不能下載、不能當成新條件的讀值。把送進 Worker 的工作扣住，才能穩定停在這個狀態。
+const csvOf = async (def, key, values) => { const wave = await transient(resolve(def, values, key)), names = Object.keys(wave.values); return ['time_s,' + names.join(','), ...wave.t.map((t, i) => [t, ...names.map(name => wave.values[name][i])].join(','))].join('\n'); };
+async function pending(id, width) {
+  const lost = [], ok = (name, condition, detail) => { name = `${id} ${width}px ${name}`; check(name, condition, detail); if (!condition) lost.push(name); };
+  const def = JSON.parse(readFileSync(path.join(site, 'courses/labs/elab/defs', id + '.json'), 'utf8')), keys = def.cases ? Object.keys(def.cases) : [undefined], page = await open(width);
+  await page.addInitScript(() => {
+    const Real = window.Worker, make = URL.createObjectURL; window.files = [];
+    window.Worker = class extends Real { postMessage(data) { window.held ? window.held.push(() => super.postMessage(data)) : super.postMessage(data); } };
+    URL.createObjectURL = blob => { window.files.push(blob); return make.call(URL, blob); };
+  });
+  const hold = () => page.evaluate(() => { window.held = []; }), release = async () => { await page.evaluate(() => { const list = window.held; window.held = null; list.forEach(send => send()); }); await ready(page); };
+  // 真的按一次（停用的按鈕不會動作），再直接呼叫處理函式，兩種都不能留下舊結果。
+  const attempt = () => page.evaluate(() => {
+    const at = name => document.getElementById(name), before = window.files.length, disabled = ['pin', 'csv', 'play', 'cursor'].filter(name => at(name).disabled);
+    for (const name of ['pin', 'csv']) { at(name).click(); at(name).onclick(); }
+    return {disabled: disabled.join(), files: window.files.length - before, pinned: !at('unpin').hidden, shown: [...document.querySelectorAll('#measures dd')].some(node => getComputedStyle(node).visibility !== 'hidden'), busy: at('wave').getAttribute('aria-busy'), deck: at('deck').textContent, status: at('status').dataset.state};
+  });
+  const blocked = (name, got) => ok(name + '：舊結果不能用', got.disabled === 'pin,csv,play,cursor' && !got.files && !got.pinned && !got.shown && got.busy === 'true' && !got.deck && got.status === 'busy', JSON.stringify(got));
+  const fresh = async (name, key, values = {}) => {
+    const state = await page.evaluate(async () => { const at = name => document.getElementById(name); at('csv').click(); return {csv: await window.files.at(-1).text(), busy: at('wave').hasAttribute('aria-busy') || at('measures').hasAttribute('aria-busy'), off: ['pin', 'csv', 'play', 'cursor'].filter(name => at(name).disabled).join()}; });
+    ok(name + '：CSV 是目前條件的波形', state.csv === await csvOf(def, key, values) && !state.busy && !state.off, state.csv.slice(0, 80) + state.off);
+  };
+  const choose = key => page.selectOption('#case', key);
+  await page.goto(`${lab}?def=${id}&view=wave`); await ready(page); await fresh('一開始', keys[0]);
+  for (const key of keys.slice(1)) { await hold(); await choose(key); blocked(`換到 ${key}`, await attempt()); await release(); await fresh(`換到 ${key}`, key); }
+  if (keys.length > 1) {
+    const last = keys.at(-1), name = key => def.cases[key].label;
+    // 連續切換，最後停在 last：中間那次的結果不能冒出來。
+    await hold(); await choose(keys[0]); await choose(last); await choose(keys[0]); await choose(last); blocked('連續切換', await attempt()); await release(); await fresh('連續切換', last);
+    // 算完再釘選，換條件時對照保留，圖例寫的是當初釘的那一個。
+    await page.click('#pin'); await hold(); await choose(keys[0]);
+    const mid = await page.evaluate(() => { document.getElementById('pin').onclick(); document.querySelector('#windows button:last-child')?.click(); return document.querySelector('#wave').getAttribute('aria-busy'); }); ok('等待時按別的鈕，畫面仍標為過期', mid === 'true', mid);
+    await release(); const labels = (await page.locator('#wave svg text').allTextContents()).join('|'); ok('釘選的是算完的條件', labels.includes(name(last)) && labels.includes(name(keys[0])), labels); await fresh('釘選後', keys[0]);
+    await hold(); await choose(last); await page.evaluate(() => document.getElementById('unpin').onclick()); await release(); ok('等待時可以清除對照', await page.locator('#unpin').isHidden()); await choose(keys[0]); await ready(page);
+  }
+  const param = Object.keys(def.params ?? {}).find(name => JSON.stringify(flatten(def, keys[0]).params).includes(`"${name}"`));
+  if (param) {
+    const {min, max, step} = def.params[param], next = step ? max : (min + max) / 2; await hold();
+    await page.locator('#p-' + param).evaluate((node, value) => { node.value = value; node.dispatchEvent(new Event('input', {bubbles: true})); }, next);
+    blocked('拖滑桿後馬上', await attempt()); await page.waitForTimeout(200); blocked('拖滑桿後等待中', await attempt()); await release(); await page.waitForTimeout(50); await ready(page);
+    await fresh('拖滑桿', keys[0], {[param]: Number(await page.locator('#p-' + param).inputValue())});
+  }
+  ok('沒有 JS 錯誤', !page.errors.length, page.errors.join('；')); await page.context().close();
+  // 從別的條件開網址，還沒算完前不能看到頁面內建的反相器波形。
+  const cold = await open(width); await cold.route('**/*.wasm.gz', route => route.abort()); await cold.goto(`${lab}?def=${id}${keys.length > 1 ? '&case=' + keys.at(-1) : ''}&view=wave`); await ready(cold);
+  const built = await cold.locator('#wave svg').count(), message = await text(cold, '#status'); ok('引擎沒下載時不拿反相器的圖頂替', id === 'inv-load' ? built === 1 && /預先算好/.test(message) : built === 0 && !/預先算好/.test(message), built + message); await cold.context().close();
+  console.log(`運算等待中 ${id} ${width}px：${lost.length ? '有失敗' : '通過'}`);
+}
+const waiting = readdirSync(path.join(site, 'courses/labs/elab/defs')).map(file => file.slice(0, -5)).flatMap(id => [1280, 390, 320].map(width => pending(id, width)));
+const jobs = [...waiting, walk(1280), walk(390), walk(320), fallbacks(), engines()];
+jobs.push(...[1280, 390, 320].map(existing), retreats(), oldPages(), ...lessons.flatMap(item => [1280, 390, 320].map(width => lesson(item, width))));
 for (const outcome of await Promise.allSettled(jobs)) if (outcome.status === 'rejected') check('流程中斷', false, outcome.reason.message.split('\n')[0]);
 await browser.close(); server.close();
 console.log(`${passed} 項通過、${failed} 項失敗`);

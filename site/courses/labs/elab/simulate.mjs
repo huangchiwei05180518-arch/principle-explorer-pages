@@ -36,10 +36,10 @@ const UNIT={ps:1e12,ns:1e9,V:1,uA:1e6};
 // 交越點必須剛好一個；沒有或太多都算量不到，不挑一個充數。
 function crossing(wave,edge){
  const {net,direction,level}=parseEdge(edge), found=crossings(wave.t,wave.values[`v(${net})`],level,direction,0,wave.circuit.stop);
- if(found.length!==1)throw Error(`${net} 在 ${level} V ${direction==='rise'?'上升':'下降'}交越 ${found.length} 次，應該剛好一次。`);
+ if(found.length!==1)throw Object.assign(Error(`${net} 在 ${level} V ${direction==='rise'?'上升':'下降'}交越 ${found.length} 次，應該剛好一次。`),{none:!found.length});
  return found[0];
 }
-// 回傳 {value,text,points}，量不到時是 {error}。
+// 回傳 {value,text,points}，量不到時是 {error}；整段都沒有跨越門檻時另有 none:true，那可能就是正確的結果。
 export function measure(wave,name){
  const spec=wave.circuit.measures[name];
  try{
@@ -47,10 +47,14 @@ export function measure(wave,name){
   if(spec.from){points=[crossing(wave,spec.from),crossing(wave,spec.to)];value=points[1]-points[0];}
   else if(spec.cross){points=[crossing(wave,spec.cross)];value=points[0];}
   else if(spec.of)value=interpolate(wave,spec.of,seconds(spec.at));
+  else if(spec.min){
+   const [from,to]=spec.within.map(seconds);
+   value=Math.min(interpolate(wave,spec.min,from),interpolate(wave,spec.min,to),...wave.values[spec.min].filter((_,i)=>wave.t[i]>=from&&wave.t[i]<=to));
+  }
   else value=wave.values[spec.peak].reduce((peak,item)=>Math.abs(item)>Math.abs(peak)?item:peak,0);
   value*=UNIT[spec.unit];
-  return {value,text:value.toFixed(spec.digits??1),unit:spec.unit,points};
- }catch(error){return {error:error.message};}
+  return {value,text:value.toFixed(spec.digits??1).replace(/^-(?=0(\.0*)?$)/,''),unit:spec.unit,points};
+ }catch(error){return {error:error.message,...(error.none&&{none:true})};}
 }
 // 靜態判讀：低於 0.2 VDD 算 0，高於 0.8 VDD 算 1，中間不判。
 export const logic=(volt,vdd)=>volt<.2*vdd?0:volt>.8*vdd?1:null;
@@ -80,9 +84,9 @@ export async function runTests(tests,build){
     if(bad)entry.detail=`${Object.entries(bad.vector).map(([net,value])=>`${net}＝${value}`).join('、')} 時，`+(!check?'沒有要檢查的輸出。':check.want===null?`${check.net} 還沒填預期值。`:`${check.net} 應為 ${check.want}，實際 ${check.got??'未定'}（${check.volt.toFixed(2)} V）。`);
    }else if(test.expect){
     const wave=await transient(build(test.at));
-    entry.rows=Object.entries(test.expect).map(([name,[lo,hi]])=>{const got=measure(wave,name);return {name:wave.circuit.measures[name].label??name,lo,hi,...got,pass:!got.error&&got.value>=lo&&got.value<=hi};});
+    entry.rows=Object.entries(test.expect).map(([name,limits])=>{const got=measure(wave,name), label=wave.circuit.measures[name].label??name;return limits?{name:label,lo:limits[0],hi:limits[1],...got,pass:!got.error&&got.value>=limits[0]&&got.value<=limits[1]}:{name:label,quiet:true,...got,pass:got.none===true};});
     const bad=entry.rows.find(row=>!row.pass);
-    if(bad)entry.detail=bad.error??`${bad.name}應在 ${bad.lo}～${bad.hi} ${bad.unit}，實際 ${bad.text} ${bad.unit}。`;
+    if(bad)entry.detail=bad.quiet?`${bad.name}應該沒有跨越。`+(bad.error??`實際 ${bad.text} ${bad.unit}。`):bad.error??`${bad.name}應在 ${bad.lo}～${bad.hi} ${bad.unit}，實際 ${bad.text} ${bad.unit}。`;
    }else{
     const {measure:name,param,values,ratio}=test.trend;
     for(const value of values){const got=measure(await transient(build({...test.at,[param]:value})),name);entry.rows.push({at:value,...got,pass:!got.error&&(!entry.rows.length||got.value>entry.rows.at(-1).value)});}
