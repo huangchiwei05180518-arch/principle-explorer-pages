@@ -17,6 +17,22 @@ export const text = html => html.replace(/<[^>]+>/g, '').replace(/&(#x?[\da-f]+|
   name[0] === '#' ? String.fromCodePoint(Number(name[1].toLowerCase() === 'x' ? '0' + name.slice(1) : name.slice(1))) : entities[name] ?? whole)
   .replace(/\s+/g, ' ').trim();
 
+// HTML 的屬性值可以用雙引號、單引號，或不加引號，三種都要認得。
+const inTag = `(?:"[^"]*"|'[^']*'|[^'">])*`;
+export const attributeValues = (html, names) => [...html.matchAll(new RegExp(`\\s(?:${names})\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`, 'gi'))]
+  .map(([, double, single, bare]) => double ?? single ?? bare);
+// 每個 h2 的 [錨點, 標題]；錨點在 h2 本身，或在包著它的 section。
+export function sectionHeadings(html) {
+  const found = [];
+  let outer;
+  for (const [, , section, heading, label] of html.matchAll(new RegExp(`<(section\\b(${inTag})|h2\\b(${inTag})>(.*?)</h2)>`, 'gis'))) {
+    const [id] = attributeValues(section ?? heading, 'id');
+    if (heading === undefined) outer = id;
+    else { found.push([id || outer, text(label)]); outer = undefined; }
+  }
+  return found;
+}
+
 export function zoneOnlyRows() {
   const zone = path.join(site, 'migrated-courses');
   return readdirSync(zone, {recursive: true}).map(name => name.split(path.sep).join('/'))
@@ -27,9 +43,7 @@ export function zoneOnlyRows() {
       const [alias, course] = text(html.match(/<title>(.*?)<\/title>/s)[1]).split('｜');
       const title = text(html.match(/<h1\b[^>]*>(.*?)<\/h1>/s)[1]), domain = domains[slug.split('/')[0]];
       if (!domain || !course) throw new Error(slug + ' 看不出領域或課程');
-      // 錨點在 h2 本身，或在包著它的 section
-      const sections = [...html.matchAll(/(?:<section\b[^>]*?\sid="([^"]+)"[^>]*>(?:(?!<section\b|<h2\b).)*)?<h2\b([^>]*)>(.*?)<\/h2>/gs)]
-        .map(([, outer, attributes, label]) => [attributes.match(/\sid="([^"]+)"/)?.[1] ?? outer, text(label)]);
+      const sections = sectionHeadings(html);
       if (!sections.length || sections.some(([id]) => !id)) throw new Error(slug + ' 有小節沒有錨點');
       const trail = [domain, '數學與材料學習區', course];
       return [`${prefix}${slug}/`, title, '文章', trail.join(' / '), sections, alias === title ? [] : [alias],

@@ -5,7 +5,7 @@ import {existsSync, readFileSync, readdirSync, statSync} from 'node:fs';
 import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 import vm from 'node:vm';
-import {text} from './index-zone-only.mjs';
+import {attributeValues, sectionHeadings, text} from './index-zone-only.mjs';
 import {catalogue, courseData, plan, slugOf} from './migrated-nav.mjs';
 
 const here = path.dirname(fileURLToPath(import.meta.url)), site = path.resolve(here, '../site');
@@ -31,11 +31,11 @@ function resolve(pathname) {
 
 // 1. 站內連結、圖片、樣式與程式
 const ids = new Map(), broken = [], anchors = [];
-const idsOf = page => ids.get(page) ?? ids.set(page, new Set([...html.get(page).matchAll(/\bid=["']?([^"'\s>]+)/g)].map(match => match[1]))).get(page);
+const idsOf = page => ids.get(page) ?? ids.set(page, new Set(attributeValues(html.get(page), 'id'))).get(page);
 let links = 0;
 for (const [page, source] of html) {
   const markup = source.replace(/(<script\b[^>]*>).*?<\/script>/gs, '$1');
-  for (const [, value] of markup.matchAll(/<(?:a|link|img|script|source|iframe)\b[^>]*?\s(?:href|src)="([^"]*)"/g)) {
+  for (const value of [...markup.matchAll(/<(?:a|link|img|script|source|iframe)\b[^>]*>/gi)].flatMap(([tag]) => attributeValues(tag, 'href|src').slice(0, 1))) {
     const url = new URL(value.replaceAll('&amp;', '&'), 'https://site' + base + page);
     if (url.host !== 'site') continue;
     links++;
@@ -87,8 +87,7 @@ function pageSectionAnchors(pageHtml) {
   let body = (pageHtml.match(/<main\b[^>]*>(.*)<\/main>/s)?.[1] ?? pageHtml)
     .replace(/<script\b[^>]*>.*?<\/script>/gs, '').replace(/<!--.*?-->/gs, '');
   for (let prev; prev !== body;) { prev = body; body = body.replace(/<details\b[^>]*>(?:(?!<details\b).)*?<\/details>/gs, ''); }
-  return [...new Set([...body.matchAll(/(?:<section\b[^>]*?\sid="([^"]+)"[^>]*>(?:(?!<section\b|<h2\b).)*)?<h2\b([^>]*)>(.*?)<\/h2>/gs)]
-    .map(([, outer, attrs]) => attrs.match(/\sid="([^"]+)"/)?.[1] ?? outer).filter(Boolean))];
+  return [...new Set(sectionHeadings(body).map(([id]) => id).filter(Boolean))];
 }
 fail('搜尋索引重複', listed.filter((url, index) => listed.indexOf(url) !== index));
 fail('搜尋索引漏收課程資料裡的頁面', [...new Set(courseData().flatMap(course => [course.href, ...course.units.flatMap(unit =>
